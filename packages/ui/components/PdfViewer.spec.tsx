@@ -5,9 +5,6 @@ import { PdfViewer } from './PdfViewer';
 describe('PdfViewer', () => {
   afterEach(() => {
     jest.restoreAllMocks();
-    document.querySelectorAll('iframe[title="Print"]').forEach((node) => {
-      node.remove();
-    });
   });
 
   it('renders children inside a print page', () => {
@@ -22,7 +19,8 @@ describe('PdfViewer', () => {
     expect(page?.textContent).toContain('Document body');
   });
 
-  it('prints only the page through a hidden iframe when the label is set', () => {
+  it('invokes the browser print dialog when the label is set', () => {
+    const print = jest.spyOn(window, 'print').mockImplementation(() => {});
     render(
       <PdfViewer printLabel="Print">
         <p>Document body</p>
@@ -31,21 +29,6 @@ describe('PdfViewer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Print' }));
 
-    const iframe = document.querySelector<HTMLIFrameElement>(
-      'iframe[title="Print"]',
-    );
-    if (!iframe) {
-      throw new Error('print iframe was not appended');
-    }
-    expect(iframe.contentDocument?.body.textContent).toContain('Document body');
-
-    const printWindow = iframe.contentWindow;
-    if (!printWindow) {
-      throw new Error('iframe has no content window');
-    }
-    const print = jest.fn();
-    Object.defineProperty(printWindow, 'print', { value: print });
-    iframe.dispatchEvent(new Event('load'));
     expect(print).toHaveBeenCalledTimes(1);
   });
 

@@ -7,7 +7,6 @@ export type { OptionGroupProps } from './OptionGroup';
 export { OptionGroup } from './OptionGroup';
 export type { PdfViewerProps } from './PdfViewer';
 export { PdfViewer } from './PdfViewer';
-export { printElement } from './printElement';
 export type {
   ResumePdfDocument,
   ResumePdfViewerLabels,

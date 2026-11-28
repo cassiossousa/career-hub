@@ -49,17 +49,11 @@ describe('Resume', () => {
       screen.queryByRole('heading', { name: /projects/i }),
     ).not.toBeInTheDocument();
 
+    const print = jest.spyOn(window, 'print').mockImplementation(() => {});
     fireEvent.click(
       screen.getByRole('button', { name: /print \/ save as pdf/i }),
     );
 
-    const iframe = document.querySelector<HTMLIFrameElement>(
-      'iframe[title="Print"]',
-    );
-    expect(iframe).toBeInTheDocument();
-    expect(iframe?.contentDocument?.body.textContent).toContain(
-      'Cássio dos Santos Sousa',
-    );
-    iframe?.remove();
+    expect(print).toHaveBeenCalledTimes(1);
   });
 });

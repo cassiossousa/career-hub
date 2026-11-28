@@ -7,8 +7,7 @@ import {
   type Theme,
 } from '@mui/material';
 import type { SystemStyleObject } from '@mui/system';
-import { type ReactNode, useCallback, useRef } from 'react';
-import { printElement } from './printElement';
+import type { ReactNode } from 'react';
 import {
   RESUME_PRINT_CLASS,
   resumePrintGlobalStyles,
@@ -34,9 +33,12 @@ export interface PdfViewerProps {
 }
 
 /**
- * Generic print-ready document viewer: owns the print button, the
- * print-target ref, the print global styles, and the single-page paper
- * chrome. Domain viewers (e.g. `ResumePdfViewer`) supply the content.
+ * Generic print-ready document viewer: owns the print button, the print
+ * global styles, and the single-page paper chrome. Printing uses the
+ * browser's native `window.print()` — `resumePrintGlobalStyles` hides
+ * everything that is not the `.resume-print-page` subtree under
+ * `@media print`, so only the document reaches the page. Domain viewers
+ * (e.g. `ResumePdfViewer`) supply the content.
  */
 export function PdfViewer({
   printLabel,
@@ -44,11 +46,6 @@ export function PdfViewer({
   pagedContent,
   pageSx,
 }: PdfViewerProps) {
-  const printTargetRef = useRef<HTMLElement | null>(null);
-  const setPrintTarget = useCallback((element: HTMLElement | null) => {
-    printTargetRef.current = element;
-  }, []);
-
   return (
     <>
       <GlobalStyles styles={resumePrintGlobalStyles} />
@@ -58,9 +55,7 @@ export function PdfViewer({
             variant="outlined"
             size="small"
             onClick={() => {
-              if (printTargetRef.current) {
-                printElement(printTargetRef.current);
-              }
+              window.print();
             }}
           >
             {printLabel}
@@ -69,7 +64,6 @@ export function PdfViewer({
       ) : null}
       {pagedContent ? (
         <Box
-          ref={setPrintTarget}
           sx={{
             display: 'flex',
             flexDirection: 'column',
@@ -81,7 +75,6 @@ export function PdfViewer({
         </Box>
       ) : (
         <Paper
-          ref={setPrintTarget}
           className={RESUME_PRINT_CLASS}
           component="article"
           variant="outlined"

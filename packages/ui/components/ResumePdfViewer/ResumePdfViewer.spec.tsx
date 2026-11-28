@@ -186,7 +186,8 @@ describe('ResumePdfViewer', () => {
     expect(pages[0]?.textContent).toContain('Analytical Engines');
   });
 
-  it('prints only the resume page in an isolated iframe when clicked', async () => {
+  it('invokes the browser print dialog when the print label is clicked', async () => {
+    const print = jest.spyOn(window, 'print').mockImplementation(() => {});
     const user = userEvent.setup();
     render(
       <ResumePdfViewer
@@ -198,17 +199,7 @@ describe('ResumePdfViewer', () => {
 
     await user.click(screen.getByRole('button', { name: 'Download PDF' }));
 
-    const iframe = document.querySelector<HTMLIFrameElement>(
-      'iframe[title="Print"]',
-    );
-    expect(iframe).toBeInTheDocument();
-    const printDocument = iframe?.contentDocument;
-    expect(printDocument?.body.textContent).toContain('Ada Lovelace');
-    expect(printDocument?.body.textContent).toContain('Analytical Engines');
-    // The clone lives in the iframe's document — a different realm, so
-    // assert on the node rather than jest-dom's in-the-document matcher.
-    expect(printDocument?.querySelector('.resume-print-page')).not.toBeNull();
-    iframe?.remove();
+    expect(print).toHaveBeenCalledTimes(1);
   });
 
   it('renders only the schema-declared fields of the document it receives', () => {
@@ -242,32 +233,5 @@ describe('ResumePdfViewer', () => {
     const { firstHtml, secondHtml } = renderDocumentTwice({ paged: true });
 
     expect(secondHtml).toBe(firstHtml);
-  });
-
-  it('produces identical print markup on repeated exports', async () => {
-    const user = userEvent.setup();
-    render(
-      <ResumePdfViewer
-        document={FULL_DOCUMENT}
-        labels={RESUME_PDF_SPEC_LABELS}
-        printLabel="Download PDF"
-      />,
-    );
-
-    const printOnce = async () => {
-      await user.click(screen.getByRole('button', { name: 'Download PDF' }));
-      const iframe = document.querySelector<HTMLIFrameElement>(
-        'iframe[title="Print"]',
-      );
-      const html = iframe?.contentDocument?.body.innerHTML;
-      iframe?.remove();
-      return html;
-    };
-
-    const firstPrint = await printOnce();
-    const secondPrint = await printOnce();
-
-    expect(firstPrint).toBeTruthy();
-    expect(secondPrint).toBe(firstPrint);
   });
 });

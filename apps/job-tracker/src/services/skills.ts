@@ -283,8 +283,8 @@ export function diffLabelEdits(
 }
 
 /** Mirrors the backend slug rule for skill-group names. */
-export const SKILL_GROUP_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const SKILL_GROUP_NAME_MAX_LENGTH = 50;
+const SKILL_GROUP_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SKILL_GROUP_NAME_MAX_LENGTH = 50;
 
 /** Normalizes a typed group name the way the API cleaner does (minus slug check). */
 export function normalizeSkillGroupName(input: string): string {
@@ -299,7 +299,7 @@ export function isValidSkillGroupName(name: string): boolean {
 }
 
 /** "data-engineering" -> "Data engineering" for label-less display. */
-export function humanizeSkillGroupName(group: string): string {
+function humanizeSkillGroupName(group: string): string {
   const words = group.replace(/[-_]+/g, ' ').trim();
   return words === '' ? group : words.replace(/^./, (c) => c.toUpperCase());
 }

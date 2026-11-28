@@ -1,7 +1,17 @@
 import { test } from '@career-hub/ui/e2e';
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { publicRoutePaths } from '../src/app/routePaths';
 import { LOCALE_STORAGE_KEY } from '../src/i18n/localeStorageKey';
+
+async function applyLocale(page: Page, locale: string | undefined) {
+  if (locale === undefined) return;
+  await page.addInitScript(
+    ({ key, lang }: { key: string; lang: string }) => {
+      localStorage.setItem(key, lang);
+    },
+    { key: LOCALE_STORAGE_KEY, lang: locale },
+  );
+}
 
 test.describe('resilience: storage, network, and viewport faults', () => {
   test('app renders when localStorage is unavailable', async ({ page }) => {
@@ -54,14 +64,7 @@ test.describe('resilience: storage, network, and viewport faults', () => {
       test(`no horizontal overflow${locale ? ` in ${locale}` : ''} at 360px on ${route}`, async ({
         page,
       }) => {
-        if (locale) {
-          await page.addInitScript(
-            ({ key, lang }: { key: string; lang: string }) => {
-              localStorage.setItem(key, lang);
-            },
-            { key: LOCALE_STORAGE_KEY, lang: locale },
-          );
-        }
+        await applyLocale(page, locale);
         await page.setViewportSize({ width: 360, height: 800 });
         await page.goto(route);
 

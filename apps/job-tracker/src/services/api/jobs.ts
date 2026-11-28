@@ -28,7 +28,7 @@ export const JOBS_PAGE_SIZE = 200;
 
 export const JOBS_QUERY_KEY = ['jobs'];
 export const JOB_STATS_QUERY_KEY = ['jobStats'];
-export const JOB_DUPLICATES_QUERY_KEY = ['jobDuplicates'];
+const JOB_DUPLICATES_QUERY_KEY = ['jobDuplicates'];
 
 export interface JobsQueryOptions {
   limit?: number | undefined;

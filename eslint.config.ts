@@ -130,6 +130,23 @@ const eslintConfig = defineConfig([
     files: ['apps/*/e2e/**/*.ts', 'apps/*/playwright.config.ts'],
     ...playwright.configs['flat/recommended'],
     plugins: {},
+    rules: {
+      'playwright/expect-expect': [
+        'error',
+        {
+          assertFunctionNames: [
+            'expectMainLandmarks',
+            'expectNoHorizontalOverflow',
+            'expectSkipLinkFocusesMain',
+            'expectDashboard',
+          ],
+        },
+      ],
+      'playwright/no-skipped-test': [
+        'warn',
+        { allowConditional: { skip: true } },
+      ],
+    },
   },
   {
     files: [

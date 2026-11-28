@@ -48,9 +48,13 @@ describe('ResumeEditor', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Junior Frontend Developer/)).toBeInTheDocument();
 
-    await expandSections(user, ['Summary']);
+    await expandSections(user, ['Summary', 'Languages']);
     const summaryFields = await screen.findAllByLabelText(/summary/i);
-    expect(summaryFields[0]).toHaveValue('Senior Frontend Engineer');
+    expect(summaryFields[0]).toHaveValue(
+      'Frontend engineer with 8+ years building design systems and accessible React applications.',
+    );
+    expect(screen.getByDisplayValue('Portuguese')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('English')).toBeInTheDocument();
   });
 
   it('shows a live PDF preview of the resume document', async () => {
@@ -129,7 +133,10 @@ describe('ResumeEditor', () => {
       target: { value: 'AWS SA' },
     });
     await user.click(screen.getByRole('button', { name: /add language/i }));
-    fireEvent.change(screen.getByLabelText(/^language/i), {
+    const languageFields = screen.getAllByLabelText(/^language/i);
+    const newLanguageField = languageFields.at(-1);
+    if (!newLanguageField) throw new Error('expected new language field');
+    fireEvent.change(newLanguageField, {
       target: { value: 'Spanish' },
     });
 

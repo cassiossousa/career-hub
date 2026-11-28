@@ -31,33 +31,36 @@ test('keyboard tab order only lands on visible focusable elements', async ({
 }) => {
   await page.goto('/');
 
-  const focusedTags = new Set<string>();
+  const focusStates: ({ tag: string; isVisible: boolean } | null)[] = [];
 
   for (let i = 0; i < 15; i++) {
     await page.keyboard.press('Tab');
 
-    const focusState = await page.evaluate(() => {
-      const active = document.activeElement;
-      if (!(active instanceof HTMLElement)) return null;
-      const rect = active.getBoundingClientRect();
-      const style = window.getComputedStyle(active);
-      return {
-        tag: active.tagName,
-        isVisible:
-          rect.width > 0 &&
-          rect.height > 0 &&
-          style.visibility !== 'hidden' &&
-          style.display !== 'none',
-      };
-    });
-
-    if (focusState) {
-      focusedTags.add(focusState.tag);
-      expect(focusState.isVisible).toBe(true);
-    }
+    focusStates.push(
+      await page.evaluate(() => {
+        const active = document.activeElement;
+        if (!(active instanceof HTMLElement)) return null;
+        const rect = active.getBoundingClientRect();
+        const style = window.getComputedStyle(active);
+        return {
+          tag: active.tagName,
+          isVisible:
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.visibility !== 'hidden' &&
+            style.display !== 'none',
+        };
+      }),
+    );
   }
 
-  expect(focusedTags.size).toBeGreaterThan(1);
+  const focused = focusStates.filter(
+    (state): state is { tag: string; isVisible: boolean } => state !== null,
+  );
+  for (const state of focused) {
+    expect(state.isVisible).toBe(true);
+  }
+  expect(new Set(focused.map((state) => state.tag)).size).toBeGreaterThan(1);
 });
 
 test('projects list navigates to project details', async ({ page }) => {

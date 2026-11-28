@@ -211,7 +211,7 @@ function resolveLanguageLabel(
   return undefined;
 }
 
-function toPortfolioLanguage(
+export function toPortfolioLanguage(
   entry: PortfolioLanguage,
   locale: string,
 ): LanguageEntry {

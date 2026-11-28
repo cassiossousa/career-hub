@@ -1106,10 +1106,10 @@ export function SkillGroupsEditor({
     () => skillsQuery.data?.skills.map((skill) => skill.name) ?? [],
     [skillsQuery.data],
   );
-  const groups = groupsQuery.data?.groups ?? [];
+  const groups = groupsQuery.data?.groups;
   const groupLabels = groupLabelsQuery.data?.groups ?? [];
   const groupOptions = useMemo(() => {
-    const names = groups.map((group) => group.name);
+    const names = (groups ?? []).map((group) => group.name);
     // Keep a selectable option for legacy categories missing from the catalog.
     for (const group of value ?? []) {
       if (!names.includes(group.category)) names.push(group.category);
@@ -1234,6 +1234,7 @@ export function PortfolioLanguagesEditor({
               value={entry.proficiency}
               disabled={disabled}
               required
+              size="small"
               sx={fieldFixed}
               onValue={(v) => {
                 update('proficiency', v);
@@ -1245,6 +1246,7 @@ export function PortfolioLanguagesEditor({
               label={t.nameFor.replace('{locale}', localeName)}
               value={entry.labels?.[locale]?.name}
               disabled={disabled}
+              size="small"
               sx={fieldFlex}
               onValue={(v) => {
                 updateLanguageLabel(update, entry, locale, 'name', v);
@@ -1254,6 +1256,7 @@ export function PortfolioLanguagesEditor({
               label={t.proficiencyFor.replace('{locale}', localeName)}
               value={entry.labels?.[locale]?.proficiency}
               disabled={disabled}
+              size="small"
               sx={fieldFlex}
               onValue={(v) => {
                 updateLanguageLabel(update, entry, locale, 'proficiency', v);

@@ -167,20 +167,25 @@ function recordApplicationPatchEvents(
   }
 }
 
+// Handlers mutate entities in place (Object.assign, field writes), so a
+// shallow array copy would leak mutations into the shared seed objects and
+// across tests. Seeds are JSON-safe — ISO strings, no Dates or Maps.
+const freshSeed = <T>(seed: T): T => JSON.parse(JSON.stringify(seed)) as T;
+
 export function resetMockData() {
-  jobs = [...seedJobs];
-  applications = [...seedApplications];
-  portfolio = { ...seedPortfolio };
-  resumes = [seedResume, seedResumeDraft];
-  skills = [...seedSkills];
-  ingestionRuns = [...seedIngestionRuns];
-  interviews = [...seedInterviews];
-  contacts = [...seedContacts];
-  applicationContacts = [...seedApplicationContacts];
-  offers = [...seedOffers];
-  coverLetters = [...seedCoverLetters];
-  profileFacts = [...seedProfileFacts];
-  applyRuns = [...seedApplyRuns];
+  jobs = freshSeed(seedJobs);
+  applications = freshSeed(seedApplications);
+  portfolio = freshSeed(seedPortfolio);
+  resumes = freshSeed([seedResume, seedResumeDraft]);
+  skills = freshSeed(seedSkills);
+  ingestionRuns = freshSeed(seedIngestionRuns);
+  interviews = freshSeed(seedInterviews);
+  contacts = freshSeed(seedContacts);
+  applicationContacts = freshSeed(seedApplicationContacts);
+  offers = freshSeed(seedOffers);
+  coverLetters = freshSeed(seedCoverLetters);
+  profileFacts = freshSeed(seedProfileFacts);
+  applyRuns = freshSeed(seedApplyRuns);
   redraftSeq = 0;
   applyArtifactTexts.clear();
   for (const [key, value] of Object.entries(seedApplyArtifacts)) {

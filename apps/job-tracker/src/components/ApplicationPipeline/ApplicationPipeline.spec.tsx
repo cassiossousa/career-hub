@@ -29,7 +29,9 @@ describe('ApplicationPipeline', () => {
       'No response',
     ]) {
       expect(
-        screen.getByRole('tab', { name: new RegExp(`^${label} \\(`) }),
+        screen.getByRole('tab', {
+          name: (accessibleName) => accessibleName.startsWith(`${label} (`),
+        }),
       ).toBeInTheDocument();
     }
     expectJobTitlesRendered();

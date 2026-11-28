@@ -16,7 +16,7 @@ export type TailoringSuggestions = Wire<
 >;
 
 /** Backend ``guard_report`` shape: pass/fail plus violation codes. */
-export interface TailoringGuard {
+interface TailoringGuard {
   passed: boolean;
   violations: string[];
 }

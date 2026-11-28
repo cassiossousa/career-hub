@@ -9,6 +9,7 @@ import { useApplication } from '../../services/api/applications';
 import { useJobSummaries } from '../../services/api/jobs';
 import { usePortfolio } from '../../services/api/portfolio';
 import { useApplicationResume } from '../../services/api/resumes';
+import { toPortfolioLanguage } from '../../services/resumePreview';
 import type { PortfolioContent } from '../../services/types/portfolio';
 import type { Resume, ResumeDocument } from '../../services/types/resume';
 import { QueryErrorState } from './HubUi';
@@ -49,14 +50,19 @@ function seedDocumentFromPortfolio(
   };
   return {
     locale,
-    summary: basics.headline ?? '',
+    summary:
+      content?.summary !== undefined && content.summary.trim() !== ''
+        ? content.summary
+        : (basics.headline ?? ''),
     basics,
     experience: content?.experience ?? [],
     skillGroups: content?.skillGroups ?? [],
     projects: content?.projects ?? [],
     education: [],
     certifications: [],
-    languages: [],
+    languages: (content?.languages ?? []).map((entry) =>
+      toPortfolioLanguage(entry, locale),
+    ),
   };
 }
 

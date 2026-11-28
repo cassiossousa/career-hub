@@ -1298,7 +1298,7 @@ export const handlers = [
     const ids = (body.jobIds ?? [])
       .filter((id): id is number => typeof id === 'number')
       .slice(0, 200);
-    const results = [];
+    const results: { jobId: number; result: MatchResult }[] = [];
     for (const jobId of ids) {
       const result = matchJobById(
         jobId,

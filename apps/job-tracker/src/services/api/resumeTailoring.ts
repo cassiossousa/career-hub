@@ -36,7 +36,7 @@ export function useTailoringSuggestions(
  */
 export function useTailorResume(
   applicationId: number,
-  options?: Omit<UseMutationOptions<TailoredResume, Error, void>, 'mutationFn'>,
+  options?: Omit<UseMutationOptions<TailoredResume>, 'mutationFn'>,
 ) {
   return useMutation({
     mutationFn: async () => {

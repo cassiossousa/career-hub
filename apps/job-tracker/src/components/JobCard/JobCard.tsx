@@ -12,7 +12,11 @@ import {
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { useTranslation } from '../../i18n/Provider';
-import { formatJobSalary, isJobStale } from '../../services/jobMeta';
+import {
+  formatJobSalary,
+  isJobStale,
+  matchScoreColor,
+} from '../../services/jobMeta';
 import type { Job } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
 import { ApplicationStatusChip } from '../ApplicationStatusChip/ApplicationStatusChip';
@@ -21,6 +25,7 @@ import { JobAgeBadge } from '../JobAgeBadge/JobAgeBadge';
 interface JobCardProps {
   job: Job;
   onClick?: () => void;
+  matchScore?: number | undefined;
 }
 
 // Locations that merely restate the remote flag — showing them as a second
@@ -39,7 +44,13 @@ function isRedundantRemoteLocation(job: Job): boolean {
   );
 }
 
-function JobChips({ job }: { job: Job }) {
+function JobChips({
+  job,
+  matchScore,
+}: {
+  job: Job;
+  matchScore?: number | undefined;
+}) {
   const { messages } = useTranslation();
   const { level, area, remoteOnly, setLevel, setArea, setRemoteOnly } =
     useFilterStore();
@@ -48,6 +59,10 @@ function JobChips({ job }: { job: Job }) {
   const areaLabel = messages.jobs.areas[job.area];
   const sourceLabel = messages.jobs.sources[job.source];
   const remoteLabel = messages.jobs.remote;
+  const matchLabel =
+    matchScore === undefined
+      ? null
+      : messages.jobs.matchScore.replace('{score}', String(matchScore));
   const levelActive = level === job.level;
   const areaActive = area === job.area;
   const remoteActive = job.remote && remoteOnly;
@@ -55,6 +70,7 @@ function JobChips({ job }: { job: Job }) {
   // No tag may render twice: on a label collision the later entry wins, so
   // informational chips yield to the remote toggle (always last).
   const chipEntries: [string, string | null][] = [
+    ['match', matchLabel],
     ['level', levelLabel],
     ['area', areaLabel],
     ['source', sourceLabel],
@@ -77,6 +93,14 @@ function JobChips({ job }: { job: Job }) {
   return (
     <Box sx={{ px: 2, pb: 2 }}>
       <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
+        {!hiddenChips.has('match') && matchScore !== undefined && (
+          <Chip
+            label={matchLabel}
+            size="small"
+            color={matchScoreColor(matchScore)}
+            variant="outlined"
+          />
+        )}
         {!hiddenChips.has('level') && (
           <ToggleChip
             label={levelLabel}
@@ -160,7 +184,7 @@ function JobChips({ job }: { job: Job }) {
   );
 }
 
-export function JobCard({ job, onClick }: JobCardProps) {
+export function JobCard({ job, onClick, matchScore }: JobCardProps) {
   const salary = formatJobSalary(job);
   const meta = [salary, job.contractType].filter(Boolean).join(' · ');
 
@@ -198,7 +222,7 @@ export function JobCard({ job, onClick }: JobCardProps) {
       ) : (
         details
       )}
-      <JobChips job={job} />
+      <JobChips job={job} matchScore={matchScore} />
     </Card>
   );
 }

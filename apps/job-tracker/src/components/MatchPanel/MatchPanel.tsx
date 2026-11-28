@@ -13,6 +13,7 @@ import { routePaths } from '../../app/routePaths';
 import { useTranslation } from '../../i18n/Provider';
 import { isApiError } from '../../services/api/client';
 import { useJobMatchAllAlgorithms } from '../../services/api/match';
+import { matchScoreColor } from '../../services/jobMeta';
 import type { RequirementClassification } from '../../services/types/job';
 import type { MatchAlgorithm, MatchResult } from '../../services/types/match';
 import type { Locale } from '../../types/i18n';
@@ -41,12 +42,6 @@ interface MatchPanelProps {
   applicationId?: number | undefined;
 }
 
-function scoreColor(score: number): 'success' | 'warning' | 'error' {
-  if (score >= 80) return 'success';
-  if (score >= 50) return 'warning';
-  return 'error';
-}
-
 function AlgorithmScoreChip({
   algorithm,
   result,
@@ -64,7 +59,7 @@ function AlgorithmScoreChip({
     <Chip
       label={`${label}: ${result.score}%`}
       size="small"
-      color={scoreColor(result.score)}
+      color={matchScoreColor(result.score)}
       variant="outlined"
     />
   );
@@ -90,7 +85,7 @@ function MatchBreakdown({ result }: { result: MatchResult }) {
         <LinearProgress
           variant="determinate"
           value={result.score}
-          color={scoreColor(result.score)}
+          color={matchScoreColor(result.score)}
           aria-label={`${messages.match.score}: ${result.score}%`}
         />
         <Typography variant="caption" color="text.secondary">

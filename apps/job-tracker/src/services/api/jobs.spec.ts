@@ -2,7 +2,13 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { seedJobs } from '../../mocks/data';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import type { Job, JobListPage, JobStats } from '../types/job';
-import { useCreateJob, useJob, useJobStats, useJobs } from './jobs';
+import {
+  useCreateJob,
+  useJob,
+  useJobDuplicates,
+  useJobStats,
+  useJobs,
+} from './jobs';
 
 function currentJobs(result: { data: JobListPage | undefined }): Job[] {
   const data = result.data;
@@ -112,4 +118,18 @@ describe('useCreateJob', () => {
       { timeout: 8000 },
     );
   }, 20000);
+});
+
+describe('useJobDuplicates', () => {
+  it('returns duplicate groups with job id clusters', async () => {
+    const { result } = renderHook(() => useJobDuplicates(), {
+      wrapper: ApiTestWrapper,
+    });
+    await waitForQuerySuccess(() => result.current.isSuccess);
+    const groups = result.current.data?.groups ?? [];
+    for (const group of groups) {
+      expect(group.canonicalKey.length).toBeGreaterThan(0);
+      expect(group.jobIds.length).toBeGreaterThan(1);
+    }
+  });
 });

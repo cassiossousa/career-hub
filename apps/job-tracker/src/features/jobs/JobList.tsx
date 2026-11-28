@@ -1,6 +1,6 @@
 import { ToggleChip } from '@career-hub/ui/components';
 import { Button, Grid, Stack, Typography } from '@mui/material';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import {
@@ -12,7 +12,9 @@ import { FilterBar } from '../../components/FilterBar/FilterBar';
 import { JobCard } from '../../components/JobCard/JobCard';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
+import { useRankJobs } from '../../services/api/match';
 import { useFilterStore } from '../../store/filterStore';
+import { JobDuplicates } from './JobDuplicates';
 
 export function JobList() {
   const navigate = useNavigate();
@@ -49,6 +51,40 @@ export function JobList() {
 
   const visibleJobs = useVisibleJobs(jobsQuery.data?.jobs, search);
   const [trackedOnly, setTrackedOnly] = useState(false);
+  const [rankByMatch, setRankByMatch] = useState(false);
+
+  const baseJobs = visibleJobs ?? jobsQuery.data?.jobs;
+  const filteredJobs = trackedOnly
+    ? baseJobs?.filter((job) => job.applicationStatus != null)
+    : baseJobs;
+  const rankIds = rankByMatch ? (filteredJobs?.map((job) => job.id) ?? []) : [];
+  const rankQuery = useRankJobs(
+    rankIds,
+    {},
+    {
+      enabled: rankByMatch && rankIds.length > 0,
+    },
+  );
+  const scoreByJobId = useMemo(
+    () =>
+      new Map(
+        rankQuery.data?.results.map((entry) => [
+          entry.jobId,
+          entry.result.score,
+        ]) ?? [],
+      ),
+    [rankQuery.data],
+  );
+  const shownJobs = useMemo(() => {
+    if (!rankByMatch || scoreByJobId.size === 0 || filteredJobs === undefined) {
+      return filteredJobs;
+    }
+    return filteredJobs.toSorted(
+      (a, b) =>
+        (scoreByJobId.get(b.id) ?? -1) - (scoreByJobId.get(a.id) ?? -1) ||
+        a.id - b.id,
+    );
+  }, [rankByMatch, scoreByJobId, filteredJobs]);
 
   const emptyState = hasActiveFilters ? (
     <EmptyState
@@ -76,12 +112,8 @@ export function JobList() {
         empty={emptyState}
         loading={<SkeletonGrid variant="card" count={6} />}
       >
-        {(page) => {
-          const base = visibleJobs ?? page.jobs;
-          // Applies to the fetched page (≤200), same ceiling as search.
-          const shown = trackedOnly
-            ? base.filter((job) => job.applicationStatus != null)
-            : base;
+        {() => {
+          const shown = shownJobs ?? [];
           return shown.length === 0 ? (
             emptyState
           ) : (
@@ -100,12 +132,20 @@ export function JobList() {
                     setTrackedOnly((current) => !current);
                   }}
                 />
+                <ToggleChip
+                  label={messages.jobs.rankByMatch}
+                  active={rankByMatch}
+                  onToggle={() => {
+                    setRankByMatch((current) => !current);
+                  }}
+                />
               </Stack>
               <Grid container spacing={2}>
                 {shown.map((job) => (
                   <Grid size={{ xs: 12, md: 6 }} key={job.id}>
                     <JobCard
                       job={job}
+                      matchScore={scoreByJobId.get(job.id)}
                       onClick={() => {
                         void navigate(routePaths.jobDetail(job.id.toString()));
                       }}
@@ -113,6 +153,7 @@ export function JobList() {
                   </Grid>
                 ))}
               </Grid>
+              <JobDuplicates />
             </Stack>
           );
         }}

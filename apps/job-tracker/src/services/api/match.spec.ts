@@ -5,6 +5,7 @@ import {
   useApplicationMatch,
   useJobMatch,
   useJobMatchAllAlgorithms,
+  useRankJobs,
 } from './match';
 
 describe('match api', () => {
@@ -54,6 +55,33 @@ describe('match api', () => {
       expect(entry.result?.score).toBeGreaterThanOrEqual(0);
       expect(entry.isError).toBe(false);
     }
+  });
+
+  it('ranks an explicit set of job ids best-first', async () => {
+    const { result } = renderHook(() => useRankJobs([1, 2, 3]), {
+      wrapper: ApiTestWrapper,
+    });
+    await waitForQuerySuccess(() => result.current.isSuccess);
+    const results = result.current.data?.results ?? [];
+    expect(results.map((entry) => entry.jobId).toSorted()).toEqual([1, 2, 3]);
+    const scores = results.map((entry) => entry.result.score);
+    expect([...scores].toSorted((a, b) => b - a)).toEqual(scores);
+    for (const entry of results) {
+      expect(entry.result.score).toBeGreaterThanOrEqual(0);
+      expect(entry.result.score).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('passes the application baseline through rank requests', async () => {
+    const { result } = renderHook(
+      () => useRankJobs([1], { applicationId: 1, algorithm: 'keyword' }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(() => result.current.isSuccess);
+    expect(result.current.data?.results[0]?.result.baseline.kind).toBe(
+      'resume',
+    );
+    expect(result.current.data?.results[0]?.result.algorithm).toBe('keyword');
   });
 
   it('surfaces an error for an unknown job', async () => {

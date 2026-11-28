@@ -61,6 +61,15 @@ describe('JobList', () => {
     });
   }, 30000);
 
+  it('ranks jobs by match score when the toggle is enabled', async () => {
+    const user = userEvent.setup();
+    await renderJobListLoaded();
+    await user.click(screen.getByRole('button', { name: 'Rank by match' }));
+    await waitFor(() => {
+      expect(screen.getAllByText(/Match \d+%/).length).toBeGreaterThan(0);
+    });
+  }, 30000);
+
   it('navigates to job detail when a card is clicked', async () => {
     const user = userEvent.setup();
     await renderJobListLoaded();

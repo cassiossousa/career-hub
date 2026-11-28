@@ -30,3 +30,11 @@ export function formatJobSalary(job: Job): string | null {
   const value = salaryMin ?? salaryMax;
   return value === null ? null : format(value);
 }
+
+export function matchScoreColor(
+  score: number,
+): 'success' | 'warning' | 'error' {
+  if (score >= 80) return 'success';
+  if (score >= 50) return 'warning';
+  return 'error';
+}

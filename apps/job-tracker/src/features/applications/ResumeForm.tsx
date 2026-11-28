@@ -1,4 +1,3 @@
-import type { ResumePdfViewerLabels } from '@career-hub/ui/components';
 import {
   Alert,
   Button,
@@ -30,6 +29,7 @@ import { useTranslation } from '../../i18n/Provider';
 import { isApiError } from '../../services/api/client';
 import { useUpsertApplicationResume } from '../../services/api/resumes';
 import { toResumePdfDocument } from '../../services/resumePreview';
+import { buildResumePreviewLabels } from '../../services/resumePreviewLabels';
 import type { ResumeDocument } from '../../services/types/resume';
 import { LOCALES } from '../../types/i18n';
 
@@ -85,28 +85,15 @@ export function ResumeForm({
   };
 
   const t = messages.resumes.sections;
-
-  const previewDocument = useMemo(
-    () =>
-      toResumePdfDocument(doc, locale, {
-        presentLabel: messages.resumes.experience.present,
-        linkKindLabels: messages.resumes.basics.linkKinds,
-        skillCategoryLabels: messages.resumes.skillGroups.categories,
-      }),
-    [doc, locale, messages],
+  const { copy: previewCopy, labels: previewLabels } = useMemo(
+    () => buildResumePreviewLabels(messages),
+    [messages],
   );
 
-  const previewLabels: ResumePdfViewerLabels = {
-    summary: t.summary,
-    experience: t.experience,
-    projects: t.projects,
-    skillGroups: t.skillGroups,
-    education: t.education,
-    certifications: t.certifications,
-    languages: t.languages,
-    repository: messages.resumes.preview.repository,
-    demo: messages.resumes.preview.demo,
-  };
+  const previewDocument = useMemo(
+    () => toResumePdfDocument(doc, locale, previewCopy),
+    [doc, locale, previewCopy],
+  );
 
   return (
     <DocumentEditorLayout

@@ -19,6 +19,20 @@ export function skillNameKey(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
+/**
+ * Canonical catalog spelling for `input`: returns the catalog name whose
+ * normalized key matches, otherwise the trimmed input unchanged. Used by
+ * skill pickers so free-typed values map back to catalog rows.
+ */
+export function canonicalSkillName(
+  input: string,
+  catalogNames: readonly string[],
+): string {
+  const trimmed = input.trim();
+  const key = skillNameKey(trimmed);
+  return catalogNames.find((name) => skillNameKey(name) === key) ?? trimmed;
+}
+
 export function toRowDrafts(skills: readonly Skill[]): SkillRowDraft[] {
   return skills.map((skill) => ({
     id: skill.id,

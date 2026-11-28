@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import {
   applyLabelEdits,
+  canonicalSkillName,
   cleanLabelMap,
   diffLabelEdits,
   diffSkillRows,
@@ -30,6 +31,24 @@ describe('skillNameKey', () => {
   it('normalizes case and whitespace like the backend', () => {
     expect(skillNameKey('  Ruby   on Rails ')).toBe('ruby on rails');
     expect(skillNameKey('REACT')).toBe(skillNameKey('react'));
+  });
+});
+
+describe('canonicalSkillName', () => {
+  const catalog = ['React', 'Ruby on Rails', 'Node.js'];
+
+  it('returns the catalog spelling for case and whitespace variants', () => {
+    expect(canonicalSkillName('  react ', catalog)).toBe('React');
+    expect(canonicalSkillName('ruby   on RAILS', catalog)).toBe(
+      'Ruby on Rails',
+    );
+    expect(canonicalSkillName('NODE.JS', catalog)).toBe('Node.js');
+  });
+
+  it('returns the trimmed input when nothing matches', () => {
+    expect(canonicalSkillName('  Vue  ', catalog)).toBe('Vue');
+    expect(canonicalSkillName('   ', catalog)).toBe('');
+    expect(canonicalSkillName('React Native', catalog)).toBe('React Native');
   });
 });
 

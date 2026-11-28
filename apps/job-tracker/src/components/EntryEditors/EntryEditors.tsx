@@ -3,6 +3,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import type { SxProps, Theme } from '@mui/material';
 import {
+  Autocomplete,
   Box,
   Button,
   Checkbox,
@@ -18,8 +19,10 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
+import { useSkills } from '../../services/api/skills';
+import { canonicalSkillName, skillNameKey } from '../../services/skills';
 import type {
   ExperienceBullet,
   ExperienceEntry,
@@ -290,14 +293,24 @@ interface StringListEditorProps {
   label: string;
   items: string[] | undefined;
   onChange: (items: string[]) => void;
+  /** Catalog names offered as autocomplete options; committed values are
+   * canonicalized to the matching catalog spelling. */
+  suggestions?: readonly string[] | undefined;
 }
 
-function StringListEditor({ label, items, onChange }: StringListEditorProps) {
+function StringListEditor({
+  label,
+  items,
+  onChange,
+  suggestions,
+}: StringListEditorProps) {
   const { messages } = useTranslation();
   const [draft, setDraft] = useState('');
 
-  const commit = () => {
-    const parsed = textToStringList(draft);
+  const commit = (source: string) => {
+    const parsed = textToStringList(source).map((item) =>
+      suggestions === undefined ? item : canonicalSkillName(item, suggestions),
+    );
     if (parsed.length === 0) return;
     const merged = [...(items ?? []), ...parsed];
     onChange([...new Set(merged)]);
@@ -306,6 +319,14 @@ function StringListEditor({ label, items, onChange }: StringListEditorProps) {
 
   const remove = (index: number) => {
     onChange((items ?? []).filter((_, i) => i !== index));
+  };
+
+  const existingKeys = new Set((items ?? []).map(skillNameKey));
+  const options =
+    suggestions?.filter((name) => !existingKeys.has(skillNameKey(name))) ?? [];
+
+  const commitDraft = () => {
+    commit(draft);
   };
 
   return (
@@ -326,24 +347,52 @@ function StringListEditor({ label, items, onChange }: StringListEditorProps) {
         </Stack>
       )}
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-        <TextField
-          size="small"
-          label={messages.resumes.addItem}
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              commit();
-            }
-          }}
-          sx={{ flex: 1 }}
-        />
+        {suggestions === undefined ? (
+          <TextField
+            size="small"
+            label={messages.resumes.addItem}
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                commitDraft();
+              }
+            }}
+            sx={{ flex: 1 }}
+          />
+        ) : (
+          <Autocomplete
+            freeSolo
+            size="small"
+            options={options}
+            inputValue={draft}
+            onInputChange={(_event, value, reason) => {
+              if (reason === 'input' || reason === 'clear') setDraft(value);
+            }}
+            onChange={(_event, value) => {
+              commit(value ?? '');
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label={messages.resumes.addItem}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commitDraft();
+                  }
+                }}
+              />
+            )}
+            sx={{ flex: 1 }}
+          />
+        )}
         <IconButton
           aria-label={messages.common.add}
-          onClick={commit}
+          onClick={commitDraft}
           disabled={draft.trim().length === 0}
           size="small"
         >
@@ -1046,6 +1095,11 @@ export function SkillGroupsEditor({
 }: SkillGroupsEditorProps) {
   const { messages } = useTranslation();
   const t = messages.resumes.skillGroups;
+  const skillsQuery = useSkills();
+  const skillNames = useMemo<readonly string[]>(
+    () => skillsQuery.data?.skills.map((skill) => skill.name) ?? [],
+    [skillsQuery.data],
+  );
 
   return (
     <EntryList<SkillGroup>
@@ -1079,6 +1133,7 @@ export function SkillGroupsEditor({
             onChange={(items) => {
               update('items', items);
             }}
+            suggestions={skillNames}
           />
         </>
       )}

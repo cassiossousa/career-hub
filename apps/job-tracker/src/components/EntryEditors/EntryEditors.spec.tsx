@@ -117,6 +117,12 @@ function lastCall<T>(calls: T[]): T {
   return last;
 }
 
+function renderSkillGroupsEditor() {
+  const { Harness, calls } = makeHarness([skillGroup], SkillGroupsEditor);
+  renderWithProviders(<Harness />);
+  return { calls, itemsInput: screen.getByLabelText('Add item') };
+}
+
 function setupTwoLinksBasics() {
   const twoLinks: PortfolioBasics = {
     ...basics,
@@ -412,12 +418,34 @@ describe('SkillGroupsEditor', () => {
   });
 
   it('adds items to a skill group', () => {
+    const { calls, itemsInput } = renderSkillGroupsEditor();
+    fireEvent.change(itemsInput, { target: { value: 'Vue' } });
+    fireEvent.keyDown(itemsInput, { key: 'Enter' });
+    expect(lastCall(calls)[0]?.items).toEqual(['React', 'TypeScript', 'Vue']);
+  });
+
+  it('suggests catalog skills and commits the picked option', async () => {
+    const user = userEvent.setup();
     const { Harness, calls } = makeHarness([skillGroup], SkillGroupsEditor);
     renderWithProviders(<Harness />);
 
     const itemsInput = screen.getByLabelText('Add item');
-    fireEvent.change(itemsInput, { target: { value: 'Vue' } });
+    await user.type(itemsInput, 'jav');
+    const option = await screen.findByRole('option', { name: 'Java' });
+    await user.click(option);
+
+    expect(lastCall(calls)[0]?.items).toEqual(['React', 'TypeScript', 'Java']);
+  });
+
+  it('maps free-typed skill text to the canonical catalog name', async () => {
+    const { calls, itemsInput } = renderSkillGroupsEditor();
+    fireEvent.change(itemsInput, { target: { value: 'jAvAsCrIpT' } });
+    // Wait for the catalog query so canonicalization is active.
+    await screen.findByRole('option', { name: 'JavaScript' });
     fireEvent.keyDown(itemsInput, { key: 'Enter' });
-    expect(lastCall(calls)[0]?.items).toEqual(['React', 'TypeScript', 'Vue']);
+
+    const items = lastCall(calls)[0]?.items;
+    expect(items).toContain('JavaScript');
+    expect(items).not.toContain('jAvAsCrIpT');
   });
 });

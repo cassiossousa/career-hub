@@ -16,6 +16,17 @@ describe('PortfolioEditor', () => {
     expect(screen.getByLabelText(/headline/i)).toBeInTheDocument();
   });
 
+  it('shows entry counts on collapsed experience and projects sections', async () => {
+    renderWithProviders(<PortfolioEditor />);
+    await screen.findByLabelText(/full name/i);
+    expect(
+      screen.getByRole('button', { name: /experience \(1\)/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /projects \(1\)/i }),
+    ).toBeInTheDocument();
+  });
+
   it('renders the languages section with label fields for the document locale', async () => {
     const user = userEvent.setup();
     renderWithProviders(<PortfolioEditor />);

@@ -108,7 +108,10 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
           <AccordionSection title={t.basics} defaultExpanded>
             <BasicsEditor value={doc.basics} onChange={bind('basics')} />
           </AccordionSection>
-          <AccordionSection title={t.experience}>
+          <AccordionSection
+            title={t.experience}
+            count={doc.experience?.length ?? 0}
+          >
             <ExperienceEditor
               value={doc.experience}
               onChange={bind('experience')}
@@ -120,7 +123,10 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
               onChange={bind('skillGroups')}
             />
           </AccordionSection>
-          <AccordionSection title={t.projects}>
+          <AccordionSection
+            title={t.projects}
+            count={doc.projects?.length ?? 0}
+          >
             <ProjectEditor value={doc.projects} onChange={bind('projects')} />
           </AccordionSection>
           <AccordionSection title={t.languages}>

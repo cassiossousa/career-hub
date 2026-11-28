@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ content/ docs/ .agents/ .devin/
-last-reviewed: 79372ef39b951c308308c2b968dc4c4bd5352e77
+last-reviewed: 35dbcdf4863b3f4566c07989bdb048b751681a37
 ---
 
 # Monorepo root
@@ -31,6 +31,7 @@ Falsification specs for root `scripts/*.mjs` gates live in `apps/job-tracker/src
 - Every closed string vocabulary has ONE canonical `as const` array (`check:vocab`, AST-based) — unions, zod enums, option lists, i18n Records all derive from it.
 - Raw `localStorage`/`sessionStorage` is banned outside each app's `src/app/storage.ts` (ESLint `no-restricted-syntax`).
 - External data (`fetch().json()`, frontmatter) must be narrowed with runtime type guards — never `as` casts.
+- In progress (uncommitted at review time): the `eslint-plugin-playwright` block in `eslint.config.ts` gained `playwright/expect-expect` with an explicit `assertFunctionNames` list (`expectMainLandmarks`, `expectNoHorizontalOverflow`, `expectSkipLinkFocusesMain`, `expectDashboard`) plus `playwright/no-skipped-test` as warn with `allowConditional.skip` — custom e2e assertion helpers must be registered there or specs fail lint.
 
 ## Content & deploy topology
 

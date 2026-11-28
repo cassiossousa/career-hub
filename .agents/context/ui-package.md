@@ -1,7 +1,7 @@
 ---
 area: ui-package
 paths: packages/ui/
-last-reviewed: 79372ef39b951c308308c2b968dc4c4bd5352e77
+last-reviewed: 35dbcdf4863b3f4566c07989bdb048b751681a37
 ---
 
 # packages/ui (@career-hub/ui)

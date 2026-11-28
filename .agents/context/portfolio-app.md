@@ -1,7 +1,7 @@
 ---
 area: portfolio-app
 paths: apps/professional-portfolio/
-last-reviewed: 79372ef39b951c308308c2b968dc4c4bd5352e77
+last-reviewed: 35dbcdf4863b3f4566c07989bdb048b751681a37
 ---
 
 # apps/professional-portfolio
@@ -29,5 +29,5 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 ## Pitfalls
 
 - tsconfig does NOT yet enforce `noUncheckedIndexedAccess`/`exactOptionalPropertyTypes` (alignment pending — see `docs/tooling-effectiveness.md`); code must still be written as if it did.
-- e2e specs live in `e2e/` and are excluded from Jest — don't add Jest-importable helpers there.
+- e2e specs live in `e2e/` and are excluded from Jest — don't add Jest-importable helpers there. Custom e2e assertion helpers must be registered in the root `eslint.config.ts` playwright `expect-expect` `assertFunctionNames` list or specs fail lint (see `monorepo.md`).
 - Never add Vercel Deployment Protection or commit `VITE_*` values.

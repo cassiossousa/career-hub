@@ -1,7 +1,7 @@
 ---
 area: ui-package
 paths: packages/ui/
-last-reviewed: 5b6ac9355aca2569c73a72f1428a54547ae98653
+last-reviewed: 79372ef39b951c308308c2b968dc4c4bd5352e77
 ---
 
 # packages/ui (@career-hub/ui)
@@ -42,4 +42,4 @@ Do not add a bundler, `dist/` publish pipeline, or changesets. `index.ts` barrel
 - New components need specs in `components/` (or `pdf/` for schema work) or they ship uncovered and outside the mutation scope.
 - `pdf/schema.ts` is the shared contract for resume-document JSON: keep it permissive-but-typed (optional fields, defaults) since backend documents predate versioning; unknown keys are stripped, not rejected.
 - `testkit/` exports must stay test-only — production app code importing it is an architectural violation.
-- Printing is native `window.print()` (uncommitted working-tree change): `printElement.ts` (hidden-iframe approach) was DELETED along with its spec and barrel export; `PdfViewer` no longer owns a print-target ref — `resumePrintGlobalStyles`' `@media print` block hides everything outside the `.resume-print-page` subtree so only the document prints. Chrome pitfall preserved in `printPage.ts`: the parser drops a print rule when `:not(:has(...))` leads the selector list — keep the single `:not(:is(.resume-print-page, .resume-print-page *, :has(.resume-print-page)))` form; a spec guards it. Consumer specs now spy on `window.print` instead of querying an iframe (see portfolio `Resume.spec.tsx`).
+- Printing is native `window.print()` (committed in `8b65104`): `printElement.ts` (hidden-iframe approach) was DELETED along with its spec and barrel export; `PdfViewer` no longer owns a print-target ref — `resumePrintGlobalStyles`' `@media print` block hides everything outside the `.resume-print-page` subtree so only the document prints. Chrome pitfall preserved in `printPage.ts`: the parser drops a print rule when `:not(:has(...))` leads the selector list — keep the single `:not(:is(.resume-print-page, .resume-print-page *, :has(.resume-print-page)))` form; a spec guards it. Consumer specs now spy on `window.print` instead of querying an iframe (see portfolio `Resume.spec.tsx`).

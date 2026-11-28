@@ -1,9 +1,35 @@
+import type { FormEvent } from 'react';
 import type { FormFeedback } from '../../app/useDocumentDraft';
 import { errorMessage } from '../../components/AsyncStatus/AsyncStatus';
 
 interface SaveContext {
   setIsSaving: (saving: boolean) => void;
   setFeedback: (feedback: FormFeedback | null) => void;
+}
+
+export function beginSubmit(
+  event: FormEvent,
+  setFeedback: (feedback: FormFeedback | null) => void,
+): void {
+  event.preventDefault();
+  setFeedback(null);
+}
+
+function hasRowChanges(changes: object): boolean {
+  return Object.values(changes).some(
+    (list) => Array.isArray(list) && list.length > 0,
+  );
+}
+
+/** Shows the saved confirmation and returns true when there is nothing to save. */
+export function savedIfUnchanged(
+  changes: object,
+  setFeedback: (feedback: FormFeedback | null) => void,
+  savedText: string,
+): boolean {
+  if (hasRowChanges(changes)) return false;
+  setFeedback({ type: 'success', text: savedText });
+  return true;
 }
 
 /**

@@ -25,7 +25,7 @@ import type {
   MatchBaselineKind,
 } from '../services/types/match';
 import type { OfferStatus } from '../services/types/offer';
-import type { LinkKind, SkillCategory } from '../services/types/portfolio';
+import type { LinkKind } from '../services/types/portfolio';
 import type { TailoringGuidance } from '../services/types/tailoring';
 
 export const LOCALES = ['en', 'pt-BR'] as const;
@@ -377,7 +377,6 @@ export interface Translation {
       add: string;
       category: string;
       items: string;
-      categories: Record<SkillCategory, string>;
     };
     tailoring: {
       title: string;
@@ -402,8 +401,8 @@ export interface Translation {
     locale: string;
     sections: {
       basics: string;
+      summary: string;
       experience: string;
-      skillGroups: string;
       projects: string;
       languages: string;
     };
@@ -440,6 +439,17 @@ export interface Translation {
     kindSkill: string;
     kindGroup: string;
     saveLabels: string;
+    tabGroups: string;
+    groupsTitle: string;
+    groupNameColumn: string;
+    groupSkillsColumn: string;
+    addGroup: string;
+    groupsEmpty: string;
+    groupNameRequired: string;
+    invalidGroupName: string;
+    duplicateGroup: string;
+    groupInUseHint: string;
+    saveGroups: string;
   };
 
   facts: {

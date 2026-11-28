@@ -16,7 +16,11 @@ import {
   labelEntryKey,
   toLabelEntries,
 } from '../../services/skills';
-import type { Skill, SkillGroupLabels } from '../../services/types/skills';
+import type {
+  Skill,
+  SkillGroupDefinition,
+  SkillGroupLabels,
+} from '../../services/types/skills';
 import type { Locale } from '../../types/i18n';
 import { LabelsTable } from './LabelsTable';
 import { runSkillSave } from './saveFlow';
@@ -30,10 +34,11 @@ interface LabelsDoc {
 
 interface LabelsFormProps {
   skills: Skill[];
+  groups: SkillGroupDefinition[];
   groupLabels: SkillGroupLabels[];
 }
 
-export function LabelsForm({ skills, groupLabels }: LabelsFormProps) {
+export function LabelsForm({ skills, groups, groupLabels }: LabelsFormProps) {
   const { messages } = useTranslation();
   const queryClient = useQueryClient();
   const { mutateAsync: updateSkill } = useUpdateSkill(DEFER_INVALIDATION);
@@ -44,7 +49,11 @@ export function LabelsForm({ skills, groupLabels }: LabelsFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const dirty = JSON.stringify(doc) !== JSON.stringify(baseline);
 
-  const serverEntries = toLabelEntries(skills, groupLabels);
+  const serverEntries = toLabelEntries(
+    skills,
+    groupLabels,
+    groups.map((group) => group.name),
+  );
   const rows = applyLabelEdits(serverEntries, doc.edits);
 
   const handleLabelChange = (key: string, locale: Locale, value: string) => {
@@ -116,6 +125,7 @@ export function LabelsForm({ skills, groupLabels }: LabelsFormProps) {
     >
       <LabelsTable
         rows={rows}
+        groupLabels={groupLabels}
         onLabelChange={handleLabelChange}
         disabled={isSaving}
       />

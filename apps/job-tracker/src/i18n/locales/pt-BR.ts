@@ -450,14 +450,6 @@ const ptBR: Translation = {
       add: 'Adicionar grupo de habilidades',
       category: 'Categoria',
       items: 'Itens',
-      categories: {
-        frontend: 'Frontend',
-        backend: 'Backend',
-        databases: 'Bancos de dados',
-        distributed: 'Sistemas distribuídos',
-        cloud: 'Nuvem',
-        testing: 'Testes',
-      },
     },
     tailoring: {
       title: 'Sugestões de adaptação',
@@ -493,8 +485,8 @@ const ptBR: Translation = {
     locale: 'Idioma do documento',
     sections: {
       basics: 'Dados básicos',
+      summary: 'Resumo',
       experience: 'Experiência',
-      skillGroups: 'Habilidades',
       projects: 'Projetos',
       languages: 'Idiomas',
     },
@@ -532,6 +524,18 @@ const ptBR: Translation = {
     kindSkill: 'Habilidade',
     kindGroup: 'Grupo',
     saveLabels: 'Salvar Rótulos',
+    tabGroups: 'Grupos',
+    groupsTitle: 'Grupos de habilidades',
+    groupNameColumn: 'Nome',
+    groupSkillsColumn: 'Habilidades',
+    addGroup: 'Adicionar grupo',
+    groupsEmpty: 'Nenhum grupo ainda — adicione o primeiro.',
+    groupNameRequired: 'Todo grupo salvo precisa de um nome.',
+    invalidGroupName:
+      'Nomes de grupo devem usar letras minúsculas, números e hífens (ex.: front-end).',
+    duplicateGroup: 'Os nomes dos grupos devem ser únicos.',
+    groupInUseHint: 'Remova as habilidades deste grupo antes de excluí-lo.',
+    saveGroups: 'Salvar Grupos',
   },
 
   facts: {

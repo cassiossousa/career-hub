@@ -11,6 +11,7 @@ import {
 } from '@mui/material';
 import { useMemo } from 'react';
 import { useTranslation } from '../../i18n/Provider';
+import { useSkillGroupLabels } from '../../services/api/skills';
 import { toResumePdfDocument } from '../../services/resumePreview';
 import { buildResumePreviewLabels } from '../../services/resumePreviewLabels';
 import type { ResumeDocument } from '../../services/types/resume';
@@ -30,9 +31,11 @@ export function DraftPreviewDialog({
   onClose,
 }: DraftPreviewDialogProps) {
   const { messages, locale } = useTranslation();
+  const groupLabelsQuery = useSkillGroupLabels();
   const { copy, labels } = useMemo(
-    () => buildResumePreviewLabels(messages),
-    [messages],
+    () =>
+      buildResumePreviewLabels(messages, groupLabelsQuery.data?.groups ?? []),
+    [messages, groupLabelsQuery.data],
   );
   const t = messages.resumes.tailoring;
   const previewDocument = useMemo(

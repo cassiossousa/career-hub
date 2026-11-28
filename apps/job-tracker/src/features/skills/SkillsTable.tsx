@@ -1,7 +1,5 @@
-import DeleteIcon from '@mui/icons-material/Delete';
 import {
   FormControl,
-  IconButton,
   InputLabel,
   MenuItem,
   Select,
@@ -10,21 +8,41 @@ import {
   TextField,
 } from '@mui/material';
 import { EditableRowsTable } from '../../components/EditableRowsTable/EditableRowsTable';
-import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import type { SkillRowDraft } from '../../services/skills';
-import { SKILL_CATEGORIES } from '../../services/types/portfolio';
+import { skillGroupDisplayName } from '../../services/skills';
+import type {
+  SkillGroupDefinition,
+  SkillGroupLabels,
+} from '../../services/types/skills';
+import { DeleteRowButton } from './DeleteRowButton';
 
 interface SkillsTableProps {
   rows: SkillRowDraft[];
   onChange: (rows: SkillRowDraft[]) => void;
+  groups: readonly SkillGroupDefinition[];
+  groupLabels: readonly SkillGroupLabels[];
   disabled?: boolean | undefined;
 }
 
-export function SkillsTable({ rows, onChange, disabled }: SkillsTableProps) {
-  const { messages } = useTranslation();
+export function SkillsTable({
+  rows,
+  onChange,
+  groups,
+  groupLabels,
+  disabled,
+}: SkillsTableProps) {
+  const { messages, locale } = useTranslation();
   const t = messages.skills;
-  const groupLabels = messages.resumes.skillGroups.categories;
+  const groupName = (name: string) =>
+    skillGroupDisplayName(name, groupLabels, locale);
+  // Keep a select option for legacy rows whose group left the catalog.
+  const optionNames = groups.map((group) => group.name);
+  for (const row of rows) {
+    if (row.group !== '' && !optionNames.includes(row.group)) {
+      optionNames.push(row.group);
+    }
+  }
 
   return (
     <EditableRowsTable<SkillRowDraft>
@@ -34,7 +52,11 @@ export function SkillsTable({ rows, onChange, disabled }: SkillsTableProps) {
       minWidth={560}
       emptyText={t.empty}
       addLabel={t.addSkill}
-      createRow={() => ({ id: null, name: '', group: SKILL_CATEGORIES[0] })}
+      createRow={() => ({
+        id: null,
+        name: '',
+        group: groups[0]?.name ?? '',
+      })}
       headerCells={
         <>
           <TableCell>{t.skillColumn}</TableCell>
@@ -66,30 +88,26 @@ export function SkillsTable({ rows, onChange, disabled }: SkillsTableProps) {
               <Select
                 value={row.group}
                 label={t.groupColumn}
-                disabled={rowDisabled}
+                disabled={rowDisabled || groups.length === 0}
                 onChange={(e) => {
                   update({ group: e.target.value });
                 }}
               >
-                {SKILL_CATEGORIES.map((category) => (
-                  <MenuItem key={category} value={category}>
-                    {groupLabels[category]}
+                {optionNames.map((name) => (
+                  <MenuItem key={name} value={name}>
+                    {groupName(name)}
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
           </TableCell>
           <TableCell align="right">
-            <IconButton
-              aria-label={interpolate(messages.common.deleteItem, {
-                item: row.name.trim() === '' ? `${index + 1}` : row.name.trim(),
-              })}
+            <DeleteRowButton
+              item={row.name}
+              index={index}
               disabled={rowDisabled}
               onClick={remove}
-              size="small"
-            >
-              <DeleteIcon fontSize="small" />
-            </IconButton>
+            />
           </TableCell>
         </TableRow>
       )}

@@ -1,16 +1,5 @@
 import type { Schemas, Wire } from './contract';
 
-export const SKILL_CATEGORIES = [
-  'frontend',
-  'backend',
-  'databases',
-  'distributed',
-  'cloud',
-  'testing',
-] as const satisfies readonly Schemas['SkillCategory'][];
-
-export type SkillCategory = Schemas['SkillCategory'];
-
 export const LINK_KINDS = [
   'github',
   'linkedin',

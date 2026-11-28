@@ -28,6 +28,7 @@ import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/Unsa
 import { useTranslation } from '../../i18n/Provider';
 import { isApiError } from '../../services/api/client';
 import { useUpsertApplicationResume } from '../../services/api/resumes';
+import { useSkillGroupLabels } from '../../services/api/skills';
 import { toResumePdfDocument } from '../../services/resumePreview';
 import { buildResumePreviewLabels } from '../../services/resumePreviewLabels';
 import type { ResumeDocument } from '../../services/types/resume';
@@ -85,9 +86,11 @@ export function ResumeForm({
   };
 
   const t = messages.resumes.sections;
+  const groupLabelsQuery = useSkillGroupLabels();
   const { copy: previewCopy, labels: previewLabels } = useMemo(
-    () => buildResumePreviewLabels(messages),
-    [messages],
+    () =>
+      buildResumePreviewLabels(messages, groupLabelsQuery.data?.groups ?? []),
+    [messages, groupLabelsQuery.data],
   );
 
   const previewDocument = useMemo(

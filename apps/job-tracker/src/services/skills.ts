@@ -1,8 +1,9 @@
-import type { SkillCategory } from './types/portfolio';
-import { SKILL_CATEGORIES } from './types/portfolio';
+import type { PortfolioContent, SkillGroup } from './types/portfolio';
 import type {
   Skill,
   SkillCreate,
+  SkillGroupCreate,
+  SkillGroupDefinition,
   SkillGroupLabels,
   SkillPatch,
 } from './types/skills';
@@ -11,7 +12,7 @@ import type {
 export interface SkillRowDraft {
   id: number | null;
   name: string;
-  group: SkillCategory;
+  group: string;
 }
 
 /** Mirrors the backend `name_key`: casefolded, whitespace-collapsed name. */
@@ -59,7 +60,7 @@ type RowChange =
 function changedPatch(
   existing: Skill | undefined,
   name: string,
-  group: SkillCategory,
+  group: string,
 ): SkillPatch | null {
   if (existing === undefined) return null;
   const patch: SkillPatch = {};
@@ -119,16 +120,67 @@ export function findDuplicateSkillName(
   return null;
 }
 
+/**
+ * Derives the portfolio Skills section from experience bullet tags and
+ * project technologies. Only cataloged skills are grouped; unmatched tags
+ * stay visible in their source fields but cannot be categorized here.
+ * `groupOrder` is the catalog ordering (position); groups missing from it
+ * sort last by name, mirroring the backend derivation.
+ */
+export function derivePortfolioSkillGroups(
+  content: Pick<PortfolioContent, 'experience' | 'projects'>,
+  catalog: readonly Skill[],
+  groupOrder: readonly string[],
+): SkillGroup[] {
+  const catalogByKey = new Map(
+    catalog.map((skill) => [skillNameKey(skill.name), skill] as const),
+  );
+  const itemsByCategory = new Map<string, Map<string, string>>();
+
+  const collect = (tag: string) => {
+    const key = skillNameKey(tag);
+    if (key === '') return;
+    const skill = catalogByKey.get(key);
+    if (skill === undefined) return;
+    const items = itemsByCategory.get(skill.group) ?? new Map<string, string>();
+    if (!items.has(key)) items.set(key, skill.name);
+    itemsByCategory.set(skill.group, items);
+  };
+
+  for (const entry of content.experience ?? []) {
+    for (const bullet of entry.bullets ?? []) {
+      for (const tag of bullet.skills ?? []) collect(tag);
+    }
+  }
+  for (const project of content.projects ?? []) {
+    for (const tag of project.technologies ?? []) collect(tag);
+  }
+
+  const rank = (category: string) => {
+    const index = groupOrder.indexOf(category);
+    return index === -1 ? groupOrder.length : index;
+  };
+  return [...itemsByCategory.entries()]
+    .filter(([, items]) => items.size > 0)
+    .toSorted(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(([category, items]) => ({
+      category,
+      items: [...items.values()].toSorted((a, b) =>
+        skillNameKey(a).localeCompare(skillNameKey(b)),
+      ),
+    }));
+}
+
 /** Editable label row: either a catalog skill or a skill group. */
 export type LabelEntry =
   | {
       kind: 'skill';
       skillId: number;
       name: string;
-      group: SkillCategory;
+      group: string;
       labels: Record<string, string>;
     }
-  | { kind: 'group'; group: SkillCategory; labels: Record<string, string> };
+  | { kind: 'group'; group: string; labels: Record<string, string> };
 
 /** Trims label values and drops blank locales (mirrors the backend cleaner). */
 export function cleanLabelMap(
@@ -151,6 +203,7 @@ export function labelEntryKey(entry: LabelEntry): string {
 export function toLabelEntries(
   skills: readonly Skill[],
   groupLabels: readonly SkillGroupLabels[],
+  groupNames: readonly string[],
 ): LabelEntry[] {
   const labelsByGroup = new Map(
     groupLabels.map((entry) => [entry.group, entry.labels]),
@@ -163,7 +216,7 @@ export function toLabelEntries(
       group: skill.group,
       labels: { ...skill.labels },
     })),
-    ...SKILL_CATEGORIES.map((group) => ({
+    ...groupNames.map((group) => ({
       kind: 'group' as const,
       group,
       labels: { ...labelsByGroup.get(group) },
@@ -187,7 +240,7 @@ export function applyLabelEdits(
 
 export interface LabelChanges {
   skillUpdates: { id: number; labels: Record<string, string> }[];
-  groupUpdates: { group: SkillCategory; labels: Record<string, string> }[];
+  groupUpdates: { group: string; labels: Record<string, string> }[];
 }
 
 function sameLabels(
@@ -227,4 +280,111 @@ export function diffLabelEdits(
     }
   }
   return { skillUpdates, groupUpdates };
+}
+
+/** Mirrors the backend slug rule for skill-group names. */
+export const SKILL_GROUP_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SKILL_GROUP_NAME_MAX_LENGTH = 50;
+
+/** Normalizes a typed group name the way the API cleaner does (minus slug check). */
+export function normalizeSkillGroupName(input: string): string {
+  return input.trim().toLowerCase();
+}
+
+export function isValidSkillGroupName(name: string): boolean {
+  return (
+    name.length <= SKILL_GROUP_NAME_MAX_LENGTH &&
+    SKILL_GROUP_NAME_PATTERN.test(name)
+  );
+}
+
+/** "data-engineering" -> "Data engineering" for label-less display. */
+export function humanizeSkillGroupName(group: string): string {
+  const words = group.replace(/[-_]+/g, ' ').trim();
+  return words === '' ? group : words.replace(/^./, (c) => c.toUpperCase());
+}
+
+/**
+ * Display name for a group slug: the stored label for `locale`, then `en`,
+ * then a humanized slug. Group labels are user-managed, so there is no
+ * closed vocabulary to fall back to.
+ */
+export function skillGroupDisplayName(
+  group: string,
+  groupLabels: readonly SkillGroupLabels[],
+  locale: string,
+): string {
+  const entry = groupLabels.find((candidate) => candidate.group === group);
+  const label = entry?.labels[locale] ?? entry?.labels.en;
+  return label !== undefined && label.trim() !== ''
+    ? label
+    : humanizeSkillGroupName(group);
+}
+
+/** Editable row in the groups table; `original` is null for new groups. */
+export interface GroupRowDraft {
+  original: string | null;
+  name: string;
+  skillCount: number;
+}
+
+export function toGroupRowDrafts(
+  groups: readonly SkillGroupDefinition[],
+): GroupRowDraft[] {
+  return groups.map((group) => ({
+    original: group.name,
+    name: group.name,
+    skillCount: group.skillCount,
+  }));
+}
+
+export interface GroupChanges {
+  creates: SkillGroupCreate[];
+  renames: { from: string; to: string }[];
+  deletes: string[];
+}
+
+/**
+ * Diffs group draft rows against the catalog. Rows keep `original` so a
+ * rename is PATCH old->new rather than delete+create; removed rows delete
+ * by their original slug. Blank new rows are ignored; callers validate
+ * persisted rows and slug syntax before diffing.
+ */
+export function diffGroupRows(
+  original: readonly SkillGroupDefinition[],
+  rows: readonly GroupRowDraft[],
+): GroupChanges {
+  const creates: SkillGroupCreate[] = [];
+  const renames: { from: string; to: string }[] = [];
+  const keptOriginals = new Set<string>();
+
+  for (const row of rows) {
+    const name = normalizeSkillGroupName(row.name);
+    if (name === '') continue;
+    if (row.original === null) {
+      creates.push({ name });
+      continue;
+    }
+    keptOriginals.add(row.original);
+    if (name !== row.original) renames.push({ from: row.original, to: name });
+  }
+
+  const deletes = original
+    .map((group) => group.name)
+    .filter((name) => !keptOriginals.has(name));
+  return { creates, renames, deletes };
+}
+
+/** First normalized duplicate group name across draft rows, or null. */
+export function findDuplicateGroupName(
+  rows: readonly GroupRowDraft[],
+): string | null {
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const name = normalizeSkillGroupName(row.name);
+    if (name === '') continue;
+    if (seen.has(name)) return row.name.trim();
+    seen.add(name);
+  }
+  return null;
 }

@@ -9,39 +9,49 @@ import {
   Typography,
 } from '@mui/material';
 import { useListKeys } from '../../components/EntryEditors/EntryEditors';
-import { getDictionary } from '../../i18n/dictionaries';
 import { useTranslation } from '../../i18n/Provider';
-import { type LabelEntry, labelEntryKey } from '../../services/skills';
+import {
+  type LabelEntry,
+  labelEntryKey,
+  skillGroupDisplayName,
+} from '../../services/skills';
+import type { SkillGroupLabels } from '../../services/types/skills';
 import { LOCALES, type Locale } from '../../types/i18n';
 
 const LABEL_MAX_LENGTH = 100;
 
-const fallbackLabel = (entry: LabelEntry, locale: Locale) => {
+const fallbackLabel = (
+  entry: LabelEntry,
+  locale: Locale,
+  groupLabels: readonly SkillGroupLabels[],
+) => {
   if (entry.kind === 'skill') return entry.name;
-  return getDictionary(locale).resumes.skillGroups.categories[entry.group];
+  return skillGroupDisplayName(entry.group, groupLabels, locale);
 };
 
 interface LabelsTableProps {
   rows: LabelEntry[];
+  groupLabels: readonly SkillGroupLabels[];
   onLabelChange: (key: string, locale: Locale, value: string) => void;
   disabled?: boolean | undefined;
 }
 
 export function LabelsTable({
   rows,
+  groupLabels,
   onLabelChange,
   disabled,
 }: LabelsTableProps) {
-  const { messages } = useTranslation();
+  const { messages, locale } = useTranslation();
   const t = messages.skills;
   const keys = useListKeys(rows.length);
-  const categoryNames = messages.resumes.skillGroups.categories;
   const localeNames = messages.common.locales;
+  const groupName = (group: string) =>
+    skillGroupDisplayName(group, groupLabels, locale);
 
   const entityLabel = (entry: LabelEntry) => {
     const kind = entry.kind === 'skill' ? t.kindSkill : t.kindGroup;
-    const title =
-      entry.kind === 'skill' ? entry.name : categoryNames[entry.group];
+    const title = entry.kind === 'skill' ? entry.name : groupName(entry.group);
     return `${kind}: ${title}`;
   };
 
@@ -51,17 +61,17 @@ export function LabelsTable({
         <TableHead>
           <TableRow>
             <TableCell>{t.entityColumn}</TableCell>
-            {LOCALES.map((locale) => (
-              <TableCell key={locale}>{localeNames[locale]}</TableCell>
+            {LOCALES.map((loc) => (
+              <TableCell key={loc}>{localeNames[loc]}</TableCell>
             ))}
           </TableRow>
         </TableHead>
         <TableBody>
           {rows.map((row, index) => {
             const title =
-              row.kind === 'skill' ? row.name : categoryNames[row.group];
+              row.kind === 'skill' ? row.name : groupName(row.group);
             const caption =
-              row.kind === 'skill' ? categoryNames[row.group] : t.kindGroup;
+              row.kind === 'skill' ? groupName(row.group) : t.kindGroup;
             return (
               <TableRow key={keys[index]}>
                 <TableCell sx={{ minWidth: 200 }}>
@@ -72,26 +82,22 @@ export function LabelsTable({
                       : caption}
                   </Typography>
                 </TableCell>
-                {LOCALES.map((locale) => (
-                  <TableCell key={locale} sx={{ minWidth: 160 }}>
+                {LOCALES.map((loc) => (
+                  <TableCell key={loc} sx={{ minWidth: 160 }}>
                     <TextField
                       size="small"
                       fullWidth
-                      value={row.labels[locale] ?? ''}
-                      placeholder={fallbackLabel(row, locale)}
+                      value={row.labels[loc] ?? ''}
+                      placeholder={fallbackLabel(row, loc, groupLabels)}
                       disabled={disabled}
                       slotProps={{
                         htmlInput: {
-                          'aria-label': `${entityLabel(row)} ${localeNames[locale]}`,
+                          'aria-label': `${entityLabel(row)} ${localeNames[loc]}`,
                           maxLength: LABEL_MAX_LENGTH,
                         },
                       }}
                       onChange={(e) => {
-                        onLabelChange(
-                          labelEntryKey(row),
-                          locale,
-                          e.target.value,
-                        );
+                        onLabelChange(labelEntryKey(row), loc, e.target.value);
                       }}
                     />
                   </TableCell>

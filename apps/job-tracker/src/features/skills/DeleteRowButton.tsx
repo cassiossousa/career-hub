@@ -1,0 +1,36 @@
+import DeleteIcon from '@mui/icons-material/Delete';
+import { IconButton } from '@mui/material';
+import { interpolate } from '../../i18n/interpolate';
+import { useTranslation } from '../../i18n/Provider';
+
+interface DeleteRowButtonProps {
+  item: string;
+  index: number;
+  disabled?: boolean | undefined;
+  title?: string | undefined;
+  onClick: () => void;
+}
+
+export function DeleteRowButton({
+  item,
+  index,
+  disabled,
+  title,
+  onClick,
+}: DeleteRowButtonProps) {
+  const { messages } = useTranslation();
+  const trimmed = item.trim();
+  return (
+    <IconButton
+      aria-label={interpolate(messages.common.deleteItem, {
+        item: trimmed === '' ? `${index + 1}` : trimmed,
+      })}
+      disabled={disabled}
+      title={title}
+      onClick={onClick}
+      size="small"
+    >
+      <DeleteIcon fontSize="small" />
+    </IconButton>
+  );
+}

@@ -13,18 +13,25 @@ import {
   findDuplicateSkillName,
   toRowDrafts,
 } from '../../services/skills';
-import type { Skill, SkillListPage } from '../../services/types/skills';
+import type {
+  Skill,
+  SkillGroupDefinition,
+  SkillGroupLabels,
+  SkillListPage,
+} from '../../services/types/skills';
 import { SkillsTable } from './SkillsTable';
-import { runSkillSave } from './saveFlow';
+import { beginSubmit, runSkillSave, savedIfUnchanged } from './saveFlow';
 
 // Batch saves invalidate the skills query once, after every mutation settles.
 const DEFER_INVALIDATION = { onSuccess: () => undefined } as const;
 
 interface SkillsFormProps {
   skills: Skill[];
+  groups: SkillGroupDefinition[];
+  groupLabels: SkillGroupLabels[];
 }
 
-export function SkillsForm({ skills }: SkillsFormProps) {
+export function SkillsForm({ skills, groups, groupLabels }: SkillsFormProps) {
   const { messages } = useTranslation();
   const queryClient = useQueryClient();
   const { mutateAsync: createSkill } = useCreateSkill(DEFER_INVALIDATION);
@@ -44,8 +51,7 @@ export function SkillsForm({ skills }: SkillsFormProps) {
   } = useDocumentForm({ rows: toRowDrafts(skills) });
 
   const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setFeedback(null);
+    beginSubmit(event, setFeedback);
     if (doc.rows.some((row) => row.id !== null && row.name.trim() === '')) {
       setFeedback({ type: 'error', text: messages.skills.nameRequired });
       return;
@@ -55,12 +61,7 @@ export function SkillsForm({ skills }: SkillsFormProps) {
       return;
     }
     const changes = diffSkillRows(skills, doc.rows);
-    if (
-      changes.creates.length === 0 &&
-      changes.updates.length === 0 &&
-      changes.deletes.length === 0
-    ) {
-      setFeedback({ type: 'success', text: messages.common.saved });
+    if (savedIfUnchanged(changes, setFeedback, messages.common.saved)) {
       return;
     }
     void runSkillSave(
@@ -98,6 +99,8 @@ export function SkillsForm({ skills }: SkillsFormProps) {
       <SkillsTable
         rows={doc.rows}
         onChange={bind('rows')}
+        groups={groups}
+        groupLabels={groupLabels}
         disabled={isSaving}
       />
     </EditorForm>

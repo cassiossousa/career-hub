@@ -93,14 +93,9 @@ import type {
   PortfolioLanguageLabels,
   PortfolioLink,
   ProjectEntry,
-  SkillCategory,
   SkillGroup,
 } from '../types/portfolio';
-import {
-  LANGUAGE_NAMES,
-  LINK_KINDS,
-  SKILL_CATEGORIES,
-} from '../types/portfolio';
+import { LANGUAGE_NAMES, LINK_KINDS } from '../types/portfolio';
 import type {
   CertificationEntry,
   EducationEntry,
@@ -111,8 +106,10 @@ import type {
 } from '../types/resume';
 import type {
   Skill,
+  SkillGroupDefinition,
   SkillGroupLabels,
   SkillGroupLabelsList,
+  SkillGroupList,
   SkillListPage,
 } from '../types/skills';
 import type {
@@ -241,12 +238,8 @@ const experienceEntrySchema = z.object({
   bullets: z.array(experienceBulletSchema).optional(),
 }) satisfies z.ZodType<ExperienceEntry>;
 
-const skillCategorySchema = z.enum(
-  SKILL_CATEGORIES,
-) satisfies z.ZodType<SkillCategory>;
-
 const skillGroupSchema = z.object({
-  category: skillCategorySchema,
+  category: z.string(),
   items: z.array(z.string()).optional(),
 }) satisfies z.ZodType<SkillGroup>;
 
@@ -302,6 +295,7 @@ const portfolioLanguageSchema = z.object({
 
 const portfolioContentSchema = z.object({
   basics: portfolioBasicsSchema,
+  summary: z.string().optional(),
   experience: z.array(experienceEntrySchema).optional(),
   skillGroups: z.array(skillGroupSchema).optional(),
   projects: z.array(projectEntrySchema).optional(),
@@ -328,7 +322,7 @@ const skillLabelsSchema = z.record(z.string(), z.string());
 const skillSchema = z.object({
   id: z.number(),
   name: z.string(),
-  group: skillCategorySchema,
+  group: z.string(),
   labels: skillLabelsSchema,
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -538,7 +532,7 @@ export const skillsResponseSchema = z.object({
 export const skillResponseSchema = skillSchema;
 
 const skillGroupLabelsSchema = z.object({
-  group: skillCategorySchema,
+  group: z.string(),
   labels: skillLabelsSchema,
 }) satisfies z.ZodType<SkillGroupLabels>;
 
@@ -547,6 +541,20 @@ export const skillGroupLabelsListSchema = z.object({
 }) satisfies z.ZodType<SkillGroupLabelsList>;
 
 export const skillGroupLabelsResponseSchema = skillGroupLabelsSchema;
+
+const skillGroupEntrySchema = z.object({
+  name: z.string(),
+  position: z.number(),
+  skillCount: z.number(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+}) satisfies z.ZodType<SkillGroupDefinition>;
+
+export const skillGroupListResponseSchema = z.object({
+  groups: z.array(skillGroupEntrySchema),
+}) satisfies z.ZodType<SkillGroupList>;
+
+export const skillGroupResponseSchema = skillGroupEntrySchema;
 
 export const ingestionRunListResponseSchema = z.object({
   runs: z.array(ingestionRunSchema),

@@ -1,5 +1,9 @@
 import { HttpResponse, http } from 'msw';
-import { skillNameKey } from '../services/skills';
+import {
+  isValidSkillGroupName,
+  normalizeSkillGroupName,
+  skillNameKey,
+} from '../services/skills';
 import type {
   Application,
   ApplicationCreate,
@@ -47,7 +51,10 @@ import type { Resume, ResumeDocument } from '../services/types/resume';
 import type {
   Skill,
   SkillCreate,
+  SkillGroupCreate,
+  SkillGroupDefinition,
   SkillGroupLabels,
+  SkillGroupRename,
   SkillPatch,
 } from '../services/types/skills';
 import type { TailoringSuggestions } from '../services/types/tailoring';
@@ -68,6 +75,7 @@ import {
   seedResume,
   seedResumeDraft,
   seedSkillGroupLabels,
+  seedSkillGroups,
   seedSkills,
   toJob,
 } from './data';
@@ -85,6 +93,9 @@ let skillGroupLabels: SkillGroupLabels[] = seedSkillGroupLabels.map(
     labels: { ...entry.labels },
   }),
 );
+let skillGroups: SkillGroupDefinition[] = seedSkillGroups.map((group) => ({
+  ...group,
+}));
 let nextJobId = 100;
 let nextApplicationId = 100;
 let nextResumeId = 100;
@@ -182,6 +193,7 @@ export function resetMockData() {
     ...entry,
     labels: { ...entry.labels },
   }));
+  skillGroups = seedSkillGroups.map((group) => ({ ...group }));
   nextJobId = 100;
   nextApplicationId = 100;
   nextResumeId = 100;
@@ -203,6 +215,37 @@ const notFoundJson = (message: string) =>
 
 const conflictJson = (code: string, message: string) =>
   HttpResponse.json({ error: { code, message } }, { status: 409 });
+
+const unknownSkillGroupJson = (group: string) =>
+  HttpResponse.json(
+    {
+      error: {
+        code: 'validation_error',
+        message: `unknown skill group '${group}'`,
+      },
+    },
+    { status: 422 },
+  );
+
+// Returns the normalized name, or an error Response when invalid or taken.
+const resolveSkillGroupName = (raw: string): string | Response => {
+  const name = normalizeSkillGroupName(raw);
+  if (!isValidSkillGroupName(name)) {
+    return HttpResponse.json(
+      {
+        error: {
+          code: 'validation_error',
+          message: 'group name must be a lowercase slug',
+        },
+      },
+      { status: 422 },
+    );
+  }
+  if (skillGroups.some((g) => g.name === name)) {
+    return conflictJson('conflict', `skill group '${name}' already exists`);
+  }
+  return name;
+};
 
 function withApplication(job: Job): Job {
   const app = applications.find((a) => a.jobId === job.id);
@@ -311,6 +354,7 @@ function jobStats() {
 function docSearchText(content: PortfolioContent | ResumeDocument): string {
   const parts: string[] = [
     content.basics.fullName,
+    content.summary ?? '',
     content.basics.headline ?? '',
     content.basics.subtitle ?? '',
     ...(content.basics.links ?? []).map((l) => l.url),
@@ -1437,6 +1481,9 @@ export const handlers = [
   http.post('/api/skills', async ({ request }) => {
     const body = (await request.json()) as SkillCreate;
     const name = body.name.trim().replace(/\s+/g, ' ');
+    if (!skillGroups.some((g) => g.name === body.group)) {
+      return unknownSkillGroupJson(body.group);
+    }
     if (skills.some((s) => skillNameKey(s.name) === skillNameKey(name))) {
       return conflictJson('conflict', `skill '${name}' already exists`);
     }
@@ -1477,7 +1524,12 @@ export const handlers = [
       }
       skill.name = name;
     }
-    if (body.group != null) skill.group = body.group;
+    if (body.group != null) {
+      if (!skillGroups.some((g) => g.name === body.group)) {
+        return unknownSkillGroupJson(body.group);
+      }
+      skill.group = body.group;
+    }
     if (body.labels != null) skill.labels = { ...body.labels };
     skill.updatedAt = new Date().toISOString();
     return HttpResponse.json(skill);
@@ -1540,12 +1592,77 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
+  http.get('/api/skill-groups', () => {
+    return HttpResponse.json({
+      groups: skillGroups.map((group) => ({
+        ...group,
+        skillCount: skills.filter((s) => s.group === group.name).length,
+      })),
+    });
+  }),
+
+  http.post('/api/skill-groups', async ({ request }) => {
+    const body = (await request.json()) as SkillGroupCreate;
+    const resolved = resolveSkillGroupName(body.name);
+    if (resolved instanceof Response) return resolved;
+    const now = new Date().toISOString();
+    const group: SkillGroupDefinition = {
+      name: resolved,
+      position: skillGroups.length,
+      skillCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    };
+    skillGroups = [...skillGroups, group];
+    return HttpResponse.json(group, { status: 201 });
+  }),
+
+  http.patch('/api/skill-groups/:group', async ({ params, request }) => {
+    const group = skillGroups.find((g) => g.name === String(params.group));
+    if (!group) {
+      return notFoundJson('Skill group not found');
+    }
+    const body = (await request.json()) as SkillGroupRename;
+    const resolved = resolveSkillGroupName(body.name);
+    if (resolved instanceof Response) return resolved;
+    const name = resolved;
+    const previous = group.name;
+    group.name = name;
+    group.updatedAt = new Date().toISOString();
+    for (const skill of skills) {
+      if (skill.group === previous) skill.group = name;
+    }
+    const labelEntry = skillGroupLabels.find((e) => e.group === previous);
+    if (labelEntry) labelEntry.group = name;
+    return HttpResponse.json({
+      ...group,
+      skillCount: skills.filter((s) => s.group === name).length,
+    });
+  }),
+
+  http.delete('/api/skill-groups/:group', ({ params }) => {
+    const name = String(params.group);
+    const index = skillGroups.findIndex((g) => g.name === name);
+    if (index === -1) {
+      return notFoundJson('Skill group not found');
+    }
+    if (skills.some((s) => s.group === name)) {
+      return conflictJson('conflict', `skill group '${name}' still has skills`);
+    }
+    skillGroups.splice(index, 1);
+    skillGroupLabels = skillGroupLabels.filter((e) => e.group !== name);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
   http.get('/api/skill-group-labels', () => {
     return HttpResponse.json({
-      groups: skillGroupLabels.map((entry) => ({
-        ...entry,
-        labels: { ...entry.labels },
-      })),
+      groups: skillGroups.map((group) => {
+        const entry = skillGroupLabels.find((e) => e.group === group.name);
+        return {
+          group: group.name,
+          labels: { ...entry?.labels },
+        };
+      }),
     });
   }),
 

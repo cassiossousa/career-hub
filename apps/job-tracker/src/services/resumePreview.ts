@@ -1,5 +1,6 @@
 import type { ResumePdfDocument } from '@career-hub/ui/components';
 import { resumePdfDocumentSchema } from '@career-hub/ui/pdf';
+import { skillGroupDisplayName } from './skills';
 import type {
   ExperienceEntry,
   PortfolioBasics,
@@ -7,7 +8,6 @@ import type {
   PortfolioLanguage,
   PortfolioLink,
   ProjectEntry,
-  SkillCategory,
   SkillGroup,
 } from './types/portfolio';
 import type {
@@ -16,11 +16,12 @@ import type {
   LanguageEntry,
   ResumeDocument,
 } from './types/resume';
+import type { SkillGroupLabels } from './types/skills';
 
 export interface ResumePreviewCopy {
   presentLabel: string;
   linkKindLabels: Record<PortfolioLink['kind'], string>;
-  skillCategoryLabels: Record<SkillCategory, string>;
+  skillGroupLabels: readonly SkillGroupLabels[];
 }
 
 type FormatMonthYear = (value: string) => string | null;
@@ -145,9 +146,14 @@ function toProject(
 function toSkillGroup(
   group: SkillGroup,
   copy: ResumePreviewCopy,
+  locale: string,
 ): NonNullable<ResumePdfDocument['skillGroups']>[number] {
   return {
-    category: copy.skillCategoryLabels[group.category],
+    category: skillGroupDisplayName(
+      group.category,
+      copy.skillGroupLabels,
+      locale,
+    ),
     items: group.items ?? [],
   };
 }
@@ -234,7 +240,7 @@ export function toResumePdfDocument(
       .map((entry) => toExperience(entry, formatMonthYear, copy)),
     projects: (doc.projects ?? []).map(toProject),
     skillGroups: (doc.skillGroups ?? []).map((group) =>
-      toSkillGroup(group, copy),
+      toSkillGroup(group, copy, locale),
     ),
     education: (doc.education ?? []).map((entry) =>
       toEducation(entry, formatMonthYear),
@@ -253,7 +259,7 @@ export function toPortfolioPdfDocument(
   return toResumePdfDocument(
     {
       locale,
-      summary: '',
+      summary: content.summary ?? '',
       basics: content.basics,
       experience: content.experience,
       skillGroups: content.skillGroups,

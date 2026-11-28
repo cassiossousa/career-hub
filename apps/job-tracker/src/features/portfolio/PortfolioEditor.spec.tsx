@@ -7,6 +7,16 @@ import {
 } from '../../test/TestUtils';
 import { PortfolioEditor } from './PortfolioEditor';
 
+async function findEnabledSaveButton() {
+  const button = await screen.findByRole('button', {
+    name: /save portfolio/i,
+  });
+  await waitFor(() => {
+    expect(button).toBeEnabled();
+  });
+  return button;
+}
+
 describe('PortfolioEditor', () => {
   it('renders the portfolio basics form', async () => {
     renderWithProviders(<PortfolioEditor />);
@@ -14,6 +24,13 @@ describe('PortfolioEditor', () => {
       expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
     });
     expect(screen.getByLabelText(/headline/i)).toBeInTheDocument();
+  });
+
+  it('does not render a Skills section', async () => {
+    renderWithProviders(<PortfolioEditor />);
+    await screen.findByLabelText(/full name/i);
+    expect(screen.queryByRole('button', { name: /^skills$/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /skill groups/i })).toBeNull();
   });
 
   it('shows entry counts on collapsed experience and projects sections', async () => {
@@ -31,7 +48,7 @@ describe('PortfolioEditor', () => {
     const user = userEvent.setup();
     renderWithProviders(<PortfolioEditor />);
     await screen.findByLabelText(/full name/i);
-    await user.click(screen.getByRole('button', { name: /^languages$/i }));
+    await user.click(screen.getByRole('button', { name: /^languages \(/i }));
     // Seeded en document carries two languages; label overrides are scoped
     // to the document locale (en), not every UI locale.
     expect(
@@ -51,6 +68,10 @@ describe('PortfolioEditor', () => {
     expect(
       await screen.findByRole('heading', { name: 'Cassio Sousa' }),
     ).toBeInTheDocument();
+    expect(
+      await screen.findByText('Frontend: React, TypeScript'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Backend:/)).toBeNull();
   });
 
   it('opens the preview tab from the ?view=preview route', async () => {
@@ -111,7 +132,7 @@ describe('PortfolioEditor', () => {
     const nameInput = await screen.findByLabelText(/full name/i);
     await user.clear(nameInput);
     await user.type(nameInput, 'Updated Name');
-    await user.click(screen.getByRole('button', { name: /save portfolio/i }));
+    await user.click(await findEnabledSaveButton());
     await waitFor(() => {
       expect(screen.getByText('Saved')).toBeInTheDocument();
     });
@@ -129,7 +150,7 @@ describe('PortfolioEditor', () => {
     fireEvent.change(screen.getByLabelText(/location/i), {
       target: { value: 'São Paulo' },
     });
-    await user.click(screen.getByRole('button', { name: /save portfolio/i }));
+    await user.click(await findEnabledSaveButton());
     expect(await screen.findByText('Saved')).toBeInTheDocument();
   }, 30000);
 
@@ -142,6 +163,7 @@ describe('PortfolioEditor', () => {
     );
     renderWithProviders(<PortfolioEditor />);
     await screen.findByLabelText(/full name/i);
+    await findEnabledSaveButton();
     const form = document.querySelector('form');
     if (!form) throw new Error('expected portfolio form element');
     fireEvent.submit(form);

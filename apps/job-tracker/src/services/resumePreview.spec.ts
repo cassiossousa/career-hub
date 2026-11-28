@@ -16,14 +16,10 @@ const copy: ResumePreviewCopy = {
     email: 'Email',
     other: 'Other',
   },
-  skillCategoryLabels: {
-    frontend: 'Frontend',
-    backend: 'Backend',
-    databases: 'Databases',
-    distributed: 'Distributed systems',
-    cloud: 'Cloud',
-    testing: 'Testing',
-  },
+  skillGroupLabels: [
+    { group: 'frontend', labels: { en: 'Frontend' } },
+    { group: 'cloud', labels: { en: 'Cloud' } },
+  ],
 };
 
 function makeDoc(overrides: Partial<ResumeDocument> = {}): ResumeDocument {
@@ -225,11 +221,12 @@ describe('toResumePdfDocument', () => {
     expect(result.projects?.[2]?.highlights).toEqual([]);
   });
 
-  it('translates skill group categories and defaults missing items', () => {
+  it('resolves skill group labels and defaults missing items', () => {
     const doc = makeDoc({
       skillGroups: [
         { category: 'frontend', items: ['React'] },
         { category: 'cloud' },
+        { category: 'data-engineering', items: ['dbt'] },
       ],
     });
 
@@ -238,6 +235,8 @@ describe('toResumePdfDocument', () => {
     expect(result.skillGroups).toEqual([
       { category: 'Frontend', items: ['React'] },
       { category: 'Cloud', items: [] },
+      // Groups without stored labels fall back to a humanized slug.
+      { category: 'Data engineering', items: ['dbt'] },
     ]);
   });
 

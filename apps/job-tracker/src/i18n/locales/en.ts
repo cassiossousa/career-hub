@@ -450,14 +450,6 @@ const en: Translation = {
       add: 'Add skill group',
       category: 'Category',
       items: 'Items',
-      categories: {
-        frontend: 'Frontend',
-        backend: 'Backend',
-        databases: 'Databases',
-        distributed: 'Distributed systems',
-        cloud: 'Cloud',
-        testing: 'Testing',
-      },
     },
     tailoring: {
       title: 'Tailoring suggestions',
@@ -491,8 +483,8 @@ const en: Translation = {
     locale: 'Document locale',
     sections: {
       basics: 'Basics',
+      summary: 'Summary',
       experience: 'Experience',
-      skillGroups: 'Skills',
       projects: 'Projects',
       languages: 'Languages',
     },
@@ -530,6 +522,18 @@ const en: Translation = {
     kindSkill: 'Skill',
     kindGroup: 'Group',
     saveLabels: 'Save Labels',
+    tabGroups: 'Groups',
+    groupsTitle: 'Skill groups',
+    groupNameColumn: 'Name',
+    groupSkillsColumn: 'Skills',
+    addGroup: 'Add group',
+    groupsEmpty: 'No groups yet — add your first one.',
+    groupNameRequired: 'Every saved group needs a name.',
+    invalidGroupName:
+      'Group names must be lowercase letters, numbers and dashes (e.g. front-end).',
+    duplicateGroup: 'Group names must be unique.',
+    groupInUseHint: 'Remove the skills in this group before deleting it.',
+    saveGroups: 'Save Groups',
   },
 
   facts: {

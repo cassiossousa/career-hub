@@ -8,8 +8,12 @@ import {
 import type {
   Skill,
   SkillCreate,
+  SkillGroupCreate,
+  SkillGroupDefinition,
   SkillGroupLabels,
   SkillGroupLabelsList,
+  SkillGroupList,
+  SkillGroupRename,
   SkillListPage,
   SkillPatch,
 } from '../types/skills';
@@ -17,11 +21,14 @@ import { apiClient } from './client';
 import {
   skillGroupLabelsListSchema,
   skillGroupLabelsResponseSchema,
+  skillGroupListResponseSchema,
+  skillGroupResponseSchema,
   skillResponseSchema,
   skillsResponseSchema,
 } from './schemas';
 
 export const SKILLS_QUERY_KEY = ['skills'];
+export const SKILL_GROUPS_QUERY_KEY = ['skill-groups'];
 export const SKILL_GROUP_LABELS_QUERY_KEY = ['skill-group-labels'];
 
 const SKILLS_PAGE_SIZE = 200;
@@ -101,6 +108,86 @@ export function useDeleteSkill(
   return useMutation({
     mutationFn: async (id: number) => {
       await apiClient.delete(`/api/skills/${id}`);
+    },
+    onSuccess: invalidate,
+    ...options,
+  });
+}
+
+export function useSkillGroups(
+  options?: Omit<UseQueryOptions<SkillGroupList>, 'queryKey' | 'queryFn'>,
+) {
+  return useQuery({
+    queryKey: SKILL_GROUPS_QUERY_KEY,
+    queryFn: async () => {
+      const response = await apiClient.get('/api/skill-groups');
+      return skillGroupListResponseSchema.parse(response.data);
+    },
+    ...options,
+  });
+}
+
+/** Group writes cascade into skills (group field, counts) and labels. */
+function useInvalidateSkillGroups() {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: SKILL_GROUPS_QUERY_KEY });
+    void queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY });
+    void queryClient.invalidateQueries({
+      queryKey: SKILL_GROUP_LABELS_QUERY_KEY,
+    });
+  };
+}
+
+export function useCreateSkillGroup(
+  options?: Omit<
+    UseMutationOptions<SkillGroupDefinition, Error, SkillGroupCreate>,
+    'mutationFn'
+  >,
+) {
+  const invalidate = useInvalidateSkillGroups();
+  return useMutation({
+    mutationFn: async (data: SkillGroupCreate) => {
+      const response = await apiClient.post('/api/skill-groups', data);
+      return skillGroupResponseSchema.parse(response.data);
+    },
+    onSuccess: invalidate,
+    ...options,
+  });
+}
+
+export interface RenameSkillGroupVariables {
+  group: string;
+  patch: SkillGroupRename;
+}
+
+export function useRenameSkillGroup(
+  options?: Omit<
+    UseMutationOptions<SkillGroupDefinition, Error, RenameSkillGroupVariables>,
+    'mutationFn'
+  >,
+) {
+  const invalidate = useInvalidateSkillGroups();
+  return useMutation({
+    mutationFn: async ({ group, patch }: RenameSkillGroupVariables) => {
+      const response = await apiClient.patch(
+        `/api/skill-groups/${group}`,
+        patch,
+      );
+      return skillGroupResponseSchema.parse(response.data);
+    },
+    onSuccess: invalidate,
+    ...options,
+  });
+}
+
+export function useDeleteSkillGroup(
+  options?: Omit<UseMutationOptions<void, Error, string>, 'mutationFn'>,
+) {
+  const invalidate = useInvalidateSkillGroups();
+  return useMutation({
+    mutationFn: async (group: string) => {
+      await apiClient.delete(`/api/skill-groups/${group}`);
     },
     onSuccess: invalidate,
     ...options,

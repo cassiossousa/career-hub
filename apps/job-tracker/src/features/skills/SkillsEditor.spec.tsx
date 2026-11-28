@@ -105,9 +105,22 @@ describe('SkillsEditor', () => {
     expect(await screen.findByText('Save failed')).toBeInTheDocument();
   }, 30000);
 
+  it('shows the groups editor on the Groups tab', async () => {
+    renderWithProviders(<SkillsEditor />);
+    await screen.findAllByLabelText(/^Skill \d+$/);
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Groups' }));
+    expect(
+      await screen.findByRole('columnheader', { name: 'Name' }),
+    ).toBeInTheDocument();
+  }, 30000);
+
   it('edits skill and group labels and saves them', async () => {
     const user = userEvent.setup();
     renderWithProviders(<SkillsEditor />);
+    await screen.findAllByLabelText(/^Skill \d+$/);
+    await user.click(
+      screen.getByRole('tab', { name: 'Labels & localization' }),
+    );
     await screen.findByLabelText('Skill: React English');
 
     await user.clear(screen.getByLabelText('Skill: React English'));

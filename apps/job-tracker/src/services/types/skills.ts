@@ -9,6 +9,15 @@ export type SkillCreate = Wire<Schemas['SkillCreate']>;
 
 export type SkillPatch = Wire<Schemas['SkillPatch']>;
 
+/** Canonical skill-group catalog row (mirrors GET /api/skill-groups). */
+export type SkillGroupDefinition = Wire<Schemas['SkillGroupResponse']>;
+
+export type SkillGroupList = Wire<Schemas['SkillGroupListResponse']>;
+
+export type SkillGroupCreate = Wire<Schemas['SkillGroupCreate']>;
+
+export type SkillGroupRename = Wire<Schemas['SkillGroupRename']>;
+
 /** Per-locale display labels for one skill group (mirrors GET /api/skill-group-labels). */
 export type SkillGroupLabels = Wire<Schemas['SkillGroupLabelsResponse']>;
 

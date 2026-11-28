@@ -21,8 +21,16 @@ import {
 } from '@mui/material';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
-import { useSkills } from '../../services/api/skills';
-import { canonicalSkillName, skillNameKey } from '../../services/skills';
+import {
+  useSkillGroupLabels,
+  useSkillGroups,
+  useSkills,
+} from '../../services/api/skills';
+import {
+  canonicalSkillName,
+  skillGroupDisplayName,
+  skillNameKey,
+} from '../../services/skills';
 import type {
   ExperienceBullet,
   ExperienceEntry,
@@ -32,11 +40,7 @@ import type {
   ProjectEntry,
   SkillGroup,
 } from '../../services/types/portfolio';
-import {
-  LANGUAGE_NAMES,
-  LINK_KINDS,
-  SKILL_CATEGORIES,
-} from '../../services/types/portfolio';
+import { LANGUAGE_NAMES, LINK_KINDS } from '../../services/types/portfolio';
 import type {
   CertificationEntry,
   EducationEntry,
@@ -1093,18 +1097,33 @@ export function SkillGroupsEditor({
   onChange,
   disabled,
 }: SkillGroupsEditorProps) {
-  const { messages } = useTranslation();
+  const { messages, locale } = useTranslation();
   const t = messages.resumes.skillGroups;
   const skillsQuery = useSkills();
+  const groupsQuery = useSkillGroups();
+  const groupLabelsQuery = useSkillGroupLabels();
   const skillNames = useMemo<readonly string[]>(
     () => skillsQuery.data?.skills.map((skill) => skill.name) ?? [],
     [skillsQuery.data],
   );
+  const groups = groupsQuery.data?.groups ?? [];
+  const groupLabels = groupLabelsQuery.data?.groups ?? [];
+  const groupOptions = useMemo(() => {
+    const names = groups.map((group) => group.name);
+    // Keep a selectable option for legacy categories missing from the catalog.
+    for (const group of value ?? []) {
+      if (!names.includes(group.category)) names.push(group.category);
+    }
+    return names;
+  }, [groups, value]);
 
   return (
     <EntryList<SkillGroup>
       items={value}
-      createItem={() => ({ category: 'frontend', items: [] })}
+      createItem={() => ({
+        category: groupOptions[0] ?? '',
+        items: [],
+      })}
       onChange={onChange}
       addLabel={t.add}
       disabled={disabled}
@@ -1120,9 +1139,9 @@ export function SkillGroupsEditor({
                 update('category', e.target.value);
               }}
             >
-              {SKILL_CATEGORIES.map((category) => (
+              {groupOptions.map((category) => (
                 <MenuItem key={category} value={category}>
-                  {category}
+                  {skillGroupDisplayName(category, groupLabels, locale)}
                 </MenuItem>
               ))}
             </Select>

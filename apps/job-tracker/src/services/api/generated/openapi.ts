@@ -849,6 +849,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/skill-groups': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Skill Groups */
+    get: operations['list_skill_groups_api_skill_groups_get'];
+    put?: never;
+    /** Create Skill Group */
+    post: operations['create_skill_group_api_skill_groups_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/skill-groups/{group}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Skill Group */
+    delete: operations['delete_skill_group_api_skill_groups__group__delete'];
+    options?: never;
+    head?: never;
+    /** Rename Skill Group */
+    patch: operations['rename_skill_group_api_skill_groups__group__patch'];
+    trace?: never;
+  };
   '/api/skills': {
     parameters: {
       query?: never;
@@ -1277,7 +1313,8 @@ export interface components {
     };
     /** DerivedSkillGroupResponse */
     DerivedSkillGroupResponse: {
-      category: components['schemas']['SkillCategory'];
+      /** Category */
+      category: string;
       /** Items */
       items: components['schemas']['DerivedSkillResponse'][];
     };
@@ -2017,6 +2054,11 @@ export interface components {
       projects?: components['schemas']['ProjectEntrySchema'][];
       /** Skillgroups */
       skillGroups?: components['schemas']['SkillGroupSchema'][];
+      /**
+       * Summary
+       * @default
+       */
+      summary?: string;
     };
     /**
      * PortfolioDocument
@@ -2038,6 +2080,11 @@ export interface components {
       projects?: components['schemas']['ProjectEntrySchema'][];
       /** Skillgroups */
       skillGroups?: components['schemas']['SkillGroupSchema'][];
+      /**
+       * Summary
+       * @default
+       */
+      summary?: string;
     };
     /** PortfolioFiltersSchema */
     PortfolioFiltersSchema: {
@@ -2324,21 +2371,10 @@ export interface components {
        */
       updatedAt: string;
     };
-    /**
-     * SkillCategory
-     * @description Career-hub skill categories.
-     * @enum {string}
-     */
-    SkillCategory:
-      | 'frontend'
-      | 'backend'
-      | 'databases'
-      | 'distributed'
-      | 'cloud'
-      | 'testing';
     /** SkillCreate */
     SkillCreate: {
-      group: components['schemas']['SkillCategory'];
+      /** Group */
+      group: string;
       /** Labels */
       labels?: {
         [key: string]: string;
@@ -2360,6 +2396,11 @@ export interface components {
      * @enum {string}
      */
     SkillEvidenceSource: 'experience' | 'project';
+    /** SkillGroupCreate */
+    SkillGroupCreate: {
+      /** Name */
+      name: string;
+    };
     /** SkillGroupLabelsListResponse */
     SkillGroupLabelsListResponse: {
       /** Groups */
@@ -2367,7 +2408,8 @@ export interface components {
     };
     /** SkillGroupLabelsResponse */
     SkillGroupLabelsResponse: {
-      group: components['schemas']['SkillCategory'];
+      /** Group */
+      group: string;
       /** Labels */
       labels: {
         [key: string]: string;
@@ -2380,9 +2422,39 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** SkillGroupListResponse */
+    SkillGroupListResponse: {
+      /** Groups */
+      groups: components['schemas']['SkillGroupResponse'][];
+    };
+    /** SkillGroupRename */
+    SkillGroupRename: {
+      /** Name */
+      name: string;
+    };
+    /** SkillGroupResponse */
+    SkillGroupResponse: {
+      /**
+       * Createdat
+       * Format: date-time
+       */
+      createdAt: string;
+      /** Name */
+      name: string;
+      /** Position */
+      position: number;
+      /** Skillcount */
+      skillCount: number;
+      /**
+       * Updatedat
+       * Format: date-time
+       */
+      updatedAt: string;
+    };
     /** SkillGroupSchema */
     SkillGroupSchema: {
-      category: components['schemas']['SkillCategory'];
+      /** Category */
+      category: string;
       /** Items */
       items?: string[];
     };
@@ -2395,7 +2467,8 @@ export interface components {
     };
     /** SkillPatch */
     SkillPatch: {
-      group?: components['schemas']['SkillCategory'] | null;
+      /** Group */
+      group?: string | null;
       /** Labels */
       labels?: {
         [key: string]: string;
@@ -2410,7 +2483,8 @@ export interface components {
        * Format: date-time
        */
       createdAt: string;
-      group: components['schemas']['SkillCategory'];
+      /** Group */
+      group: string;
       /** Id */
       id: number;
       /** Labels */
@@ -6320,6 +6394,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Payload too large */
       413: {
         headers: {
@@ -7124,7 +7207,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        group: components['schemas']['SkillCategory'];
+        group: string;
       };
       cookie?: never;
     };
@@ -7154,6 +7237,294 @@ export interface operations {
       };
       /** @description Missing or invalid API key */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Payload too large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_skill_groups_api_skill_groups_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SkillGroupListResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  create_skill_group_api_skill_groups_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SkillGroupCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SkillGroupResponse'];
+        };
+      };
+      /** @description Malformed JSON body */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Payload too large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  delete_skill_group_api_skill_groups__group__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        group: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  rename_skill_group_api_skill_groups__group__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        group: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SkillGroupRename'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SkillGroupResponse'];
+        };
+      };
+      /** @description Malformed JSON body */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -7193,7 +7564,7 @@ export interface operations {
   list_skills_api_skills_get: {
     parameters: {
       query?: {
-        group?: components['schemas']['SkillCategory'] | null;
+        group?: string | null;
         limit?: number;
         offset?: number;
       };

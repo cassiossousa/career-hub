@@ -10,14 +10,9 @@ import type { IngestionRun } from '../services/types/ingestion';
 import type { Interview } from '../services/types/interview';
 import type { Job, JobCreate } from '../services/types/job';
 import type { Offer } from '../services/types/offer';
-import type {
-  Portfolio,
-  PortfolioContent,
-  SkillCategory,
-} from '../services/types/portfolio';
-import { SKILL_CATEGORIES } from '../services/types/portfolio';
+import type { Portfolio, PortfolioContent } from '../services/types/portfolio';
 import type { Resume } from '../services/types/resume';
-import type { Skill } from '../services/types/skills';
+import type { Skill, SkillGroupDefinition } from '../services/types/skills';
 
 const daysAgo = (days: number) =>
   new Date(Date.now() - days * 86400000).toISOString();
@@ -760,6 +755,9 @@ const enContent: PortfolioContent = {
       },
     ],
   },
+  summary:
+    'Frontend engineer with 8+ years building design systems and ' +
+    'accessible React applications.',
   experience: [
     {
       company: 'Acme Corp',
@@ -783,15 +781,7 @@ const enContent: PortfolioContent = {
   skillGroups: [
     {
       category: 'frontend',
-      items: ['React', 'TypeScript', 'JavaScript', 'CSS', 'Accessibility'],
-    },
-    {
-      category: 'backend',
-      items: ['Node.js', 'PostgreSQL', 'REST'],
-    },
-    {
-      category: 'cloud',
-      items: ['AWS', 'Docker'],
+      items: ['React', 'TypeScript'],
     },
   ],
   projects: [
@@ -901,7 +891,25 @@ export const seedResumeDraft: Resume = {
   updatedAt: daysAgo(1),
 };
 
-const SEED_SKILL_ENTRIES: readonly (readonly [string, SkillCategory])[] = [
+export const SEED_SKILL_GROUP_NAMES = [
+  'frontend',
+  'backend',
+  'databases',
+  'distributed',
+  'cloud',
+  'testing',
+] as const;
+
+export const seedSkillGroups: SkillGroupDefinition[] =
+  SEED_SKILL_GROUP_NAMES.map((name, index) => ({
+    name,
+    position: index,
+    skillCount: 0,
+    createdAt: daysAgo(30),
+    updatedAt: daysAgo(1),
+  }));
+
+const SEED_SKILL_ENTRIES: readonly (readonly [string, string])[] = [
   ['React', 'frontend'],
   ['TypeScript', 'frontend'],
   ['JavaScript', 'frontend'],
@@ -965,8 +973,8 @@ export const seedSkills: Skill[] = SEED_SKILL_ENTRIES.map(
   }),
 );
 
-export const seedSkillGroupLabels = SKILL_CATEGORIES.map((group, index) => ({
-  group,
+export const seedSkillGroupLabels = seedSkillGroups.map((group, index) => ({
+  group: group.name,
   labels:
     index === 0
       ? { en: 'Frontend', 'pt-BR': 'Front-end' }

@@ -369,7 +369,6 @@ export interface Translation {
       demoUrl: string;
       category: string;
       stars: string;
-      featured: string;
       technologies: string;
       topics: string;
     };

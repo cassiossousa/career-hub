@@ -15,7 +15,6 @@ import {
   MenuItem,
   Select,
   Stack,
-  Switch,
   TextField,
   Typography,
 } from '@mui/material';
@@ -1019,18 +1018,6 @@ export function ProjectEditor({
       disabled={disabled}
       renderItem={(entry, update) => (
         <>
-          <FormControlLabel
-            control={
-              <Switch
-                checked={entry.featured ?? false}
-                disabled={disabled}
-                onChange={(e) => {
-                  update('featured', e.target.checked);
-                }}
-              />
-            }
-            label={t.featured}
-          />
           <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
             <BoundFields
               entry={entry}

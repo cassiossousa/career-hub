@@ -442,7 +442,6 @@ const ptBR: Translation = {
       demoUrl: 'URL da demo',
       category: 'Categoria',
       stars: 'Estrelas',
-      featured: 'Destaque',
       technologies: 'Tecnologias',
       topics: 'Tópicos',
     },

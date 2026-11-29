@@ -360,13 +360,10 @@ describe('LanguageEditor', () => {
 });
 
 describe('ProjectEditor', () => {
-  it('toggles featured and adds entries', async () => {
+  it('adds entries', async () => {
     const user = userEvent.setup();
     const { Harness, calls } = makeHarness([projectEntry], ProjectEditor);
     renderWithProviders(<Harness />);
-
-    await user.click(screen.getByRole('switch'));
-    expect(lastCall(calls)[0]?.featured).toBe(false);
 
     await user.click(screen.getByRole('button', { name: /add project/i }));
     expect(lastCall(calls)).toHaveLength(2);

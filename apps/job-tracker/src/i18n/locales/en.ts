@@ -442,7 +442,6 @@ const en: Translation = {
       demoUrl: 'Demo URL',
       category: 'Category',
       stars: 'Stars',
-      featured: 'Featured',
       technologies: 'Technologies',
       topics: 'Topics',
     },

@@ -373,7 +373,7 @@ const ptBR: Translation = {
       summary: 'Resumo',
       experience: 'Experiência',
       projects: 'Projetos',
-      skillGroups: 'Grupos de habilidades',
+      skillGroups: 'Habilidades Técnicas',
       education: 'Formação',
       certifications: 'Certificações',
       languages: 'Idiomas',

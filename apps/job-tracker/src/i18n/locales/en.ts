@@ -373,7 +373,7 @@ const en: Translation = {
       summary: 'Summary',
       experience: 'Experience',
       projects: 'Projects',
-      skillGroups: 'Skill groups',
+      skillGroups: 'Technical Skills',
       education: 'Education',
       certifications: 'Certifications',
       languages: 'Languages',

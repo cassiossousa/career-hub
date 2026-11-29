@@ -23,7 +23,7 @@ const ALL_SECTIONS = [
   'Summary',
   'Experience',
   'Projects',
-  'Skill groups',
+  'Technical Skills',
   'Education',
   'Certifications',
   'Languages',

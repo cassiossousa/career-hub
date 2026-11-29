@@ -58,8 +58,6 @@ const en: Translation = {
 
   projects: {
     title: 'Projects',
-    description:
-      'Selected projects demonstrating system design, frontend architecture, and scalable product development.',
     notFound: 'Project not found',
     backToProjects: 'Back to projects',
     highlights: 'Highlights',

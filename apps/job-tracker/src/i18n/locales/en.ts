@@ -31,7 +31,6 @@ const en: Translation = {
     jobsThisWeek: 'Jobs This Week',
     jobsThisMonth: 'Jobs This Month',
     filterBar: {
-      title: 'Filters',
       level: 'Level',
       location: 'Location',
       area: 'Area',
@@ -122,6 +121,7 @@ const en: Translation = {
     viewPosting: 'View posting',
     viewApplication: 'View application',
     trackedOnly: 'Tracked only',
+    salaryRangeOnly: 'Salary range only',
     rankByMatch: 'Rank by match',
     matchScore: 'Match {score}%',
     duplicatesTitle: 'Possible duplicate postings',
@@ -130,7 +130,6 @@ const en: Translation = {
     appliedConfirmTitle: 'Mark as applied?',
     appliedConfirmBody:
       'This records that you applied on the company site and locks the tailored resume for this job. You can still review it, but not edit it.',
-    editResume: 'Edit resume',
   },
 
   match: {
@@ -143,7 +142,6 @@ const en: Translation = {
     requirementMatched: 'Requirement met',
     requirementMissing: 'Requirement not met',
     requirementsMet: '{met} of {total} requirements met',
-    weight: 'Weight',
     weightShort: 'w{weight}',
     scoreMeaning:
       "Share of this job's requirements your resume covers — higher is better.",
@@ -228,9 +226,7 @@ const en: Translation = {
     jobFallback: 'Job #{id}',
     company: 'Company',
     followUp: 'Follow-up',
-    viewJob: 'View job',
     viewApplication: 'View application',
-    resume: 'Resume',
     filterAll: 'All',
     followUpDue: 'Due',
     followUpUpcoming: 'Upcoming',
@@ -249,15 +245,12 @@ const en: Translation = {
       activity: 'Activity',
     },
     overview: {
-      job: 'Job',
       company: 'Company',
-      viewPosting: 'View posting',
       appliedAt: 'Applied at',
       statusChangedAt: 'Status changed',
       followUp: 'Follow-up',
       followUpHint: 'Get a reminder to follow up on this application.',
       notes: 'Notes',
-      tags: 'Tags',
       save: 'Save changes',
     },
     coverLetter: {
@@ -299,16 +292,12 @@ const en: Translation = {
       name: 'Name',
       role: 'Role',
       email: 'Email',
-      phone: 'Phone',
-      linkedin: 'LinkedIn',
       company: 'Company',
-      notes: 'Notes',
       primary: 'Primary',
       linkExisting: 'Link existing contact',
       createNew: 'New contact',
       attach: 'Link',
       detach: 'Unlink',
-      linkedCount: '{count} linked',
       save: 'Save contact',
       nameRequired: 'Contact name is required.',
     },
@@ -434,7 +423,6 @@ const en: Translation = {
     projects: {
       add: 'Add project',
       slug: 'Slug',
-      slugHint: 'URL-safe identifier, e.g. my-project',
       title: 'Title',
       summary: 'Summary',
       highlights: 'Highlights',
@@ -486,13 +474,6 @@ const en: Translation = {
       projects: 'Projects',
       languages: 'Languages',
     },
-    basics: {
-      fullName: 'Full Name',
-      headline: 'Headline',
-      subtitle: 'Subtitle',
-      location: 'Location',
-      links: 'Links',
-    },
     languages: {
       add: 'Add language',
       language: 'Language',
@@ -501,7 +482,6 @@ const en: Translation = {
       proficiencyFor: '{locale} proficiency',
     },
     save: 'Save Portfolio',
-    cancel: 'Cancel',
   },
 
   skills: {
@@ -617,7 +597,6 @@ const en: Translation = {
       optional: 'Optional',
       uncategorized: 'General',
       noFields: 'No form fields were extracted for this run.',
-      preview: 'Preview',
       approve: 'Approve',
       markSubmitted: 'Mark as submitted',
       reject: 'Reject',
@@ -631,8 +610,6 @@ const en: Translation = {
       runError: 'Run error',
       result: 'Result',
       submittedAt: 'Submitted at',
-      attempt: 'Attempt',
-      viewJob: 'View job',
       latestRun: 'Latest auto-apply run',
       viewRun: 'Review run',
       approveHint:
@@ -704,14 +681,12 @@ const en: Translation = {
     view: 'View',
     back: 'Back',
     next: 'Next',
-    previous: 'Previous',
     deleteItem: 'Delete {item}',
     undo: 'Undo',
     discardTitle: 'Discard changes?',
     discardBody:
       'You have unsaved changes. If you leave now, they will be lost.',
     discardConfirm: 'Discard',
-    keepEditing: 'Keep editing',
     locales: {
       en: 'English',
       'pt-BR': 'Português',

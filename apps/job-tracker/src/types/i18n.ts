@@ -63,7 +63,6 @@ export interface Translation {
     jobsThisWeek: string;
     jobsThisMonth: string;
     filterBar: {
-      title: string;
       level: string;
       location: string;
       area: string;
@@ -117,6 +116,7 @@ export interface Translation {
     viewPosting: string;
     viewApplication: string;
     trackedOnly: string;
+    salaryRangeOnly: string;
     rankByMatch: string;
     matchScore: string;
     duplicatesTitle: string;
@@ -124,7 +124,6 @@ export interface Translation {
     markApplied: string;
     appliedConfirmTitle: string;
     appliedConfirmBody: string;
-    editResume: string;
   };
 
   match: {
@@ -137,7 +136,6 @@ export interface Translation {
     requirementMatched: string;
     requirementMissing: string;
     requirementsMet: string;
-    weight: string;
     weightShort: string;
     scoreMeaning: string;
     moreTerms: string;
@@ -193,9 +191,7 @@ export interface Translation {
     jobFallback: string;
     company: string;
     followUp: string;
-    viewJob: string;
     viewApplication: string;
-    resume: string;
     filterAll: string;
     followUpDue: string;
     followUpUpcoming: string;
@@ -214,15 +210,12 @@ export interface Translation {
       activity: string;
     };
     overview: {
-      job: string;
       company: string;
-      viewPosting: string;
       appliedAt: string;
       statusChangedAt: string;
       followUp: string;
       followUpHint: string;
       notes: string;
-      tags: string;
       save: string;
     };
     coverLetter: {
@@ -254,16 +247,12 @@ export interface Translation {
       name: string;
       role: string;
       email: string;
-      phone: string;
-      linkedin: string;
       company: string;
-      notes: string;
       primary: string;
       linkExisting: string;
       createNew: string;
       attach: string;
       detach: string;
-      linkedCount: string;
       save: string;
       nameRequired: string;
     };
@@ -361,7 +350,6 @@ export interface Translation {
     projects: {
       add: string;
       slug: string;
-      slugHint: string;
       title: string;
       summary: string;
       highlights: string;
@@ -404,13 +392,6 @@ export interface Translation {
       projects: string;
       languages: string;
     };
-    basics: {
-      fullName: string;
-      headline: string;
-      subtitle: string;
-      location: string;
-      links: string;
-    };
     languages: {
       add: string;
       language: string;
@@ -419,7 +400,6 @@ export interface Translation {
       proficiencyFor: string;
     };
     save: string;
-    cancel: string;
   };
 
   skills: {
@@ -494,7 +474,6 @@ export interface Translation {
       optional: string;
       uncategorized: string;
       noFields: string;
-      preview: string;
       approve: string;
       markSubmitted: string;
       reject: string;
@@ -508,8 +487,6 @@ export interface Translation {
       runError: string;
       result: string;
       submittedAt: string;
-      attempt: string;
-      viewJob: string;
       latestRun: string;
       viewRun: string;
       approveHint: string;
@@ -572,13 +549,11 @@ export interface Translation {
     view: string;
     back: string;
     next: string;
-    previous: string;
     deleteItem: string;
     undo: string;
     discardTitle: string;
     discardBody: string;
     discardConfirm: string;
-    keepEditing: string;
     locales: Record<Locale, string>;
     errors: {
       unauthorized: string;

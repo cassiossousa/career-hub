@@ -61,7 +61,6 @@ export interface Translation {
 
   projects: {
     title: string;
-    description: string;
     notFound: string;
     backToProjects: string;
     highlights: string;

@@ -31,7 +31,6 @@ const ptBR: Translation = {
     jobsThisWeek: 'Vagas Esta Semana',
     jobsThisMonth: 'Vagas Este Mês',
     filterBar: {
-      title: 'Filtros',
       level: 'Nível',
       location: 'Localização',
       area: 'Área',
@@ -122,6 +121,7 @@ const ptBR: Translation = {
     viewPosting: 'Ver vaga',
     viewApplication: 'Ver candidatura',
     trackedOnly: 'Apenas acompanhadas',
+    salaryRangeOnly: 'Apenas faixa salarial',
     rankByMatch: 'Ordenar por compatibilidade',
     matchScore: 'Compatibilidade {score}%',
     duplicatesTitle: 'Possíveis vagas duplicadas',
@@ -130,7 +130,6 @@ const ptBR: Translation = {
     appliedConfirmTitle: 'Marcar como aplicada?',
     appliedConfirmBody:
       'Isso registra que você se candidatou no site da empresa e bloqueia o currículo personalizado desta vaga. Você ainda pode visualizá-lo, mas não editá-lo.',
-    editResume: 'Editar currículo',
   },
 
   match: {
@@ -143,7 +142,6 @@ const ptBR: Translation = {
     requirementMatched: 'Requisito atendido',
     requirementMissing: 'Requisito não atendido',
     requirementsMet: '{met} de {total} requisitos atendidos',
-    weight: 'Peso',
     weightShort: 'p{weight}',
     scoreMeaning:
       'Parcela dos requisitos desta vaga que seu currículo cobre — quanto maior, melhor.',
@@ -228,9 +226,7 @@ const ptBR: Translation = {
     jobFallback: 'Vaga #{id}',
     company: 'Empresa',
     followUp: 'Follow-up',
-    viewJob: 'Ver vaga',
     viewApplication: 'Ver candidatura',
-    resume: 'Currículo',
     filterAll: 'Todas',
     followUpDue: 'Vencidos',
     followUpUpcoming: 'Próximos',
@@ -249,15 +245,12 @@ const ptBR: Translation = {
       activity: 'Atividade',
     },
     overview: {
-      job: 'Vaga',
       company: 'Empresa',
-      viewPosting: 'Ver anúncio',
       appliedAt: 'Candidatura em',
       statusChangedAt: 'Status alterado em',
       followUp: 'Follow-up',
       followUpHint: 'Receba um lembrete para acompanhar esta candidatura.',
       notes: 'Notas',
-      tags: 'Tags',
       save: 'Salvar alterações',
     },
     coverLetter: {
@@ -299,16 +292,12 @@ const ptBR: Translation = {
       name: 'Nome',
       role: 'Cargo',
       email: 'E-mail',
-      phone: 'Telefone',
-      linkedin: 'LinkedIn',
       company: 'Empresa',
-      notes: 'Notas',
       primary: 'Principal',
       linkExisting: 'Vincular contato existente',
       createNew: 'Novo contato',
       attach: 'Vincular',
       detach: 'Desvincular',
-      linkedCount: '{count} vinculados',
       save: 'Salvar contato',
       nameRequired: 'O nome do contato é obrigatório.',
     },
@@ -434,7 +423,6 @@ const ptBR: Translation = {
     projects: {
       add: 'Adicionar projeto',
       slug: 'Slug',
-      slugHint: 'Identificador para URL, ex.: meu-projeto',
       title: 'Título',
       summary: 'Resumo',
       highlights: 'Destaques',
@@ -488,13 +476,6 @@ const ptBR: Translation = {
       projects: 'Projetos',
       languages: 'Idiomas',
     },
-    basics: {
-      fullName: 'Nome Completo',
-      headline: 'Título',
-      subtitle: 'Subtítulo',
-      location: 'Localização',
-      links: 'Links',
-    },
     languages: {
       add: 'Adicionar idioma',
       language: 'Idioma',
@@ -503,7 +484,6 @@ const ptBR: Translation = {
       proficiencyFor: 'Nível em {locale}',
     },
     save: 'Salvar Portfólio',
-    cancel: 'Cancelar',
   },
 
   skills: {
@@ -620,7 +600,6 @@ const ptBR: Translation = {
       optional: 'Opcional',
       uncategorized: 'Geral',
       noFields: 'Nenhum campo de formulário foi extraído nesta execução.',
-      preview: 'Pré-visualizar',
       approve: 'Aprovar',
       markSubmitted: 'Marcar como enviada',
       reject: 'Rejeitar',
@@ -634,8 +613,6 @@ const ptBR: Translation = {
       runError: 'Erro da execução',
       result: 'Resultado',
       submittedAt: 'Enviado em',
-      attempt: 'Tentativa',
-      viewJob: 'Ver vaga',
       latestRun: 'Última execução automática',
       viewRun: 'Revisar execução',
       approveHint:
@@ -708,14 +685,12 @@ const ptBR: Translation = {
     view: 'Visualizar',
     back: 'Voltar',
     next: 'Próximo',
-    previous: 'Anterior',
     deleteItem: 'Excluir {item}',
     undo: 'Desfazer',
     discardTitle: 'Descartar alterações?',
     discardBody:
       'Você tem alterações não salvas. Se sair agora, elas serão perdidas.',
     discardConfirm: 'Descartar',
-    keepEditing: 'Continuar editando',
     locales: {
       en: 'Inglês',
       'pt-BR': 'Português',

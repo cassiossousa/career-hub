@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, HttpResponse, http } from 'msw';
+import { seedJobs } from '../../mocks/data';
 import { server } from '../../mocks/server';
 import { useFilterStore } from '../../store/filterStore';
 import {
@@ -17,6 +18,29 @@ async function renderJobListLoaded() {
   });
 }
 
+function seedJob(index: number) {
+  const job = seedJobs[index];
+  if (!job) throw new Error(`missing seed job at index ${index}`);
+  return job;
+}
+
+function salaryJob(
+  id: number,
+  title: string,
+  salaryMin: number | null,
+  salaryMax: number | null,
+) {
+  return {
+    ...seedJob(0),
+    id,
+    title,
+    salaryMin,
+    salaryMax,
+    applicationId: null,
+    applicationStatus: null,
+  };
+}
+
 describe('JobList', () => {
   beforeEach(() => {
     useFilterStore.getState().resetFilters();
@@ -25,6 +49,30 @@ describe('JobList', () => {
   it('renders jobs from the API', async () => {
     await renderJobListLoaded();
     expect(screen.getAllByText(/Frontend|Backend/).length).toBeGreaterThan(0);
+  });
+
+  it('shows only jobs with an explicit salary range when toggled', async () => {
+    const user = userEvent.setup();
+    const jobs = [
+      salaryJob(101, 'Salary Range Role', 1000, 2000),
+      salaryJob(102, 'Single Salary Role', 1000, null),
+      salaryJob(103, 'Equal Salary Role', 1000, 1000),
+    ];
+    mockApiJson('get', '/api/jobs', { jobs, total: jobs.length });
+
+    renderWithProviders(<JobList />);
+    await waitFor(() => {
+      expect(screen.getByText('Job openings (3)')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Salary range only' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Job openings (1)')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Salary Range Role')).toBeInTheDocument();
+    expect(screen.queryByText('Single Salary Role')).not.toBeInTheDocument();
+    expect(screen.queryByText('Equal Salary Role')).not.toBeInTheDocument();
   });
 
   it('shows filtered empty state with clear-filters action', async () => {

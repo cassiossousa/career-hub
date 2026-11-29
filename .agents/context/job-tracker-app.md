@@ -1,7 +1,7 @@
 ---
 area: job-tracker-app
 paths: apps/job-tracker/
-last-reviewed: 73fd8bd1c34cb487d4cfd8979b23d8dd2972490a
+last-reviewed: 502b83ad1e549105b52a543078a4b85353b4cfa7
 ---
 
 # apps/job-tracker
@@ -57,3 +57,5 @@ Personal job-application tracker SPA: applications pipeline (saved → applied �
 - Committed in `eb81c5e`: save/error feedback Alerts now render BELOW the submit buttons (not at form top) in `DocumentEditorLayout`, `EditorForm`, `PortfolioForm`, `FiltersForm`; `ResumeEditor` passes its `savedNotice` down into `ResumeForm` instead of rendering its own top-of-stack Alert. The ui-ux-guidelines skill now requires action feedback beside the triggering control.
 - Committed in `87dbdd5`: `StringListEditor` gained optional `restrictToSuggestions` — when true AND `suggestions` are provided, parsed entries that match no catalog name (via `skillNameKey`) are silently dropped instead of committed as free text. Enabled on experience-bullet `skills`, `SkillGroupsEditor` items, and portfolio `summarySkills` — all gated on the skills query having resolved so pre-load typing isn't lost. EntryEditors extracted a shared `useSkillCatalog()` hook (`skillNames` + `catalogReady`).
 - Committed in `02c0ff4`: `AccordionSection` is now CONTROLLED (`expanded` state seeded from `defaultExpanded`, `defaultExpanded` prop kept for initial state only) and renders a bottom "Collapse" `Button` (`messages.common.collapse`, new i18n key en/pt-BR) inside `AccordionDetails` so long sections close without scrolling up. Reuse this component for new editor sections rather than hand-rolling accordions.
+- In progress (uncommitted): `JobList` gains a second client-side view toggle `salaryRangeOnly` (`ToggleChip`, label `messages.jobs.salaryRangeOnly`, en/pt-BR) that filters via new `services/jobMeta.ts` helper `hasExplicitSalaryRange(job)` (true only when salaryMin/salaryMax are both non-null and differ); `filteredJobs` is now a `useMemo` combining `trackedOnly` + `salaryRangeOnly`, and the empty-state `clearViewFilters` resets BOTH store filters and both local toggles — new local view state must be wired into that reset. Same file: `formatJobSalary` now collapses equal min/max bounds to a single value. `jobMeta.spec.ts` + `JobList.spec.tsx` cover the helpers.
+- In progress (uncommitted, same batch): `Recommendations` `JobCard`s are now clickable — `onClick` navigates via `useNavigate` to `routePaths.jobDetail(id)` (spec asserts pathname `/jobs/:id` via a `PathnameProbe`); unused `src/App.css` deleted. Stale i18n leaves trimmed in both apps ahead of the new `check:i18n` dead-key gate (see `monorepo.md`).

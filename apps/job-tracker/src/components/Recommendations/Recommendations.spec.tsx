@@ -1,5 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
+import { useLocation } from 'react-router-dom';
 import { seedJobs } from '../../mocks/data';
 import { server } from '../../mocks/server';
 import { useFilterStore } from '../../store/filterStore';
@@ -10,6 +12,11 @@ import {
   renderWithProviders,
 } from '../../test/TestUtils';
 import { Recommendations } from './Recommendations';
+
+function PathnameProbe() {
+  const { pathname } = useLocation();
+  return <div data-testid="pathname">{pathname}</div>;
+}
 
 describe('Recommendations', () => {
   beforeEach(() => {
@@ -24,6 +31,31 @@ describe('Recommendations', () => {
       ).toBeInTheDocument();
     });
     expectJobTitlesRendered();
+  });
+
+  it('navigates to the job detail page when a card is clicked', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <>
+        <Recommendations />
+        <PathnameProbe />
+      </>,
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Recommended|recommendations/i),
+      ).toBeInTheDocument();
+    });
+    const card = screen
+      .getAllByRole('button')
+      .find((el) => el.textContent.includes('Frontend Developer'));
+    if (!card) throw new Error('expected a job card button');
+    await user.click(card);
+    await waitFor(() => {
+      expect(screen.getByTestId('pathname').textContent).toMatch(
+        /^\/jobs\/\d+$/,
+      );
+    });
   });
 
   it('shows an error state when the request fails', async () => {

@@ -1,5 +1,5 @@
 import { Button, Stack, Typography } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
@@ -12,6 +12,7 @@ import {
 import { JobCard } from '../JobCard/JobCard';
 
 export function Recommendations() {
+  const navigate = useNavigate();
   const { messages } = useTranslation();
   const { level, location, area, remoteOnly, maxAgeDays, search } =
     useFilterStore();
@@ -50,7 +51,13 @@ export function Recommendations() {
             </Typography>
             <Stack spacing={2}>
               {(visibleJobs ?? page.jobs).slice(0, 5).map((job) => (
-                <JobCard key={job.id} job={job} />
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  onClick={() => {
+                    void navigate(routePaths.jobDetail(job.id.toString()));
+                  }}
+                />
               ))}
             </Stack>
             <Button

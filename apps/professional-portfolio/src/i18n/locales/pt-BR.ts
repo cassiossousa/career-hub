@@ -58,8 +58,6 @@ const pt: Translation = {
 
   projects: {
     title: 'Projetos',
-    description:
-      'Projetos selecionados demonstrando arquitetura de frontend, design de sistemas e desenvolvimento de produtos escaláveis.',
     notFound: 'Projeto não encontrado',
     backToProjects: 'Voltar aos projetos',
     highlights: 'Destaques',

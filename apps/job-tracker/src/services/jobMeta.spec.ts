@@ -1,4 +1,9 @@
-import { formatJobSalary, isJobStale, JOB_STALE_AFTER_DAYS } from './jobMeta';
+import {
+  formatJobSalary,
+  hasExplicitSalaryRange,
+  isJobStale,
+  JOB_STALE_AFTER_DAYS,
+} from './jobMeta';
 import type { Job } from './types/job';
 
 function makeJob(overrides: Partial<Job> = {}): Job {
@@ -67,5 +72,31 @@ describe('formatJobSalary', () => {
     expect(
       formatJobSalary(makeJob({ salaryMax: 9000, currency: 'BRL' })),
     ).toMatch(/BRL 9[.,]000/);
+  });
+
+  it('collapses equal bounds to a single value', () => {
+    const equalBounds = formatJobSalary(
+      makeJob({ salaryMin: 5000, salaryMax: 5000, currency: 'USD' }),
+    );
+    const singleBound = formatJobSalary(
+      makeJob({ salaryMin: 5000, currency: 'USD' }),
+    );
+
+    expect(equalBounds).toBe(singleBound);
+    expect(equalBounds).not.toContain('–');
+  });
+});
+
+describe('hasExplicitSalaryRange', () => {
+  it('returns true only when both bounds differ', () => {
+    expect(
+      hasExplicitSalaryRange(makeJob({ salaryMin: 1000, salaryMax: 2000 })),
+    ).toBe(true);
+    expect(
+      hasExplicitSalaryRange(makeJob({ salaryMin: 1000, salaryMax: 1000 })),
+    ).toBe(false);
+    expect(hasExplicitSalaryRange(makeJob({ salaryMin: 1000 }))).toBe(false);
+    expect(hasExplicitSalaryRange(makeJob({ salaryMax: 2000 }))).toBe(false);
+    expect(hasExplicitSalaryRange(makeJob())).toBe(false);
   });
 });

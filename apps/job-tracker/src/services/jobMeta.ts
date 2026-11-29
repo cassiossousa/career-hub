@@ -20,11 +20,17 @@ export function isJobStale(job: Job): boolean {
   return ageMs > JOB_STALE_AFTER_DAYS * 86400000;
 }
 
+export function hasExplicitSalaryRange(job: Job): boolean {
+  const { salaryMin, salaryMax } = job;
+  return salaryMin !== null && salaryMax !== null && salaryMin !== salaryMax;
+}
+
 export function formatJobSalary(job: Job): string | null {
   const { salaryMin, salaryMax, currency } = job;
   if (salaryMin === null && salaryMax === null) return null;
   const format = (value: number) => `${currency} ${value.toLocaleString()}`;
   if (salaryMin !== null && salaryMax !== null) {
+    if (salaryMin === salaryMax) return format(salaryMin);
     return `${format(salaryMin)} – ${format(salaryMax)}`;
   }
   const value = salaryMin ?? salaryMax;

@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ content/ docs/ .agents/ .devin/
-last-reviewed: 73fd8bd1c34cb487d4cfd8979b23d8dd2972490a
+last-reviewed: 502b83ad1e549105b52a543078a4b85353b4cfa7
 ---
 
 # Monorepo root
@@ -17,11 +17,11 @@ npm workspaces (`apps/*`, `packages/*`), Node >= 22.12 (`.nvmrc` = 24), npm 11.x
 - **CI** (`.github/workflows/ci.yml`): `verify:all` on every push/PR + PR-scoped `check:mutate:diff`/`check:visual-baseline` + dedicated `e2e` job (Playwright container `mcr.microsoft.com/playwright:v1.65.1-noble`). On green `main` runs, `npm run package:vercel` emits Vercel Build Output API artifacts.
 - **Manual deep** `npm run audit:deep` → `scripts/audit-runtime.mjs`: portfolio-only runtime checks (arch spec → Playwright smoke/WCAG/resilience/visual → memlab leak check → Lighthouse budgets).
 
-`verify:all` additionally enforces `check:bundle` (gzip budgets + `.bundle-baseline.json` delta ratchet), `check:clones` (jscpd), `check:case` (git-index vs disk casing), `check:api-mocks`, `check:mock-contract`, `check:content` (frontmatter schema/locales/non-empty bodies over the synced `content/` MDX tree — `check-content.mjs` reads the portfolio's `LOCALES` const as source of truth), `check:audit` (prod deps), and per-workspace Jest coverage behind single package-wide `global` floors.
+`verify:all` additionally enforces `check:bundle` (gzip budgets + `.bundle-baseline.json` delta ratchet), `check:clones` (jscpd), `check:case` (git-index vs disk casing), `check:api-mocks`, `check:mock-contract`, `check:content` (frontmatter schema/locales/non-empty bodies over the synced `content/` MDX tree — `check-content.mjs` reads the portfolio's `LOCALES` const as source of truth), `check:i18n` (`scripts/check-i18n-usage.mjs` — AST-based dead-key gate: an `en.ts` dictionary leaf nothing consumes fails in either app; locale parity the other direction stays with `dictionaries.spec.ts`), `check:audit` (prod deps), and per-workspace Jest coverage behind single package-wide `global` floors.
 
 Two scripts look like gates but aren't: `check:supply-chain` (audits package-lock tarballs — registry+integrity only, manual/on-demand) and `analyze:bundle` (source-map-explorer bundle forensics). `test:changed` (`scripts/test-changed.mjs`) is a dev-loop accelerator (`jest --findRelatedTests` over working-tree changes, falls back to full suite past 100 changed files per workspace) — never wire it into gates.
 
-Falsification specs for root `scripts/*.mjs` gates live in `apps/job-tracker/src/test/` (e.g. `checkContent.spec.ts`, `checkSupplyChain.spec.ts`) via the `scriptGate.ts`/`repoRoot.ts`/`gitRepoFixture.ts` helpers — they build temp fixture repos and run the real script. New root-script gates should get a spec there.
+Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job-tracker/src/test/` (e.g. `checkContent.spec.ts`, `checkSupplyChain.spec.ts`) via the `scriptGate.ts`/`repoRoot.ts`/`gitRepoFixture.ts` helpers that build temp fixture repos, and colocated `scripts/*.spec.mjs` run under `node --test` (e.g. `check-i18n-usage.spec.mjs`, `pre-push-check.spec.mjs`). New root-script gates should get a spec in one of those styles.
 
 ## Cross-workspace rules worth remembering
 

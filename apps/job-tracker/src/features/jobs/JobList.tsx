@@ -13,6 +13,7 @@ import { JobCard } from '../../components/JobCard/JobCard';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
 import { useRankJobs } from '../../services/api/match';
+import { hasExplicitSalaryRange } from '../../services/jobMeta';
 import { useFilterStore } from '../../store/filterStore';
 import { JobDuplicates } from './JobDuplicates';
 
@@ -51,12 +52,19 @@ export function JobList() {
 
   const visibleJobs = useVisibleJobs(jobsQuery.data?.jobs, search);
   const [trackedOnly, setTrackedOnly] = useState(false);
+  const [salaryRangeOnly, setSalaryRangeOnly] = useState(false);
   const [rankByMatch, setRankByMatch] = useState(false);
 
   const baseJobs = visibleJobs ?? jobsQuery.data?.jobs;
-  const filteredJobs = trackedOnly
-    ? baseJobs?.filter((job) => job.applicationStatus != null)
-    : baseJobs;
+  const filteredJobs = useMemo(
+    () =>
+      baseJobs?.filter(
+        (job) =>
+          (!trackedOnly || job.applicationStatus != null) &&
+          (!salaryRangeOnly || hasExplicitSalaryRange(job)),
+      ),
+    [baseJobs, salaryRangeOnly, trackedOnly],
+  );
   const rankIds = rankByMatch ? (filteredJobs?.map((job) => job.id) ?? []) : [];
   const rankQuery = useRankJobs(
     rankIds,
@@ -86,18 +94,25 @@ export function JobList() {
     );
   }, [rankByMatch, scoreByJobId, filteredJobs]);
 
-  const emptyState = hasActiveFilters ? (
-    <EmptyState
-      title={messages.jobs.noJobsMatching}
-      action={
-        <Button variant="outlined" size="small" onClick={resetFilters}>
-          {messages.jobs.clearFilters}
-        </Button>
-      }
-    />
-  ) : (
-    <EmptyState title={messages.jobs.noJobs} />
-  );
+  const hasNarrowingView = trackedOnly || salaryRangeOnly;
+  const clearViewFilters = () => {
+    resetFilters();
+    setTrackedOnly(false);
+    setSalaryRangeOnly(false);
+  };
+  const emptyState =
+    hasActiveFilters || hasNarrowingView ? (
+      <EmptyState
+        title={messages.jobs.noJobsMatching}
+        action={
+          <Button variant="outlined" size="small" onClick={clearViewFilters}>
+            {messages.jobs.clearFilters}
+          </Button>
+        }
+      />
+    ) : (
+      <EmptyState title={messages.jobs.noJobs} />
+    );
 
   return (
     <Stack spacing={2}>
@@ -130,6 +145,13 @@ export function JobList() {
                   active={trackedOnly}
                   onToggle={() => {
                     setTrackedOnly((current) => !current);
+                  }}
+                />
+                <ToggleChip
+                  label={messages.jobs.salaryRangeOnly}
+                  active={salaryRangeOnly}
+                  onToggle={() => {
+                    setSalaryRangeOnly((current) => !current);
                   }}
                 />
                 <ToggleChip

@@ -697,6 +697,7 @@ const en: Translation = {
     save: 'Save',
     cancel: 'Cancel',
     close: 'Close',
+    collapse: 'Collapse',
     delete: 'Delete',
     add: 'Add',
     edit: 'Edit',

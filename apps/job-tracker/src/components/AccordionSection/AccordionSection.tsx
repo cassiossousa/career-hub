@@ -4,9 +4,11 @@ import {
   AccordionDetails,
   AccordionSummary,
   Box,
+  Button,
   Typography,
 } from '@mui/material';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import { useTranslation } from '../../i18n/Provider';
 
 interface AccordionSectionProps {
   title: string;
@@ -21,9 +23,15 @@ export function AccordionSection({
   defaultExpanded,
   children,
 }: AccordionSectionProps) {
+  const { messages } = useTranslation();
+  const [expanded, setExpanded] = useState(defaultExpanded ?? false);
+
   return (
     <Accordion
-      defaultExpanded={defaultExpanded}
+      expanded={expanded}
+      onChange={(_event, isExpanded) => {
+        setExpanded(isExpanded);
+      }}
       slotProps={{ transition: { unmountOnExit: true } }}
     >
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -36,7 +44,19 @@ export function AccordionSection({
           )}
         </Typography>
       </AccordionSummary>
-      <AccordionDetails>{children}</AccordionDetails>
+      <AccordionDetails>
+        {children}
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
+          <Button
+            size="small"
+            onClick={() => {
+              setExpanded(false);
+            }}
+          >
+            {messages.common.collapse}
+          </Button>
+        </Box>
+      </AccordionDetails>
     </Accordion>
   );
 }

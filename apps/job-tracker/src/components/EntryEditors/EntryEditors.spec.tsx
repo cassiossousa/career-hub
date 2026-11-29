@@ -117,10 +117,16 @@ function lastCall<T>(calls: T[]): T {
   return last;
 }
 
+function commitSkill(itemsInput: HTMLElement, value: string) {
+  fireEvent.change(itemsInput, { target: { value } });
+  fireEvent.keyDown(itemsInput, { key: 'Enter' });
+}
+
 function renderSkillGroupsEditor() {
+  const user = userEvent.setup();
   const { Harness, calls } = makeHarness([skillGroup], SkillGroupsEditor);
   renderWithProviders(<Harness />);
-  return { calls, itemsInput: screen.getByLabelText('Add item') };
+  return { user, calls, itemsInput: screen.getByLabelText('Add item') };
 }
 
 function setupTwoLinksBasics() {
@@ -451,8 +457,7 @@ describe('SkillGroupsEditor', () => {
 
   it('adds items to a skill group', () => {
     const { calls, itemsInput } = renderSkillGroupsEditor();
-    fireEvent.change(itemsInput, { target: { value: 'Python' } });
-    fireEvent.keyDown(itemsInput, { key: 'Enter' });
+    commitSkill(itemsInput, 'Python');
     expect(lastCall(calls)[0]?.items).toEqual([
       'React',
       'TypeScript',
@@ -461,11 +466,8 @@ describe('SkillGroupsEditor', () => {
   });
 
   it('rejects skills that are not in the catalog', async () => {
-    const user = userEvent.setup();
-    const { Harness, calls } = makeHarness([skillGroup], SkillGroupsEditor);
-    renderWithProviders(<Harness />);
+    const { user, calls, itemsInput } = renderSkillGroupsEditor();
 
-    const itemsInput = screen.getByLabelText('Add item');
     // Wait for the catalog so the restriction is active.
     await user.type(itemsInput, 'Pyth');
     await screen.findByRole('option', { name: 'Python' });
@@ -473,8 +475,7 @@ describe('SkillGroupsEditor', () => {
     fireEvent.keyDown(itemsInput, { key: 'Enter' });
 
     expect(calls).toHaveLength(0);
-    fireEvent.change(itemsInput, { target: { value: 'Python' } });
-    fireEvent.keyDown(itemsInput, { key: 'Enter' });
+    commitSkill(itemsInput, 'Python');
     expect(lastCall(calls)[0]?.items).toEqual([
       'React',
       'TypeScript',
@@ -483,11 +484,8 @@ describe('SkillGroupsEditor', () => {
   });
 
   it('suggests catalog skills and commits the picked option', async () => {
-    const user = userEvent.setup();
-    const { Harness, calls } = makeHarness([skillGroup], SkillGroupsEditor);
-    renderWithProviders(<Harness />);
+    const { user, calls, itemsInput } = renderSkillGroupsEditor();
 
-    const itemsInput = screen.getByLabelText('Add item');
     await user.type(itemsInput, 'jav');
     const option = await screen.findByRole('option', { name: 'Java' });
     await user.click(option);

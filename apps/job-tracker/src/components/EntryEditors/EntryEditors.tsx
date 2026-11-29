@@ -848,6 +848,15 @@ export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
   );
 }
 
+function useSkillCatalog() {
+  const skillsQuery = useSkills();
+  const skillNames = useMemo<readonly string[]>(
+    () => skillsQuery.data?.skills.map((skill) => skill.name) ?? [],
+    [skillsQuery.data],
+  );
+  return { skillNames, catalogReady: skillsQuery.data !== undefined };
+}
+
 interface ExperienceEditorProps {
   value: ExperienceEntry[] | undefined;
   onChange: (entries: ExperienceEntry[]) => void;
@@ -861,12 +870,7 @@ export function ExperienceEditor({
 }: ExperienceEditorProps) {
   const { messages } = useTranslation();
   const t = messages.resumes.experience;
-  const skillsQuery = useSkills();
-  const catalogNames = useMemo<readonly string[]>(
-    () => skillsQuery.data?.skills.map((skill) => skill.name) ?? [],
-    [skillsQuery.data],
-  );
-  const catalogReady = skillsQuery.data !== undefined;
+  const { skillNames: catalogNames, catalogReady } = useSkillCatalog();
   const primarySpecs: BoundFieldSpec<ExperienceEntry>[] = [
     { f: 'company', l: t.company, req: true, fw: true },
     { f: 'role', l: t.role, req: true, fw: true },
@@ -1250,14 +1254,9 @@ export function SkillGroupsEditor({
 }: SkillGroupsEditorProps) {
   const { messages, locale } = useTranslation();
   const t = messages.resumes.skillGroups;
-  const skillsQuery = useSkills();
+  const { skillNames, catalogReady } = useSkillCatalog();
   const groupsQuery = useSkillGroups();
   const groupLabelsQuery = useSkillGroupLabels();
-  const skillNames = useMemo<readonly string[]>(
-    () => skillsQuery.data?.skills.map((skill) => skill.name) ?? [],
-    [skillsQuery.data],
-  );
-  const catalogReady = skillsQuery.data !== undefined;
   const groups = groupsQuery.data?.groups;
   const groupLabels = groupLabelsQuery.data?.groups ?? [];
   const groupOptions = useMemo(() => {

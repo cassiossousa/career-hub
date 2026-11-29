@@ -701,6 +701,7 @@ const ptBR: Translation = {
     save: 'Salvar',
     cancel: 'Cancelar',
     close: 'Fechar',
+    collapse: 'Recolher',
     delete: 'Excluir',
     add: 'Adicionar',
     edit: 'Editar',

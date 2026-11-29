@@ -565,6 +565,7 @@ export interface Translation {
     save: string;
     cancel: string;
     close: string;
+    collapse: string;
     delete: string;
     add: string;
     edit: string;

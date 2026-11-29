@@ -60,6 +60,7 @@ import type {
 import type { TailoringSuggestions } from '../services/types/tailoring';
 import {
   eventsForApplication,
+  genericApplyTemplate,
   seedApplicationContacts,
   seedApplications,
   seedApplyArtifacts,
@@ -590,6 +591,39 @@ const ACTIVE_APPLY_STATUSES: ReadonlySet<ApplyRun['status']> = new Set([
   'needs_human',
 ]);
 
+/** Mirrors the backend `_PROVIDER_HOSTS` host→provider detection. */
+const APPLY_PROVIDER_HOSTS: ReadonlyArray<
+  readonly [string, ApplyRun['provider']]
+> = [
+  ['greenhouse.io', 'greenhouse'],
+  ['lever.co', 'lever'],
+  ['ashbyhq.com', 'ashby'],
+  ['workable.com', 'workable'],
+  ['smartrecruiters.com', 'smartrecruiters'],
+];
+
+/** Providers the mock ATS cannot inspect → generic checklist (ADR 0037). */
+const GENERIC_APPLY_PROVIDERS: ReadonlySet<ApplyRun['provider']> = new Set([
+  'lever',
+  'ashby',
+  'smartrecruiters',
+  'generic',
+  'unknown',
+]);
+
+function detectApplyProvider(url: string): ApplyRun['provider'] {
+  let host = '';
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return 'unknown';
+  }
+  for (const [suffix, provider] of APPLY_PROVIDER_HOSTS) {
+    if (host === suffix || host.endsWith(`.${suffix}`)) return provider;
+  }
+  return 'unknown';
+}
+
 /** Simulates the apply worker draining the queue on read (demo mode). */
 function drainApplyRuns() {
   const template = seedApplyRuns[0];
@@ -597,13 +631,16 @@ function drainApplyRuns() {
   const now = new Date().toISOString();
   applyRuns = applyRuns.map((run) => {
     if (run.status === 'queued' || run.status === 'inspecting') {
+      const generic = GENERIC_APPLY_PROVIDERS.has(run.provider);
+      const source = generic ? genericApplyTemplate : template;
       const inspected: ApplyRun = {
         ...run,
         status: 'ready_for_review',
         attempt: run.attempt + 1,
-        formFields: template.formFields,
-        proposedAnswers: { ...template.proposedAnswers },
-        artifacts: { ...template.artifacts },
+        formFields: source.formFields,
+        proposedAnswers: { ...source.proposedAnswers },
+        artifacts: { ...source.artifacts },
+        result: generic ? { formSource: 'generic' } : null,
         updatedAt: now,
       };
       for (const name of Object.keys(inspected.artifacts)) {
@@ -640,7 +677,7 @@ function markApplyRunSubmitted(run: ApplyRun, now: string): ApplyRun {
     ...run,
     status: 'submitted',
     submittedAt: now,
-    result: { submittedBy: 'manual' },
+    result: { ...run.result, submittedBy: 'manual' },
     updatedAt: now,
   };
 }
@@ -1710,12 +1747,13 @@ export const handlers = [
       );
     }
     const now = new Date().toISOString();
+    const job = jobs.find((j) => j.id === application.jobId);
     const run: ApplyRun = {
       id: nextApplyRunId++,
       applicationId: application.id,
       jobId: application.jobId,
       status: 'queued',
-      provider: 'greenhouse',
+      provider: job === undefined ? 'unknown' : detectApplyProvider(job.url),
       attempt: 0,
       formFields: [],
       proposedAnswers: {},

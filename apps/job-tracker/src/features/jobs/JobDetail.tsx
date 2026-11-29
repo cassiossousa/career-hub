@@ -47,6 +47,7 @@ export function JobDetail() {
     useCreateApplication();
   const { mutate: updateApplication, isPending: isUpdating } =
     useUpdateApplication();
+  const enqueueApply = useEnqueueApplyRun();
   const [confirmApplied, setConfirmApplied] = useState(false);
 
   const handleCreateError = () => {
@@ -74,6 +75,27 @@ export function JobDetail() {
           createApplication(
             { jobId: job.id, status: 'saved' },
             { onError: handleCreateError },
+          );
+        };
+
+        const almostApply = () => {
+          createApplication(
+            { jobId: job.id, status: 'saved' },
+            {
+              onError: handleCreateError,
+              onSuccess: (application) => {
+                enqueueApply.mutate(application.id, {
+                  onSuccess: (run) => {
+                    void navigate(routePaths.applyRun(String(run.id)));
+                  },
+                  onError: () => {
+                    void navigate(
+                      routePaths.applicationDetail(String(application.id)),
+                    );
+                  },
+                });
+              },
+            },
           );
         };
 
@@ -195,16 +217,25 @@ export function JobDetail() {
                           <Button
                             variant="outlined"
                             onClick={saveForLater}
-                            disabled={isCreating}
+                            disabled={isCreating || enqueueApply.isPending}
                           >
                             {messages.jobs.saveForLater}
                           </Button>
                           <Button
                             variant="contained"
+                            onClick={almostApply}
+                            disabled={isCreating || enqueueApply.isPending}
+                          >
+                            {enqueueApply.isPending || isCreating
+                              ? messages.apply.almostApplying
+                              : messages.apply.almostApply}
+                          </Button>
+                          <Button
+                            variant="outlined"
                             onClick={() => {
                               setConfirmApplied(true);
                             }}
-                            disabled={isCreating}
+                            disabled={isCreating || enqueueApply.isPending}
                           >
                             {messages.jobs.markApplied}
                           </Button>
@@ -282,14 +313,7 @@ function ApplicationActionRow({
         <>
           <Button
             variant="contained"
-            onClick={onMarkApplied}
-            disabled={pending}
-          >
-            {messages.jobs.markApplied}
-          </Button>
-          <Button
-            variant="outlined"
-            disabled={enqueueApply.isPending}
+            disabled={pending || enqueueApply.isPending}
             onClick={() => {
               enqueueApply.mutate(application.id, {
                 onSuccess: (run) => {
@@ -299,8 +323,11 @@ function ApplicationActionRow({
             }}
           >
             {enqueueApply.isPending
-              ? messages.apply.enqueueing
-              : messages.apply.enqueue}
+              ? messages.apply.almostApplying
+              : messages.apply.almostApply}
+          </Button>
+          <Button variant="outlined" onClick={onMarkApplied} disabled={pending}>
+            {messages.jobs.markApplied}
           </Button>
         </>
       )}

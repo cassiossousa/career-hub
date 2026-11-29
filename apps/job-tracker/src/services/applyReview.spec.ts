@@ -2,6 +2,7 @@ import {
   dirtyAnswerEdits,
   draftAnswersFromRun,
   groupFieldsBySection,
+  isGenericFormRun,
   missingRequiredFields,
 } from './applyReview';
 import type { ApplyFormField, ApplyRun } from './types/applyRun';
@@ -119,5 +120,20 @@ describe('missingRequiredFields', () => {
       },
     });
     expect(missingRequiredFields(r)).toEqual([]);
+  });
+});
+
+describe('isGenericFormRun', () => {
+  it('is true only when result.formSource is generic', () => {
+    expect(isGenericFormRun(run({ result: { formSource: 'generic' } }))).toBe(
+      true,
+    );
+    expect(isGenericFormRun(run({ result: { formSource: 'ats' } }))).toBe(
+      false,
+    );
+    expect(isGenericFormRun(run({ result: null }))).toBe(false);
+    expect(isGenericFormRun(run({ result: { submittedBy: 'manual' } }))).toBe(
+      false,
+    );
   });
 });

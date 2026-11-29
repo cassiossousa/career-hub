@@ -6,12 +6,14 @@ import { routePaths } from '../../app/routePaths';
 import { seedApplyRuns } from '../../mocks/data';
 import { server } from '../../mocks/server';
 import { renderWithProviders } from '../../test/TestUtils';
+import { ApplyRunReview } from '../apply/ApplyRunReview';
 import { JobDetail } from './JobDetail';
 
 function renderDetail(route: string) {
   return renderWithProviders(
     <Routes>
       <Route path="/jobs/:id" element={<JobDetail />} />
+      <Route path="/apply/:id" element={<ApplyRunReview />} />
     </Routes>,
     { route },
   );
@@ -88,7 +90,7 @@ describe('JobDetail', () => {
     // job 3 maps to application 3, which is 'saved'
     renderDetail(routePaths.jobDetail('3'));
     const button = await screen.findByRole('button', {
-      name: /apply with auto-apply/i,
+      name: /almost apply/i,
     });
     await user.click(button);
     await waitFor(() => {
@@ -96,11 +98,31 @@ describe('JobDetail', () => {
     });
   });
 
-  it('hides the apply button for non-saved applications', async () => {
+  it('almost apply creates a saved application, enqueues a run, and opens the review', async () => {
+    const user = userEvent.setup();
+    // job 4 has no seeded application; its URL matches no known ATS host,
+    // so the drained run carries the generic checklist (ADR 0037).
+    renderDetail(routePaths.jobDetail('4'));
+    const button = await screen.findByRole('button', {
+      name: 'Almost apply',
+    });
+    await user.click(button);
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Apply run review' },
+        { timeout: 8000 },
+      ),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/generic checklist/i)).toBeInTheDocument();
+  }, 15000);
+
+  it('hides the almost-apply action for non-saved applications', async () => {
     renderDetail(routePaths.jobDetail('1'));
     await screen.findByText('Applied', {}, { timeout: 8000 });
     expect(
-      screen.queryByRole('button', { name: /apply with auto-apply/i }),
+      screen.queryByRole('button', { name: /almost apply/i }),
     ).not.toBeInTheDocument();
   });
 });

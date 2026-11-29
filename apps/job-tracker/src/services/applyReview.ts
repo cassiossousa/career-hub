@@ -62,3 +62,14 @@ export function missingRequiredFields(run: ApplyRun): ApplyFormField[] {
         run.proposedAnswers[field.key]?.source === 'none'),
   );
 }
+
+/**
+ * True when the run's form is the backend's generic checklist rather than
+ * a real ATS inspection (ADR 0037) — the reviewer fills the employer's
+ * form by hand either way.
+ */
+export function isGenericFormRun(run: ApplyRun): boolean {
+  const result = run.result;
+  if (result === null || typeof result !== 'object') return false;
+  return result['formSource'] === 'generic';
+}

@@ -12,6 +12,7 @@ import { useJob } from '../../services/api/jobs';
 import {
   dirtyAnswerEdits,
   draftAnswersFromRun,
+  isGenericFormRun,
 } from '../../services/applyReview';
 import type { ApplyRun } from '../../services/types/applyRun';
 import { ApplyAnswersCard } from './ApplyAnswersCard';
@@ -163,6 +164,10 @@ export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
             ? redraftMutation.error.message
             : messages.common.error}
         </Alert>
+      )}
+
+      {isGenericFormRun(run) && (
+        <Alert severity="info">{messages.apply.review.genericNotice}</Alert>
       )}
 
       <ApplyAnswersCard

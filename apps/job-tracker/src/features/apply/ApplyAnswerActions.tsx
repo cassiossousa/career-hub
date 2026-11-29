@@ -12,7 +12,7 @@ import type {
 interface ApplyAnswerActionsProps {
   field: ApplyFormField;
   value: string;
-  proposed: ProposedAnswer;
+  proposed: ProposedAnswer | undefined;
   disabled: boolean;
   onRedraft: ((key: string) => void) | undefined;
 }
@@ -27,12 +27,15 @@ export function ApplyAnswerActions({
 }: ApplyAnswerActionsProps) {
   const { messages } = useTranslation();
   const { copy, copied } = useClipboard();
+  const caption =
+    proposed !== undefined && proposed.source !== 'manual'
+      ? `${messages.apply.sources[proposed.source]} · ${Math.round(proposed.confidence * 100)}%`
+      : '';
 
   return (
     <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
       <Typography variant="caption" color="text.secondary" sx={{ flexGrow: 1 }}>
-        {messages.apply.sources[proposed.source]} ·{' '}
-        {Math.round(proposed.confidence * 100)}%
+        {caption}
       </Typography>
       {value.trim() !== '' && field.kind !== 'file' && (
         <IconButton
@@ -51,7 +54,7 @@ export function ApplyAnswerActions({
           )}
         </IconButton>
       )}
-      {proposed.source === 'ai' && onRedraft !== undefined && (
+      {proposed?.source === 'ai' && onRedraft !== undefined && (
         <IconButton
           size="small"
           aria-label={`${messages.apply.review.redraftField}: ${field.label}`}

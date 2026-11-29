@@ -555,8 +555,8 @@ const ptBR: Translation = {
       'Nenhuma execução ainda — enfileire a partir de uma candidatura salva.',
     reviewTitle: 'Revisão de candidatura',
     notFound: 'Execução de candidatura não encontrada.',
-    enqueue: 'Candidatar automaticamente',
-    enqueueing: 'Enfileirando…',
+    almostApply: 'Quase candidatura',
+    almostApplying: 'Preparando…',
     status: {
       queued: 'Na fila',
       inspecting: 'Inspecionando',
@@ -619,6 +619,8 @@ const ptBR: Translation = {
         'Aprovar confirma suas respostas — você ainda envia a candidatura no site do empregador.',
       approvedHint:
         'Envie a candidatura no site do empregador e depois marque como enviada aqui.',
+      genericNotice:
+        'Não foi possível ler o formulário do empregador — esta é uma lista genérica. Copie cada resposta para a candidatura real e marque como enviada.',
       tailoringTitle: 'Sugestões de adequação',
       tailoringHint:
         'Sobreposição de palavras-chave entre esta vaga e o currículo enviado. Enfatize os termos correspondentes e revise os requisitos não atendidos antes de aprovar.',

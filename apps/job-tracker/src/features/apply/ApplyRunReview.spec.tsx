@@ -2,6 +2,8 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
+import { apiClient } from '../../services/api/client';
+import { applyRunResponseSchema } from '../../services/api/schemas';
 import { renderWithProviders } from '../../test/TestUtils';
 import { ApplyRunReview } from './ApplyRunReview';
 
@@ -149,6 +151,18 @@ describe('ApplyRunReview', () => {
     await expectMotivationRegenerated();
     expect(screen.getByDisplayValue('draft@example.com')).toBeInTheDocument();
   });
+
+  it('shows the generic checklist notice when the form is not inspectable', async () => {
+    // Application 10 is saved and its job URL matches no known ATS host, so
+    // the mock worker drains the run with the generic template (ADR 0037).
+    const response = await apiClient.post('/api/applications/10/apply');
+    const run = applyRunResponseSchema.parse(response.data);
+
+    renderReview(`/apply/${run.id}`);
+
+    expect(await screen.findByText(/generic checklist/i)).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Cassio Sousa')).toBeInTheDocument();
+  }, 15000);
 
   it('copies an answer to the clipboard', async () => {
     const user = userEvent.setup();

@@ -552,8 +552,8 @@ const en: Translation = {
     empty: 'No apply runs yet — enqueue one from a saved application.',
     reviewTitle: 'Apply run review',
     notFound: 'Apply run not found.',
-    enqueue: 'Apply with auto-apply',
-    enqueueing: 'Queueing…',
+    almostApply: 'Almost apply',
+    almostApplying: 'Preparing…',
     status: {
       queued: 'Queued',
       inspecting: 'Inspecting',
@@ -616,6 +616,8 @@ const en: Translation = {
         'Approving locks in your answers — you still submit the application yourself on the employer site.',
       approvedHint:
         'Submit the application on the employer site, then mark it as submitted here.',
+      genericNotice:
+        "The employer's form couldn't be read — this is a generic checklist. Copy each answer into the real application, then mark it as submitted.",
       tailoringTitle: 'Tailoring suggestions',
       tailoringHint:
         'Keyword overlap between this job and the resume being submitted. Emphasize matched terms and review unmet requirements before approving.',

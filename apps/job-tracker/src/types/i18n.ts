@@ -454,8 +454,8 @@ export interface Translation {
     empty: string;
     reviewTitle: string;
     notFound: string;
-    enqueue: string;
-    enqueueing: string;
+    almostApply: string;
+    almostApplying: string;
     status: Record<ApplyRunStatus, string>;
     providers: Record<ApplyProvider, string>;
     sources: Record<ApplyAnswerSource, string>;
@@ -491,6 +491,7 @@ export interface Translation {
       viewRun: string;
       approveHint: string;
       approvedHint: string;
+      genericNotice: string;
       tailoringTitle: string;
       tailoringHint: string;
     };

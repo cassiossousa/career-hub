@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ content/ docs/ .agents/ .devin/
-last-reviewed: 7c6ad660daa4dcb2893e06918e81172e514b3c72
+last-reviewed: 73fd8bd1c34cb487d4cfd8979b23d8dd2972490a
 ---
 
 # Monorepo root
@@ -30,6 +30,7 @@ Falsification specs for root `scripts/*.mjs` gates live in `apps/job-tracker/src
 - jscpd scans `apps/*/src`, `apps/*/e2e`, `apps/*/scripts`, `packages/ui`, and `scripts/` — duplicated blocks ≥5 lines/40 tokens fail `check:clones`.
 - Every closed string vocabulary has ONE canonical `as const` array (`check:vocab`, AST-based) — unions, zod enums, option lists, i18n Records all derive from it.
 - Raw `localStorage`/`sessionStorage` is banned outside each app's `src/app/storage.ts` (ESLint `no-restricted-syntax`).
+- ESLint runs on v10 (`eslint@10.15.0`): `eslint-plugin-jsx-a11y` still caps its `eslint` peer at `^9` upstream, so root `package.json` `overrides` pins it to `$eslint`. Do not drop that override — peer resolution breaks; re-verify lint after plugin upgrades.
 - External data (`fetch().json()`, frontmatter) must be narrowed with runtime type guards — never `as` casts.
 - The `eslint-plugin-playwright` block in `eslint.config.ts` sets `playwright/expect-expect` with an explicit `assertFunctionNames` list (`expectMainLandmarks`, `expectNoHorizontalOverflow`, `expectSkipLinkFocusesMain`, `expectDashboard`) plus `playwright/no-skipped-test` as warn with `allowConditional.skip` (committed in `f22cc99`, for platform-gated visual baselines) — custom e2e assertion helpers must be registered there or specs fail lint.
 

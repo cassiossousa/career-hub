@@ -100,6 +100,34 @@ describe('ResumePdfViewer', () => {
     );
   });
 
+  it('separates multiple header links with a bullet', () => {
+    render(
+      <ResumePdfViewer
+        document={{
+          ...FULL_DOCUMENT,
+          basics: {
+            ...FULL_DOCUMENT.basics,
+            links: [
+              { label: 'Site', url: 'https://example.com' },
+              { label: 'GitHub', url: 'https://github.com/example' },
+            ],
+          },
+        }}
+        labels={RESUME_PDF_SPEC_LABELS}
+      />,
+    );
+
+    const header = screen
+      .getByRole('heading', { name: 'Ada Lovelace' })
+      .closest('header');
+    expect(header).not.toBeNull();
+    expect(header).toHaveTextContent('•');
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/example',
+    );
+  });
+
   it('renders every populated section with its entries', () => {
     render(
       <ResumePdfViewer

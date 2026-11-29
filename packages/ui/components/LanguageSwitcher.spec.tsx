@@ -51,6 +51,21 @@ describe('LanguageSwitcher', () => {
     expect(onLocaleChange).toHaveBeenCalledWith('pt-BR');
   });
 
+  it('highlights the text label when the active locale has no flag', () => {
+    render(
+      <LanguageSwitcher
+        locale="pt-BR"
+        options={OPTIONS}
+        onLocaleChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Português' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   it('shows flag icons for flagged options and text labels otherwise', () => {
     render(
       <LanguageSwitcher

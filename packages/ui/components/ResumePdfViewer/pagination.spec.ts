@@ -82,6 +82,27 @@ describe('packPageUnits', () => {
 
   it('returns no pages for empty input', () => {
     expect(packPageUnits([], 500)).toEqual([]);
+    expect(packPageUnits([], 0)).toEqual([]);
+  });
+
+  it('skips holes in sparse unit arrays', () => {
+    // Sparse arrays can occur if a measurement pass drops a wrapper; the
+    // packer must not crash or misalign the surviving indices.
+    const units: PageUnit[] = [];
+    units[0] = block(10);
+    units[2] = block(10);
+    expect(packPageUnits(units, 1000)).toEqual([[0, 2]]);
+  });
+
+  it('charges no gap for an entry without an entryGap', () => {
+    const units: PageUnit[] = [
+      head(0, 40),
+      entry(0, 0, 100, 16),
+      { kind: 'entry', height: 100, section: 0, entry: 1 },
+    ];
+    // head40 + e100 + e100 (gap falls back to 0) = 240 fits in 250;
+    // with the default 16px gap it would be 256 and split.
+    expect(packPageUnits(units, 250)).toEqual([[0, 1, 2]]);
   });
 
   it('uses the documented block gap constant', () => {

@@ -316,6 +316,7 @@ interface ReorderableRowProps {
   index: number;
   controls: ReorderControls;
   disabled?: boolean | undefined;
+  wrap?: boolean | undefined;
   onRemove: () => void;
   children: ReactNode;
 }
@@ -324,6 +325,7 @@ function ReorderableRow({
   index,
   controls,
   disabled,
+  wrap,
   onRemove,
   children,
 }: ReorderableRowProps) {
@@ -333,7 +335,7 @@ function ReorderableRow({
       direction="row"
       spacing={1}
       sx={{
-        flexWrap: 'wrap',
+        flexWrap: wrap ? 'wrap' : 'nowrap',
         alignItems: 'center',
         borderRadius: 1,
         bgcolor: controls.isDropTarget(index) ? 'action.hover' : 'transparent',
@@ -773,6 +775,7 @@ export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
             index={index}
             controls={reorder}
             disabled={disabled}
+            wrap
             onRemove={() => {
               set(
                 'links',

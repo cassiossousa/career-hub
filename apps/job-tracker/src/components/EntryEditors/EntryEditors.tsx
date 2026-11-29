@@ -58,7 +58,6 @@ const fieldFlexWide: SxProps<Theme> = { flex: 1, minWidth: 180 };
 const fieldFlexTitle: SxProps<Theme> = { flex: 1, minWidth: 200 };
 const fieldFixed: SxProps<Theme> = { minWidth: 140 };
 const fieldNarrow: SxProps<Theme> = { minWidth: 120 };
-const fieldStars: SxProps<Theme> = { minWidth: 110 };
 
 export function useListKeys(length: number): string[] {
   const [keys, setKeys] = useState<string[]>(() =>
@@ -402,6 +401,137 @@ export function StringListEditor({
           <AddIcon fontSize="small" />
         </IconButton>
       </Stack>
+    </Stack>
+  );
+}
+
+interface StringListInputsEditorProps {
+  label: string;
+  items: string[] | undefined;
+  onChange: (items: string[]) => void;
+  addLabel: string;
+  reorderLabel: string;
+  disabled?: boolean | undefined;
+}
+
+function StringListInputsEditor({
+  label,
+  items,
+  onChange,
+  addLabel,
+  reorderLabel,
+  disabled,
+}: StringListInputsEditorProps) {
+  const list = items ?? [];
+  const keys = useListKeys(list.length);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dropIndex, setDropIndex] = useState<number | null>(null);
+
+  const move = (from: number, to: number) => {
+    const item = list[from];
+    if (item === undefined || from === to) return;
+    const next = [...list];
+    next.splice(from, 1);
+    next.splice(to, 0, item);
+    onChange(next);
+  };
+
+  return (
+    <Stack spacing={1}>
+      <Typography variant="subtitle2">{label}</Typography>
+      <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+        {list.map((item, index) => {
+          const isDropTarget =
+            dropIndex === index && dragIndex !== null && dragIndex !== index;
+          return (
+            <Stack
+              key={keys[index]}
+              component="li"
+              direction="row"
+              spacing={1}
+              sx={{
+                alignItems: 'center',
+                borderRadius: 1,
+                bgcolor: isDropTarget ? 'action.hover' : 'transparent',
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (dragIndex !== null) setDropIndex(index);
+              }}
+              onDragLeave={() => {
+                setDropIndex((current) => (current === index ? null : current));
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragIndex !== null) move(dragIndex, index);
+                setDragIndex(null);
+                setDropIndex(null);
+              }}
+            >
+              <IconButton
+                aria-label={reorderLabel}
+                disabled={disabled}
+                draggable={!disabled}
+                onDragStart={() => {
+                  setDragIndex(index);
+                }}
+                onDragEnd={() => {
+                  setDragIndex(null);
+                  setDropIndex(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowUp' && index > 0) {
+                    e.preventDefault();
+                    move(index, index - 1);
+                  } else if (e.key === 'ArrowDown' && index < list.length - 1) {
+                    e.preventDefault();
+                    move(index, index + 1);
+                  }
+                }}
+                size="small"
+                sx={{ cursor: 'grab' }}
+              >
+                <DragIndicatorIcon fontSize="small" />
+              </IconButton>
+              <TextField
+                size="small"
+                fullWidth
+                placeholder={label}
+                value={item}
+                disabled={disabled}
+                onChange={(e) => {
+                  onChange(
+                    list.map((entry, i) =>
+                      i === index ? e.target.value : entry,
+                    ),
+                  );
+                }}
+                slotProps={{
+                  htmlInput: { 'aria-label': `${label} ${index + 1}` },
+                }}
+              />
+              <RemoveButton
+                disabled={disabled}
+                onClick={() => {
+                  onChange(list.filter((_, i) => i !== index));
+                }}
+              />
+            </Stack>
+          );
+        })}
+      </Stack>
+      <Button
+        variant="text"
+        size="small"
+        startIcon={<AddIcon />}
+        disabled={disabled}
+        onClick={() => {
+          onChange([...list, '']);
+        }}
+        sx={{ alignSelf: 'flex-start' }}
+      >
+        {addLabel}
+      </Button>
     </Stack>
   );
 }
@@ -992,11 +1122,6 @@ export function ProjectEditor({
     { f: 'repoUrl', l: t.repoUrl, nul: true, sx: fieldFlexWide },
     { f: 'demoUrl', l: t.demoUrl, nul: true, sx: fieldFlexWide },
   ];
-  const metaSpecs: BoundFieldSpec<ProjectEntry>[] = [
-    { f: 'category', l: t.category, nul: true, sx: fieldFixed },
-    { f: 'stars', l: t.stars, num: true, sx: fieldStars },
-  ];
-
   return (
     <EntryList<ProjectEntry>
       items={value}
@@ -1032,24 +1157,24 @@ export function ProjectEditor({
             specs={summarySpecs}
             disabled={disabled}
           />
-          <StringListEditor
+          <StringListInputsEditor
             label={t.highlights}
             items={entry.highlights}
             onChange={(highlights) => {
               update('highlights', highlights);
             }}
+            addLabel={t.addHighlight}
+            reorderLabel={t.reorderHighlight}
+            disabled={disabled}
           />
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+          <Stack
+            direction={{ xs: 'row', sm: 'column' }}
+            sx={{ flexWrap: 'wrap', columnGap: 2, rowGap: 2 }}
+          >
             <BoundFields
               entry={entry}
               update={update}
               specs={urlSpecs}
-              disabled={disabled}
-            />
-            <BoundFields
-              entry={entry}
-              update={update}
-              specs={metaSpecs}
               disabled={disabled}
             />
           </Stack>

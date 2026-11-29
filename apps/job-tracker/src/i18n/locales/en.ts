@@ -438,10 +438,10 @@ const en: Translation = {
       title: 'Title',
       summary: 'Summary',
       highlights: 'Highlights',
+      addHighlight: 'Add highlight',
+      reorderHighlight: 'Reorder highlight',
       repoUrl: 'Repository URL',
       demoUrl: 'Demo URL',
-      category: 'Category',
-      stars: 'Stars',
       technologies: 'Technologies',
     },
     skillGroups: {

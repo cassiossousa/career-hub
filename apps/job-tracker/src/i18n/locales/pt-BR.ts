@@ -438,10 +438,10 @@ const ptBR: Translation = {
       title: 'Título',
       summary: 'Resumo',
       highlights: 'Destaques',
+      addHighlight: 'Adicionar destaque',
+      reorderHighlight: 'Reordenar destaque',
       repoUrl: 'URL do repositório',
       demoUrl: 'URL da demo',
-      category: 'Categoria',
-      stars: 'Estrelas',
       technologies: 'Tecnologias',
     },
     skillGroups: {

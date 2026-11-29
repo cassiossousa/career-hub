@@ -365,10 +365,10 @@ export interface Translation {
       title: string;
       summary: string;
       highlights: string;
+      addHighlight: string;
+      reorderHighlight: string;
       repoUrl: string;
       demoUrl: string;
-      category: string;
-      stars: string;
       technologies: string;
     };
     skillGroups: {

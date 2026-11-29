@@ -121,14 +121,14 @@ export function findDuplicateSkillName(
 }
 
 /**
- * Derives the portfolio Skills section from experience bullet tags and
- * project technologies. Only cataloged skills are grouped; unmatched tags
- * stay visible in their source fields but cannot be categorized here.
- * `groupOrder` is the catalog ordering (position); groups missing from it
- * sort last by name, mirroring the backend derivation.
+ * Derives the portfolio Skills section from summary skills, experience
+ * bullet tags, and project technologies. Only cataloged skills are grouped;
+ * unmatched tags stay visible in their source fields but cannot be
+ * categorized here. `groupOrder` is the catalog ordering (position); groups
+ * missing from it sort last by name, mirroring the backend derivation.
  */
 export function derivePortfolioSkillGroups(
-  content: Pick<PortfolioContent, 'experience' | 'projects'>,
+  content: Pick<PortfolioContent, 'summarySkills' | 'experience' | 'projects'>,
   catalog: readonly Skill[],
   groupOrder: readonly string[],
 ): SkillGroup[] {
@@ -147,6 +147,7 @@ export function derivePortfolioSkillGroups(
     itemsByCategory.set(skill.group, items);
   };
 
+  for (const tag of content.summarySkills ?? []) collect(tag);
   for (const entry of content.experience ?? []) {
     for (const bullet of entry.bullets ?? []) {
       for (const tag of bullet.skills ?? []) collect(tag);

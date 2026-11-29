@@ -2059,6 +2059,8 @@ export interface components {
        * @default
        */
       summary?: string;
+      /** Summaryskills */
+      summarySkills?: string[];
     };
     /**
      * PortfolioDocument
@@ -2085,6 +2087,8 @@ export interface components {
        * @default
        */
       summary?: string;
+      /** Summaryskills */
+      summarySkills?: string[];
     };
     /** PortfolioFiltersSchema */
     PortfolioFiltersSchema: {

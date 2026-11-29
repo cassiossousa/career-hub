@@ -301,7 +301,7 @@ interface StringListEditorProps {
   suggestions?: readonly string[] | undefined;
 }
 
-function StringListEditor({
+export function StringListEditor({
   label,
   items,
   onChange,

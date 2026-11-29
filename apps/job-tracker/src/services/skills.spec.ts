@@ -109,6 +109,28 @@ describe('derivePortfolioSkillGroups', () => {
     ]);
   });
 
+  it('includes summary skills alongside bullet and project tags', () => {
+    const result = derivePortfolioSkillGroups(
+      {
+        summarySkills: ['postgresql', 'Vue'],
+        experience: [
+          {
+            company: 'Acme',
+            role: 'Engineer',
+            start: '2020-01',
+            bullets: [{ text: 'Built the app', skills: ['React'] }],
+          },
+        ],
+      },
+      catalog,
+      GROUP_ORDER,
+    );
+    expect(result).toEqual([
+      { category: 'frontend', items: ['React'] },
+      { category: 'databases', items: ['PostgreSQL'] },
+    ]);
+  });
+
   it('orders groups by the catalog order and unknown groups last', () => {
     const customCatalog = [
       makeSkill({ id: 5, name: 'dbt', group: 'data-engineering' }),

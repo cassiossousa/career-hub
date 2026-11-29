@@ -1,6 +1,6 @@
 import type { ResumePdfViewerLabels } from '@career-hub/ui/components';
 import { PagedResumePdfViewer } from '@career-hub/ui/components';
-import { Alert, Box, Button, Tab, Tabs, TextField } from '@mui/material';
+import { Alert, Box, Button, Stack, Tab, Tabs, TextField } from '@mui/material';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { saveFeedbackOptions } from '../../app/saveFeedback';
@@ -12,6 +12,7 @@ import {
   ExperienceEditor,
   PortfolioLanguagesEditor,
   ProjectEditor,
+  StringListEditor,
 } from '../../components/EntryEditors/EntryEditors';
 import { FormCard } from '../../components/FormCard/FormCard';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';
@@ -42,6 +43,10 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
   const groupsQuery = useSkillGroups();
   const groupLabelsQuery = useSkillGroupLabels();
   const skillCatalog = skillsQuery.data?.skills;
+  const skillNames = useMemo<readonly string[]>(
+    () => skillCatalog?.map((skill) => skill.name) ?? [],
+    [skillCatalog],
+  );
   const groupOrder = groupsQuery.data?.groups.map((group) => group.name);
   const derivedSkillGroups = useMemo(
     () =>
@@ -143,17 +148,25 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
             <BasicsEditor value={doc.basics} onChange={bind('basics')} />
           </AccordionSection>
           <AccordionSection title={t.summary}>
-            <TextField
-              label={t.summary}
-              value={doc.summary ?? ''}
-              onChange={(e) => {
-                set('summary', e.target.value);
-              }}
-              multiline
-              rows={4}
-              fullWidth
-              slotProps={{ htmlInput: { maxLength: 2000 } }}
-            />
+            <Stack spacing={2}>
+              <TextField
+                label={t.summary}
+                value={doc.summary ?? ''}
+                onChange={(e) => {
+                  set('summary', e.target.value);
+                }}
+                multiline
+                rows={4}
+                fullWidth
+                slotProps={{ htmlInput: { maxLength: 2000 } }}
+              />
+              <StringListEditor
+                label={messages.skills.title}
+                items={doc.summarySkills}
+                onChange={bind('summarySkills')}
+                suggestions={skillNames}
+              />
+            </Stack>
           </AccordionSection>
           <AccordionSection
             title={t.experience}

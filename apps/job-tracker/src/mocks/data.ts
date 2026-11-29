@@ -784,6 +784,7 @@ const enContent: PortfolioContent = {
       items: ['React', 'TypeScript'],
     },
   ],
+  summarySkills: ['React', 'TypeScript', 'Vite'],
   projects: [
     {
       slug: 'career-hub',

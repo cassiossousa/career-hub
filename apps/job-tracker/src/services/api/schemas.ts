@@ -296,6 +296,7 @@ const portfolioLanguageSchema = z.object({
 const portfolioContentSchema = z.object({
   basics: portfolioBasicsSchema,
   summary: z.string().optional(),
+  summarySkills: z.array(z.string()).optional(),
   experience: z.array(experienceEntrySchema).optional(),
   skillGroups: z.array(skillGroupSchema).optional(),
   projects: z.array(projectEntrySchema).optional(),

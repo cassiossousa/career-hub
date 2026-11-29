@@ -1446,6 +1446,8 @@ export const handlers = [
     const now = new Date().toISOString();
     const content: PortfolioContent = {
       basics: body.basics,
+      summary: body.summary,
+      summarySkills: body.summarySkills,
       experience: body.experience ?? [],
       skillGroups: body.skillGroups ?? [],
       projects: body.projects ?? [],

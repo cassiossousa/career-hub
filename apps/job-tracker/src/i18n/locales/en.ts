@@ -443,7 +443,6 @@ const en: Translation = {
       category: 'Category',
       stars: 'Stars',
       technologies: 'Technologies',
-      topics: 'Topics',
     },
     skillGroups: {
       add: 'Add skill group',

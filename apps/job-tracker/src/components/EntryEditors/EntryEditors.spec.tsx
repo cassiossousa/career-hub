@@ -386,9 +386,9 @@ describe('ProjectEditor', () => {
     expect(lastCall(calls)[0]?.stars).toBe(42);
 
     const listInputs = screen.getAllByLabelText('Add item');
-    const [highlights, technologies, topics] = listInputs;
-    if (!highlights || !technologies || !topics) {
-      throw new Error('expected three string list inputs');
+    const [highlights, technologies] = listInputs;
+    if (!highlights || !technologies) {
+      throw new Error('expected two string list inputs');
     }
     fireEvent.change(highlights, { target: { value: 'SSR' } });
     fireEvent.keyDown(highlights, { key: 'Enter' });
@@ -396,9 +396,6 @@ describe('ProjectEditor', () => {
     fireEvent.change(technologies, { target: { value: 'Rust' } });
     fireEvent.keyDown(technologies, { key: 'Enter' });
     expect(lastCall(calls)[0]?.technologies).toContain('Rust');
-    fireEvent.change(topics, { target: { value: 'cli' } });
-    fireEvent.keyDown(topics, { key: 'Enter' });
-    expect(lastCall(calls)[0]?.topics).toContain('cli');
   });
 });
 

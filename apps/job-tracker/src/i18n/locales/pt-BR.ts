@@ -443,7 +443,6 @@ const ptBR: Translation = {
       category: 'Categoria',
       stars: 'Estrelas',
       technologies: 'Tecnologias',
-      topics: 'Tópicos',
     },
     skillGroups: {
       add: 'Adicionar grupo de habilidades',

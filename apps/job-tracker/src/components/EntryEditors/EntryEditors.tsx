@@ -1060,13 +1060,6 @@ export function ProjectEditor({
               update('technologies', technologies);
             }}
           />
-          <StringListEditor
-            label={t.topics}
-            items={entry.topics}
-            onChange={(topics) => {
-              update('topics', topics);
-            }}
-          />
         </>
       )}
     />

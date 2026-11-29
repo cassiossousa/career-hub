@@ -370,7 +370,6 @@ export interface Translation {
       category: string;
       stars: string;
       technologies: string;
-      topics: string;
     };
     skillGroups: {
       add: string;

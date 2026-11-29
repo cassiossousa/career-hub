@@ -39,6 +39,7 @@ interface ResumeFormProps {
   initial: ResumeDocument;
   locked: boolean;
   seededFromPortfolio: boolean;
+  savedNotice: boolean;
   onSaved: () => void;
 }
 
@@ -47,6 +48,7 @@ export function ResumeForm({
   initial,
   locked,
   seededFromPortfolio,
+  savedNotice,
   onSaved,
 }: ResumeFormProps) {
   const { messages, locale } = useTranslation();
@@ -210,6 +212,7 @@ export function ResumeForm({
           {messages.common.back}
         </Button>
       </Stack>
+      {savedNotice && <Alert severity="success">{messages.common.saved}</Alert>}
       <UnsavedChangesDialog blocker={blocker} />
     </DocumentEditorLayout>
   );

@@ -1,4 +1,4 @@
-import { Alert, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import {
   EmptyState,
@@ -135,7 +135,6 @@ export function ResumeEditor({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <Stack spacing={3}>
-      {savedNotice && <Alert severity="success">{messages.common.saved}</Alert>}
       {!embedded && (
         <Stack spacing={0.5}>
           <Typography component="h1" variant="h5">
@@ -164,6 +163,7 @@ export function ResumeEditor({ embedded = false }: { embedded?: boolean }) {
         initial={initial}
         locked={locked}
         seededFromPortfolio={seededFromPortfolio}
+        savedNotice={savedNotice}
         onSaved={() => {
           setSavedNotice(true);
           setDraftDocument(null);

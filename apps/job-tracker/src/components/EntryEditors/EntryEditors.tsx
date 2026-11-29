@@ -439,6 +439,9 @@ interface StringListEditorProps {
   /** Catalog names offered as autocomplete options; committed values are
    * canonicalized to the matching catalog spelling. */
   suggestions?: readonly string[] | undefined;
+  /** When true and suggestions are provided, entries that match no catalog
+   * name are dropped instead of committed as free text. */
+  restrictToSuggestions?: boolean | undefined;
 }
 
 export function StringListEditor({
@@ -446,6 +449,7 @@ export function StringListEditor({
   items,
   onChange,
   suggestions,
+  restrictToSuggestions,
 }: StringListEditorProps) {
   const { messages } = useTranslation();
   const [draft, setDraft] = useState('');
@@ -454,8 +458,16 @@ export function StringListEditor({
     const parsed = textToStringList(source).map((item) =>
       suggestions === undefined ? item : canonicalSkillName(item, suggestions),
     );
-    if (parsed.length === 0) return;
-    const merged = [...(items ?? []), ...parsed];
+    const allowed =
+      restrictToSuggestions === true && suggestions !== undefined
+        ? parsed.filter((item) =>
+            suggestions.some(
+              (name) => skillNameKey(name) === skillNameKey(item),
+            ),
+          )
+        : parsed;
+    if (allowed.length === 0) return;
+    const merged = [...(items ?? []), ...allowed];
     onChange([...new Set(merged)]);
     setDraft('');
   };
@@ -849,6 +861,12 @@ export function ExperienceEditor({
 }: ExperienceEditorProps) {
   const { messages } = useTranslation();
   const t = messages.resumes.experience;
+  const skillsQuery = useSkills();
+  const catalogNames = useMemo<readonly string[]>(
+    () => skillsQuery.data?.skills.map((skill) => skill.name) ?? [],
+    [skillsQuery.data],
+  );
+  const catalogReady = skillsQuery.data !== undefined;
   const primarySpecs: BoundFieldSpec<ExperienceEntry>[] = [
     { f: 'company', l: t.company, req: true, fw: true },
     { f: 'role', l: t.role, req: true, fw: true },
@@ -944,6 +962,8 @@ export function ExperienceEditor({
                   onChange={(skills) => {
                     updateBullet('skills', skills);
                   }}
+                  suggestions={catalogNames}
+                  restrictToSuggestions={catalogReady}
                 />
               </>
             )}
@@ -1237,6 +1257,7 @@ export function SkillGroupsEditor({
     () => skillsQuery.data?.skills.map((skill) => skill.name) ?? [],
     [skillsQuery.data],
   );
+  const catalogReady = skillsQuery.data !== undefined;
   const groups = groupsQuery.data?.groups;
   const groupLabels = groupLabelsQuery.data?.groups ?? [];
   const groupOptions = useMemo(() => {
@@ -1284,6 +1305,7 @@ export function SkillGroupsEditor({
               update('items', items);
             }}
             suggestions={skillNames}
+            restrictToSuggestions={catalogReady}
           />
         </>
       )}

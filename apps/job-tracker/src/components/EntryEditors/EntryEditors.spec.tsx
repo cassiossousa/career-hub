@@ -237,19 +237,22 @@ describe('ExperienceEditor', () => {
 
     const skillsInput = screen.getAllByLabelText('Add item')[0];
     if (!skillsInput) throw new Error('expected skills input');
-    fireEvent.change(skillsInput, { target: { value: 'Go, Rust' } });
+    fireEvent.change(skillsInput, { target: { value: 'Python, Jest' } });
     fireEvent.keyDown(skillsInput, { key: 'Enter' });
     expect(lastCall(calls)[0]?.bullets?.[0]?.skills).toEqual([
       'React',
-      'Go',
-      'Rust',
+      'Python',
+      'Jest',
     ]);
-    expect(screen.getByText('Rust')).toBeInTheDocument();
+    expect(screen.getByText('Jest')).toBeInTheDocument();
 
     const chipDelete = document.querySelector('.MuiChip-deleteIcon');
     if (!chipDelete) throw new Error('expected chip delete icon');
     fireEvent.click(chipDelete);
-    expect(lastCall(calls)[0]?.bullets?.[0]?.skills).toEqual(['Go', 'Rust']);
+    expect(lastCall(calls)[0]?.bullets?.[0]?.skills).toEqual([
+      'Python',
+      'Jest',
+    ]);
 
     const callsBeforeEmptyCommit = calls.length;
     fireEvent.keyDown(skillsInput, { key: 'Enter' });
@@ -258,6 +261,22 @@ describe('ExperienceEditor', () => {
     await user.click(screen.getByRole('button', { name: /add experience/i }));
     expect(lastCall(calls)).toHaveLength(2);
     expect(screen.getAllByLabelText(/company/i)).toHaveLength(2);
+  });
+
+  it('rejects bullet skills that are not in the catalog', async () => {
+    const user = userEvent.setup();
+    const { Harness, calls } = makeHarness([experienceEntry], ExperienceEditor);
+    renderWithProviders(<Harness />);
+
+    const skillsInput = screen.getAllByLabelText('Add item')[0];
+    if (!skillsInput) throw new Error('expected skills input');
+    // Wait for the catalog so the restriction is active.
+    await user.type(skillsInput, 'Pyth');
+    await screen.findByRole('option', { name: 'Python' });
+    fireEvent.change(skillsInput, { target: { value: 'Vue' } });
+    fireEvent.keyDown(skillsInput, { key: 'Enter' });
+
+    expect(calls).toHaveLength(0);
   });
 
   it('toggles the present flag and clears the end date', async () => {
@@ -432,9 +451,35 @@ describe('SkillGroupsEditor', () => {
 
   it('adds items to a skill group', () => {
     const { calls, itemsInput } = renderSkillGroupsEditor();
+    fireEvent.change(itemsInput, { target: { value: 'Python' } });
+    fireEvent.keyDown(itemsInput, { key: 'Enter' });
+    expect(lastCall(calls)[0]?.items).toEqual([
+      'React',
+      'TypeScript',
+      'Python',
+    ]);
+  });
+
+  it('rejects skills that are not in the catalog', async () => {
+    const user = userEvent.setup();
+    const { Harness, calls } = makeHarness([skillGroup], SkillGroupsEditor);
+    renderWithProviders(<Harness />);
+
+    const itemsInput = screen.getByLabelText('Add item');
+    // Wait for the catalog so the restriction is active.
+    await user.type(itemsInput, 'Pyth');
+    await screen.findByRole('option', { name: 'Python' });
     fireEvent.change(itemsInput, { target: { value: 'Vue' } });
     fireEvent.keyDown(itemsInput, { key: 'Enter' });
-    expect(lastCall(calls)[0]?.items).toEqual(['React', 'TypeScript', 'Vue']);
+
+    expect(calls).toHaveLength(0);
+    fireEvent.change(itemsInput, { target: { value: 'Python' } });
+    fireEvent.keyDown(itemsInput, { key: 'Enter' });
+    expect(lastCall(calls)[0]?.items).toEqual([
+      'React',
+      'TypeScript',
+      'Python',
+    ]);
   });
 
   it('suggests catalog skills and commits the picked option', async () => {

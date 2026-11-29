@@ -86,6 +86,7 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 5. **Errors must name the actual failure** (e.g., "Couldn't load jobs — the server returned 404"), never a generic "An error occurred". Include retry where sensible. Sources: NN/g error guidelines + top-10 mistakes, Agriculture DS.
 6. **Success feedback for actions** (toast/snackbar or inline confirmation) — but don't over-toast; persistent state changes should be visible in the UI itself. Sources: NN/g visibility of status, M3 snackbar.
 7. **Optimistic UI is allowed only with rollback on failure.** Source: Primer contributor docs, general practice.
+8. **Action feedback belongs next to the action that triggered it** — save/success/error confirmation renders directly above or below the submit/save buttons, never at the top of the form or page. When fixing placement, audit EVERY surface that shows the same feedback (shared form components AND bespoke cards/buttons) — fixing one instance ships inconsistency. Sources: NN/g visibility of system status, Gestalt proximity principle (Laws of UX).
 
 ## 8. Navigation & Information Architecture
 
@@ -153,6 +154,7 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 - [ ] All strings translated in en + pt-BR; inputs sized for the longest locale; no truncated labels.
 - [ ] Every input has a real label; placeholders are examples, not labels.
 - [ ] Loading, error (with REAL message), empty, and success states exist for every async region.
+- [ ] Save/action feedback sits next to the save buttons on every form surface — audited all of them, not just the reported one.
 - [ ] Keyboard-only walkthrough passes: tab order logical, focus visible, Esc closes overlays, focus returns.
 - [ ] Contrast ≥4.5:1 text / ≥3:1 UI boundaries in BOTH themes; status not color-only.
 - [ ] Touch targets ≥24px (aim 44px); destructive actions confirmed/undone.

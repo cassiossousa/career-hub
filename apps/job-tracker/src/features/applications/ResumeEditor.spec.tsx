@@ -116,7 +116,7 @@ describe('ResumeEditor', () => {
     const listInputs = screen.getAllByLabelText('Add item');
     const skillGroupItems = listInputs.at(-1);
     if (!skillGroupItems) throw new Error('expected skill group items input');
-    fireEvent.change(skillGroupItems, { target: { value: 'Vue' } });
+    fireEvent.change(skillGroupItems, { target: { value: 'Python' } });
     fireEvent.keyDown(skillGroupItems, { key: 'Enter' });
 
     await user.click(screen.getByRole('button', { name: /add education/i }));

@@ -164,6 +164,7 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
                 items={doc.summarySkills}
                 onChange={bind('summarySkills')}
                 suggestions={skillNames}
+                restrictToSuggestions={skillCatalog !== undefined}
               />
             </Stack>
           </AccordionSection>

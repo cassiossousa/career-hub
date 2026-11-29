@@ -18,7 +18,13 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { type ReactNode, useMemo, useState } from 'react';
+import {
+  type DragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  useMemo,
+  useState,
+} from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useSkillGroupLabels,
@@ -235,6 +241,139 @@ function EntryRow({
   );
 }
 
+interface ReorderRowDragProps {
+  onDragOver: (e: DragEvent) => void;
+  onDragLeave: () => void;
+  onDrop: (e: DragEvent) => void;
+}
+
+interface ReorderHandleProps {
+  'aria-label': string;
+  disabled: boolean | undefined;
+  draggable: boolean;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+  onKeyDown: (e: ReactKeyboardEvent) => void;
+}
+
+interface ReorderControls {
+  isDropTarget: (index: number) => boolean;
+  rowDragProps: (index: number) => ReorderRowDragProps;
+  handleProps: (index: number) => ReorderHandleProps;
+}
+
+function useReorderControls(
+  count: number,
+  move: (from: number, to: number) => void,
+  dragLabel: string,
+  disabled?: boolean | undefined,
+): ReorderControls {
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const reset = () => {
+    setDragIndex(null);
+    setDropIndex(null);
+  };
+  return {
+    isDropTarget: (index) =>
+      dropIndex === index && dragIndex !== null && dragIndex !== index,
+    rowDragProps: (index) => ({
+      onDragOver: (e) => {
+        e.preventDefault();
+        if (dragIndex !== null) setDropIndex(index);
+      },
+      onDragLeave: () => {
+        setDropIndex((current) => (current === index ? null : current));
+      },
+      onDrop: (e) => {
+        e.preventDefault();
+        if (dragIndex !== null) move(dragIndex, index);
+        reset();
+      },
+    }),
+    handleProps: (index) => ({
+      'aria-label': dragLabel,
+      disabled,
+      draggable: !disabled,
+      onDragStart: () => {
+        setDragIndex(index);
+      },
+      onDragEnd: reset,
+      onKeyDown: (e) => {
+        if (e.key === 'ArrowUp' && index > 0) {
+          e.preventDefault();
+          move(index, index - 1);
+        } else if (e.key === 'ArrowDown' && index < count - 1) {
+          e.preventDefault();
+          move(index, index + 1);
+        }
+      },
+    }),
+  };
+}
+
+interface ReorderableRowProps {
+  index: number;
+  controls: ReorderControls;
+  disabled?: boolean | undefined;
+  onRemove: () => void;
+  children: ReactNode;
+}
+
+function ReorderableRow({
+  index,
+  controls,
+  disabled,
+  onRemove,
+  children,
+}: ReorderableRowProps) {
+  return (
+    <Stack
+      component="li"
+      direction="row"
+      spacing={1}
+      sx={{
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        borderRadius: 1,
+        bgcolor: controls.isDropTarget(index) ? 'action.hover' : 'transparent',
+      }}
+      {...controls.rowDragProps(index)}
+    >
+      <IconButton
+        {...controls.handleProps(index)}
+        size="small"
+        sx={{ cursor: 'grab' }}
+      >
+        <DragIndicatorIcon fontSize="small" />
+      </IconButton>
+      {children}
+      <RemoveButton disabled={disabled} onClick={onRemove} />
+    </Stack>
+  );
+}
+
+interface AddItemButtonProps {
+  label: string;
+  disabled?: boolean | undefined;
+  onClick: () => void;
+}
+
+function AddItemButton({ label, disabled, onClick }: AddItemButtonProps) {
+  return (
+    <Button
+      variant="text"
+      size="small"
+      startIcon={<AddIcon />}
+      disabled={disabled}
+      onClick={onClick}
+      sx={{ alignSelf: 'flex-start' }}
+    >
+      {label}
+    </Button>
+  );
+}
+
 interface DateRangeFieldsProps {
   start: string | null | undefined;
   end: string | null | undefined;
@@ -424,8 +563,6 @@ function StringListInputsEditor({
 }: StringListInputsEditorProps) {
   const list = items ?? [];
   const keys = useListKeys(list.length);
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dropIndex, setDropIndex] = useState<number | null>(null);
 
   const move = (from: number, to: number) => {
     const item = list[from];
@@ -435,103 +572,49 @@ function StringListInputsEditor({
     next.splice(to, 0, item);
     onChange(next);
   };
+  const reorder = useReorderControls(list.length, move, reorderLabel, disabled);
 
   return (
     <Stack spacing={1}>
       <Typography variant="subtitle2">{label}</Typography>
       <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
-        {list.map((item, index) => {
-          const isDropTarget =
-            dropIndex === index && dragIndex !== null && dragIndex !== index;
-          return (
-            <Stack
-              key={keys[index]}
-              component="li"
-              direction="row"
-              spacing={1}
-              sx={{
-                alignItems: 'center',
-                borderRadius: 1,
-                bgcolor: isDropTarget ? 'action.hover' : 'transparent',
+        {list.map((item, index) => (
+          <ReorderableRow
+            key={keys[index]}
+            index={index}
+            controls={reorder}
+            disabled={disabled}
+            onRemove={() => {
+              onChange(list.filter((_, i) => i !== index));
+            }}
+          >
+            <TextField
+              size="small"
+              fullWidth
+              placeholder={label}
+              value={item}
+              disabled={disabled}
+              onChange={(e) => {
+                onChange(
+                  list.map((entry, i) =>
+                    i === index ? e.target.value : entry,
+                  ),
+                );
               }}
-              onDragOver={(e) => {
-                e.preventDefault();
-                if (dragIndex !== null) setDropIndex(index);
+              slotProps={{
+                htmlInput: { 'aria-label': `${label} ${index + 1}` },
               }}
-              onDragLeave={() => {
-                setDropIndex((current) => (current === index ? null : current));
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (dragIndex !== null) move(dragIndex, index);
-                setDragIndex(null);
-                setDropIndex(null);
-              }}
-            >
-              <IconButton
-                aria-label={reorderLabel}
-                disabled={disabled}
-                draggable={!disabled}
-                onDragStart={() => {
-                  setDragIndex(index);
-                }}
-                onDragEnd={() => {
-                  setDragIndex(null);
-                  setDropIndex(null);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowUp' && index > 0) {
-                    e.preventDefault();
-                    move(index, index - 1);
-                  } else if (e.key === 'ArrowDown' && index < list.length - 1) {
-                    e.preventDefault();
-                    move(index, index + 1);
-                  }
-                }}
-                size="small"
-                sx={{ cursor: 'grab' }}
-              >
-                <DragIndicatorIcon fontSize="small" />
-              </IconButton>
-              <TextField
-                size="small"
-                fullWidth
-                placeholder={label}
-                value={item}
-                disabled={disabled}
-                onChange={(e) => {
-                  onChange(
-                    list.map((entry, i) =>
-                      i === index ? e.target.value : entry,
-                    ),
-                  );
-                }}
-                slotProps={{
-                  htmlInput: { 'aria-label': `${label} ${index + 1}` },
-                }}
-              />
-              <RemoveButton
-                disabled={disabled}
-                onClick={() => {
-                  onChange(list.filter((_, i) => i !== index));
-                }}
-              />
-            </Stack>
-          );
-        })}
+            />
+          </ReorderableRow>
+        ))}
       </Stack>
-      <Button
-        variant="text"
-        size="small"
-        startIcon={<AddIcon />}
+      <AddItemButton
+        label={addLabel}
         disabled={disabled}
         onClick={() => {
           onChange([...list, '']);
         }}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        {addLabel}
-      </Button>
+      />
     </Stack>
   );
 }
@@ -612,17 +695,12 @@ function EntryList<T extends object>({
           </Stack>
         </Box>
       ))}
-      <Button
-        variant="text"
-        size="small"
-        startIcon={<AddIcon />}
+      <AddItemButton
+        label={addLabel}
         onClick={() => {
           onChange([...list, createItem()]);
         }}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        {addLabel}
-      </Button>
+      />
     </Stack>
   );
 }
@@ -638,8 +716,6 @@ export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
   const basics = messages.resumes.basics;
   const links = value.links ?? [];
   const linkKeys = useListKeys(links.length);
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dropIndex, setDropIndex] = useState<number | null>(null);
 
   const set = <K extends keyof PortfolioBasics>(
     key: K,
@@ -674,6 +750,12 @@ export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
     next.splice(to, 0, item);
     set('links', next);
   };
+  const reorder = useReorderControls(
+    links.length,
+    moveLink,
+    basics.reorderLink,
+    disabled,
+  );
 
   return (
     <Stack spacing={2}>
@@ -685,127 +767,68 @@ export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
       />
       <Typography variant="subtitle2">{basics.links}</Typography>
       <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
-        {links.map((link, index) => {
-          const isDropTarget =
-            dropIndex === index && dragIndex !== null && dragIndex !== index;
-          return (
-            <Stack
-              key={linkKeys[index]}
-              component="li"
-              direction="row"
-              spacing={1}
-              sx={{
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                borderRadius: 1,
-                bgcolor: isDropTarget ? 'action.hover' : 'transparent',
-              }}
-              onDragOver={(e) => {
-                e.preventDefault();
-                if (dragIndex !== null) setDropIndex(index);
-              }}
-              onDragLeave={() => {
-                setDropIndex((current) => (current === index ? null : current));
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (dragIndex !== null) moveLink(dragIndex, index);
-                setDragIndex(null);
-                setDropIndex(null);
-              }}
-            >
-              <IconButton
-                aria-label={basics.reorderLink}
+        {links.map((link, index) => (
+          <ReorderableRow
+            key={linkKeys[index]}
+            index={index}
+            controls={reorder}
+            disabled={disabled}
+            onRemove={() => {
+              set(
+                'links',
+                links.filter((_, i) => i !== index),
+              );
+            }}
+          >
+            <FormControl size="small" sx={{ minWidth: 140 }}>
+              <InputLabel>{basics.linkKind}</InputLabel>
+              <Select
+                value={link.kind}
+                label={basics.linkKind}
                 disabled={disabled}
-                draggable={!disabled}
-                onDragStart={() => {
-                  setDragIndex(index);
+                onChange={(e) => {
+                  updateLink(index, {
+                    kind: e.target.value,
+                  });
                 }}
-                onDragEnd={() => {
-                  setDragIndex(null);
-                  setDropIndex(null);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowUp' && index > 0) {
-                    e.preventDefault();
-                    moveLink(index, index - 1);
-                  } else if (
-                    e.key === 'ArrowDown' &&
-                    index < links.length - 1
-                  ) {
-                    e.preventDefault();
-                    moveLink(index, index + 1);
-                  }
-                }}
-                size="small"
-                sx={{ cursor: 'grab' }}
               >
-                <DragIndicatorIcon fontSize="small" />
-              </IconButton>
-              <FormControl size="small" sx={{ minWidth: 140 }}>
-                <InputLabel>{basics.linkKind}</InputLabel>
-                <Select
-                  value={link.kind}
-                  label={basics.linkKind}
-                  disabled={disabled}
-                  onChange={(e) => {
-                    updateLink(index, {
-                      kind: e.target.value,
-                    });
-                  }}
-                >
-                  {LINK_KINDS.map((kind) => (
-                    <MenuItem key={kind} value={kind}>
-                      {kind}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <EntryField
-                label={basics.linkUrl}
-                value={link.url}
-                disabled={disabled}
-                size="small"
-                onValue={(v) => {
-                  updateLink(index, { url: v });
-                }}
-                sx={fieldFlexWide}
-              />
-              <EntryField
-                label={basics.linkLabel}
-                value={link.label}
-                disabled={disabled}
-                size="small"
-                onValue={(v) => {
-                  updateLink(index, { label: emptyToNull(v) });
-                }}
-                sx={fieldFlex}
-              />
-              <RemoveButton
-                disabled={disabled}
-                onClick={() => {
-                  set(
-                    'links',
-                    links.filter((_, i) => i !== index),
-                  );
-                }}
-              />
-            </Stack>
-          );
-        })}
+                {LINK_KINDS.map((kind) => (
+                  <MenuItem key={kind} value={kind}>
+                    {kind}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <EntryField
+              label={basics.linkUrl}
+              value={link.url}
+              disabled={disabled}
+              size="small"
+              onValue={(v) => {
+                updateLink(index, { url: v });
+              }}
+              sx={fieldFlexWide}
+            />
+            <EntryField
+              label={basics.linkLabel}
+              value={link.label}
+              disabled={disabled}
+              size="small"
+              onValue={(v) => {
+                updateLink(index, { label: emptyToNull(v) });
+              }}
+              sx={fieldFlex}
+            />
+          </ReorderableRow>
+        ))}
       </Stack>
-      <Button
-        variant="text"
-        size="small"
-        startIcon={<AddIcon />}
+      <AddItemButton
+        label={basics.addLink}
         disabled={disabled}
         onClick={() => {
           set('links', [...links, { kind: 'website', url: '', label: null }]);
         }}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        {basics.addLink}
-      </Button>
+      />
     </Stack>
   );
 }

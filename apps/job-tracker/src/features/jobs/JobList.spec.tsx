@@ -41,6 +41,24 @@ function salaryJob(
   };
 }
 
+function renderedJobTitles(): (string | null)[] {
+  return screen
+    .getAllByRole('heading', { level: 3 })
+    .map((el) => el.textContent);
+}
+
+function matchResult(score: number) {
+  return {
+    score,
+    algorithm: 'hybrid' as const,
+    baseline: { kind: 'portfolio' as const, locale: 'en', applicationId: null },
+    components: {},
+    matchedTerms: [],
+    missingTerms: [],
+    requirements: [],
+  };
+}
+
 describe('JobList', () => {
   beforeEach(() => {
     useFilterStore.getState().resetFilters();
@@ -109,12 +127,40 @@ describe('JobList', () => {
     });
   }, 30000);
 
-  it('ranks jobs by match score when the toggle is enabled', async () => {
-    const user = userEvent.setup();
+  it('shows match scores on job cards without any toggle', async () => {
     await renderJobListLoaded();
-    await user.click(screen.getByRole('button', { name: 'Rank by match' }));
     await waitFor(() => {
       expect(screen.getAllByText(/Match \d+%/).length).toBeGreaterThan(0);
+    });
+  }, 30000);
+
+  it('sorts jobs by match score when the toggle is enabled', async () => {
+    const user = userEvent.setup();
+    const jobs = [
+      salaryJob(201, 'Low Match Role', null, null),
+      salaryJob(202, 'High Match Role', null, null),
+    ];
+    mockApiJson('get', '/api/jobs', { jobs, total: jobs.length });
+    mockApiJson('post', '/api/match/rank', {
+      results: [
+        { jobId: 201, result: matchResult(10) },
+        { jobId: 202, result: matchResult(90) },
+      ],
+    });
+
+    renderWithProviders(<JobList />);
+    await waitFor(() => {
+      expect(screen.getByText('Job openings (2)')).toBeInTheDocument();
+    });
+    expect(renderedJobTitles()).toEqual(['Low Match Role', 'High Match Role']);
+
+    await user.click(screen.getByRole('button', { name: 'Sort by match' }));
+
+    await waitFor(() => {
+      expect(renderedJobTitles()).toEqual([
+        'High Match Role',
+        'Low Match Role',
+      ]);
     });
   }, 30000);
 

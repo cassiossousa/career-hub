@@ -122,7 +122,7 @@ const en: Translation = {
     viewApplication: 'View application',
     trackedOnly: 'Tracked only',
     salaryRangeOnly: 'Salary range only',
-    rankByMatch: 'Rank by match',
+    rankByMatch: 'Sort by match',
     matchScore: 'Match {score}%',
     duplicatesTitle: 'Possible duplicate postings',
     saveForLater: 'Save for later',

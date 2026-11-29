@@ -17,6 +17,9 @@ import { hasExplicitSalaryRange } from '../../services/jobMeta';
 import { useFilterStore } from '../../store/filterStore';
 import { JobDuplicates } from './JobDuplicates';
 
+/** /api/match/rank accepts at most 200 job ids per call. */
+const RANK_JOB_LIMIT = 200;
+
 export function JobList() {
   const navigate = useNavigate();
   const { messages } = useTranslation();
@@ -65,14 +68,11 @@ export function JobList() {
       ),
     [baseJobs, salaryRangeOnly, trackedOnly],
   );
-  const rankIds = rankByMatch ? (filteredJobs?.map((job) => job.id) ?? []) : [];
-  const rankQuery = useRankJobs(
-    rankIds,
-    {},
-    {
-      enabled: rankByMatch && rankIds.length > 0,
-    },
+  const rankIds = (filteredJobs?.map((job) => job.id) ?? []).slice(
+    0,
+    RANK_JOB_LIMIT,
   );
+  const rankQuery = useRankJobs(rankIds, {}, { enabled: rankIds.length > 0 });
   const scoreByJobId = useMemo(
     () =>
       new Map(

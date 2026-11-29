@@ -44,8 +44,8 @@ export function DocumentEditorLayout({
     >
       <Box sx={{ flex: '1 1 55%', minWidth: 0 }}>
         <FormCard onSubmit={onSubmit}>
-          {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
           {children}
+          {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
         </FormCard>
       </Box>
       <Box

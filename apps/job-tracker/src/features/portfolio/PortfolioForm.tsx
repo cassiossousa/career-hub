@@ -133,7 +133,6 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
         sx={{ pt: 2 }}
       >
         <FormCard onSubmit={handleSubmit}>
-          {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
           {(skillsQuery.isError || groupsQuery.isError) && (
             <QueryErrorAlert
               error={skillsQuery.error ?? groupsQuery.error}
@@ -200,6 +199,7 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
           >
             {isPending ? messages.common.saving : messages.portfolio.save}
           </Button>
+          {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
           <UnsavedChangesDialog blocker={blocker} />
         </FormCard>
       </Box>

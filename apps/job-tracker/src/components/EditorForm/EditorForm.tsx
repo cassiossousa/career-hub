@@ -41,7 +41,6 @@ export function EditorForm({
             {description}
           </Typography>
         )}
-        {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
         {children}
         <Button
           type="submit"
@@ -51,6 +50,7 @@ export function EditorForm({
         >
           {isSaving ? messages.common.saving : saveLabel}
         </Button>
+        {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
         <UnsavedChangesDialog blocker={blocker} />
       </Stack>
     </FormCard>

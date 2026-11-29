@@ -80,7 +80,6 @@ export function FiltersForm({ locale, content, filters }: FiltersFormProps) {
             {t.filtersDescription}
           </Typography>
         </Stack>
-        {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
         <OptionGroup
           label={t.levels}
           options={JOB_LEVELS}
@@ -123,6 +122,7 @@ export function FiltersForm({ locale, content, filters }: FiltersFormProps) {
         <Button type="submit" variant="contained" disabled={isPending}>
           {isPending ? messages.common.saving : messages.common.save}
         </Button>
+        {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
       </Stack>
       <UnsavedChangesDialog blocker={blocker} />
     </FormCard>

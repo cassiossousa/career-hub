@@ -266,7 +266,7 @@ function useReorderControls(
   count: number,
   move: (from: number, to: number) => void,
   dragLabel: string,
-  disabled?: boolean | undefined,
+  disabled?: boolean,
 ): ReorderControls {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);

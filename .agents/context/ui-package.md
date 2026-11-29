@@ -1,7 +1,7 @@
 ---
 area: ui-package
 paths: packages/ui/
-last-reviewed: 35dbcdf4863b3f4566c07989bdb048b751681a37
+last-reviewed: f22cc99a053d13a2bd4f69bcb25a4f28b5508fba
 ---
 
 # packages/ui (@career-hub/ui)
@@ -21,7 +21,7 @@ Do not add a bundler, `dist/` publish pipeline, or changesets. `index.ts` barrel
 
 ## Contents
 
-- `components/` — MUI-based shared components.
+- `components/` — MUI-based shared components, incl. the resume-PDF viewer split into TWO components (no `mode` prop on either): `ResumePdfViewer` is the continuous one-page renderer (extra `pageSx` prop for print/chrome overrides, e.g. portfolio print margins), `PagedResumePdfViewer` wraps `PagedResume` for measured fixed-A4 pagination. `ResumePdfBlocks.tsx`'s `buildResumePdfBlocks(document, labels)` builds the canonical ordered blocks (header + sections, with per-section `renderSlice` descriptors for pagination) shared by BOTH renderers — block ordering changes must go through it, never into one renderer only. `types.ts` holds the aliases, `RESUME_PDF_VIEWER_MODES`/`ResumePdfViewerMode` (`'one-page' | 'multi-page'` — consumed by job-tracker's `DocumentEditorLayout previewMode` switch, not by the viewers themselves), `RESUME_PDF_BLOCK_KINDS`, and `ResumePdfViewerLabels`; all exported via `components/index.ts`.
 - `pdf/` — `resumePdfDocumentSchema` (zod) validates the resume-document JSON the job-tracker app renders/previews; `schemaVersion` defaults to 1 for pre-versioning documents and an optional `meta` provenance envelope (`locale`, `source`, `versionId`, `applicationId`, `jobId`, `generatedAt` — ADR 0035, rendering ignores it). `ResumePdfDocumentMeta` type is exported from `pdf/index.ts`.
 - `theme/` — MUI theme.
 - `i18n/` — shared dictionary helpers/types.

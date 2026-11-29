@@ -8,11 +8,16 @@ export { OptionGroup } from './OptionGroup';
 export type { PdfViewerProps } from './PdfViewer';
 export { PdfViewer } from './PdfViewer';
 export type {
+  PagedResumePdfViewerProps,
   ResumePdfDocument,
   ResumePdfViewerLabels,
+  ResumePdfViewerMode,
   ResumePdfViewerProps,
 } from './ResumePdfViewer';
 export {
+  PagedResumePdfViewer,
+  RESUME_PDF_BLOCK_KINDS,
+  RESUME_PDF_VIEWER_MODES,
   RESUME_PRINT_CLASS,
   ResumePdfViewer,
   resumePrintGlobalStyles,

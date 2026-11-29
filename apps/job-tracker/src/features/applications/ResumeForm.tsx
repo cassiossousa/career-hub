@@ -106,7 +106,7 @@ export function ResumeForm({
       previewDocument={previewDocument}
       previewLabels={previewLabels}
       printLabel={messages.resumes.preview.downloadPdf}
-      paged
+      previewMode="multi-page"
     >
       {seededFromPortfolio && !locked && (
         <Alert severity="info">{messages.resumes.seededNotice}</Alert>

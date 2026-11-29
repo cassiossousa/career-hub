@@ -24,6 +24,12 @@ export type ResumePdfLanguageEntry = NonNullable<
   ResumePdfDocument['languages']
 >[number];
 
+export const RESUME_PDF_VIEWER_MODES = ['one-page', 'multi-page'] as const;
+export type ResumePdfViewerMode = (typeof RESUME_PDF_VIEWER_MODES)[number];
+
+export const RESUME_PDF_BLOCK_KINDS = ['block', 'section'] as const;
+export type ResumePdfBlockKind = (typeof RESUME_PDF_BLOCK_KINDS)[number];
+
 export interface ResumePdfViewerLabels {
   summary: string;
   experience: string;

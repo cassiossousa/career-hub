@@ -34,9 +34,10 @@ describe('ResumeDocument', () => {
       {
         slug: 'portfolio',
         title: 'Portfolio application',
+        topics: ['resume'],
         repo: 'https://github.com/example/portfolio',
         technologies: ['React', 'TypeScript'],
-        summary: ['Built a feature-oriented React application'],
+        highlights: ['Built a feature-oriented React application'],
       },
     ];
 
@@ -54,19 +55,28 @@ describe('ResumeDocument', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(messages.resume.summary)).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Example Inc.' }),
+      screen.getByRole('heading', { name: 'Frontend Engineer' }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Example Inc.')).toBeInTheDocument();
     expect(screen.getByText('Built accessible interfaces')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: messages.projects.title }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Portfolio application')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
-      'href',
-      'https://github.com/example/portfolio',
-    );
     expect(
-      screen.getByText(messages.resume.languages.portuguese),
+      screen.getByRole('heading', { name: 'Portfolio application' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Built a feature-oriented React application'),
+    ).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole('link', { name: 'GitHub' })
+        .map((link) => link.getAttribute('href')),
+    ).toContain('https://github.com/example/portfolio');
+    expect(
+      screen.getByText(
+        `${messages.resume.languages.portuguese.name} — ${messages.resume.languages.portuguese.proficiency}`,
+      ),
     ).toBeInTheDocument();
   });
 

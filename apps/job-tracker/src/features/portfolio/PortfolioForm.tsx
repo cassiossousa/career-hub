@@ -1,5 +1,5 @@
 import type { ResumePdfViewerLabels } from '@career-hub/ui/components';
-import { ResumePdfViewer } from '@career-hub/ui/components';
+import { PagedResumePdfViewer } from '@career-hub/ui/components';
 import { Alert, Box, Button, Tab, Tabs, TextField } from '@mui/material';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -196,11 +196,10 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
         hidden={activeTab !== 1}
         sx={{ pt: 2, width: '100%', maxWidth: 840, mx: 'auto' }}
       >
-        <ResumePdfViewer
+        <PagedResumePdfViewer
           document={previewDocument}
           labels={previewLabels}
           printLabel={resumeMessages.preview.downloadPdf}
-          paged
         />
       </Box>
     </Box>

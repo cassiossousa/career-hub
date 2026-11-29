@@ -1,8 +1,12 @@
 import type {
   ResumePdfDocument,
   ResumePdfViewerLabels,
+  ResumePdfViewerMode,
 } from '@career-hub/ui/components';
-import { ResumePdfViewer } from '@career-hub/ui/components';
+import {
+  PagedResumePdfViewer,
+  ResumePdfViewer,
+} from '@career-hub/ui/components';
 import { Alert, Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import type { FormFeedback } from '../../app/useDocumentDraft';
@@ -15,7 +19,7 @@ interface DocumentEditorLayoutProps {
   previewDocument: ResumePdfDocument;
   previewLabels: ResumePdfViewerLabels;
   printLabel?: string | undefined;
-  paged?: boolean | undefined;
+  previewMode: ResumePdfViewerMode;
   children: ReactNode;
 }
 
@@ -26,7 +30,7 @@ export function DocumentEditorLayout({
   previewDocument,
   previewLabels,
   printLabel,
-  paged,
+  previewMode,
   children,
 }: DocumentEditorLayoutProps) {
   return (
@@ -60,12 +64,19 @@ export function DocumentEditorLayout({
         <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
           {previewTitle}
         </Typography>
-        <ResumePdfViewer
-          document={previewDocument}
-          labels={previewLabels}
-          printLabel={printLabel}
-          paged={paged}
-        />
+        {previewMode === 'multi-page' ? (
+          <PagedResumePdfViewer
+            document={previewDocument}
+            labels={previewLabels}
+            printLabel={printLabel}
+          />
+        ) : (
+          <ResumePdfViewer
+            document={previewDocument}
+            labels={previewLabels}
+            printLabel={printLabel}
+          />
+        )}
       </Box>
     </Box>
   );

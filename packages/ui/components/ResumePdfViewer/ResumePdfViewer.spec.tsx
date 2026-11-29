@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resumePdfDocumentSchema } from '../../pdf/schema';
+import { PagedResumePdfViewer } from './PagedResumePdfViewer';
 import { ResumePdfViewer } from './ResumePdfViewer';
 import { RESUME_PDF_SPEC_LABELS } from './specFixtures';
 import type { ResumePdfDocument } from './types';
@@ -56,21 +57,23 @@ function renderDocumentTwice(options: {
   printLabel?: string;
   paged?: boolean;
 }) {
+  const { printLabel, paged } = options;
+  const Viewer = paged ? PagedResumePdfViewer : ResumePdfViewer;
   const first = render(
-    <ResumePdfViewer
+    <Viewer
       document={FULL_DOCUMENT}
       labels={RESUME_PDF_SPEC_LABELS}
-      {...options}
+      printLabel={printLabel}
     />,
   );
   const firstHtml = first.container.innerHTML;
   first.unmount();
 
   const second = render(
-    <ResumePdfViewer
+    <Viewer
       document={FULL_DOCUMENT}
       labels={{ ...RESUME_PDF_SPEC_LABELS }}
-      {...options}
+      printLabel={printLabel}
     />,
   );
 
@@ -170,12 +173,23 @@ describe('ResumePdfViewer', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('renders fixed A4 pages when paged', () => {
+  it('renders one continuous page', () => {
     render(
       <ResumePdfViewer
         document={FULL_DOCUMENT}
         labels={RESUME_PDF_SPEC_LABELS}
-        paged
+      />,
+    );
+
+    expect(document.querySelectorAll('.resume-print-page')).toHaveLength(1);
+    expect(document.querySelector('[data-pdf-probe]')).not.toBeInTheDocument();
+  });
+
+  it('renders fixed A4 pages with PagedResumePdfViewer', () => {
+    render(
+      <PagedResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
         printLabel="Download PDF"
       />,
     );
@@ -229,7 +243,7 @@ describe('ResumePdfViewer', () => {
     expect(secondHtml).toBe(firstHtml);
   });
 
-  it('renders byte-identical paged markup every time for the same document', () => {
+  it('renders byte-identical multi-page markup every time for the same document', () => {
     const { firstHtml, secondHtml } = renderDocumentTwice({ paged: true });
 
     expect(secondHtml).toBe(firstHtml);

@@ -2,6 +2,7 @@ import en from '../i18n/locales/en';
 import ptBR from '../i18n/locales/pt-BR';
 import { getAllEntries } from './content';
 import {
+  canonicalSkillName,
   collectSkillGroups,
   findSkillCategory,
   type SkillCategory,
@@ -16,6 +17,12 @@ const role = (
 ): {
   bullets: { skills: { category: SkillCategory; name: string }[] }[];
 } => ({ bullets: [{ skills: entries }] });
+
+const skillItems = (
+  groups: ReturnType<typeof collectSkillGroups>,
+  category: SkillCategory,
+): string[] | undefined =>
+  groups.find((group) => group.category === category)?.items;
 
 describe('findSkillCategory', () => {
   it('maps canonical skill names to their category', () => {
@@ -48,17 +55,23 @@ describe('findSkillCategory', () => {
   });
 });
 
+describe('canonicalSkillName', () => {
+  it('maps aliases to their canonical display name', () => {
+    expect(canonicalSkillName('Tailwind CSS')).toBe('Tailwind');
+    expect(canonicalSkillName('Tailwind')).toBe('Tailwind');
+    expect(canonicalSkillName('Vite')).toBe('Vite');
+  });
+});
+
 describe('collectSkillGroups', () => {
-  it('returns every category with canonical skills when no roles mention extras', () => {
+  it('returns every category with empty items when nothing is mentioned', () => {
     const groups = collectSkillGroups([]);
 
     expect(groups.map((group) => group.category)).toEqual(CATEGORIES);
-    expect(
-      groups.find((group) => group.category === 'frontend')?.items,
-    ).toEqual(skills.frontend);
+    expect(groups.every((group) => group.items.length === 0)).toBe(true);
   });
 
-  it('appends mentioned skills not in the canonical list, deduped', () => {
+  it('groups bullet skills by category, deduped and sorted', () => {
     const groups = collectSkillGroups([
       role([
         { category: 'frontend', name: 'Preact' },
@@ -68,11 +81,81 @@ describe('collectSkillGroups', () => {
       role([{ category: 'frontend', name: 'Preact' }]),
     ]);
 
-    const frontend = groups.find((group) => group.category === 'frontend');
-    const backend = groups.find((group) => group.category === 'backend');
+    expect(skillItems(groups, 'frontend')).toEqual(['Preact', 'React']);
+    expect(skillItems(groups, 'backend')).toEqual(['Preact']);
+  });
 
-    expect(frontend?.items).toEqual([...skills.frontend, 'Preact']);
-    expect(backend?.items).toEqual([...skills.backend, 'Preact']);
+  it('collects project technologies into their resolved category', () => {
+    const groups = collectSkillGroups(
+      [],
+      [
+        { technologies: ['Vite', 'Tailwind CSS', 'Python'] },
+        { technologies: ['Vite'] },
+        {},
+      ],
+    );
+
+    expect(skillItems(groups, 'frontend')).toEqual(['Tailwind', 'Vite']);
+    expect(skillItems(groups, 'backend')).toEqual(['Python']);
+  });
+
+  it('merges role and project mentions without duplicates', () => {
+    const groups = collectSkillGroups(
+      [role([{ category: 'frontend', name: 'React' }])],
+      [{ technologies: ['React', 'TypeScript'] }],
+    );
+
+    expect(skillItems(groups, 'frontend')).toEqual(['React', 'TypeScript']);
+  });
+
+  it('warns and skips project technologies outside the vocabulary', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const groups = collectSkillGroups(
+        [],
+        [{ technologies: ['NotARealSkill', 'Vite'] }],
+      );
+
+      expect(skillItems(groups, 'frontend')).toEqual(['Vite']);
+      expect(warn).toHaveBeenCalledWith(
+        'Unknown project technology "NotARealSkill"',
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});
+
+describe('committed project content', () => {
+  it('every project technology resolves to a known skill', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const entries = getAllEntries('projects', 'en');
+
+      expect(entries.length).toBeGreaterThan(0);
+      const unresolved = entries.flatMap((entry) => {
+        const frontmatter: unknown = entry.frontmatter;
+        if (
+          typeof frontmatter !== 'object' ||
+          frontmatter === null ||
+          !('technologies' in frontmatter) ||
+          !Array.isArray(frontmatter.technologies)
+        ) {
+          return [];
+        }
+        return frontmatter.technologies.filter(
+          (technology: unknown): technology is string =>
+            typeof technology === 'string' &&
+            findSkillCategory(canonicalSkillName(technology)) === undefined,
+        );
+      });
+      expect(unresolved).toEqual([]);
+      expect(warn).not.toHaveBeenCalledWith(
+        expect.stringContaining('Unknown project technology'),
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
 

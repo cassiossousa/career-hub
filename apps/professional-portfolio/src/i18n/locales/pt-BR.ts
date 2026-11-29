@@ -47,10 +47,12 @@ const pt: Translation = {
     summaryTitle: 'Resumo Profissional',
     summary: `Engenheiro de Software Sênior formado no Instituto Tecnológico de Aeronáutica (ITA) com mais de ${yearsSince(2016)} anos de experiência no desenvolvimento de plataformas SaaS, sistemas distribuídos e aplicações de grande escala. Experiência no desenvolvimento de APIs, microsserviços e arquiteturas resilientes em ambientes cloud. Atuação em todo o ciclo de desenvolvimento: definição de arquitetura, implementação, observabilidade, manutenção em produção e evolução contínua de sistemas críticos. Experiência com Java, Node.js e Python no desenvolvimento de serviços backend e integração entre sistemas. Forte atuação em qualidade de código, boas práticas de engenharia, escalabilidade e confiabilidade de sistemas.`,
     experienceTitle: 'Experiência Profissional',
+    educationTitle: 'Formação',
+    certificationsTitle: 'Certificações',
     languagesTitle: 'Idiomas',
     languages: {
-      portuguese: 'Português - Nativo',
-      english: 'Inglês - Fluente',
+      portuguese: { name: 'Português', proficiency: 'Nativo' },
+      english: { name: 'Inglês', proficiency: 'Fluente' },
     },
   },
 

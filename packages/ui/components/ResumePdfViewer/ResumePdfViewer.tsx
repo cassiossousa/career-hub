@@ -1,16 +1,6 @@
-import { Typography } from '@mui/material';
-import { PdfViewer } from '../PdfViewer';
-import { PagedResume } from './PagedResume';
-import { ResumePdfHeader } from './ResumePdfHeader';
-import {
-  CertificationsSection,
-  EducationSection,
-  ExperienceSection,
-  LanguagesSection,
-  ProjectsSection,
-  ResumePdfSection,
-  SkillGroupsSection,
-} from './ResumePdfSections';
+import { Fragment, useMemo } from 'react';
+import { PdfViewer, type PdfViewerProps } from '../PdfViewer';
+import { buildResumePdfBlocks } from './ResumePdfBlocks';
 import type { ResumePdfDocument, ResumePdfViewerLabels } from './types';
 
 export interface ResumePdfViewerProps {
@@ -18,54 +8,31 @@ export interface ResumePdfViewerProps {
   labels: ResumePdfViewerLabels;
   /** When set, renders a print/PDF button above the page. */
   printLabel?: string | undefined;
-  /** Render as fixed A4 pages instead of one continuous page. */
-  paged?: boolean | undefined;
+  /** Extra styles merged into the paper chrome. */
+  pageSx?: PdfViewerProps['pageSx'];
 }
 
 /**
- * Renders a presentation-ready resume document as a print-styled page —
- * the same visual language as a generated PDF. Purely presentational:
- * callers map their domain document into `ResumePdfDocument` first.
+ * Renders a presentation-ready resume document as one continuous
+ * print-styled page. Purely presentational: callers map their domain
+ * document into `ResumePdfDocument` first. For measured fixed-A4 pages use
+ * `PagedResumePdfViewer`.
  */
 export function ResumePdfViewer({
   document,
   labels,
   printLabel,
-  paged = false,
+  pageSx,
 }: ResumePdfViewerProps) {
+  const blocks = useMemo(
+    () => buildResumePdfBlocks(document, labels),
+    [document, labels],
+  );
   return (
-    <PdfViewer
-      printLabel={printLabel}
-      pagedContent={
-        paged ? <PagedResume document={document} labels={labels} /> : undefined
-      }
-    >
-      <ResumePdfHeader basics={document.basics} />
-      {document.summary ? (
-        <ResumePdfSection title={labels.summary}>
-          <Typography variant="body2">{document.summary}</Typography>
-        </ResumePdfSection>
-      ) : null}
-      <ExperienceSection
-        title={labels.experience}
-        entries={document.experience}
-      />
-      <ProjectsSection
-        title={labels.projects}
-        entries={document.projects}
-        repositoryLabel={labels.repository}
-        demoLabel={labels.demo}
-      />
-      <SkillGroupsSection
-        title={labels.skillGroups}
-        groups={document.skillGroups}
-      />
-      <EducationSection title={labels.education} entries={document.education} />
-      <CertificationsSection
-        title={labels.certifications}
-        entries={document.certifications}
-      />
-      <LanguagesSection title={labels.languages} entries={document.languages} />
+    <PdfViewer printLabel={printLabel} pageSx={pageSx}>
+      {blocks.blocks.map((block) => (
+        <Fragment key={block.key}>{block.node}</Fragment>
+      ))}
     </PdfViewer>
   );
 }

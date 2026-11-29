@@ -12,6 +12,12 @@ export const skills: Record<SkillCategory, string[]> = {
     'React Native',
     'Material UI',
     'Styled Components',
+    'Mantine',
+    'Vite',
+    'Zustand',
+    'Redux Toolkit',
+    'Tailwind',
+    'QRCode',
   ],
 
   backend: [
@@ -51,12 +57,20 @@ const extraSkillCategories: Record<string, SkillCategory> = {
   'Play Framework': 'backend',
 };
 
+const skillNameAliases: Record<string, string> = {
+  'Tailwind CSS': 'Tailwind',
+};
+
 const skillCategoryByName = new Map<string, SkillCategory>([
   ...Object.entries(extraSkillCategories),
   ...(Object.entries(skills) as [SkillCategory, string[]][]).flatMap(
     ([category, names]) => names.map((name) => [name, category] as const),
   ),
 ]);
+
+export function canonicalSkillName(name: string): string {
+  return skillNameAliases[name] ?? name;
+}
 
 export function findSkillCategory(name: string): SkillCategory | undefined {
   return skillCategoryByName.get(name);
@@ -73,37 +87,77 @@ interface RoleWithBulletSkills {
   }[];
 }
 
-function addMentionedSkill(
-  mentioned: Map<SkillCategory, string[]>,
-  skill: { category: SkillCategory; name: string },
-) {
-  const items = mentioned.get(skill.category);
-  if (items) {
-    items.push(skill.name);
-  } else {
-    mentioned.set(skill.category, [skill.name]);
+interface ProjectWithTechnologies {
+  technologies?: readonly string[] | undefined;
+}
+
+function skillSortKey(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+function bySkillName(a: string, b: string): number {
+  const keyA = skillSortKey(a);
+  const keyB = skillSortKey(b);
+  if (keyA === keyB) return 0;
+  return keyA < keyB ? -1 : 1;
+}
+
+type MentionedSkillSink = (category: SkillCategory, name: string) => void;
+
+function collectRoleSkills(
+  roles: readonly RoleWithBulletSkills[],
+  addMentionedSkill: MentionedSkillSink,
+): void {
+  for (const role of roles) {
+    for (const bullet of role.bullets) {
+      for (const skill of bullet.skills) {
+        addMentionedSkill(skill.category, skill.name);
+      }
+    }
+  }
+}
+
+function collectProjectSkills(
+  projects: readonly ProjectWithTechnologies[],
+  addMentionedSkill: MentionedSkillSink,
+): void {
+  for (const project of projects) {
+    for (const technology of project.technologies ?? []) {
+      const name = canonicalSkillName(technology);
+      const category = findSkillCategory(name);
+      if (!category) {
+        console.warn(`Unknown project technology "${technology}"`);
+        continue;
+      }
+      addMentionedSkill(category, name);
+    }
   }
 }
 
 export function collectSkillGroups(
   roles: readonly RoleWithBulletSkills[],
+  projects: readonly ProjectWithTechnologies[] = [],
 ): SkillGroup[] {
-  const mentioned = new Map<SkillCategory, string[]>();
+  const mentioned = new Map<SkillCategory, Map<string, string>>();
 
-  for (const role of roles) {
-    for (const bullet of role.bullets) {
-      for (const skill of bullet.skills) {
-        addMentionedSkill(mentioned, skill);
-      }
+  const addMentionedSkill: MentionedSkillSink = (category, name) => {
+    const items = mentioned.get(category) ?? new Map<string, string>();
+    const key = skillSortKey(name);
+    if (!items.has(key)) {
+      items.set(key, name);
+      mentioned.set(category, items);
     }
-  }
+  };
+
+  collectRoleSkills(roles, addMentionedSkill);
+  collectProjectSkills(projects, addMentionedSkill);
 
   return (Object.keys(skills) as SkillCategory[]).map<SkillGroup>(
     (category) => ({
       category,
-      items: [
-        ...new Set([...skills[category], ...(mentioned.get(category) ?? [])]),
-      ],
+      items: [...(mentioned.get(category)?.values() ?? [])].toSorted(
+        bySkillName,
+      ),
     }),
   );
 }

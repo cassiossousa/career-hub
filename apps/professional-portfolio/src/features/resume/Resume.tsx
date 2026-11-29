@@ -16,11 +16,7 @@ export default function Resume() {
       mapContentToWorkRoles(content[locale].workExperience, t, locale),
     );
 
-    const resumeProjects = getProjects(locale).filter((project) =>
-      project.topics?.includes('resume'),
-    );
-
-    return { roles: sortedRoles, projects: resumeProjects };
+    return { roles: sortedRoles, projects: getProjects(locale) };
   }, [locale, t]);
 
   return (

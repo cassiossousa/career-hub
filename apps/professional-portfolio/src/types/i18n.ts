@@ -50,10 +50,12 @@ export interface Translation {
     summaryTitle: string;
     summary: string;
     experienceTitle: string;
+    educationTitle: string;
+    certificationsTitle: string;
     languagesTitle: string;
     languages: {
-      portuguese: string;
-      english: string;
+      portuguese: { name: string; proficiency: string };
+      english: { name: string; proficiency: string };
     };
   };
 

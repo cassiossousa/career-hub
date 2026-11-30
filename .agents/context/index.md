@@ -9,7 +9,7 @@ npm workspaces monorepo for a personal career presence: a public portfolio SPA, 
 | `monorepo.md`         | repo root                     | Gate tiers (lint-staged → verify:push → CI verify:all → audit:deep), scripts/, content pipeline, deploy topology, agent tooling (.agents/, .devin/, hooks) |
 | `portfolio-app.md`    | `apps/professional-portfolio` | Public Vite+React portfolio — MDX-synced projects, i18n en/pt-BR, visual regression ritual, must stay publicly accessible                                  |
 | `job-tracker-app.md`  | `apps/job-tracker`            | Tracker SPA — demo/live data mode safety boundary, MSW contract, generated OpenAPI client synced from job-tracker-api                                      |
-| `almost-apply-app.md` | `apps/almost-apply`           | Firefox MV3 extension — Sólides wizard fill driver, never-submit invariant, WXT/MUI layout, extension-storage config                                       |
+| `almost-apply-app.md` | `apps/almost-apply`           | WXT MV3 extension (Chrome+Firefox) — Sólides wizard fill driver, never-submit invariant, extension-storage config                                          |
 | `ui-package.md`       | `packages/ui`                 | `@career-hub/ui` shared component library — raw TS source contract, exports map, testkit                                                                   |
 
 ## Protocol

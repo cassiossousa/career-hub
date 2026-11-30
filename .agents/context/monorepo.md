@@ -1,14 +1,14 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ content/ docs/ .agents/ .devin/
-last-reviewed: c91bf305206f751a344241a0b7cd757e49636ffb
+last-reviewed: a1f7f19e2d1a2d3c155f3b06c5f0685ebcc3194d
 ---
 
 # Monorepo root
 
 ## What this is
 
-npm workspaces (`apps/*`, `packages/*`), Node >= 22.12 (`.nvmrc` = 24), npm 11.x (`packageManager` field). Root `package.json` scripts orchestrate every gate; each workspace declares only the deps its own build/tests touch. The sibling repo `job-tracker-api` is the backend — the frontends consume its committed `openapi.json` via codegen (job-tracker) or hand-typed fetches (portfolio).
+npm workspaces (`apps/*`, `packages/*` — four workspaces incl. the `apps/almost-apply` browser extension, added in `3f56e08`), Node >= 22.12 (`.nvmrc` = 24), npm 11.x (`packageManager` field). Root `package.json` scripts orchestrate every gate; each workspace declares only the deps its own build/tests touch. The sibling repo `job-tracker-api` is the backend — the frontends consume its committed `openapi.json` via codegen (job-tracker) or hand-typed fetches (portfolio).
 
 ## Gate tiers (order matters)
 
@@ -27,7 +27,8 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 
 - `@/` alias must stay in sync three ways per app: tsconfig `paths` → `vite-tsconfig-paths` → Jest `moduleNameMapper`.
 - Workspace deps on `@career-hub/ui` pin exact `0.0.1`; root-provided test tooling (jest, ts-jest, jest-environment-jsdom) is NOT redeclared in workspaces.
-- jscpd scans `apps/*/src`, `apps/*/e2e`, `apps/*/scripts`, `packages/ui`, and `scripts/` — duplicated blocks ≥5 lines/40 tokens fail `check:clones`.
+- jscpd scans `apps/*/src`, `apps/*/e2e`, `apps/*/scripts`, `packages/ui`, and `scripts/` — duplicated blocks ≥5 lines/40 tokens fail `check:clones`. For almost-apply only `src/` is in scope; `entrypoints/` shells are exempt by convention (same as app `index.html` elsewhere).
+- WXT generates `apps/almost-apply/.wxt/` and `.output/` — gitignored and covered by root `.prettierignore` (`**/.wxt/`, `**/.output/`) plus ESLint ignores; knip entry is `entrypoints/**`.
 - Every closed string vocabulary has ONE canonical `as const` array (`check:vocab`, AST-based) — unions, zod enums, option lists, i18n Records all derive from it.
 - Raw `localStorage`/`sessionStorage` is banned outside each app's `src/app/storage.ts` (ESLint `no-restricted-syntax`).
 - ESLint runs on v10 (`eslint@10.15.0`): `eslint-plugin-jsx-a11y` still caps its `eslint` peer at `^9` upstream, so root `package.json` `overrides` pins it to `$eslint`. Do not drop that override — peer resolution breaks; re-verify lint after plugin upgrades.

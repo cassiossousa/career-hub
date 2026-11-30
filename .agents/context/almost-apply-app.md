@@ -1,14 +1,14 @@
 ---
 area: almost-apply-app
 paths: apps/almost-apply/
-last-reviewed: uncommitted
+last-reviewed: a1f7f19e2d1a2d3c155f3b06c5f0685ebcc3194d
 ---
 
 # apps/almost-apply
 
 ## Product purpose
 
-Firefox MV3 browser extension (WXT + React + TS) that fills employer application wizards — Sólides `/curriculo?vacancyId=` first — up to but NEVER including the submit button; the human always presses submit. Backend contract lives in sibling `job-tracker-api` (ADR 0039): `GET /api/apply-runs/{id}/fill-plan`, `POST .../fill-claim`, `POST .../fill-report`, review action `fill_with_extension`; run statuses `awaiting_fill`/`filling`/`filled`.
+Browser extension (WXT + React + TS, MV3 — Chrome AND Firefox build targets via `dev/build/zip:(chrome|firefox)` scripts; outputs land in `.output/<browser>-mv3[-dev]`) that fills employer application wizards — Sólides `/curriculo?vacancyId=` first — up to but NEVER including the submit button; the human always presses submit. Backend contract lives in sibling `job-tracker-api` (ADR 0039): `GET /api/apply-runs/{id}/fill-plan`, `POST .../fill-claim`, `POST .../fill-report`, review action `fill_with_extension`; run statuses `awaiting_fill`/`filling`/`filled`.
 
 ## Layout
 
@@ -24,6 +24,7 @@ Firefox MV3 browser extension (WXT + React + TS) that fills employer application
 - API config lives in extension storage (options page), not env vars — `.env.example` intentionally empty.
 - React is `^19.3.1` nested under this workspace (siblings pin 18.3.1); `@career-hub/ui` peer range is `^18 || ^19`. UI is MUI (`@mui/material` 9.5.0) themed via `createBrandedTheme(systemThemeMode())` in `src/MountRoot.tsx`.
 - WXT auto-imports (`defineBackground`, `defineContentScript`) are imported explicitly from `wxt/utils/*` so `tsc -b` doesn't depend on generated `.wxt/`.
+- `wxt.config.ts` — manifest MV3; `browser_specific_settings.gecko` holds the Firefox ID only (Chrome warns/ignores it); API origin is user-configured so host access is `optional_host_permissions` + runtime request, permission `storage` only.
 - tsconfig is standalone strict (no `.wxt` extends); `.wxt/`+`.output/` are generated, gitignored, eslint/prettier-ignored.
 
 ## Gates

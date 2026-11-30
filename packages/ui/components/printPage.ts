@@ -44,5 +44,12 @@ export const resumePrintGlobalStyles = {
       {
         display: 'none',
       },
+    // Ancestor layout margins still apply to the page element even when
+    // the ancestors are `display: contents` (e.g. Stack `spacing` emits a
+    // `margin-top` that out-specifies the paper's own `m: 0`). `!important`
+    // is required to beat those descendant selectors.
+    [`.${RESUME_PRINT_CLASS}`]: {
+      margin: '0 !important',
+    },
   },
 } as const;

@@ -80,12 +80,18 @@ export function PdfViewer({
           variant="outlined"
           square
           elevation={0}
-          sx={{
-            width: '100%',
-            p: { xs: 2.5, sm: 4 },
-            ...resumePrintPageSx,
-            ...pageSx,
-          }}
+          // Array form: MUI merges items per-property, so a consumer
+          // `pageSx['@media print']` block can no longer clobber the
+          // print chrome resets in `resumePrintPageSx` (a plain spread
+          // would replace the whole '@media print' key).
+          sx={[
+            {
+              width: '100%',
+              p: { xs: 2.5, sm: 4 },
+            },
+            resumePrintPageSx,
+            ...(pageSx ? [pageSx] : []),
+          ]}
         >
           <Stack spacing={3}>{children}</Stack>
         </Paper>

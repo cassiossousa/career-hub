@@ -50,7 +50,7 @@ export function PdfViewer({
     <>
       <GlobalStyles styles={resumePrintGlobalStyles} />
       {printLabel ? (
-        <Stack direction="row" sx={{ mb: 1, justifyContent: 'flex-end' }}>
+        <Stack direction="row" sx={{ mb: 1, justifyContent: 'flex-start' }}>
           <Button
             variant="outlined"
             size="small"

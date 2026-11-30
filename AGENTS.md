@@ -25,13 +25,19 @@ npm workspaces monorepo (`apps/*`, `packages/*`). Node >= 22.12 (`.nvmrc` = 24, 
 
 **Consult skills at planning start.** Before writing ANY plan or starting ANY task, inventory `.agents/skills/` and load every skill whose description matches the work — at minimum during planning stages, and again before implementing.
 
-| Skill                   | When to load                                                                                                                                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clean-frontend-change` | Creating or modifying any front-end feature — enforces vertical slices, small diffs, strict TS, deterministic verification                                                                            |
-| `test-falsification`    | Writing or reviewing unit tests — replaces superficial tests with high-signal Jest tests + mutation evidence                                                                                          |
-| `ui-ux-guidelines`      | ANY UI/UX change — screens, components, forms, layouts, styling, empty/loading/error states, i18n strings, navigation. Mandatory before implementing; run its §14 pre-ship checklist before finishing |
-| `multi-part-change`     | Any change spanning multiple workspaces/apps/packages or the frontend↔backend API contract — one agent per part, contract-first sequencing                                                            |
-| `context-scout`         | Refresh `.agents/context/` project context via the scout subagent — after meaningful changes or when the index reports staleness                                                                      |
+| Skill                    | When to load                                                                                                                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clean-frontend-change`  | Creating or modifying any front-end feature — enforces vertical slices, small diffs, strict TS, deterministic verification                                                                            |
+| `test-falsification`     | Writing or reviewing unit tests — replaces superficial tests with high-signal Jest tests + mutation evidence                                                                                          |
+| `ui-ux-guidelines`       | ANY UI/UX change — screens, components, forms, layouts, styling, empty/loading/error states, i18n strings, navigation. Mandatory before implementing; run its §14 pre-ship checklist before finishing |
+| `multi-part-change`      | Any change spanning multiple workspaces/apps/packages or the frontend↔backend API contract — one agent per part, contract-first sequencing                                                            |
+| `context-scout`          | Refresh `.agents/context/` project context via the scout subagent — after meaningful changes or when the index reports staleness                                                                      |
+| `pr-description-writing` | Writing, drafting, or revising any PR title/body — short Why/What/Testing, honest evidence, repo checklist                                                                                            |
+| `pr-thread-replies`      | Answering review comments on the user's own PR — drafts in the user's voice via the editable HTML handover; posts only what was approved                                                              |
+| `pr-review-lens`         | Reviewing someone else's PR/branch/diff — senior-engineer findings with severity tags; drafts only, never posts                                                                                       |
+| `code-comment-style`     | Adding or tightening code comments (and pruning verbose ones in a diff) — 1-3 lines stating the why or invariant                                                                                      |
+
+The four writing skills and the `pr-writer` subagent (`.agents/agents/pr-writer.md`) are mirrored byte-identically in `job-tracker-api/.agents/` — edit both copies in the same change. The writing skills govern GitHub-facing prose only; they never override repo gates, and nothing they produce is published without explicit user approval.
 
 ## Agent context
 

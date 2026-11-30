@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ content/ docs/ .agents/ .devin/
-last-reviewed: 730b0726ca579b885773fa239e9ac912ed6e16dc
+last-reviewed: 00ceb6a69c905ed73d76115348ee8e020e297b17
 ---
 
 # Monorepo root
@@ -42,7 +42,7 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 
 ## Agent tooling (.agents/, .devin/)
 
-- Skills: `.agents/skills/<name>/SKILL.md` (only place skills may live). Current: `clean-frontend-change`, `test-falsification`, `ui-ux-guidelines`, `multi-part-change` (mirrored byte-identically in job-tracker-api — edit both copies together), `context-scout`.
+- Skills: `.agents/skills/<name>/SKILL.md` (only place skills may live). Current: `clean-frontend-change`, `test-falsification`, `ui-ux-guidelines`, `multi-part-change` (mirrored byte-identically in job-tracker-api — edit both copies together), `context-scout`, plus four GitHub-writing skills (`pr-description-writing`, `pr-thread-replies`, `pr-review-lens`, `code-comment-style`) — the writing skills and the `pr-writer` subagent are ALSO mirrored byte-identically in job-tracker-api's `.agents/` and govern GitHub-facing prose only; nothing they produce is published without explicit user approval. `pr-thread-replies` needs `template.html` colocated next to its SKILL.md.
 - Subagent profiles: `.agents/agents/<name>.md`; `name:` frontmatter sets the profile id (files may be uppercase, e.g. `SCOUT.md` → id `scout`).
 - Context store: `.agents/context/` — see `index.md`. `.runtime/` inside it is gitignored session state.
 - Hooks: `.devin/hooks.v1.json` registers `scripts/context-hook.mjs` for SessionStart/PostCompaction/UserPromptSubmit/PostToolUse/Stop/SessionEnd. A global dispatcher at `%APPDATA%/devin/hooks/context-hook.mjs` (registered in `%APPDATA%/devin/config.json`) delegates to the repo script with `DEVIN_CONTEXT_HOOK=global`; the repo script self-disables when it detects the global config, preventing double injection. Hook scripts must stay silent-and-fast: any failure exits 0.

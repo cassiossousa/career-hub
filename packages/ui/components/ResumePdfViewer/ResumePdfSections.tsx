@@ -18,10 +18,15 @@ export function ResumePdfSection({
 }) {
   return (
     <Stack component="section" spacing={1}>
-      <Typography component="h3" variant="h6">
-        {title}
-      </Typography>
-      <Divider />
+      {/* Keep the title glued to the first content: `break-inside` stops a
+          break between title and rule, `break-after` stops one between the
+          rule and the first entry when printing. */}
+      <Stack spacing={1} sx={{ breakInside: 'avoid', breakAfter: 'avoid' }}>
+        <Typography component="h3" variant="h6">
+          {title}
+        </Typography>
+        <Divider />
+      </Stack>
       {children}
     </Stack>
   );

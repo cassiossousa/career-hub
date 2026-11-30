@@ -15,9 +15,10 @@ import {
   saveSettings,
   testConnection,
 } from './lib/api';
+import { describeConnectionError, runSettingsSave } from './lib/optionsFlow';
 
 interface Status {
-  severity: 'success' | 'error' | 'info';
+  severity: 'success' | 'warning' | 'error' | 'info';
   text: string;
 }
 
@@ -35,28 +36,39 @@ export default function App() {
   }, []);
 
   async function save(): Promise<void> {
-    await saveSettings({ apiBaseUrl, apiKey });
     // The background fetches cross-origin; grant host access for the API origin.
-    try {
-      const origin = new URL(apiBaseUrl).origin;
-      const granted = await browser.permissions.request({
-        origins: [`${origin}/*`],
+    const result = await runSettingsSave(apiBaseUrl, apiKey, {
+      saveSettings,
+      requestOriginAccess: (origin) =>
+        browser.permissions.request({ origins: [`${origin}/*`] }),
+    });
+    if (result.kind === 'invalid-url') {
+      setStatus({
+        severity: 'error',
+        text: 'Enter a valid API base URL (e.g. https://api.example.com).',
       });
-      setStatus(
-        granted
-          ? { severity: 'success', text: 'Saved — API origin access granted.' }
-          : {
-              severity: 'error',
-              text: 'Saved, but host permission was denied — connection may fail.',
-            },
-      );
-    } catch {
-      setStatus({ severity: 'success', text: 'Saved.' });
+      return;
     }
     setSaved(true);
     setTimeout(() => {
       setSaved(false);
     }, 2000);
+    if (result.permission === 'granted') {
+      setStatus({
+        severity: 'success',
+        text: 'Saved — API origin access granted.',
+      });
+    } else if (result.permission === 'denied') {
+      setStatus({
+        severity: 'warning',
+        text: `Saved, but access to ${result.origin} was denied — allow it under the extension's Site access or the connection will fail.`,
+      });
+    } else {
+      setStatus({
+        severity: 'warning',
+        text: `Saved, but the access prompt failed — allow ${result.origin} under the extension's Site access if the connection fails.`,
+      });
+    }
   }
 
   async function test(): Promise<void> {
@@ -70,7 +82,7 @@ export default function App() {
     } catch (err) {
       setStatus({
         severity: 'error',
-        text: err instanceof Error ? err.message : String(err),
+        text: describeConnectionError(err, apiBaseUrl),
       });
     }
   }

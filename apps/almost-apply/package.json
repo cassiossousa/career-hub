@@ -15,6 +15,7 @@
     "zip:firefox": "wxt zip -b firefox",
     "zip:chrome": "wxt zip -b chrome",
     "compile": "tsc --noEmit",
+    "test": "jest",
     "postinstall": "wxt prepare"
   },
   "dependencies": {

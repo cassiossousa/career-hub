@@ -1,8 +1,8 @@
 # Almost Apply
 
-Firefox (MV3) browser extension that drives employer application wizards —
-Sólides first — filling every page **up to, never including, the submit
-button**. The human always presses submit.
+Browser extension (Chrome or Firefox, MV3) that drives employer application
+wizards — Sólides first — filling every page **up to, never including, the
+submit button**. The human always presses submit.
 
 Pairs with `job-tracker-api`'s apply-run pipeline: the API inspects a form,
 proposes answers, and hands the extension a **fill plan** (canonical answer
@@ -33,11 +33,22 @@ fill report) instead of guessing.
 ```bash
 npm install
 # from the monorepo root:
-npm run dev:firefox --workspace almost-apply   # or: npm run build:firefox --workspace almost-apply && npm run zip:firefox --workspace almost-apply
+npm run dev:chrome --workspace almost-apply      # watch mode, auto-opens Chrome
+npm run build:chrome --workspace almost-apply    # production build → .output/chrome-mv3
+npm run zip:chrome --workspace almost-apply      # → .output/almost-apply-<version>-chrome.zip
+# Firefox equivalents: dev:firefox / build:firefox / zip:firefox
 ```
 
-Load `.output/firefox-mv3` (or the zip) via `about:debugging` → This Firefox
-→ Load Temporary Add-on.
+**Chrome:** `chrome://extensions` → enable **Developer mode** → **Load
+unpacked** → select `apps/almost-apply/.output/chrome-mv3`. Chrome shows
+`browser_specific_settings` as an unknown-key warning — it's the Firefox
+gecko ID and is ignored; safe to ignore.
+
+**Firefox:** load `.output/firefox-mv3` (or the zip) via `about:debugging` →
+This Firefox → Load Temporary Add-on.
+
+**Dev mode** (`dev:chrome` / `dev:firefox`) builds to `.output/<browser>-mv3-dev`
+and launches a dedicated profile — edits hot-reload, no manual reload needed.
 
 Open the extension's **options page** and set:
 

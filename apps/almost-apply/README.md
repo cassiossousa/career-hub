@@ -67,6 +67,7 @@ cross-origin fetches).
 | `entrypoints/popup/` | Shell only (`main.tsx` + `index.html`) — UI is `src/PopupApp.tsx` |
 | `entrypoints/options/` | Shell only — UI is `src/OptionsApp.tsx` |
 | `src/lib/api.ts` | Typed API client + settings/active-fill storage |
+| `src/lib/optionsFlow.ts` | Pure options-page save/test decision logic (Jest-spec'd) |
 | `src/lib/fillEngine.ts` | DOM field extraction, slot matching, safe fill actions |
 | `src/driver/solides.ts` | Wizard page walker + fill-report client |
 

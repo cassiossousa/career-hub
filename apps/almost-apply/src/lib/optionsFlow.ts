@@ -1,6 +1,6 @@
 import type { ExtensionSettings } from './api';
 
-export type PermissionOutcome = 'granted' | 'denied' | 'unavailable';
+type PermissionOutcome = 'granted' | 'denied' | 'unavailable';
 
 export interface SaveFlowDeps {
   saveSettings: (settings: ExtensionSettings) => Promise<void>;

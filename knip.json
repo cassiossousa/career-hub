@@ -28,6 +28,9 @@
       ],
       "ignoreDependencies": ["openapi-typescript"]
     },
+    "apps/almost-apply": {
+      "entry": ["entrypoints/**/*.{ts,tsx}"]
+    },
     "packages/ui": {
       "entry": ["stryker.core.config.mjs"]
     }

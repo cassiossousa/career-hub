@@ -40,6 +40,12 @@ export const APPLICATION_EVENT_KINDS = [
   'apply_rejected',
   'apply_submitted',
   'apply_failed',
+  'apply_llm_draft',
+  'apply_fill_requested',
+  'apply_fill_started',
+  'apply_fill_completed',
+  'apply_fill_blocked',
+  'resume_tailoring',
 ] as const satisfies readonly Schemas['ApplicationEventKind'][];
 
 export type ApplicationEventKind = Schemas['ApplicationEventKind'];

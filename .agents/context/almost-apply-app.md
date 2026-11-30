@@ -1,0 +1,38 @@
+---
+area: almost-apply-app
+paths: apps/almost-apply/
+last-reviewed: uncommitted
+---
+
+# apps/almost-apply
+
+## Product purpose
+
+Firefox MV3 browser extension (WXT + React + TS) that fills employer application wizards — Sólides `/curriculo?vacancyId=` first — up to but NEVER including the submit button; the human always presses submit. Backend contract lives in sibling `job-tracker-api` (ADR 0039): `GET /api/apply-runs/{id}/fill-plan`, `POST .../fill-claim`, `POST .../fill-report`, review action `fill_with_extension`; run statuses `awaiting_fill`/`filling`/`filled`.
+
+## Layout
+
+- `entrypoints/` — WXT shells only: `background.ts` (runtime message router `aa:*`, opens `plan.applyUrl` tab on claim), `content.ts` (Sólides content script on `*.vagas.solides.com.br/curriculo*`), `popup/` + `options/` (`main.tsx` + `index.html` only — components live in `src/`).
+- `src/PopupApp.tsx`, `src/OptionsApp.tsx` — MUI UIs (`@mui/material` + `@career-hub/ui/theme` via `src/MountRoot.tsx` `createBrandedTheme(systemThemeMode())` + `CssBaseline`).
+- `src/lib/` — `api.ts` (settings in `browser.storage.local`, active fill in `browser.storage.session`, API client), `fillEngine.ts` (pure DOM: field extraction, EN+pt-BR canonical-slot matching, safe fill actions), `types.ts` (wire types), `mountRoot.ts`.
+- `src/driver/solides.ts` — wizard driver: ≤15 pages, per-field fill + report each page, login-wall detection → blocker, never clicks submit-like controls.
+
+## Invariants
+
+- **Never submit.** `SUBMIT_LIKE`/`NEXT_LIKE` regexes in `fillEngine.ts`; `findNextButton` excludes submit-like labels. `mark_submitted` stays a human action in job-tracker.
+- `browser.storage.session` is trusted-context only — content scripts go through background `aa:get-active-fill`.
+- API config lives in extension storage (options page), not env vars — `.env.example` intentionally empty.
+- React is `^19.3.1` nested under this workspace (siblings pin 18.3.1); `@career-hub/ui` peer range is `^18 || ^19`. UI is MUI (`@mui/material` 9.5.0) themed via `createBrandedTheme(systemThemeMode())` in `src/MountRoot.tsx`.
+- WXT auto-imports (`defineBackground`, `defineContentScript`) are imported explicitly from `wxt/utils/*` so `tsc -b` doesn't depend on generated `.wxt/`.
+- tsconfig is standalone strict (no `.wxt` extends); `.wxt/`+`.output/` are generated, gitignored, eslint/prettier-ignored.
+
+## Gates
+
+- `tsc -b` root reference; ESLint `strictTypeChecked` on `src/`; jscpd covers `src/` only (entrypoint shells exempt, same convention as app `index.html`); knip entry `entrypoints/**`; no Jest/Stryker/bundle-budget yet.
+- prettier+biome disagree on broken-union style — use the `// prettier-ignore` + `// biome-ignore format:` pair (see `facts.ts` precedent).
+
+## Pitfalls
+
+- Sólides wizard DOM is login-gated — `SLOT_PATTERNS` in `fillEngine.ts` is heuristic, expect tuning against the real wizard.
+- `check-file` wants `PascalCase.tsx`/`camelCase.ts` under `src/`; MUI 9 dropped system props (`alignItems`, `justifyContent`, `display`) — use `sx`.
+- Popup width is fixed via `Box sx={{ width: 340 }}` in `PopupApp`.

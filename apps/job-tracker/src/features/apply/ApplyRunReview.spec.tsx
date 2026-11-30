@@ -18,6 +18,21 @@ function renderReview(route: string) {
 
 type User = ReturnType<typeof userEvent.setup>;
 
+/** Renders run 1 (ready_for_review) and waits for its answers to load. */
+async function renderReadyRun(): Promise<User> {
+  const user = userEvent.setup();
+  renderReview(routePaths.applyRun('1'));
+  await screen.findByDisplayValue('cassio@example.com');
+  return user;
+}
+
+async function markSubmitted(user: User): Promise<void> {
+  await user.click(screen.getByRole('button', { name: /mark as submitted/i }));
+  await waitFor(() => {
+    expect(screen.getByText('Submitted')).toBeInTheDocument();
+  });
+}
+
 async function replaceEmail(user: User, value: string): Promise<void> {
   const emailInput = await screen.findByDisplayValue('cassio@example.com');
   await user.clear(emailInput);
@@ -117,12 +132,7 @@ describe('ApplyRunReview', () => {
       screen.getByRole('link', { name: /fill manually/i }),
     ).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole('button', { name: /mark as submitted/i }),
-    );
-    await waitFor(() => {
-      expect(screen.getByText('Submitted')).toBeInTheDocument();
-    });
+    await markSubmitted(user);
   }, 30000);
 
   it('regenerates AI-drafted answers', async () => {
@@ -193,9 +203,7 @@ describe('ApplyRunReview', () => {
   });
 
   it('rejects a run', async () => {
-    const user = userEvent.setup();
-    renderReview(routePaths.applyRun('1'));
-    await screen.findByDisplayValue('cassio@example.com');
+    const user = await renderReadyRun();
 
     await user.click(screen.getByRole('button', { name: /^reject$/i }));
     await waitFor(() => {
@@ -210,6 +218,38 @@ describe('ApplyRunReview', () => {
     expect(
       await screen.findByRole('link', { name: /fill manually/i }),
     ).toBeInTheDocument();
+  });
+
+  it('hands a ready run to the extension and shows the awaiting state', async () => {
+    const user = await renderReadyRun();
+
+    await user.click(
+      screen.getByRole('button', { name: /fill with extension/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Awaiting extension')).toBeInTheDocument();
+    });
+    expect(
+      screen.getByText(/waiting for the almost apply extension/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /open application/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('marks a filled run as submitted', async () => {
+    const user = userEvent.setup();
+    renderReview(routePaths.applyRun('5'));
+
+    expect(
+      await screen.findByText('Filled — ready to submit'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/form is filled.*submit it yourself/i),
+    ).toBeInTheDocument();
+
+    await markSubmitted(user);
   });
 
   it('shows not-found for an invalid id', () => {

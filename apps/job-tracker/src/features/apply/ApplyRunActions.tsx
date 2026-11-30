@@ -16,6 +16,7 @@ interface ApplyRunActionsProps {
   onReject: () => void;
   onRetry: () => void;
   onRedraft: () => void;
+  onFillWithExtension: () => void;
   redraftDisabled: boolean;
 }
 
@@ -33,6 +34,7 @@ export function ApplyRunActions({
   onReject,
   onRetry,
   onRedraft,
+  onFillWithExtension,
   redraftDisabled,
 }: ApplyRunActionsProps) {
   const { messages } = useTranslation();
@@ -70,7 +72,17 @@ export function ApplyRunActions({
             {messages.apply.review.approve}
           </Button>
         )}
-        {run.status === 'approved' && (
+        {run.status === 'ready_for_review' && (
+          <Button
+            variant="outlined"
+            size="small"
+            disabled={pending}
+            onClick={onFillWithExtension}
+          >
+            {messages.apply.review.fillWithExtension}
+          </Button>
+        )}
+        {(run.status === 'approved' || run.status === 'filled') && (
           <Button
             variant="contained"
             size="small"
@@ -103,7 +115,10 @@ export function ApplyRunActions({
         )}
         {(run.status === 'ready_for_review' ||
           run.status === 'needs_human' ||
-          run.status === 'approved') &&
+          run.status === 'approved' ||
+          run.status === 'awaiting_fill' ||
+          run.status === 'filling' ||
+          run.status === 'filled') &&
           manualUrl !== undefined && (
             <Button
               variant="outlined"
@@ -112,13 +127,37 @@ export function ApplyRunActions({
               target="_blank"
               rel="noopener noreferrer"
             >
-              {messages.apply.review.fillManually}
+              {run.status === 'awaiting_fill' ||
+              run.status === 'filling' ||
+              run.status === 'filled'
+                ? messages.apply.review.openApplication
+                : messages.apply.review.fillManually}
             </Button>
           )}
       </Stack>
       {reviewable && (
         <Typography variant="caption" color="text.secondary">
           {messages.apply.review.approveHint}
+        </Typography>
+      )}
+      {run.status === 'ready_for_review' && (
+        <Typography variant="caption" color="text.secondary">
+          {messages.apply.review.fillWithExtensionHint}
+        </Typography>
+      )}
+      {run.status === 'awaiting_fill' && (
+        <Typography variant="caption" color="text.secondary">
+          {messages.apply.review.awaitingFillHint}
+        </Typography>
+      )}
+      {run.status === 'filling' && (
+        <Typography variant="caption" color="text.secondary">
+          {messages.apply.review.fillingHint}
+        </Typography>
+      )}
+      {run.status === 'filled' && (
+        <Typography variant="caption" color="text.secondary">
+          {messages.apply.review.filledHint}
         </Typography>
       )}
       {run.status === 'approved' && (

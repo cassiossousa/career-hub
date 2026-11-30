@@ -12,6 +12,7 @@ npm workspaces monorepo (`apps/*`, `packages/*`). Node >= 22.12 (`.nvmrc` = 24, 
 | ----------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | `apps/professional-portfolio` | Public Vite + React portfolio (MUI 9, Emotion, MDX content)                                          | `apps/professional-portfolio/AGENTS.md` |
 | `apps/job-tracker`            | Vite + React job tracker (react-query, zod, zustand, MSW)                                            | `apps/job-tracker/AGENTS.md`            |
+| `apps/almost-apply`           | WXT + React Firefox MV3 extension — fills Sólides application wizards up to submit                   | `apps/almost-apply/AGENTS.md`           |
 | `packages/ui`                 | `@career-hub/ui` — private shared component library, raw TS source                                   | `packages/ui/AGENTS.md`                 |
 | `scripts/`                    | Cross-workspace gates (case-sensitivity, bundle budget, mutation diff/core, visual-baseline helpers) | —                                       |
 | `apps/*/scripts/`             | App-local gates                                                                                      | covered by each app's AGENTS.md         |
@@ -53,6 +54,7 @@ The four writing skills and the `pr-writer` subagent (`.agents/agents/pr-writer.
 | ------------------------------------------- | ----------------------------------------------- |
 | Any change in `apps/professional-portfolio` | `apps/professional-portfolio/AGENTS.md`         |
 | Any change in `apps/job-tracker`            | `apps/job-tracker/AGENTS.md`                    |
+| Any change in `apps/almost-apply`           | `apps/almost-apply/AGENTS.md`                   |
 | Any change in `packages/ui`                 | `packages/ui/AGENTS.md`                         |
 | UI/UX work anywhere                         | `.agents/skills/ui-ux-guidelines/SKILL.md`      |
 | Writing tests                               | `.agents/skills/test-falsification/SKILL.md`    |

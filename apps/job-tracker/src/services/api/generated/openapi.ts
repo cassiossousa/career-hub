@@ -302,6 +302,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/apply-runs/{run_id}/fill-claim': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Claim Apply Fill
+     * @description Claim an ``awaiting_fill`` run for the extension -> ``filling``.
+     */
+    post: operations['claim_apply_fill_api_apply_runs__run_id__fill_claim_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/apply-runs/{run_id}/fill-plan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Apply Fill Plan
+     * @description Fill payload for the extension or a copy-paste human; any status.
+     */
+    get: operations['get_apply_fill_plan_api_apply_runs__run_id__fill_plan_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/apply-runs/{run_id}/fill-report': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Report Apply Fill
+     * @description Extension progress; ``done`` -> ``filled``, ``blocker`` -> ``needs_human``.
+     */
+    post: operations['report_apply_fill_api_apply_runs__run_id__fill_report_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/apply-runs/{run_id}/redraft': {
     parameters: {
       query?: never;
@@ -966,6 +1026,10 @@ export interface components {
       | 'apply_submitted'
       | 'apply_failed'
       | 'apply_llm_draft'
+      | 'apply_fill_requested'
+      | 'apply_fill_started'
+      | 'apply_fill_completed'
+      | 'apply_fill_blocked'
       | 'resume_tailoring';
     /** ApplicationEventListResponse */
     ApplicationEventListResponse: {
@@ -1075,6 +1139,57 @@ export interface components {
       /** Text */
       text: string;
     };
+    /** ApplyFillFieldReport */
+    ApplyFillFieldReport: {
+      /** Key */
+      key: string;
+      /** Label */
+      label: string;
+      /** Reason */
+      reason?: string | null;
+    };
+    /**
+     * ApplyFillPlanResponse
+     * @description Fill payload for the browser extension or a copy-paste human.
+     *
+     *     ``run`` carries the inspected form fields and proposed answers;
+     *     ``applyUrl`` is the resolved application URL (e.g. the Sólides
+     *     ``/curriculo`` wizard); ``slots`` is the flat canonical-slot value
+     *     map for runtime field matching.
+     */
+    ApplyFillPlanResponse: {
+      /** Applyurl */
+      applyUrl: string;
+      run: components['schemas']['ApplyRunResponse'];
+      /** Slots */
+      slots: {
+        [key: string]: string;
+      };
+    };
+    /**
+     * ApplyFillReport
+     * @description Extension progress update; ``done`` parks the run at ``filled``.
+     */
+    ApplyFillReport: {
+      /** Blocker */
+      blocker?: string | null;
+      /** Currenturl */
+      currentUrl?: string | null;
+      /**
+       * Done
+       * @default false
+       */
+      done?: boolean;
+      /** Filled */
+      filled?: components['schemas']['ApplyFillFieldReport'][];
+      /** Missed */
+      missed?: components['schemas']['ApplyFillFieldReport'][];
+      /**
+       * Pagecount
+       * @default 0
+       */
+      pageCount?: number;
+    };
     /**
      * ApplyFormFieldKind
      * @description Input control kinds an ATS application form can present.
@@ -1114,6 +1229,7 @@ export interface components {
       | 'ashby'
       | 'workable'
       | 'smartrecruiters'
+      | 'solides'
       | 'generic'
       | 'unknown';
     /**
@@ -1122,7 +1238,12 @@ export interface components {
      * @enum {string}
      */
     ApplyReviewAction:
-      'approve' | 'reject' | 'edit' | 'retry' | 'mark_submitted';
+      | 'approve'
+      | 'reject'
+      | 'edit'
+      | 'retry'
+      | 'mark_submitted'
+      | 'fill_with_extension';
     /** ApplyRunListResponse */
     ApplyRunListResponse: {
       /** Runs */
@@ -1194,6 +1315,9 @@ export interface components {
       | 'inspecting'
       | 'ready_for_review'
       | 'approved'
+      | 'awaiting_fill'
+      | 'filling'
+      | 'filled'
       | 'submitted'
       | 'failed'
       | 'skipped'
@@ -4298,6 +4422,238 @@ export interface operations {
       };
       /** @description Resource not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  claim_apply_fill_api_apply_runs__run_id__fill_claim_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApplyFillPlanResponse'];
+        };
+      };
+      /** @description Malformed JSON body */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Payload too large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_apply_fill_plan_api_apply_runs__run_id__fill_plan_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApplyFillPlanResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  report_apply_fill_api_apply_runs__run_id__fill_report_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApplyFillReport'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApplyRunResponse'];
+        };
+      };
+      /** @description Malformed JSON body */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Payload too large */
+      413: {
         headers: {
           [name: string]: unknown;
         };

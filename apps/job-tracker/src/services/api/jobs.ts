@@ -2,6 +2,7 @@ import {
   type UseMutationOptions,
   type UseQueryOptions,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
@@ -62,16 +63,18 @@ export function useJobs(
   });
 }
 
+async function fetchJob(id: number): Promise<Job> {
+  const response = await apiClient.get(`/api/jobs/${id}`);
+  return jobResponseSchema.parse(response.data);
+}
+
 export function useJob(
   id: number,
   options?: Omit<UseQueryOptions<Job>, 'queryKey' | 'queryFn'>,
 ) {
   return useQuery({
     queryKey: [...JOBS_QUERY_KEY, id],
-    queryFn: async () => {
-      const response = await apiClient.get(`/api/jobs/${id}`);
-      return jobResponseSchema.parse(response.data);
-    },
+    queryFn: () => fetchJob(id),
     ...options,
   });
 }
@@ -138,6 +141,39 @@ export function useJobSummaries(): Map<number, JobSummary> {
       ),
     [data],
   );
+}
+
+/**
+ * Job summaries for an explicit id set. `useJobs` only returns the first
+ * page (JOBS_PAGE_SIZE), so ids outside it are fetched individually via
+ * `useQueries` — applications must never lose their job link just because
+ * the job fell off the first page.
+ */
+export function useJobSummariesFor(
+  jobIds: readonly number[],
+): Map<number, JobSummary> {
+  const summaries = useJobSummaries();
+  const missing = useMemo(
+    () => [...new Set(jobIds)].filter((id) => !summaries.has(id)),
+    [jobIds, summaries],
+  );
+  const queries = useQueries({
+    queries: missing.map((id) => ({
+      queryKey: [...JOBS_QUERY_KEY, id],
+      queryFn: () => fetchJob(id),
+    })),
+  });
+  return useMemo(() => {
+    const merged = new Map(summaries);
+    queries.forEach((query, index) => {
+      const id = missing[index];
+      const job = query.data;
+      if (id !== undefined && job !== undefined) {
+        merged.set(id, { title: job.title, company: job.company });
+      }
+    });
+    return merged;
+  }, [summaries, queries, missing]);
 }
 
 /** Client-side title/company/location search over a fetched job page. */

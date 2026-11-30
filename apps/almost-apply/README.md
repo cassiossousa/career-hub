@@ -1,0 +1,73 @@
+# Almost Apply
+
+Firefox (MV3) browser extension that drives employer application wizards —
+Sólides first — filling every page **up to, never including, the submit
+button**. The human always presses submit.
+
+Pairs with `job-tracker-api`'s apply-run pipeline: the API inspects a form,
+proposes answers, and hands the extension a **fill plan** (canonical answer
+slots + per-field proposals). The same plan also powers the copy-paste
+answers view in the job-tracker UI.
+
+## How it works
+
+1. In job-tracker, an apply run reaches `ready_for_review`.
+2. Click **Fill with extension** (or "Request fill" in the popup) → run moves
+   to `awaiting_fill`.
+3. Open the Almost Apply popup → **Start fill** → the extension claims the
+   run (`POST /api/apply-runs/{id}/fill-claim`), opens the Sólides
+   candidatura URL in a tab, and the content script walks the wizard:
+   extract visible fields → match canonical slots (EN + pt-BR) → fill safe
+   controls → click "Próximo/Continuar" → repeat (max 15 pages).
+4. Submit-like buttons (`Enviar`, `Finalizar`, `Candidatar-se`, …) are never
+   clicked. On the last page the extension reports `done` and the run moves
+   to `filled`.
+5. You review, submit manually in Sólides, then **Mark submitted** in the
+   popup or the tracker UI.
+
+Login walls and blockers are reported back to the API (`blocker` on the
+fill report) instead of guessing.
+
+## Setup
+
+```bash
+npm install
+# from the monorepo root:
+npm run dev:firefox --workspace almost-apply   # or: npm run build:firefox --workspace almost-apply && npm run zip:firefox --workspace almost-apply
+```
+
+Load `.output/firefox-mv3` (or the zip) via `about:debugging` → This Firefox
+→ Load Temporary Add-on.
+
+Open the extension's **options page** and set:
+
+- **API base URL** — e.g. `http://localhost:8000`
+- **API key** — a job-tracker API key with apply-run access
+
+Saving requests host permission for the API origin (required for the
+cross-origin fetches).
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `entrypoints/background.ts` | Message router: list runs, claim, report, review actions |
+| `entrypoints/content.ts` | Sólides content script entry (`*.vagas.solides.com.br`) |
+| `entrypoints/popup/` | Shell only (`main.tsx` + `index.html`) — UI is `src/PopupApp.tsx` |
+| `entrypoints/options/` | Shell only — UI is `src/OptionsApp.tsx` |
+| `src/lib/api.ts` | Typed API client + settings/active-fill storage |
+| `src/lib/fillEngine.ts` | DOM field extraction, slot matching, safe fill actions |
+| `src/driver/solides.ts` | Wizard page walker + fill-report client |
+
+## Safety invariants
+
+- Never clicks submit-like controls (`isSubmitLike` gate in
+  `findNextButton`).
+- Bounded: ≤ 15 pages per fill, ≤ ~10 settle retries per page.
+- File inputs and unmatched radios are skipped and reported as missed.
+- The extension stores only the API key + base URL (`storage.local`) and
+  the in-flight fill (`storage.session`); your Sólides session stays in the
+  browser — no credentials are stored.
+- Per-field outcomes are reported to the API after every page, so a crash
+  mid-wizard still leaves a partial report.
+- UI uses MUI + the shared `@career-hub/ui` theme (`src/MountRoot.tsx`).

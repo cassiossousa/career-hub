@@ -32,7 +32,7 @@
     "check:case": "node scripts/check-case-sensitivity.mjs",
     "check:audit": "npm audit --omit=dev --audit-level=high",
     "check:bundle": "node scripts/audit-bundle-budget.mjs apps/professional-portfolio && node scripts/audit-bundle-budget.mjs apps/job-tracker --js-limit-kb 420",
-    "check:clones": "jscpd apps/professional-portfolio/src apps/professional-portfolio/e2e apps/professional-portfolio/scripts apps/job-tracker/src apps/job-tracker/e2e packages/ui scripts --min-lines 5 --min-tokens 40 --ignore \"**/services/api/generated/**\" --reporters console --exit-code 1",
+    "check:clones": "jscpd apps/professional-portfolio/src apps/professional-portfolio/e2e apps/professional-portfolio/scripts apps/job-tracker/src apps/job-tracker/e2e apps/almost-apply/src packages/ui scripts --min-lines 5 --min-tokens 40 --ignore \"**/services/api/generated/**\" --reporters console --exit-code 1",
     "check:vocab": "node scripts/check-vocab.mjs",
     "check:i18n": "node scripts/check-i18n-usage.mjs",
     "check:env": "node scripts/check-env-vars.mjs",

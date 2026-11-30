@@ -336,6 +336,10 @@ const en: Translation = {
         apply_submitted: 'Application submitted',
         apply_failed: 'Auto-apply failed',
         apply_llm_draft: 'AI answer draft',
+        apply_fill_requested: 'Extension fill requested',
+        apply_fill_started: 'Extension fill started',
+        apply_fill_completed: 'Extension fill completed',
+        apply_fill_blocked: 'Extension fill blocked',
         resume_tailoring: 'AI resume draft',
       },
     },
@@ -559,6 +563,9 @@ const en: Translation = {
       inspecting: 'Inspecting',
       ready_for_review: 'Ready for review',
       approved: 'Approved',
+      awaiting_fill: 'Awaiting extension',
+      filling: 'Filling…',
+      filled: 'Filled — ready to submit',
       submitted: 'Submitted',
       failed: 'Failed',
       skipped: 'Skipped',
@@ -570,6 +577,7 @@ const en: Translation = {
       ashby: 'Ashby',
       workable: 'Workable',
       smartrecruiters: 'SmartRecruiters',
+      solides: 'Sólides',
       generic: 'Generic',
       unknown: 'Unknown ATS',
     },
@@ -621,6 +629,15 @@ const en: Translation = {
       tailoringTitle: 'Tailoring suggestions',
       tailoringHint:
         'Keyword overlap between this job and the resume being submitted. Emphasize matched terms and review unmet requirements before approving.',
+      fillWithExtension: 'Fill with extension',
+      fillWithExtensionHint:
+        'Hands this run to the Almost Apply browser extension, which fills the employer form in your logged-in browser and stops before submit.',
+      openApplication: 'Open application',
+      awaitingFillHint:
+        'Waiting for the Almost Apply extension — open the application and start the fill from the extension popup.',
+      fillingHint: 'The extension is filling the application form…',
+      filledHint:
+        'The form is filled — review it on the employer site, submit it yourself, then mark as submitted here.',
     },
   },
 

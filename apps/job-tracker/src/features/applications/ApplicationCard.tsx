@@ -84,17 +84,18 @@ export function ApplicationCard({
               <Typography component="h3" variant="h6" noWrap>
                 {title}
               </Typography>
-              {company !== null && (
-                <Typography variant="body2" color="text.secondary" noWrap>
-                  <JobDetailLink
-                    jobId={application.jobId}
-                    variant="body2"
-                    color="text.secondary"
-                  >
-                    {company}
-                  </JobDetailLink>
-                </Typography>
-              )}
+              <Typography variant="body2" color="text.secondary" noWrap>
+                <JobDetailLink
+                  jobId={application.jobId}
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  {company ??
+                    interpolate(messages.applications.jobFallback, {
+                      id: String(application.jobId),
+                    })}
+                </JobDetailLink>
+              </Typography>
               <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
                 <ApplicationStatusChip status={application.status} />
                 {application.appliedAt && (

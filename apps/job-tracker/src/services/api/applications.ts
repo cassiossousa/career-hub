@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { interpolate } from '../../i18n/interpolate';
 import type {
   Application,
@@ -15,7 +15,7 @@ import type {
   ApplicationUpdate,
 } from '../types/application';
 import { apiClient } from './client';
-import { JOBS_PAGE_SIZE, type JobSummary, useJobSummaries } from './jobs';
+import { JOBS_PAGE_SIZE, type JobSummary, useJobSummariesFor } from './jobs';
 import { paginationParams } from './pagination';
 import {
   applicationEventsResponseSchema,
@@ -164,7 +164,13 @@ export function useApplicationTracker(
 ) {
   const applicationsQuery = useApplications(filter);
   const updateApplication = useUpdateApplication();
-  const jobSummaries = useJobSummaries();
+  // The jobs list only covers the first page; fetch summaries for any
+  // application job that fell outside it so titles/companies/links resolve.
+  const jobIds = useMemo(
+    () => applicationsQuery.data?.applications.map((app) => app.jobId) ?? [],
+    [applicationsQuery.data],
+  );
+  const jobSummaries = useJobSummariesFor(jobIds);
   const titleForJob = useCallback(
     (jobId: number) =>
       jobSummaries.get(jobId)?.title ??

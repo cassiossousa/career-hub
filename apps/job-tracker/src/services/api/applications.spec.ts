@@ -1,9 +1,12 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { seedApplications } from '../../mocks/data';
+import { HttpResponse, http } from 'msw';
+import { seedApplications, seedJobs } from '../../mocks/data';
+import { server } from '../../mocks/server';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import type { Application, ApplicationListPage } from '../types/application';
 import {
   useApplications,
+  useApplicationTracker,
   useCreateApplication,
   useUpdateApplication,
 } from './applications';
@@ -103,6 +106,36 @@ describe('applications api', () => {
     result.current.mutate({ id: target.id, data: { followUpAt: null } });
     await waitFor(() => {
       expect(result.current.data?.followUpAt).toBeNull();
+    });
+  });
+});
+
+describe('useApplicationTracker job resolution', () => {
+  it('resolves titles and companies for jobs outside the first jobs page', async () => {
+    // Regression: useJobs only returns the first page, so applications
+    // whose job fell outside it rendered "Job #N" with no company link.
+    const [firstJob] = seedJobs;
+    if (firstJob === undefined) throw new Error('expected seed jobs');
+    server.use(
+      http.get('/api/jobs', () =>
+        HttpResponse.json({ jobs: [firstJob], total: 1 }),
+      ),
+    );
+    const { result } = renderHook(() => useApplicationTracker('Job #{id}'), {
+      wrapper: ApiTestWrapper,
+    });
+    await waitForQuerySuccess(() => result.current.applicationsQuery.isSuccess);
+
+    const app = seedApplications.find((a) => a.jobId !== firstJob.id);
+    const job = seedJobs.find((j) => j.id === app?.jobId);
+    if (app === undefined || job === undefined) {
+      throw new Error('expected an application whose job is off-page');
+    }
+
+    await waitFor(() => {
+      expect(result.current.companyForJob(app.jobId)).toBe(job.company);
+      expect(result.current.titleForJob(app.jobId)).toBe(job.title);
+      expect(result.current.summaryForJob(app.jobId)).not.toBeNull();
     });
   });
 });

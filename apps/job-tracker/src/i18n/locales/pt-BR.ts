@@ -336,6 +336,10 @@ const ptBR: Translation = {
         apply_submitted: 'Candidatura enviada',
         apply_failed: 'Auto-candidatura falhou',
         apply_llm_draft: 'Rascunho de resposta por IA',
+        apply_fill_requested: 'Preenchimento por extensão solicitado',
+        apply_fill_started: 'Preenchimento por extensão iniciado',
+        apply_fill_completed: 'Preenchimento por extensão concluído',
+        apply_fill_blocked: 'Preenchimento por extensão bloqueado',
         resume_tailoring: 'Rascunho de currículo por IA',
       },
     },
@@ -562,6 +566,9 @@ const ptBR: Translation = {
       inspecting: 'Inspecionando',
       ready_for_review: 'Pronta para revisão',
       approved: 'Aprovada',
+      awaiting_fill: 'Aguardando extensão',
+      filling: 'Preenchendo…',
+      filled: 'Preenchida — pronta para envio',
       submitted: 'Enviada',
       failed: 'Falhou',
       skipped: 'Ignorada',
@@ -573,6 +580,7 @@ const ptBR: Translation = {
       ashby: 'Ashby',
       workable: 'Workable',
       smartrecruiters: 'SmartRecruiters',
+      solides: 'Sólides',
       generic: 'Genérico',
       unknown: 'ATS desconhecido',
     },
@@ -624,6 +632,15 @@ const ptBR: Translation = {
       tailoringTitle: 'Sugestões de adequação',
       tailoringHint:
         'Sobreposição de palavras-chave entre esta vaga e o currículo enviado. Enfatize os termos correspondentes e revise os requisitos não atendidos antes de aprovar.',
+      fillWithExtension: 'Preencher com extensão',
+      fillWithExtensionHint:
+        'Entrega esta execução à extensão Almost Apply, que preenche o formulário do empregador no seu navegador logado e para antes do envio.',
+      openApplication: 'Abrir candidatura',
+      awaitingFillHint:
+        'Aguardando a extensão Almost Apply — abra a candidatura e inicie o preenchimento no popup da extensão.',
+      fillingHint: 'A extensão está preenchendo o formulário de candidatura…',
+      filledHint:
+        'O formulário foi preenchido — revise no site do empregador, envie você mesmo e depois marque como enviada aqui.',
     },
   },
 

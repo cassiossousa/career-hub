@@ -1,5 +1,5 @@
 import { Button, Chip, Stack, TextField, Typography } from '@mui/material';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { ApplicationStatusChip } from '../../components/ApplicationStatusChip/ApplicationStatusChip';
@@ -9,7 +9,7 @@ import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useUpdateApplication } from '../../services/api/applications';
 import { useLatestApplyRun } from '../../services/api/applyRuns';
-import { useJobSummaries } from '../../services/api/jobs';
+import { useJobSummariesFor } from '../../services/api/jobs';
 import {
   type Application,
   type ApplicationStatus,
@@ -33,7 +33,8 @@ function toDateTimeLocal(iso: string | null): string {
 
 export function HubOverview({ application }: { application: Application }) {
   const { locale, messages } = useTranslation();
-  const jobSummaries = useJobSummaries();
+  const jobIds = useMemo(() => [application.jobId], [application.jobId]);
+  const jobSummaries = useJobSummariesFor(jobIds);
   const latestRunQuery = useLatestApplyRun(application.id);
   const latestRun = latestRunQuery.data?.runs[0];
   const updateMutation = useUpdateApplication();

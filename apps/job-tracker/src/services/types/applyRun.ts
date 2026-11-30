@@ -5,6 +5,9 @@ export const APPLY_RUN_STATUSES = [
   'inspecting',
   'ready_for_review',
   'approved',
+  'awaiting_fill',
+  'filling',
+  'filled',
   'submitted',
   'failed',
   'skipped',
@@ -19,6 +22,7 @@ export const APPLY_PROVIDERS = [
   'ashby',
   'workable',
   'smartrecruiters',
+  'solides',
   'generic',
   'unknown',
 ] as const satisfies readonly Schemas['ApplyProvider'][];
@@ -53,6 +57,9 @@ export type ApplyFormFieldKind = Schemas['ApplyFormFieldKind'];
 export type ApplyRun = Wire<Schemas['ApplyRunResponse']>;
 
 export type ApplyRunListPage = Wire<Schemas['ApplyRunListResponse']>;
+
+/** GET /api/apply-runs/{id}/fill-plan — extension + copy-paste payload. */
+export type ApplyFillPlan = Wire<Schemas['ApplyFillPlanResponse']>;
 
 export type ApplyFormField = Wire<Schemas['ApplyFormFieldResponse']>;
 

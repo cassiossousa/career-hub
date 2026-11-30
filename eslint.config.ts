@@ -327,6 +327,9 @@ const eslintConfig = defineConfig([
     '**/coverage/**',
     // Generated MSW worker — not hand-written source.
     'apps/*/public/**',
+    // WXT-generated dirs — not hand-written source.
+    'apps/almost-apply/.output/**',
+    'apps/almost-apply/.wxt/**',
     // Generated from the backend OpenAPI spec — do not hand-edit.
     'apps/job-tracker/src/services/api/generated/**',
   ]),

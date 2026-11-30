@@ -125,15 +125,12 @@ export function ApplicationTable({
                   </ApplicationDetailLink>
                 </TableCell>
                 <TableCell>
-                  {summary === null ? (
-                    <Typography variant="body2" color="text.secondary">
-                      {EMPTY_CELL}
-                    </Typography>
-                  ) : (
-                    <JobDetailLink jobId={app.jobId} variant="body2">
-                      {summary.company}
-                    </JobDetailLink>
-                  )}
+                  <JobDetailLink jobId={app.jobId} variant="body2">
+                    {summary?.company ??
+                      interpolate(messages.applications.jobFallback, {
+                        id: String(app.jobId),
+                      })}
+                  </JobDetailLink>
                 </TableCell>
                 <TableCell>
                   <ApplicationStatusChip status={app.status} />

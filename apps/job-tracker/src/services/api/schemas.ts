@@ -14,6 +14,7 @@ import {
 import type {
   ApplyAnswerSource,
   ApplyArtifact,
+  ApplyFillPlan,
   ApplyFormField,
   ApplyFormFieldKind,
   ApplyProvider,
@@ -694,3 +695,9 @@ export const applyArtifactResponseSchema = z.object({
   contentType: z.string(),
   text: z.string(),
 }) satisfies z.ZodType<ApplyArtifact>;
+
+export const applyFillPlanResponseSchema = z.object({
+  applyUrl: z.string(),
+  run: applyRunSchema,
+  slots: z.record(z.string(), z.string()),
+}) satisfies z.ZodType<ApplyFillPlan>;

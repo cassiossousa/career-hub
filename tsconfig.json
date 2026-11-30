@@ -3,6 +3,7 @@
   "references": [
     { "path": "./apps/professional-portfolio" },
     { "path": "./apps/job-tracker" },
+    { "path": "./apps/almost-apply" },
     { "path": "./packages/ui" }
   ]
 }

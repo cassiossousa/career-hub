@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query';
 import type {
   ApplyArtifact,
+  ApplyFillPlan,
   ApplyRun,
   ApplyRunListPage,
   ApplyRunReview,
@@ -16,6 +17,7 @@ import { apiClient } from './client';
 import { paginationParams } from './pagination';
 import {
   applyArtifactResponseSchema,
+  applyFillPlanResponseSchema,
   applyRunResponseSchema,
   applyRunsResponseSchema,
 } from './schemas';
@@ -151,6 +153,23 @@ export function useRedraftApplyRun(
       return applyRunResponseSchema.parse(response.data);
     },
     onSuccess: invalidate,
+    ...options,
+  });
+}
+
+/** Fill payload for the Almost Apply extension or the copy-paste view. */
+export function useApplyFillPlan(
+  runId: number,
+  options?: Omit<UseQueryOptions<ApplyFillPlan>, 'queryKey' | 'queryFn'>,
+) {
+  return useQuery({
+    queryKey: [...APPLY_RUNS_QUERY_KEY, runId, 'fill-plan'],
+    queryFn: async () => {
+      const response = await apiClient.get(
+        `/api/apply-runs/${runId}/fill-plan`,
+      );
+      return applyFillPlanResponseSchema.parse(response.data);
+    },
     ...options,
   });
 }

@@ -71,5 +71,5 @@ export function missingRequiredFields(run: ApplyRun): ApplyFormField[] {
 export function isGenericFormRun(run: ApplyRun): boolean {
   const result = run.result;
   if (result === null || typeof result !== 'object') return false;
-  return result['formSource'] === 'generic';
+  return result.formSource === 'generic';
 }

@@ -5,6 +5,7 @@ import { routePaths } from '../../app/routePaths';
 import { ApplyRunStatusChip } from '../../components/ApplyRunStatusChip/ApplyRunStatusChip';
 import { useTranslation } from '../../i18n/Provider';
 import {
+  useApplyFillPlan,
   useRedraftApplyRun,
   useReviewApplyRun,
 } from '../../services/api/applyRuns';
@@ -14,7 +15,7 @@ import {
   draftAnswersFromRun,
   isGenericFormRun,
 } from '../../services/applyReview';
-import type { ApplyRun } from '../../services/types/applyRun';
+import type { ApplyRun, ApplyRunReview } from '../../services/types/applyRun';
 import { ApplyAnswersCard } from './ApplyAnswersCard';
 import { ApplyArtifactsCard } from './ApplyArtifactsCard';
 import { ApplyRunActions } from './ApplyRunActions';
@@ -24,6 +25,7 @@ import { ApplyTailoringCard } from './ApplyTailoringCard';
 export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
   const { messages } = useTranslation();
   const jobQuery = useJob(run.jobId);
+  const fillPlanQuery = useApplyFillPlan(run.id);
   const reviewMutation = useReviewApplyRun();
   const redraftMutation = useRedraftApplyRun();
   const [draft, setDraft] = useState<Record<string, string>>(() =>
@@ -62,9 +64,7 @@ export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
     );
   };
 
-  const sendReview = (
-    action: 'approve' | 'reject' | 'retry' | 'mark_submitted',
-  ) => {
+  const sendReview = (action: ApplyRunReview['action']) => {
     reviewMutation.mutate({ id: run.id, review: { action } });
   };
 
@@ -130,9 +130,12 @@ export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
         retryable={retryable}
         dirty={dirty}
         pending={pending}
-        manualUrl={jobQuery.data?.url}
+        manualUrl={fillPlanQuery.data?.applyUrl ?? jobQuery.data?.url}
         onSave={saveAnswers}
         onApprove={approve}
+        onFillWithExtension={() => {
+          sendReview('fill_with_extension');
+        }}
         onMarkSubmitted={() => {
           sendReview('mark_submitted');
         }}

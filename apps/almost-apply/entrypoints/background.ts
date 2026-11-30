@@ -1,0 +1,123 @@
+import { browser } from 'wxt/browser';
+import { defineBackground } from 'wxt/utils/define-background';
+import {
+  ApiError,
+  claimFill,
+  clearActiveFill,
+  getActiveFill,
+  getFillPlan,
+  getSettings,
+  listApplyRuns,
+  reportFill,
+  reviewRun,
+  setActiveFill,
+} from '../src/lib/api';
+import type {
+  ApplyFillPlan,
+  ApplyRunStatus,
+  FillReportPayload,
+} from '../src/lib/types';
+
+interface ListRunsMessage {
+  type: 'aa:list-runs';
+  status?: ApplyRunStatus;
+}
+
+interface FillPlanMessage {
+  type: 'aa:fill-plan';
+  runId: number;
+}
+
+interface ClaimMessage {
+  type: 'aa:claim';
+  runId: number;
+}
+
+interface ReportMessage {
+  type: 'aa:report';
+  runId: number;
+  report: FillReportPayload;
+}
+
+interface ReviewMessage {
+  type: 'aa:review';
+  runId: number;
+  action: 'fill_with_extension' | 'mark_submitted' | 'reject' | 'retry';
+}
+
+interface ActiveFillMessage {
+  type: 'aa:get-active-fill' | 'aa:clear-active-fill';
+}
+
+type AlmostApplyMessage =
+  | ListRunsMessage
+  | FillPlanMessage
+  | ClaimMessage
+  | ReportMessage
+  | ReviewMessage
+  | ActiveFillMessage;
+
+function isMessage(value: unknown): value is AlmostApplyMessage {
+  return typeof value === 'object' && value !== null && 'type' in value;
+}
+
+export default defineBackground(() => {
+  browser.runtime.onMessage.addListener(
+    (message: unknown, _sender, sendResponse) => {
+      if (!isMessage(message)) return false;
+      void (async () => {
+        const settings = await getSettings();
+        switch (message.type) {
+          case 'aa:list-runs':
+            return listApplyRuns(settings, message.status);
+          case 'aa:fill-plan':
+            return getFillPlan(settings, message.runId);
+          case 'aa:claim': {
+            const plan: ApplyFillPlan = await claimFill(
+              settings,
+              message.runId,
+            );
+            await setActiveFill({
+              runId: plan.run.id,
+              plan,
+              startedAt: new Date().toISOString(),
+            });
+            await browser.tabs.create({ url: plan.applyUrl });
+            return plan;
+          }
+          case 'aa:report': {
+            const run = await reportFill(
+              settings,
+              message.runId,
+              message.report,
+            );
+            const active = await getActiveFill();
+            if (
+              active?.runId === message.runId &&
+              (message.report.done || message.report.blocker)
+            ) {
+              await clearActiveFill();
+            }
+            return run;
+          }
+          case 'aa:review':
+            return reviewRun(settings, message.runId, message.action);
+          case 'aa:get-active-fill':
+            return getActiveFill();
+          case 'aa:clear-active-fill':
+            await clearActiveFill();
+            return null;
+          default:
+            throw new ApiError(0, 'unknown message type');
+        }
+      })()
+        .then(sendResponse)
+        .catch((error: unknown) => {
+          sendResponse({
+            error: error instanceof Error ? error.message : String(error),
+          });
+        });
+      return true; // async sendResponse
+    },
+  );
+});

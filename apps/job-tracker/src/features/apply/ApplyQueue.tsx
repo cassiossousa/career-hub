@@ -10,7 +10,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { ApplyRunStatusChip } from '../../components/ApplyRunStatusChip/ApplyRunStatusChip';
@@ -21,7 +21,7 @@ import {
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplyRuns } from '../../services/api/applyRuns';
-import { useJobSummaries } from '../../services/api/jobs';
+import { useJobSummariesFor } from '../../services/api/jobs';
 import {
   APPLY_RUN_STATUSES,
   type ApplyRunStatus,
@@ -39,7 +39,11 @@ export function ApplyQueue() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
   const status = isApplyRunStatus(statusFilter) ? statusFilter : undefined;
   const runsQuery = useApplyRuns({ status });
-  const jobSummaries = useJobSummaries();
+  const runJobIds = useMemo(
+    () => runsQuery.data?.runs.map((run) => run.jobId) ?? [],
+    [runsQuery.data],
+  );
+  const jobSummaries = useJobSummariesFor(runJobIds);
 
   return (
     <Stack spacing={2}>

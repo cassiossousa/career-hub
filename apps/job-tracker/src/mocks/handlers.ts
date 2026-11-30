@@ -588,6 +588,9 @@ const ACTIVE_APPLY_STATUSES: ReadonlySet<ApplyRun['status']> = new Set([
   'inspecting',
   'ready_for_review',
   'approved',
+  'awaiting_fill',
+  'filling',
+  'filled',
   'needs_human',
 ]);
 
@@ -600,6 +603,7 @@ const APPLY_PROVIDER_HOSTS: ReadonlyArray<
   ['ashbyhq.com', 'ashby'],
   ['workable.com', 'workable'],
   ['smartrecruiters.com', 'smartrecruiters'],
+  ['vagas.solides.com.br', 'solides'],
 ];
 
 /** Providers the mock ATS cannot inspect → generic checklist (ADR 0037). */
@@ -607,6 +611,7 @@ const GENERIC_APPLY_PROVIDERS: ReadonlySet<ApplyRun['provider']> = new Set([
   'lever',
   'ashby',
   'smartrecruiters',
+  'solides',
   'generic',
   'unknown',
 ]);
@@ -798,19 +803,27 @@ function markSubmittedForReview(
   run: ApplyRun,
   now: string,
 ): ApplyRun | Response {
-  if (run.status !== 'approved') {
+  // Backend accepts manual submit from `approved` and `filled` (ADR 0032).
+  if (run.status !== 'approved' && run.status !== 'filled') {
     return conflictJson('invalid_transition', 'Run is not approved');
   }
   return markApplyRunSubmitted(run, now);
 }
 
-function nextRunForReview(
+/** Mirrors the backend `fill_with_extension` review action. */
+function requestExtensionFill(run: ApplyRun, now: string): ApplyRun | Response {
+  if (run.status !== 'ready_for_review') {
+    return conflictJson('invalid_transition', 'Run is not ready for review');
+  }
+  pushAppEvent(run.applicationId, 'apply_fill_requested', { run_id: run.id });
+  return { ...run, status: 'awaiting_fill', updatedAt: now };
+}
+
+function rejectOrRetryRun(
   run: ApplyRun,
   body: ApplyRunReview,
   now: string,
-): ApplyRun | Response {
-  if (body.action === 'approve') return approveApplyRun(run, now);
-  if (body.action === 'mark_submitted') return markSubmittedForReview(run, now);
+): ApplyRun | Response | undefined {
   if (body.action === 'reject') {
     if (run.status !== 'ready_for_review' && run.status !== 'needs_human') {
       return conflictJson('invalid_transition', 'Run cannot be rejected');
@@ -824,6 +837,21 @@ function nextRunForReview(
     }
     return { ...run, status: 'queued', error: null, updatedAt: now };
   }
+  return undefined;
+}
+
+function nextRunForReview(
+  run: ApplyRun,
+  body: ApplyRunReview,
+  now: string,
+): ApplyRun | Response {
+  if (body.action === 'approve') return approveApplyRun(run, now);
+  if (body.action === 'fill_with_extension') {
+    return requestExtensionFill(run, now);
+  }
+  if (body.action === 'mark_submitted') return markSubmittedForReview(run, now);
+  const terminal = rejectOrRetryRun(run, body, now);
+  if (terminal !== undefined) return terminal;
   return editApplyRun(run, body.answers, now);
 }
 
@@ -870,6 +898,45 @@ function applyRunReview(
   if (next instanceof Response) return next;
   applyRuns = applyRuns.map((r) => (r.id === run.id ? next : r));
   return next;
+}
+
+/** Mirrors backend `apply_url_for`: Sólides vaga pages → /curriculo wizard. */
+function mockApplyUrl(run: ApplyRun): string {
+  const job = jobs.find((j) => j.id === run.jobId);
+  const jobUrl = job?.url ?? '';
+  if (run.provider === 'solides') {
+    try {
+      const parsed = new URL(jobUrl);
+      const host = parsed.hostname.toLowerCase();
+      const segments = parsed.pathname.split('/').filter(Boolean);
+      const vacancyId = segments[1];
+      if (
+        (host === 'vagas.solides.com.br' ||
+          host.endsWith('.vagas.solides.com.br')) &&
+        segments[0] === 'vaga' &&
+        vacancyId !== undefined &&
+        /^\d+$/.test(vacancyId)
+      ) {
+        return `https://perfil.vagas.solides.com.br/curriculo?vacancyId=${vacancyId}`;
+      }
+    } catch {
+      // Fall through to the job URL.
+    }
+  }
+  return jobUrl;
+}
+
+/** Flat canonical-slot map for the copy-paste view (non-file answers). */
+function mockFillSlots(run: ApplyRun): Record<string, string> {
+  const slots: Record<string, string> = {};
+  for (const field of run.formFields) {
+    if (field.kind === 'file') continue;
+    const answer = run.proposedAnswers[field.key];
+    if (answer !== undefined && answer.value.trim() !== '') {
+      slots[field.key] = answer.value;
+    }
+  }
+  return slots;
 }
 
 export const handlers = [
@@ -1787,6 +1854,16 @@ export const handlers = [
     const run = findApplyRun(Number(params.id));
     if (run instanceof Response) return run;
     return HttpResponse.json(run);
+  }),
+
+  http.get('/api/apply-runs/:id/fill-plan', ({ params }) => {
+    const run = findApplyRun(Number(params.id));
+    if (run instanceof Response) return run;
+    return HttpResponse.json({
+      run,
+      applyUrl: mockApplyUrl(run),
+      slots: mockFillSlots(run),
+    });
   }),
 
   http.patch('/api/apply-runs/:id', async ({ params, request }) => {

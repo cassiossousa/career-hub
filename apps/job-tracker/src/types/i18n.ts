@@ -494,6 +494,12 @@ export interface Translation {
       genericNotice: string;
       tailoringTitle: string;
       tailoringHint: string;
+      fillWithExtension: string;
+      fillWithExtensionHint: string;
+      openApplication: string;
+      awaitingFillHint: string;
+      fillingHint: string;
+      filledHint: string;
     };
   };
 

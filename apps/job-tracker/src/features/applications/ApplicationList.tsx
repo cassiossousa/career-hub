@@ -1,3 +1,4 @@
+import { resolvePlural } from '@career-hub/i18n';
 import {
   Alert,
   Button,
@@ -18,6 +19,7 @@ import {
   QueryGate,
   SkeletonGrid,
 } from '../../components/AsyncStatus/AsyncStatus';
+import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplicationTracker } from '../../services/api/applications';
 import { isStaleApplication } from '../../services/applicationStaleness';
@@ -51,17 +53,18 @@ interface UndoEntry {
 function dialogTitle(
   pending: PendingAdvance | null,
   titleFor: (app: Application) => string,
+  bulkLabelFor: (count: number) => string,
 ): string {
   if (pending === null) return '';
   if (pending.applications.length === 1) {
     const first = pending.applications[0];
     return first === undefined ? '' : titleFor(first);
   }
-  return `${pending.applications.length} applications`;
+  return bulkLabelFor(pending.applications.length);
 }
 
 export function ApplicationList() {
-  const { messages } = useTranslation();
+  const { messages, locale } = useTranslation();
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | ''>('');
   const [followUpFilter, setFollowUpFilter] = useState<'' | 'due' | 'upcoming'>(
     '',
@@ -91,6 +94,12 @@ export function ApplicationList() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const titleFor = (app: Application) => titleForJob(app.jobId);
+
+  const bulkLabelFor = (count: number): string =>
+    interpolate(
+      resolvePlural(messages.applications.bulkAdvanceLabel, count, locale),
+      { count: String(count) },
+    );
 
   const titleByJobId = useMemo(
     () =>
@@ -271,9 +280,13 @@ export function ApplicationList() {
                   {selectedAppsList.length > 0 && view !== 'board' && (
                     <>
                       <Typography variant="body2" color="text.secondary">
-                        {messages.applications.selectedCount.replace(
-                          '{count}',
-                          String(selectedAppsList.length),
+                        {interpolate(
+                          resolvePlural(
+                            messages.applications.selectedCount,
+                            selectedAppsList.length,
+                            locale,
+                          ),
+                          { count: String(selectedAppsList.length) },
                         )}
                       </Typography>
                       <FormControl size="small" sx={{ minWidth: 130 }}>
@@ -382,7 +395,7 @@ export function ApplicationList() {
 
       <AdvanceApplicationDialog
         open={pendingAdvance !== null}
-        title={dialogTitle(pendingAdvance, titleFor)}
+        title={dialogTitle(pendingAdvance, titleFor, bulkLabelFor)}
         target={pendingAdvance?.target ?? 'rejected'}
         onConfirm={(reason) => {
           const pending = pendingAdvance;

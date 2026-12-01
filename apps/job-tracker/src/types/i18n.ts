@@ -1,3 +1,4 @@
+import type { PluralMessage } from '@career-hub/i18n';
 import type {
   ApplicationEventKind,
   ApplicationStatus,
@@ -135,7 +136,7 @@ export interface Translation {
     requirements: string;
     requirementMatched: string;
     requirementMissing: string;
-    requirementsMet: string;
+    requirementsMet: PluralMessage;
     weightShort: string;
     scoreMeaning: string;
     moreTerms: string;
@@ -182,7 +183,8 @@ export interface Translation {
     selectAll: string;
     selectRow: string;
     moveTo: string;
-    selectedCount: string;
+    selectedCount: PluralMessage;
+    bulkAdvanceLabel: PluralMessage;
     moveSelected: string;
     exportCsv: string;
     exportJson: string;
@@ -196,7 +198,7 @@ export interface Translation {
     followUpDue: string;
     followUpUpcoming: string;
     markStaleNoResponse: string;
-    quietDays: string;
+    quietDays: PluralMessage;
   };
 
   applicationHub: {

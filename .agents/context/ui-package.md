@@ -1,7 +1,7 @@
 ---
 area: ui-package
 paths: packages/ui/
-last-reviewed: a20553034380f0f3caee8476cd279ec73369380b
+last-reviewed: 22359d916ab375915585f54207437c8594da2304
 ---
 
 # packages/ui (@career-hub/ui)
@@ -13,7 +13,6 @@ Private unpublished package (`0.0.1`, pinned exactly by consumers). There is NO 
 - `@career-hub/ui/theme` → `theme/index.ts`
 - `@career-hub/ui/components` → `components/index.ts`
 - `@career-hub/ui/pdf` → `pdf/index.ts` — resume PDF document schema + `ResumePdfDocumentMeta` provenance type shared with job-tracker
-- `@career-hub/ui/i18n` → `i18n/index.ts`
 - `@career-hub/ui/testkit` → `testkit/index.ts` — test helpers consumed by app `architecture.spec.ts` files and ui specs only, never production app code
 - `@career-hub/ui/e2e` → `testkit/e2eFixtures.ts` — e2e-only fixtures
 
@@ -24,7 +23,6 @@ Do not add a bundler, `dist/` publish pipeline, or changesets. `index.ts` barrel
 - `components/` — MUI-based shared components, incl. the resume-PDF viewer split into TWO components (no `mode` prop on either): `ResumePdfViewer` is the continuous one-page renderer (extra `pageSx` prop for print/chrome overrides, e.g. portfolio print margins), `PagedResumePdfViewer` wraps `PagedResume` for measured fixed-A4 pagination. `ResumePdfBlocks.tsx`'s `buildResumePdfBlocks(document, labels)` builds the canonical ordered blocks (header + sections, with per-section `renderSlice` descriptors for pagination) shared by BOTH renderers — block ordering changes must go through it, never into one renderer only. `types.ts` holds the aliases, `RESUME_PDF_VIEWER_MODES`/`ResumePdfViewerMode` (`'one-page' | 'multi-page'` — consumed by job-tracker's `DocumentEditorLayout previewMode` switch, not by the viewers themselves), `RESUME_PDF_BLOCK_KINDS`, and `ResumePdfViewerLabels`; all exported via `components/index.ts`.
 - `pdf/` — `resumePdfDocumentSchema` (zod) validates the resume-document JSON the job-tracker app renders/previews; `schemaVersion` defaults to 1 for pre-versioning documents and an optional `meta` provenance envelope (`locale`, `source`, `versionId`, `applicationId`, `jobId`, `generatedAt` — ADR 0035, rendering ignores it). `ResumePdfDocumentMeta` type is exported from `pdf/index.ts`.
 - `theme/` — MUI theme.
-- `i18n/` — shared dictionary helpers/types.
 - `testkit/` — a11y/testing helpers for consumer specs. `a11y.ts` exports `expectNoA11yViolations(container)` (axe-core, WCAG 2.x A/AA tags; `color-contrast` disabled because jsdom has no layout — e2e axe is the authoritative contrast check). Consumers: app `architecture.spec.ts` files, component specs in both apps and `components/`.
 - Runtime deps: `@mui/material`, `@emotion/react`, `@emotion/styled`, `flag-icons`; peers `react`/`react-dom` ^18. Pin identical versions to siblings; declare only what this package's build/tests touch — no root test tooling redeclaration.
 
@@ -32,7 +30,7 @@ Do not add a bundler, `dist/` publish pipeline, or changesets. `index.ts` barrel
 
 - `tsc -b` project reference from root solution tsconfig (emits declarations for type-checking; consumers still use source).
 - ESLint `strictTypeChecked` + a11y/jsx rules, same as `apps/*/src`.
-- Own Jest project (`jest.config.cjs`, jsdom) via `npm run test[:cov] --workspace @career-hub/ui` and inside `verify:all`; single package-wide `global` coverage floor over `components/` + `pdf/` (the spec'd dirs — `theme/`/`i18n/`/`testkit/` stay excluded until they gain specs; re-include a directory when it does).
+- Own Jest project (`jest.config.cjs`, jsdom) via `npm run test[:cov] --workspace @career-hub/ui` and inside `verify:all`; single package-wide `global` coverage floor over `components/` + `pdf/` (the spec'd dirs — `theme/`/`testkit/` stay excluded until they gain specs; re-include a directory when it does).
 - jscpd clone scanning, knip dead-code, same lint-staged/prettier/oxlint/biome fast gates.
 - Stryker scope is `components/` + `pdf/`, via root `scripts/mutation-targets.mjs` registry (`srcPrefixes` array — `check-mutation-diff.mjs` matches changed files against any prefix); extend registry globs when other dirs gain tests.
 

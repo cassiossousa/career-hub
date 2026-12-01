@@ -1,4 +1,7 @@
-import { describeLocaleContract, flattenLeaves } from '@career-hub/ui/testkit';
+import {
+  describeLocaleContract,
+  flattenLeaves,
+} from '@career-hub/i18n/testkit';
 import { getDictionary } from './dictionaries';
 import en from './locales/en';
 import ptBR from './locales/pt-BR';

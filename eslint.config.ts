@@ -27,7 +27,7 @@ const BANNED_FIELD_WRAPPER_SELECTOR = {
 
 const APP_SOURCE_FILES = [
   'apps/*/src/**/*.{ts,tsx}',
-  'packages/ui/**/*.{ts,tsx}',
+  'packages/*/**/*.{ts,tsx}',
 ];
 
 const eslintConfig = defineConfig([
@@ -90,7 +90,7 @@ const eslintConfig = defineConfig([
     plugins: {},
   },
   {
-    files: ['apps/*/src/**/*.tsx', 'packages/ui/**/*.tsx'],
+    files: ['apps/*/src/**/*.tsx', 'packages/*/**/*.tsx'],
     ...jsxA11y.flatConfigs.recommended,
     plugins: {},
   },
@@ -164,8 +164,8 @@ const eslintConfig = defineConfig([
       'apps/*/src/**/*.spec.ts',
       'apps/*/src/**/*.spec.tsx',
       'apps/*/src/test/**/*.ts',
-      'packages/ui/**/*.spec.ts',
-      'packages/ui/**/*.spec.tsx',
+      'packages/*/**/*.spec.ts',
+      'packages/*/**/*.spec.tsx',
     ],
     ignores: ['apps/*/e2e/**', '**/.stryker-tmp/**'],
     ...testingLibrary.configs['flat/react'],
@@ -310,7 +310,7 @@ const eslintConfig = defineConfig([
   {
     // Package entry points are the package's public API surface — re-export
     // barrels are the intended pattern there, unlike inside app source.
-    files: ['packages/ui/**/index.ts'],
+    files: ['packages/*/**/index.ts'],
     rules: { 'no-barrel-files/no-barrel-files': 'off' },
   },
   {

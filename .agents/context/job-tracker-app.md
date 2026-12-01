@@ -1,7 +1,7 @@
 ---
 area: job-tracker-app
 paths: apps/job-tracker/
-last-reviewed: a20553034380f0f3caee8476cd279ec73369380b
+last-reviewed: 22359d916ab375915585f54207437c8594da2304
 ---
 
 # apps/job-tracker
@@ -17,6 +17,7 @@ Personal job-application tracker SPA: applications pipeline (saved → applied �
 - `src/mocks/` — MSW `browser.ts`/`server.ts`/`handlers.ts`/`data.ts` (fabricated demo data).
 - `src/store/` — zustand `filterStore`, `uiStore`, `persistedState`.
 - `src/app/env.ts` `resolveDataMode()` + `src/app/storage.ts` (sole Web Storage module).
+- `src/i18n/` — `Provider.tsx` wires `createTranslationProvider` from `@career-hub/i18n` (see `i18n-package.md`); plural leaves in `types/i18n.ts` are typed `PluralMessage` and components compose `interpolate(resolvePlural(msg, count, locale), …)` — never hand-roll count ternaries. `dictionaries.spec.ts` consumes `@career-hub/i18n/testkit`'s `describeLocaleContract`.
 - `contract/openapi.json` — committed copy of the backend's openapi.json.
 
 ## Data mode — the safety boundary (read before touching env/API config)

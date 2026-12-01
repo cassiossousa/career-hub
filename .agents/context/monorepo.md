@@ -1,14 +1,14 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ content/ docs/ .agents/ .devin/
-last-reviewed: a20553034380f0f3caee8476cd279ec73369380b
+last-reviewed: 22359d916ab375915585f54207437c8594da2304
 ---
 
 # Monorepo root
 
 ## What this is
 
-npm workspaces (`apps/*`, `packages/*` — four workspaces incl. the `apps/almost-apply` browser extension, added in `3f56e08`), Node >= 22.12 (`.nvmrc` = 24), npm 11.x (`packageManager` field). Root `package.json` scripts orchestrate every gate; each workspace declares only the deps its own build/tests touch. The sibling repo `job-tracker-api` is the backend — the frontends consume its committed `openapi.json` via codegen (job-tracker) or hand-typed fetches (portfolio).
+npm workspaces (`apps/*`, `packages/*` — five workspaces: three apps incl. the `apps/almost-apply` browser extension added in `3f56e08`, plus `packages/ui` and `packages/i18n`, the latter extracted from ui in the working tree), Node >= 22.12 (`.nvmrc` = 24), npm 11.x (`packageManager` field). Root `package.json` scripts orchestrate every gate; each workspace declares only the deps its own build/tests touch. The sibling repo `job-tracker-api` is the backend — the frontends consume its committed `openapi.json` via codegen (job-tracker) or hand-typed fetches (portfolio).
 
 ## Gate tiers (order matters)
 
@@ -26,8 +26,8 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 ## Cross-workspace rules worth remembering
 
 - `@/` alias must stay in sync three ways per app: tsconfig `paths` → `vite-tsconfig-paths` → Jest `moduleNameMapper`.
-- Workspace deps on `@career-hub/ui` pin exact `0.0.1`; root-provided test tooling (jest, ts-jest, jest-environment-jsdom) is NOT redeclared in workspaces.
-- jscpd scans `apps/*/src`, `apps/*/e2e`, `apps/*/scripts`, `packages/ui`, and `scripts/` — duplicated blocks ≥5 lines/40 tokens fail `check:clones`. For almost-apply only `src/` is in scope; `entrypoints/` shells are exempt by convention (same as app `index.html` elsewhere).
+- Workspace deps on `@career-hub/ui` and `@career-hub/i18n` pin exact `0.0.1`; root-provided test tooling (jest, ts-jest, jest-environment-jsdom) is NOT redeclared in workspaces.
+- jscpd scans `apps/*/src`, `apps/*/e2e`, `apps/*/scripts`, `apps/almost-apply/src`, `packages/ui`, `packages/i18n`, and `scripts/` — duplicated blocks ≥5 lines/40 tokens fail `check:clones`. For almost-apply only `src/` is in scope; `entrypoints/` shells are exempt by convention (same as app `index.html` elsewhere).
 - WXT generates `apps/almost-apply/.wxt/` and `.output/` — gitignored and covered by root `.prettierignore` (`**/.wxt/`, `**/.output/`) plus ESLint ignores; knip entry is `entrypoints/**`.
 - Every closed string vocabulary has ONE canonical `as const` array (`check:vocab`, AST-based) — unions, zod enums, option lists, i18n Records all derive from it.
 - Raw `localStorage`/`sessionStorage` is banned outside each app's `src/app/storage.ts` (ESLint `no-restricted-syntax`).

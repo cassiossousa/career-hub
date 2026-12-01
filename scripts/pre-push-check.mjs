@@ -137,6 +137,7 @@ export const REPO_GATES = [
       'apps/job-tracker/src',
       'apps/job-tracker/e2e',
       'packages/ui',
+      'packages/i18n',
       'scripts',
       '--min-lines',
       '5',

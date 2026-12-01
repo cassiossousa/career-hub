@@ -1,3 +1,4 @@
+import { resolvePlural } from '@career-hub/i18n';
 import {
   Button,
   Card,
@@ -55,6 +56,9 @@ export function ApplicationCard({
   const [notesDraft, setNotesDraft] = useState(application.notes ?? '');
 
   const nextStatus = NEXT_APPLICATION_STATUS[application.status];
+  const quietDays = isQuietApplication(application)
+    ? daysInCurrentStatus(application)
+    : null;
 
   const saveNotes = () => {
     const trimmed = notesDraft.trim();
@@ -127,11 +131,16 @@ export function ApplicationCard({
                     locale,
                   )}
                 </Typography>
-                {isQuietApplication(application) && (
+                {quietDays !== null && (
                   <Typography variant="caption" color="warning.main">
-                    {interpolate(messages.applications.quietDays, {
-                      days: String(daysInCurrentStatus(application)),
-                    })}
+                    {interpolate(
+                      resolvePlural(
+                        messages.applications.quietDays,
+                        quietDays,
+                        locale,
+                      ),
+                      { days: String(quietDays) },
+                    )}
                   </Typography>
                 )}
               </Stack>

@@ -21,7 +21,7 @@ import { walk } from './walk.mjs';
 // separate vocabularies in different packages do not collide.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SCAN_ROOTS = ['apps', 'packages/ui'];
+const SCAN_ROOTS = ['apps', 'packages'];
 // Auto-generated artifacts (e.g. openapi-typescript output) are themselves
 // single-sourced from their upstream spec — not hand-maintained vocab.
 const isSourceFile = (file) => /\.tsx?$/.test(file) && !file.endsWith('.d.ts');

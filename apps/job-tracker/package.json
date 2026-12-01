@@ -17,6 +17,7 @@
     "check:api-contract": "node scripts/sync-api-contract.mjs --check"
   },
   "dependencies": {
+    "@career-hub/i18n": "0.0.1",
     "@career-hub/ui": "0.0.1",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",

@@ -1,7 +1,7 @@
 ---
 area: portfolio-app
 paths: apps/professional-portfolio/
-last-reviewed: a20553034380f0f3caee8476cd279ec73369380b
+last-reviewed: 22359d916ab375915585f54207437c8594da2304
 ---
 
 # apps/professional-portfolio
@@ -14,7 +14,7 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 
 - `src/app/` — theme, `routePaths` constants, wiring. `src/app/storage.ts` is the ONLY Web Storage module (raw access throws when storage disabled).
 - `src/features/<domain>/` — `home`, `projects`, `resume`, `work-experience`. Feature isolation is enforced twice: `check:arch` (dependency-cruiser) AND `src/architecture.spec.ts` (no sibling-feature imports; `src/components/` can't import features/services).
-- `src/services/`, `src/i18n/`, `src/types/`, `src/test/` — shared infrastructure.
+- `src/services/`, `src/i18n/` (Provider wires `createTranslationProvider` from `@career-hub/i18n`; `dictionaries.spec.ts` uses its `/testkit` `describeLocaleContract` — see `i18n-package.md`), `src/types/`, `src/test/` — shared infrastructure.
 - `content/projects/*.mdx` at REPO ROOT — GitHub-synced project content (`npm run sync:projects`); `sync:projects:check` fails when stale. Only this app renders it.
 - One hand-typed backend touchpoint: `src/services/portfolio/languages.ts` fetches public `GET /api/portfolio/languages` from job-tracker-api — no codegen; the `isPortfolioLanguageView` type guard must be re-verified when that shape changes (see `multi-part-change` skill).
 

@@ -1,3 +1,4 @@
+import { resolvePlural } from '@career-hub/i18n';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import {
@@ -10,6 +11,7 @@ import {
 } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
+import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { isApiError } from '../../services/api/client';
 import { useJobMatchAllAlgorithms } from '../../services/api/match';
@@ -66,7 +68,7 @@ function AlgorithmScoreChip({
 }
 
 function MatchBreakdown({ result }: { result: MatchResult }) {
-  const { messages } = useTranslation();
+  const { messages, locale } = useTranslation();
   const componentEntries = Object.entries(result.components);
   const matchedTerms = [...new Set(result.matchedTerms)];
   const missingTerms = [...new Set(result.missingTerms)];
@@ -181,9 +183,17 @@ function MatchBreakdown({ result }: { result: MatchResult }) {
         <Box>
           <Typography variant="subtitle2" gutterBottom>
             {messages.match.requirements} (
-            {messages.match.requirementsMet
-              .replace('{met}', String(matchedCount))
-              .replace('{total}', String(result.requirements.length))}
+            {interpolate(
+              resolvePlural(
+                messages.match.requirementsMet,
+                result.requirements.length,
+                locale,
+              ),
+              {
+                met: String(matchedCount),
+                total: String(result.requirements.length),
+              },
+            )}
             )
           </Typography>
           <Stack spacing={0.5}>

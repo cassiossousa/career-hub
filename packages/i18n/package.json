@@ -1,0 +1,25 @@
+{
+  "name": "@career-hub/i18n",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./index.ts",
+  "scripts": {
+    "test": "jest",
+    "test:cov": "jest --coverage"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./testkit": "./testkit.ts"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "14.3.1",
+    "@types/jest": "30.0.0",
+    "typescript": "5.9.3"
+  }
+}

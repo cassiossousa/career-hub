@@ -24,6 +24,7 @@ const JEST_WORKSPACES = [
   },
   { prefix: 'apps/job-tracker/', config: 'apps/job-tracker/jest.config.cjs' },
   { prefix: 'packages/ui/', config: 'packages/ui/jest.config.cjs' },
+  { prefix: 'packages/i18n/', config: 'packages/i18n/jest.config.cjs' },
 ];
 
 function git(args) {

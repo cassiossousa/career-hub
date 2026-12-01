@@ -1319,7 +1319,7 @@ export const seedIngestionRuns: IngestionRun[] = [
     inserted: 100,
     updated: 890,
     failed: 10,
-    error: '10 item(s) failed validation',
+    error: '10 items failed validation',
   },
   {
     id: 4,

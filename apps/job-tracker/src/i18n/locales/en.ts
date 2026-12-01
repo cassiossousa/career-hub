@@ -141,7 +141,10 @@ const en: Translation = {
     requirements: 'Requirements',
     requirementMatched: 'Requirement met',
     requirementMissing: 'Requirement not met',
-    requirementsMet: '{met} of {total} requirements met',
+    requirementsMet: {
+      one: '{met} of {total} requirement met',
+      other: '{met} of {total} requirements met',
+    },
     weightShort: 'w{weight}',
     scoreMeaning:
       "Share of this job's requirements your resume covers — higher is better.",
@@ -217,7 +220,14 @@ const en: Translation = {
     selectAll: 'Select all',
     selectRow: 'Select {title}',
     moveTo: 'Move to',
-    selectedCount: '{count} selected',
+    selectedCount: {
+      one: '{count} selected',
+      other: '{count} selected',
+    },
+    bulkAdvanceLabel: {
+      one: '{count} application',
+      other: '{count} applications',
+    },
     moveSelected: 'Move selected',
     exportCsv: 'Export CSV',
     exportJson: 'Export JSON',
@@ -231,7 +241,10 @@ const en: Translation = {
     followUpDue: 'Due',
     followUpUpcoming: 'Upcoming',
     markStaleNoResponse: 'Mark stale as no response',
-    quietDays: 'Quiet for {days} days',
+    quietDays: {
+      one: 'Quiet for {days} day',
+      other: 'Quiet for {days} days',
+    },
   },
 
   applicationHub: {

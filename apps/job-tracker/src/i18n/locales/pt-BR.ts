@@ -141,7 +141,10 @@ const ptBR: Translation = {
     requirements: 'Requisitos',
     requirementMatched: 'Requisito atendido',
     requirementMissing: 'Requisito não atendido',
-    requirementsMet: '{met} de {total} requisitos atendidos',
+    requirementsMet: {
+      one: '{met} de {total} requisito atendido',
+      other: '{met} de {total} requisitos atendidos',
+    },
     weightShort: 'p{weight}',
     scoreMeaning:
       'Parcela dos requisitos desta vaga que seu currículo cobre — quanto maior, melhor.',
@@ -217,7 +220,14 @@ const ptBR: Translation = {
     selectAll: 'Selecionar tudo',
     selectRow: 'Selecionar {title}',
     moveTo: 'Mover para',
-    selectedCount: '{count} selecionadas',
+    selectedCount: {
+      one: '{count} selecionada',
+      other: '{count} selecionadas',
+    },
+    bulkAdvanceLabel: {
+      one: '{count} candidatura',
+      other: '{count} candidaturas',
+    },
     moveSelected: 'Mover selecionadas',
     exportCsv: 'Exportar CSV',
     exportJson: 'Exportar JSON',
@@ -231,7 +241,10 @@ const ptBR: Translation = {
     followUpDue: 'Vencidos',
     followUpUpcoming: 'Próximos',
     markStaleNoResponse: 'Marcar sem resposta as estagnadas',
-    quietDays: 'Sem novidades há {days} dias',
+    quietDays: {
+      one: 'Sem novidades há {days} dia',
+      other: 'Sem novidades há {days} dias',
+    },
   },
 
   applicationHub: {

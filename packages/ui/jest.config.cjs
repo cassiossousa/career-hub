@@ -13,7 +13,7 @@ module.exports = {
     '\\.svg$': '<rootDir>/testkit/svgMock.ts',
   },
   // Coverage measures the tested surface: testMatch discovers specs under
-  // components/ and pdf/, so theme/, i18n/, and testkit/ (no specs yet) plus
+  // components/ and pdf/, so theme/ and testkit/ (no specs yet) plus
   // re-export barrels are excluded rather than dragging the floor to zero.
   // Re-include a directory here when it gains specs.
   collectCoverageFrom: [

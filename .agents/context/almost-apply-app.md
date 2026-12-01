@@ -1,7 +1,7 @@
 ---
 area: almost-apply-app
 paths: apps/almost-apply/
-last-reviewed: a20553034380f0f3caee8476cd279ec73369380b
+last-reviewed: 22359d916ab375915585f54207437c8594da2304
 ---
 
 # apps/almost-apply
@@ -36,4 +36,4 @@ Browser extension (WXT + React + TS, MV3 — Chrome AND Firefox build targets vi
 
 - Sólides wizard DOM is login-gated — `SLOT_PATTERNS` in `fillEngine.ts` is heuristic, expect tuning against the real wizard.
 - `check-file` wants `PascalCase.tsx`/`camelCase.ts` under `src/`; MUI 9 dropped system props (`alignItems`, `justifyContent`, `display`) — use `sx`.
-- Popup width is fixed via `Box sx={{ width: 340 }}` in `PopupApp`.
+- Popup width is fixed via `Box sx={{ width: 480 }}` in `PopupApp` (both configured and setup states).

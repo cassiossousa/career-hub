@@ -197,7 +197,7 @@ export default function App() {
   }
   if (!settings.apiKey) {
     return (
-      <Box sx={{ p: 2 }}>
+      <Box sx={{ width: 480, p: 2 }}>
         <Typography variant="h6" component="h1" sx={{ mb: 1 }}>
           Almost Apply
         </Typography>
@@ -212,7 +212,7 @@ export default function App() {
   }
 
   return (
-    <Box sx={{ width: 340, p: 2 }}>
+    <Box sx={{ width: 480, p: 2 }}>
       <Stack
         direction="row"
         sx={{ mb: 1.5, alignItems: 'center', justifyContent: 'space-between' }}

@@ -1,7 +1,7 @@
 ---
 area: job-tracker-app
 paths: apps/job-tracker/
-last-reviewed: 22359d916ab375915585f54207437c8594da2304
+last-reviewed: 5652945ae7662f1bb602f3ce57bd7b3df3a80231
 ---
 
 # apps/job-tracker

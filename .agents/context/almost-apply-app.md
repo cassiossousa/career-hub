@@ -1,7 +1,7 @@
 ---
 area: almost-apply-app
 paths: apps/almost-apply/
-last-reviewed: a1f7f19e2d1a2d3c155f3b06c5f0685ebcc3194d
+last-reviewed: a20553034380f0f3caee8476cd279ec73369380b
 ---
 
 # apps/almost-apply
@@ -13,8 +13,8 @@ Browser extension (WXT + React + TS, MV3 — Chrome AND Firefox build targets vi
 ## Layout
 
 - `entrypoints/` — WXT shells only: `background.ts` (runtime message router `aa:*`, opens `plan.applyUrl` tab on claim), `content.ts` (Sólides content script on `*.vagas.solides.com.br/curriculo*`), `popup/` + `options/` (`main.tsx` + `index.html` only — components live in `src/`).
-- `src/PopupApp.tsx`, `src/OptionsApp.tsx` — MUI UIs (`@mui/material` + `@career-hub/ui/theme` via `src/MountRoot.tsx` `createBrandedTheme(systemThemeMode())` + `CssBaseline`).
-- `src/lib/` — `api.ts` (settings in `browser.storage.local`, active fill in `browser.storage.session`, API client), `fillEngine.ts` (pure DOM: field extraction, EN+pt-BR canonical-slot matching, safe fill actions), `types.ts` (wire types), `mountRoot.ts`.
+- `src/PopupApp.tsx`, `src/OptionsApp.tsx` — MUI UIs (`@mui/material` + `@career-hub/ui/theme` via `src/MountRoot.tsx` `createBrandedTheme(systemThemeMode())` + `CssBaseline`). Options page delegates its save/test-connection logic to `src/lib/optionsFlow.ts` (`runSettingsSave` — invalid base URL rejected before saving, origin host-access requested only for valid URLs, permission outcomes map to granted/denied/unavailable; `describeConnectionError` labels fetch failures against the configured base URL).
+- `src/lib/` — `api.ts` (settings in `browser.storage.local`, active fill in `browser.storage.session`, API client), `fillEngine.ts` (pure DOM: field extraction, EN+pt-BR canonical-slot matching, safe fill actions), `optionsFlow.ts` (options-page save/test flow), `types.ts` (wire types), `mountRoot.ts`.
 - `src/driver/solides.ts` — wizard driver: ≤15 pages, per-field fill + report each page, login-wall detection → blocker, never clicks submit-like controls.
 
 ## Invariants
@@ -29,7 +29,7 @@ Browser extension (WXT + React + TS, MV3 — Chrome AND Firefox build targets vi
 
 ## Gates
 
-- `tsc -b` root reference; ESLint `strictTypeChecked` on `src/`; jscpd covers `src/` only (entrypoint shells exempt, same convention as app `index.html`); knip entry `entrypoints/**`; no Jest/Stryker/bundle-budget yet.
+- `tsc -b` root reference; ESLint `strictTypeChecked` on `src/`; jscpd covers `src/` only (entrypoint shells exempt, same convention as app `index.html`); knip entry `entrypoints/**`; Jest (added in `da12b93`) runs via `npm test --workspace almost-apply`, wired into root `test` and `verify:all` (committed in `a205530`). Specs live at `src/**/*.spec.ts`, `testEnvironment: 'node'`, ts-jest transform covers `.ts` only (no `.tsx` specs — test the flow libs, not React components). No Stryker/bundle-budget yet.
 - prettier+biome disagree on broken-union style — use the `// prettier-ignore` + `// biome-ignore format:` pair (see `facts.ts` precedent).
 
 ## Pitfalls

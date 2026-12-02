@@ -123,6 +123,10 @@ export const REPO_GATES = [
     argv: [NODE, script('scripts', 'check-vocab.mjs')],
   },
   {
+    name: 'suppressions',
+    argv: [NODE, script('scripts', 'check-lint-suppressions.mjs')],
+  },
+  {
     name: 'clones (jscpd)',
     argv: [
       NODE,
@@ -132,6 +136,8 @@ export const REPO_GATES = [
       'apps/professional-portfolio/scripts',
       'apps/job-tracker/src',
       'apps/job-tracker/e2e',
+      'apps/almost-apply/src',
+      'apps/almost-apply/e2e',
       'packages/ui',
       'packages/i18n',
       'scripts',

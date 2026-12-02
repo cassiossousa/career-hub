@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ docs/ .agents/ .devin/
-last-reviewed: 310eb5b670a5d0abd8c85ebbd320aab25cb79dca
+last-reviewed: e9f8565ecdab1f164c1bcbc2aea3b16bc43efbe6
 ---
 
 # Monorepo root
@@ -17,7 +17,7 @@ npm workspaces (`apps/*`, `packages/*` — five workspaces: three apps incl. the
 - **CI** (`.github/workflows/ci.yml`): `verify:all` on every push/PR + PR-scoped `check:mutate:diff`/`check:visual-baseline` + dedicated `e2e` job (Playwright container `mcr.microsoft.com/playwright:v1.65.1-noble`). On green `main` runs, `npm run package:vercel` emits Vercel Build Output API artifacts.
 - **Manual deep** `npm run audit:deep` → `scripts/audit-runtime.mjs`: portfolio-only runtime checks (arch spec → Playwright smoke/WCAG/resilience/visual → memlab leak check → Lighthouse budgets).
 
-`verify:all` additionally enforces `check:bundle` (gzip budgets + `.bundle-baseline.json` delta ratchet), `check:clones` (jscpd), `check:case` (git-index vs disk casing), `check:api-mocks`, `check:mock-contract`, `check:i18n` (`scripts/check-i18n-usage.mjs` — AST-based dead-key gate: an `en.ts` dictionary leaf nothing consumes fails in either app; locale parity the other direction stays with `dictionaries.spec.ts`), `check:audit` (prod deps), and per-workspace Jest coverage behind single package-wide `global` floors.
+`verify:all` additionally enforces `check:bundle` (gzip budgets + `.bundle-baseline.json` delta ratchet), `check:clones` (jscpd), `check:case` (git-index vs disk casing), `check:api-mocks`, `check:mock-contract`, `check:i18n` (`scripts/check-i18n-usage.mjs` — AST-based dead-key gate: an `en.ts` dictionary leaf nothing consumes fails in either app; locale parity the other direction stays with `dictionaries.spec.ts`), `check:suppressions` (`scripts/check-lint-suppressions.mjs` — hard-fails on ANY new `eslint-disable`/`@ts-ignore`/`@ts-expect-error`/`biome-ignore`/`prettier-ignore`/`oxlint-disable` comment in `apps/*/src`, `apps/*/e2e`, `packages/*`, `scripts`; no baseline — fix the code, vendored/generated paths allowlisted; spec coverage in `check-lint-suppressions.spec.mjs` via shared `scripts/spec-helpers.mjs`), `check:audit` (prod deps), and per-workspace Jest coverage behind single package-wide `global` floors. The same suppressions + clones checks also run in `verify:push`/pre-push.
 
 Two scripts look like gates but aren't: `check:supply-chain` (audits package-lock tarballs — registry+integrity only, manual/on-demand) and `analyze:bundle` (source-map-explorer bundle forensics). `test:changed` (`scripts/test-changed.mjs`) is a dev-loop accelerator (`jest --findRelatedTests` over working-tree changes, falls back to full suite past 100 changed files per workspace) — never wire it into gates.
 

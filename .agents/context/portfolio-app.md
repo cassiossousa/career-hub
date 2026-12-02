@@ -1,7 +1,7 @@
 ---
 area: portfolio-app
 paths: apps/professional-portfolio/
-last-reviewed: 310eb5b670a5d0abd8c85ebbd320aab25cb79dca
+last-reviewed: e9f8565ecdab1f164c1bcbc2aea3b16bc43efbe6
 ---
 
 # apps/professional-portfolio

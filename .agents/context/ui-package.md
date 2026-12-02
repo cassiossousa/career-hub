@@ -1,7 +1,7 @@
 ---
 area: ui-package
 paths: packages/ui/
-last-reviewed: 310eb5b670a5d0abd8c85ebbd320aab25cb79dca
+last-reviewed: e9f8565ecdab1f164c1bcbc2aea3b16bc43efbe6
 ---
 
 # packages/ui (@career-hub/ui)
@@ -40,4 +40,5 @@ Do not add a bundler, `dist/` publish pipeline, or changesets. `index.ts` barrel
 - New components need specs in `components/` (or `pdf/` for schema work) or they ship uncovered and outside the mutation scope.
 - `pdf/schema.ts` is the shared contract for resume-document JSON: keep it permissive-but-typed (optional fields, defaults) since backend documents predate versioning; unknown keys are stripped, not rejected.
 - `testkit/` exports must stay test-only — production app code importing it is an architectural violation.
+- `testkit/storageContract.ts` takes an injected `Storage` (never touches `localStorage` itself — the `no-restricted-syntax` storage ban applies here too); app `storage.spec.ts` files pass `window.localStorage`. `testkit/` is excluded from the `security/detect-non-literal-fs-filename` rule via `eslint.config.ts` (same treatment as `apps/*/src/test/**`) — its fs walkers take caller-supplied roots by design.
 - Printing is native `window.print()` (committed in `8b65104`): `printElement.ts` (hidden-iframe approach) was DELETED along with its spec and barrel export; `PdfViewer` no longer owns a print-target ref — `resumePrintGlobalStyles`' `@media print` block hides everything outside the `.resume-print-page` subtree so only the document prints. Chrome pitfall preserved in `printPage.ts`: the parser drops a print rule when `:not(:has(...))` leads the selector list — keep the single `:not(:is(.resume-print-page, .resume-print-page *, :has(.resume-print-page)))` form; a spec guards it. Consumer specs now spy on `window.print` instead of querying an iframe (see portfolio `Resume.spec.tsx`). Committed in `5252764`: `PdfViewer` now passes `sx` as an ARRAY (`base → resumePrintPageSx → pageSx`) so MUI merges per-property — a plain spread let a consumer `'@media print'` block clobber the whole key and drop `border:0`/`box-shadow:none`/`box-decoration-break:clone`, printing paper borders at page edges; `resumePrintGlobalStyles` also emits `.resume-print-page { margin: 0 !important }` because ancestor Stack spacing margins out-specify the paper's own `m: 0` even under `display: contents` ancestors. Committed in `a1f7f19`: the print `Button` is left-aligned (`justifyContent: 'flex-start'`). Committed in `18c4511`: `ResumePdfSection` wraps each section title + `Divider` in a `breakInside`/`breakAfter: 'avoid'` Stack so a title can't orphan at a printed page bottom — matches the paged viewer's `packPageUnits` head/entry bonding; keep that wrapper when touching section rendering.

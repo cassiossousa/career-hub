@@ -332,6 +332,11 @@ const eslintConfig = defineConfig([
     'apps/almost-apply/.wxt/**',
     // Generated from the backend OpenAPI spec — do not hand-edit.
     'apps/job-tracker/src/services/api/generated/**',
+    // Playwright output dirs — gitignored artifacts, not source. ESLint does
+    // not read .gitignore, so they must be ignored explicitly or `npm run
+    // lint` fails on minified report bundles after any e2e run.
+    '**/playwright-report/**',
+    '**/test-results/**',
   ]),
 ]);
 

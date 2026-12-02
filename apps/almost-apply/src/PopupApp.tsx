@@ -113,8 +113,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
 
-  const refresh = useCallback(async () => {
-    if (!settings?.apiKey) return;
+  const fetchRuns = useCallback(async () => {
     try {
       const data = await send<{ runs: ApplyRun[] }>({ type: 'aa:list-runs' });
       setRuns(data.runs.filter((run) => INTERESTING.has(run.status)));
@@ -122,17 +121,20 @@ export default function App() {
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
-  }, [settings]);
-
-  useEffect(() => {
-    void getSettings().then(setSettings);
   }, []);
 
+  const refresh = useCallback(async () => {
+    if (!settings?.apiKey) return;
+    await fetchRuns();
+  }, [settings, fetchRuns]);
+
   useEffect(() => {
-    // Extension popup: no query layer — runs load once on mount and setState
-    // only runs after the async message resolves.
-    void refresh();
-  }, [refresh]);
+    // Extension popup: no query layer — settings and runs load once on mount.
+    void getSettings().then((loaded) => {
+      setSettings(loaded);
+      if (loaded.apiKey) void fetchRuns();
+    });
+  }, [fetchRuns]);
 
   const runAction = useCallback(
     async (

@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ content/ docs/ .agents/ .devin/
-last-reviewed: ad706937e8211b0a6e7b0e066bb08850c75cc6a7
+last-reviewed: 9374016f14a598fd0b0b568776c737f6a131f65c
 ---
 
 # Monorepo root
@@ -27,6 +27,8 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 
 - `@/` alias must stay in sync three ways per app: tsconfig `paths` → `vite-tsconfig-paths` → Jest `moduleNameMapper`.
 - Workspace deps on `@career-hub/ui` and `@career-hub/i18n` pin exact `0.0.1`; root-provided test tooling (jest, ts-jest, jest-environment-jsdom) is NOT redeclared in workspaces.
+- TypeScript is 6.0.3 — the last JS-API release (7.x is the native port and breaks typescript-eslint/ts-jest/openapi-typescript). Consequences: `@types/*` packages are NOT auto-included, so tsconfigs needing node/jest globals declare explicit `types` (packages/ui, packages/i18n do); all five jest configs run ts-jest with `diagnostics: false` because TS6 requires an explicit `rootDir` for its per-file program (TS5011) — `tsc -b` remains the type gate for specs.
+- npm nests `@mui/material` once per workspace (almost-apply is on React 19, siblings on 18), so `apps/professional-portfolio` and `apps/job-tracker` vite configs set `resolve.dedupe: ['@mui/material']` — without it each app bundle ships MUI twice.
 - jscpd scans `apps/*/src`, `apps/*/e2e`, `apps/*/scripts`, `apps/almost-apply/src`, `packages/ui`, `packages/i18n`, and `scripts/` — duplicated blocks ≥5 lines/40 tokens fail `check:clones`. For almost-apply only `src/` is in scope; `entrypoints/` shells are exempt by convention (same as app `index.html` elsewhere).
 - WXT generates `apps/almost-apply/.wxt/` and `.output/` — gitignored and covered by root `.prettierignore` (`**/.wxt/`, `**/.output/`) plus ESLint ignores; knip entry is `entrypoints/**`.
 - Every closed string vocabulary has ONE canonical `as const` array (`check:vocab`, AST-based) — unions, zod enums, option lists, i18n Records all derive from it.

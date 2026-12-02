@@ -1,7 +1,7 @@
 ---
 area: job-tracker-app
 paths: apps/job-tracker/
-last-reviewed: ad706937e8211b0a6e7b0e066bb08850c75cc6a7
+last-reviewed: 9374016f14a598fd0b0b568776c737f6a131f65c
 ---
 
 # apps/job-tracker
@@ -33,7 +33,7 @@ Personal job-application tracker SPA: applications pipeline (saved → applied �
 - **Jest-level a11y:** `@career-hub/ui/testkit`'s `expectNoA11yViolations` (axe-core, WCAG 2.x A/AA tags, `color-contrast` disabled under jsdom) is applied to FilterBar/ManualJobForm/ApplicationTable specs — it caught real bugs (MUI `Select` label wiring needed `useId` + `labelId`). e2e axe remains the authoritative contrast check.
 - `src/test/` also hosts falsification specs for ROOT `scripts/*.mjs` gates (checkContent/checkSupplyChain/etc.) via `scriptGate.ts` helpers — see `monorepo.md`.
 - Strictest tsconfig in the repo: `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` + unused checks.
-- Bundle budget 420 kB JS / 20 kB CSS + baseline ratchet (raised from 400 kB in `79372ef` after the skills-editor feature grew the bundle); own Jest `global` coverage floor; Stryker core mutation gate.
+- Bundle budget 450 kB JS / 20 kB CSS + baseline ratchet (raised from 400 kB in `79372ef` after the skills-editor feature grew the bundle, then 420→450 kB in `9374016` after almost-apply/i18n/PDF-viewer feature growth; same commit added `resolve.dedupe: ['@mui/material']` to the vite config — npm nests MUI per workspace because almost-apply is on React 19); own Jest `global` coverage floor; Stryker core mutation gate.
 
 ## Pitfalls
 

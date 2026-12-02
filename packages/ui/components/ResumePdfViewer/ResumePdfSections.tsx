@@ -58,10 +58,7 @@ function ResumeEntry({
 }) {
   const metaParts = meta?.filter((part): part is string => Boolean(part));
   return (
-    <Box
-      component="article"
-      sx={{ breakInside: 'avoid', pageBreakInside: 'avoid' }}
-    >
+    <Box component="article" sx={{ breakInside: 'avoid' }}>
       <Stack component="header" spacing={0.5}>
         <Typography component="h4" variant="subtitle1">
           {title}

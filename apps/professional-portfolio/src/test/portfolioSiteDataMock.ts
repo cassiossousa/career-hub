@@ -1,8 +1,8 @@
 import type { GithubProject, SiteDocument } from '../types/portfolioSite';
 import { projectsFixture, siteDocumentFixture } from './portfolioSiteFixture';
 
-/** Mutable hook result — specs override fields per test, then restore. */
-export const portfolioSiteDataMockState: {
+/** Hook result shared by every mocked call in a spec file. */
+const portfolioSiteDataMockState: {
   document: SiteDocument;
   projects: GithubProject[];
 } = {

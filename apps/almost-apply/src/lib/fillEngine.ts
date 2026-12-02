@@ -150,34 +150,39 @@ const SLOT_PATTERNS: ReadonlyArray<readonly [string, string]> = [
   ['referral', 'referral'],
 ];
 
+// Per-slot deny rules, checked when a SLOT_PATTERNS entry matches: the
+// normalized label must NOT match the regex or the slot is skipped.
+const SLOT_EXCLUSIONS: ReadonlyArray<readonly [string, RegExp]> = [
+  // Containers/roles that contain 'nome' but are not a person's name.
+  [
+    'full_name',
+    /company|user|file|empresa|usuario|arquivo|habilidade|skill|produto|product|curso|course|projeto|project|cargo|position|funcao|role|escola|school|instituicao|institution|idioma|language|moeda|currency|banco|bank|categoria|category|tag/,
+  ],
+  // 'RG' is a substring of 'cargo'/'charge'/'encargo' — never let
+  // those fields receive the document number.
+  ['rg', /cargo|charge|encargo/],
+  // "Qual a categoria da sua CNH?" asks for the license category
+  // (A–E), not the yes/no — leave it for the human. ('categoria', not
+  // 'category': the hasCNH radio group name contains 'Category'.)
+  ['cnh', /categoria/],
+];
+
 // Hard denylist: social-profile links and video-presentation URLs are never
 // auto-filled — the human decides (a required video means don't apply).
 const NEVER_FILL = /instagram|facebook|fbcom|video|apresentacao/i;
+
+function isSlotExcluded(slot: string, normalized: string): boolean {
+  return SLOT_EXCLUSIONS.some(
+    ([excludedSlot, pattern]) =>
+      excludedSlot === slot && pattern.test(normalized),
+  );
+}
 
 export function matchSlot(text: string): string | null {
   const normalized = normalize(text);
   if (NEVER_FILL.test(normalized)) return null;
   for (const [pattern, slot] of SLOT_PATTERNS) {
-    if (normalized.includes(pattern)) {
-      if (
-        slot === 'full_name' &&
-        /company|user|file|empresa|usuario|arquivo|habilidade|skill|produto|product|curso|course|projeto|project|cargo|position|funcao|role|escola|school|instituicao|institution|idioma|language|moeda|currency|banco|bank|categoria|category|tag/.test(
-          normalized,
-        )
-      ) {
-        continue;
-      }
-      // 'RG' is a substring of 'cargo'/'charge'/'encargo' — never let
-      // those fields receive the document number.
-      if (slot === 'rg' && /cargo|charge|encargo/.test(normalized)) {
-        continue;
-      }
-      // "Qual a categoria da sua CNH?" asks for the license category
-      // (A–E), not the yes/no — leave it for the human. ('categoria', not
-      // 'category': the hasCNH radio group name contains 'Category'.)
-      if (slot === 'cnh' && normalized.includes('categoria')) {
-        continue;
-      }
+    if (normalized.includes(pattern) && !isSlotExcluded(slot, normalized)) {
       return slot;
     }
   }

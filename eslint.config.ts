@@ -101,7 +101,15 @@ const eslintConfig = defineConfig([
     files: APP_SOURCE_FILES,
     rules: {
       ...reactHooks.configs['recommended-latest'].rules,
-      'sonarjs/cognitive-complexity': ['error', 10],
+      'sonarjs/cognitive-complexity': ['error', 8],
+      'sonarjs/no-duplicate-string': ['error', { threshold: 3 }],
+      complexity: ['error', 6],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 4],
+      'max-lines-per-function': [
+        'error',
+        { max: 45, skipBlankLines: true, skipComments: true },
+      ],
       '@typescript-eslint/restrict-template-expressions': [
         'error',
         { allowNumber: true },
@@ -126,6 +134,24 @@ const eslintConfig = defineConfig([
             },
           ],
         },
+      ],
+    },
+  },
+  {
+    // Repo tooling scripts get the same complexity brakes as app source —
+    // gate scripts rot silently without them. sonarjs is registered
+    // globally; core rules need no plugins. .spec.mjs files are included
+    // on purpose.
+    files: ['scripts/**/*.mjs'],
+    rules: {
+      'sonarjs/cognitive-complexity': ['error', 8],
+      'sonarjs/no-duplicate-string': ['error', { threshold: 3 }],
+      complexity: ['error', 6],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 4],
+      'max-lines-per-function': [
+        'error',
+        { max: 45, skipBlankLines: true, skipComments: true },
       ],
     },
   },

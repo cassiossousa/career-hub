@@ -131,7 +131,6 @@ export default function App() {
   useEffect(() => {
     // Extension popup: no query layer — runs load once on mount and setState
     // only runs after the async message resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
   }, [refresh]);
 

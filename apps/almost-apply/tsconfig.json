@@ -24,6 +24,8 @@
     "entrypoints/**/*.tsx",
     "src/**/*.ts",
     "src/**/*.tsx",
+    "e2e/**/*.ts",
+    "playwright.config.ts",
     "wxt.config.ts"
   ],
   "exclude": ["node_modules", ".output", ".wxt", "dist"]

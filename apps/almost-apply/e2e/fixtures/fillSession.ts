@@ -1,0 +1,86 @@
+import {
+  type BrowserContext,
+  expect,
+  type Page,
+  type Worker,
+} from '@playwright/test';
+import type { ActiveFill } from '../../src/lib/api';
+import type {
+  ApplyFillPlan,
+  ApplyRun,
+  FillReportPayload,
+} from '../../src/lib/types';
+import { makeApplyRun, makeFillPlan } from './applyRunData';
+import { seedActiveFill, seedSettings } from './extension';
+import { FAKE_API_ORIGIN, FakeJobTrackerApi } from './fakeApi';
+import {
+  installSolidesRoute,
+  SOLIDES_WIZARD_URL,
+  type WizardHtml,
+} from './solidesWizard';
+
+export interface FillFixtures {
+  api: FakeJobTrackerApi;
+  run: ApplyRun;
+  plan: ApplyFillPlan;
+}
+
+/** Fake API + wizard route + stored settings, shared by the fill specs. */
+export async function installFillFixtures(
+  context: BrowserContext,
+  serviceWorker: Worker,
+  wizardHtml: WizardHtml,
+): Promise<FillFixtures> {
+  const run = makeApplyRun();
+  const plan = makeFillPlan(run, SOLIDES_WIZARD_URL);
+  const api = new FakeJobTrackerApi(run, plan);
+  await api.install(context);
+  await installSolidesRoute(context, wizardHtml);
+  await seedSettings(serviceWorker, {
+    apiBaseUrl: FAKE_API_ORIGIN,
+    apiKey: 'e2e-key',
+  });
+  return { api, run, plan };
+}
+
+/** Open the wizard URL in a fresh tab (route fixture serves the DOM). */
+export async function openWizardPage(context: BrowserContext): Promise<Page> {
+  const page = await context.newPage();
+  await page.goto(SOLIDES_WIZARD_URL);
+  return page;
+}
+
+/** Poll until the newest fill report satisfies `predicate`, then return it. */
+export async function waitForLastReport(
+  api: FakeJobTrackerApi,
+  predicate: (report: FillReportPayload) => boolean,
+  timeoutMs = 30_000,
+): Promise<FillReportPayload> {
+  await expect
+    .poll(
+      () => {
+        const report = api.reports.at(-1);
+        return report !== undefined && predicate(report);
+      },
+      { timeout: timeoutMs },
+    )
+    .toBe(true);
+  const report = api.reports.at(-1);
+  if (!report) throw new Error('waitForLastReport: no report recorded');
+  return report;
+}
+
+/** Seed browser.storage.session so the content script picks up the fill. */
+export async function seedFillSession(
+  serviceWorker: Worker,
+  run: ApplyRun,
+  plan: ApplyFillPlan,
+): Promise<ActiveFill> {
+  const activeFill: ActiveFill = {
+    runId: run.id,
+    plan,
+    startedAt: '2026-12-02T00:00:00.000Z',
+  };
+  await seedActiveFill(serviceWorker, activeFill);
+  return activeFill;
+}

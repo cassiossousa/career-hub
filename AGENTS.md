@@ -71,6 +71,7 @@ The four writing skills and the `pr-writer` subagent (`.agents/agents/pr-writer.
 ## Hard Forbidden Anti-Patterns (Instant Rejection)
 
 - **NO Type Escape Hatches:** Never write `any`, `@ts-ignore`, `@ts-expect-error`, or `as unknown as T`. Narrow unknown data at runtime boundaries.
+- **NO Linter/Type Suppressions:** Never add or keep `eslint-disable`, `oxlint-disable`, `biome-ignore`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, or `prettier-ignore` comments to make a gate pass — fix the underlying code (rename the binding, restructure the function, narrow the type, satisfy the rule). Vendored/generated files (`public/mockServiceWorker.js`) are the only exemption. Existing suppressions are debt: remove them by fixing the code, never by silencing the rule.
 - **NO `useEffect` Data-Fetching Chains:** Never synchronize derived state or fetch server data inside `useEffect`. Derive state during render or use typed query/server loaders.
 - **NO Prop-Drilling Soup:** Components accepting > 6 props must be decomposed or backed by a bounded domain hook/context.
 - **NO Ghost Files or Unapproved Dependencies:** Do not install new `npm` packages without explicit approval. Do not leave unused exports, dead helpers, or commented-out code blocks behind.

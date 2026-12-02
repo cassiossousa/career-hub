@@ -16,6 +16,7 @@
     "zip:chrome": "wxt zip -b chrome",
     "compile": "tsc --noEmit",
     "test": "jest",
+    "test:e2e": "wxt build && playwright test",
     "postinstall": "wxt prepare"
   },
   "dependencies": {

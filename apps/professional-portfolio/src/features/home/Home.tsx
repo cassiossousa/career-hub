@@ -1,15 +1,10 @@
 import { Container, Stack, Typography } from '@mui/material';
-import { ContentUnavailable } from '../../components/ContentUnavailable';
 import { useTranslation } from '../../i18n/Provider';
 import { usePortfolioSiteData } from '../../services/portfolio/siteData';
 
 export default function Home() {
-  const { locale, messages: t } = useTranslation();
+  const { locale } = useTranslation();
   const { document } = usePortfolioSiteData(locale);
-
-  if (document === null) {
-    return <ContentUnavailable message={t.errors.contentUnavailable} />;
-  }
 
   const { basics, summary } = document;
 

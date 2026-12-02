@@ -3,7 +3,7 @@ import { projectsFixture, siteDocumentFixture } from './portfolioSiteFixture';
 
 /** Mutable hook result — specs override fields per test, then restore. */
 export const portfolioSiteDataMockState: {
-  document: SiteDocument | null;
+  document: SiteDocument;
   projects: GithubProject[];
 } = {
   document: siteDocumentFixture,

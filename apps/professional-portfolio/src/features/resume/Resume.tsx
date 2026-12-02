@@ -13,10 +13,7 @@ export default function Resume() {
   const { document, projects } = usePortfolioSiteData(locale);
 
   const roles = useMemo(
-    () =>
-      document === null
-        ? []
-        : sortRolesByStart(mapSiteExperienceToRoles(document, t, locale)),
+    () => sortRolesByStart(mapSiteExperienceToRoles(document, t, locale)),
     [document, locale, t],
   );
 
@@ -32,16 +29,12 @@ export default function Resume() {
             {t.resume.title}
           </Typography>
         </Stack>
-        {document === null ? (
-          <Typography>{t.errors.contentUnavailable}</Typography>
-        ) : (
-          <ResumeDocument
-            document={document}
-            roles={roles}
-            projects={projects}
-            printLabel={t.resume.printAction}
-          />
-        )}
+        <ResumeDocument
+          document={document}
+          roles={roles}
+          projects={projects}
+          printLabel={t.resume.printAction}
+        />
       </Stack>
     </Container>
   );

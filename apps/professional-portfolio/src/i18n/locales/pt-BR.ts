@@ -51,11 +51,6 @@ const pt: Translation = {
     languagesTitle: 'Idiomas',
   },
 
-  errors: {
-    contentUnavailable:
-      'O conteúdo está temporariamente indisponível. Tente novamente mais tarde.',
-  },
-
   footer: {
     contentUpdated: 'Conteúdo atualizado pela última vez em {date}',
   },

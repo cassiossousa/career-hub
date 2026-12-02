@@ -48,6 +48,20 @@ describe('ProjectDetails', () => {
     expect(demoLink).toHaveAttribute('href', 'https://fixture.example.com');
   });
 
+  it('omits empty sections for sparse projects', () => {
+    renderDetails('/projects/fixture-lib');
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Fixture Lib' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Highlights' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Live Demo' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('renders the not-found state with a way back to the projects list', () => {
     renderDetails('/projects/missing');
 

@@ -20,8 +20,9 @@ export interface PortfolioSiteDataState {
   source: PortfolioSiteDataSource;
   /** Snapshot `generatedAt` — set only when snapshot data is being served. */
   asOf: string | null;
-  /** Site document resolved for the requested locale (locale → en → first). */
-  document: SiteDocument | null;
+  /** Site document resolved for the requested locale (locale → en → first).
+   *  Never null: the committed snapshot is the guaranteed baseline. */
+  document: SiteDocument;
   projects: GithubProject[];
 }
 
@@ -203,15 +204,29 @@ const snapshotDocuments = normalizeSitePayload({
 });
 const snapshotProjects = normalizeProjectsPayload(SNAPSHOT_FILES.en);
 
+// Last-resort shape so `document` stays non-null even if every payload
+// fails normalization — the snapshot gate (`--check`) makes this unreachable
+// in practice, but the type must never admit "no content".
+const EMPTY_SITE_DOCUMENT: SiteDocument = {
+  basics: { fullName: '', links: [] },
+  summary: '',
+  summarySkills: [],
+  experience: [],
+  skillGroups: [],
+  languages: [],
+};
+
 function resolveDocument(
   payload: PortfolioSitePayload | null,
   locale: string,
-): SiteDocument | null {
+): SiteDocument {
   const documents: Record<string, SiteDocument | undefined> | undefined =
     payload?.documents;
-  if (!documents) return null;
   return (
-    documents[locale] ?? documents.en ?? Object.values(documents)[0] ?? null
+    documents?.[locale] ??
+    documents?.en ??
+    (documents ? Object.values(documents)[0] : undefined) ??
+    EMPTY_SITE_DOCUMENT
   );
 }
 

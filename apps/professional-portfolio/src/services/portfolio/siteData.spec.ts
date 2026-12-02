@@ -145,4 +145,57 @@ describe('usePortfolioSiteData', () => {
       'Pessoa Fixture',
     );
   });
+
+  it('drops malformed entries while normalizing API payloads', async () => {
+    mockFetch(
+      {
+        documents: {
+          en: {
+            basics: { fullName: 'Fixture Person', links: 'not-an-array' },
+            summary: 42,
+            summarySkills: 'nope',
+            experience: [
+              {
+                company: 'Good',
+                role: 'Dev',
+                start: '2020-01',
+                bullets: [
+                  { text: 'ok', skills: ['React'] },
+                  { missingText: true },
+                  'junk',
+                ],
+              },
+              { company: 'Missing role', start: '2020-01' },
+              'junk-entry',
+            ],
+            languages: [
+              {
+                language: 'english',
+                proficiency: 'Fluent',
+                name: 'English',
+                proficiencyLabel: 'Fluent',
+              },
+              { language: 'spanish' },
+            ],
+          },
+        },
+      },
+      {
+        projects: [
+          { slug: 'ok', title: 'OK', repoUrl: 'https://example.com' },
+          { slug: 'bad' },
+          'junk',
+        ],
+      },
+    );
+    const { current } = await renderReadySiteData('en');
+
+    expect(current.document?.summary).toBe('');
+    expect(current.document?.summarySkills).toEqual([]);
+    expect(current.document?.experience).toHaveLength(1);
+    expect(current.document?.experience[0]?.bullets).toHaveLength(1);
+    expect(current.document?.languages).toHaveLength(1);
+    expect(current.projects).toHaveLength(1);
+    expect(current.projects[0]?.slug).toBe('ok');
+  });
 });

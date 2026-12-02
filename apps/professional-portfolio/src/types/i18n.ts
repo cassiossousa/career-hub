@@ -54,10 +54,6 @@ export interface Translation {
     languagesTitle: string;
   };
 
-  errors: {
-    contentUnavailable: string;
-  };
-
   footer: {
     contentUpdated: string;
   };

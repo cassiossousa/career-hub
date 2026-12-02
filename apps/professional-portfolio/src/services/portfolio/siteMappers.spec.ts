@@ -1,6 +1,10 @@
 import en from '../../i18n/locales/en';
 import type { SiteDocument } from '../../types/portfolioSite';
-import { mapSiteExperienceToRoles, sortRolesByStart } from './siteMappers';
+import {
+  mapSiteExperienceToRoles,
+  sortRolesByStart,
+  type WorkRole,
+} from './siteMappers';
 
 const baseDocument: SiteDocument = {
   basics: {
@@ -17,6 +21,13 @@ const baseDocument: SiteDocument = {
 function documentWith(experience: SiteDocument['experience']): SiteDocument {
   return { ...baseDocument, experience };
 }
+
+const undated = (company: string): WorkRole => ({
+  company,
+  title: 'Dev',
+  period: 'undated',
+  bullets: [],
+});
 
 describe('mapSiteExperienceToRoles', () => {
   it('maps entries newest fields into roles with resolved bullet skills', () => {
@@ -86,6 +97,36 @@ describe('mapSiteExperienceToRoles', () => {
     expect(roles[0]?.period).toBe('Jan 2024 - Present');
   });
 
+  it('returns the raw start string when it is not a YYYY-MM date', () => {
+    const roles = mapSiteExperienceToRoles(
+      documentWith([
+        { company: 'Acme', role: 'Engineer', start: 'early days', bullets: [] },
+      ]),
+      en,
+      'en',
+    );
+
+    expect(roles[0]?.period).toBe('early days');
+  });
+
+  it('keeps an unparseable end date verbatim in the period', () => {
+    const roles = mapSiteExperienceToRoles(
+      documentWith([
+        {
+          company: 'Acme',
+          role: 'Engineer',
+          start: '2020-01',
+          end: 'soon',
+          bullets: [],
+        },
+      ]),
+      en,
+      'en',
+    );
+
+    expect(roles[0]?.period).toBe('Jan 2020 - soon');
+  });
+
   it('warns and drops bullet skills outside the catalog', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     try {
@@ -141,5 +182,21 @@ describe('sortRolesByStart', () => {
       'New',
       'Old',
     ]);
+  });
+
+  it('sorts roles without a parseable start after dated roles', () => {
+    const dated: WorkRole = {
+      company: 'Dated',
+      title: 'Dev',
+      start: '2020-01',
+      period: 'Jan 2020 - Present',
+      bullets: [],
+    };
+
+    expect(
+      sortRolesByStart([undated('First'), dated, undated('Second')]).map(
+        (role) => role.company,
+      ),
+    ).toEqual(['Dated', 'First', 'Second']);
   });
 });

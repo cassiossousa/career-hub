@@ -272,4 +272,39 @@ describe('usePortfolioSiteData', () => {
 
     expect(current.document.basics.fullName).toBe('Fixture Person');
   });
+
+  it('normalizes a minimal document with absent optional sections', async () => {
+    mockFetch(
+      {
+        documents: {
+          en: {
+            basics: { fullName: 'Minimal Person', headline: 'Dev' },
+          },
+          bad: 'not-a-record',
+          alsoBad: { basics: 'nope' },
+        },
+      },
+      { projects: [] },
+    );
+    const { current } = await renderReadySiteData('en');
+
+    expect(current.document.basics.fullName).toBe('Minimal Person');
+    expect(current.document.basics.headline).toBe('Dev');
+    expect(current.document.basics.links).toEqual([]);
+    expect(current.document.basics.subtitle).toBeUndefined();
+    expect(current.document.basics.location).toBeUndefined();
+    expect(current.document.experience).toEqual([]);
+    expect(current.document.languages).toEqual([]);
+    expect(current.document.summary).toBe('');
+    expect(current.document.summarySkills).toEqual([]);
+    expect(current.projects).toEqual([]);
+  });
+
+  it('serves the snapshot when documents is not a record', async () => {
+    mockFetch({ documents: 'nope' }, { projects: 'nope' });
+    const { current } = await renderReadySiteData('en');
+
+    expect(current.source).toBe('snapshot');
+    expect(current.document.basics.fullName).not.toBe('Minimal Person');
+  });
 });

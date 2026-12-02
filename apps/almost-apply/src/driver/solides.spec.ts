@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 import type { ActiveFill } from '../lib/api';
 import type { ApplyRun } from '../lib/types';
-import { installCssEscape, mockVisibleRects } from '../spec-helpers';
+import { installCssEscape, mockVisibleRects } from '../specHelpers';
 import { runSolidesFill } from './solides';
 
 interface SentReport {

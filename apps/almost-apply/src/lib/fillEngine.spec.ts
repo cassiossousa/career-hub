@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 
-import { installCssEscape, mockVisibleRects } from '../spec-helpers';
+import { installCssEscape, mockVisibleRects } from '../specHelpers';
 import {
   type DomField,
   extractFields,

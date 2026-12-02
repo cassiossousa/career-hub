@@ -15,12 +15,19 @@ import Projects from './features/projects/Projects';
 import Resume from './features/resume/Resume';
 import WorkExperience from './features/work-experience/WorkExperience';
 import { TranslationProvider, useTranslation } from './i18n/Provider';
+import { usePortfolioSiteData } from './services/portfolio/siteData';
 
 function SkipToContent() {
   const { messages } = useTranslation();
   return (
     <SkipLink href="#main-content" label={messages.navigation.skipToContent} />
   );
+}
+
+function AppFooter() {
+  const { locale } = useTranslation();
+  const { asOf } = usePortfolioSiteData(locale);
+  return <Footer contentUpdatedAt={asOf} />;
 }
 
 function App() {
@@ -84,7 +91,7 @@ function App() {
                 />
               </Routes>
             </Box>
-            <Footer />
+            <AppFooter />
           </Box>
         </AppErrorBoundary>
       </TranslationProvider>

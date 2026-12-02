@@ -1,4 +1,4 @@
-import { defineMessages, type Translation, yearsSince } from '../../types/i18n';
+import { defineMessages, type Translation } from '../../types/i18n';
 
 const pt: Translation = {
   navigation: {
@@ -22,7 +22,6 @@ const pt: Translation = {
   home: {
     name: 'Cássio dos Santos Sousa',
     title: 'Engenheiro de Software Sênior',
-    subtitle: 'Arquitetura Frontend • Plataformas Web de Grande Escala',
     username: 'cassiossousa',
   },
 
@@ -39,21 +38,26 @@ const pt: Translation = {
     distributed: 'Sistemas Distribuídos',
     cloud: 'Cloud & Infraestrutura',
     testing: 'Testes & Observabilidade',
+    aiTools: 'Ferramentas de IA',
   },
 
   resume: {
     title: 'Currículo',
     printAction: 'Imprimir / Salvar como PDF',
     summaryTitle: 'Resumo Profissional',
-    summary: `Engenheiro de Software Sênior formado no Instituto Tecnológico de Aeronáutica (ITA) com mais de ${yearsSince(2016)} anos de experiência no desenvolvimento de plataformas SaaS, sistemas distribuídos e aplicações de grande escala. Experiência no desenvolvimento de APIs, microsserviços e arquiteturas resilientes em ambientes cloud. Atuação em todo o ciclo de desenvolvimento: definição de arquitetura, implementação, observabilidade, manutenção em produção e evolução contínua de sistemas críticos. Experiência com Java, Node.js e Python no desenvolvimento de serviços backend e integração entre sistemas. Forte atuação em qualidade de código, boas práticas de engenharia, escalabilidade e confiabilidade de sistemas.`,
     experienceTitle: 'Experiência Profissional',
     educationTitle: 'Formação',
     certificationsTitle: 'Certificações',
     languagesTitle: 'Idiomas',
-    languages: {
-      portuguese: { name: 'Português', proficiency: 'Nativo' },
-      english: { name: 'Inglês', proficiency: 'Fluente' },
-    },
+  },
+
+  errors: {
+    contentUnavailable:
+      'O conteúdo está temporariamente indisponível. Tente novamente mais tarde.',
+  },
+
+  footer: {
+    contentUpdated: 'Conteúdo atualizado pela última vez em {date}',
   },
 
   projects: {

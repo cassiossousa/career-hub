@@ -8,7 +8,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import type { WorkRole } from '../../services/work-experience/workModel';
+import type { WorkRole } from '../../services/portfolio/siteMappers';
 import type { Translation } from '../../types/i18n';
 
 export function WorkExperienceList({

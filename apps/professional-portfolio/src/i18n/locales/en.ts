@@ -1,4 +1,4 @@
-import { defineMessages, type Translation, yearsSince } from '../../types/i18n';
+import { defineMessages, type Translation } from '../../types/i18n';
 
 const en: Translation = {
   navigation: {
@@ -22,7 +22,6 @@ const en: Translation = {
   home: {
     name: 'Cássio dos Santos Sousa',
     title: 'Senior Software Engineer',
-    subtitle: 'Frontend Architecture • Large-Scale Web Platforms',
     username: 'cassiossousa',
   },
 
@@ -39,21 +38,26 @@ const en: Translation = {
     distributed: 'Distributed Systems',
     cloud: 'Cloud & Infrastructure',
     testing: 'Testing & Observability',
+    aiTools: 'AI Tools',
   },
 
   resume: {
     title: 'Resume',
     printAction: 'Print / Save as PDF',
     summaryTitle: 'Professional Summary',
-    summary: `Senior Software Engineer with ${yearsSince(2016)}+ years of experience building and operating large-scale, high-traffic web applications using React, TypeScript, and modern frontend architectures. Proven track record owning user-facing features end-to-end, from technical design and implementation to performance optimization and production support. Strong background in frontend system design, code health, testing strategies, and observability, with experience collaborating closely with Product, Design, Backend, and Data teams in distributed environments. Fluent in English and experienced mentoring engineers and leading frontend teams.`,
     experienceTitle: 'Work Experience',
     educationTitle: 'Education',
     certificationsTitle: 'Certifications',
     languagesTitle: 'Languages',
-    languages: {
-      portuguese: { name: 'Portuguese', proficiency: 'Native' },
-      english: { name: 'English', proficiency: 'Fluent' },
-    },
+  },
+
+  errors: {
+    contentUnavailable:
+      'Content is temporarily unavailable. Please try again later.',
+  },
+
+  footer: {
+    contentUpdated: 'Content last updated {date}',
   },
 
   projects: {

@@ -1,23 +1,24 @@
-import { content } from 'virtual:portfolio-content';
 import { Container, Stack, Typography } from '@mui/material';
 import { useMemo } from 'react';
 import { useTranslation } from '../../i18n/Provider';
-import { getProjects } from '../../services/projects/getProjects';
+import { usePortfolioSiteData } from '../../services/portfolio/siteData';
 import {
-  mapContentToWorkRoles,
+  mapSiteExperienceToRoles,
   sortRolesByStart,
-} from '../../services/work-experience/workModel';
+} from '../../services/portfolio/siteMappers';
 import ResumeDocument from './ResumeDocument';
 
 export default function Resume() {
   const { locale, messages: t } = useTranslation();
-  const { roles, projects } = useMemo(() => {
-    const sortedRoles = sortRolesByStart(
-      mapContentToWorkRoles(content[locale].workExperience, t, locale),
-    );
+  const { document, projects } = usePortfolioSiteData(locale);
 
-    return { roles: sortedRoles, projects: getProjects(locale) };
-  }, [locale, t]);
+  const roles = useMemo(
+    () =>
+      document === null
+        ? []
+        : sortRolesByStart(mapSiteExperienceToRoles(document, t, locale)),
+    [document, locale, t],
+  );
 
   return (
     <Container
@@ -31,11 +32,16 @@ export default function Resume() {
             {t.resume.title}
           </Typography>
         </Stack>
-        <ResumeDocument
-          roles={roles}
-          projects={projects}
-          printLabel={t.resume.printAction}
-        />
+        {document === null ? (
+          <Typography>{t.errors.contentUnavailable}</Typography>
+        ) : (
+          <ResumeDocument
+            document={document}
+            roles={roles}
+            projects={projects}
+            printLabel={t.resume.printAction}
+          />
+        )}
       </Stack>
     </Container>
   );

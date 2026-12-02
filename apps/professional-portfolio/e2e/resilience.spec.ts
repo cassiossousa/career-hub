@@ -45,6 +45,53 @@ test.describe('resilience: storage, network, and viewport faults', () => {
     ).toBeVisible();
   });
 
+  test('renders API content when the portfolio endpoints respond', async ({
+    page,
+  }) => {
+    await page.route('**/api/portfolio/site', (route) =>
+      route.fulfill({
+        json: {
+          documents: {
+            en: {
+              basics: {
+                fullName: 'API Fixture Person',
+                headline: 'API Headline',
+                links: [],
+              },
+              summary: 'API summary.',
+              summarySkills: [],
+              experience: [],
+              skillGroups: [],
+              languages: [],
+            },
+          },
+        },
+      }),
+    );
+    await page.route('**/api/github/projects', (route) =>
+      route.fulfill({ json: { projects: [] } }),
+    );
+
+    await page.goto('/');
+
+    await expect(
+      page.getByRole('heading', { name: 'API Fixture Person' }),
+    ).toBeVisible();
+  });
+
+  test('renders snapshot content when the API is unreachable', async ({
+    page,
+  }) => {
+    await page.route('**/api/portfolio/site', (route) => route.abort());
+    await page.route('**/api/github/projects', (route) => route.abort());
+
+    await page.goto('/');
+
+    await expect(
+      page.getByRole('heading', { name: 'Cássio dos Santos Sousa' }),
+    ).toBeVisible();
+  });
+
   test('client-side navigation works while offline', async ({
     page,
     context,

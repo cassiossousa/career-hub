@@ -3,8 +3,20 @@ import { useTranslation } from '../i18n/Provider';
 
 const currentYear = new Date().getFullYear();
 
-export default function Footer() {
-  const { messages: t } = useTranslation();
+interface FooterProps {
+  /** ISO timestamp of the committed snapshot backing the site content. */
+  contentUpdatedAt?: string | null;
+}
+
+export default function Footer({ contentUpdatedAt = null }: FooterProps) {
+  const { locale, messages: t } = useTranslation();
+
+  const updatedAt =
+    contentUpdatedAt === null ? null : new Date(contentUpdatedAt);
+  const formattedDate =
+    updatedAt !== null && !Number.isNaN(updatedAt.getTime())
+      ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(updatedAt)
+      : null;
 
   return (
     <Box
@@ -55,9 +67,16 @@ export default function Footer() {
             </Link>
           </Stack>
 
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            © {currentYear} {t.home.name}
-          </Typography>
+          <Stack spacing={0.5} sx={{ textAlign: { xs: 'left', md: 'right' } }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              © {currentYear} {t.home.name}
+            </Typography>
+            {formattedDate !== null && (
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                {t.footer.contentUpdated.replace('{date}', formattedDate)}
+              </Typography>
+            )}
+          </Stack>
         </Stack>
       </Container>
     </Box>

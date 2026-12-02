@@ -523,6 +523,23 @@ export interface paths {
     patch: operations['update_filter_preset_api_filter_presets__preset_id__patch'];
     trace?: never;
   };
+  '/api/github/projects': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Github Projects */
+    get: operations['get_github_projects_api_github_projects_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/health': {
     parameters: {
       query?: never;
@@ -808,6 +825,31 @@ export interface paths {
      *     empty list — never 404 — when no portfolio exists yet.
      */
     get: operations['get_portfolio_languages_api_portfolio_languages_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/portfolio/site': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Portfolio Site
+     * @description Public read: all locale documents shaped for the portfolio site.
+     *
+     *     Unlike ``GET /api/portfolio`` this is unauthenticated and strips
+     *     ``projects`` (served by ``/api/github/projects``), ``filters``, and
+     *     timestamps. 404 when no portfolio exists — the site falls back to its
+     *     bundled snapshot on any non-2xx.
+     */
+    get: operations['get_portfolio_site_api_portfolio_site_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1614,6 +1656,47 @@ export interface components {
       /** Truncated */
       truncated: boolean;
     };
+    /**
+     * GithubProjectSchema
+     * @description One normalized project: repo facts merged with README frontmatter.
+     */
+    GithubProjectSchema: {
+      /** Category */
+      category?: string | null;
+      /** Demourl */
+      demoUrl?: string | null;
+      /**
+       * Description
+       * @default
+       */
+      description?: string;
+      /**
+       * Featured
+       * @default false
+       */
+      featured?: boolean;
+      /** Highlights */
+      highlights?: string[];
+      /** Repourl */
+      repoUrl: string;
+      /** Slug */
+      slug: string;
+      /** Stars */
+      stars?: number | null;
+      /** Summary */
+      summary?: string[];
+      /** Technologies */
+      technologies?: string[];
+      /** Title */
+      title: string;
+      /** Topics */
+      topics?: string[];
+    };
+    /** GithubProjectsResponse */
+    GithubProjectsResponse: {
+      /** Projects */
+      projects: components['schemas']['GithubProjectSchema'][];
+    };
     /** HealthResponse */
     HealthResponse: {
       /**
@@ -2288,6 +2371,37 @@ export interface components {
        * Format: date-time
        */
       updatedAt: string;
+    };
+    /**
+     * PortfolioSiteDocumentSchema
+     * @description Public site document: ``PortfolioContent`` minus ``projects``.
+     *
+     *     Projects are served by ``GET /api/github/projects`` (GitHub is their
+     *     source of truth — ADR 0041), and ``languages`` is display-resolved
+     *     per document locale instead of carrying raw labels.
+     */
+    PortfolioSiteDocumentSchema: {
+      basics: components['schemas']['PortfolioBasicsSchema'];
+      /** Experience */
+      experience?: components['schemas']['ExperienceEntrySchema'][];
+      /** Languages */
+      languages?: components['schemas']['PortfolioLanguagePublicResponse'][];
+      /** Skillgroups */
+      skillGroups?: components['schemas']['SkillGroupSchema'][];
+      /**
+       * Summary
+       * @default
+       */
+      summary?: string;
+      /** Summaryskills */
+      summarySkills?: string[];
+    };
+    /** PortfolioSiteResponse */
+    PortfolioSiteResponse: {
+      /** Documents */
+      documents: {
+        [key: string]: components['schemas']['PortfolioSiteDocumentSchema'];
+      };
     };
     /** ProfileFactListResponse */
     ProfileFactListResponse: {
@@ -5761,6 +5875,44 @@ export interface operations {
       };
     };
   };
+  get_github_projects_api_github_projects_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GithubProjectsResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Upstream service unavailable */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   health_api_health_get: {
     parameters: {
       query?: never;
@@ -7184,6 +7336,44 @@ export interface operations {
       };
       /** @description Request validation failed */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_portfolio_site_api_portfolio_site_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PortfolioSiteResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
         headers: {
           [name: string]: unknown;
         };

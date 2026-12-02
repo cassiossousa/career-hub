@@ -33,4 +33,24 @@ describe('Footer', () => {
       screen.getByRole('navigation', { name: 'Footer navigation' }),
     ).toBeInTheDocument();
   });
+
+  it('shows the snapshot freshness date when contentUpdatedAt is provided', () => {
+    render(
+      <TranslationProvider>
+        <Footer contentUpdatedAt="2026-12-02T17:19:01.000Z" />
+      </TranslationProvider>,
+    );
+
+    expect(screen.getByText(/Content last updated/)).toBeInTheDocument();
+  });
+
+  it('omits the freshness line when contentUpdatedAt is absent', () => {
+    render(
+      <TranslationProvider>
+        <Footer />
+      </TranslationProvider>,
+    );
+
+    expect(screen.queryByText(/Content last updated/)).not.toBeInTheDocument();
+  });
 });

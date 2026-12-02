@@ -8,18 +8,18 @@ This file is the root constitution: universal rules, commands, and gates. Worksp
 
 npm workspaces monorepo (`apps/*`, `packages/*`). Node >= 22.12 (`.nvmrc` = 24, `engines` in `package.json`), npm 11.x (`packageManager` field).
 
-| Path                          | What it is                                                                                                     | Workspace rules                         |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `apps/professional-portfolio` | Public Vite + React portfolio (MUI 9, Emotion, MDX content)                                                    | `apps/professional-portfolio/AGENTS.md` |
-| `apps/job-tracker`            | Vite + React job tracker (react-query, zod, zustand, MSW)                                                      | `apps/job-tracker/AGENTS.md`            |
-| `apps/almost-apply`           | WXT + React Firefox MV3 extension — fills Sólides application wizards up to submit                             | `apps/almost-apply/AGENTS.md`           |
-| `packages/ui`                 | `@career-hub/ui` — private shared component library, raw TS source                                             | `packages/ui/AGENTS.md`                 |
-| `packages/i18n`               | `@career-hub/i18n` — private shared i18n layer (translation provider, CLDR plural helpers, dictionary testkit) | `packages/i18n/AGENTS.md`               |
-| `scripts/`                    | Cross-workspace gates (case-sensitivity, bundle budget, mutation diff/core, visual-baseline helpers)           | —                                       |
-| `apps/*/scripts/`             | App-local gates                                                                                                | covered by each app's AGENTS.md         |
-| `content/projects/`           | Repo-root MDX synced from GitHub (`npm run sync:projects`)                                                     | portfolio AGENTS.md                     |
-| `docs/`                       | `tooling-effectiveness.md` — living audit of gate value                                                        | —                                       |
-| `.agents/context/`            | Scout-maintained per-area project context + `index.md` (see "Agent context")                                   | —                                       |
+| Path                                    | What it is                                                                                                     | Workspace rules                         |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `apps/professional-portfolio`           | Public Vite + React portfolio (MUI 9, Emotion, MDX content)                                                    | `apps/professional-portfolio/AGENTS.md` |
+| `apps/job-tracker`                      | Vite + React job tracker (react-query, zod, zustand, MSW)                                                      | `apps/job-tracker/AGENTS.md`            |
+| `apps/almost-apply`                     | WXT + React Firefox MV3 extension — fills Sólides application wizards up to submit                             | `apps/almost-apply/AGENTS.md`           |
+| `packages/ui`                           | `@career-hub/ui` — private shared component library, raw TS source                                             | `packages/ui/AGENTS.md`                 |
+| `packages/i18n`                         | `@career-hub/i18n` — private shared i18n layer (translation provider, CLDR plural helpers, dictionary testkit) | `packages/i18n/AGENTS.md`               |
+| `scripts/`                              | Cross-workspace gates (case-sensitivity, bundle budget, mutation diff/core, visual-baseline helpers)           | —                                       |
+| `apps/*/scripts/`                       | App-local gates                                                                                                | covered by each app's AGENTS.md         |
+| `apps/professional-portfolio/src/data/` | Committed per-locale content snapshots (`portfolio.snapshot.<locale>.json`) — API fallback                     | portfolio AGENTS.md                     |
+| `docs/`                                 | `tooling-effectiveness.md` — living audit of gate value                                                        | —                                       |
+| `.agents/context/`                      | Scout-maintained per-area project context + `index.md` (see "Agent context")                                   | —                                       |
 
 ## Agent skills
 
@@ -117,7 +117,7 @@ Before finishing ANY task:
 On-demand gates (too slow/networked for `verify:all`):
 
 - `npm run check:mutate:core` — Stryker mutation score (break < 85 for portfolio core, ratchet upward as tests improve; job-tracker baseline pending; packages/ui baseline 53.80 → break 50, ratchet upward) over each workspace's pure-logic core (`services/`, `types/`, plus app-specific modules like `i18n/dictionaries.ts`, `app/storage.ts`, `app/routePaths.ts`; packages/ui scopes to `components/` — its only tested surface) with static mutants ignored. Runs for ALL workspaces via `scripts/check-mutation-*.mjs` + the `scripts/mutation-targets.mjs` registry. Run after touching core logic or periodically.
-- `npm run sync:projects:check` — regenerates `content/projects` into a temp dir and diffs against the committed MDX; fails when GitHub-synced content is stale. Requires `GITHUB_USERNAME`/`GITHUB_TOKEN`.
+- `npm run export:portfolio-snapshot` — fetches `GET /api/portfolio/site` + `GET /api/github/projects` and rewrites the committed per-locale snapshots; `--check` diffs for drift (ignores `generatedAt`). Requires the API reachable (`API_URL` env, default `http://localhost:8000`).
 
 Prerequisite (one-time per machine): `npx playwright install chromium`. The MemLab and Lighthouse steps reuse the Playwright Chromium binary when present (`apps/professional-portfolio/scripts/playwright-chromium.mjs`).
 

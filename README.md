@@ -110,8 +110,11 @@ npm run dev
 npm run dev:job-tracker
 ```
 
-Project metadata is bundled from `content/` during the Vite build. To refresh
-GitHub-sourced project metadata, run `npm run sync:projects` before building.
+Portfolio content (documents + GitHub-sourced projects) is fetched from the
+job-tracker-api at runtime, with committed per-locale snapshots under
+`apps/professional-portfolio/src/data/` as the offline fallback. To refresh
+the snapshots, run `npm run export:portfolio-snapshot` (needs the API
+reachable; `--check` verifies freshness).
 
 The Vite dev server proxies `/api` to `http://localhost:8000` by default;
 override with `API_PROXY_TARGET`. The backend API lives in a separate

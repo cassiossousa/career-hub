@@ -119,10 +119,6 @@ export const REPO_GATES = [
     ],
   },
   {
-    name: 'content',
-    argv: [NODE, script('scripts', 'check-content.mjs')],
-  },
-  {
     name: 'vocab',
     argv: [NODE, script('scripts', 'check-vocab.mjs')],
   },
@@ -145,6 +141,8 @@ export const REPO_GATES = [
       '40',
       '--ignore',
       '**/services/api/generated/**',
+      '--ignore',
+      '**/data/portfolio.snapshot.*.json',
       '--reporters',
       'console',
       '--exit-code',

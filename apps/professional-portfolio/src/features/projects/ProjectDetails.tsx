@@ -2,10 +2,11 @@ import { Chip, Container, Grid, Link, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { useTranslation } from '../../i18n/Provider';
-import { getProject } from '../../services/projects/getProjects';
+import { usePortfolioSiteData } from '../../services/portfolio/siteData';
+import type { GithubProject } from '../../types/portfolioSite';
 
-function Section({ title, items }: { title: string; items?: string[] }) {
-  if (!items?.length) return null;
+function Section({ title, items }: { title: string; items: string[] }) {
+  if (items.length === 0) return null;
 
   return (
     <Stack component="section" spacing={1.5}>
@@ -21,10 +22,69 @@ function Section({ title, items }: { title: string; items?: string[] }) {
   );
 }
 
+function ProjectArticle({ project }: { project: GithubProject }) {
+  const { messages: t } = useTranslation();
+
+  return (
+    <Container component="article" maxWidth="md" sx={{ py: 6 }}>
+      <Stack spacing={5}>
+        <Stack component="header" spacing={2}>
+          <Typography variant="h1" component="h1">
+            {project.title}
+          </Typography>
+          {project.description && (
+            <Typography variant="h6" component="p">
+              {project.description}
+            </Typography>
+          )}
+          {project.summary.length > 0 && (
+            <ul>
+              {project.summary.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
+            </ul>
+          )}
+          {project.technologies.length > 0 && (
+            <Grid container spacing={1}>
+              {project.technologies.map((tech) => (
+                <Grid key={tech} size="auto">
+                  <Chip label={tech} size="small" />
+                </Grid>
+              ))}
+            </Grid>
+          )}
+          <Stack direction="row" spacing={3}>
+            <Link
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="body2"
+            >
+              {t.links.github}
+            </Link>
+            {project.demoUrl && (
+              <Link
+                href={project.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="body2"
+              >
+                {t.links.liveDemo}
+              </Link>
+            )}
+          </Stack>
+        </Stack>
+        <Section title={t.projects.highlights} items={project.highlights} />
+      </Stack>
+    </Container>
+  );
+}
+
 export default function ProjectDetails() {
   const { slug } = useParams();
   const { locale, messages: t } = useTranslation();
-  const project = slug ? getProject(slug, locale) : null;
+  const { projects } = usePortfolioSiteData(locale);
+  const project = projects.find((entry) => entry.slug === slug) ?? null;
 
   if (!project) {
     return (
@@ -45,59 +105,5 @@ export default function ProjectDetails() {
     );
   }
 
-  return (
-    <Container component="article" maxWidth="md" sx={{ py: 6 }}>
-      <Stack spacing={5}>
-        <Stack component="header" spacing={2}>
-          <Typography variant="h1" component="h1">
-            {project.title}
-          </Typography>
-          {project.description && (
-            <Typography variant="h6" component="p">
-              {project.description}
-            </Typography>
-          )}
-          {project.summary && (
-            <ul>
-              {project.summary.map((bullet) => (
-                <li key={bullet}>{bullet}</li>
-              ))}
-            </ul>
-          )}
-          {project.technologies && (
-            <Grid container spacing={1}>
-              {project.technologies.map((tech) => (
-                <Grid key={tech} size="auto">
-                  <Chip label={tech} size="small" />
-                </Grid>
-              ))}
-            </Grid>
-          )}
-          <Stack direction="row" spacing={3}>
-            {project.repo && (
-              <Link
-                href={project.repo}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="body2"
-              >
-                {t.links.github}
-              </Link>
-            )}
-            {project.demo && (
-              <Link
-                href={project.demo}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="body2"
-              >
-                {t.links.liveDemo}
-              </Link>
-            )}
-          </Stack>
-        </Stack>
-        <Section title={t.projects.highlights} items={project.highlights} />
-      </Stack>
-    </Container>
-  );
+  return <ProjectArticle project={project} />;
 }

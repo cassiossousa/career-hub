@@ -1,6 +1,5 @@
-import en from '../i18n/locales/en';
-import ptBR from '../i18n/locales/pt-BR';
-import { getAllEntries } from './content';
+import snapshotEn from '../data/portfolio.snapshot.en.json';
+import snapshotPtBr from '../data/portfolio.snapshot.pt-BR.json';
 import {
   canonicalSkillName,
   collectSkillGroups,
@@ -8,7 +7,8 @@ import {
   type SkillCategory,
   skills,
 } from './skills';
-import { mapContentToWorkRoles } from './work-experience/workModel';
+
+const snapshots = [snapshotEn, snapshotPtBr];
 
 const CATEGORIES = Object.keys(skills) as SkillCategory[];
 
@@ -126,29 +126,17 @@ describe('collectSkillGroups', () => {
   });
 });
 
-describe('committed project content', () => {
+describe('snapshot project content', () => {
   it('every project technology resolves to a known skill', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     try {
-      const entries = getAllEntries('projects', 'en');
-
-      expect(entries.length).toBeGreaterThan(0);
-      const unresolved = entries.flatMap((entry) => {
-        const frontmatter: unknown = entry.frontmatter;
-        if (
-          typeof frontmatter !== 'object' ||
-          frontmatter === null ||
-          !('technologies' in frontmatter) ||
-          !Array.isArray(frontmatter.technologies)
-        ) {
-          return [];
-        }
-        return frontmatter.technologies.filter(
-          (technology: unknown): technology is string =>
-            typeof technology === 'string' &&
+      expect(snapshotEn.projects.length).toBeGreaterThan(0);
+      const unresolved = snapshotEn.projects.flatMap((project) =>
+        project.technologies.filter(
+          (technology) =>
             findSkillCategory(canonicalSkillName(technology)) === undefined,
-        );
-      });
+        ),
+      );
       expect(unresolved).toEqual([]);
       expect(warn).not.toHaveBeenCalledWith(
         expect.stringContaining('Unknown project technology'),
@@ -159,25 +147,24 @@ describe('committed project content', () => {
   });
 });
 
-describe('committed work-experience content', () => {
-  it.each([
-    ['en', en],
-    ['pt-BR', ptBR],
-  ] as const)(
-    'every skills tag in %s content resolves to a known skill',
-    (locale, dictionary) => {
-      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      try {
-        const entries = getAllEntries('work-experience', locale);
-        const roles = mapContentToWorkRoles(entries, dictionary, locale);
-
-        expect(roles.length).toBeGreaterThan(0);
-        expect(warn).not.toHaveBeenCalledWith(
-          expect.stringContaining('Unknown skill'),
-        );
-      } finally {
-        warn.mockRestore();
-      }
-    },
-  );
+describe('snapshot site documents', () => {
+  it('every bullet skill across all locales resolves to a known skill', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const unresolved = snapshots.flatMap((snapshot) =>
+        snapshot.document.experience.flatMap((entry) =>
+          entry.bullets.flatMap((bullet) =>
+            bullet.skills.filter(
+              (name) =>
+                findSkillCategory(canonicalSkillName(name)) === undefined,
+            ),
+          ),
+        ),
+      );
+      expect(unresolved).toEqual([]);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
 });

@@ -1,12 +1,36 @@
 import { getDictionary } from '../../i18n/dictionaries';
-import type { Project } from '../../types/project';
-import type { WorkRole } from '../work-experience/workModel';
+import type { GithubProject, SiteDocument } from '../../types/portfolioSite';
+import type { WorkRole } from '../portfolio/siteMappers';
 import {
   buildPortfolioResumePdfLabels,
   toPortfolioResumePdfDocument,
 } from './resumeDocument';
 
 const messages = getDictionary('en');
+
+const siteDocument: SiteDocument = {
+  basics: {
+    fullName: 'Fixture Person',
+    headline: 'Fixture Headline',
+    subtitle: 'Fixture Subtitle',
+    links: [
+      { kind: 'github', url: 'https://github.com/fixture', label: 'GitHub' },
+      { kind: 'linkedin', url: 'https://linkedin.com/in/fixture' },
+    ],
+  },
+  summary: 'Fixture summary.',
+  summarySkills: [],
+  experience: [],
+  skillGroups: [],
+  languages: [
+    {
+      language: 'english',
+      proficiency: 'Fluent',
+      name: 'English',
+      proficiencyLabel: 'Fluent',
+    },
+  ],
+};
 
 const roles: WorkRole[] = [
   {
@@ -23,25 +47,32 @@ const roles: WorkRole[] = [
   },
 ];
 
-function project(overrides: Partial<Project>): Project {
+function project(overrides: Partial<GithubProject>): GithubProject {
   return {
     slug: 'example',
     title: 'Example project',
+    description: '',
+    repoUrl: 'https://github.com/example/example',
+    technologies: [],
+    summary: [],
+    highlights: [],
     topics: ['resume'],
+    featured: true,
     ...overrides,
   };
 }
 
 describe('toPortfolioResumePdfDocument', () => {
-  it('maps portfolio content into the shared resume document contract', () => {
+  it('maps the site document into the shared resume document contract', () => {
     const document = toPortfolioResumePdfDocument({
+      document: siteDocument,
       roles,
       projects: [
         project({
           title: 'Resume project',
           technologies: ['React', 'TypeScript'],
-          repo: 'https://github.com/example/resume',
-          demo: 'https://example.com/demo',
+          repoUrl: 'https://github.com/example/resume',
+          demoUrl: 'https://example.com/demo',
           highlights: ['Shipped the public resume page'],
         }),
         project({
@@ -51,23 +82,21 @@ describe('toPortfolioResumePdfDocument', () => {
           technologies: ['Django'],
         }),
       ],
-      languages: [{ name: 'English', proficiency: 'Fluent' }],
       messages,
     });
 
     expect(document.schemaVersion).toBe(1);
-    expect(document.basics.fullName).toBe(messages.home.name);
-    expect(document.basics.headline).toBe(messages.home.title);
-    expect(document.basics.subtitle).toBe(messages.home.subtitle);
+    expect(document.basics.fullName).toBe('Fixture Person');
+    expect(document.basics.headline).toBe('Fixture Headline');
+    expect(document.basics.subtitle).toBe('Fixture Subtitle');
     expect(document.basics.links).toEqual([
-      expect.objectContaining({ label: messages.links.github }),
-      expect.objectContaining({ label: messages.links.linkedin }),
+      { label: 'GitHub', url: 'https://github.com/fixture' },
+      {
+        label: 'https://linkedin.com/in/fixture',
+        url: 'https://linkedin.com/in/fixture',
+      },
     ]);
-    expect(document.basics.links.map((link) => link.url)).toEqual([
-      `https://github.com/${messages.home.username}`,
-      `https://www.linkedin.com/in/${messages.home.username}`,
-    ]);
-    expect(document.summary).toBe(messages.resume.summary);
+    expect(document.summary).toBe('Fixture summary.');
     expect(document.experience?.[0]).toEqual({
       company: 'Example Inc.',
       role: 'Frontend Engineer',
@@ -101,13 +130,13 @@ describe('toPortfolioResumePdfDocument', () => {
 
   it('falls back to the first three summary items when highlights are absent', () => {
     const document = toPortfolioResumePdfDocument({
+      document: siteDocument,
       roles: [],
       projects: [
         project({
           summary: ['One', 'Two', 'Three', 'Four'],
         }),
       ],
-      languages: [],
       messages,
     });
 

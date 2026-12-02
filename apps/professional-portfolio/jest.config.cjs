@@ -5,6 +5,7 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/setupTests.ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    '/app/env$': '<rootDir>/src/test/env.ts',
     '\\.svg$': '<rootDir>/src/test/svgMock.ts',
   },
   transform: {

@@ -3,25 +3,20 @@ import type {
   ResumePdfViewerLabels,
 } from '@career-hub/ui/components';
 import type { Translation } from '../../types/i18n';
-import type { Project } from '../../types/project';
+import type { GithubProject, SiteDocument } from '../../types/portfolioSite';
+import type { WorkRole } from '../portfolio/siteMappers';
 import { collectSkillGroups } from '../skills';
-import type { WorkRole } from '../work-experience/workModel';
-
-export interface ResumeLanguageLabel {
-  name: string;
-  proficiency?: string | undefined;
-}
 
 export interface PortfolioResumeDocumentInput {
+  document: SiteDocument;
   roles: WorkRole[];
-  projects: Project[];
-  languages: ResumeLanguageLabel[];
+  projects: GithubProject[];
   messages: Translation;
 }
 
-function projectHighlights(project: Project): string[] {
-  if (project.highlights?.length) return project.highlights;
-  return project.summary?.slice(0, 3) ?? [];
+function projectHighlights(project: GithubProject): string[] {
+  if (project.highlights.length > 0) return project.highlights;
+  return project.summary.slice(0, 3);
 }
 
 export function buildPortfolioResumePdfLabels(
@@ -41,29 +36,24 @@ export function buildPortfolioResumePdfLabels(
 }
 
 export function toPortfolioResumePdfDocument({
+  document,
   roles,
   projects,
-  languages,
   messages,
 }: PortfolioResumeDocumentInput): ResumePdfDocument {
+  const { basics } = document;
   return {
     schemaVersion: 1,
     basics: {
-      fullName: messages.home.name,
-      headline: messages.home.title,
-      subtitle: messages.home.subtitle,
-      links: [
-        {
-          label: messages.links.github,
-          url: `https://github.com/${messages.home.username}`,
-        },
-        {
-          label: messages.links.linkedin,
-          url: `https://www.linkedin.com/in/${messages.home.username}`,
-        },
-      ],
+      fullName: basics.fullName,
+      headline: basics.headline,
+      subtitle: basics.subtitle,
+      links: basics.links.map((link) => ({
+        label: link.label ?? link.url,
+        url: link.url,
+      })),
     },
-    summary: messages.resume.summary,
+    summary: document.summary,
     experience: roles.map((role) => ({
       company: role.company,
       role: role.title,
@@ -72,23 +62,21 @@ export function toPortfolioResumePdfDocument({
       bullets: role.bullets.map((bullet) => bullet.line),
     })),
     projects: projects
-      .filter((project) => project.topics?.includes('resume'))
+      .filter((project) => project.topics.includes('resume'))
       .map((project) => ({
         title: project.title,
         technologies: project.technologies,
-        repoUrl: project.repo,
-        demoUrl: project.demo,
+        repoUrl: project.repoUrl,
+        demoUrl: project.demoUrl,
         highlights: projectHighlights(project),
       })),
     skillGroups: collectSkillGroups(roles, projects).map((group) => ({
       category: messages.skills[group.category],
       items: group.items,
     })),
-    languages: languages
-      .filter((language) => language.name.trim() !== '')
-      .map((language) => ({
-        name: language.name,
-        proficiency: language.proficiency,
-      })),
+    languages: document.languages.map((language) => ({
+      name: language.name,
+      proficiency: language.proficiencyLabel,
+    })),
   };
 }

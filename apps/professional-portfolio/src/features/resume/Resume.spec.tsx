@@ -1,35 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { routePaths } from '../../app/routePaths';
+import { routePaths as resumePaths } from '../../app/routePaths';
 import { TranslationProvider } from '../../i18n/Provider';
+import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
 import Resume from './Resume';
 
-jest.mock(
-  'virtual:portfolio-content',
-  () => ({
-    content: {
-      en: { workExperience: [] },
-      'pt-BR': { workExperience: [] },
-    },
-  }),
-  { virtual: true },
-);
-
-jest.mock('../../services/projects/getProjects', () => ({
-  getProjects: () => [],
-}));
-
-jest.mock('../../services/portfolio/languages', () => ({
-  usePortfolioLanguages: () => ({ status: 'ready', languages: [] }),
-}));
+jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
 
 describe('Resume', () => {
   it('renders the resume in the route and prints only the document', () => {
     render(
-      <MemoryRouter initialEntries={[routePaths.resume]}>
+      <MemoryRouter initialEntries={[resumePaths.resume]}>
         <TranslationProvider>
           <Routes>
-            <Route path={routePaths.resume} element={<Resume />} />
+            <Route path={resumePaths.resume} element={<Resume />} />
           </Routes>
         </TranslationProvider>
       </MemoryRouter>,
@@ -38,16 +22,10 @@ describe('Resume', () => {
     expect(
       screen.getByRole('heading', {
         level: 2,
-        name: 'Cássio dos Santos Sousa',
+        name: 'Fixture Person',
       }),
     ).toBeInTheDocument();
     expect(screen.queryByTitle('Resume')).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: /experience/i }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: /projects/i }),
-    ).not.toBeInTheDocument();
 
     const print = jest.spyOn(window, 'print').mockImplementation(() => {});
     fireEvent.click(

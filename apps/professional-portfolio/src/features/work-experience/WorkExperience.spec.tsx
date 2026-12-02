@@ -1,42 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { TranslationProvider } from '../../i18n/Provider';
+import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
 import WorkExperience from './WorkExperience';
 
-jest.mock(
-  'virtual:portfolio-content',
-  () => ({
-    content: {
-      en: {
-        projects: [],
-        workExperience: [
-          {
-            slug: 'older-role',
-            type: 'work-experience',
-            frontmatter: {
-              company: 'Older Corp',
-              role: 'Developer',
-              start: '2018-01-01',
-              end: '2020-01-01',
-            },
-            content: 'Older bullet',
-          },
-          {
-            slug: 'newer-role',
-            type: 'work-experience',
-            frontmatter: {
-              company: 'Newer Corp',
-              role: 'Senior Developer',
-              location: 'Remote',
-              start: '2022-01-01',
-            },
-            content: 'Newer bullet one\nNewer bullet two',
-          },
-        ],
-      },
-      'pt-BR': { projects: [], workExperience: [] },
-    },
-  }),
-  { virtual: true },
+jest.mock('../../services/portfolio/siteData', () =>
+  mockPortfolioSiteData({ projects: [] }),
 );
 
 describe('WorkExperience', () => {

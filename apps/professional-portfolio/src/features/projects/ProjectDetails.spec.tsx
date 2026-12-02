@@ -3,26 +3,10 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { TranslationProvider } from '../../i18n/Provider';
-import { getProject } from '../../services/projects/getProjects';
-import type { Project } from '../../types/project';
+import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
 import ProjectDetails from './ProjectDetails';
 
-const project: Project = {
-  slug: 'featured-app',
-  title: 'Featured App',
-  description: 'A description',
-  summary: ['Did a thing', 'Did another thing'],
-  highlights: ['Scaled to millions', 'Zero downtime'],
-  technologies: ['React'],
-  repo: 'https://github.com/x/featured-app',
-  demo: 'https://featured.example.com',
-};
-
-jest.mock('../../services/projects/getProjects', () => ({
-  getProject: jest.fn(),
-}));
-
-const mockGetProject = getProject as jest.MockedFunction<typeof getProject>;
+jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
 
 function renderDetails(entry: string) {
   return render(
@@ -40,38 +24,31 @@ function renderDetails(entry: string) {
 }
 
 describe('ProjectDetails', () => {
-  beforeEach(() => {
-    mockGetProject.mockReset();
-  });
-
   it('renders the project detail sections and external links', () => {
-    mockGetProject.mockReturnValue(project);
-    renderDetails('/projects/featured-app');
+    renderDetails('/projects/fixture-app');
 
-    expect(mockGetProject).toHaveBeenCalledWith('featured-app', 'en');
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Featured App' }),
+      screen.getByRole('heading', { level: 1, name: 'Fixture App' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('A description')).toBeInTheDocument();
-    expect(screen.getByText('Did a thing')).toBeInTheDocument();
+    expect(screen.getByText('Fixture description')).toBeInTheDocument();
+    expect(screen.getByText('Fixture summary bullet')).toBeInTheDocument();
     expect(screen.getByText('React')).toBeInTheDocument();
 
     expect(
       screen.getByRole('heading', { level: 2, name: 'Highlights' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Scaled to millions')).toBeInTheDocument();
+    expect(screen.getByText('Fixture highlight')).toBeInTheDocument();
 
     const githubLink = screen.getByRole('link', { name: 'GitHub' });
     const demoLink = screen.getByRole('link', { name: 'Live Demo' });
     expect(githubLink).toHaveAttribute(
       'href',
-      'https://github.com/x/featured-app',
+      'https://github.com/fixture/fixture-app',
     );
-    expect(demoLink).toHaveAttribute('href', 'https://featured.example.com');
+    expect(demoLink).toHaveAttribute('href', 'https://fixture.example.com');
   });
 
   it('renders the not-found state with a way back to the projects list', () => {
-    mockGetProject.mockReturnValue(null);
     renderDetails('/projects/missing');
 
     expect(
@@ -83,8 +60,7 @@ describe('ProjectDetails', () => {
   });
 
   it('has no axe violations', async () => {
-    mockGetProject.mockReturnValue(project);
-    const { container } = renderDetails('/projects/featured-app');
+    const { container } = renderDetails('/projects/fixture-app');
     await expectNoA11yViolations(container);
   });
 });

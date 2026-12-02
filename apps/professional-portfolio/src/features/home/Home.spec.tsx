@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { TranslationProvider } from '../../i18n/Provider';
+import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
 import Home from './Home';
 
+jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
+
 describe('Home', () => {
-  it('renders the localized hero content', () => {
+  it('renders the hero content from the site document', () => {
     render(
       <TranslationProvider>
         <Home />
@@ -11,22 +14,12 @@ describe('Home', () => {
     );
 
     expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: 'Cássio dos Santos Sousa',
-      }),
+      screen.getByRole('heading', { level: 1, name: 'Fixture Person' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', {
-        level: 2,
-        name: 'Senior Software Engineer',
-      }),
+      screen.getByRole('heading', { level: 2, name: 'Fixture Headline' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('Frontend Architecture • Large-Scale Web Platforms'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Senior Software Engineer with \d+\+ years/),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Fixture Subtitle')).toBeInTheDocument();
+    expect(screen.getByText('Fixture summary text.')).toBeInTheDocument();
   });
 });

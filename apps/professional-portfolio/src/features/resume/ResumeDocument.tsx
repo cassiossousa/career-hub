@@ -1,48 +1,38 @@
 import { ResumePdfViewer } from '@career-hub/ui/components';
 import { useMemo } from 'react';
 import { useTranslation } from '../../i18n/Provider';
-import { usePortfolioLanguages } from '../../services/portfolio/languages';
+import type { WorkRole } from '../../services/portfolio/siteMappers';
 import {
   buildPortfolioResumePdfLabels,
-  type ResumeLanguageLabel,
   toPortfolioResumePdfDocument,
 } from '../../services/resume/resumeDocument';
-import type { WorkRole } from '../../services/work-experience/workModel';
-import type { Project } from '../../types/project';
+import type { GithubProject, SiteDocument } from '../../types/portfolioSite';
 
 interface ResumeDocumentProps {
+  document: SiteDocument;
   roles: WorkRole[];
-  projects: Project[];
+  projects: GithubProject[];
   /** When set, renders a print/PDF button that prints only this document. */
   printLabel?: string | undefined;
 }
 
 export default function ResumeDocument({
+  document,
   roles,
   projects,
   printLabel,
 }: ResumeDocumentProps) {
-  const { messages: t, locale } = useTranslation();
-  const { languages: apiLanguages } = usePortfolioLanguages(locale);
-  const languages = useMemo<ResumeLanguageLabel[]>(() => {
-    if (apiLanguages.length > 0) {
-      return apiLanguages.map((language) => ({
-        name: language.name,
-        proficiency: language.proficiencyLabel,
-      }));
-    }
-    return [t.resume.languages.portuguese, t.resume.languages.english];
-  }, [apiLanguages, t]);
-  const document = useMemo(
+  const { messages: t } = useTranslation();
+  const pdfDocument = useMemo(
     () =>
-      toPortfolioResumePdfDocument({ roles, projects, languages, messages: t }),
-    [roles, projects, languages, t],
+      toPortfolioResumePdfDocument({ document, roles, projects, messages: t }),
+    [document, roles, projects, t],
   );
   const labels = useMemo(() => buildPortfolioResumePdfLabels(t), [t]);
 
   return (
     <ResumePdfViewer
-      document={document}
+      document={pdfDocument}
       labels={labels}
       printLabel={printLabel}
       pageSx={{

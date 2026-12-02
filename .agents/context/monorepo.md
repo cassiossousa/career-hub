@@ -1,7 +1,7 @@
 ---
 area: monorepo
-paths: package.json scripts/ .github/ content/ docs/ .agents/ .devin/
-last-reviewed: 9374016f14a598fd0b0b568776c737f6a131f65c
+paths: package.json scripts/ .github/ docs/ .agents/ .devin/
+last-reviewed: e26d64d1040c1bbe5e28c45a0f5ac32c40402d89
 ---
 
 # Monorepo root
@@ -17,7 +17,7 @@ npm workspaces (`apps/*`, `packages/*` — five workspaces: three apps incl. the
 - **CI** (`.github/workflows/ci.yml`): `verify:all` on every push/PR + PR-scoped `check:mutate:diff`/`check:visual-baseline` + dedicated `e2e` job (Playwright container `mcr.microsoft.com/playwright:v1.65.1-noble`). On green `main` runs, `npm run package:vercel` emits Vercel Build Output API artifacts.
 - **Manual deep** `npm run audit:deep` → `scripts/audit-runtime.mjs`: portfolio-only runtime checks (arch spec → Playwright smoke/WCAG/resilience/visual → memlab leak check → Lighthouse budgets).
 
-`verify:all` additionally enforces `check:bundle` (gzip budgets + `.bundle-baseline.json` delta ratchet), `check:clones` (jscpd), `check:case` (git-index vs disk casing), `check:api-mocks`, `check:mock-contract`, `check:content` (frontmatter schema/locales/non-empty bodies over the synced `content/` MDX tree — `check-content.mjs` reads the portfolio's `LOCALES` const as source of truth), `check:i18n` (`scripts/check-i18n-usage.mjs` — AST-based dead-key gate: an `en.ts` dictionary leaf nothing consumes fails in either app; locale parity the other direction stays with `dictionaries.spec.ts`), `check:audit` (prod deps), and per-workspace Jest coverage behind single package-wide `global` floors.
+`verify:all` additionally enforces `check:bundle` (gzip budgets + `.bundle-baseline.json` delta ratchet), `check:clones` (jscpd), `check:case` (git-index vs disk casing), `check:api-mocks`, `check:mock-contract`, `check:i18n` (`scripts/check-i18n-usage.mjs` — AST-based dead-key gate: an `en.ts` dictionary leaf nothing consumes fails in either app; locale parity the other direction stays with `dictionaries.spec.ts`), `check:audit` (prod deps), and per-workspace Jest coverage behind single package-wide `global` floors.
 
 Two scripts look like gates but aren't: `check:supply-chain` (audits package-lock tarballs — registry+integrity only, manual/on-demand) and `analyze:bundle` (source-map-explorer bundle forensics). `test:changed` (`scripts/test-changed.mjs`) is a dev-loop accelerator (`jest --findRelatedTests` over working-tree changes, falls back to full suite past 100 changed files per workspace) — never wire it into gates.
 
@@ -39,7 +39,7 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 
 ## Content & deploy topology
 
-- `content/projects/*.mdx` at repo root is synced from GitHub (`npm run sync:projects`, needs `GITHUB_USERNAME`/`GITHUB_TOKEN`); `sync:projects:check` fails CI-adjacent when stale. Rendered only by the portfolio.
+- The portfolio's content pipeline moved off repo-root MDX (`content/`, `sync:projects`, `check-content.mjs` all deleted): `scripts/export-portfolio-snapshot.mjs` fetches `GET /api/portfolio/site` + `GET /api/github/projects` from job-tracker-api and writes `apps/professional-portfolio/src/data/portfolio.snapshot.<locale>.json` (`{locale, generatedAt, document, projects}`); `--check` diffs content ignoring `generatedAt` (manual/CI-optional, needs the API reachable).
 - Deploys are per-app Vercel projects (Root Directory = `apps/<app>`), auto-deploy on `main`. `package:vercel` builds `.vercel/output` artifacts for manual `vercel deploy --prebuilt`.
 - Protection is asymmetric: portfolio MUST stay public; job-tracker prod defaults to MSW demo mode and live mode is only safe behind Vercel Authentication on ALL deployments.
 

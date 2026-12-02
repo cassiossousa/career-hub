@@ -1,0 +1,383 @@
+{
+  "locale": "en",
+  "generatedAt": "2026-12-02T17:30:02.071Z",
+  "document": {
+    "basics": {
+      "fullName": "CÃ¡ssio dos Santos Sousa",
+      "headline": "Senior Software Engineer",
+      "subtitle": "Frontend Architecture, Large-Scale Web Platforms",
+      "location": null,
+      "links": [
+        {
+          "kind": "github",
+          "url": "https://github.com/cassiossousa",
+          "label": "github.com/cassiossousa"
+        },
+        {
+          "kind": "linkedin",
+          "url": "https://linkedin.com/in/cassiossousa",
+          "label": "linkedin.com/in/cassiossousa"
+        }
+      ]
+    },
+    "summary": "Senior Software Engineer with 10+ years of experience building and operating large-scale, high-traffic web applications using React, TypeScript, and modern frontend architectures. Proven track record owning user-facing features end-to-end, from technical design and implementation to performance optimization and production support. Strong background in frontend system design, code health, testing strategies, and observability, with experience collaborating closely with Product, Design, Backend, and Data teams in distributed environments. Fluent in English and experienced mentoring engineers and leading frontend teams.",
+    "summarySkills": [],
+    "experience": [
+      {
+        "company": "Klutch AI",
+        "role": "Software Engineer",
+        "location": "Seattle, USA",
+        "start": "2026-03",
+        "end": "2026-10",
+        "present": false,
+        "bullets": [
+          {
+            "text": "Developed full-stack product features using Svelte, Scala, and Play Framework.",
+            "skills": ["Svelte", "Scala", "Play Framework"]
+          },
+          {
+            "text": "Built interactive charting and analytics features for core product releases.",
+            "skills": []
+          },
+          {
+            "text": "Contributed to the Analytics/Branagh release and implemented feature-flagged functionality.",
+            "skills": []
+          },
+          {
+            "text": "Used Cursor, Claude and AI-assisted development tools for implementation, debugging, and problem-solving.",
+            "skills": ["Cursor", "Claude"]
+          },
+          {
+            "text": "Collaborated with a distributed engineering team across the United States, Vietnam, and Brazil in a fast-paced startup environment.",
+            "skills": []
+          }
+        ]
+      },
+      {
+        "company": "F1rst Digital Services (Santander Group)",
+        "role": "Senior Software Engineer",
+        "location": "SÃ£o Paulo, Brazil",
+        "start": "2023-09",
+        "end": "2025-08",
+        "present": false,
+        "bullets": [
+          {
+            "text": "Acted as frontend technical reference for a 12-person squad, defining architecture and standards for Angular applications.",
+            "skills": ["Angular"]
+          },
+          {
+            "text": "Designed and implemented user-facing web features for internal platforms used across Santanderâ€™s global operations.",
+            "skills": ["TypeScript"]
+          },
+          {
+            "text": "Led migration of a large-scale incident analysis platform to Santanderâ€™s ALMA observability stack, integrating dashboards, alerts, and real-time telemetry.",
+            "skills": ["Grafana"]
+          },
+          {
+            "text": "Improved incident investigation workflows through UI diagnostics and telemetry visibility.",
+            "skills": ["Grafana"]
+          },
+          {
+            "text": "Championed automated testing, CI pipelines, and code quality practices across multiple teams.",
+            "skills": ["CI/CD", "Jest"]
+          }
+        ]
+      },
+      {
+        "company": "Galena EducaÃ§Ã£o",
+        "role": "Staff Software Engineer",
+        "location": "SÃ£o Paulo, Brazil",
+        "start": "2022-04",
+        "end": "2023-03",
+        "present": false,
+        "bullets": [
+          {
+            "text": "Owned the Employability SaaS web module, delivering scalable React frontends used by thousands of users.",
+            "skills": ["React"]
+          },
+          {
+            "text": "Designed frontend architecture with modular state management and testable components.",
+            "skills": ["React", "TypeScript"]
+          },
+          {
+            "text": "Collaborated closely with Product and Design to translate business requirements into maintainable systems.",
+            "skills": []
+          },
+          {
+            "text": "Led refactors focused on performance, maintainability, and observability.",
+            "skills": ["Datadog"]
+          },
+          {
+            "text": "Mentored engineers on frontend architecture, SOLID principles, and testing strategies.",
+            "skills": ["Jest"]
+          }
+        ]
+      },
+      {
+        "company": "Lemon Energia",
+        "role": "Senior Software Engineer",
+        "location": "SÃ£o Paulo, Brazil",
+        "start": "2021-02",
+        "end": "2022-04",
+        "present": false,
+        "bullets": [
+          {
+            "text": "Redesigned and maintained the company design system used across multiple applications.",
+            "skills": []
+          },
+          {
+            "text": "Built reusable and accessible UI components using React, TypeScript, and Styled Components.",
+            "skills": ["React", "TypeScript", "Styled Components"]
+          },
+          {
+            "text": "Developed advanced frontend interactions such as image zoom, drag, and rotation.",
+            "skills": ["React"]
+          },
+          {
+            "text": "Improved onboarding work, increasing user registration conversion by 30%.",
+            "skills": []
+          }
+        ]
+      },
+      {
+        "company": "Loggi",
+        "role": "Senior Software Engineer",
+        "location": "Sao Paulo, Brazil",
+        "start": "2019-06",
+        "end": "2021-02",
+        "present": false,
+        "bullets": [
+          {
+            "text": "Built high-traffic logistics platforms serving over 2 million users.",
+            "skills": ["React"]
+          },
+          {
+            "text": "Developed complex React applications supporting real-time logistics workflows.",
+            "skills": ["React"]
+          },
+          {
+            "text": "Collaborated with backend and data teams to implement event-driven features.",
+            "skills": ["Kafka"]
+          },
+          {
+            "text": "Led frontend testing strategy using Cypress and integration tests.",
+            "skills": ["Cypress", "Jest"]
+          },
+          {
+            "text": "Acted twice as technical lead, mentoring engineers and improving delivery quality.",
+            "skills": []
+          }
+        ]
+      },
+      {
+        "company": "Geekie",
+        "role": "Software Engineer",
+        "location": "SÃ£o Paulo, Brazil",
+        "start": "2017-01",
+        "end": "2019-04",
+        "present": false,
+        "bullets": [
+          {
+            "text": "Built and maintained web and mobile learning platforms used by over 7,000 students.",
+            "skills": ["React", "React Native"]
+          },
+          {
+            "text": "Developed React and React Native applications integrated with Python APIs.",
+            "skills": ["React", "React Native", "Python"]
+          },
+          {
+            "text": "Improved scalability and observability across frontend and backend services.",
+            "skills": ["Datadog"]
+          },
+          {
+            "text": "Collaborated with Product and Design teams in an agile environment.",
+            "skills": []
+          }
+        ]
+      },
+      {
+        "company": "Morgan Stanley",
+        "role": "IT Intern",
+        "location": "SÃ£o Paulo, Brazil",
+        "start": "2015-12",
+        "end": "2016-12",
+        "present": false,
+        "bullets": [
+          {
+            "text": "Developed enterprise web interfaces using JavaScript and ExtJS.",
+            "skills": ["JavaScript", "ExtJS"]
+          },
+          {
+            "text": "Worked on Signatus, a digital contract management platform.",
+            "skills": []
+          },
+          {
+            "text": "Collaborated with backend teams integrating financial and regulatory systems.",
+            "skills": []
+          }
+        ]
+      }
+    ],
+    "skillGroups": [
+      {
+        "category": "frontend",
+        "items": [
+          "Angular",
+          "ExtJS",
+          "JavaScript",
+          "React",
+          "React Native",
+          "Styled Components",
+          "Svelte",
+          "TypeScript"
+        ]
+      },
+      {
+        "category": "backend",
+        "items": ["Play Framework", "Python", "Scala"]
+      },
+      {
+        "category": "distributed",
+        "items": ["Kafka"]
+      },
+      {
+        "category": "cloud",
+        "items": ["CI/CD"]
+      },
+      {
+        "category": "testing",
+        "items": ["Cypress", "Datadog", "Grafana", "Jest"]
+      },
+      {
+        "category": "ai",
+        "items": ["Claude", "Cursor"]
+      }
+    ],
+    "languages": [
+      {
+        "language": "english",
+        "proficiency": "Fluent",
+        "name": "English",
+        "proficiencyLabel": "Fluent"
+      },
+      {
+        "language": "portuguese",
+        "proficiency": "Native",
+        "name": "Portuguese",
+        "proficiencyLabel": "Native"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "slug": "career-hub",
+      "title": "career-hub",
+      "description": "Developer portfolio built with React, TypeScript, and Vite. Project and work experience data is bundled from MDX content at build time.",
+      "repoUrl": "https://github.com/cassiossousa/career-hub",
+      "demoUrl": "https://professional-portfolio-mu-gray.vercel.app",
+      "stars": null,
+      "technologies": [
+        "Vite",
+        "TypeScript",
+        "React",
+        "TailwindCSS",
+        "Jest",
+        "ESLint",
+        "Prettier"
+      ],
+      "summary": [
+        "Built a developer portfolio with React, TypeScript, and Vite.",
+        "Implemented automatic resume generation from project metadata stored in repositories.",
+        "Added a browser-printable resume that can be saved as PDF."
+      ],
+      "highlights": [
+        "GitHub repositories act as the single source of truth for project metadata.",
+        "Resume pages are dynamically generated from structured project data.",
+        "Resume content is generated from bundled project and work experience metadata."
+      ],
+      "topics": ["career-hub", "featured", "monorepo", "resume"],
+      "category": null,
+      "featured": true
+    },
+    {
+      "slug": "django-crud-etl",
+      "title": "django-crud-etl",
+      "description": "Proof-of-concept Django application implementing CRUD operations and ETL workflows.",
+      "repoUrl": "https://github.com/cassiossousa/django-crud-etl",
+      "demoUrl": null,
+      "stars": null,
+      "technologies": ["Python", "Django"],
+      "summary": [
+        "Django proof-of-concept implementing CRUD and ETL workflows",
+        "Demonstrates backend architecture for data ingestion and processing",
+        "Includes automated test coverage reporting"
+      ],
+      "highlights": [
+        "CRUD API endpoints",
+        "ETL pipeline structure",
+        "Test coverage reporting"
+      ],
+      "topics": ["featured"],
+      "category": "backend",
+      "featured": true
+    },
+    {
+      "slug": "react-booking-system",
+      "title": "react-booking-system",
+      "description": "A modern booking management system built with React, TypeScript, and Redux Toolkit.",
+      "repoUrl": "https://github.com/cassiossousa/react-booking-system",
+      "demoUrl": "https://cassiossousa.github.io/react-booking-system/",
+      "stars": null,
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Redux Toolkit",
+        "Cypress",
+        "Jest"
+      ],
+      "summary": [
+        "Booking management system built with React and Redux Toolkit",
+        "Implements full CRUD workflows for managing bookings",
+        "Includes Cypress end-to-end testing and unit test coverage"
+      ],
+      "highlights": [
+        "Redux state architecture",
+        "End-to-end testing",
+        "Responsive UI"
+      ],
+      "topics": ["featured"],
+      "category": "frontend",
+      "featured": true
+    },
+    {
+      "slug": "sudoku-next",
+      "title": "sudoku-next",
+      "description": "A sophisticated Sudoku web application built with Next.js and TypeScript, featuring advanced solving algorithms and a clean, interactive interface.",
+      "repoUrl": "https://github.com/cassiossousa/sudoku-next",
+      "demoUrl": "https://sudoku-next-neon.vercel.app/",
+      "stars": null,
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "React",
+        "Tailwind CSS",
+        "Jest"
+      ],
+      "summary": [
+        "Advanced Sudoku web application with dual solving algorithms",
+        "Implements single-guess and backtracking solvers with step tracking",
+        "Type-safe architecture with comprehensive test coverage"
+      ],
+      "highlights": [
+        "Dual solving algorithms (single-guess & backtracking)",
+        "Complete TypeScript implementation with interfaces",
+        "Comprehensive Jest test suite",
+        "Solver step tracking and visualization",
+        "Algorithm performance optimization"
+      ],
+      "topics": ["featured", "resume"],
+      "category": "frontend",
+      "featured": true
+    }
+  ]
+}

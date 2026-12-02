@@ -47,7 +47,11 @@ export const skills: Record<SkillCategory, string[]> = {
     'Pytest',
     'Sentry',
     'Vitest',
+    'ESLint',
+    'Prettier',
   ],
+
+  aiTools: ['Cursor', 'Claude'],
 };
 
 const extraSkillCategories: Record<string, SkillCategory> = {
@@ -59,6 +63,7 @@ const extraSkillCategories: Record<string, SkillCategory> = {
 
 const skillNameAliases: Record<string, string> = {
   'Tailwind CSS': 'Tailwind',
+  TailwindCSS: 'Tailwind',
 };
 
 const skillCategoryByName = new Map<string, SkillCategory>([

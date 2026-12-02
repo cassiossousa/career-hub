@@ -25,7 +25,6 @@ export interface Translation {
   home: {
     name: string;
     title: string;
-    subtitle: string;
     username: string;
   };
 
@@ -42,21 +41,25 @@ export interface Translation {
     distributed: string;
     cloud: string;
     testing: string;
+    aiTools: string;
   };
 
   resume: {
     title: string;
     printAction: string;
     summaryTitle: string;
-    summary: string;
     experienceTitle: string;
     educationTitle: string;
     certificationsTitle: string;
     languagesTitle: string;
-    languages: {
-      portuguese: { name: string; proficiency: string };
-      english: { name: string; proficiency: string };
-    };
+  };
+
+  errors: {
+    contentUnavailable: string;
+  };
+
+  footer: {
+    contentUpdated: string;
   };
 
   projects: {

@@ -1,66 +1,81 @@
 import { render, screen } from '@testing-library/react';
-import { getDictionary } from '../../i18n/dictionaries';
 import { TranslationProvider } from '../../i18n/Provider';
-import type { Project } from '../../types/project';
+import type { WorkRole } from '../../services/portfolio/siteMappers';
+import type { GithubProject, SiteDocument } from '../../types/portfolioSite';
 import ResumeDocument from './ResumeDocument';
 
-const mockUsePortfolioLanguages = jest.fn(() => ({
-  status: 'ready' as const,
-  languages: [] as {
-    language: string;
-    proficiency: string;
-    name: string;
-    proficiencyLabel: string;
-  }[],
-}));
+const document: SiteDocument = {
+  basics: {
+    fullName: 'Fixture Person',
+    headline: 'Fixture Headline',
+    subtitle: 'Fixture Subtitle',
+    links: [
+      { kind: 'github', url: 'https://github.com/fixture', label: 'GitHub' },
+    ],
+  },
+  summary: 'Fixture summary text.',
+  summarySkills: [],
+  experience: [],
+  skillGroups: [],
+  languages: [
+    {
+      language: 'portuguese',
+      proficiency: 'Native',
+      name: 'Portuguese',
+      proficiencyLabel: 'Native',
+    },
+    {
+      language: 'english',
+      proficiency: 'Fluent',
+      name: 'English',
+      proficiencyLabel: 'Fluent',
+    },
+  ],
+};
 
-jest.mock('../../services/portfolio/languages', () => ({
-  usePortfolioLanguages: () => mockUsePortfolioLanguages(),
-}));
+const roles: WorkRole[] = [
+  {
+    company: 'Example Inc.',
+    title: 'Frontend Engineer',
+    location: 'Remote',
+    period: 'Jan 2022 - Present',
+    bullets: [{ line: 'Built accessible interfaces', skills: [] }],
+  },
+];
+
+const projects: GithubProject[] = [
+  {
+    slug: 'portfolio',
+    title: 'Portfolio application',
+    description: '',
+    repoUrl: 'https://github.com/example/portfolio',
+    technologies: ['React', 'TypeScript'],
+    summary: [],
+    highlights: ['Built a feature-oriented React application'],
+    topics: ['resume'],
+    featured: true,
+  },
+];
 
 describe('ResumeDocument', () => {
-  it('renders resume sections, experience, and selected projects as React content', () => {
-    const messages = getDictionary('en');
-    const roles = [
-      {
-        company: 'Example Inc.',
-        title: 'Frontend Engineer',
-        location: 'Remote',
-        period: 'Jan 2022 - Present',
-        bullets: [{ line: 'Built accessible interfaces', skills: [] }],
-      },
-    ];
-    const projects: Project[] = [
-      {
-        slug: 'portfolio',
-        title: 'Portfolio application',
-        topics: ['resume'],
-        repo: 'https://github.com/example/portfolio',
-        technologies: ['React', 'TypeScript'],
-        highlights: ['Built a feature-oriented React application'],
-      },
-    ];
-
+  it('renders resume sections, experience, projects, and languages', () => {
     render(
       <TranslationProvider>
-        <ResumeDocument roles={roles} projects={projects} />
+        <ResumeDocument document={document} roles={roles} projects={projects} />
       </TranslationProvider>,
     );
 
     expect(
-      screen.getByRole('heading', {
-        level: 2,
-        name: messages.home.name,
-      }),
+      screen.getByRole('heading', { level: 2, name: 'Fixture Person' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(messages.resume.summary)).toBeInTheDocument();
+    expect(screen.getByText('Fixture summary text.')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Frontend Engineer' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Example Inc.')).toBeInTheDocument();
     expect(screen.getByText('Built accessible interfaces')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: messages.projects.title }),
+      screen.getByRole('heading', { name: 'Projects' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Portfolio application' }),
@@ -73,32 +88,7 @@ describe('ResumeDocument', () => {
         .getAllByRole('link', { name: 'GitHub' })
         .map((link) => link.getAttribute('href')),
     ).toContain('https://github.com/example/portfolio');
-    expect(
-      screen.getByText(
-        `${messages.resume.languages.portuguese.name} — ${messages.resume.languages.portuguese.proficiency}`,
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it('renders API-provided languages when available', () => {
-    mockUsePortfolioLanguages.mockReturnValueOnce({
-      status: 'ready',
-      languages: [
-        {
-          language: 'english',
-          proficiency: 'c2',
-          name: 'English',
-          proficiencyLabel: 'Fluent',
-        },
-      ],
-    });
-
-    render(
-      <TranslationProvider>
-        <ResumeDocument roles={[]} projects={[]} />
-      </TranslationProvider>,
-    );
-
+    expect(screen.getByText('Portuguese — Native')).toBeInTheDocument();
     expect(screen.getByText('English — Fluent')).toBeInTheDocument();
   });
 });

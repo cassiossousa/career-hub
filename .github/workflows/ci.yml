@@ -40,7 +40,7 @@ jobs:
         run: npm run package:vercel
       - name: Upload portfolio Vercel output
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vercel-output-professional-portfolio
           path: apps/professional-portfolio/.vercel/output/
@@ -48,7 +48,7 @@ jobs:
           if-no-files-found: error
       - name: Upload job-tracker Vercel output
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vercel-output-job-tracker
           path: apps/job-tracker/.vercel/output/

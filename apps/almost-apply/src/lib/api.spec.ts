@@ -2,31 +2,32 @@ import type { ApplyFillPlan, ApplyRun, FillReportPayload } from './types';
 
 const mockStorage = new Map<string, unknown>();
 
+// Function declaration (hoisted) so the jest.mock factory can call it during
+// module evaluation; mockStorage is only dereferenced lazily inside the
+// returned jest.fn closures.
+function mockStorageArea(extra: Record<string, unknown> = {}) {
+  return {
+    get: jest.fn((key: string) =>
+      Promise.resolve({ [key]: mockStorage.get(key) }),
+    ),
+    set: jest.fn((items: Record<string, unknown>) => {
+      for (const [k, v] of Object.entries(items)) mockStorage.set(k, v);
+      return Promise.resolve();
+    }),
+    ...extra,
+  };
+}
+
 jest.mock('wxt/browser', () => ({
   browser: {
     storage: {
-      local: {
-        get: jest.fn((key: string) =>
-          Promise.resolve({ [key]: mockStorage.get(key) }),
-        ),
-        set: jest.fn((items: Record<string, unknown>) => {
-          for (const [k, v] of Object.entries(items)) mockStorage.set(k, v);
-          return Promise.resolve();
-        }),
-      },
-      session: {
-        get: jest.fn((key: string) =>
-          Promise.resolve({ [key]: mockStorage.get(key) }),
-        ),
-        set: jest.fn((items: Record<string, unknown>) => {
-          for (const [k, v] of Object.entries(items)) mockStorage.set(k, v);
-          return Promise.resolve();
-        }),
+      local: mockStorageArea(),
+      session: mockStorageArea({
         remove: jest.fn((key: string) => {
           mockStorage.delete(key);
           return Promise.resolve();
         }),
-      },
+      }),
     },
   },
 }));

@@ -1,5 +1,102 @@
 /** Shared jsdom setup for the fill-engine specs. */
 
+import type { ActiveFill } from './lib/api';
+import type { ApplyRun } from './lib/types';
+
+export interface SentReport {
+  done?: boolean;
+  pageCount?: number;
+  blocker?: string;
+  filled?: Array<{ key: string; label: string }>;
+  missed?: Array<{ key: string; label: string; reason?: string }>;
+}
+
+export interface ReportMessage {
+  type: string;
+  runId: number;
+  report: SentReport;
+}
+
+export interface BrowserMock {
+  browser: {
+    runtime: {
+      sendMessage: jest.MockedFunction<
+        (message: ReportMessage) => Promise<void>
+      >;
+    };
+  };
+}
+
+export type FormField = ApplyRun['formFields'][number];
+export type ProposedAnswer = ApplyRun['proposedAnswers'][string];
+
+export function makeFormField(overrides: Partial<FormField> = {}): FormField {
+  return {
+    key: 'field',
+    label: 'Field',
+    kind: 'text',
+    required: false,
+    options: [],
+    section: null,
+    ...overrides,
+  };
+}
+
+export function makeActiveFill(opts: {
+  runId: number;
+  provider: string;
+  applyUrl: string;
+  slots?: Record<string, string>;
+  formFields?: FormField[];
+  proposedAnswers?: Record<string, ProposedAnswer>;
+}): ActiveFill {
+  return {
+    runId: opts.runId,
+    startedAt: '2026-01-01T00:00:00.000Z',
+    plan: {
+      applyUrl: opts.applyUrl,
+      slots: opts.slots ?? {},
+      run: {
+        id: opts.runId,
+        applicationId: 1,
+        jobId: 2,
+        status: 'awaiting_fill',
+        provider: opts.provider,
+        attempt: 1,
+        formFields: opts.formFields ?? [],
+        proposedAnswers: opts.proposedAnswers ?? {},
+        result: null,
+        artifacts: {},
+        error: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        submittedAt: null,
+      },
+    },
+  };
+}
+
+export function driverReports(
+  sendMessage: BrowserMock['browser']['runtime']['sendMessage'],
+): SentReport[] {
+  return sendMessage.mock.calls.map(([message]) => message.report);
+}
+
+/** Per-test DOM reset shared by driver specs (fake timers included). */
+export function resetDriverSpecDom(path: string): void {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+  mockVisibleRects();
+  document.body.innerHTML = '';
+  window.history.pushState({}, '', path);
+}
+
+export function restoreDriverSpecDom(): void {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+  window.history.pushState({}, '', '/');
+}
+
 /** jsdom does not implement CSS.escape; test ids are escape-safe. */
 export function installCssEscape(): void {
   if (typeof CSS === 'undefined') {

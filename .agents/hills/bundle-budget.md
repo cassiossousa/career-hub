@@ -30,10 +30,14 @@ node scripts/audit-bundle-budget.mjs apps/job-tracker --js-limit-kb 450
 
 ## Target
 
-Stay under budget AND shrink `.bundle-baseline.json` where safely possible
-(the ratchet only fails on growth >5 kB; lowering it is the real climb).
-Aspirational: portfolio route-level code splitting; job-tracker lazy-load
-MSW/demo path or generated schemas out of the initial chunk.
+**Reduce the bundle at every loop.** Each hill-climb pass must attempt at
+least one real size reduction (code splitting, lazy-loading demo/MSW
+paths, dropping unused deps, tightening generated-schema imports) —
+record the gzip delta even when the attempt fails. Stay under budget AND
+shrink `.bundle-baseline.json` where safely possible (the ratchet only
+fails on growth >5 kB; lowering it is the real climb). Aspirational:
+portfolio route-level code splitting; job-tracker lazy-load MSW/demo
+path or generated schemas out of the initial chunk.
 
 ## Integrity rules
 
@@ -51,5 +55,6 @@ Local — needs `npm run build` only (~15 s loop).
 
 ## Loop log
 
-| Date | HEAD | Metric before→after | Change | Outcome |
-| ---- | ---- | ------------------- | ------ | ------- |
+| Date       | HEAD    | Metric before→after                            | Change                                                                                   | Outcome  |
+| ---------- | ------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------- | -------- |
+| 2026-12-02 | 2b1f445 | portfolio 128.9 kB gz, job-tracker 410.8 kB gz | measured only — both under budget with headroom; no bundle reduction attempted this loop | measured |

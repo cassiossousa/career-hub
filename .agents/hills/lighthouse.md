@@ -39,5 +39,6 @@ Local with Chromium (chromium-1255 present) + `npm run build`.
 
 ## Loop log
 
-| Date | HEAD | Metric before→after | Change | Outcome |
-| ---- | ---- | ------------------- | ------ | ------- |
+| Date       | HEAD    | Metric before→after | Change                                                                                           | Outcome  |
+| ---------- | ------- | ------------------- | ------------------------------------------------------------------------------------------------ | -------- |
+| 2026-12-02 | 2b1f445 | not run             | deferred — dedicated run needed (build + Chromium, N-run median); last report stale (2026-11-23) | deferred |

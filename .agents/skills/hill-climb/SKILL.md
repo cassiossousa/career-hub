@@ -43,7 +43,10 @@ For each hill:
    trust a stale baseline number.
 2. **Ceiling check** — if the metric is already optimal (0 clones, 0 knip
    issues, floors exceeded with margin), record an `at-ceiling`
-   verification entry. No make-work changes.
+   verification entry. No make-work changes — EXCEPT hills whose file
+   declares a standing rule (e.g. `dead-code` must always be zeroed,
+   `file-length` gets a tentative reduction attempt every loop); those
+   rules override the ceiling check.
 3. **One improvement** — if there's a real gap, attempt ONE bounded change
    aimed at the largest measurable gap, respecting the hill's integrity
    rules and repo conventions (small diffs, falsifiable tests, runtime
@@ -63,12 +66,16 @@ For each hill:
 
 ## Step 4 — Finish
 
-1. Run `npm run verify:push` before finishing; run `npm run verify:all`
+1. Document the run FIRST: write `.agents/hills/loops/
+YYYY-MM-DD-<slug>.md` with per-hill metric before→after, commit SHAs,
+   outcomes, `needs-env` skips, and registry self-improvements (see
+   `.agents/hills/README.md` → "Loop-run documentation").
+2. Run `npm run verify:push` before finishing; run `npm run verify:all`
    when coverage/tests changed (it subsumes most of verify:push plus
    coverage, bundle, dead-code, clones, audit).
-2. Report a ≤15-line summary table: hill → metric before→after → outcome
+3. Report a ≤15-line summary table: hill → metric before→after → outcome
    (`improved` / `at-ceiling` / `attempt-failed` / `needs-env`).
-3. If meaningful architecture/product behavior changed, note that
+4. If meaningful architecture/product behavior changed, note that
    `/context-scout` should run — the scout owns `.agents/context/` and
    cannot touch `.agents/hills/`.
 

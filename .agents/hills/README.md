@@ -30,6 +30,17 @@ Each `*.md` hill file (except `index.md`/`README.md`/`baseline-*.md`) carries:
 `index.md` is the summary table across all hills; keep it in sync with the
 per-hill files after every loop.
 
+## Loop-run documentation
+
+**Every loop run is documented.** Each invocation of the `hill-climb`
+skill produces one file in `.agents/hills/loops/` named
+`YYYY-MM-DD-<short-slug>.md` containing: the hills attempted (or all, when
+unscoped), per-hill metric before→after, changes made (commit SHAs),
+outcomes, skipped/`needs-env` hills with reasons, and any self-improvement
+made to the registry itself (fixed fitness commands, new integrity rules,
+corrected baselines). Per-hill Loop log entries stay in the hill files;
+the loop file is the run-level narrative that ties them together.
+
 ## Global integrity rules
 
 These apply to every hill. Violating them is worse than not climbing:

@@ -24,8 +24,12 @@ npm run test --workspace almost-apply
 ## Target
 
 `fillEngine.ts` and `solides.ts` covered by real DOM/logic specs;
-never-submit invariant explicitly tested. Once coverage exists, consider
-adding a floor (user decision — floors are gate changes).
+never-submit invariant explicitly tested. **Required:** an end-to-end
+spec that simulates a mocked multi-page Sólides wizard and drives it
+step-by-step through `runSolidesFill` — per-page DOM swaps on "Próximo",
+per-page `aa:report` messages asserted, final `done:true` — proving the
+whole fill loop, not just units. Once coverage exists, consider adding a
+floor (user decision — floors are gate changes).
 
 ## Integrity rules
 
@@ -46,5 +50,6 @@ Local — Jest only.
 
 ## Loop log
 
-| Date | HEAD | Metric before→after | Change | Outcome |
-| ---- | ---- | ------------------- | ------ | ------- |
+| Date       | HEAD    | Metric before→after                 | Change                                                                                                                                                                                                                                                        | Outcome |
+| ---------- | ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 2026-12-02 | 2b1f445 | 1 suite/7 tests → 3 suites/69 tests | `fillEngine.spec.ts` (jsdom, slot-pattern table, safe-fill/never-submit invariants) + `solides.spec.ts` (step-by-step mocked Sólides wizard via `runSolidesFill`, per-page `aa:report`, `done:true`); added `'remuneracao'`→`salary_expectation` slot pattern | climbed |

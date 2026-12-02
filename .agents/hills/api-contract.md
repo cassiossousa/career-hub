@@ -43,5 +43,6 @@ Local + sibling `job-tracker-api` checkout for the freshness check.
 
 ## Loop log
 
-| Date | HEAD | Metric before→after | Change | Outcome |
-| ---- | ---- | ------------------- | ------ | ------- |
+| Date       | HEAD    | Metric before→after                                    | Change                                                   | Outcome |
+| ---------- | ------- | ------------------------------------------------------ | -------------------------------------------------------- | ------- |
+| 2026-12-02 | 2b1f445 | 58 call sites / 57 routes; 65 handlers; contract fresh | all three checks green vs sibling checkout — verify only | passing |

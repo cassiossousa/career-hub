@@ -20,7 +20,8 @@ npm run check:dead   # ~20 s
 
 ## Target
 
-Stay at 0 unused files/exports/dependencies.
+**Always zero.** Every loop must verify `check:dead` reports 0 issues and
+fix any findings — dead code is never accepted as a new baseline.
 
 ## Integrity rules
 
@@ -35,5 +36,6 @@ Local.
 
 ## Loop log
 
-| Date | HEAD | Metric before→after | Change | Outcome |
-| ---- | ---- | ------------------- | ------ | ------- |
+| Date       | HEAD    | Metric before→after | Change                                                                | Outcome    |
+| ---------- | ------- | ------------------- | --------------------------------------------------------------------- | ---------- |
+| 2026-12-02 | 2b1f445 | 0 knip issues       | `check:dead` clean — at ceiling (always-zero target met), verify only | at-ceiling |

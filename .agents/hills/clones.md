@@ -37,5 +37,6 @@ Local.
 
 ## Loop log
 
-| Date | HEAD | Metric before→after | Change | Outcome |
-| ---- | ---- | ------------------- | ------ | ------- |
+| Date       | HEAD    | Metric before→after   | Change                                                                      | Outcome    |
+| ---------- | ------- | --------------------- | --------------------------------------------------------------------------- | ---------- |
+| 2026-12-02 | 2b1f445 | 0 clones (44k+ lines) | `check:clones` + pylint duplicate-code both clean — at ceiling, verify only | at-ceiling |

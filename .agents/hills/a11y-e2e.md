@@ -37,6 +37,13 @@ container `mcr.microsoft.com/playwright:v1.65.1-noble`) when render output
 changes — same PR as the visual change, or `no-visual-change` commit marker
 for pixel-neutral refactors.
 
+**Standing rule:** every loop must adopt AT LEAST ONE additional WCAG
+guideline as an explicit project rule — written into
+`.agents/skills/ui-ux-guidelines/SKILL.md` (the UI/UX constitution) or the
+relevant app `AGENTS.md` — and verify the codebase complies (fix
+violations found). One guideline per loop minimum; record which SC/WCAG
+criterion was added in the loop log.
+
 ## Integrity rules
 
 - Baselines are platform-suffixed and only valid in the environment that
@@ -57,5 +64,6 @@ install chromium` once per machine. Docker required for linux baselines,
 
 ## Loop log
 
-| Date | HEAD | Metric before→after | Change | Outcome |
-| ---- | ---- | ------------------- | ------ | ------- |
+| Date       | HEAD    | Metric before→after         | Change                                                                                                                                                                                | Outcome                                                                                |
+| ---------- | ------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 2026-12-02 | 2b1f445 | playwright 25 pass / 5 fail | a11y heading-level test hit 30s timeout (flake under parallel load); smoke projects-nav fail; 3 visual baseline mismatches (work-experience/home, content drift since baseline regen) | attempt-failed: visual baselines need regen ritual; a11y timeout needs retry/isolation |

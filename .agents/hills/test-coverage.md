@@ -51,5 +51,6 @@ Local — Jest + jsdom, no browsers needed.
 
 ## Loop log
 
-| Date | HEAD | Metric before→after | Change | Outcome |
-| ---- | ---- | ------------------- | ------ | ------- |
+| Date       | HEAD    | Metric before→after             | Change                                                                                                                                         | Outcome |
+| ---------- | ------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 2026-12-02 | 2b1f445 | portfolio branch 76.3% → ~90.8% | verified floors pass after upstream coverage commits (77 tests, stmts 97.9%/branch ~90.8% services-portfolio); no code change needed this loop | passing |

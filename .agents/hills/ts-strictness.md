@@ -46,5 +46,6 @@ Local — `tsc -b` incremental ~30–60 s.
 
 ## Loop log
 
-| Date | HEAD | Metric before→after | Change | Outcome |
-| ---- | ---- | ------------------- | ------ | ------- |
+| Date       | HEAD    | Metric before→after       | Change                                                                                                                                                   | Outcome |
+| ---------- | ------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 2026-12-02 | 2b1f445 | ~36 documented errors → 0 | enabled `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` in portfolio tsconfig; fixed 9 spec errors via narrowing (no `!`/`as`); `tsc -b` clean | climbed |

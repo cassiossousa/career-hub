@@ -1,0 +1,59 @@
+---
+hill: ui-ux-guidelines
+area: .agents/skills/ui-ux-guidelines + all UI surfaces
+last-measured: 2026-12-02 @ baseline-2026-12-02
+---
+
+# UI/UX guidelines — improve the skill AND execute it
+
+## Baseline
+
+`.agents/skills/ui-ux-guidelines/SKILL.md` is the monorepo's UI/UX
+constitution (evidence-based, ~14 sections + §14 pre-ship checklist,
+cited sources). It is mandatory for any UI/UX change but has no fitness
+measure of its own — rules can drift from the codebase, and violations
+are only caught reactively.
+
+## Fitness command
+
+```bash
+# audit pass: walk the skill's checklist sections against the codebase
+# (manual/agent-driven — there is no automated checker)
+grep -rn "outline: 'none'\|outline:none\|tabIndex={-1}\|aria-hidden" \
+  apps/*/src packages/ui --include='*.tsx' | head -50
+npm run test --workspace professional-portfolio   # component specs incl. expectNoA11yViolations
+```
+
+## Target
+
+**Two duties every loop:**
+
+1. **Improve the skill** — add at least one new evidence-based rule or
+   tighten an existing one (with source citation, matching the skill's
+   style), OR prune a rule the codebase proves obsolete.
+2. **Execute it** — pick one checklist area and audit the codebase
+   against it; fix real violations found (small diffs, ui-ux-guidelines
+   §14 checklist before finishing).
+
+## Integrity rules
+
+- New rules must cite a source like existing entries — no taste-based
+  additions; every rule states the measurable violation it prevents.
+- Never weaken the skill's "violations are bugs" stance or remove the
+  mandatory-consult requirement.
+- UI fixes follow `clean-frontend-change` + `ui-ux-guidelines` §14;
+  visual-render changes may require baseline regeneration (see
+  `a11y-e2e` hill — same-PR rule, `no-visual-change` marker for
+  pixel-neutral refactors).
+- i18n: all user-facing strings via dictionaries (en + pt-BR +
+  `types/i18n.ts` in sync) — `check:i18n` gates dead keys.
+
+## Environment
+
+Local.
+
+## Loop log
+
+| Date       | HEAD    | Metric before→after | Change                                         | Outcome  |
+| ---------- | ------- | ------------------- | ---------------------------------------------- | -------- |
+| 2026-12-02 | 2b1f445 | hill registered     | not executed this loop — deferred to next loop | deferred |

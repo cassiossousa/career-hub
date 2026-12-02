@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ docs/ .agents/ .devin/
-last-reviewed: 276d5e2160d9e504ee5335fa6578f21b245a36dc
+last-reviewed: cd95b31a80c28f293ddb1fc06aaadc05c9880f74
 ---
 
 # Monorepo root
@@ -39,7 +39,7 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 
 ## Content & deploy topology
 
-- The portfolio's content pipeline moved off repo-root MDX (`content/`, `sync:projects`, `check-content.mjs` all deleted): `scripts/export-portfolio-snapshot.mjs` fetches `GET /api/portfolio/site` + `GET /api/github/projects` from job-tracker-api and writes `apps/professional-portfolio/src/data/portfolio.snapshot.<locale>.json` (`{locale, generatedAt, document, projects}`); `--check` diffs content ignoring `generatedAt` (manual/CI-optional, needs the API reachable).
+- The portfolio's content pipeline moved off repo-root MDX (`content/`, `sync:projects`, `check-content.mjs` all deleted): `scripts/export-portfolio-snapshot.mjs` fetches `GET /api/portfolio/site` + `GET /api/github/projects` from job-tracker-api and writes `apps/professional-portfolio/src/data/portfolio.snapshot.<locale>.json` (`{locale, generatedAt, document, projects}`); `--check` diffs content ignoring `generatedAt` (manual/CI-optional, needs the API reachable). The script exports `assertCleanUnicode` and rejects mojibake/replacement chars in fetched documents/projects before writing (utf8), and only runs `main()` when invoked directly (`import.meta.url` guard).
 - Deploys are per-app Vercel projects (Root Directory = `apps/<app>`), auto-deploy on `main`. `package:vercel` builds `.vercel/output` artifacts for manual `vercel deploy --prebuilt`.
 - Protection is asymmetric: portfolio MUST stay public; job-tracker prod defaults to MSW demo mode and live mode is only safe behind Vercel Authentication on ALL deployments.
 

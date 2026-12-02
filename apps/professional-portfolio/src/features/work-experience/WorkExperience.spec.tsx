@@ -3,9 +3,7 @@ import { TranslationProvider } from '../../i18n/Provider';
 import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
 import WorkExperience from './WorkExperience';
 
-jest.mock('../../services/portfolio/siteData', () =>
-  mockPortfolioSiteData({ projects: [] }),
-);
+jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
 
 describe('WorkExperience', () => {
   it('renders roles newest first with company, title, and bullets', () => {

@@ -1,7 +1,7 @@
 ---
 area: portfolio-app
 paths: apps/professional-portfolio/
-last-reviewed: 276d5e2160d9e504ee5335fa6578f21b245a36dc
+last-reviewed: 40bf7893bfe9eeb4019c1198054ec92241506992
 ---
 
 # apps/professional-portfolio
@@ -15,7 +15,7 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 - `src/app/` — theme, `routePaths` constants, wiring. `src/app/storage.ts` is the ONLY Web Storage module (raw access throws when storage disabled).
 - `src/features/<domain>/` — `home`, `projects`, `resume`, `work-experience`. Feature isolation is enforced twice: `check:arch` (dependency-cruiser) AND `src/architecture.spec.ts` (no sibling-feature imports; `src/components/` can't import features/services).
 - `src/services/`, `src/i18n/` (Provider wires `createTranslationProvider` from `@career-hub/i18n`; `dictionaries.spec.ts` uses its `/testkit` `describeLocaleContract` — see `i18n-package.md`), `src/types/`, `src/test/` — shared infrastructure.
-- Content comes from job-tracker-api: `GET /api/portfolio/site` (per-locale documents, camelCased, `projects` excluded — GitHub owns projects) + `GET /api/github/projects`. `src/data/portfolio.snapshot.<locale>.json` (one per locale, each `{locale, generatedAt, document, projects}`) is the committed fallback — regenerate with `npm run export:portfolio-snapshot` (env `API_URL`; `--check` diffs content ignoring `generatedAt`). The old MDX pipeline (`content/`, `services/content.ts`, `services/github.ts`, `services/projects/*`, `services/work-experience/*`, `services/portfolio/languages.*`) is DELETED.
+- Content comes from job-tracker-api: `GET /api/portfolio/site` (per-locale documents, camelCased, `projects` excluded — GitHub owns projects) + `GET /api/github/projects`. `src/data/portfolio.snapshot.<locale>.json` (one per locale, each `{locale, generatedAt, document, projects}`) is the committed fallback — regenerate with `npm run export:portfolio-snapshot` (env `API_URL`; `--check` diffs content ignoring `generatedAt`). The export script also guards against mojibake (`assertCleanUnicode` rejects UTF-8-as-cp1252 lead-byte pairs and U+FFFD before writing). The old MDX pipeline (`content/`, `services/content.ts`, `services/github.ts`, `services/projects/*`, `services/work-experience/*`, `services/portfolio/languages.*`) is DELETED.
 - `src/services/portfolio/siteData.ts` is a `useSyncExternalStore` store: the snapshot is the SYNCHRONOUS baseline — `status` is only `'loading' | 'ready'` (no `'error'`; content is never unavailable), `getSnapshot` must return a stable per-locale reference (memoized `snapshotStates`). State carries `source` (`'api'|'snapshot'|'mixed'`) and `asOf` (`generatedAt` when any snapshot section serves, `null` when fully API). `siteMappers.ts` maps `SiteDocument.experience` → roles for `WorkExperience`/`Resume`.
 - `main.tsx` `AppFooter` reads `asOf` and passes it to `components/Footer` (`contentUpdatedAt` prop → "Content last updated {date}" via `footer.contentUpdated` i18n key, `Intl.DateTimeFormat(locale, {dateStyle:'long'})`, hidden in print) — components can't import services, so the prop is drilled from the entry.
 

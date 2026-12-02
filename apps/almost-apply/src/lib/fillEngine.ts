@@ -76,6 +76,7 @@ const SLOT_PATTERNS: ReadonlyArray<readonly [string, string]> = [
   ['visto', 'sponsorship'],
   ['sponsorship', 'sponsorship'],
   ['salario', 'salary_expectation'],
+  ['salarial', 'salary_expectation'],
   ['salary', 'salary_expectation'],
   ['remuneracao', 'salary_expectation'],
   ['mudanca', 'relocation'],

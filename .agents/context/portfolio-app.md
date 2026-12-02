@@ -1,7 +1,7 @@
 ---
 area: portfolio-app
 paths: apps/professional-portfolio/
-last-reviewed: 9c260aafa09e84f77ee9f82d7bcecbef8ae0d7b7
+last-reviewed: b5746ba53b760db56f3bc49cbc5aaea933b30bcd
 ---
 
 # apps/professional-portfolio
@@ -29,7 +29,7 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 
 ## Pitfalls
 
-- tsconfig does NOT yet enforce `noUncheckedIndexedAccess`/`exactOptionalPropertyTypes` (alignment pending — see `docs/tooling-effectiveness.md`); code must still be written as if it did.
+- tsconfig enforces `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` (enabled 2026-12-02) — narrow with guards/`if` checks, never `!` or `as`.
 - e2e specs live in `e2e/` and are excluded from Jest — don't add Jest-importable helpers there. Custom e2e assertion helpers must be registered in the root `eslint.config.ts` playwright `expect-expect` `assertFunctionNames` list or specs fail lint (see `monorepo.md`); `playwright/no-skipped-test` allows conditional `test.skip` for platform-gated visual baselines. `f22cc99` moved in-test conditionals into helpers (`applyLocale` in `resilience.spec.ts`) and collects-then-asserts in `smoke.spec.ts` to satisfy those rules — keep new specs lint-clean the same way.
 - Never add Vercel Deployment Protection or commit `VITE_*` values.
 - Committed in `ae09cb9`: `projects.description` i18n key deleted from `types/i18n.ts` + en/pt-BR locales — dead-key cleanup alongside the new root `check:i18n` gate (`scripts/check-i18n-usage.mjs`, AST-based: an `en.ts` leaf nothing consumes fails `verify:push`/`verify:all`; see `monorepo.md`). Removing a dictionary key means all three files (en, pt-BR, `types/i18n.ts`) together.

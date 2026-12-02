@@ -25,7 +25,7 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 - ESLint `strictTypeChecked` + all shared rules apply to `apps/almost-apply/src` (entrypoints are outside the typed glob but still get oxlint/biome/prettier).
 - `check:clones` (jscpd) covers `apps/almost-apply/src` — UI shells in `entrypoints/` are exempt by convention (same as app `index.html` elsewhere).
 - knip entry: `entrypoints/**/*.{ts,tsx}` (see `knip.json`).
-- No Jest/Stryker/bundle-budget coverage yet — the extension has no test suite; `fillEngine.ts` is designed to be jsdom-testable when specs land.
+- Jest specs exist (`src/**/*.spec.ts`, 62 tests) but there is still no coverage floor, Stryker, or bundle-budget gate; DOM specs use per-file `/** @jest-environment jsdom */` docblocks and share `src/specHelpers.ts`.
 
 ## Commands
 

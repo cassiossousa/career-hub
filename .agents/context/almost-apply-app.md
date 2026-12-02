@@ -1,7 +1,7 @@
 ---
 area: almost-apply-app
 paths: apps/almost-apply/
-last-reviewed: 40bf7893bfe9eeb4019c1198054ec92241506992
+last-reviewed: b5746ba53b760db56f3bc49cbc5aaea933b30bcd
 ---
 
 # apps/almost-apply
@@ -29,7 +29,7 @@ Browser extension (WXT + React + TS, MV3 — Chrome AND Firefox build targets vi
 
 ## Gates
 
-- `tsc -b` root reference; ESLint `strictTypeChecked` on `src/`; jscpd covers `src/` only (entrypoint shells exempt, same convention as app `index.html`); knip entry `entrypoints/**`; Jest (added in `da12b93`) runs via `npm test --workspace almost-apply`, wired into root `test` and `verify:all` (committed in `a205530`). Specs live at `src/**/*.spec.ts`, `testEnvironment: 'node'`, ts-jest transform covers `.ts` only (no `.tsx` specs — test the flow libs, not React components). No Stryker/bundle-budget yet.
+- `tsc -b` root reference; ESLint `strictTypeChecked` on `src/`; jscpd covers `src/` only (entrypoint shells exempt, same convention as app `index.html`); knip entry `entrypoints/**`; Jest (added in `da12b93`) runs via `npm test --workspace almost-apply`, wired into root `test` and `verify:all` (committed in `a205530`). Specs live at `src/**/*.spec.ts`, `testEnvironment: 'node'`, ts-jest transform covers `.ts` only (no `.tsx` specs — test the flow libs, not React components). DOM specs (`fillEngine.spec.ts`, `solides.spec.ts`) opt into jsdom per-file via `/** @jest-environment jsdom */` docblock and share `src/specHelpers.ts` (`installCssEscape`, `mockVisibleRects`) — jscpd covers `src/`, so never duplicate that setup inline. `solides.spec.ts` mocks `wxt/browser` and drives `runSolidesFill` through a mocked multi-page wizard asserting per-page `aa:report` + `done:true`. No coverage floor, Stryker, or bundle-budget gate yet.
 - prettier+biome disagree on broken-union style — use the `// prettier-ignore` + `// biome-ignore format:` pair (see `facts.ts` precedent).
 
 ## Pitfalls

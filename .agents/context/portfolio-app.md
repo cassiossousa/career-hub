@@ -1,7 +1,7 @@
 ---
 area: portfolio-app
 paths: apps/professional-portfolio/
-last-reviewed: e26d64d1040c1bbe5e28c45a0f5ac32c40402d89
+last-reviewed: 276d5e2160d9e504ee5335fa6578f21b245a36dc
 ---
 
 # apps/professional-portfolio
@@ -21,7 +21,7 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 
 ## Gates that bite here
 
-- **Visual regression is the strictest ritual in the repo.** `e2e/visual.spec.ts` baselines are platform-suffixed (`*-win32.png` local, `*-linux.png` inside the Playwright container). Baseline changes land in the same PR as the visual change; pixel-neutral refactors use the `no-visual-change` commit marker. `/projects` is excluded (upstream MDX churn). `npm run update:visual-baselines` is the full ritual.
+- **Visual regression is the strictest ritual in the repo.** `e2e/visual.spec.ts` baselines are platform-suffixed (`*-win32.png` local, `*-linux.png` inside the Playwright container). Baseline changes land in the same PR as the visual change; pixel-neutral refactors use the `no-visual-change` commit marker. `/projects` is excluded (upstream content churn — GitHub-synced projects change without a repo commit). `npm run update:visual-baselines` is the full ritual.
 - **Bundle budget:** 150 kB JS / 20 kB CSS gzip + `.bundle-baseline.json` delta ratchet (>5 kB growth fails; intentional growth needs `--update-baseline` in the same PR).
 - **`audit:deep`** is portfolio-scoped: arch spec → Playwright (smoke/WCAG AA/resilience/visual) → memlab leak check on the production build → Lighthouse budgets (perf ≥0.75, a11y ≥0.9, CLS ≤0.1).
 - Coverage: single package-wide `global` Jest floor; Stryker `check:mutate:core` covers `services/`, `types/`, `i18n/dictionaries.ts`, `app/storage.ts`, `app/routePaths.ts` (break < 85 fails).
@@ -34,4 +34,5 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 - Never add Vercel Deployment Protection or commit `VITE_*` values.
 - Committed in `ae09cb9`: `projects.description` i18n key deleted from `types/i18n.ts` + en/pt-BR locales — dead-key cleanup alongside the new root `check:i18n` gate (`scripts/check-i18n-usage.mjs`, AST-based: an `en.ts` leaf nothing consumes fails `verify:push`/`verify:all`; see `monorepo.md`). Removing a dictionary key means all three files (en, pt-BR, `types/i18n.ts`) together.
 - Jest maps `/app/env$` → `src/test/env.ts` stub (same pattern as job-tracker) because `src/app/env.ts` reads `import.meta.env`, which ts-jest can't execute — specs exercise `siteData` via a `fetchMock` + `jsonResponse`/`portfolioSiteFixture` helpers in `src/test/`.
+- Feature specs mock `services/portfolio/siteData` through `src/test/portfolioSiteDataMock.ts` (`jest.mock('...', () => mockPortfolioSiteData())`, pass `{ projects: [] }` to override) — never re-inline the factory, jscpd fails on the duplication. The shared `document === null` fallback UI is `components/ContentUnavailable` (message prop; components can't read i18n services).
 - Committed in `b82b19d` (`no-visual-change`): the resume page was unified onto `@career-hub/ui`'s `ResumePdfViewer` — the ONE-PAGE continuous component (it has no `mode` prop; multi-page is a separate `PagedResumePdfViewer` the portfolio does not use). `features/resume/components/*` (hand-rolled ResumeHeader/Section/Experience/Projects/Skills) is DELETED; `ResumeDocument` now builds a `ResumePdfDocument` via new `src/services/resume/resumeDocument.ts` (`toPortfolioResumePdfDocument` + `buildPortfolioResumePdfLabels`) and renders `ResumePdfViewer` with print-aware `pageSx` (print margins `14mm`, no maxWidth). Only projects tagged `topics: ['resume']` flow in (the filter moved from `Resume.tsx` into the service), and languages prefer live `usePortfolioLanguages` API data (`proficiencyLabel` mapped to `proficiency`) over the i18n fallback. `services/skills.ts` `collectSkillGroups(roles, projects?)` now also collects project `technologies` (canonicalized via `canonicalSkillName` alias map, e.g. 'Tailwind CSS'→'Tailwind'; unknown tech warns + skips) and returns only skills actually mentioned, sorted — it feeds ONLY the resume document's `skillGroups`. i18n `resume.languages` entries changed from plain strings to `{ name, proficiency }` objects (en + pt-BR + `types/i18n.ts` in sync); new `educationTitle`/`certificationsTitle` keys exist but the document emits no education/certification entries yet. Specs: `resumeDocument.spec.ts` covers the service; `ResumeDocument.spec.tsx` was rewritten for the new structure.

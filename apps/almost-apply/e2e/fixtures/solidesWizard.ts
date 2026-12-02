@@ -3,7 +3,7 @@ import type { BrowserContext } from '@playwright/test';
 export const SOLIDES_WIZARD_ORIGIN = 'https://perfil.vagas.solides.com.br';
 export const SOLIDES_WIZARD_URL = `${SOLIDES_WIZARD_ORIGIN}/curriculo?vacancyId=952113`;
 
-const WIZARD_KINDS = [
+export const WIZARD_KINDS = [
   'text',
   'textarea',
   'select',
@@ -12,7 +12,7 @@ const WIZARD_KINDS = [
   'combobox',
   'file',
 ] as const;
-type WizardKind = (typeof WIZARD_KINDS)[number];
+export type WizardKind = (typeof WIZARD_KINDS)[number];
 
 export interface WizardField {
   id: string;

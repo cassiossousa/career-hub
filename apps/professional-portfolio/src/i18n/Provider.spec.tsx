@@ -26,7 +26,9 @@ function Consumer() {
 
 function renderConsumer(onLocaleChange?: (locale: 'en' | 'pt-BR') => void) {
   render(
-    <TranslationProvider onLocaleChange={onLocaleChange}>
+    <TranslationProvider
+      {...(onLocaleChange === undefined ? {} : { onLocaleChange })}
+    >
       <Consumer />
     </TranslationProvider>,
   );

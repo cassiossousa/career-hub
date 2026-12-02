@@ -50,7 +50,8 @@ describe('mapSiteExperienceToRoles', () => {
     );
 
     expect(roles).toHaveLength(1);
-    const [role] = roles;
+    const role = roles[0];
+    if (role === undefined) throw new Error('expected one role');
     expect(role.company).toBe('Acme');
     expect(role.title).toBe('Engineer');
     expect(role.location).toBe('Remote');

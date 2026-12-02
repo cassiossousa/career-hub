@@ -90,7 +90,9 @@ describe('Navbar', () => {
     expect(menuButton).toHaveAttribute('aria-expanded', 'true');
 
     const resumeLinks = screen.getAllByRole('link', { name: /^Resume/ });
-    await user.click(resumeLinks[resumeLinks.length - 1]);
+    const lastResumeLink = resumeLinks.at(-1);
+    if (!lastResumeLink) throw new Error('expected a Resume link');
+    await user.click(lastResumeLink);
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   });
 });

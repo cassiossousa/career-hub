@@ -33,7 +33,12 @@ test.describe('deep accessibility', () => {
       expect(levels.length).toBeGreaterThan(0);
       expect(levels[0]).toBe(1);
       for (let index = 1; index < levels.length; index += 1) {
-        expect(levels[index]).toBeLessThanOrEqual(levels[index - 1] + 1);
+        const current = levels[index];
+        const previous = levels[index - 1];
+        if (current === undefined || previous === undefined) {
+          throw new Error('heading level index out of bounds');
+        }
+        expect(current).toBeLessThanOrEqual(previous + 1);
       }
     }
   });

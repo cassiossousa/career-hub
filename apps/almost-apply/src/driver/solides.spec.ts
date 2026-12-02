@@ -1,6 +1,7 @@
 /** @jest-environment jsdom */
 import type { ActiveFill } from '../lib/api';
 import type { ApplyRun } from '../lib/types';
+import { installCssEscape, mockVisibleRects } from '../spec-helpers';
 import { runSolidesFill } from './solides';
 
 interface SentReport {
@@ -134,32 +135,14 @@ function wireThreePageWizard(submitSpy: jest.Mock): void {
   });
 }
 
-beforeAll(() => {
-  // jsdom does not implement CSS.escape; test ids are escape-safe.
-  if (typeof CSS === 'undefined') {
-    Object.defineProperty(globalThis, 'CSS', {
-      value: { escape: (value: string) => value },
-      configurable: true,
-    });
-  }
-});
+beforeAll(installCssEscape);
 
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
+  mockVisibleRects();
   document.body.innerHTML = '';
   window.history.pushState({}, '', '/curriculo?vacancyId=1');
-  jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-    x: 0,
-    y: 0,
-    top: 0,
-    left: 0,
-    right: 10,
-    bottom: 10,
-    width: 10,
-    height: 10,
-    toJSON: () => ({}),
-  });
 });
 
 afterEach(() => {

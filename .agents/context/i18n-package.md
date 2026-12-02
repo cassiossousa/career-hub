@@ -1,7 +1,7 @@
 ---
 area: i18n-package
 paths: packages/i18n/
-last-reviewed: 5652945ae7662f1bb602f3ce57bd7b3df3a80231
+last-reviewed: ad706937e8211b0a6e7b0e066bb08850c75cc6a7
 ---
 
 # packages/i18n (@career-hub/i18n)
@@ -35,3 +35,4 @@ Private unpublished package (`0.0.1`, pinned exactly). No bundler/publish pipeli
 - `UiLocale` is hardcoded `'en' | 'pt-BR'` with `isUiLocale` guard — adding a locale means updating the provider AND every app's `LOCALES`.
 - `syncDocumentLang` option exists for apps that want `<html lang>` synced (job-tracker passes it; portfolio doesn't).
 - Provider factory must be invoked ONCE at module level per app (biome `noComponentHookFactories` bans calling it inside components — the spec file shows the sanctioned pattern).
+- In specs, import `act` from `react`, NOT `@testing-library/react` — RTL's re-export resolves to the deprecated `react-dom/test-utils` typing and trips `@typescript-eslint/no-deprecated` (`ad70693`).

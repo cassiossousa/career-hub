@@ -1,19 +1,35 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
+import { Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
+import { appRoutes } from '../../app/routes';
 import { seedApplyRuns } from '../../mocks/data';
 import { server } from '../../mocks/server';
 import { renderWithProviders } from '../../test/TestUtils';
-import { ApplyRunReview } from '../apply/ApplyRunReview';
 import { JobDetail } from './JobDetail';
+
+const applyRunReviewRoute = appRoutes.find(
+  (route) => route.path === routePaths.applyRun(':id'),
+);
+if (applyRunReviewRoute === undefined) {
+  throw new Error('expected apply run review route to be registered');
+}
+const ApplyRunReview = applyRunReviewRoute.Component;
 
 function renderDetail(route: string) {
   return renderWithProviders(
     <Routes>
       <Route path="/jobs/:id" element={<JobDetail />} />
-      <Route path="/apply/:id" element={<ApplyRunReview />} />
+      <Route
+        path="/apply/:id"
+        element={
+          <Suspense fallback={null}>
+            <ApplyRunReview />
+          </Suspense>
+        }
+      />
     </Routes>,
     { route },
   );

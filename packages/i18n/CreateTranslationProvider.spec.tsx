@@ -1,5 +1,5 @@
-import { renderHook } from '@testing-library/react';
-import { act, type ReactNode } from 'react';
+import { fireEvent, render, renderHook, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { createTranslationProvider } from './CreateTranslationProvider';
 
 interface TestMessages {
@@ -30,6 +30,24 @@ function renderTranslation() {
   return renderHook(() => useTranslation(), { wrapper: Wrapper });
 }
 
+function Harness() {
+  const { locale, messages, onLocaleChange } = useTranslation();
+  return (
+    <>
+      <output data-testid="locale">{locale}</output>
+      <output data-testid="greeting">{messages.greeting}</output>
+      <button
+        type="button"
+        onClick={() => {
+          onLocaleChange('pt-BR');
+        }}
+      >
+        change
+      </button>
+    </>
+  );
+}
+
 describe('createTranslationProvider', () => {
   beforeEach(() => {
     store.clear();
@@ -56,20 +74,15 @@ describe('createTranslationProvider', () => {
   });
 
   it('persists locale changes and swaps messages', () => {
-    const { result } = renderTranslation();
-    act(() => {
-      result.current.onLocaleChange('pt-BR');
-    });
-    expect(result.current.locale).toBe('pt-BR');
-    expect(result.current.messages.greeting).toBe('Olá');
+    render(
+      <TranslationProvider>
+        <Harness />
+      </TranslationProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'change' }));
+    expect(screen.getByTestId('locale').textContent).toBe('pt-BR');
+    expect(screen.getByTestId('greeting').textContent).toBe('Olá');
     expect(store.get('locale')).toBe('pt-BR');
-  });
-
-  it('syncs document.lang on locale change', () => {
-    const { result } = renderTranslation();
-    act(() => {
-      result.current.onLocaleChange('pt-BR');
-    });
     expect(document.documentElement.lang).toBe('pt-BR');
   });
 

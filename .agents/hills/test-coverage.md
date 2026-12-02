@@ -1,0 +1,55 @@
+---
+hill: test-coverage
+area: all workspaces
+last-measured: 2026-12-02 @ baseline-2026-12-02
+---
+
+# Test strength & coverage
+
+## Baseline (2026-12-02)
+
+| Workspace              | Suites/Tests | Stmts  | Branch | Funcs  | Floor       | Status                   |
+| ---------------------- | ------------ | ------ | ------ | ------ | ----------- | ------------------------ |
+| professional-portfolio | 21 / 70      | 94.57% | 76.3%  | 100%   | 95/90/95/95 | FAIL                     |
+| job-tracker            | 75 / 474     | 93.28% | 80.97% | 89.75% | 80 all      | pass                     |
+| @career-hub/ui         | 13 / 78      | 98.31% | 92.62% | 98.82% | 95/80/95/95 | pass                     |
+| @career-hub/i18n       | 2 / 11       | 100%   | 100%   | 100%   | 90 all      | pass                     |
+| almost-apply           | 1 / 7        | —      | —      | —      | none        | see `almost-apply-tests` |
+
+Portfolio branch hotspots: `services/portfolio/siteMappers.ts` 47.4%,
+`services/portfolio/siteData.ts` 70%, `features/work-experience/
+WorkExperience.tsx` 0%, `features/resume/Resume.tsx` 50%.
+
+Mutation gates riding along: portfolio core break ≥ 85 (last ~92%),
+job-tracker diff break ≥ 60 (last 83.15%), ui core break ≥ 50 (last 53.80%).
+
+## Fitness command
+
+```bash
+npx jest --config apps/professional-portfolio/jest.config.cjs --coverage --runInBand
+# parse the "All files" row; also run per-workspace variants for the others
+npm run test:cov -- --runInBand   # portfolio + job-tracker (the gate)
+```
+
+## Target
+
+Portfolio global floor: statements ≥95, branches ≥90, functions ≥95,
+lines ≥95 — aim ≥2% margin. Never lower `coverageThreshold` to pass.
+
+## Integrity rules
+
+- Specs must be falsifiable — real state/behavior assertions, boundary and
+  malformed-input cases (see `test-falsification` skill).
+- No `diagnostics:false` escape for spec type errors — `tsc -b` is the type
+  gate; fix types properly.
+- Don't game coverage by testing trivial getters; cover branches that carry
+  logic (guards, fallbacks, ordering, warn paths).
+
+## Environment
+
+Local — Jest + jsdom, no browsers needed.
+
+## Loop log
+
+| Date | HEAD | Metric before→after | Change | Outcome |
+| ---- | ---- | ------------------- | ------ | ------- |

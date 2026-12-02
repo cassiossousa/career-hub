@@ -8,18 +8,19 @@ This file is the root constitution: universal rules, commands, and gates. Worksp
 
 npm workspaces monorepo (`apps/*`, `packages/*`). Node >= 22.12 (`.nvmrc` = 24, `engines` in `package.json`), npm 11.x (`packageManager` field).
 
-| Path                                    | What it is                                                                                                     | Workspace rules                         |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `apps/professional-portfolio`           | Public Vite + React portfolio (MUI 9, Emotion, MDX content)                                                    | `apps/professional-portfolio/AGENTS.md` |
-| `apps/job-tracker`                      | Vite + React job tracker (react-query, zod, zustand, MSW)                                                      | `apps/job-tracker/AGENTS.md`            |
-| `apps/almost-apply`                     | WXT + React Firefox MV3 extension — fills Sólides application wizards up to submit                             | `apps/almost-apply/AGENTS.md`           |
-| `packages/ui`                           | `@career-hub/ui` — private shared component library, raw TS source                                             | `packages/ui/AGENTS.md`                 |
-| `packages/i18n`                         | `@career-hub/i18n` — private shared i18n layer (translation provider, CLDR plural helpers, dictionary testkit) | `packages/i18n/AGENTS.md`               |
-| `scripts/`                              | Cross-workspace gates (case-sensitivity, bundle budget, mutation diff/core, visual-baseline helpers)           | —                                       |
-| `apps/*/scripts/`                       | App-local gates                                                                                                | covered by each app's AGENTS.md         |
-| `apps/professional-portfolio/src/data/` | Committed per-locale content snapshots (`portfolio.snapshot.<locale>.json`) — API fallback                     | portfolio AGENTS.md                     |
-| `docs/`                                 | `tooling-effectiveness.md` — living audit of gate value                                                        | —                                       |
-| `.agents/context/`                      | Scout-maintained per-area project context + `index.md` (see "Agent context")                                   | —                                       |
+| Path                                    | What it is                                                                                                                     | Workspace rules                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| `apps/professional-portfolio`           | Public Vite + React portfolio (MUI 9, Emotion, MDX content)                                                                    | `apps/professional-portfolio/AGENTS.md` |
+| `apps/job-tracker`                      | Vite + React job tracker (react-query, zod, zustand, MSW)                                                                      | `apps/job-tracker/AGENTS.md`            |
+| `apps/almost-apply`                     | WXT + React Firefox MV3 extension — fills Sólides application wizards up to submit                                             | `apps/almost-apply/AGENTS.md`           |
+| `packages/ui`                           | `@career-hub/ui` — private shared component library, raw TS source                                                             | `packages/ui/AGENTS.md`                 |
+| `packages/i18n`                         | `@career-hub/i18n` — private shared i18n layer (translation provider, CLDR plural helpers, dictionary testkit)                 | `packages/i18n/AGENTS.md`               |
+| `scripts/`                              | Cross-workspace gates (case-sensitivity, bundle budget, mutation diff/core, visual-baseline helpers)                           | —                                       |
+| `apps/*/scripts/`                       | App-local gates                                                                                                                | covered by each app's AGENTS.md         |
+| `apps/professional-portfolio/src/data/` | Committed per-locale content snapshots (`portfolio.snapshot.<locale>.json`) — API fallback                                     | portfolio AGENTS.md                     |
+| `docs/`                                 | `tooling-effectiveness.md` — living audit of gate value                                                                        | —                                       |
+| `.agents/context/`                      | Scout-maintained per-area project context + `index.md` (see "Agent context")                                                   | —                                       |
+| `.agents/hills/`                        | Agent-maintained metrics registry — climbable hills with fitness commands, baselines, integrity rules (see `hill-climb` skill) | —                                       |
 
 ## Agent skills
 
@@ -34,6 +35,7 @@ npm workspaces monorepo (`apps/*`, `packages/*`). Node >= 22.12 (`.nvmrc` = 24, 
 | `ui-ux-guidelines`       | ANY UI/UX change — screens, components, forms, layouts, styling, empty/loading/error states, i18n strings, navigation. Mandatory before implementing; run its §14 pre-ship checklist before finishing |
 | `multi-part-change`      | Any change spanning multiple workspaces/apps/packages or the frontend↔backend API contract — one agent per part, contract-first sequencing                                                            |
 | `context-scout`          | Refresh `.agents/context/` project context via the scout subagent — after meaningful changes or when the index reports staleness                                                                      |
+| `hill-climb`             | Run one improvement loop per registered hill in `.agents/hills/` — measure, one bounded improvement, record; periodic repo-wide metric passes                                                         |
 | `pr-description-writing` | Writing, drafting, or revising any PR title/body — short Why/What/Testing, honest evidence, repo checklist                                                                                            |
 | `pr-thread-replies`      | Answering review comments on the user's own PR — drafts in the user's voice via the editable HTML handover; posts only what was approved                                                              |
 | `pr-review-lens`         | Reviewing someone else's PR/branch/diff — senior-engineer findings with severity tags; drafts only, never posts                                                                                       |
@@ -48,6 +50,7 @@ The four writing skills and the `pr-writer` subagent (`.agents/agents/pr-writer.
 - Read the relevant area file before editing that area — it captures product purpose, architecture, invariants, and pitfalls that AGENTS.md doesn't.
 - After meaningful changes run `/context-scout` (or let the stop-hook nudge handle it). The `scout` subagent (`.agents/agents/SCOUT.md`) rewrites affected files and bumps `last-reviewed` SHAs; it may only write under `.agents/context/`.
 - Context files are committed docs: no secrets, env values, or session details. They orient — they never replace AGENTS.md rules, skills, or `docs/` audits.
+- `.agents/hills/` is the sibling metrics registry (climbable hills + loop logs) — agent/human-maintained, NOT scout-owned; the `hill-climb` skill is its primary writer.
 
 ## Read before you start
 

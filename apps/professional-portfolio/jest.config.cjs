@@ -8,7 +8,12 @@ module.exports = {
     '\\.svg$': '<rootDir>/src/test/svgMock.ts',
   },
   transform: {
-    '^.+\\.(ts|tsx)$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.json' }],
+    // TS6: ts-jest's per-file program needs explicit rootDir (TS5011);
+    // diagnostics off — tsc -b still type-checks specs.
+    '^.+\\.(ts|tsx)$': [
+      'ts-jest',
+      { tsconfig: '<rootDir>/tsconfig.json', diagnostics: false },
+    ],
   },
   testMatch: ['**/*.(test|spec).(ts|tsx)'],
   testPathIgnorePatterns: ['<rootDir>/e2e/', '<rootDir>/.stryker-tmp/'],

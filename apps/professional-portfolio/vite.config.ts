@@ -60,6 +60,11 @@ export default defineConfig(async ({ mode }) => {
     root: webRoot,
     base: process.env.VITE_BASE_PATH ?? '/',
     plugins: [react(), tsconfigPaths(), portfolioContent(getAllEntries)],
+    resolve: {
+      // npm nests @mui/material per workspace (almost-apply uses React 19);
+      // without dedupe the portfolio bundle ships two copies of MUI.
+      dedupe: ['@mui/material'],
+    },
     server: { proxy: apiProxy },
     preview: { host: true, port: 4173, proxy: apiProxy },
   };

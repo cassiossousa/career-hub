@@ -34,4 +34,12 @@ module.exports = {
       statements: 95,
     },
   },
+  // TS6: ts-jest's per-file program needs explicit rootDir (TS5011);
+  // diagnostics off — tsc -b still type-checks specs.
+  transform: {
+    '^.+\\.(ts|tsx)$': [
+      'ts-jest',
+      { tsconfig: '<rootDir>/tsconfig.json', diagnostics: false },
+    ],
+  },
 };

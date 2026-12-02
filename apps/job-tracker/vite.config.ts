@@ -23,6 +23,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tsconfigPaths()],
+    resolve: {
+      // npm nests @mui/material per workspace (almost-apply uses React 19);
+      // without dedupe the bundle ships two copies of MUI.
+      dedupe: ['@mui/material'],
+    },
     server: {
       port: 5174,
       strictPort: true,

@@ -51,6 +51,7 @@ Local — Jest + jsdom, no browsers needed.
 
 ## Loop log
 
-| Date       | HEAD    | Metric before→after             | Change                                                                                                                                         | Outcome |
-| ---------- | ------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 2026-12-02 | 2b1f445 | portfolio branch 76.3% → ~90.8% | verified floors pass after upstream coverage commits (77 tests, stmts 97.9%/branch ~90.8% services-portfolio); no code change needed this loop | passing |
+| Date       | HEAD    | Metric before→after                                     | Change                                                                                                                                                                                                              | Outcome  |
+| ---------- | ------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 2026-12-02 | 2b1f445 | portfolio branch 76.3% → ~90.8%                         | verified floors pass after upstream coverage commits (77 tests, stmts 97.9%/branch ~90.8% services-portfolio); no code change needed this loop                                                                      | passing  |
+| 2026-12-02 | 1f21cc3 | portfolio branch 93.59% → 96.05%, stmts 98.94% → 99.47% | +2 siteData.spec.ts tests covering normalization edge branches (absent optional sections, non-record documents/basics); almost-apply api.spec.ts added earlier (f094001, 11 tests — workspace has no coverage gate) | improved |

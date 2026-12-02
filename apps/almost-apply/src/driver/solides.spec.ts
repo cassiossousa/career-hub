@@ -126,12 +126,12 @@ function showPage(html: string, onNext?: () => void): void {
 }
 
 function wireThreePageWizard(submitSpy: jest.Mock): void {
-  showPage(PAGE_1, () =>
+  showPage(PAGE_1, () => {
     showPage(PAGE_2, () => {
       document.body.innerHTML = PAGE_3_REVIEW;
       document.querySelector('#submit')?.addEventListener('click', submitSpy);
-    }),
-  );
+    });
+  });
 }
 
 beforeAll(() => {
@@ -186,17 +186,13 @@ describe('runSolidesFill — mocked Sólides wizard, step by step', () => {
     await drive(makeActiveFill({ email: 'a@b.c' }));
 
     expect(sendMessage).toHaveBeenCalledTimes(1);
-    expect(sendMessage).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        type: 'aa:report',
-        runId: 7,
-        report: expect.objectContaining({
-          done: false,
-          pageCount: 0,
-          blocker: expect.stringContaining('login required'),
-        }),
-      }),
-    );
+    const message = sendMessage.mock.calls[0]?.[0];
+    expect(message?.type).toBe('aa:report');
+    expect(message?.runId).toBe(7);
+    const report = reports()[0];
+    expect(report?.done).toBe(false);
+    expect(report?.pageCount).toBe(0);
+    expect(report?.blocker).toContain('login required');
     expect(submitSpy).not.toHaveBeenCalled();
     expect(document.querySelector('#email')).not.toBeNull();
   });

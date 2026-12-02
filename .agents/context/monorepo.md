@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ docs/ .agents/ .devin/
-last-reviewed: b5746ba53b760db56f3bc49cbc5aaea933b30bcd
+last-reviewed: 0ee3aa30bf4d5a7bf90a5f56cd896ad8f131d810
 ---
 
 # Monorepo root
@@ -48,7 +48,7 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 - Skills: `.agents/skills/<name>/SKILL.md` (only place skills may live). Current: `clean-frontend-change`, `test-falsification`, `ui-ux-guidelines`, `multi-part-change` (mirrored byte-identically in job-tracker-api — edit both copies together), `context-scout`, `hill-climb` (one measure→improve→record loop per hill in `.agents/hills/`), plus four GitHub-writing skills (`pr-description-writing`, `pr-thread-replies`, `pr-review-lens`, `code-comment-style`) — the writing skills and the `pr-writer` subagent are ALSO mirrored byte-identically in job-tracker-api's `.agents/` and govern GitHub-facing prose only; nothing they produce is published without explicit user approval. `pr-thread-replies` needs `template.html` colocated next to its SKILL.md.
 - Subagent profiles: `.agents/agents/<name>.md`; `name:` frontmatter sets the profile id (files may be uppercase, e.g. `SCOUT.md` → id `scout`).
 - Context store: `.agents/context/` — see `index.md`. `.runtime/` inside it is gitignored session state.
-- Hills registry: `.agents/hills/` — agent/human-maintained metrics registry (baselines, fitness commands, loop logs in `loops/`); the scout NEVER writes there. Mirrored in job-tracker-api's own `.agents/hills/`.
+- Hills registry: `.agents/hills/` — agent/human-maintained metrics registry (baselines, fitness commands, loop logs in `loops/`); the scout NEVER writes there. Mirrored in job-tracker-api's own `.agents/hills/`. Loop-2 pruned the pure gate-echo hills (bundle-budget, ts-strictness, clones, dead-code, api-contract, lighthouse) and added `job-board-drivers` (one new validated board driver per loop). The `hill-climb` skill requires `npm run verify:all` after a full no-slug run and `verify:push` minimum for single-hill runs.
 - Hooks: `.devin/hooks.v1.json` registers `scripts/context-hook.mjs` for SessionStart/PostCompaction/UserPromptSubmit/PostToolUse/Stop/SessionEnd. A global dispatcher at `%APPDATA%/devin/hooks/context-hook.mjs` (registered in `%APPDATA%/devin/config.json`) delegates to the repo script with `DEVIN_CONTEXT_HOOK=global`; the repo script self-disables when it detects the global config, preventing double injection. Hook scripts must stay silent-and-fast: any failure exits 0.
 - `.devin/config.local.json` is gitignored local permission allow-lists — never commit real secrets there either.
 - Commit hygiene: `.husky/commit-msg` → `commitlint --edit` (`commitlint.config.mjs`, conventional config) rejects non-conventional commit messages; `@commitlint/*` devDeps pinned.

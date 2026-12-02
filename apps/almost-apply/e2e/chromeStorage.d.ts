@@ -12,3 +12,5 @@ declare global {
     };
   }
 }
+
+export type { E2eStorageArea };

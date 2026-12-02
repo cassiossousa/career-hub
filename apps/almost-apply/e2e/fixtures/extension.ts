@@ -20,7 +20,10 @@ interface ExtensionFixtures {
 }
 
 export const test = base.extend<ExtensionFixtures>({
-  extensionContext: async ({ ..._fixtures }, use, testInfo) => {
+  extensionContext: async ({ browserName }, use, testInfo) => {
+    if (browserName !== 'chromium') {
+      throw new Error('almost-apply e2e requires a chromium project');
+    }
     const userDataDir = testInfo.outputPath('extension-profile');
     const context = await chromium.launchPersistentContext(userDataDir, {
       channel: 'chromium',

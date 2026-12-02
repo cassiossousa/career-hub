@@ -2244,6 +2244,8 @@ export interface components {
       links?: components['schemas']['PortfolioLinkSchema'][];
       /** Location */
       location?: string | null;
+      /** Pronouns */
+      pronouns?: string | null;
       /** Subtitle */
       subtitle?: string | null;
     };

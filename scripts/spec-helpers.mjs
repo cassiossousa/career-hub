@@ -6,8 +6,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ROOT } from './repo-root.mjs';
 
-export { ROOT };
-
 export function makeTmpRoot(prefix, files = {}) {
   const root = mkdtempSync(path.join(tmpdir(), prefix));
   writeTree(root, files);

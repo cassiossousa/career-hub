@@ -15,6 +15,7 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 ## Hard rules
 
 - **NEVER submit.** `findNextButton` excludes submit-like labels; do not add code paths that click them. `mark_submitted` stays a human action in the job-tracker UI.
+- **NEVER fill social-profile links.** Instagram/Facebook (and lookalikes) are hard-denied in `matchSlot` (`NEVER_FILL` in `fillEngine.ts`) — the human decides whether to share them. Do not add slot patterns that could resolve them.
 - The Sólides wizard DOM is login-gated — slot matching in `fillEngine.ts` is heuristic and may need tuning against the real wizard. Keep `matchSlot` patterns data-driven (the `SLOT_PATTERNS` table) rather than hardcoding selectors.
 - `browser.storage.session` is trusted-context only — content scripts must route through the background (`aa:get-active-fill` message), never read it directly.
 - API config lives in extension storage, NOT `.env`/`import.meta.env` — `check:env` expects an empty `.env.example`.

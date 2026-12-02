@@ -33,7 +33,7 @@ export async function runGreenhouseFill(active: ActiveFill): Promise<void> {
   // The form renders below the fold; give late-mounted fields a moment.
   await sleep(SETTLE_MS);
   const fields = extractFields();
-  fillFields(fields, active, filled, missed);
+  await fillFields(fields, active, filled, missed);
 
   await reportFill(active, { filled, missed, done: true, pageCount: 1 });
 }

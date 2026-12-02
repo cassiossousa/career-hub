@@ -70,6 +70,16 @@ export async function waitForLastReport(
   return report;
 }
 
+/** Submit/Salvar click flags the wizard fixture records on <body>. */
+export async function readSubmitFlags(
+  page: Page,
+): Promise<{ submit: string | null; save: string | null }> {
+  return page.evaluate(() => ({
+    submit: document.body.getAttribute('data-submit-clicked'),
+    save: document.body.getAttribute('data-save-clicked'),
+  }));
+}
+
 /** Seed browser.storage.session so the content script picks up the fill. */
 export async function seedFillSession(
   serviceWorker: Worker,

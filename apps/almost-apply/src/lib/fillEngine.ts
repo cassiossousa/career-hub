@@ -13,6 +13,7 @@ export const DOM_FIELD_KINDS = [
   'select',
   'checkbox',
   'radio',
+  'combobox',
   'file',
   'other',
 ] as const;
@@ -52,18 +53,25 @@ const SLOT_PATTERNS: ReadonlyArray<readonly [string, string]> = [
   ['lastname', 'last_name'],
   ['familyname', 'last_name'],
   ['surname', 'last_name'],
-  // 'pronome' contains 'nome' — it must precede the full_name patterns.
+  // 'pronome'/'pronouns' contain 'nome' — they must precede full_name.
   ['pronome', 'pronouns'],
+  ['pronouns', 'pronouns'],
   ['nomecompleto', 'full_name'],
   ['fullname', 'full_name'],
   ['nome', 'full_name'],
   ['name', 'full_name'],
+  // "Email secundário" resolves its own slot BEFORE generic 'email' claims it.
+  ['emailsecundario', 'secondary_email'],
+  ['secondaryemail', 'secondary_email'],
   ['email', 'email'],
   ['telefone', 'phone'],
   ['celular', 'phone'],
   ['phone', 'phone'],
   ['mobile', 'phone'],
+  ['telephone', 'phone'],
+  ['cpf', 'cpf'],
   ['cidade', 'location'],
+  ['city', 'location'],
   ['localizacao', 'location'],
   ['location', 'location'],
   ['linkedin', 'linkedin'],
@@ -74,34 +82,100 @@ const SLOT_PATTERNS: ReadonlyArray<readonly [string, string]> = [
   ['autorizacao', 'work_authorization'],
   ['authorizedtowork', 'work_authorization'],
   ['workauthorization', 'work_authorization'],
+  ['eligibletowork', 'work_authorization'],
   ['elegivel', 'work_authorization'],
   ['visto', 'sponsorship'],
+  ['visa', 'sponsorship'],
   ['sponsorship', 'sponsorship'],
   ['salario', 'salary_expectation'],
   ['salarial', 'salary_expectation'],
   ['salary', 'salary_expectation'],
+  ['compensation', 'salary_expectation'],
   ['remuneracao', 'salary_expectation'],
   ['mudanca', 'relocation'],
   ['realocar', 'relocation'],
   ['relocation', 'relocation'],
+  ['willingtorelocate', 'relocation'],
   ['datainicio', 'start_date'],
   ['startdate', 'start_date'],
   ['disponibilidade', 'start_date'],
+  ['availability', 'start_date'],
+  // "Data de nascimento" normalizes to 'datadenascimento' (extra 'de').
+  ['datadenascimento', 'birth_date'],
+  ['datanascimento', 'birth_date'],
+  ['datenascimento', 'birth_date'],
+  ['birthdate', 'birth_date'],
   ['genero', 'gender'],
+  ['gender', 'gender'],
   ['etnia', 'ethnicity'],
   ['raca', 'ethnicity'],
+  // Sólides "raça/cor" can normalize to 'raacacor' (double-a).
+  ['raacacor', 'ethnicity'],
+  ['race', 'ethnicity'],
+  // 'orientacaosexual' contains 'sex' — orientation must precede sex. The
+  // slot is 'sex_at_birth' so 'sexual_orientation' facts can't out-compete it.
+  ['orientacao', 'sexual_orientation'],
+  ['orientation', 'sexual_orientation'],
+  ['sex', 'sex_at_birth'],
   ['veterano', 'veteran_status'],
+  ['veteran', 'veteran_status'],
   ['deficiencia', 'disability_status'],
+  ['disability', 'disability_status'],
+  // Sólides "Outras" step — sensitive application facts (never portfolio).
+  ['cnh', 'cnh'],
+  ['estadocivil', 'marital_status'],
+  ['maritalstatus', 'marital_status'],
+  // Bare 'estado'/'province' is the UF field — 'estadocivil' above wins
+  // first for "Estado Civil".
+  ['estado', 'address_state'],
+  ['province', 'address_state'],
+  // Bare 'rg' is a substring of 'cargo'/'charge' — matchSlot guards those.
+  ['rg', 'rg'],
+  ['cep', 'postal_code'],
+  ['zipcode', 'postal_code'],
+  ['postalcode', 'postal_code'],
+  ['bairro', 'address_neighborhood'],
+  ['district', 'address_neighborhood'],
+  ['neighborhood', 'address_neighborhood'],
+  ['rua', 'address_street'],
+  ['street', 'address_street'],
+  ['numero', 'address_number'],
+  ['number', 'address_number'],
+  ['addressnumber', 'address_number'],
+  ['complemento', 'address_complement'],
+  ['complement', 'address_complement'],
+  ['addresscomplement', 'address_complement'],
+  ['indicado', 'referral'],
+  ['indicacao', 'referral'],
+  ['referral', 'referral'],
 ];
+
+// Hard denylist: social-profile links and video-presentation URLs are never
+// auto-filled — the human decides (a required video means don't apply).
+const NEVER_FILL = /instagram|facebook|fbcom|video|apresentacao/i;
 
 export function matchSlot(text: string): string | null {
   const normalized = normalize(text);
+  if (NEVER_FILL.test(normalized)) return null;
   for (const [pattern, slot] of SLOT_PATTERNS) {
     if (normalized.includes(pattern)) {
       if (
         slot === 'full_name' &&
-        /company|user|file|empresa|usuario|arquivo/.test(normalized)
+        /company|user|file|empresa|usuario|arquivo|habilidade|skill|produto|product|curso|course|projeto|project|cargo|position|funcao|role|escola|school|instituicao|institution|idioma|language|moeda|currency|banco|bank|categoria|category|tag/.test(
+          normalized,
+        )
       ) {
+        continue;
+      }
+      // 'RG' is a substring of 'cargo'/'charge'/'encargo' — never let
+      // those fields receive the document number.
+      if (slot === 'rg' && /cargo|charge|encargo/.test(normalized)) {
+        continue;
+      }
+      // "Qual a categoria da sua CNH?" asks for the license category
+      // (A–E), not the yes/no — leave it for the human. ('categoria', not
+      // 'category': the hasCNH radio group name contains 'Category'.)
+      if (slot === 'cnh' && normalized.includes('categoria')) {
         continue;
       }
       return slot;
@@ -127,6 +201,24 @@ function isVisible(element: HTMLElement): boolean {
   );
 }
 
+function associatedLabelText(element: HTMLElement): string {
+  if (element.id) {
+    const label = document.querySelector(
+      `label[for="${CSS.escape(element.id)}"]`,
+    );
+    const labelText = label?.textContent;
+    if (labelText?.trim()) return labelText.trim();
+  }
+  // Radio/checkbox groups: the fieldset legend is the question, while the
+  // wrapping <label> only carries the option text ("Sim"/"Não").
+  const legendText = element
+    .closest('fieldset')
+    ?.querySelector('legend')?.textContent;
+  if (legendText?.trim()) return legendText.trim();
+  const wrappingText = element.closest('label')?.textContent;
+  return wrappingText?.trim() ?? '';
+}
+
 function fieldLabel(element: HTMLElement): string {
   const aria = element.getAttribute('aria-label');
   if (aria) return aria;
@@ -139,16 +231,8 @@ function fieldLabel(element: HTMLElement): string {
       .trim();
     if (text) return text;
   }
-  if (element.id) {
-    const label = document.querySelector(
-      `label[for="${CSS.escape(element.id)}"]`,
-    );
-    const labelText = label?.textContent;
-    if (labelText?.trim()) return labelText.trim();
-  }
-  const wrapping = element.closest('label');
-  const wrappingText = wrapping?.textContent;
-  if (wrappingText?.trim()) return wrappingText.trim();
+  const associated = associatedLabelText(element);
+  if (associated) return associated;
   const placeholder =
     element instanceof HTMLInputElement ||
     element instanceof HTMLTextAreaElement
@@ -168,6 +252,7 @@ function classifyInput(element: HTMLInputElement): DomFieldKind {
 }
 
 function classify(element: HTMLElement): DomFieldKind {
+  if (element.getAttribute('role') === 'combobox') return 'combobox';
   if (element instanceof HTMLTextAreaElement) return 'textarea';
   if (element instanceof HTMLSelectElement) return 'select';
   if (element instanceof HTMLInputElement) return classifyInput(element);
@@ -181,7 +266,11 @@ export function extractFields(root: ParentNode = document): DomField[] {
   );
   for (const element of elements) {
     if (!isVisible(element)) continue;
-    if (element instanceof HTMLInputElement && element.disabled) continue;
+    if (
+      element.hasAttribute('disabled') ||
+      element.getAttribute('aria-disabled') === 'true'
+    )
+      continue;
     const kind = classify(element);
     if (kind === 'other') continue;
     fields.push({
@@ -280,11 +369,46 @@ function fillPlainText(
   return 'skipped';
 }
 
+const COMBOBOX_SETTLE_MS = 120;
+const COMBOBOX_MAX_TRIES = 8;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Open a role=combobox dropdown and click the option matching `value`. */
+async function fillCombobox(
+  el: HTMLElement,
+  value: string,
+): Promise<'filled' | 'skipped'> {
+  el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+  el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+  el.click();
+  const wanted = normalize(value);
+  for (let attempt = 0; attempt < COMBOBOX_MAX_TRIES; attempt += 1) {
+    const options = document.querySelectorAll<HTMLElement>(
+      '[role="option"], [role="listbox"] li, [role="listbox"] [role="option"]',
+    );
+    for (const option of options) {
+      if (!isVisible(option)) continue;
+      const text = normalize(option.textContent);
+      if (text === wanted || text.includes(wanted) || wanted.includes(text)) {
+        option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        option.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+        option.click();
+        return 'filled';
+      }
+    }
+    await sleep(COMBOBOX_SETTLE_MS);
+  }
+  return 'skipped';
+}
+
 /** Fill one DOM field; returns a short outcome token for the report. */
-export function fillField(
+export async function fillField(
   field: DomField,
   value: string,
-): 'filled' | 'skipped' | 'failed' {
+): Promise<'filled' | 'skipped' | 'failed'> {
   const el = field.element;
   try {
     if (el instanceof HTMLInputElement && el.type === 'file') return 'skipped';
@@ -293,6 +417,7 @@ export function fillField(
     if (el instanceof HTMLInputElement && el.type === 'radio')
       return fillRadio(el, field, value);
     if (el instanceof HTMLSelectElement) return fillSelect(el, value);
+    if (field.kind === 'combobox') return await fillCombobox(el, value);
     return fillPlainText(el, value);
   } catch {
     return 'failed';

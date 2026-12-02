@@ -4,11 +4,13 @@ import type { FillFieldReport } from './types';
 
 /** Resolve the value to write into a DOM field: canonical slot first,
  * then the run's form-field/proposed-answer fallback. */
-export function resolveFieldValue(
-  field: DomField,
-  active: ActiveFill,
-): string | null {
-  const slot = matchSlot(`${field.label} ${field.key}`);
+function resolveFieldValue(field: DomField, active: ActiveFill): string | null {
+  // The human-facing label wins; the machine id is only a fallback — ids
+  // like "habilidade-nome" would otherwise hijack full_name.
+  const slot =
+    matchSlot(field.label) ??
+    (field.key ? matchSlot(field.key) : null) ??
+    matchSlot(`${field.label} ${field.key}`);
   if (slot) {
     const value = active.plan.slots[slot];
     if (value) return value;
@@ -30,12 +32,12 @@ export function resolveFieldValue(
 }
 
 /** Fill every field, accumulating per-field outcomes into the report lists. */
-export function fillFields(
+export async function fillFields(
   fields: DomField[],
   active: ActiveFill,
   filled: FillFieldReport[],
   missed: FillFieldReport[],
-): void {
+): Promise<void> {
   for (const field of fields) {
     const key = field.key || field.label.slice(0, 120);
     const label = field.label || key;
@@ -44,7 +46,7 @@ export function fillFields(
       missed.push({ key, label, reason: 'no matching answer' });
       continue;
     }
-    const outcome = fillField(field, value);
+    const outcome = await fillField(field, value);
     if (outcome === 'filled') {
       filled.push({ key, label });
     } else {

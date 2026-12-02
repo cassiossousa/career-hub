@@ -48,7 +48,7 @@ export async function runSolidesFill(active: ActiveFill): Promise<void> {
     const fields = await waitForFields();
     if (fields.length === 0) break;
 
-    fillFields(fields, active, filled, missed);
+    await fillFields(fields, active, filled, missed);
     await reportFill(active, { filled, missed, done: false, pageCount });
 
     const next = findNextButton();

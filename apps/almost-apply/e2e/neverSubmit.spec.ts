@@ -2,6 +2,7 @@ import { expect, test } from './fixtures/extension';
 import {
   installFillFixtures,
   openWizardPage,
+  readSubmitFlags,
   seedFillSession,
   waitForLastReport,
 } from './fixtures/fillSession';
@@ -35,17 +36,15 @@ test.describe('almost-apply never-submit invariant', () => {
     expect(report?.filled.map((f) => f.key)).toContain('observacoes');
     expect(report?.pageCount).toBe(1);
 
-    // The review step's only control is the submit-like button — the driver
-    // must leave it untouched and finish with done:true.
-    expect(
-      await page.evaluate(() =>
-        document.body.getAttribute('data-submit-clicked'),
-      ),
-    ).toBeNull();
+    // The review step's only advance path is the submit-like button — the
+    // driver must leave it (and Salvar/Cancelar) untouched and finish done.
+    const flags = await readSubmitFlags(page);
+    expect(flags.submit).toBeNull();
+    expect(flags.save).toBeNull();
     const textarea = await page.evaluate(() => {
       const el = document.getElementById('observacoes');
       return el instanceof HTMLTextAreaElement ? el.value : '';
     });
-    expect(textarea).toBe('Disponível para início imediato.');
+    expect(textarea).toBe(plan.run.proposedAnswers.observacoes?.value);
   });
 });

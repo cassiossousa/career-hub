@@ -40,6 +40,7 @@ describe('matchSlot', () => {
     ['Precisa de visto?', 'sponsorship'],
     ['Pretensão salarial', 'salary_expectation'],
     ['Disponibilidade', 'start_date'],
+    ['Pronome', 'pronouns'],
     ['Gênero', 'gender'],
     ['Raça', 'ethnicity'],
     ['Veterano', 'veteran_status'],

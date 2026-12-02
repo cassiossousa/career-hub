@@ -52,6 +52,8 @@ const SLOT_PATTERNS: ReadonlyArray<readonly [string, string]> = [
   ['lastname', 'last_name'],
   ['familyname', 'last_name'],
   ['surname', 'last_name'],
+  // 'pronome' contains 'nome' — it must precede the full_name patterns.
+  ['pronome', 'pronouns'],
   ['nomecompleto', 'full_name'],
   ['fullname', 'full_name'],
   ['nome', 'full_name'],
@@ -85,7 +87,6 @@ const SLOT_PATTERNS: ReadonlyArray<readonly [string, string]> = [
   ['datainicio', 'start_date'],
   ['startdate', 'start_date'],
   ['disponibilidade', 'start_date'],
-  ['pronome', 'pronouns'],
   ['genero', 'gender'],
   ['etnia', 'ethnicity'],
   ['raca', 'ethnicity'],

@@ -1,11 +1,11 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-02T17:30:02.071Z",
+  "generatedAt": "2026-12-02T18:26:39.433Z",
   "document": {
     "basics": {
-      "fullName": "CÃ¡ssio dos Santos Sousa",
-      "headline": "Engenheiro de Software SÃªnior",
-      "subtitle": "Arquitetura Frontend â€¢ Plataformas Web de Grande Escala",
+      "fullName": "Cássio dos Santos Sousa",
+      "headline": "Engenheiro de Software Sênior",
+      "subtitle": "Arquitetura Frontend • Plataformas Web de Grande Escala",
       "location": null,
       "links": [
         {
@@ -20,7 +20,7 @@
         }
       ]
     },
-    "summary": "Engenheiro de Software SÃªnior formado no Instituto TecnolÃ³gico de AeronÃ¡utica (ITA) com mais de 10 anos de experiÃªncia no desenvolvimento de plataformas SaaS, sistemas distribuÃ­dos e aplicaÃ§Ãµes de grande escala. ExperiÃªncia no desenvolvimento de APIs, microsserviÃ§os e arquiteturas resilientes em ambientes cloud. AtuaÃ§Ã£o em todo o ciclo de desenvolvimento: definiÃ§Ã£o de arquitetura, implementaÃ§Ã£o, observabilidade, manutenÃ§Ã£o em produÃ§Ã£o e evoluÃ§Ã£o contÃ­nua de sistemas crÃ­ticos. ExperiÃªncia com Java, Node.js e Python no desenvolvimento de serviÃ§os backend e integraÃ§Ã£o entre sistemas. Forte atuaÃ§Ã£o em qualidade de cÃ³digo, boas prÃ¡ticas de engenharia, escalabilidade e confiabilidade de sistemas.",
+    "summary": "Engenheiro de Software Sênior formado no Instituto Tecnológico de Aeronáutica (ITA) com mais de 10 anos de experiência no desenvolvimento de plataformas SaaS, sistemas distribuídos e aplicações de grande escala. Experiência no desenvolvimento de APIs, microsserviços e arquiteturas resilientes em ambientes cloud. Atuação em todo o ciclo de desenvolvimento: definição de arquitetura, implementação, observabilidade, manutenção em produção e evolução contínua de sistemas críticos. Experiência com Java, Node.js e Python no desenvolvimento de serviços backend e integração entre sistemas. Forte atuação em qualidade de código, boas práticas de engenharia, escalabilidade e confiabilidade de sistemas.",
     "summarySkills": [],
     "experience": [
       {
@@ -36,11 +36,11 @@
             "skills": ["Svelte", "Scala", "Play Framework"]
           },
           {
-            "text": "Criei recursos interativos de grÃ¡ficos e anÃ¡lise para os principais lanÃ§amentos do produto.",
+            "text": "Criei recursos interativos de gráficos e análise para os principais lançamentos do produto.",
             "skills": []
           },
           {
-            "text": "ContribuÃ­ para o lanÃ§amento Analytics/Branagh e implementei funcionalidades controladas por feature flags.",
+            "text": "Contribuí para o lançamento Analytics/Branagh e implementei funcionalidades controladas por feature flags.",
             "skills": []
           },
           {
@@ -48,111 +48,111 @@
             "skills": ["Cursor", "Claude"]
           },
           {
-            "text": "Colaborei com uma equipe de engenharia distribuÃ­da entre os Estados Unidos, o VietnÃ£ e o Brasil em uma startup dinÃ¢mica.",
+            "text": "Colaborei com uma equipe de engenharia distribuída entre os Estados Unidos, o Vietnã e o Brasil em uma startup dinâmica.",
             "skills": []
           }
         ]
       },
       {
         "company": "F1rst Digital Services (Grupo Santander)",
-        "role": "Engenheiro de Software SÃªnior",
-        "location": "SÃ£o Paulo, Brasil",
+        "role": "Engenheiro de Software Sênior",
+        "location": "São Paulo, Brasil",
         "start": "2023-09",
         "end": "2025-08",
         "present": false,
         "bullets": [
           {
-            "text": "Atuei como referÃªncia tÃ©cnica de frontend em um squad de 12 pessoas, definindo arquitetura e padrÃµes de aplicaÃ§Ãµes Angular.",
+            "text": "Atuei como referência técnica de frontend em um squad de 12 pessoas, definindo arquitetura e padrões de aplicações Angular.",
             "skills": ["Angular"]
           },
           {
-            "text": "Projetei e implementei funcionalidades web utilizadas por plataformas internas do Santander em operaÃ§Ãµes globais.",
+            "text": "Projetei e implementei funcionalidades web utilizadas por plataformas internas do Santander em operações globais.",
             "skills": ["TypeScript"]
           },
           {
-            "text": "Liderei a migraÃ§Ã£o de uma plataforma de anÃ¡lise de incidentes para o stack de observabilidade ALMA do Santander.",
+            "text": "Liderei a migração de uma plataforma de análise de incidentes para o stack de observabilidade ALMA do Santander.",
             "skills": ["Grafana"]
           },
           {
-            "text": "Melhorei o processo de investigaÃ§Ã£o de incidentes com dashboards de telemetria e diagnÃ³sticos no frontend.",
+            "text": "Melhorei o processo de investigação de incidentes com dashboards de telemetria e diagnósticos no frontend.",
             "skills": ["Grafana"]
           },
           {
-            "text": "Promovi prÃ¡ticas de testes automatizados, CI e qualidade de cÃ³digo entre mÃºltiplos times.",
+            "text": "Promovi práticas de testes automatizados, CI e qualidade de código entre múltiplos times.",
             "skills": ["CI/CD", "Jest"]
           }
         ]
       },
       {
-        "company": "Galena EducaÃ§Ã£o",
+        "company": "Galena Educação",
         "role": "Engenheiro de Software Especialista",
-        "location": "SÃ£o Paulo, Brasil",
+        "location": "São Paulo, Brasil",
         "start": "2022-04",
         "end": "2023-03",
         "present": false,
         "bullets": [
           {
-            "text": "Fui responsÃ¡vel pelo mÃ³dulo web de Empregabilidade do SaaS da empresa, utilizado por milhares de usuÃ¡rios.",
+            "text": "Fui responsável pelo módulo web de Empregabilidade do SaaS da empresa, utilizado por milhares de usuários.",
             "skills": ["React"]
           },
           {
-            "text": "Projetei a arquitetura frontend utilizando React com gerenciamento de estado modular e componentes testÃ¡veis.",
+            "text": "Projetei a arquitetura frontend utilizando React com gerenciamento de estado modular e componentes testáveis.",
             "skills": ["React", "TypeScript"]
           },
           {
-            "text": "Trabalhei em conjunto com Produto e Design para transformar requisitos de negÃ³cio em soluÃ§Ãµes escalÃ¡veis.",
+            "text": "Trabalhei em conjunto com Produto e Design para transformar requisitos de negócio em soluções escaláveis.",
             "skills": []
           },
           {
-            "text": "Conduzi refatoraÃ§Ãµes focadas em performance, manutenibilidade e observabilidade.",
+            "text": "Conduzi refatorações focadas em performance, manutenibilidade e observabilidade.",
             "skills": ["Datadog"]
           },
           {
-            "text": "Mentorei engenheiros em arquitetura frontend, princÃ­pios SOLID e prÃ¡ticas de testes.",
+            "text": "Mentorei engenheiros em arquitetura frontend, princípios SOLID e práticas de testes.",
             "skills": ["Jest"]
           }
         ]
       },
       {
         "company": "Lemon Energia",
-        "role": "Engenheiro de Software SÃªnior",
-        "location": "SÃ£o Paulo, Brasil",
+        "role": "Engenheiro de Software Sênior",
+        "location": "São Paulo, Brasil",
         "start": "2021-02",
         "end": "2022-04",
         "present": false,
         "bullets": [
           {
-            "text": "Redesenhei e mantive o Design System utilizado em mÃºltiplas aplicaÃ§Ãµes da empresa.",
+            "text": "Redesenhei e mantive o Design System utilizado em múltiplas aplicações da empresa.",
             "skills": []
           },
           {
-            "text": "Desenvolvi componentes reutilizÃ¡veis e acessÃ­veis com React, TypeScript e Styled Components.",
+            "text": "Desenvolvi componentes reutilizáveis e acessíveis com React, TypeScript e Styled Components.",
             "skills": ["React", "TypeScript", "Styled Components"]
           },
           {
-            "text": "Implementei interaÃ§Ãµes avanÃ§adas no frontend como zoom, rotaÃ§Ã£o e arraste de imagens.",
+            "text": "Implementei interações avançadas no frontend como zoom, rotação e arraste de imagens.",
             "skills": ["React"]
           },
           {
-            "text": "Melhorei o processo de onboarding, aumentando a conversÃ£o de cadastro em 30%.",
+            "text": "Melhorei o processo de onboarding, aumentando a conversão de cadastro em 30%.",
             "skills": []
           }
         ]
       },
       {
         "company": "Loggi",
-        "role": "Engenheiro de Software SÃªnior",
-        "location": "SÃ£o Paulo, Brasil",
+        "role": "Engenheiro de Software Sênior",
+        "location": "São Paulo, Brasil",
         "start": "2019-06",
         "end": "2021-02",
         "present": false,
         "bullets": [
           {
-            "text": "Desenvolvi plataformas logÃ­sticas de alto trÃ¡fego utilizadas por mais de 2 milhÃµes de usuÃ¡rios.",
+            "text": "Desenvolvi plataformas logísticas de alto tráfego utilizadas por mais de 2 milhões de usuários.",
             "skills": ["React"]
           },
           {
-            "text": "ConstruÃ­ aplicaÃ§Ãµes React complexas para fluxos operacionais em tempo real.",
+            "text": "Construí aplicações React complexas para fluxos operacionais em tempo real.",
             "skills": ["React"]
           },
           {
@@ -160,11 +160,11 @@
             "skills": ["Kafka"]
           },
           {
-            "text": "Liderei estratÃ©gias de testes frontend com Cypress e testes de integraÃ§Ã£o.",
+            "text": "Liderei estratégias de testes frontend com Cypress e testes de integração.",
             "skills": ["Cypress", "Jest"]
           },
           {
-            "text": "Atuei duas vezes como lÃ­der tÃ©cnico, mentorando engenheiros e melhorando a qualidade das entregas.",
+            "text": "Atuei duas vezes como líder técnico, mentorando engenheiros e melhorando a qualidade das entregas.",
             "skills": []
           }
         ]
@@ -172,7 +172,7 @@
       {
         "company": "Geekie",
         "role": "Engenheiro de Software",
-        "location": "SÃ£o Paulo, Brasil",
+        "location": "São Paulo, Brasil",
         "start": "2017-01",
         "end": "2019-04",
         "present": false,
@@ -182,23 +182,23 @@
             "skills": ["React", "React Native"]
           },
           {
-            "text": "ConstruÃ­ aplicaÃ§Ãµes em React e React Native integradas com APIs em Python.",
+            "text": "Construí aplicações em React e React Native integradas com APIs em Python.",
             "skills": ["React", "React Native", "Python"]
           },
           {
-            "text": "Melhorei escalabilidade e observabilidade em serviÃ§os frontend e backend.",
+            "text": "Melhorei escalabilidade e observabilidade em serviços frontend e backend.",
             "skills": ["Datadog"]
           },
           {
-            "text": "Trabalhei em colaboraÃ§Ã£o com Produto e Design em ambiente Ã¡gil.",
+            "text": "Trabalhei em colaboração com Produto e Design em ambiente ágil.",
             "skills": []
           }
         ]
       },
       {
         "company": "Morgan Stanley",
-        "role": "EstagiÃ¡rio de TI",
-        "location": "SÃ£o Paulo, Brasil",
+        "role": "Estagiário de TI",
+        "location": "São Paulo, Brasil",
         "start": "2015-12",
         "end": "2016-12",
         "present": false,
@@ -208,11 +208,11 @@
             "skills": ["JavaScript", "ExtJS"]
           },
           {
-            "text": "Trabalhei no sistema Signatus, plataforma de gestÃ£o de contratos digitais.",
+            "text": "Trabalhei no sistema Signatus, plataforma de gestão de contratos digitais.",
             "skills": []
           },
           {
-            "text": "Colaborei com equipes de backend integrando sistemas financeiros e regulatÃ³rios.",
+            "text": "Colaborei com equipes de backend integrando sistemas financeiros e regulatórios.",
             "skills": []
           }
         ]
@@ -280,13 +280,13 @@
       {
         "language": "english",
         "proficiency": "Fluent",
-        "name": "InglÃªs",
+        "name": "Inglês",
         "proficiencyLabel": "Fluente"
       },
       {
         "language": "portuguese",
         "proficiency": "Native",
-        "name": "PortuguÃªs",
+        "name": "Português",
         "proficiencyLabel": "Nativo"
       }
     ]

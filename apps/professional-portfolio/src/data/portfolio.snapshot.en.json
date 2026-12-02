@@ -1,9 +1,9 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-02T17:30:02.071Z",
+  "generatedAt": "2026-12-02T18:26:39.433Z",
   "document": {
     "basics": {
-      "fullName": "CÃ¡ssio dos Santos Sousa",
+      "fullName": "Cássio dos Santos Sousa",
       "headline": "Senior Software Engineer",
       "subtitle": "Frontend Architecture, Large-Scale Web Platforms",
       "location": null,
@@ -56,7 +56,7 @@
       {
         "company": "F1rst Digital Services (Santander Group)",
         "role": "Senior Software Engineer",
-        "location": "SÃ£o Paulo, Brazil",
+        "location": "São Paulo, Brazil",
         "start": "2023-09",
         "end": "2025-08",
         "present": false,
@@ -66,11 +66,11 @@
             "skills": ["Angular"]
           },
           {
-            "text": "Designed and implemented user-facing web features for internal platforms used across Santanderâ€™s global operations.",
+            "text": "Designed and implemented user-facing web features for internal platforms used across Santander’s global operations.",
             "skills": ["TypeScript"]
           },
           {
-            "text": "Led migration of a large-scale incident analysis platform to Santanderâ€™s ALMA observability stack, integrating dashboards, alerts, and real-time telemetry.",
+            "text": "Led migration of a large-scale incident analysis platform to Santander’s ALMA observability stack, integrating dashboards, alerts, and real-time telemetry.",
             "skills": ["Grafana"]
           },
           {
@@ -84,9 +84,9 @@
         ]
       },
       {
-        "company": "Galena EducaÃ§Ã£o",
+        "company": "Galena Educação",
         "role": "Staff Software Engineer",
-        "location": "SÃ£o Paulo, Brazil",
+        "location": "São Paulo, Brazil",
         "start": "2022-04",
         "end": "2023-03",
         "present": false,
@@ -116,7 +116,7 @@
       {
         "company": "Lemon Energia",
         "role": "Senior Software Engineer",
-        "location": "SÃ£o Paulo, Brazil",
+        "location": "São Paulo, Brazil",
         "start": "2021-02",
         "end": "2022-04",
         "present": false,
@@ -172,7 +172,7 @@
       {
         "company": "Geekie",
         "role": "Software Engineer",
-        "location": "SÃ£o Paulo, Brazil",
+        "location": "São Paulo, Brazil",
         "start": "2017-01",
         "end": "2019-04",
         "present": false,
@@ -198,7 +198,7 @@
       {
         "company": "Morgan Stanley",
         "role": "IT Intern",
-        "location": "SÃ£o Paulo, Brazil",
+        "location": "São Paulo, Brazil",
         "start": "2015-12",
         "end": "2016-12",
         "present": false,

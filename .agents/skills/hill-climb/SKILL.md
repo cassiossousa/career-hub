@@ -70,9 +70,15 @@ For each hill:
 YYYY-MM-DD-<slug>.md` with per-hill metric before→after, commit SHAs,
    outcomes, `needs-env` skips, and registry self-improvements (see
    `.agents/hills/README.md` → "Loop-run documentation").
-2. Run `npm run verify:push` before finishing; run `npm run verify:all`
-   when coverage/tests changed (it subsumes most of verify:push plus
-   coverage, bundle, dead-code, clones, audit).
+2. Verify the combined result before finishing. A full run (no
+   hill-slug argument — one loop through ALL registered hills) must run
+   `npm run verify:all`, which subsumes `verify:push` plus coverage,
+   bundle, dead-code, clones, and audit — cross-hill interaction is most
+   likely exactly when many hills land changes. A single-hill run may
+   stop at `npm run verify:push`, escalating to `verify:all` when
+   coverage/tests changed. When hills touched `apps/job-tracker-api`
+   contract surfaces, also run the API repo's full gate
+   (`uv run python scripts/verify_all.py`) in that repo.
 3. Report a ≤15-line summary table: hill → metric before→after → outcome
    (`improved` / `at-ceiling` / `attempt-failed` / `needs-env`).
 4. If meaningful architecture/product behavior changed, note that

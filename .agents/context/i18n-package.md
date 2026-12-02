@@ -8,13 +8,13 @@ last-reviewed: 310eb5b670a5d0abd8c85ebbd320aab25cb79dca
 
 ## Product purpose
 
-Shared internationalization layer for both apps (en + pt-BR dictionaries live in each app's `src/i18n/locales/`). Extracted from `packages/ui` so the design-system package stays component/theme-only. Consumers: `apps/job-tracker`, `apps/professional-portfolio` (each wires `createTranslationProvider` once at module level in `src/i18n/Provider.tsx`).
+Shared internationalization layer for both apps (en + pt-BR dictionaries live in each app's `src/i18n/locales/`). Extracted from `packages/ui` so the design-system package stays component/theme-only. Consumers: `apps/job-tracker`, `apps/professional-portfolio` (each mounts `TranslationProvider` with a module-level `TranslationProviderConfig` in `src/i18n/Provider.tsx`).
 
 ## Contract: raw TS source, no build
 
 Private unpublished package (`0.0.1`, pinned exactly). No bundler/publish pipeline — apps import TS source via `exports`:
 
-- `@career-hub/i18n` → `index.ts` — `createTranslationProvider` factory (generic over the app's `Translation` type; returns `{ TranslationProvider, useTranslation }` exposing `{ locale, messages, onLocaleChange }`), plus plural helpers.
+- `@career-hub/i18n` → `index.ts` — `TranslationProvider` (generic over the app's `Translation` type via its `config` prop; exposes `{ locale, messages, onLocaleChange }` through `useTranslation<TMessages>()`), plus plural helpers.
 - `@career-hub/i18n/testkit` → `testkit.ts` — `describeLocaleContract(en, ptBR)` + `flattenLeaves` jest contract helpers used ONLY by app `dictionaries.spec.ts` files (en/pt-BR key-set, non-empty, and `{placeholder}` parity). Never imported by production code.
 
 ## Pluralization
@@ -34,5 +34,5 @@ Private unpublished package (`0.0.1`, pinned exactly). No bundler/publish pipeli
 
 - `UiLocale` is hardcoded `'en' | 'pt-BR'` with `isUiLocale` guard — adding a locale means updating the provider AND every app's `LOCALES`.
 - `syncDocumentLang` option exists for apps that want `<html lang>` synced (job-tracker passes it; portfolio doesn't).
-- Provider factory must be invoked ONCE at module level per app (biome `noComponentHookFactories` bans calling it inside components — the spec file shows the sanctioned pattern).
+- The provider is a single module-level context; per-app message types are erased to `never` at the boundary and restored by the `useTranslation<TMessages>()` generic — apps re-export a thin typed wrapper from `src/i18n/Provider.tsx` (biome `noComponentHookFactories` bans the old per-app factory shape).
 - In specs, import `act` from `react`, NOT `@testing-library/react` — RTL's re-export resolves to the deprecated `react-dom/test-utils` typing and trips `@typescript-eslint/no-deprecated` (`ad70693`).

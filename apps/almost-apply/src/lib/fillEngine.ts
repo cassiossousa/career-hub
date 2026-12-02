@@ -7,16 +7,16 @@
  * pure DOM + string logic so it stays unit-testable under jsdom.
  */
 
-// prettier-ignore
-// biome-ignore format: prettier and biome disagree on broken-union style
-type DomFieldKind =
-  | 'text'
-  | 'textarea'
-  | 'select'
-  | 'checkbox'
-  | 'radio'
-  | 'file'
-  | 'other';
+export const DOM_FIELD_KINDS = [
+  'text',
+  'textarea',
+  'select',
+  'checkbox',
+  'radio',
+  'file',
+  'other',
+] as const;
+type DomFieldKind = (typeof DOM_FIELD_KINDS)[number];
 
 export interface DomField {
   element: HTMLElement;
@@ -204,10 +204,11 @@ function setNativeValue(
       : element instanceof HTMLTextAreaElement
         ? HTMLTextAreaElement.prototype
         : HTMLSelectElement.prototype;
-  // eslint-disable-next-line @typescript-eslint/unbound-method -- detached on purpose; invoked via .call() with the element as `this`.
-  const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+  const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set?.bind(
+    element,
+  );
   if (setter) {
-    setter.call(element, value);
+    setter(value);
   } else {
     element.value = value;
   }

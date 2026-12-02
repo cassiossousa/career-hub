@@ -44,14 +44,10 @@ describe('Layout', () => {
         matches: query.includes('max-width'),
         media: list.media,
         onchange: list.onchange,
-        // eslint-disable-next-line @typescript-eslint/no-deprecated -- MediaQueryList still requires the deprecated listeners.
-        addListener: list.addListener.bind(list),
-        // eslint-disable-next-line @typescript-eslint/no-deprecated -- MediaQueryList still requires the deprecated listeners.
-        removeListener: list.removeListener.bind(list),
         addEventListener: list.addEventListener.bind(list),
         removeEventListener: list.removeEventListener.bind(list),
         dispatchEvent: list.dispatchEvent.bind(list),
-      };
+      } as MediaQueryList;
     };
     try {
       const user = userEvent.setup();

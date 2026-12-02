@@ -2,7 +2,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
 // vite.config.ts runs before Vite loads .env files into import.meta.env, and
 // only VITE_* vars are exposed there anyway — so API_PROXY_TARGET (a Node-side,
@@ -22,8 +21,9 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    plugins: [react(), tsconfigPaths()],
+    plugins: [react()],
     resolve: {
+      tsconfigPaths: true,
       // npm nests @mui/material per workspace (almost-apply uses React 19);
       // without dedupe the bundle ships two copies of MUI.
       dedupe: ['@mui/material'],

@@ -71,6 +71,9 @@ const eslintConfig = defineConfig([
       'apps/*/src/services/**',
       'apps/*/src/**/*.spec.ts',
       'apps/*/src/test/**',
+      // testkit is the packages/ equivalent of the excluded test helpers —
+      // its fs walkers take caller-supplied scan roots by design.
+      'packages/*/testkit/**',
     ],
     rules: {
       ...security.configs.recommended.rules,

@@ -91,13 +91,13 @@ export function diffFactRows(
   return { upserts, deletes };
 }
 
-// prettier-ignore
-// biome-ignore format: prettier and biome disagree on broken-union style
-export type FactRowError =
-  | 'keyRequired'
-  | 'invalidKey'
-  | 'duplicateKey'
-  | 'valueRequired';
+export const FACT_ROW_ERRORS = [
+  'keyRequired',
+  'invalidKey',
+  'duplicateKey',
+  'valueRequired',
+] as const;
+export type FactRowError = (typeof FACT_ROW_ERRORS)[number];
 
 function factRowError(
   row: FactRowDraft,

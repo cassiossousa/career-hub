@@ -1,27 +1,25 @@
 // Tests for scripts/check-i18n-usage.mjs — run with
 // `node --test scripts/check-i18n-usage.spec.mjs`.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { makeTmpRoot, runScript, writeTree } from './spec-helpers.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPT = path.join(ROOT, 'scripts', 'check-i18n-usage.mjs');
+const SCRIPT = 'scripts/check-i18n-usage.mjs';
 
 function writeFixture(root, app, files) {
-  const src = path.join(root, 'apps', app, 'src');
-  for (const [name, content] of Object.entries(files)) {
-    const file = path.join(src, name);
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, content);
-  }
+  writeTree(
+    root,
+    Object.fromEntries(
+      Object.entries(files).map(([name, content]) => [
+        `apps/${app}/src/${name}`,
+        content,
+      ]),
+    ),
+  );
 }
 
 function makeRoot({ jobTrackerFiles, portfolioFiles }) {
-  const root = mkdtempSync(path.join(tmpdir(), 'i18n-usage-'));
+  const root = makeTmpRoot('i18n-usage-');
   writeFixture(root, 'job-tracker', {
     'i18n/locales/en.ts': `const en = {
   common: { save: 'Save', cancel: 'Cancel' },
@@ -43,9 +41,7 @@ export default en;
 }
 
 function runGate(root) {
-  return spawnSync(process.execPath, [SCRIPT, '--root', root], {
-    encoding: 'utf8',
-  });
+  return runScript(root, SCRIPT);
 }
 
 const PORTFOLIO_HOME = {
@@ -82,23 +78,13 @@ test('falsification: an unread key fails the gate and is named', () => {
     portfolioFiles: PORTFOLIO_HOME,
   });
   // Add a dead key to the fixture dictionary.
-  const enPath = path.join(
-    root,
-    'apps',
-    'job-tracker',
-    'src',
-    'i18n',
-    'locales',
-    'en.ts',
-  );
-  writeFileSync(
-    enPath,
-    `const en = {
+  writeTree(root, {
+    'apps/job-tracker/src/i18n/locales/en.ts': `const en = {
   common: { save: 'Save', deadKey: 'Never read' },
 };
 export default en;
 `,
-  );
+  });
   const result = runGate(root);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /common\.deadKey/);

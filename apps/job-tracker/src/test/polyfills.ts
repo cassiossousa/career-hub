@@ -171,16 +171,20 @@ const win = window as Window & {
   matchMedia?: (query: string) => MediaQueryList;
 };
 if (typeof win.matchMedia !== 'function') {
+  // jsdom consumers only need the matchMedia shape; the deprecated
+  // addListener/removeListener members are required by the MediaQueryList
+  // type, so they are supplied as untyped no-ops.
+  const deprecatedMqlListeners = {
+    addListener: () => {},
+    removeListener: () => {},
+  };
   win.matchMedia = (query: string): MediaQueryList => ({
     matches: false,
     media: query,
     onchange: null,
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- MediaQueryList still requires the deprecated listeners.
-    addListener: () => {},
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- MediaQueryList still requires the deprecated listeners.
-    removeListener: () => {},
     addEventListener: () => {},
     removeEventListener: () => {},
     dispatchEvent: () => false,
+    ...deprecatedMqlListeners,
   });
 }

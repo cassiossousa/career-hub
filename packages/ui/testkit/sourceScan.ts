@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-fs-filename -- directory arguments are the scan roots supplied by callers */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 

@@ -1,6 +1,6 @@
 # AGENTS.md — packages/i18n (@career-hub/i18n)
 
-Owns everything locale-related for the monorepo: the React translation-provider factory both apps mount once at module level, CLDR plural resolution, and the jest contract helpers that keep en/pt-BR dictionaries in sync. Root `AGENTS.md` rules apply in full; the notes below cover only what is specific to this package.
+Owns everything locale-related for the monorepo: the React TranslationProvider + useTranslation both apps mount via a module-level config, CLDR plural resolution, and the jest contract helpers that keep en/pt-BR dictionaries in sync. Root `AGENTS.md` rules apply in full; the notes below cover only what is specific to this package.
 
 ## Source-consumption contract
 

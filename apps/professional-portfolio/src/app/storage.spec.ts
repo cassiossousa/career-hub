@@ -9,4 +9,5 @@ describeStorageContract(
     removeItem: storageRemoveItem,
   },
   LOCALE_STORAGE_KEY,
+  localStorage,
 );

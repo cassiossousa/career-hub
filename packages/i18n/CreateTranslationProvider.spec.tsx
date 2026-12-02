@@ -1,6 +1,10 @@
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { createTranslationProvider } from './CreateTranslationProvider';
+import {
+  TranslationProvider,
+  type TranslationProviderConfig,
+  useTranslation,
+} from './CreateTranslationProvider';
 
 interface TestMessages {
   greeting: string;
@@ -11,27 +15,28 @@ const ptBR: TestMessages = { greeting: 'Olá' };
 
 const store = new Map<string, string>();
 
-const { TranslationProvider, useTranslation } =
-  createTranslationProvider<TestMessages>({
-    storageKey: 'locale',
-    getItem: (key) => store.get(key) ?? null,
-    setItem: (key, value) => {
-      store.set(key, value);
-    },
-    getDictionary: (locale) => (locale === 'pt-BR' ? ptBR : en),
-    syncDocumentLang: true,
-  });
+const config: TranslationProviderConfig<TestMessages> = {
+  storageKey: 'locale',
+  getItem: (key) => store.get(key) ?? null,
+  setItem: (key, value) => {
+    store.set(key, value);
+  },
+  getDictionary: (locale) => (locale === 'pt-BR' ? ptBR : en),
+  syncDocumentLang: true,
+};
 
 function Wrapper({ children }: { children: ReactNode }) {
-  return <TranslationProvider>{children}</TranslationProvider>;
+  return <TranslationProvider config={config}>{children}</TranslationProvider>;
 }
 
 function renderTranslation() {
-  return renderHook(() => useTranslation(), { wrapper: Wrapper });
+  return renderHook(() => useTranslation<TestMessages>(), {
+    wrapper: Wrapper,
+  });
 }
 
 function Harness() {
-  const { locale, messages, onLocaleChange } = useTranslation();
+  const { locale, messages, onLocaleChange } = useTranslation<TestMessages>();
   return (
     <>
       <output data-testid="locale">{locale}</output>
@@ -48,7 +53,7 @@ function Harness() {
   );
 }
 
-describe('createTranslationProvider', () => {
+describe('TranslationProvider', () => {
   beforeEach(() => {
     store.clear();
     document.documentElement.lang = '';
@@ -75,7 +80,7 @@ describe('createTranslationProvider', () => {
 
   it('persists locale changes and swaps messages', () => {
     render(
-      <TranslationProvider>
+      <TranslationProvider config={config}>
         <Harness />
       </TranslationProvider>,
     );
@@ -88,7 +93,7 @@ describe('createTranslationProvider', () => {
 
   it('throws when useTranslation is used outside the provider', () => {
     expect(() => {
-      renderHook(() => useTranslation());
+      renderHook(() => useTranslation<TestMessages>());
     }).toThrow('useTranslation must be used within TranslationProvider');
   });
 });

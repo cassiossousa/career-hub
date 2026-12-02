@@ -4,13 +4,12 @@ import { test as base, expect, type Page } from '@playwright/test';
 // React render errors, failed dynamic imports, and unhandled rejections all
 // surface as pageerror and would otherwise only show up as a broken screenshot.
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, provide) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => {
       pageErrors.push(error.message);
     });
-    // eslint-disable-next-line @eslint-react/rules-of-hooks, react-hooks/rules-of-hooks -- `use` is the Playwright fixture callback, not a React hook
-    await use(page);
+    await provide(page);
     expect(pageErrors, 'uncaught page errors').toEqual([]);
   },
 });

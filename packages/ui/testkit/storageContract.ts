@@ -13,11 +13,11 @@ export interface StorageFns {
 export function describeStorageContract(
   storage: StorageFns,
   key: string,
+  rawStorage: Storage,
 ): void {
   describe('storage helpers', () => {
     beforeEach(() => {
-      // eslint-disable-next-line no-restricted-syntax -- the contract asserts raw Web Storage state
-      localStorage.clear();
+      rawStorage.clear();
       jest.restoreAllMocks();
     });
 
@@ -25,8 +25,7 @@ export function describeStorageContract(
       storage.setItem(key, 'pt-BR');
 
       expect(storage.getItem(key)).toBe('pt-BR');
-      // eslint-disable-next-line no-restricted-syntax -- asserting the raw store, not the wrapper
-      expect(localStorage.getItem(key)).toBe('pt-BR');
+      expect(rawStorage.getItem(key)).toBe('pt-BR');
     });
 
     it('returns null for missing keys', () => {

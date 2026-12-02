@@ -2,6 +2,7 @@
 
 import { installCssEscape, mockVisibleRects } from '../specHelpers';
 import {
+  DOM_FIELD_KINDS,
   type DomField,
   extractFields,
   fillField,
@@ -111,6 +112,22 @@ describe('extractFields', () => {
       'LinkedIn URL',
       'first name',
     ]);
+  });
+
+  it('classifies every declared field kind', () => {
+    document.body.innerHTML = `
+      <input name="a" />
+      <textarea name="b"></textarea>
+      <select name="c"><option>x</option></select>
+      <input type="checkbox" name="d" />
+      <input type="radio" name="e" />
+      <input type="file" name="f" />`;
+
+    const kinds = extractFields().map((f) => f.kind);
+    for (const kind of DOM_FIELD_KINDS) {
+      if (kind === 'other') continue;
+      expect(kinds).toContain(kind);
+    }
   });
 });
 

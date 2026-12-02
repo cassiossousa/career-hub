@@ -10,14 +10,13 @@ const portfolioSiteDataMockState: {
   projects: projectsFixture,
 };
 
+const portfolioSiteDataResult = () => ({
+  status: 'ready' as const,
+  source: 'api' as const,
+  document: portfolioSiteDataMockState.document,
+  projects: portfolioSiteDataMockState.projects,
+});
+
 export function mockPortfolioSiteData() {
-  return {
-    // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- mirrors the real hook export name
-    usePortfolioSiteData: () => ({
-      status: 'ready' as const,
-      source: 'api' as const,
-      document: portfolioSiteDataMockState.document,
-      projects: portfolioSiteDataMockState.projects,
-    }),
-  };
+  return { usePortfolioSiteData: portfolioSiteDataResult };
 }

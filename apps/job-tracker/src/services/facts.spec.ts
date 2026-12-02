@@ -1,5 +1,7 @@
 import {
   diffFactRows,
+  FACT_ROW_ERRORS,
+  type FactRowError,
   findFactRowError,
   isValidFactKey,
   normalizeFactKey,
@@ -73,6 +75,24 @@ describe('findFactRowError', () => {
     expect(findFactRowError([{ ...base, key: 'k', value: '  ' }])).toBe(
       'valueRequired',
     );
+  });
+
+  it('can produce every declared row error', () => {
+    const rowsFor: Record<
+      FactRowError,
+      Parameters<typeof findFactRowError>[0]
+    > = {
+      keyRequired: [{ ...base, key: '', value: 'x' }],
+      invalidKey: [{ ...base, key: 'Bad Key' }],
+      duplicateKey: [
+        { ...base, key: 'dup' },
+        { ...base, key: 'DUP' },
+      ],
+      valueRequired: [{ ...base, key: 'k', value: '  ' }],
+    };
+    for (const error of FACT_ROW_ERRORS) {
+      expect(findFactRowError(rowsFor[error])).toBe(error);
+    }
   });
 });
 

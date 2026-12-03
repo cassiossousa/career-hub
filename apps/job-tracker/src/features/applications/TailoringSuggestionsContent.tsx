@@ -67,6 +67,28 @@ function RequirementsSection({
   );
 }
 
+function GuidanceChips({
+  codes,
+  labels,
+}: {
+  codes: TailoringSuggestions['guidance'];
+  labels: Record<TailoringSuggestions['guidance'][number], string>;
+}) {
+  return (
+    <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>
+      {codes.map((code) => (
+        <Chip
+          key={code}
+          label={labels[code]}
+          size="small"
+          color="primary"
+          variant="outlined"
+        />
+      ))}
+    </Stack>
+  );
+}
+
 function TailorControls({
   canTailor,
   pending,
@@ -111,17 +133,7 @@ export function TailoringSuggestionsContent({
 
   return (
     <>
-      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>
-        {suggestions.guidance.map((code) => (
-          <Chip
-            key={code}
-            label={t.guidance[code]}
-            size="small"
-            color="primary"
-            variant="outlined"
-          />
-        ))}
-      </Stack>
+      <GuidanceChips codes={suggestions.guidance} labels={t.guidance} />
       {suggestions.missingTerms.length > 0 && (
         <SuggestionSection title={t.missingTerms}>
           <TermChips terms={suggestions.missingTerms} />

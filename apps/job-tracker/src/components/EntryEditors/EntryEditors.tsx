@@ -54,6 +54,7 @@ import type {
   EducationEntry,
   LanguageEntry,
 } from '../../services/types/resume';
+import type { SkillGroupLabels } from '../../services/types/skills';
 import type { Locale, Translation } from '../../types/i18n';
 
 type ListScalar = string | number | null | undefined;
@@ -627,6 +628,47 @@ function DraftInput({
   );
 }
 
+interface StringListAddControlsProps {
+  suggestions: readonly string[] | undefined;
+  options: string[];
+  draft: string;
+  onDraftChange: (value: string) => void;
+  onCommitDraft: () => void;
+  onPick: (value: string) => void;
+}
+
+function StringListAddControls({
+  suggestions,
+  options,
+  draft,
+  onDraftChange,
+  onCommitDraft,
+  onPick,
+}: StringListAddControlsProps) {
+  const { messages } = useTranslation();
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <DraftInput
+        suggestions={suggestions}
+        options={options}
+        draft={draft}
+        addLabel={messages.resumes.addItem}
+        onDraftChange={onDraftChange}
+        onCommitDraft={onCommitDraft}
+        onPick={onPick}
+      />
+      <IconButton
+        aria-label={messages.common.add}
+        onClick={onCommitDraft}
+        disabled={draft.trim().length === 0}
+        size="small"
+      >
+        <AddIcon fontSize="small" />
+      </IconButton>
+    </Stack>
+  );
+}
+
 export function StringListEditor({
   label,
   items,
@@ -634,7 +676,6 @@ export function StringListEditor({
   suggestions,
   restrictToSuggestions,
 }: StringListEditorProps) {
-  const { messages } = useTranslation();
   const [draft, setDraft] = useState('');
 
   const commit = (source: string) => {
@@ -666,25 +707,14 @@ export function StringListEditor({
     <Stack spacing={1}>
       <Typography variant="subtitle2">{label}</Typography>
       <StringListChips items={items} onRemove={remove} />
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-        <DraftInput
-          suggestions={suggestions}
-          options={options}
-          draft={draft}
-          addLabel={messages.resumes.addItem}
-          onDraftChange={setDraft}
-          onCommitDraft={commitDraft}
-          onPick={commit}
-        />
-        <IconButton
-          aria-label={messages.common.add}
-          onClick={commitDraft}
-          disabled={draft.trim().length === 0}
-          size="small"
-        >
-          <AddIcon fontSize="small" />
-        </IconButton>
-      </Stack>
+      <StringListAddControls
+        suggestions={suggestions}
+        options={options}
+        draft={draft}
+        onDraftChange={setDraft}
+        onCommitDraft={commitDraft}
+        onPick={commit}
+      />
     </Stack>
   );
 }
@@ -741,6 +771,47 @@ function StringListItemRow({
   );
 }
 
+interface StringListRowsProps {
+  list: string[];
+  label: string;
+  disabled: boolean | undefined;
+  keys: readonly string[];
+  controls: ReorderControls;
+  onRemove: (index: number) => void;
+  onItemChange: (index: number, value: string) => void;
+}
+
+function StringListRows({
+  list,
+  label,
+  disabled,
+  keys,
+  controls,
+  onRemove,
+  onItemChange,
+}: StringListRowsProps) {
+  return (
+    <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+      {list.map((item, index) => (
+        <StringListItemRow
+          key={keys[index]}
+          item={item}
+          index={index}
+          label={label}
+          disabled={disabled}
+          controls={controls}
+          onRemove={() => {
+            onRemove(index);
+          }}
+          onItemChange={(value) => {
+            onItemChange(index, value);
+          }}
+        />
+      ))}
+    </Stack>
+  );
+}
+
 function StringListInputsEditor({
   label,
   items,
@@ -765,24 +836,19 @@ function StringListInputsEditor({
   return (
     <Stack spacing={1}>
       <Typography variant="subtitle2">{label}</Typography>
-      <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
-        {list.map((item, index) => (
-          <StringListItemRow
-            key={keys[index]}
-            item={item}
-            index={index}
-            label={label}
-            disabled={disabled}
-            controls={reorder}
-            onRemove={() => {
-              onChange(list.filter((_, i) => i !== index));
-            }}
-            onItemChange={(value) => {
-              onChange(list.map((entry, i) => (i === index ? value : entry)));
-            }}
-          />
-        ))}
-      </Stack>
+      <StringListRows
+        list={list}
+        label={label}
+        disabled={disabled}
+        keys={keys}
+        controls={reorder}
+        onRemove={(index) => {
+          onChange(list.filter((_, i) => i !== index));
+        }}
+        onItemChange={(index, value) => {
+          onChange(list.map((entry, i) => (i === index ? value : entry)));
+        }}
+      />
       <AddItemButton
         label={addLabel}
         disabled={disabled}
@@ -807,13 +873,21 @@ interface EntryListProps<T> {
   disabled?: boolean | undefined;
 }
 
-function updateEntryAt<T extends object>(
-  list: T[],
-  onChange: (items: T[]) => void,
-  index: number,
-  key: keyof T & string,
-  value: T[keyof T] | ListScalar,
-) {
+interface UpdateEntryAtArgs<T extends object> {
+  list: T[];
+  onChange: (items: T[]) => void;
+  index: number;
+  key: keyof T & string;
+  value: T[keyof T] | ListScalar;
+}
+
+function updateEntryAt<T extends object>({
+  list,
+  onChange,
+  index,
+  key,
+  value,
+}: UpdateEntryAtArgs<T>) {
   onChange(
     list.map((item, i) =>
       i === index ? Object.assign({}, item, { [key]: value }) : item,
@@ -896,7 +970,7 @@ function EntryList<T extends object>({
           disabled={disabled}
           renderItem={renderItem}
           onUpdate={(key, value) => {
-            updateEntryAt(list, onChange, index, key, value);
+            updateEntryAt({ list, onChange, index, key, value });
           }}
           onUpdateMany={(patch) => {
             updateEntryManyAt(list, onChange, index, patch);
@@ -971,6 +1045,38 @@ interface BasicsLinkRowProps {
   onRemove: () => void;
 }
 
+function BasicsLinkFields({
+  link,
+  labels,
+  disabled,
+  onUpdate,
+}: Pick<BasicsLinkRowProps, 'link' | 'labels' | 'disabled' | 'onUpdate'>) {
+  return (
+    <>
+      <EntryField
+        label={labels.linkUrl}
+        value={link.url}
+        disabled={disabled}
+        size="small"
+        onValue={(v) => {
+          onUpdate({ url: v });
+        }}
+        sx={fieldFlexWide}
+      />
+      <EntryField
+        label={labels.linkLabel}
+        value={link.label}
+        disabled={disabled}
+        size="small"
+        onValue={(v) => {
+          onUpdate({ label: emptyToNull(v) });
+        }}
+        sx={fieldFlex}
+      />
+    </>
+  );
+}
+
 function BasicsLinkRow({
   link,
   index,
@@ -996,25 +1102,11 @@ function BasicsLinkRow({
           onUpdate({ kind });
         }}
       />
-      <EntryField
-        label={labels.linkUrl}
-        value={link.url}
+      <BasicsLinkFields
+        link={link}
+        labels={labels}
         disabled={disabled}
-        size="small"
-        onValue={(v) => {
-          onUpdate({ url: v });
-        }}
-        sx={fieldFlexWide}
-      />
-      <EntryField
-        label={labels.linkLabel}
-        value={link.label}
-        disabled={disabled}
-        size="small"
-        onValue={(v) => {
-          onUpdate({ label: emptyToNull(v) });
-        }}
-        sx={fieldFlex}
+        onUpdate={onUpdate}
       />
     </ReorderableRow>
   );
@@ -1027,20 +1119,73 @@ interface BasicsLinksEditorProps {
   labels: BasicsMessages;
 }
 
-function BasicsLinksEditor({
-  links,
-  onLinksChange,
-  disabled,
-  labels,
-}: BasicsLinksEditorProps) {
-  const keys = useListKeys(links.length);
+interface BasicsLinkRowsProps {
+  links: PortfolioLink[];
+  keys: readonly string[];
+  labels: BasicsMessages;
+  disabled: boolean | undefined;
+  controls: ReorderControls;
+  onUpdateLink: (index: number, patch: Partial<PortfolioLink>) => void;
+  onRemoveLink: (index: number) => void;
+}
 
+function BasicsLinkRows({
+  links,
+  keys,
+  labels,
+  disabled,
+  controls,
+  onUpdateLink,
+  onRemoveLink,
+}: BasicsLinkRowsProps) {
+  return (
+    <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+      {links.map((link, index) => (
+        <BasicsLinkRow
+          key={keys[index]}
+          link={link}
+          index={index}
+          labels={labels}
+          disabled={disabled}
+          controls={controls}
+          onUpdate={(patch) => {
+            onUpdateLink(index, patch);
+          }}
+          onRemove={() => {
+            onRemoveLink(index);
+          }}
+        />
+      ))}
+    </Stack>
+  );
+}
+
+function AddBasicsLinkButton({
+  labels,
+  disabled,
+  onAdd,
+}: Pick<BasicsLinksEditorProps, 'labels' | 'disabled'> & {
+  onAdd: () => void;
+}) {
+  return (
+    <AddItemButton label={labels.addLink} disabled={disabled} onClick={onAdd} />
+  );
+}
+
+function useBasicsLinkOps(
+  links: PortfolioLink[],
+  onLinksChange: (links: PortfolioLink[]) => void,
+  reorderLabel: string,
+  disabled: boolean | undefined,
+) {
   const updateLink = (index: number, patch: Partial<PortfolioLink>) => {
     onLinksChange(
       links.map((link, i) => (i === index ? { ...link, ...patch } : link)),
     );
   };
-
+  const removeLink = (index: number) => {
+    onLinksChange(links.filter((_, i) => i !== index));
+  };
   const moveLink = (from: number, to: number) => {
     const item = links[from];
     if (item === undefined || from === to) return;
@@ -1052,6 +1197,22 @@ function BasicsLinksEditor({
   const reorder = useReorderControls(
     links.length,
     moveLink,
+    reorderLabel,
+    disabled,
+  );
+  return { updateLink, removeLink, reorder };
+}
+
+function BasicsLinksEditor({
+  links,
+  onLinksChange,
+  disabled,
+  labels,
+}: BasicsLinksEditorProps) {
+  const keys = useListKeys(links.length);
+  const { updateLink, removeLink, reorder } = useBasicsLinkOps(
+    links,
+    onLinksChange,
     labels.reorderLink,
     disabled,
   );
@@ -1059,28 +1220,19 @@ function BasicsLinksEditor({
   return (
     <>
       <Typography variant="subtitle2">{labels.links}</Typography>
-      <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
-        {links.map((link, index) => (
-          <BasicsLinkRow
-            key={keys[index]}
-            link={link}
-            index={index}
-            labels={labels}
-            disabled={disabled}
-            controls={reorder}
-            onUpdate={(patch) => {
-              updateLink(index, patch);
-            }}
-            onRemove={() => {
-              onLinksChange(links.filter((_, i) => i !== index));
-            }}
-          />
-        ))}
-      </Stack>
-      <AddItemButton
-        label={labels.addLink}
+      <BasicsLinkRows
+        links={links}
+        keys={keys}
+        labels={labels}
         disabled={disabled}
-        onClick={() => {
+        controls={reorder}
+        onUpdateLink={updateLink}
+        onRemoveLink={removeLink}
+      />
+      <AddBasicsLinkButton
+        labels={labels}
+        disabled={disabled}
+        onAdd={() => {
           onLinksChange([...links, { kind: 'website', url: '', label: null }]);
         }}
       />
@@ -1148,6 +1300,40 @@ interface ExperienceScheduleProps {
   t: ExperienceMessages;
 }
 
+interface PresentCheckboxProps {
+  entry: ExperienceEntry;
+  disabled: boolean | undefined;
+  label: string;
+  updateMany: (patch: Partial<ExperienceEntry>) => void;
+}
+
+function PresentCheckbox({
+  entry,
+  disabled,
+  label,
+  updateMany,
+}: PresentCheckboxProps) {
+  return (
+    <FormControlLabel
+      control={
+        <Checkbox
+          size="small"
+          checked={entry.present === true}
+          disabled={disabled}
+          onChange={(e) => {
+            updateMany(
+              e.target.checked
+                ? { present: true, end: null }
+                : { present: false },
+            );
+          }}
+        />
+      }
+      label={label}
+    />
+  );
+}
+
 function ExperienceSchedule({
   entry,
   update,
@@ -1182,22 +1368,11 @@ function ExperienceSchedule({
           update('end', v);
         }}
       />
-      <FormControlLabel
-        control={
-          <Checkbox
-            size="small"
-            checked={entry.present === true}
-            disabled={disabled}
-            onChange={(e) => {
-              updateMany(
-                e.target.checked
-                  ? { present: true, end: null }
-                  : { present: false },
-              );
-            }}
-          />
-        }
+      <PresentCheckbox
+        entry={entry}
+        disabled={disabled}
         label={t.present}
+        updateMany={updateMany}
       />
     </Stack>
   );
@@ -1388,6 +1563,34 @@ interface EducationEntryFieldsProps {
   t: EducationMessages;
 }
 
+interface EducationDatesProps {
+  entry: EducationEntry;
+  update: EntryUpdater<EducationEntry>;
+  disabled: boolean | undefined;
+  t: EducationMessages;
+}
+
+function EducationDates({ entry, update, disabled, t }: EducationDatesProps) {
+  return (
+    <DateRangeFields
+      start={entry.start}
+      end={entry.end}
+      labels={{ start: t.start, end: t.end }}
+      startPlaceholder="YYYY-MM"
+      endPlaceholder="YYYY-MM"
+      startNullable
+      endNullable
+      disabled={disabled}
+      onStart={(v) => {
+        update('start', v);
+      }}
+      onEnd={(v) => {
+        update('end', v);
+      }}
+    />
+  );
+}
+
 function EducationEntryFields({
   entry,
   update,
@@ -1410,22 +1613,7 @@ function EducationEntryFields({
         entry={entry}
         update={update}
       />
-      <DateRangeFields
-        start={entry.start}
-        end={entry.end}
-        labels={{ start: t.start, end: t.end }}
-        startPlaceholder="YYYY-MM"
-        endPlaceholder="YYYY-MM"
-        startNullable
-        endNullable
-        disabled={disabled}
-        onStart={(v) => {
-          update('start', v);
-        }}
-        onEnd={(v) => {
-          update('end', v);
-        }}
-      />
+      <EducationDates entry={entry} update={update} disabled={disabled} t={t} />
       <BoundFields
         entry={entry}
         update={update}
@@ -1599,13 +1787,21 @@ interface ProjectEditorProps {
   disabled?: boolean | undefined;
 }
 
-export function ProjectEditor({
-  value,
-  onChange,
+type ProjectMessages = Translation['resumes']['projects'];
+
+interface ProjectFieldsProps {
+  entry: ProjectEntry;
+  update: EntryUpdater<ProjectEntry>;
+  disabled: boolean | undefined;
+  t: ProjectMessages;
+}
+
+function ProjectTitleSummaryFields({
+  entry,
+  update,
   disabled,
-}: ProjectEditorProps) {
-  const { messages } = useTranslation();
-  const t = messages.resumes.projects;
+  t,
+}: ProjectFieldsProps) {
   const titleSpecs: BoundFieldSpec<ProjectEntry>[] = [
     { f: 'slug', l: t.slug, req: true, sx: fieldFixed },
     { f: 'title', l: t.title, req: true, sx: fieldFlexTitle },
@@ -1613,10 +1809,80 @@ export function ProjectEditor({
   const summarySpecs: BoundFieldSpec<ProjectEntry>[] = [
     { f: 'summary', l: t.summary, req: true, ml: true, rows: 2, fw: true },
   ];
+  return (
+    <>
+      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+        <BoundFields
+          entry={entry}
+          update={update}
+          specs={titleSpecs}
+          disabled={disabled}
+        />
+      </Stack>
+      <BoundFields
+        entry={entry}
+        update={update}
+        specs={summarySpecs}
+        disabled={disabled}
+      />
+    </>
+  );
+}
+
+function ProjectUrlFields({ entry, update, disabled, t }: ProjectFieldsProps) {
   const urlSpecs: BoundFieldSpec<ProjectEntry>[] = [
     { f: 'repoUrl', l: t.repoUrl, nul: true, sx: fieldFlexWide },
     { f: 'demoUrl', l: t.demoUrl, nul: true, sx: fieldFlexWide },
   ];
+  return (
+    <Stack
+      direction={{ xs: 'row', sm: 'column' }}
+      sx={{ flexWrap: 'wrap', columnGap: 2, rowGap: 2 }}
+    >
+      <BoundFields
+        entry={entry}
+        update={update}
+        specs={urlSpecs}
+        disabled={disabled}
+      />
+    </Stack>
+  );
+}
+
+function ProjectEntryFields(props: ProjectFieldsProps) {
+  const { entry, update, disabled, t } = props;
+  return (
+    <>
+      <ProjectTitleSummaryFields {...props} />
+      <StringListInputsEditor
+        label={t.highlights}
+        items={entry.highlights}
+        onChange={(highlights) => {
+          update('highlights', highlights);
+        }}
+        addLabel={t.addHighlight}
+        reorderLabel={t.reorderHighlight}
+        disabled={disabled}
+      />
+      <ProjectUrlFields {...props} />
+      <StringListEditor
+        label={t.technologies}
+        items={entry.technologies}
+        onChange={(technologies) => {
+          update('technologies', technologies);
+        }}
+      />
+    </>
+  );
+}
+
+export function ProjectEditor({
+  value,
+  onChange,
+  disabled,
+}: ProjectEditorProps) {
+  const { messages } = useTranslation();
+  const t = messages.resumes.projects;
   return (
     <EntryList<ProjectEntry>
       items={value}
@@ -1637,50 +1903,12 @@ export function ProjectEditor({
       addLabel={t.add}
       disabled={disabled}
       renderItem={(entry, update) => (
-        <>
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
-            <BoundFields
-              entry={entry}
-              update={update}
-              specs={titleSpecs}
-              disabled={disabled}
-            />
-          </Stack>
-          <BoundFields
-            entry={entry}
-            update={update}
-            specs={summarySpecs}
-            disabled={disabled}
-          />
-          <StringListInputsEditor
-            label={t.highlights}
-            items={entry.highlights}
-            onChange={(highlights) => {
-              update('highlights', highlights);
-            }}
-            addLabel={t.addHighlight}
-            reorderLabel={t.reorderHighlight}
-            disabled={disabled}
-          />
-          <Stack
-            direction={{ xs: 'row', sm: 'column' }}
-            sx={{ flexWrap: 'wrap', columnGap: 2, rowGap: 2 }}
-          >
-            <BoundFields
-              entry={entry}
-              update={update}
-              specs={urlSpecs}
-              disabled={disabled}
-            />
-          </Stack>
-          <StringListEditor
-            label={t.technologies}
-            items={entry.technologies}
-            onChange={(technologies) => {
-              update('technologies', technologies);
-            }}
-          />
-        </>
+        <ProjectEntryFields
+          entry={entry}
+          update={update}
+          disabled={disabled}
+          t={t}
+        />
       )}
     />
   );
@@ -1690,6 +1918,63 @@ interface SkillGroupsEditorProps {
   value: SkillGroup[] | undefined;
   onChange: (groups: SkillGroup[]) => void;
   disabled?: boolean | undefined;
+}
+
+type SkillGroupMessages = Translation['resumes']['skillGroups'];
+
+interface SkillGroupFieldsProps {
+  group: SkillGroup;
+  update: EntryUpdater<SkillGroup>;
+  disabled: boolean | undefined;
+  t: SkillGroupMessages;
+  groupOptions: string[];
+  groupLabels: readonly SkillGroupLabels[];
+  locale: Locale;
+  skillNames: readonly string[];
+  catalogReady: boolean;
+}
+
+function SkillGroupFields({
+  group,
+  update,
+  disabled,
+  t,
+  groupOptions,
+  groupLabels,
+  locale,
+  skillNames,
+  catalogReady,
+}: SkillGroupFieldsProps) {
+  return (
+    <>
+      <FormControl size="small" sx={{ minWidth: 180 }}>
+        <InputLabel>{t.category}</InputLabel>
+        <Select
+          value={group.category}
+          label={t.category}
+          disabled={disabled}
+          onChange={(e) => {
+            update('category', e.target.value);
+          }}
+        >
+          {groupOptions.map((category) => (
+            <MenuItem key={category} value={category}>
+              {skillGroupDisplayName(category, groupLabels, locale)}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+      <StringListEditor
+        label={t.items}
+        items={group.items}
+        onChange={(items) => {
+          update('items', items);
+        }}
+        suggestions={skillNames}
+        restrictToSuggestions={catalogReady}
+      />
+    </>
+  );
 }
 
 export function SkillGroupsEditor({
@@ -1724,34 +2009,17 @@ export function SkillGroupsEditor({
       addLabel={t.add}
       disabled={disabled}
       renderItem={(group, update) => (
-        <>
-          <FormControl size="small" sx={{ minWidth: 180 }}>
-            <InputLabel>{t.category}</InputLabel>
-            <Select
-              value={group.category}
-              label={t.category}
-              disabled={disabled}
-              onChange={(e) => {
-                update('category', e.target.value);
-              }}
-            >
-              {groupOptions.map((category) => (
-                <MenuItem key={category} value={category}>
-                  {skillGroupDisplayName(category, groupLabels, locale)}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          <StringListEditor
-            label={t.items}
-            items={group.items}
-            onChange={(items) => {
-              update('items', items);
-            }}
-            suggestions={skillNames}
-            restrictToSuggestions={catalogReady}
-          />
-        </>
+        <SkillGroupFields
+          group={group}
+          update={update}
+          disabled={disabled}
+          t={t}
+          groupOptions={groupOptions}
+          groupLabels={groupLabels}
+          locale={locale}
+          skillNames={skillNames}
+          catalogReady={catalogReady}
+        />
       )}
     />
   );
@@ -1761,13 +2029,21 @@ function humanizeEnum(value: string): string {
   return value.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }
 
-function updateLanguageLabel(
-  update: EntryUpdater<PortfolioLanguage>,
-  entry: PortfolioLanguage,
-  locale: Locale,
-  field: 'name' | 'proficiency',
-  raw: string,
-) {
+interface UpdateLanguageLabelArgs {
+  update: EntryUpdater<PortfolioLanguage>;
+  entry: PortfolioLanguage;
+  locale: Locale;
+  field: 'name' | 'proficiency';
+  raw: string;
+}
+
+function updateLanguageLabel({
+  update,
+  entry,
+  locale,
+  field,
+  raw,
+}: UpdateLanguageLabelArgs) {
   const current = entry.labels?.[locale] ?? {};
   update('labels', {
     ...entry.labels,
@@ -1780,6 +2056,115 @@ interface PortfolioLanguagesEditorProps {
   onChange: (entries: PortfolioLanguage[]) => void;
   locale: Locale;
   disabled?: boolean | undefined;
+}
+
+type PortfolioLanguageMessages = Translation['portfolio']['languages'];
+
+interface LanguageSelectRowProps {
+  entry: PortfolioLanguage;
+  update: EntryUpdater<PortfolioLanguage>;
+  disabled: boolean | undefined;
+  t: PortfolioLanguageMessages;
+}
+
+function LanguageSelectRow({
+  entry,
+  update,
+  disabled,
+  t,
+}: LanguageSelectRowProps) {
+  return (
+    <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+      <FormControl size="small" sx={fieldFixed}>
+        <InputLabel>{t.language}</InputLabel>
+        <Select
+          value={entry.language}
+          label={t.language}
+          disabled={disabled}
+          onChange={(e) => {
+            update('language', e.target.value);
+          }}
+        >
+          {LANGUAGE_NAMES.map((name) => (
+            <MenuItem key={name} value={name}>
+              {humanizeEnum(name)}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+      <EntryField
+        label={t.proficiency}
+        value={entry.proficiency}
+        disabled={disabled}
+        required
+        size="small"
+        sx={fieldFixed}
+        onValue={(v) => {
+          update('proficiency', v);
+        }}
+      />
+    </Stack>
+  );
+}
+
+interface LanguageLabelFieldsProps extends LanguageSelectRowProps {
+  locale: Locale;
+  localeName: string;
+}
+
+function LanguageLabelFields({
+  entry,
+  update,
+  disabled,
+  t,
+  locale,
+  localeName,
+}: LanguageLabelFieldsProps) {
+  return (
+    <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+      <EntryField
+        label={t.nameFor.replace('{locale}', localeName)}
+        value={entry.labels?.[locale]?.name}
+        disabled={disabled}
+        size="small"
+        sx={fieldFlex}
+        onValue={(v) => {
+          updateLanguageLabel({
+            update,
+            entry,
+            locale,
+            field: 'name',
+            raw: v,
+          });
+        }}
+      />
+      <EntryField
+        label={t.proficiencyFor.replace('{locale}', localeName)}
+        value={entry.labels?.[locale]?.proficiency}
+        disabled={disabled}
+        size="small"
+        sx={fieldFlex}
+        onValue={(v) => {
+          updateLanguageLabel({
+            update,
+            entry,
+            locale,
+            field: 'proficiency',
+            raw: v,
+          });
+        }}
+      />
+    </Stack>
+  );
+}
+
+function PortfolioLanguageFields(props: LanguageLabelFieldsProps) {
+  return (
+    <>
+      <LanguageSelectRow {...props} />
+      <LanguageLabelFields {...props} />
+    </>
+  );
 }
 
 export function PortfolioLanguagesEditor({
@@ -1803,64 +2188,15 @@ export function PortfolioLanguagesEditor({
       onChange={onChange}
       addLabel={t.add}
       disabled={disabled}
-      renderItem={(
-        entry: PortfolioLanguage,
-        update: EntryUpdater<PortfolioLanguage>,
-      ) => (
-        <>
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
-            <FormControl size="small" sx={fieldFixed}>
-              <InputLabel>{t.language}</InputLabel>
-              <Select
-                value={entry.language}
-                label={t.language}
-                disabled={disabled}
-                onChange={(e) => {
-                  update('language', e.target.value);
-                }}
-              >
-                {LANGUAGE_NAMES.map((name) => (
-                  <MenuItem key={name} value={name}>
-                    {humanizeEnum(name)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <EntryField
-              label={t.proficiency}
-              value={entry.proficiency}
-              disabled={disabled}
-              required
-              size="small"
-              sx={fieldFixed}
-              onValue={(v) => {
-                update('proficiency', v);
-              }}
-            />
-          </Stack>
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
-            <EntryField
-              label={t.nameFor.replace('{locale}', localeName)}
-              value={entry.labels?.[locale]?.name}
-              disabled={disabled}
-              size="small"
-              sx={fieldFlex}
-              onValue={(v) => {
-                updateLanguageLabel(update, entry, locale, 'name', v);
-              }}
-            />
-            <EntryField
-              label={t.proficiencyFor.replace('{locale}', localeName)}
-              value={entry.labels?.[locale]?.proficiency}
-              disabled={disabled}
-              size="small"
-              sx={fieldFlex}
-              onValue={(v) => {
-                updateLanguageLabel(update, entry, locale, 'proficiency', v);
-              }}
-            />
-          </Stack>
-        </>
+      renderItem={(entry, update) => (
+        <PortfolioLanguageFields
+          entry={entry}
+          update={update}
+          disabled={disabled}
+          t={t}
+          locale={locale}
+          localeName={localeName}
+        />
       )}
     />
   );

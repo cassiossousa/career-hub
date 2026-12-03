@@ -14,6 +14,7 @@ import {
   Typography,
 } from '@mui/material';
 import { type ReactNode, useMemo, useState } from 'react';
+import { ApplicationStatusMenuItems } from '../../components/ApplicationStatusSelect/ApplicationStatusSelect';
 import {
   EmptyState,
   QueryGate,
@@ -231,6 +232,33 @@ function buildAdvanceActions(deps: AdvanceActionsDeps) {
   return { requestAdvance, confirmPending, runUndo };
 }
 
+function FilterSelect<T extends string>({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  children: ReactNode;
+}) {
+  return (
+    <FormControl size="small" sx={{ minWidth: 140 }}>
+      <InputLabel>{label}</InputLabel>
+      <Select
+        label={label}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value as T);
+        }}
+      >
+        {children}
+      </Select>
+    </FormControl>
+  );
+}
+
 function StatusFilterSelect({
   value,
   onChange,
@@ -240,23 +268,14 @@ function StatusFilterSelect({
 }) {
   const { messages } = useTranslation();
   return (
-    <FormControl size="small" sx={{ minWidth: 140 }}>
-      <InputLabel>{messages.applications.statusLabel}</InputLabel>
-      <Select
-        label={messages.applications.statusLabel}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-      >
-        <MenuItem value="">{messages.applications.filterAll}</MenuItem>
-        {APPLICATION_STATUS_ORDER.map((status) => (
-          <MenuItem key={status} value={status}>
-            {messages.applications.status[status]}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <FilterSelect
+      label={messages.applications.statusLabel}
+      value={value}
+      onChange={onChange}
+    >
+      <MenuItem value="">{messages.applications.filterAll}</MenuItem>
+      <ApplicationStatusMenuItems />
+    </FilterSelect>
   );
 }
 
@@ -269,22 +288,17 @@ function FollowUpFilterSelect({
 }) {
   const { messages } = useTranslation();
   return (
-    <FormControl size="small" sx={{ minWidth: 140 }}>
-      <InputLabel>{messages.applications.followUp}</InputLabel>
-      <Select
-        label={messages.applications.followUp}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-      >
-        <MenuItem value="">{messages.applications.filterAll}</MenuItem>
-        <MenuItem value="due">{messages.applications.followUpDue}</MenuItem>
-        <MenuItem value="upcoming">
-          {messages.applications.followUpUpcoming}
-        </MenuItem>
-      </Select>
-    </FormControl>
+    <FilterSelect
+      label={messages.applications.followUp}
+      value={value}
+      onChange={onChange}
+    >
+      <MenuItem value="">{messages.applications.filterAll}</MenuItem>
+      <MenuItem value="due">{messages.applications.followUpDue}</MenuItem>
+      <MenuItem value="upcoming">
+        {messages.applications.followUpUpcoming}
+      </MenuItem>
+    </FilterSelect>
   );
 }
 
@@ -316,16 +330,24 @@ function ViewToggle({
   );
 }
 
+function ToolbarRow({ children }: { children: ReactNode }) {
+  return (
+    <Stack
+      direction="row"
+      sx={{ flexWrap: 'wrap', gap: 1, alignItems: 'center' }}
+    >
+      {children}
+    </Stack>
+  );
+}
+
 function ListToolbar({
   filters,
 }: {
   filters: ReturnType<typeof useListFilters>;
 }) {
   return (
-    <Stack
-      direction="row"
-      sx={{ flexWrap: 'wrap', gap: 1, alignItems: 'center' }}
-    >
+    <ToolbarRow>
       <StatusFilterSelect
         value={filters.statusFilter}
         onChange={filters.setStatusFilter}
@@ -335,7 +357,7 @@ function ListToolbar({
         onChange={filters.setFollowUpFilter}
       />
       <ViewToggle view={filters.view} onChange={filters.setView} />
-    </Stack>
+    </ToolbarRow>
   );
 }
 
@@ -346,15 +368,12 @@ function ListHeader({
 }) {
   const { messages } = useTranslation();
   return (
-    <Stack
-      direction="row"
-      sx={{ flexWrap: 'wrap', gap: 1, alignItems: 'center' }}
-    >
+    <ToolbarRow>
       <Typography component="h1" variant="h5" sx={{ flexGrow: 1 }}>
         {messages.applications.title}
       </Typography>
       <ListToolbar filters={filters} />
-    </Stack>
+    </ToolbarRow>
   );
 }
 
@@ -532,6 +551,12 @@ function ApplicationCardGrid({
   );
 }
 
+interface JobLookupData {
+  titleFor: (app: Application) => string;
+  companyForJob: (jobId: number) => string | null;
+  summaryForJob: (jobId: number) => JobSummary | null;
+}
+
 interface ApplicationViewHandlers {
   onToggleSelect: (id: number) => void;
   onRequestAdvance: (
@@ -540,13 +565,10 @@ interface ApplicationViewHandlers {
   ) => void;
 }
 
-interface ApplicationViewsProps extends ApplicationViewHandlers {
+interface ApplicationViewsProps extends ApplicationViewHandlers, JobLookupData {
   view: ViewMode;
   applications: Application[];
   selected: ReadonlySet<number>;
-  titleFor: (app: Application) => string;
-  companyForJob: (jobId: number) => string | null;
-  summaryForJob: (jobId: number) => JobSummary | null;
 }
 
 function ApplicationViews({
@@ -593,14 +615,11 @@ function ApplicationViews({
   );
 }
 
-interface ApplicationResultsProps {
+interface ApplicationResultsProps extends JobLookupData {
   applications: Application[];
   total: number;
   view: ViewMode;
   selected: ReadonlySet<number>;
-  titleFor: (app: Application) => string;
-  companyForJob: (jobId: number) => string | null;
-  summaryForJob: (jobId: number) => JobSummary | null;
   titleByJobId: Map<number, string>;
   onToggleSelect: (id: number) => void;
   onRequestAdvance: (apps: Application[], target: ApplicationStatus) => void;
@@ -615,15 +634,12 @@ function ResultsHeader({
 }) {
   const { messages } = useTranslation();
   return (
-    <Stack
-      direction="row"
-      sx={{ flexWrap: 'wrap', gap: 1, alignItems: 'center' }}
-    >
+    <ToolbarRow>
       <Typography component="h2" variant="h6">
         {messages.applications.title} ({total})
       </Typography>
       {actions}
-    </Stack>
+    </ToolbarRow>
   );
 }
 
@@ -769,14 +785,11 @@ type AdvanceWithActions = ReturnType<typeof useAdvanceState> & {
   runUndo: () => Promise<void>;
 };
 
-interface ApplicationListViewProps {
+interface ApplicationListViewProps extends JobLookupData {
   filters: ReturnType<typeof useListFilters>;
   query: ReturnType<typeof useApplicationTracker>['applicationsQuery'];
   selection: ReturnType<typeof useSelection>;
   advance: AdvanceWithActions;
-  titleFor: (app: Application) => string;
-  companyForJob: (jobId: number) => string | null;
-  summaryForJob: (jobId: number) => JobSummary | null;
   titleByJobId: Map<number, string>;
 }
 

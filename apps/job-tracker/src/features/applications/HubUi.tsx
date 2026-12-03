@@ -1,21 +1,9 @@
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
-import {
-  Alert,
-  Button,
-  FormControl,
-  IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  type SxProps,
-  type Theme,
-  Typography,
-} from '@mui/material';
+import { Alert, Button, IconButton, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import {
-  LoadingState,
   QueryErrorAlert,
+  QueryGate,
 } from '../../components/AsyncStatus/AsyncStatus';
 import { useTranslation } from '../../i18n/Provider';
 
@@ -35,26 +23,11 @@ interface PanelGateProps<T> {
 
 /** Loading/error gate for hub panels; `data` may legitimately be `null`. */
 export function PanelGate<T>({ query, subject, children }: PanelGateProps<T>) {
-  const { messages } = useTranslation();
-
-  if (query.isLoading) {
-    return <LoadingState label={messages.common.loading} />;
-  }
-  if (query.isError) {
-    return (
-      <QueryErrorAlert
-        error={query.error}
-        subject={subject}
-        onRetry={() => {
-          void query.refetch();
-        }}
-      />
-    );
-  }
-  if (query.data === undefined) {
-    return null;
-  }
-  return <>{children(query.data)}</>;
+  return (
+    <QueryGate query={query} subject={subject} empty={null}>
+      {children}
+    </QueryGate>
+  );
 }
 
 interface QueryErrorLike {
@@ -171,44 +144,7 @@ export function AddItemButton({
   );
 }
 
-interface EnumSelectFieldProps<T extends string> {
-  label: string;
-  value: T;
-  options: readonly T[];
-  optionLabel: (option: T) => string;
-  onChange: (value: T) => void;
-  sx?: SxProps<Theme> | undefined;
-}
-
-/** Small labelled select over a fixed string enum. */
-export function EnumSelectField<T extends string>({
-  label,
-  value,
-  options,
-  optionLabel,
-  onChange,
-  sx,
-}: EnumSelectFieldProps<T>) {
-  return (
-    <FormControl size="small" sx={sx ?? { flex: 1 }}>
-      <InputLabel>{label}</InputLabel>
-      <Select
-        label={label}
-        value={value}
-        onChange={(event) => {
-          const next = options.find((option) => option === event.target.value);
-          if (next !== undefined) onChange(next);
-        }}
-      >
-        {options.map((option) => (
-          <MenuItem key={option} value={option}>
-            {optionLabel(option)}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
-  );
-}
+export { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 
 /** Responsive row wrapper for form fields. */
 export function FieldRow({ children }: { children: ReactNode }) {

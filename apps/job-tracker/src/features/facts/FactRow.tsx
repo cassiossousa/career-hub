@@ -1,15 +1,12 @@
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
-  FormControl,
   IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
   TableCell,
   TableRow,
   TextField,
   Typography,
 } from '@mui/material';
+import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -91,54 +88,17 @@ function FactValueCell({ ctx }: { ctx: FactCellContext }) {
   );
 }
 
-interface FactSelectCellProps<T extends string> {
-  value: T;
-  label: string;
-  options: readonly T[];
-  optionLabel: (option: T) => string;
-  disabled?: boolean | undefined;
-  onChange: (value: T) => void;
-}
-
-function FactSelectCell<T extends string>({
-  value,
-  label,
-  options,
-  optionLabel,
-  disabled,
-  onChange,
-}: FactSelectCellProps<T>) {
-  return (
-    <FormControl size="small" fullWidth>
-      <InputLabel>{label}</InputLabel>
-      <Select
-        value={value}
-        label={label}
-        disabled={disabled}
-        onChange={(e) => {
-          onChange(e.target.value as T);
-        }}
-      >
-        {options.map((option) => (
-          <MenuItem key={option} value={option}>
-            {optionLabel(option)}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
-  );
-}
-
 function FactCategoryCell({ ctx }: { ctx: FactCellContext }) {
   const { messages } = useTranslation();
   const t = messages.facts;
   return (
-    <FactSelectCell<FactCategory>
+    <EnumSelectField<FactCategory>
       value={ctx.row.category}
       label={t.categoryColumn}
       options={FACT_CATEGORIES}
       optionLabel={(category) => t.categories[category]}
       disabled={ctx.disabled}
+      fullWidth
       onChange={(category) => {
         ctx.onChange({ category });
       }}
@@ -150,12 +110,13 @@ function FactSensitivityCell({ ctx }: { ctx: FactCellContext }) {
   const { messages } = useTranslation();
   const t = messages.facts;
   return (
-    <FactSelectCell<FactSensitivity>
+    <EnumSelectField<FactSensitivity>
       value={ctx.row.sensitivity}
       label={t.sensitivityColumn}
       options={FACT_SENSITIVITIES}
       optionLabel={(sensitivity) => t.sensitivities[sensitivity]}
       disabled={ctx.disabled}
+      fullWidth
       onChange={(sensitivity) => {
         ctx.onChange({ sensitivity });
       }}

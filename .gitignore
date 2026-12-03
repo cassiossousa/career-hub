@@ -62,3 +62,4 @@ dist/
 /eslint-*.txt
 /eslint-report.json
 /nul
+clones-out.txt

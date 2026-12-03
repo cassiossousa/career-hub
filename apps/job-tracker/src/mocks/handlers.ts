@@ -1,4 +1,5 @@
 import { HttpResponse, http } from 'msw';
+import { missingRequiredFields } from '../services/applyReview';
 import {
   isValidSkillGroupName,
   normalizeSkillGroupName,
@@ -40,7 +41,7 @@ import type {
   JobFilter,
   JobPatch,
 } from '../services/types/job';
-import type { MatchResult } from '../services/types/match';
+import { MATCH_ALGORITHMS, type MatchResult } from '../services/types/match';
 import type { Offer, OfferCreate, OfferUpdate } from '../services/types/offer';
 import type {
   ExperienceBullet,
@@ -500,8 +501,6 @@ function docSearchText(content: SearchableDoc): string {
   return parts.join(' ').toLowerCase();
 }
 
-const MATCH_ALGORITHMS = ['keyword', 'tfidf', 'hybrid'] as const;
-
 function requirementTokens(text: string): string[] {
   return text
     .toLowerCase()
@@ -749,7 +748,7 @@ const ACTIVE_APPLY_STATUSES: ReadonlySet<ApplyRun['status']> = new Set([
   'needs_human',
 ]);
 
-/** Mirrors the backend `_PROVIDER_HOSTS` host→provider detection. */
+/** Mirrors the backend `_PROVIDER_HOSTS` host->provider detection. */
 const APPLY_PROVIDER_HOSTS: ReadonlyArray<
   readonly [string, ApplyRun['provider']]
 > = [
@@ -761,7 +760,7 @@ const APPLY_PROVIDER_HOSTS: ReadonlyArray<
   ['vagas.solides.com.br', 'solides'],
 ];
 
-/** Providers the mock ATS cannot inspect → generic checklist (ADR 0037). */
+/** Providers the mock ATS cannot inspect -> generic checklist (ADR 0037). */
 const GENERIC_APPLY_PROVIDERS: ReadonlySet<ApplyRun['provider']> = new Set([
   'lever',
   'ashby',
@@ -864,15 +863,6 @@ function applyReviewError(status: number, code: string, message: string) {
   return HttpResponse.json({ error: { code, message } }, { status });
 }
 
-function unansweredRequiredFields(run: ApplyRun) {
-  return run.formFields.filter(
-    (field) =>
-      field.required &&
-      (run.proposedAnswers[field.key] === undefined ||
-        run.proposedAnswers[field.key]?.source === 'none'),
-  );
-}
-
 function firstInvalidOptionKey(run: ApplyRun): string | null {
   for (const field of run.formFields) {
     const answer = run.proposedAnswers[field.key];
@@ -890,7 +880,7 @@ function approveApplyRun(run: ApplyRun, now: string): ApplyRun | Response {
   if (run.status !== 'ready_for_review') {
     return conflictJson('invalid_transition', 'Run is not ready for review');
   }
-  const missing = unansweredRequiredFields(run);
+  const missing = missingRequiredFields(run);
   if (missing.length > 0) {
     return applyReviewError(
       422,
@@ -1128,7 +1118,7 @@ function solidesVacancyId(parsed: URL, segments: string[]): string | null {
   return vacancyId;
 }
 
-/** Sólides vaga page → /curriculo wizard URL, or null when unparseable. */
+/** Sólides vaga page -> /curriculo wizard URL, or null when unparseable. */
 function solidesCurriculoUrl(jobUrl: string): string | null {
   try {
     const parsed = new URL(jobUrl);
@@ -1143,7 +1133,7 @@ function solidesCurriculoUrl(jobUrl: string): string | null {
   return null;
 }
 
-/** Mirrors backend `apply_url_for`: Sólides vaga pages → /curriculo wizard. */
+/** Mirrors backend `apply_url_for`: Sólides vaga pages -> /curriculo wizard. */
 function mockApplyUrl(run: ApplyRun): string {
   const job = jobs.find((j) => j.id === run.jobId);
   const jobUrl = job?.url ?? '';

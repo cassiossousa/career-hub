@@ -205,9 +205,13 @@ interface OfferDraftFieldsProps {
   update: (patch: Partial<OfferDraft>) => void;
 }
 
-function SalaryRangeFields({ draft, update }: OfferDraftFieldsProps) {
+function useOfferLabels() {
   const { messages } = useTranslation();
-  const t = messages.applicationHub.offers;
+  return messages.applicationHub.offers;
+}
+
+function SalaryRangeFields({ draft, update }: OfferDraftFieldsProps) {
+  const t = useOfferLabels();
   return (
     <>
       <TextField
@@ -239,8 +243,7 @@ function CompensationFields({
   update,
   currencyError,
 }: OfferDraftFieldsProps & { currencyError: boolean }) {
-  const { messages } = useTranslation();
-  const t = messages.applicationHub.offers;
+  const t = useOfferLabels();
   return (
     <FieldRow>
       <TextField
@@ -259,15 +262,8 @@ function CompensationFields({
   );
 }
 
-function StatusDateFields({
-  draft,
-  update,
-}: {
-  draft: OfferDraft;
-  update: (patch: Partial<OfferDraft>) => void;
-}) {
-  const { messages } = useTranslation();
-  const t = messages.applicationHub.offers;
+function StatusDateFields({ draft, update }: OfferDraftFieldsProps) {
+  const t = useOfferLabels();
   return (
     <FieldRow>
       <EnumSelectField
@@ -294,15 +290,8 @@ function StatusDateFields({
   );
 }
 
-function OfferNotesFields({
-  draft,
-  update,
-}: {
-  draft: OfferDraft;
-  update: (patch: Partial<OfferDraft>) => void;
-}) {
-  const { messages } = useTranslation();
-  const t = messages.applicationHub.offers;
+function OfferNotesFields({ draft, update }: OfferDraftFieldsProps) {
+  const t = useOfferLabels();
   return (
     <>
       <TextField
@@ -333,8 +322,7 @@ function OfferNotesFields({
 }
 
 function OfferForm({ createMutation, onDone }: OfferFormProps) {
-  const { messages } = useTranslation();
-  const t = messages.applicationHub.offers;
+  const t = useOfferLabels();
   const [draft, setDraft] = useState<OfferDraft>(EMPTY_OFFER_DRAFT);
   const [currencyError, setCurrencyError] = useState(false);
 

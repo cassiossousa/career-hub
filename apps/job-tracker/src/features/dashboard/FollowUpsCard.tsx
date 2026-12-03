@@ -10,7 +10,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import {
   LoadingState,
-  QueryErrorAlert,
+  QueryGate,
 } from '../../components/AsyncStatus/AsyncStatus';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
@@ -166,26 +166,16 @@ function FollowUpsQuery({
 }) {
   const { messages } = useTranslation();
   const query = useApplications({ followUp: 'due' });
-  if (query.isLoading) {
-    return <LoadingState label={messages.common.loading} />;
-  }
-  if (query.isError) {
-    return (
-      <QueryErrorAlert
-        error={query.error}
-        subject={messages.dashboard.followUps.title}
-        onRetry={() => {
-          void query.refetch();
-        }}
-      />
-    );
-  }
-  const page = query.data;
-  if (page === undefined) {
-    return <LoadingState label={messages.common.loading} />;
-  }
   return (
-    <>{children({ applications: page.applications, total: page.total })}</>
+    <QueryGate
+      query={query}
+      subject={messages.dashboard.followUps.title}
+      empty={<LoadingState label={messages.common.loading} />}
+    >
+      {(page) =>
+        children({ applications: page.applications, total: page.total })
+      }
+    </QueryGate>
   );
 }
 

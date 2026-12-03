@@ -15,6 +15,7 @@ import {
   QueryGate,
 } from '../../components/AsyncStatus/AsyncStatus';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
+import { FollowUpText } from '../../components/FollowUpText/FollowUpText';
 import { JobAgeBadge } from '../../components/JobAgeBadge/JobAgeBadge';
 import { MatchPanel } from '../../components/MatchPanel/MatchPanel';
 import { useTranslation } from '../../i18n/Provider';
@@ -29,8 +30,6 @@ import { isFilteredResult } from '../../services/filterResult';
 import { formatJobSalary, isJobStale } from '../../services/jobMeta';
 import type { Application } from '../../services/types/application';
 import type { Job } from '../../services/types/job';
-
-const renderedAtMs = Date.now();
 
 interface JobActions {
   isCreating: boolean;
@@ -280,19 +279,21 @@ function NewApplicationButtons({
   );
 }
 
+interface JobDetailSectionProps {
+  job: Job;
+  existingApplication: Application | undefined;
+  applicationsLoading: boolean;
+  actions: JobActions;
+  onRequestMarkApplied: () => void;
+}
+
 function JobActionsRow({
   job,
   existingApplication,
   applicationsLoading,
   actions,
   onRequestMarkApplied,
-}: {
-  job: Job;
-  existingApplication: Application | undefined;
-  applicationsLoading: boolean;
-  actions: JobActions;
-  onRequestMarkApplied: () => void;
-}) {
+}: JobDetailSectionProps) {
   const { messages } = useTranslation();
   const pending = actions.isCreating || actions.isUpdating;
   return (
@@ -319,23 +320,6 @@ function JobActionsRow({
           />
         ))}
     </Stack>
-  );
-}
-
-function FollowUpLabel({ application }: { application: Application }) {
-  const { messages, locale } = useTranslation();
-  if (application.followUpAt == null) {
-    return null;
-  }
-  const overdue = new Date(application.followUpAt).getTime() <= renderedAtMs;
-  return (
-    <Typography
-      variant="body2"
-      color={overdue ? 'warning.main' : 'text.secondary'}
-    >
-      {messages.applications.followUp}:{' '}
-      {new Date(application.followUpAt).toLocaleString(locale)}
-    </Typography>
   );
 }
 
@@ -391,7 +375,12 @@ function ApplicationActionRow({
   return (
     <>
       <ApplicationStatusChip status={application.status} />
-      <FollowUpLabel application={application} />
+      <FollowUpText
+        application={application}
+        variant="body2"
+        respectTerminalStatuses={false}
+        includeTime
+      />
       <SavedApplicationActions
         application={application}
         pending={pending}
@@ -421,13 +410,7 @@ function JobInfoCard({
   applicationsLoading,
   actions,
   onRequestMarkApplied,
-}: {
-  job: Job;
-  existingApplication: Application | undefined;
-  applicationsLoading: boolean;
-  actions: JobActions;
-  onRequestMarkApplied: () => void;
-}) {
+}: JobDetailSectionProps) {
   return (
     <Card>
       <CardContent>

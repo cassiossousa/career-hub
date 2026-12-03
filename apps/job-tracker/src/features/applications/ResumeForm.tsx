@@ -1,14 +1,5 @@
-import {
-  Alert,
-  Button,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  TextField,
-} from '@mui/material';
-import { useMemo } from 'react';
+import { Alert, Button, Stack, TextField } from '@mui/material';
+import { type ComponentType, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import {
@@ -27,15 +18,15 @@ import {
   ProjectEditor,
   SkillGroupsEditor,
 } from '../../components/EntryEditors/EntryEditors';
+import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';
 import { useTranslation } from '../../i18n/Provider';
 import { isApiError } from '../../services/api/client';
 import { useUpsertApplicationResume } from '../../services/api/resumes';
-import { useSkillGroupLabels } from '../../services/api/skills';
 import { toResumePdfDocument } from '../../services/resumePreview';
-import { buildResumePreviewLabels } from '../../services/resumePreviewLabels';
 import type { ResumeDocument } from '../../services/types/resume';
-import { LOCALES, type Locale } from '../../types/i18n';
+import type { Locale } from '../../types/i18n';
+import { useResumePreviewLabels } from './useResumePreviewLabels';
 
 interface ResumeFormProps {
   applicationId: number;
@@ -113,12 +104,7 @@ function useResumePreview(
   messages: ResumeMessages,
   locale: Locale,
 ) {
-  const groupLabelsQuery = useSkillGroupLabels();
-  const { copy, labels } = useMemo(
-    () =>
-      buildResumePreviewLabels(messages, groupLabelsQuery.data?.groups ?? []),
-    [messages, groupLabelsQuery.data],
-  );
+  const { copy, labels } = useResumePreviewLabels(messages);
   const document = useMemo(
     () => toResumePdfDocument(doc, locale, copy),
     [doc, locale, copy],
@@ -153,23 +139,15 @@ function ResumeLocaleSelect({
 }) {
   const { messages } = useTranslation();
   return (
-    <FormControl size="small" sx={{ minWidth: 160 }}>
-      <InputLabel>{messages.resumes.locale}</InputLabel>
-      <Select
-        value={draft.doc.locale}
-        label={messages.resumes.locale}
-        disabled={locked}
-        onChange={(e) => {
-          draft.setDoc((prev) => ({ ...prev, locale: e.target.value }));
-        }}
-      >
-        {LOCALES.map((l) => (
-          <MenuItem key={l} value={l}>
-            {messages.common.locales[l]}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <LocaleSelect
+      value={draft.doc.locale}
+      onChange={(locale) => {
+        draft.setDoc((prev) => ({ ...prev, locale }));
+      }}
+      label={messages.resumes.locale}
+      disabled={locked}
+      sx={{ minWidth: 160 }}
+    />
   );
 }
 
@@ -201,6 +179,34 @@ function SummaryTextField({
   );
 }
 
+interface EditorAccordionProps<V> {
+  title: string;
+  value: V;
+  onChange: (value: V) => void;
+  disabled: boolean;
+  Editor: ComponentType<{
+    value: V;
+    onChange: (value: V) => void;
+    disabled?: boolean | undefined;
+  }>;
+  defaultExpanded?: boolean | undefined;
+}
+
+function EditorAccordion<V>({
+  title,
+  value,
+  onChange,
+  disabled,
+  Editor,
+  defaultExpanded,
+}: EditorAccordionProps<V>) {
+  return (
+    <AccordionSection title={title} defaultExpanded={defaultExpanded}>
+      <Editor value={value} onChange={onChange} disabled={disabled} />
+    </AccordionSection>
+  );
+}
+
 function ResumePrimarySections({
   draft,
   locked,
@@ -213,28 +219,29 @@ function ResumePrimarySections({
   const { doc } = draft;
   return (
     <>
-      <AccordionSection title={t.basics} defaultExpanded>
-        <BasicsEditor
-          value={doc.basics}
-          onChange={draft.bind('basics')}
-          disabled={locked}
-        />
-      </AccordionSection>
+      <EditorAccordion
+        title={t.basics}
+        defaultExpanded
+        value={doc.basics}
+        onChange={draft.bind('basics')}
+        disabled={locked}
+        Editor={BasicsEditor}
+      />
       <SummaryTextField draft={draft} locked={locked} />
-      <AccordionSection title={t.experience}>
-        <ExperienceEditor
-          value={doc.experience}
-          onChange={draft.bind('experience')}
-          disabled={locked}
-        />
-      </AccordionSection>
-      <AccordionSection title={t.projects}>
-        <ProjectEditor
-          value={doc.projects}
-          onChange={draft.bind('projects')}
-          disabled={locked}
-        />
-      </AccordionSection>
+      <EditorAccordion
+        title={t.experience}
+        value={doc.experience}
+        onChange={draft.bind('experience')}
+        disabled={locked}
+        Editor={ExperienceEditor}
+      />
+      <EditorAccordion
+        title={t.projects}
+        value={doc.projects}
+        onChange={draft.bind('projects')}
+        disabled={locked}
+        Editor={ProjectEditor}
+      />
     </>
   );
 }
@@ -251,34 +258,34 @@ function ResumeSecondarySections({
   const { doc } = draft;
   return (
     <>
-      <AccordionSection title={t.skillGroups}>
-        <SkillGroupsEditor
-          value={doc.skillGroups}
-          onChange={draft.bind('skillGroups')}
-          disabled={locked}
-        />
-      </AccordionSection>
-      <AccordionSection title={t.education}>
-        <EducationEditor
-          value={doc.education}
-          onChange={draft.bind('education')}
-          disabled={locked}
-        />
-      </AccordionSection>
-      <AccordionSection title={t.certifications}>
-        <CertificationEditor
-          value={doc.certifications}
-          onChange={draft.bind('certifications')}
-          disabled={locked}
-        />
-      </AccordionSection>
-      <AccordionSection title={t.languages}>
-        <LanguageEditor
-          value={doc.languages}
-          onChange={draft.bind('languages')}
-          disabled={locked}
-        />
-      </AccordionSection>
+      <EditorAccordion
+        title={t.skillGroups}
+        value={doc.skillGroups}
+        onChange={draft.bind('skillGroups')}
+        disabled={locked}
+        Editor={SkillGroupsEditor}
+      />
+      <EditorAccordion
+        title={t.education}
+        value={doc.education}
+        onChange={draft.bind('education')}
+        disabled={locked}
+        Editor={EducationEditor}
+      />
+      <EditorAccordion
+        title={t.certifications}
+        value={doc.certifications}
+        onChange={draft.bind('certifications')}
+        disabled={locked}
+        Editor={CertificationEditor}
+      />
+      <EditorAccordion
+        title={t.languages}
+        value={doc.languages}
+        onChange={draft.bind('languages')}
+        disabled={locked}
+        Editor={LanguageEditor}
+      />
     </>
   );
 }

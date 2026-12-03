@@ -1,8 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-import { resolveRootArg } from './repo-root.mjs';
-import { walk } from './walk.mjs';
+import {
+  hasSkippedSegment,
+  ROOT,
+  scanEntries,
+  tsSourceFile,
+} from './check-gate-lib.mjs';
 
 // Gate: `||` fallback chains longer than 5 operands are a readability
 // hazard - long truthy/falsy cascades hide the real precedence and invite
@@ -11,37 +14,13 @@ import { walk } from './walk.mjs';
 // Only maximal chains are evaluated - a `||` group nested inside `&&` or
 // `??` counts independently, and parens are flattened into the chain.
 
-const ROOT = resolveRootArg();
-const SCAN_DIRS = ['apps', 'packages', 'scripts'];
-const SOURCE_EXT = /\.(?:[cm]?[jt]sx?)$/;
 const MAX_OPERANDS = 5;
-
-const SKIP_SEGMENTS = new Set([
-  'node_modules',
-  'dist',
-  'coverage',
-  '.output',
-  '.wxt',
-  '.vercel',
-  '.stryker-tmp',
-  '.memlab',
-  '.lighthouseci',
-  'playwright-report',
-  'test-results',
-  'generated',
-]);
 
 // This checker and its spec necessarily contain the pattern strings.
 const SELF = new Set([
   'scripts/check-or-chains.mjs',
   'scripts/check-or-chains.spec.mjs',
 ]);
-
-function scriptKindFor(file) {
-  if (file.endsWith('.tsx') || file.endsWith('.jsx')) return ts.ScriptKind.TSX;
-  if (file.endsWith('.ts')) return ts.ScriptKind.TS;
-  return ts.ScriptKind.JS;
-}
 
 function unwrapParens(node) {
   let current = node;
@@ -83,38 +62,25 @@ function lineOf(sourceFile, node) {
 }
 
 const hits = [];
-for (const dir of SCAN_DIRS) {
-  const abs = path.join(ROOT, dir);
-  if (!existsSync(abs)) continue;
-  for (const file of walk(abs, (f) => SOURCE_EXT.test(f))) {
-    const rel = path.relative(ROOT, file).split(path.sep).join('/');
-    if (SELF.has(rel)) continue;
-    if (rel.split('/').some((seg) => SKIP_SEGMENTS.has(seg))) continue;
-    if (rel.endsWith('.d.ts')) continue;
-    const text = readFileSync(file, 'utf8');
-    const sourceFile = ts.createSourceFile(
-      rel,
-      text,
-      ts.ScriptTarget.Latest,
-      true,
-      scriptKindFor(file),
-    );
-    const visit = (node) => {
-      if (isOrBinary(node) && isChainRoot(node)) {
-        const operands = [];
-        flattenOr(node, operands);
-        if (operands.length > MAX_OPERANDS) {
-          hits.push({
-            file: rel,
-            line: lineOf(sourceFile, node),
-            operands: operands.length,
-          });
-        }
+const isExempt = (rel) =>
+  SELF.has(rel) || hasSkippedSegment(rel) || rel.endsWith('.d.ts');
+for (const { rel, file } of scanEntries(ROOT, isExempt)) {
+  const sourceFile = tsSourceFile(rel, readFileSync(file, 'utf8'));
+  const visit = (node) => {
+    if (isOrBinary(node) && isChainRoot(node)) {
+      const operands = [];
+      flattenOr(node, operands);
+      if (operands.length > MAX_OPERANDS) {
+        hits.push({
+          file: rel,
+          line: lineOf(sourceFile, node),
+          operands: operands.length,
+        });
       }
-      ts.forEachChild(node, visit);
-    };
-    visit(sourceFile);
-  }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
 }
 
 hits.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);

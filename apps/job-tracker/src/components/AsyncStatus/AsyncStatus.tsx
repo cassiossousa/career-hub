@@ -222,7 +222,7 @@ interface QueryLike<T> {
 
 interface QueryGateProps<T> {
   query: QueryLike<T>;
-  subject?: string;
+  subject?: string | undefined;
   isEmpty?: (data: T) => boolean;
   empty: ReactNode;
   loading?: ReactNode;

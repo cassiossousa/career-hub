@@ -4,6 +4,7 @@ import {
   SkipLink,
   ThemeModeToggle,
 } from '@career-hub/ui/components';
+import type { ThemeMode } from '@career-hub/ui/theme';
 import MenuIcon from '@mui/icons-material/Menu';
 import {
   AppBar,
@@ -39,11 +40,8 @@ function titleForPath(
   return match?.navLabel === undefined ? 'Job Tracker' : match.navLabel(nav);
 }
 
-interface AppBarControlsProps {
-  isMobile: boolean;
-  onMenuToggle: () => void;
-  menuLabel: string;
-  themeMode: 'light' | 'dark';
+interface HeaderControlsProps {
+  themeMode: ThemeMode;
   onToggleTheme: () => void;
   themeLightLabel: string;
   themeDarkLabel: string;
@@ -52,14 +50,10 @@ interface AppBarControlsProps {
   onLocaleChange: (locale: Locale) => void;
 }
 
-interface HeaderControlsProps {
-  themeMode: 'light' | 'dark';
-  onToggleTheme: () => void;
-  themeLightLabel: string;
-  themeDarkLabel: string;
-  locale: Locale;
-  languageOptions: ReturnType<typeof createLanguageOptions<Locale>>;
-  onLocaleChange: (locale: Locale) => void;
+interface AppBarControlsProps extends HeaderControlsProps {
+  isMobile: boolean;
+  onMenuToggle: () => void;
+  menuLabel: string;
 }
 
 function HeaderControls({

@@ -7,6 +7,7 @@ import {
   APPLICATION_STATUS_ORDER,
   type Application,
   type ApplicationStatus,
+  groupApplicationsByStatus,
 } from '../../services/types/application';
 
 interface ApplicationBoardProps {
@@ -51,19 +52,6 @@ function BoardCard({
       </CardContent>
     </Card>
   );
-}
-
-function groupByStatus(
-  applications: Application[],
-): Map<ApplicationStatus, Application[]> {
-  const byStatus = new Map<ApplicationStatus, Application[]>();
-  for (const status of APPLICATION_STATUS_ORDER) {
-    byStatus.set(status, []);
-  }
-  for (const app of applications) {
-    byStatus.get(app.status)?.push(app);
-  }
-  return byStatus;
 }
 
 function ColumnHeader({
@@ -210,7 +198,7 @@ export function ApplicationBoard({
   );
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const [dropTarget, setDropTarget] = useState<ApplicationStatus | null>(null);
-  const byStatus = groupByStatus(applications);
+  const byStatus = groupApplicationsByStatus(applications);
   const dragContext: BoardDragContext = {
     applications,
     draggedId,

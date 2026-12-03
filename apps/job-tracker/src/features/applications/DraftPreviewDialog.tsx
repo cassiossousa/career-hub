@@ -11,11 +11,10 @@ import {
 } from '@mui/material';
 import { useMemo } from 'react';
 import { useTranslation } from '../../i18n/Provider';
-import { useSkillGroupLabels } from '../../services/api/skills';
 import { toResumePdfDocument } from '../../services/resumePreview';
-import { buildResumePreviewLabels } from '../../services/resumePreviewLabels';
 import type { ResumeDocument } from '../../services/types/resume';
 import type { TailoredResume } from '../../services/types/tailoring';
+import { useResumePreviewLabels } from './useResumePreviewLabels';
 
 interface DraftPreviewDialogProps {
   draft: TailoredResume | null;
@@ -50,12 +49,7 @@ function GuardAlert({
 
 function useDraftPreview(draft: TailoredResume | null) {
   const { messages, locale } = useTranslation();
-  const groupLabelsQuery = useSkillGroupLabels();
-  const { copy, labels } = useMemo(
-    () =>
-      buildResumePreviewLabels(messages, groupLabelsQuery.data?.groups ?? []),
-    [messages, groupLabelsQuery.data],
-  );
+  const { copy, labels } = useResumePreviewLabels(messages);
   const previewDocument = useMemo(
     () =>
       draft === null ? null : toResumePdfDocument(draft.document, locale, copy),

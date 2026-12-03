@@ -1,15 +1,8 @@
-import {
-  Button,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
+import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { PortfolioQueryGate } from '../../components/PortfolioQueryGate/PortfolioQueryGate';
 import { useTranslation } from '../../i18n/Provider';
 import type { PortfolioContent } from '../../services/types/portfolio';
@@ -32,30 +25,17 @@ function PortfolioLocaleSelect({
   value,
   onChange,
 }: {
-  value: string;
-  onChange: (locale: string) => void;
+  value: Locale;
+  onChange: (locale: Locale) => void;
 }) {
   const { messages } = useTranslation();
   return (
-    <FormControl size="small" sx={{ minWidth: 140 }}>
-      <InputLabel id="portfolio-locale-label">
-        {messages.portfolio.locale}
-      </InputLabel>
-      <Select
-        labelId="portfolio-locale-label"
-        value={value}
-        label={messages.portfolio.locale}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-      >
-        {LOCALES.map((l) => (
-          <MenuItem key={l} value={l}>
-            {messages.common.locales[l]}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <LocaleSelect
+      value={value}
+      onChange={onChange}
+      label={messages.portfolio.locale}
+      labelId="portfolio-locale-label"
+    />
   );
 }
 
@@ -63,8 +43,8 @@ function PortfolioEditorHeader({
   selectedLocale,
   onLocaleChange,
 }: {
-  selectedLocale: string;
-  onLocaleChange: (locale: string) => void;
+  selectedLocale: Locale;
+  onLocaleChange: (locale: Locale) => void;
 }) {
   const { messages } = useTranslation();
   return (
@@ -89,7 +69,7 @@ interface PortfolioEditorContentProps {
   documents: Partial<Record<string, PortfolioContent>>;
   missing: boolean;
   selectedLocale: Locale;
-  onLocaleChange: (locale: string) => void;
+  onLocaleChange: (locale: Locale) => void;
 }
 
 function PortfolioEditorContent({
@@ -139,7 +119,7 @@ export function PortfolioEditor() {
   const paramLocale = searchParams.get('locale');
   const selectedLocale = LOCALES.find((l) => l === paramLocale) ?? locale;
 
-  const onLocaleChange = (next: string) => {
+  const onLocaleChange = (next: Locale) => {
     const params = new URLSearchParams(searchParams);
     params.set('locale', next);
     setSearchParams(params);

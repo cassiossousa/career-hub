@@ -20,6 +20,19 @@ interface ApplicationStatusSelectProps {
   sx?: SxProps<Theme> | undefined;
 }
 
+export function ApplicationStatusMenuItems() {
+  const { messages } = useTranslation();
+  return (
+    <>
+      {APPLICATION_STATUS_ORDER.map((status) => (
+        <MenuItem key={status} value={status}>
+          {messages.applications.status[status]}
+        </MenuItem>
+      ))}
+    </>
+  );
+}
+
 export function ApplicationStatusSelect({
   value,
   onChange,
@@ -40,11 +53,7 @@ export function ApplicationStatusSelect({
           onChange(e.target.value);
         }}
       >
-        {APPLICATION_STATUS_ORDER.map((status) => (
-          <MenuItem key={status} value={status}>
-            {messages.applications.status[status]}
-          </MenuItem>
-        ))}
+        <ApplicationStatusMenuItems />
       </Select>
     </FormControl>
   );

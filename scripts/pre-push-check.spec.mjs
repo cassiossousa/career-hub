@@ -185,15 +185,24 @@ test('gates whose scripts are not committed are skipped, not run from the workin
   assert.deepEqual(names.toSorted(), ['clones (jscpd)', 'types (tsc -b)']);
 });
 
-test('committed worktree contains HEAD content, never working-tree edits', (t) => {
-  const repo = makeTmpRoot('prepush-repo-', { 'a.txt': 'committed\n' });
+// Tmp git repo with one 'init' commit; returns the repo path plus a git
+// runner bound to it for follow-up assertions.
+function makeCommittedRepo(prefix, files) {
+  const repo = makeTmpRoot(prefix, files);
   const git = (args) =>
     execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
   git(['init', '-q']);
   git(['config', 'user.email', 'test@example.com']);
   git(['config', 'user.name', 'Test']);
-  git(['add', 'a.txt']);
+  git(['add', '-A']);
   git(['commit', '-qm', 'init']);
+  return { repo, git };
+}
+
+test('committed worktree contains HEAD content, never working-tree edits', (t) => {
+  const { repo, git } = makeCommittedRepo('prepush-repo-', {
+    'a.txt': 'committed\n',
+  });
   const head = git(['rev-parse', 'HEAD']);
 
   // Dirty the working tree and add an untracked file AFTER committing.
@@ -216,14 +225,9 @@ test('committed worktree contains HEAD content, never working-tree edits', (t) =
 });
 
 test('regression: worktree removal never deletes through node_modules junctions', (t) => {
-  const repo = makeTmpRoot('prepush-nm-', { 'a.txt': 'committed\n' });
-  const git = (args) =>
-    execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
-  git(['init', '-q']);
-  git(['config', 'user.email', 'test@example.com']);
-  git(['config', 'user.name', 'Test']);
-  git(['add', 'a.txt']);
-  git(['commit', '-qm', 'init']);
+  const { repo } = makeCommittedRepo('prepush-nm-', {
+    'a.txt': 'committed\n',
+  });
 
   // Stand-in for the real installed toolchain the worktree junctions in.
   const nmDir = path.join(repo, 'node_modules');
@@ -254,6 +258,6 @@ test('changedFiles reports the committed diff range only', () => {
   // objects - and contains no working-tree-only paths.
   const files = changedFiles();
   for (const f of files) {
-    assert.ok(!f.startsWith('.git'), f);
+    assert.ok(!f.startsWith('.git/'), f);
   }
 });

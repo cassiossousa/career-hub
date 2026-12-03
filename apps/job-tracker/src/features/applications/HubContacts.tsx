@@ -36,13 +36,15 @@ import {
   PanelGate,
 } from './HubUi';
 
+type ContactsMode = 'idle' | 'link' | 'create';
+
 export function HubContacts({ application }: { application: Application }) {
   const { messages } = useTranslation();
   const linkedQuery = useApplicationContacts(application.id);
   const directoryQuery = useContacts();
   const attachMutation = useAttachContact(application.id);
   const createMutation = useCreateContact();
-  const [mode, setMode] = useState<'idle' | 'link' | 'create'>('idle');
+  const [mode, setMode] = useState<ContactsMode>('idle');
 
   return (
     <PanelGate
@@ -75,15 +77,15 @@ interface ContactsBodyProps {
   linked: ApplicationContact[];
   linkable: Pick<Contact, 'id' | 'name' | 'role'>[];
   directoryLoading: boolean;
-  mode: 'idle' | 'link' | 'create';
-  onModeChange: (mode: 'idle' | 'link' | 'create') => void;
+  mode: ContactsMode;
+  onModeChange: (mode: ContactsMode) => void;
   attachMutation: ReturnType<typeof useAttachContact>;
   createMutation: ReturnType<typeof useCreateContact>;
   applicationId: number;
 }
 
 interface ContactsModeFormsProps {
-  mode: 'idle' | 'link' | 'create';
+  mode: ContactsMode;
   linkable: ContactsBodyProps['linkable'];
   directoryLoading: boolean;
   attachMutation: ContactsBodyProps['attachMutation'];

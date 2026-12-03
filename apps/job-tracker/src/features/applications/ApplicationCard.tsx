@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApplicationStatusChip } from '../../components/ApplicationStatusChip/ApplicationStatusChip';
 import { ApplicationStatusSelect } from '../../components/ApplicationStatusSelect/ApplicationStatusSelect';
+import { FollowUpText } from '../../components/FollowUpText/FollowUpText';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useUpdateApplication } from '../../services/api/applications';
@@ -22,12 +23,9 @@ import {
   type Application,
   type ApplicationStatus,
   NEXT_APPLICATION_STATUS,
-  TERMINAL_APPLICATION_STATUSES,
 } from '../../services/types/application';
 import { applicationDetailPath, JobDetailLink } from './EntityLinks';
 import { NotesTextField } from './NotesTextField';
-
-const renderedAtMs = Date.now();
 
 interface ApplicationCardProps {
   application: Application;
@@ -39,25 +37,6 @@ interface ApplicationCardProps {
     application: Application,
     target: ApplicationStatus,
   ) => void;
-}
-
-function FollowUpCaption({ application }: { application: Application }) {
-  const { messages, locale } = useTranslation();
-  if (application.followUpAt == null) {
-    return null;
-  }
-  const overdue =
-    new Date(application.followUpAt).getTime() <= renderedAtMs &&
-    !TERMINAL_APPLICATION_STATUSES.has(application.status);
-  return (
-    <Typography
-      variant="caption"
-      color={overdue ? 'warning.main' : 'text.secondary'}
-    >
-      {messages.applications.followUp}:{' '}
-      {new Date(application.followUpAt).toLocaleDateString(locale)}
-    </Typography>
-  );
 }
 
 function QuietDaysCaption({ days }: { days: number | null }) {
@@ -94,7 +73,12 @@ function ApplicationMetaChips({
           {new Date(application.appliedAt).toLocaleDateString(locale)}
         </Typography>
       )}
-      <FollowUpCaption application={application} />
+      <FollowUpText
+        application={application}
+        variant="caption"
+        respectTerminalStatuses
+        includeTime={false}
+      />
       <Typography variant="caption" color="text.secondary">
         {messages.applications.statusChangedAt}:{' '}
         {new Date(application.statusChangedAt).toLocaleDateString(locale)}

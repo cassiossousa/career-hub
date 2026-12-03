@@ -7,6 +7,7 @@ import {
   APPLICATION_STATUS_ORDER,
   type Application,
   type ApplicationStatus,
+  groupApplicationsByStatus,
   NEXT_APPLICATION_STATUS,
 } from '../../services/types/application';
 import { EmptyState, QueryGate } from '../AsyncStatus/AsyncStatus';
@@ -15,19 +16,6 @@ const STATUSES = APPLICATION_STATUS_ORDER;
 const NEXT_STATUS = NEXT_APPLICATION_STATUS;
 
 type AppMessages = ReturnType<typeof useTranslation>['messages'];
-
-function groupByStatus(
-  applications: Application[],
-): Map<ApplicationStatus, Application[]> {
-  const byStatus = new Map<ApplicationStatus, Application[]>();
-  for (const status of STATUSES) {
-    byStatus.set(status, []);
-  }
-  for (const app of applications) {
-    byStatus.get(app.status)?.push(app);
-  }
-  return byStatus;
-}
 
 interface PipelineTabsProps {
   selected: number;
@@ -178,14 +166,17 @@ function PipelineItemRow({
   );
 }
 
-interface PipelineBodyProps {
-  selected: number;
-  items: Application[];
+interface PipelineItemContext {
   locale: string;
   messages: AppMessages;
   titleForJob: (jobId: number) => string;
   companyForJob: (jobId: number) => string | null;
   onAdvance: (app: Application) => void;
+}
+
+interface PipelineBodyProps extends PipelineItemContext {
+  selected: number;
+  items: Application[];
 }
 
 function PipelineBody({
@@ -226,14 +217,9 @@ function PipelineBody({
   );
 }
 
-interface PipelineLoadedProps {
+interface PipelineLoadedProps extends PipelineItemContext {
   applications: Application[];
   selected: number;
-  locale: string;
-  messages: AppMessages;
-  titleForJob: (jobId: number) => string;
-  companyForJob: (jobId: number) => string | null;
-  onAdvance: (app: Application) => void;
   onSelect: (index: number) => void;
 }
 
@@ -247,7 +233,7 @@ function PipelineLoaded({
   onAdvance,
   onSelect,
 }: PipelineLoadedProps) {
-  const byStatus = groupByStatus(applications);
+  const byStatus = groupApplicationsByStatus(applications);
   const activeStatus = STATUSES[selected] ?? 'saved';
   const items = byStatus.get(activeStatus) ?? [];
   return (

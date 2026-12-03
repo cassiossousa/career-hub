@@ -59,3 +59,17 @@ export type ApplicationEventListPage = Wire<
 export type ApplicationCreate = Wire<Schemas['ApplicationCreate']>;
 
 export type ApplicationUpdate = Wire<Schemas['ApplicationPatch']>;
+
+/** Groups applications into status buckets in pipeline order. */
+export function groupApplicationsByStatus(
+  applications: readonly Application[],
+): Map<ApplicationStatus, Application[]> {
+  const byStatus = new Map<ApplicationStatus, Application[]>();
+  for (const status of APPLICATION_STATUS_ORDER) {
+    byStatus.set(status, []);
+  }
+  for (const app of applications) {
+    byStatus.get(app.status)?.push(app);
+  }
+  return byStatus;
+}

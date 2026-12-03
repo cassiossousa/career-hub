@@ -35,19 +35,19 @@ function git(args) {
   });
 }
 
-function changedFiles() {
-  const files = new Set();
+function gitNameOnly(args) {
+  return git(args)
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
 
-  // Staged + unstaged tracked changes (deletions are dropped by the
-  // existsSync filter below) plus untracked files.
-  for (const line of git(['diff', '--name-only', 'HEAD']).split('\n')) {
-    if (line.trim()) files.add(line.trim());
-  }
-  for (const line of git(['ls-files', '--others', '--exclude-standard']).split(
-    '\n',
-  )) {
-    if (line.trim()) files.add(line.trim());
-  }
+function changedFiles() {
+  const files = new Set([
+    ...gitNameOnly(['diff', '--name-only', 'HEAD']),
+    // Untracked files — deletions are dropped by the existsSync filter below.
+    ...gitNameOnly(['ls-files', '--others', '--exclude-standard']),
+  ]);
 
   const baseIndex = process.argv.indexOf('--base');
   if (baseIndex !== -1) {
@@ -56,10 +56,8 @@ function changedFiles() {
       console.error('test-changed: --base requires a git ref');
       process.exit(2);
     }
-    for (const line of git(['diff', '--name-only', `${ref}...HEAD`]).split(
-      '\n',
-    )) {
-      if (line.trim()) files.add(line.trim());
+    for (const file of gitNameOnly(['diff', '--name-only', `${ref}...HEAD`])) {
+      files.add(file);
     }
   }
 
@@ -108,6 +106,27 @@ function findJestBin() {
   }
 }
 
+function runWorkspace(jestBin, { config, targets, fullSuite }) {
+  const args = [jestBin, '--config', join(ROOT, config)];
+  if (fullSuite) {
+    console.log(
+      `test-changed: ${targets.length} files changed in ${config} — running its full Jest suite.`,
+    );
+  } else {
+    args.push('--findRelatedTests', ...targets);
+    console.log(
+      `test-changed: ${config} — ${targets.length} changed file(s), running related specs.`,
+    );
+  }
+
+  const result = spawnSync(process.execPath, args, {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
+  if (result.error) throw result.error;
+  return result.status === 0;
+}
+
 function main() {
   const files = changedFiles();
   if (files.length === 0) {
@@ -127,30 +146,10 @@ function main() {
   }
 
   const jestBin = findJestBin();
-  let failed = false;
-
-  for (const { config, targets, fullSuite } of runs) {
-    const args = [jestBin, '--config', join(ROOT, config)];
-    if (fullSuite) {
-      console.log(
-        `test-changed: ${targets.length} files changed in ${config} — running its full Jest suite.`,
-      );
-    } else {
-      args.push('--findRelatedTests', ...targets);
-      console.log(
-        `test-changed: ${config} — ${targets.length} changed file(s), running related specs.`,
-      );
-    }
-
-    const result = spawnSync(process.execPath, args, {
-      cwd: ROOT,
-      stdio: 'inherit',
-    });
-    if (result.error) throw result.error;
-    if (result.status !== 0) failed = true;
-  }
-
-  return failed ? 1 : 0;
+  // map (not forEach) runs every workspace before every() short-circuits —
+  // a failing workspace must not skip the remaining suites.
+  const allOk = runs.map((run) => runWorkspace(jestBin, run)).every(Boolean);
+  return allOk ? 0 : 1;
 }
 
 const invokedAsScript =

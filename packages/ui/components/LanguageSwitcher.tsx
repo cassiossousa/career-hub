@@ -29,6 +29,64 @@ export interface LanguageSwitcherProps<T extends string> {
   onLocaleChange: (locale: T) => void;
 }
 
+function LocaleLabel({
+  label,
+  selected,
+}: {
+  label: string;
+  selected: boolean;
+}) {
+  return (
+    <Box
+      component="span"
+      sx={{
+        fontSize: '0.7rem',
+        fontWeight: 700,
+        letterSpacing: 0.5,
+        lineHeight: 1,
+        color: selected ? 'text.primary' : 'text.secondary',
+      }}
+    >
+      {label}
+    </Box>
+  );
+}
+
+function LocaleOptionButton<T extends string>({
+  option,
+  selected,
+  onSelect,
+}: {
+  option: LanguageOption<T>;
+  selected: boolean;
+  onSelect: (value: T) => void;
+}) {
+  return (
+    <IconButton
+      type="button"
+      onClick={() => {
+        onSelect(option.value);
+      }}
+      aria-label={option.ariaLabel}
+      aria-pressed={selected}
+      sx={{
+        width: 36,
+        height: 36,
+        p: 0.75,
+        border: 1,
+        borderColor: selected ? 'primary.main' : 'transparent',
+        borderRadius: 1,
+      }}
+    >
+      {option.flag === undefined ? (
+        <LocaleLabel label={option.label} selected={selected} />
+      ) : (
+        <FlagIcon code={option.flag} />
+      )}
+    </IconButton>
+  );
+}
+
 export function LanguageSwitcher<T extends string>({
   locale,
   options,
@@ -36,45 +94,14 @@ export function LanguageSwitcher<T extends string>({
 }: LanguageSwitcherProps<T>) {
   return (
     <Stack direction="row" spacing={1}>
-      {options.map((option) => {
-        const selected = locale === option.value;
-        return (
-          <IconButton
-            key={option.value}
-            type="button"
-            onClick={() => {
-              onLocaleChange(option.value);
-            }}
-            aria-label={option.ariaLabel}
-            aria-pressed={selected}
-            sx={{
-              width: 36,
-              height: 36,
-              p: 0.75,
-              border: 1,
-              borderColor: selected ? 'primary.main' : 'transparent',
-              borderRadius: 1,
-            }}
-          >
-            {option.flag === undefined ? (
-              <Box
-                component="span"
-                sx={{
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  letterSpacing: 0.5,
-                  lineHeight: 1,
-                  color: selected ? 'text.primary' : 'text.secondary',
-                }}
-              >
-                {option.label}
-              </Box>
-            ) : (
-              <FlagIcon code={option.flag} />
-            )}
-          </IconButton>
-        );
-      })}
+      {options.map((option) => (
+        <LocaleOptionButton
+          key={option.value}
+          option={option}
+          selected={locale === option.value}
+          onSelect={onLocaleChange}
+        />
+      ))}
     </Stack>
   );
 }

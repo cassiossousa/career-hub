@@ -49,31 +49,41 @@ function unwrapExpression(node) {
   return current;
 }
 
+function unionMemberText(member) {
+  if (
+    !ts.isLiteralTypeNode(member) ||
+    member.literal.kind !== ts.SyntaxKind.StringLiteral
+  ) {
+    return null;
+  }
+  return member.literal.text;
+}
+
 function unionLiteralSet(typeNode) {
   if (!typeNode || !ts.isUnionTypeNode(typeNode)) return null;
   const values = [];
   for (const member of typeNode.types) {
-    if (
-      !ts.isLiteralTypeNode(member) ||
-      member.literal.kind !== ts.SyntaxKind.StringLiteral
-    ) {
-      return null;
-    }
-    values.push(member.literal.text);
+    const text = unionMemberText(member);
+    if (text === null) return null;
+    values.push(text);
   }
   return values.length >= 2 ? values : null;
 }
 
-function stringArrayLiteralValues(node) {
-  const expr = node && unwrapExpression(node);
-  if (!expr || !ts.isArrayLiteralExpression(expr)) return null;
+function stringListValues(elements) {
   const values = [];
-  for (const element of expr.elements) {
+  for (const element of elements) {
     const text = stringLiteralText(element);
     if (text === null) return null;
     values.push(text);
   }
   return values.length >= 2 ? values : null;
+}
+
+function stringArrayLiteralValues(node) {
+  const expr = node ? unwrapExpression(node) : undefined;
+  if (!expr || !ts.isArrayLiteralExpression(expr)) return null;
+  return stringListValues(expr.elements);
 }
 
 function zodEnumSet(callExpr) {
@@ -89,61 +99,47 @@ function zodEnumSet(callExpr) {
   return arg ? stringArrayLiteralValues(arg) : null;
 }
 
+function isUnionTypedMember(node) {
+  return (
+    (ts.isPropertySignature(node) || ts.isPropertyAssignment(node)) &&
+    node.type !== undefined &&
+    ts.isUnionTypeNode(node.type)
+  );
+}
+
 function collectDeclarations(sourceFile, relPath) {
   const sites = [];
+  const pushSite = (form, name, node, values) => {
+    sites.push({
+      form,
+      name,
+      line: lineOf(sourceFile, node),
+      values,
+      relPath,
+    });
+  };
+  const visitTypeAlias = (node) => {
+    const values = unionLiteralSet(node.type);
+    if (values) pushSite('union', node.name.text, node, values);
+  };
+  const visitUnionMember = (node) => {
+    const values = unionLiteralSet(node.type);
+    if (values) pushSite('union', node.name.getText(sourceFile), node, values);
+  };
+  const visitVariable = (node) => {
+    if (!node.initializer || !ts.isIdentifier(node.name)) return;
+    const values = stringArrayLiteralValues(node.initializer);
+    if (values) pushSite('array', node.name.text, node, values);
+  };
+  const visitCall = (node) => {
+    const values = zodEnumSet(node);
+    if (values) pushSite('zod', 'z.enum', node, values);
+  };
   const visit = (node) => {
-    if (ts.isTypeAliasDeclaration(node)) {
-      const values = unionLiteralSet(node.type);
-      if (values) {
-        sites.push({
-          form: 'union',
-          name: node.name.text,
-          line: lineOf(sourceFile, node),
-          values,
-          relPath,
-        });
-      }
-    }
-    if (
-      (ts.isPropertySignature(node) || ts.isPropertyAssignment(node)) &&
-      node.type &&
-      ts.isUnionTypeNode(node.type)
-    ) {
-      const values = unionLiteralSet(node.type);
-      if (values) {
-        sites.push({
-          form: 'union',
-          name: node.name.getText(sourceFile),
-          line: lineOf(sourceFile, node),
-          values,
-          relPath,
-        });
-      }
-    }
-    if (ts.isVariableDeclaration(node) && node.initializer) {
-      const values = stringArrayLiteralValues(node.initializer);
-      if (values && ts.isIdentifier(node.name)) {
-        sites.push({
-          form: 'array',
-          name: node.name.text,
-          line: lineOf(sourceFile, node),
-          values,
-          relPath,
-        });
-      }
-    }
-    if (ts.isCallExpression(node)) {
-      const values = zodEnumSet(node);
-      if (values) {
-        sites.push({
-          form: 'zod',
-          name: 'z.enum',
-          line: lineOf(sourceFile, node),
-          values,
-          relPath,
-        });
-      }
-    }
+    if (ts.isTypeAliasDeclaration(node)) visitTypeAlias(node);
+    if (isUnionTypedMember(node)) visitUnionMember(node);
+    if (ts.isVariableDeclaration(node)) visitVariable(node);
+    if (ts.isCallExpression(node)) visitCall(node);
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);

@@ -229,6 +229,26 @@ interface QueryGateProps<T> {
   children: (data: T) => ReactNode;
 }
 
+interface QueryGateDataProps<T> {
+  query: QueryLike<T>;
+  isEmpty?: ((data: T) => boolean) | undefined;
+  empty: ReactNode;
+  children: (data: T) => ReactNode;
+}
+
+function QueryGateData<T>({
+  query,
+  isEmpty,
+  empty,
+  children,
+}: QueryGateDataProps<T>) {
+  const data = query.data;
+  if (data === undefined || isEmpty?.(data)) {
+    return <>{empty}</>;
+  }
+  return <>{children(data)}</>;
+}
+
 export function QueryGate<T>({
   query,
   subject,
@@ -253,10 +273,9 @@ export function QueryGate<T>({
     );
   }
 
-  const data = query.data;
-  if (data === undefined || isEmpty?.(data)) {
-    return <>{empty}</>;
-  }
-
-  return <>{children(data)}</>;
+  return (
+    <QueryGateData query={query} isEmpty={isEmpty} empty={empty}>
+      {children}
+    </QueryGateData>
+  );
 }

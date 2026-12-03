@@ -17,6 +17,40 @@ const LOCKFILE =
 
 const REGISTRY_PREFIX = 'https://registry.npmjs.org/';
 
+function registryViolation(name, entry) {
+  if (entry.resolved === undefined) {
+    return `${name}: no "resolved" URL (non-registry dependency?)`;
+  }
+  if (!entry.resolved.startsWith(REGISTRY_PREFIX)) {
+    return `${name}: resolved from non-registry URL ${entry.resolved}`;
+  }
+  const missingIntegrity =
+    typeof entry.integrity !== 'string' || entry.integrity === '';
+  return missingIntegrity
+    ? `${name}: registry tarball missing "integrity" hash`
+    : null;
+}
+
+function isRegistryEntry(entry) {
+  return (
+    entry.resolved !== undefined && entry.resolved.startsWith(REGISTRY_PREFIX)
+  );
+}
+
+// Returns null for entries that carry no tarball to audit (root project,
+// workspace packages, symlinks). Otherwise { violation, installScript, name }.
+function auditEntry(key, entry) {
+  if (key === '' || !key.includes('node_modules/') || entry.link === true) {
+    return null;
+  }
+  const name = key.replace(/^.*node_modules\//, '');
+  return {
+    violation: registryViolation(name, entry),
+    installScript: isRegistryEntry(entry) && entry.hasInstallScript === true,
+    name,
+  };
+}
+
 function audit(lockfilePath) {
   const lock = JSON.parse(readFileSync(lockfilePath, 'utf8'));
   const packages = lock.packages ?? {};
@@ -27,28 +61,10 @@ function audit(lockfilePath) {
   for (const [key, entry] of Object.entries(packages).toSorted(([a], [b]) =>
     a.localeCompare(b),
   )) {
-    if (key === '') continue; // root project entry
-    if (!key.includes('node_modules/')) continue; // workspace packages
-    if (entry.link === true) continue; // workspace symlinks carry no tarball
-
-    const name = key.replace(/^.*node_modules\//, '');
-
-    if (entry.resolved === undefined) {
-      violations.push(`${name}: no "resolved" URL (non-registry dependency?)`);
-      continue;
-    }
-    if (!entry.resolved.startsWith(REGISTRY_PREFIX)) {
-      violations.push(
-        `${name}: resolved from non-registry URL ${entry.resolved}`,
-      );
-      continue;
-    }
-    if (typeof entry.integrity !== 'string' || entry.integrity === '') {
-      violations.push(`${name}: registry tarball missing "integrity" hash`);
-    }
-    if (entry.hasInstallScript === true) {
-      installScripts.push(name);
-    }
+    const result = auditEntry(key, entry);
+    if (result === null) continue;
+    if (result.violation !== null) violations.push(result.violation);
+    if (result.installScript) installScripts.push(result.name);
   }
 
   return { violations, installScripts };

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // .agents/context lifecycle hook — career-hub implementation.
-// Handles SessionStart, PostCompaction, UserPromptSubmit, PostToolUse, Stop,
-// and SessionEnd for the scout-maintained project context store. Always exits
-// 0; any internal failure is silent so hooks never break a session.
+// Wired for SessionStart, PostCompaction, and SessionEnd only: the
+// PostToolUse/Stop/UserPromptSubmit events fired on every edit, turn, and
+// prompt and were pure noise. Their handlers remain below (spec-covered)
+// so the wiring can be restored deliberately. Always exits 0; any internal
+// failure is silent so hooks never break a session.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -46,26 +48,30 @@ function git(args) {
 // When the global dispatcher (%APPDATA%/devin/config.json) already routes to
 // this script, the per-repo .devin/hooks.v1.json copy must stay silent or the
 // context would be injected twice. DEVIN_CONTEXT_HOOK=global marks dispatch.
+// Candidate global-dispatcher config paths: %APPDATA%/devin (Windows) and
+// ~/.config/devin (POSIX) under each of USERPROFILE/HOME when set.
+function configCandidates() {
+  const bases = [
+    process.env.APPDATA,
+    process.env.USERPROFILE && join(process.env.USERPROFILE, '.config'),
+    process.env.HOME && join(process.env.HOME, '.config'),
+  ].filter(Boolean);
+  return bases.map((base) => join(base, 'devin', 'config.json'));
+}
+
+function configMentionsHook(file) {
+  try {
+    const text = readFileSync(file, 'utf8');
+    return text.includes('context-hook') || text.includes('context_hook');
+  } catch {
+    // missing/unreadable config — keep checking
+    return false;
+  }
+}
+
 function deferToGlobal() {
   if (process.env.DEVIN_CONTEXT_HOOK === 'global') return false;
-  const candidates = [
-    process.env.APPDATA && join(process.env.APPDATA, 'devin', 'config.json'),
-    process.env.USERPROFILE &&
-      join(process.env.USERPROFILE, '.config', 'devin', 'config.json'),
-    process.env.HOME &&
-      join(process.env.HOME, '.config', 'devin', 'config.json'),
-  ].filter(Boolean);
-  for (const p of candidates) {
-    try {
-      const text = readFileSync(p, 'utf8');
-      if (text.includes('context-hook') || text.includes('context_hook')) {
-        return true;
-      }
-    } catch {
-      // missing/unreadable config — keep checking
-    }
-  }
-  return false;
+  return configCandidates().some(configMentionsHook);
 }
 
 function areaFiles() {
@@ -132,30 +138,21 @@ function handleInject(event) {
     `Freshness (HEAD vs last scout review${maxBehind > 0 ? ` — ${maxBehind} commit(s) behind` : ''}):`,
     ...rows,
     '',
-    'Protocol: read the relevant area file under .agents/context/ before editing that area. The scout refreshes these files — run /context-scout after meaningful changes; the agent is nudged automatically at turn end.',
+    'Protocol: read the relevant area file under .agents/context/ before editing that area. The scout refreshes these files — run /context-scout after meaningful changes.',
   ].join('\n');
   emit({
     hookSpecificOutput: { hookEventName: event, additionalContext: context },
   });
 }
 
-function handlePromptSubmit() {
-  const { maxBehind } = staleness();
-  if (maxBehind <= 0) return;
-  emit({
-    hookSpecificOutput: {
-      hookEventName: 'UserPromptSubmit',
-      additionalContext: `Project context is ~${maxBehind} commit(s) behind HEAD. If this task changes architecture or product behavior, run /context-scout when finished.`,
-    },
-  });
+function editedFilePath(payload) {
+  const input = payload.tool_input ?? {};
+  return String(input.file_path ?? input.path ?? '').replace(/\\/g, '/');
 }
 
 function handlePostToolUse(payload) {
   if (!WRITE_TOOLS.has(payload.tool_name || '')) return;
-  const filePath = String(
-    payload.tool_input?.file_path ?? payload.tool_input?.path ?? '',
-  ).replace(/\\/g, '/');
-  if (filePath.includes('/.agents/context/')) return;
+  if (editedFilePath(payload).includes('/.agents/context/')) return;
   try {
     mkdirSync(runtimeDir, { recursive: true });
     writeFileSync(flagFile, '1\n');
@@ -193,43 +190,33 @@ function handleSessionEnd() {
   }
 }
 
-function main() {
+function readPayload() {
   let raw = '';
   try {
     raw = readFileSync(0, 'utf8');
   } catch {
-    bail();
+    return null;
   }
-  let payload = {};
   try {
-    payload = JSON.parse(raw);
+    return JSON.parse(raw);
   } catch {
-    bail();
+    return null;
   }
-  const event = payload.hook_event_name || '';
-  if (!existsSync(contextDir)) bail();
-  if (deferToGlobal()) bail();
+}
 
-  switch (event) {
-    case 'SessionStart':
-    case 'PostCompaction':
-      handleInject(event);
-      break;
-    case 'UserPromptSubmit':
-      handlePromptSubmit();
-      break;
-    case 'PostToolUse':
-      handlePostToolUse(payload);
-      break;
-    case 'Stop':
-      handleStop(payload);
-      break;
-    case 'SessionEnd':
-      handleSessionEnd();
-      break;
-    default:
-      break;
-  }
+const HANDLERS = {
+  SessionStart: (payload) => handleInject(payload.hook_event_name),
+  PostCompaction: (payload) => handleInject(payload.hook_event_name),
+  PostToolUse: handlePostToolUse,
+  Stop: handleStop,
+  SessionEnd: handleSessionEnd,
+};
+
+function main() {
+  const payload = readPayload();
+  if (!payload || !existsSync(contextDir) || deferToGlobal()) bail();
+  const handler = HANDLERS[payload.hook_event_name];
+  if (handler) handler(payload);
   bail();
 }
 

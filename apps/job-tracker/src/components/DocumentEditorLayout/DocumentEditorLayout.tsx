@@ -23,6 +23,55 @@ interface DocumentEditorLayoutProps {
   children: ReactNode;
 }
 
+interface PreviewPaneProps {
+  previewTitle: string;
+  previewDocument: ResumePdfDocument;
+  previewLabels: ResumePdfViewerLabels;
+  printLabel?: string | undefined;
+  previewMode: ResumePdfViewerMode;
+}
+
+function PreviewPane({
+  previewTitle,
+  previewDocument,
+  previewLabels,
+  printLabel,
+  previewMode,
+}: PreviewPaneProps) {
+  return (
+    <Box
+      component="aside"
+      aria-label={previewTitle}
+      sx={{
+        flex: '1 1 45%',
+        minWidth: 0,
+        width: '100%',
+        position: { lg: 'sticky' },
+        top: { lg: '16px' },
+        maxHeight: { lg: 'calc(100vh - 32px)' },
+        overflowY: 'auto',
+      }}
+    >
+      <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+        {previewTitle}
+      </Typography>
+      {previewMode === 'multi-page' ? (
+        <PagedResumePdfViewer
+          document={previewDocument}
+          labels={previewLabels}
+          printLabel={printLabel}
+        />
+      ) : (
+        <ResumePdfViewer
+          document={previewDocument}
+          labels={previewLabels}
+          printLabel={printLabel}
+        />
+      )}
+    </Box>
+  );
+}
+
 export function DocumentEditorLayout({
   onSubmit,
   feedback,
@@ -48,36 +97,13 @@ export function DocumentEditorLayout({
           {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
         </FormCard>
       </Box>
-      <Box
-        component="aside"
-        aria-label={previewTitle}
-        sx={{
-          flex: '1 1 45%',
-          minWidth: 0,
-          width: '100%',
-          position: { lg: 'sticky' },
-          top: { lg: '16px' },
-          maxHeight: { lg: 'calc(100vh - 32px)' },
-          overflowY: 'auto',
-        }}
-      >
-        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-          {previewTitle}
-        </Typography>
-        {previewMode === 'multi-page' ? (
-          <PagedResumePdfViewer
-            document={previewDocument}
-            labels={previewLabels}
-            printLabel={printLabel}
-          />
-        ) : (
-          <ResumePdfViewer
-            document={previewDocument}
-            labels={previewLabels}
-            printLabel={printLabel}
-          />
-        )}
-      </Box>
+      <PreviewPane
+        previewTitle={previewTitle}
+        previewDocument={previewDocument}
+        previewLabels={previewLabels}
+        printLabel={printLabel}
+        previewMode={previewMode}
+      />
     </Box>
   );
 }

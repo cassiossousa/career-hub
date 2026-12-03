@@ -83,14 +83,10 @@ function statusPalette(
   };
 }
 
-// Projects the semantic roles onto every MUI palette key a component can
-// touch — nothing falls back to MUI defaults (Primer/Carbon lesson: assign
-// the whole palette per mode, don't patch a few keys).
-function paletteFrom(mode: 'light' | 'dark'): ThemeOptions['palette'] {
-  const pick = <T>(dark: T, light: T): T => (mode === 'dark' ? dark : light);
-  const s = pick(darkSemantic, lightSemantic);
+type PickByMode = <T>(dark: T, light: T) => T;
+
+function accentPalettes(s: SemanticColors) {
   return {
-    mode,
     primary: {
       main: s.accent.default,
       light: s.accent.hover,
@@ -103,10 +99,20 @@ function paletteFrom(mode: 'light' | 'dark'): ThemeOptions['palette'] {
       dark: s.secondaryAccent.pressed,
       contrastText: s.secondaryAccent.onAccent,
     },
+  };
+}
+
+function statusPalettes(s: SemanticColors) {
+  return {
     error: statusPalette(s.status.error),
     warning: statusPalette(s.status.warning),
     info: statusPalette(s.status.info),
     success: statusPalette(s.status.success),
+  };
+}
+
+function surfacePalettes(s: SemanticColors) {
+  return {
     background: {
       default: s.surfaces.canvas,
       paper: s.surfaces.surface,
@@ -117,33 +123,56 @@ function paletteFrom(mode: 'light' | 'dark'): ThemeOptions['palette'] {
       disabled: s.text.disabled,
     },
     divider: s.border.default,
-    action: {
-      // The rgba strings already carry their alpha; the *Opacity fields must
-      // mirror it because some MUI components multiply them via alpha().
-      hover: s.action.hover,
-      hoverOpacity: pick(0.08, 0.06),
-      selected: s.action.selected,
-      selectedOpacity: pick(0.14, 0.1),
-      focus: s.action.focus,
-      focusOpacity: pick(0.2, 0.16),
-      active: s.action.active,
-      activatedOpacity: pick(0.16, 0.12),
-      disabled: s.action.disabled,
-      disabledOpacity: 0.38,
-      disabledBackground: s.action.disabledBackground,
-    },
-    grey: {
-      50: pick('#0b1120', '#f8fafc'),
-      100: pick('#111a2e', '#f1f5f9'),
-      200: pick('#1a2547', '#e2e8f0'),
-      300: pick('#33436b', '#cbd5e1'),
-      400: pick('#5d7099', '#94a3b8'),
-      500: pick('#7c8aa5', '#64748b'),
-      600: pick('#9aa7c7', '#475569'),
-      700: pick('#cbd5e1', '#334155'),
-      800: pick('#e6ebf5', '#1e293b'),
-      900: pick('#f1f5f9', '#0f172a'),
-    },
+  };
+}
+
+function actionPalette(s: SemanticColors, pick: PickByMode) {
+  return {
+    // The rgba strings already carry their alpha; the *Opacity fields must
+    // mirror it because some MUI components multiply them via alpha().
+    hover: s.action.hover,
+    hoverOpacity: pick(0.08, 0.06),
+    selected: s.action.selected,
+    selectedOpacity: pick(0.14, 0.1),
+    focus: s.action.focus,
+    focusOpacity: pick(0.2, 0.16),
+    active: s.action.active,
+    activatedOpacity: pick(0.16, 0.12),
+    disabled: s.action.disabled,
+    disabledOpacity: 0.38,
+    disabledBackground: s.action.disabledBackground,
+  };
+}
+
+function greyRamp(pick: PickByMode) {
+  return {
+    50: pick('#0b1120', '#f8fafc'),
+    100: pick('#111a2e', '#f1f5f9'),
+    200: pick('#1a2547', '#e2e8f0'),
+    300: pick('#33436b', '#cbd5e1'),
+    400: pick('#5d7099', '#94a3b8'),
+    500: pick('#7c8aa5', '#64748b'),
+    600: pick('#9aa7c7', '#475569'),
+    700: pick('#cbd5e1', '#334155'),
+    800: pick('#e6ebf5', '#1e293b'),
+    900: pick('#f1f5f9', '#0f172a'),
+  };
+}
+
+// Projects the semantic roles onto every MUI palette key a component can
+// touch — nothing falls back to MUI defaults (Primer/Carbon lesson: assign
+// the whole palette per mode, don't patch a few keys).
+function paletteFrom(mode: 'light' | 'dark'): ThemeOptions['palette'] {
+  const pick: PickByMode = <T>(dark: T, light: T): T =>
+    mode === 'dark' ? dark : light;
+  const s = pick(darkSemantic, lightSemantic);
+  return {
+    mode,
+    ...accentPalettes(s),
+    ...statusPalettes(s),
+    ...surfacePalettes(s),
+    action: actionPalette(s, pick),
+    grey: greyRamp(pick),
   };
 }
 

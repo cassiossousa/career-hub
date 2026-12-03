@@ -18,7 +18,7 @@ const RAW_DOCUMENT = {
   skillGroups: [{ category: 'Languages', items: ['English', '  ', 'French'] }],
 };
 
-describe('resumePdfDocumentSchema', () => {
+describe('resumePdfDocumentSchema parsing', () => {
   it('parses a full document into the viewer contract', () => {
     const parsed = resumePdfDocumentSchema.parse(RAW_DOCUMENT);
 
@@ -55,7 +55,9 @@ describe('resumePdfDocumentSchema', () => {
     expect(parsed.schemaVersion).toBe(1);
     expect(parsed.meta).toBeUndefined();
   });
+});
 
+describe('resumePdfDocumentSchema meta', () => {
   it('preserves an explicit schemaVersion and meta provenance', () => {
     const parsed = resumePdfDocumentSchema.parse({
       ...RAW_DOCUMENT,
@@ -79,7 +81,9 @@ describe('resumePdfDocumentSchema', () => {
       resumePdfDocumentSchema.safeParse({ basics: { links: [] } }).success,
     ).toBe(false);
   });
+});
 
+describe('resumePdfDocumentSchema invariants', () => {
   it('is a fixed point: parsing its own output changes nothing', () => {
     const once = resumePdfDocumentSchema.parse(RAW_DOCUMENT);
     const twice = resumePdfDocumentSchema.parse(once);

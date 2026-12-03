@@ -130,6 +130,79 @@ export function ExperienceSection(
   );
 }
 
+function ProjectLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      color="inherit"
+      variant="caption"
+    >
+      {label}
+    </Link>
+  );
+}
+
+function ProjectLinks({
+  entry,
+  repositoryLabel,
+  demoLabel,
+}: {
+  entry: ResumePdfProjectEntry;
+  repositoryLabel: string;
+  demoLabel: string;
+}) {
+  if (!entry.repoUrl && !entry.demoUrl) return null;
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+    >
+      {entry.repoUrl ? (
+        <ProjectLink href={entry.repoUrl} label={repositoryLabel} />
+      ) : null}
+      {entry.repoUrl && entry.demoUrl ? (
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          •
+        </Typography>
+      ) : null}
+      {entry.demoUrl ? (
+        <ProjectLink href={entry.demoUrl} label={demoLabel} />
+      ) : null}
+    </Stack>
+  );
+}
+
+function ProjectEntry({
+  entry,
+  repositoryLabel,
+  demoLabel,
+}: {
+  entry: ResumePdfProjectEntry;
+  repositoryLabel: string;
+  demoLabel: string;
+}) {
+  return (
+    <ResumeEntry
+      title={entry.title}
+      meta={
+        entry.technologies?.length ? [entry.technologies.join(', ')] : undefined
+      }
+    >
+      <Stack spacing={0.5}>
+        <ProjectLinks
+          entry={entry}
+          repositoryLabel={repositoryLabel}
+          demoLabel={demoLabel}
+        />
+        <BulletList items={entry.highlights} />
+      </Stack>
+    </ResumeEntry>
+  );
+}
+
 export function ProjectsSection({
   title,
   entries,
@@ -150,56 +223,11 @@ export function ProjectsSection({
       bare={bare}
       entryKey={(entry) => entry.title}
       renderEntry={(entry) => (
-        <ResumeEntry
-          title={entry.title}
-          meta={
-            entry.technologies?.length
-              ? [entry.technologies.join(', ')]
-              : undefined
-          }
-        >
-          <Stack spacing={0.5}>
-            {entry.repoUrl || entry.demoUrl ? (
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-              >
-                {entry.repoUrl ? (
-                  <Link
-                    href={entry.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    color="inherit"
-                    variant="caption"
-                  >
-                    {repositoryLabel}
-                  </Link>
-                ) : null}
-                {entry.repoUrl && entry.demoUrl ? (
-                  <Typography
-                    variant="caption"
-                    sx={{ color: 'text.secondary' }}
-                  >
-                    •
-                  </Typography>
-                ) : null}
-                {entry.demoUrl ? (
-                  <Link
-                    href={entry.demoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    color="inherit"
-                    variant="caption"
-                  >
-                    {demoLabel}
-                  </Link>
-                ) : null}
-              </Stack>
-            ) : null}
-            <BulletList items={entry.highlights} />
-          </Stack>
-        </ResumeEntry>
+        <ProjectEntry
+          entry={entry}
+          repositoryLabel={repositoryLabel}
+          demoLabel={demoLabel}
+        />
       )}
     />
   );

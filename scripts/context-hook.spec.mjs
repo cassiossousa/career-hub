@@ -61,6 +61,10 @@ function parseStdout(out) {
   return out ? JSON.parse(out.split('\n')[0]) : null;
 }
 
+function unsurveyedFlagPath(dir) {
+  return join(dir, '.agents', 'context', '.runtime', 'unsurveyed-edits');
+}
+
 // Simulates an edit outside .agents/context — sets the unsurveyed-edits flag.
 function editSourceFile(dir) {
   runHook(dir, {
@@ -127,12 +131,7 @@ test('PostToolUse flags writes outside .agents/context only', () => {
       tool_input: { file_path: join(dir, '.agents', 'context', 'jobs.md') },
     });
     assert.equal(inside.stdout, '');
-    assert.equal(
-      existsSync(
-        join(dir, '.agents', 'context', '.runtime', 'unsurveyed-edits'),
-      ),
-      false,
-    );
+    assert.equal(existsSync(unsurveyedFlagPath(dir)), false);
 
     const outside = runHook(dir, {
       hook_event_name: 'PostToolUse',
@@ -140,12 +139,7 @@ test('PostToolUse flags writes outside .agents/context only', () => {
       tool_input: { file_path: join(dir, 'src', 'foo.ts') },
     });
     assert.equal(outside.status, 0);
-    assert.equal(
-      existsSync(
-        join(dir, '.agents', 'context', '.runtime', 'unsurveyed-edits'),
-      ),
-      true,
-    );
+    assert.equal(existsSync(unsurveyedFlagPath(dir)), true);
 
     const readOnly = runHook(dir, {
       hook_event_name: 'PostToolUse',
@@ -218,10 +212,12 @@ test('Stop is silent without the unsurveyed-edits flag', () => {
   }
 });
 
-test('UserPromptSubmit warns only when context is stale', () => {
+test('UserPromptSubmit is retired — always silent', () => {
   const dir = makeProject();
   try {
-    // not a git repo -> staleness() finds no measurable behind count -> silent
+    // The per-prompt staleness nag was removed (2026-12): the Stop hook owns
+    // the end-of-change scout nudge. The event must produce no output even
+    // if a global dispatcher still routes it here.
     const r = runHook(dir, {
       hook_event_name: 'UserPromptSubmit',
       prompt: 'hello',
@@ -236,12 +232,7 @@ test('SessionEnd clears runtime state', () => {
   const dir = makeProject();
   try {
     editSourceFile(dir);
-    assert.equal(
-      existsSync(
-        join(dir, '.agents', 'context', '.runtime', 'unsurveyed-edits'),
-      ),
-      true,
-    );
+    assert.equal(existsSync(unsurveyedFlagPath(dir)), true);
     runHook(dir, { hook_event_name: 'SessionEnd', session_id: 's1' });
     assert.equal(
       existsSync(join(dir, '.agents', 'context', '.runtime')),

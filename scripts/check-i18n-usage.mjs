@@ -87,43 +87,79 @@ function isGetDictionaryCall(node) {
   );
 }
 
-/** All leaf paths of the locale object literal exported as default. */
-function dictionaryLeaves(sourceFile) {
-  // `export default en` or `export default defineMessages(en)`.
+function defineMessagesArg(expr) {
+  if (
+    !ts.isCallExpression(expr) ||
+    !ts.isIdentifier(expr.expression) ||
+    expr.expression.text !== 'defineMessages' ||
+    expr.arguments.length !== 1 ||
+    !ts.isIdentifier(expr.arguments[0])
+  ) {
+    return null;
+  }
+  return expr.arguments[0];
+}
+
+// `export default en` or `export default defineMessages(en)`.
+function exportedDictName(expression) {
+  const inner = unwrap(expression);
+  const target = defineMessagesArg(inner) ?? inner;
+  return ts.isIdentifier(target) ? target.text : null;
+}
+
+function findDictName(sourceFile) {
   let dictName = null;
-  ts.forEachChild(sourceFile, function visit(node) {
+  const visit = (node) => {
     if (ts.isExportAssignment(node) && !node.isExportEquals) {
-      let expr = unwrap(node.expression);
-      if (
-        ts.isCallExpression(expr) &&
-        ts.isIdentifier(expr.expression) &&
-        expr.expression.text === 'defineMessages' &&
-        expr.arguments.length === 1 &&
-        ts.isIdentifier(expr.arguments[0])
-      ) {
-        expr = expr.arguments[0];
-      }
-      if (ts.isIdentifier(expr)) dictName = expr.text;
+      dictName = exportedDictName(node.expression) ?? dictName;
     }
     ts.forEachChild(node, visit);
-  });
+  };
+  ts.forEachChild(sourceFile, visit);
+  return dictName;
+}
+
+function isDictLiteralDeclaration(node, dictName) {
+  return (
+    ts.isVariableDeclaration(node) &&
+    ts.isIdentifier(node.name) &&
+    node.name.text === dictName &&
+    node.initializer !== undefined &&
+    ts.isObjectLiteralExpression(node.initializer)
+  );
+}
+
+function findDictLiteral(sourceFile, dictName) {
+  let literal = null;
+  const visit = (node) => {
+    if (isDictLiteralDeclaration(node, dictName) && node.initializer) {
+      literal = node.initializer;
+    }
+    ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(sourceFile, visit);
+  return literal;
+}
+
+function collectPropLeaves(prop, prefix, leaves, collect) {
+  if (!ts.isPropertyAssignment(prop)) return;
+  const name = propName(prop.name);
+  if (name === null) return;
+  const key = prefix ? `${prefix}.${name}` : name;
+  if (ts.isObjectLiteralExpression(prop.initializer)) {
+    collect(prop.initializer, key);
+  } else {
+    leaves.add(key);
+  }
+}
+
+function dictionaryLeaves(sourceFile) {
+  const dictName = findDictName(sourceFile);
   if (dictName === null) {
     console.error('check-i18n-usage: could not locate dictionary export');
     process.exit(2);
   }
-  let literal = null;
-  ts.forEachChild(sourceFile, function visit(node) {
-    if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.name.text === dictName &&
-      node.initializer &&
-      ts.isObjectLiteralExpression(node.initializer)
-    ) {
-      literal = node.initializer;
-    }
-    ts.forEachChild(node, visit);
-  });
+  const literal = findDictLiteral(sourceFile, dictName);
   if (literal === null) {
     console.error('check-i18n-usage: dictionary object literal not found');
     process.exit(2);
@@ -131,50 +167,54 @@ function dictionaryLeaves(sourceFile) {
   const leaves = new Set();
   const collect = (obj, prefix) => {
     for (const prop of obj.properties) {
-      if (!ts.isPropertyAssignment(prop)) continue;
-      const name = propName(prop.name);
-      if (name === null) continue;
-      const key = prefix ? `${prefix}.${name}` : name;
-      if (ts.isObjectLiteralExpression(prop.initializer)) {
-        collect(prop.initializer, key);
-      } else {
-        leaves.add(key);
-      }
+      collectPropLeaves(prop, prefix, leaves, collect);
     }
   };
   collect(literal, '');
   return leaves;
 }
 
+function isTranslationRef(node) {
+  return (
+    ts.isTypeReferenceNode(node) &&
+    ts.isIdentifier(node.typeName) &&
+    node.typeName.text === 'Translation'
+  );
+}
+
+function indexedTranslationBase(typeNode) {
+  if (!ts.isIndexedAccessTypeNode(typeNode)) return undefined;
+  if (!isTranslationRef(typeNode.objectType)) return undefined;
+  const index = typeNode.indexType;
+  if (!ts.isLiteralTypeNode(index) || !ts.isStringLiteral(index.literal)) {
+    return undefined;
+  }
+  return index.literal.text;
+}
+
 /** Base path ('', 'navigation', 'a.b') a Translation-ish type maps to. */
 function translationBase(typeNode) {
   if (!typeNode) return undefined;
-  if (ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName)) {
-    return typeNode.typeName.text === 'Translation' ? '' : undefined;
+  if (isTranslationRef(typeNode)) return '';
+  return indexedTranslationBase(typeNode);
+}
+
+function memberBaseEntry(member) {
+  if (!ts.isPropertySignature(member) && !ts.isPropertyDeclaration(member)) {
+    return null;
   }
-  if (
-    ts.isIndexedAccessTypeNode(typeNode) &&
-    ts.isTypeReferenceNode(typeNode.objectType) &&
-    ts.isIdentifier(typeNode.objectType.typeName) &&
-    typeNode.objectType.typeName.text === 'Translation' &&
-    ts.isLiteralTypeNode(typeNode.indexType) &&
-    ts.isStringLiteral(typeNode.indexType.literal)
-  ) {
-    return typeNode.indexType.literal.text;
-  }
-  return undefined;
+  const name = propName(member.name);
+  if (name === null) return null;
+  const base = translationBase(member.type);
+  return base === undefined ? null : [name, base];
 }
 
 /** member name -> base for every Translation-typed property in `members`. */
 function memberBases(members) {
   const map = new Map();
   for (const member of members ?? []) {
-    if (!ts.isPropertySignature(member) && !ts.isPropertyDeclaration(member)) {
-      continue;
-    }
-    const name = propName(member.name);
-    const base = name === null ? undefined : translationBase(member.type);
-    if (name !== null && base !== undefined) map.set(name, base);
+    const entry = memberBaseEntry(member);
+    if (entry !== null) map.set(entry[0], entry[1]);
   }
   return map;
 }
@@ -186,27 +226,40 @@ function memberBases(members) {
  * segments collected so far belong to the indexed value, not the
  * dictionary, so they are discarded and the inner path is returned.
  */
+const DYNAMIC_ACCESS = Symbol('dynamic-access');
+
+function propertyAccessStep(node, segments) {
+  if (!ts.isPropertyAccessExpression(node)) return null;
+  segments.unshift(node.name.text);
+  return unwrap(node.expression);
+}
+
+function elementAccessStep(node, segments) {
+  if (!ts.isElementAccessExpression(node)) return null;
+  const arg = node.argumentExpression
+    ? unwrap(node.argumentExpression)
+    : undefined;
+  if (arg && ts.isStringLiteral(arg)) {
+    segments.unshift(arg.text);
+    return unwrap(node.expression);
+  }
+  return DYNAMIC_ACCESS;
+}
+
+function accessStep(node, segments) {
+  return (
+    propertyAccessStep(node, segments) ?? elementAccessStep(node, segments)
+  );
+}
+
 function accessPath(node) {
   const segments = [];
   let current = unwrap(node);
   for (;;) {
-    if (ts.isPropertyAccessExpression(current)) {
-      segments.unshift(current.name.text);
-      current = unwrap(current.expression);
-      continue;
-    }
-    if (ts.isElementAccessExpression(current)) {
-      const arg = current.argumentExpression
-        ? unwrap(current.argumentExpression)
-        : undefined;
-      if (arg && ts.isStringLiteral(arg)) {
-        segments.unshift(arg.text);
-        current = unwrap(current.expression);
-        continue;
-      }
-      return accessPath(current.expression);
-    }
-    break;
+    const next = accessStep(current, segments);
+    if (next === DYNAMIC_ACCESS) return accessPath(current.expression);
+    if (next === null) break;
+    current = next;
   }
   return { root: current, segments };
 }
@@ -225,19 +278,22 @@ function rootBase(node, aliases) {
   return undefined;
 }
 
+const BINDING_NAME_CHECKS = [
+  (parent, node) => ts.isVariableDeclaration(parent) && parent.name === node,
+  (parent, node) => ts.isParameter(parent) && parent.name === node,
+  (parent, node) =>
+    ts.isBindingElement(parent) &&
+    (parent.name === node || parent.propertyName === node),
+  (parent) => ts.isImportSpecifier(parent),
+  (parent) => ts.isImportClause(parent),
+  (parent) => ts.isNamespaceImport(parent),
+  (parent) => ts.isExportSpecifier(parent),
+];
+
 function isBindingName(node) {
   const parent = node.parent;
   if (!parent) return true;
-  return (
-    (ts.isVariableDeclaration(parent) && parent.name === node) ||
-    (ts.isParameter(parent) && parent.name === node) ||
-    (ts.isBindingElement(parent) &&
-      (parent.name === node || parent.propertyName === node)) ||
-    ts.isImportSpecifier(parent) ||
-    ts.isImportClause(parent) ||
-    ts.isNamespaceImport(parent) ||
-    ts.isExportSpecifier(parent)
-  );
+  return BINDING_NAME_CHECKS.some((check) => check(parent, node));
 }
 
 // Identifiers inside a member-access chain are covered by the
@@ -253,201 +309,240 @@ function isAccessPart(node) {
   );
 }
 
+const MEMBER_NAME_CHECKS = [
+  (parent, node) =>
+    ts.isPropertyAccessExpression(parent) && parent.name === node,
+  (parent, node) => ts.isPropertyAssignment(parent) && parent.name === node,
+  (parent, node) => ts.isPropertySignature(parent) && parent.name === node,
+  (parent, node) => ts.isPropertyDeclaration(parent) && parent.name === node,
+  (parent, node) => ts.isEnumMember(parent) && parent.name === node,
+  (parent, node) => ts.isJsxAttribute(parent) && parent.name === node,
+  (parent) => ts.isQualifiedName(parent),
+  (parent) => ts.isTypeReferenceNode(parent),
+];
+
 function isMemberName(node) {
   const parent = node.parent;
   if (!parent) return false;
+  return MEMBER_NAME_CHECKS.some((check) => check(parent, node));
+}
+
+function addUsage(ctx, base, segments) {
+  ctx.usages.add([base, ...segments].filter(Boolean).join('.'));
+}
+
+function namedTypeBase(ctx, typeNode, name) {
+  if (
+    !typeNode ||
+    !ts.isTypeReferenceNode(typeNode) ||
+    !ts.isIdentifier(typeNode.typeName)
+  ) {
+    return undefined;
+  }
+  const members = ctx.namedTypeMembers.get(typeNode.typeName.text);
+  if (members && members.has(name)) return members.get(name);
+  return undefined;
+}
+
+function resolveBindingBase(ctx, typeNode, name) {
+  const direct = translationBase(typeNode);
+  if (direct !== undefined) return direct;
+  const literal = memberBases(
+    typeNode && ts.isTypeLiteralNode(typeNode) ? typeNode.members : undefined,
+  );
+  if (literal.has(name)) return literal.get(name);
+  return namedTypeBase(ctx, typeNode, name);
+}
+
+function destructuredPropName(element) {
+  if (element.propertyName) return propName(element.propertyName);
+  return ts.isIdentifier(element.name) ? element.name.text : null;
+}
+
+function bindHookDestructure(ctx, pattern) {
+  // Only `messages` (and `messages: alias` renames) come from the hook.
+  for (const element of pattern.elements) {
+    if (!ts.isIdentifier(element.name)) continue;
+    if (destructuredPropName(element) === 'messages') {
+      ctx.aliases.set(element.name.text, '');
+    }
+  }
+}
+
+function initBaseFor(ctx, init) {
+  if (!init) return undefined;
+  const { root, segments } = accessPath(init);
+  const base = rootBase(root, ctx.aliases);
+  if (base === undefined) return undefined;
+  return [base, ...segments].filter(Boolean).join('.');
+}
+
+function joinInitBase(initBase, prop) {
+  return initBase ? `${initBase}.${prop}` : prop;
+}
+
+function bindDestructuredElement(ctx, element, initBase, typeNode) {
+  if (ts.isOmittedExpression(element) || !ts.isIdentifier(element.name)) {
+    return;
+  }
+  const prop = destructuredPropName(element);
+  if (prop === null) return;
+  const base =
+    initBase !== undefined
+      ? joinInitBase(initBase, prop)
+      : resolveBindingBase(ctx, typeNode, prop);
+  if (base !== undefined) ctx.aliases.set(element.name.text, base);
+}
+
+function bindGeneralDestructure(ctx, pattern, typeNode, initBase) {
+  for (const element of pattern.elements) {
+    bindDestructuredElement(ctx, element, initBase, typeNode);
+  }
+}
+
+// `const { a, b: c } = <dictionary expr>` or a typed destructured param.
+function bindDestructured(ctx, pattern, typeNode, initializer) {
+  if (!pattern || !ts.isObjectBindingPattern(pattern)) return;
+  const init = initializer ? unwrap(initializer) : undefined;
+  if (init && isUseTranslationCall(init)) {
+    bindHookDestructure(ctx, pattern);
+    return;
+  }
+  bindGeneralDestructure(ctx, pattern, typeNode, initBaseFor(ctx, init));
+}
+
+function aliasFromInitializer(ctx, name, initializer) {
+  const { root, segments } = accessPath(initializer);
+  const base = rootBase(root, ctx.aliases);
+  if (base === undefined) return false;
+  ctx.aliases.set(name, [base, ...segments].filter(Boolean).join('.'));
+  return true;
+}
+
+function bindDeclaration(ctx, node) {
+  if (!node.initializer) return;
+  if (ts.isObjectBindingPattern(node.name)) {
+    bindDestructured(ctx, node.name, node.type, node.initializer);
+    return;
+  }
+  if (!ts.isIdentifier(node.name)) return;
+  const typed = translationBase(node.type);
+  if (typed !== undefined) {
+    ctx.aliases.set(node.name.text, typed);
+    return;
+  }
+  aliasFromInitializer(ctx, node.name.text, node.initializer);
+}
+
+function bindParameter(ctx, node) {
+  if (ts.isIdentifier(node.name)) {
+    const base = translationBase(node.type);
+    if (base !== undefined) ctx.aliases.set(node.name.text, base);
+    return;
+  }
+  bindDestructured(ctx, node.name, node.type, node.initializer);
+}
+
+function visitBindings(ctx, node) {
+  if (ts.isVariableDeclaration(node)) bindDeclaration(ctx, node);
+  if (ts.isParameter(node)) bindParameter(ctx, node);
+  ts.forEachChild(node, (child) => visitBindings(ctx, child));
+}
+
+// Chained aliases (`const u = t.x` after `const t = messages.a`) need
+// extra sweeps; loop until stable (alias depth is tiny in practice).
+function isNewAliasCandidate(ctx, node) {
   return (
-    (ts.isPropertyAccessExpression(parent) && parent.name === node) ||
-    (ts.isPropertyAssignment(parent) && parent.name === node) ||
-    (ts.isPropertySignature(parent) && parent.name === node) ||
-    (ts.isPropertyDeclaration(parent) && parent.name === node) ||
-    (ts.isEnumMember(parent) && parent.name === node) ||
-    (ts.isJsxAttribute(parent) && parent.name === node) ||
-    ts.isQualifiedName(parent) ||
-    ts.isTypeReferenceNode(parent)
+    ts.isVariableDeclaration(node) &&
+    node.initializer &&
+    ts.isIdentifier(node.name) &&
+    !ctx.aliases.has(node.name.text) &&
+    aliasFromInitializer(ctx, node.name.text, node.initializer)
   );
 }
 
-function collectFileUsages(sourceFile, namedTypeMembers) {
-  const aliases = new Map(); // local name -> dictionary base path
-  const usages = new Set();
-
-  const addUsage = (base, segments) => {
-    usages.add([base, ...segments].filter(Boolean).join('.'));
-  };
-
-  const resolveBindingBase = (typeNode, name) => {
-    const direct = translationBase(typeNode);
-    if (direct !== undefined) return direct;
-    const literal = memberBases(
-      typeNode && ts.isTypeLiteralNode(typeNode) ? typeNode.members : undefined,
-    );
-    if (literal.has(name)) return literal.get(name);
-    if (
-      typeNode &&
-      ts.isTypeReferenceNode(typeNode) &&
-      ts.isIdentifier(typeNode.typeName)
-    ) {
-      const members = namedTypeMembers.get(typeNode.typeName.text);
-      if (members?.has(name)) return members.get(name);
-    }
-    return undefined;
-  };
-
-  // `const { a, b: c } = <dictionary expr>` or a typed destructured param.
-  const bindDestructured = (pattern, typeNode, initializer) => {
-    if (!pattern || !ts.isObjectBindingPattern(pattern)) return;
-    const init = initializer ? unwrap(initializer) : undefined;
-    if (init && isUseTranslationCall(init)) {
-      // Only `messages` (and `messages: alias` renames) come from the hook.
-      for (const element of pattern.elements) {
-        if (!ts.isIdentifier(element.name)) continue;
-        const prop = element.propertyName
-          ? propName(element.propertyName)
-          : ts.isIdentifier(element.name)
-            ? element.name.text
-            : null;
-        if (prop === 'messages') aliases.set(element.name.text, '');
-      }
-      return;
-    }
-    let initBase;
-    if (init) {
-      const { root, segments } = accessPath(init);
-      const base = rootBase(root, aliases);
-      if (base !== undefined) {
-        initBase = [base, ...segments].filter(Boolean).join('.');
-      }
-    }
-    for (const element of pattern.elements) {
-      if (ts.isOmittedExpression(element) || !ts.isIdentifier(element.name)) {
-        continue;
-      }
-      const prop = element.propertyName
-        ? propName(element.propertyName)
-        : element.name.text;
-      if (prop === null) continue;
-      const base =
-        initBase !== undefined
-          ? initBase
-            ? `${initBase}.${prop}`
-            : prop
-          : resolveBindingBase(typeNode, prop);
-      if (base !== undefined) aliases.set(element.name.text, base);
-    }
-  };
-
-  const aliasFromInitializer = (name, initializer) => {
-    const { root, segments } = accessPath(initializer);
-    const base = rootBase(root, aliases);
-    if (base === undefined) return false;
-    aliases.set(name, [base, ...segments].filter(Boolean).join('.'));
-    return true;
-  };
-
-  const bindDeclaration = (node) => {
-    if (!node.initializer) return;
-    if (ts.isObjectBindingPattern(node.name)) {
-      bindDestructured(node.name, node.type, node.initializer);
-      return;
-    }
-    if (!ts.isIdentifier(node.name)) return;
-    const typed = translationBase(node.type);
-    if (typed !== undefined) {
-      aliases.set(node.name.text, typed);
-      return;
-    }
-    aliasFromInitializer(node.name.text, node.initializer);
-  };
-
-  const visitBindings = (node) => {
-    if (ts.isVariableDeclaration(node)) bindDeclaration(node);
-    if (ts.isParameter(node)) {
-      if (ts.isIdentifier(node.name)) {
-        const base = translationBase(node.type);
-        if (base !== undefined) aliases.set(node.name.text, base);
-      } else {
-        bindDestructured(node.name, node.type, node.initializer);
-      }
-    }
-    ts.forEachChild(node, visitBindings);
-  };
-  visitBindings(sourceFile);
-
-  // Chained aliases (`const u = t.x` after `const t = messages.a`) need
-  // extra sweeps; loop until stable (alias depth is tiny in practice).
+function sweepAliases(ctx, sourceFile) {
   for (let round = 0; round < 4; round++) {
     let changed = false;
     const sweep = (node) => {
-      if (
-        ts.isVariableDeclaration(node) &&
-        node.initializer &&
-        ts.isIdentifier(node.name) &&
-        !aliases.has(node.name.text) &&
-        aliasFromInitializer(node.name.text, node.initializer)
-      ) {
-        changed = true;
-      }
+      if (isNewAliasCandidate(ctx, node)) changed = true;
       ts.forEachChild(node, sweep);
     };
     sweep(sourceFile);
-    if (!changed) break;
+    if (!changed) return;
   }
+}
 
-  const visitUsages = (node) => {
-    if (
-      ts.isPropertyAccessExpression(node) ||
-      ts.isElementAccessExpression(node)
-    ) {
-      // Only the outermost link of an access chain records a usage —
-      // inner links (`messages.common` inside `messages.common.cancel`)
-      // would otherwise mark whole subtrees as used.
-      const parent = node.parent;
-      const isInnerLink =
-        parent &&
-        (ts.isPropertyAccessExpression(parent) ||
-          ts.isElementAccessExpression(parent)) &&
-        parent.expression === node;
-      if (!isInnerLink) {
-        const target = ts.isElementAccessExpression(node)
-          ? node.expression
-          : node;
-        const { root, segments } = accessPath(target);
-        const base = rootBase(root, aliases);
-        if (base !== undefined) {
-          if (ts.isElementAccessExpression(node)) {
-            const arg = node.argumentExpression
-              ? unwrap(node.argumentExpression)
-              : undefined;
-            if (arg && ts.isStringLiteral(arg)) {
-              addUsage(base, [...segments, arg.text]);
-            } else {
-              addUsage(base, segments);
-            }
-          } else {
-            addUsage(base, segments);
-          }
-        }
-      }
-    }
-    if (
-      ts.isIdentifier(node) &&
-      !isBindingName(node) &&
-      !isMemberName(node) &&
-      !isAccessPart(node)
-    ) {
-      const base = aliases.get(node.text);
-      // Bare (non-member) use of a subtree alias means it was passed
-      // wholesale — every leaf beneath the base is potentially read.
-      // Root aliases ('' base) are ignored: the receiving function's own
-      // Translation-typed parameter accounts for the access.
-      if (base !== undefined && base !== '') usages.add(base);
-    }
-    ts.forEachChild(node, visitUsages);
+function isInnerAccessLink(node) {
+  const parent = node.parent;
+  return (
+    parent !== undefined &&
+    (ts.isPropertyAccessExpression(parent) ||
+      ts.isElementAccessExpression(parent)) &&
+    parent.expression === node
+  );
+}
+
+function accessUsageSegments(node, segments) {
+  if (!ts.isElementAccessExpression(node)) return segments;
+  const arg = node.argumentExpression
+    ? unwrap(node.argumentExpression)
+    : undefined;
+  return arg && ts.isStringLiteral(arg) ? [...segments, arg.text] : segments;
+}
+
+function recordAccessUsage(ctx, node) {
+  // Only the outermost link of an access chain records a usage —
+  // inner links (`messages.common` inside `messages.common.cancel`)
+  // would otherwise mark whole subtrees as used.
+  if (isInnerAccessLink(node)) return;
+  const target = ts.isElementAccessExpression(node) ? node.expression : node;
+  const { root, segments } = accessPath(target);
+  const base = rootBase(root, ctx.aliases);
+  if (base === undefined) return;
+  addUsage(ctx, base, accessUsageSegments(node, segments));
+}
+
+function isDictionaryReference(node) {
+  return (
+    ts.isIdentifier(node) &&
+    !isBindingName(node) &&
+    !isMemberName(node) &&
+    !isAccessPart(node)
+  );
+}
+
+function recordIdentifierUsage(ctx, node) {
+  if (!isDictionaryReference(node)) return;
+  const base = ctx.aliases.get(node.text);
+  // Bare (non-member) use of a subtree alias means it was passed
+  // wholesale — every leaf beneath the base is potentially read.
+  // Root aliases ('' base) are ignored: the receiving function's own
+  // Translation-typed parameter accounts for the access.
+  if (base !== undefined && base !== '') ctx.usages.add(base);
+}
+
+function visitUsageNode(ctx, node) {
+  if (
+    ts.isPropertyAccessExpression(node) ||
+    ts.isElementAccessExpression(node)
+  ) {
+    recordAccessUsage(ctx, node);
+  }
+  recordIdentifierUsage(ctx, node);
+  ts.forEachChild(node, (child) => visitUsageNode(ctx, child));
+}
+
+function collectFileUsages(sourceFile, namedTypeMembers) {
+  const ctx = {
+    aliases: new Map(), // local name -> dictionary base path
+    usages: new Set(),
+    namedTypeMembers,
   };
-  visitUsages(sourceFile);
-
-  return usages;
+  visitBindings(ctx, sourceFile);
+  sweepAliases(ctx, sourceFile);
+  visitUsageNode(ctx, sourceFile);
+  return ctx.usages;
 }
 
 // A leaf is used when a usage path overlaps it in either direction:
@@ -461,6 +556,16 @@ function covers(usage, leaf) {
     leaf.startsWith(`${usage}.`) ||
     usage.startsWith(`${leaf}.`)
   );
+}
+
+function debugCoverage(used, leaves, isUsed) {
+  for (const leaf of leaves) {
+    if (!isUsed(leaf)) continue;
+    const covering = [...used].filter((u) => covers(u, leaf));
+    if (covering.length > 1 || covering[0] !== leaf) {
+      console.log(`DEBUG ${leaf} <- ${covering.join(', ')}`);
+    }
+  }
 }
 
 let failures = 0;
@@ -509,13 +614,7 @@ for (const app of APPS) {
   }
   const isUsed = (leaf) => [...used].some((u) => covers(u, leaf));
   if (process.env.I18N_DEBUG) {
-    for (const leaf of leaves) {
-      if (!isUsed(leaf)) continue;
-      const covering = [...used].filter((u) => covers(u, leaf));
-      if (covering.length > 1 || covering[0] !== leaf) {
-        console.log(`DEBUG ${leaf} <- ${covering.join(', ')}`);
-      }
-    }
+    debugCoverage(used, leaves, isUsed);
   }
   const unused = [...leaves].filter((leaf) => !isUsed(leaf)).toSorted();
   if (unused.length > 0) {

@@ -27,13 +27,16 @@ import {
 import { makeTmpRoot } from './spec-helpers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FOO_TS = 'apps/job-tracker/src/app/foo.ts';
 const toolOf = (job) => path.basename(job.argv[1]);
 
 test('classifyFile routes each file kind to the right tools', () => {
-  assert.deepEqual(
-    [...classifyFile('apps/job-tracker/src/app/foo.ts')].toSorted(),
-    ['biome', 'oxlint', 'prettier', 'secretlint'],
-  );
+  assert.deepEqual([...classifyFile(FOO_TS)].toSorted(), [
+    'biome',
+    'oxlint',
+    'prettier',
+    'secretlint',
+  ]);
   assert.deepEqual([...classifyFile('docs/guide.md')].toSorted(), [
     'prettier',
     'secretlint',
@@ -56,7 +59,7 @@ test('falsification: unknown extensions produce no file checks', () => {
 
 test('planFileChecks emits check-mode commands, never autofix', () => {
   const jobs = planFileChecks([
-    'apps/job-tracker/src/app/foo.ts',
+    FOO_TS,
     'apps/job-tracker/src/app/bar.tsx',
     'docs/guide.md',
   ]);
@@ -117,7 +120,7 @@ test('falsification: no repo gate builds or runs the heavy checks', () => {
 // gate references exists (empty is fine — existence is all the planner
 // checks), plus one changed source file for the file-scoped checks.
 function fakeCommittedTree(t, extraFiles = {}) {
-  const files = { 'apps/job-tracker/src/app/foo.ts': 'export {};\n' };
+  const files = { [FOO_TS]: 'export {};\n' };
   for (const gate of REPO_GATES) {
     for (const arg of gate.argv.slice(1)) {
       if (
@@ -136,7 +139,7 @@ function fakeCommittedTree(t, extraFiles = {}) {
 
 test('regression: every job is pinned to the committed tree, not the working tree', (t) => {
   const tree = fakeCommittedTree(t);
-  const jobs = planJobs(['apps/job-tracker/src/app/foo.ts'], tree);
+  const jobs = planJobs([FOO_TS], tree);
   assert.ok(jobs.length > REPO_GATES.length);
   for (const job of jobs) {
     assert.equal(
@@ -172,7 +175,7 @@ test('regression: repo gates re-root script paths at the given tree', (t) => {
 
 test('gates whose scripts are not committed are skipped, not run from the working tree', (t) => {
   const tree = makeTmpRoot('pretree-bare-', {
-    'apps/job-tracker/src/app/foo.ts': 'export {};\n',
+    [FOO_TS]: 'export {};\n',
   });
   t.after(() => rmSync(tree, { recursive: true, force: true }));
   const names = repoGates(tree).map((g) => g.name);

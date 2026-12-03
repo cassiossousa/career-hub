@@ -38,11 +38,7 @@ function rewriteToRoute(rewrite) {
   return { src: rewrite.source, dest: rewrite.destination };
 }
 
-function packageApp(app) {
-  const appDir = path.join(ROOT, 'apps', app);
-  const distDir = path.join(appDir, 'dist');
-  const vercelJsonPath = path.join(appDir, 'vercel.json');
-
+function assertAppBuilt(app, distDir, vercelJsonPath) {
   if (!existsSync(vercelJsonPath)) {
     fail(`Missing ${vercelJsonPath}`);
   }
@@ -51,7 +47,16 @@ function packageApp(app) {
       `Missing build output for ${app}: run \`npm run build --workspace ${app}\` first`,
     );
   }
+}
 
+function isValidRewrite(rewrite) {
+  return (
+    typeof rewrite?.source === 'string' &&
+    typeof rewrite?.destination === 'string'
+  );
+}
+
+function parseRewrites(app, vercelJsonPath) {
   const vercelJson = JSON.parse(readFileSync(vercelJsonPath, 'utf8'));
   const rewrites = Array.isArray(vercelJson.rewrites)
     ? vercelJson.rewrites
@@ -67,26 +72,24 @@ function packageApp(app) {
     fail(`${app}: expected at most one SPA fallback rewrite to /index.html`);
   }
   for (const rewrite of rewrites) {
-    if (
-      typeof rewrite?.source !== 'string' ||
-      typeof rewrite?.destination !== 'string'
-    ) {
+    if (!isValidRewrite(rewrite)) {
       fail(
         `Invalid rewrite entry in ${vercelJsonPath}: ${JSON.stringify(rewrite)}`,
       );
     }
   }
+  return { spaFallbacks, earlyRewrites };
+}
 
-  const outputDir = path.join(appDir, '.vercel', 'output');
-  const staticDir = path.join(outputDir, 'static');
-  rmSync(outputDir, { recursive: true, force: true });
-  mkdirSync(staticDir, { recursive: true });
+function copyDistToStatic(distDir, staticDir) {
   for (const entry of readdirSync(distDir)) {
     cpSync(path.join(distDir, entry), path.join(staticDir, entry), {
       recursive: true,
     });
   }
+}
 
+function writeRoutes(outputDir, spaFallbacks, earlyRewrites) {
   const routes = [
     ...earlyRewrites.map(rewriteToRoute),
     { handle: 'filesystem' },
@@ -97,6 +100,22 @@ function packageApp(app) {
     `${JSON.stringify({ version: 3, routes }, null, 2)}\n`,
     'utf8',
   );
+}
+
+function packageApp(app) {
+  const appDir = path.join(ROOT, 'apps', app);
+  const distDir = path.join(appDir, 'dist');
+  const vercelJsonPath = path.join(appDir, 'vercel.json');
+
+  assertAppBuilt(app, distDir, vercelJsonPath);
+  const { spaFallbacks, earlyRewrites } = parseRewrites(app, vercelJsonPath);
+
+  const outputDir = path.join(appDir, '.vercel', 'output');
+  const staticDir = path.join(outputDir, 'static');
+  rmSync(outputDir, { recursive: true, force: true });
+  mkdirSync(staticDir, { recursive: true });
+  copyDistToStatic(distDir, staticDir);
+  writeRoutes(outputDir, spaFallbacks, earlyRewrites);
 
   console.log(`Packaged ${app}: ${path.relative(ROOT, outputDir)}`);
 }

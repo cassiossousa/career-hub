@@ -4,6 +4,8 @@ import { LOCALE_STORAGE_KEY } from '../i18n/localeStorageKey';
 import { TranslationProvider } from '../i18n/Provider';
 import LanguageSwitcher from './LanguageSwitcher';
 
+const ARIA_PRESSED = 'aria-pressed';
+
 function setupSwitcher(onLocaleChange = jest.fn()) {
   render(
     <TranslationProvider onLocaleChange={onLocaleChange}>
@@ -30,8 +32,8 @@ describe('LanguageSwitcher', () => {
       name: 'Switch to Portuguese',
     });
 
-    expect(english).toHaveAttribute('aria-pressed', 'true');
-    expect(portuguese).toHaveAttribute('aria-pressed', 'false');
+    expect(english).toHaveAttribute(ARIA_PRESSED, 'true');
+    expect(portuguese).toHaveAttribute(ARIA_PRESSED, 'false');
 
     fireEvent.click(portuguese);
     expect(onLocaleChange).toHaveBeenCalledWith('pt-BR');
@@ -46,6 +48,6 @@ describe('LanguageSwitcher', () => {
 
     expect(
       screen.getByRole('button', { name: 'Mudar para português' }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    ).toHaveAttribute(ARIA_PRESSED, 'true');
   });
 });

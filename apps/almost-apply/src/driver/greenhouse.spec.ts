@@ -9,6 +9,7 @@ import {
   type ReportMessage,
   resetDriverSpecDom,
   restoreDriverSpecDom,
+  type SentReport,
 } from '../specHelpers';
 import { runGreenhouseFill } from './greenhouse';
 
@@ -69,6 +70,53 @@ const GREENHOUSE_FORM = `
     <button type="submit">Submit application</button>
   </form>`;
 
+const APPLY_URL = 'https://job-boards.greenhouse.io/figma/jobs/5426468004';
+
+function filledKeys(sent: SentReport[]): string[] {
+  return sent.flatMap((r) => (r.filled ?? []).map((f) => f.key));
+}
+
+function missedKeys(sent: SentReport[]): string[] {
+  return sent.flatMap((r) => (r.missed ?? []).map((m) => m.key));
+}
+
+function expectFieldValue(selector: string, value: string): void {
+  expect(
+    document.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)
+      ?.value,
+  ).toBe(value);
+}
+
+function greenhouseFill(): ActiveFill {
+  return makeActiveFill({
+    runId: 11,
+    provider: 'greenhouse',
+    applyUrl: APPLY_URL,
+    slots: {
+      first_name: 'Ada',
+      last_name: 'Lovelace',
+      email: 'ada@example.com',
+      phone: '+5511999999999',
+      location: 'São Paulo',
+      linkedin: 'https://linkedin.com/in/ada',
+      website: 'https://ada.dev',
+    },
+    formFields: [
+      makeFormField({
+        key: 'why_figma',
+        label: 'Why do you want to join Figma?',
+      }),
+    ],
+    proposedAnswers: {
+      why_figma: {
+        source: 'resume',
+        confidence: 0.9,
+        value: 'To design with Figmates.',
+      },
+    },
+  });
+}
+
 beforeAll(installCssEscape);
 
 beforeEach(() => {
@@ -83,6 +131,17 @@ async function drive(active: ActiveFill): Promise<void> {
   await run;
 }
 
+const EXPECTED_FILLED_KEYS = [
+  'first_name',
+  'last_name',
+  'email',
+  'phone',
+  'candidate-location',
+  'question_12497118004',
+  'question_12497119004',
+  'question_12497120004',
+];
+
 describe('runGreenhouseFill — real Greenhouse form structure', () => {
   it('fills every matchable field and reports done without clicking submit', async () => {
     const submitSpy = jest.fn();
@@ -91,74 +150,32 @@ describe('runGreenhouseFill — real Greenhouse form structure', () => {
       .querySelector('button[type="submit"]')
       ?.addEventListener('click', submitSpy);
 
-    await drive(
-      makeActiveFill({
-        runId: 11,
-        provider: 'greenhouse',
-        applyUrl: 'https://job-boards.greenhouse.io/figma/jobs/5426468004',
-        slots: {
-          first_name: 'Ada',
-          last_name: 'Lovelace',
-          email: 'ada@example.com',
-          phone: '+5511999999999',
-          location: 'São Paulo',
-          linkedin: 'https://linkedin.com/in/ada',
-          website: 'https://ada.dev',
-        },
-        formFields: [
-          makeFormField({
-            key: 'why_figma',
-            label: 'Why do you want to join Figma?',
-          }),
-        ],
-        proposedAnswers: {
-          why_figma: {
-            source: 'resume',
-            confidence: 0.9,
-            value: 'To design with Figmates.',
-          },
-        },
-      }),
-    );
+    await drive(greenhouseFill());
 
     const sent = driverReports(sendMessage);
     expect(sent.at(-1)?.done).toBe(true);
     expect(sent.at(-1)?.pageCount).toBe(1);
 
-    const filledKeys = sent.flatMap((r) => (r.filled ?? []).map((f) => f.key));
-    for (const key of [
-      'first_name',
-      'last_name',
-      'email',
-      'phone',
-      'candidate-location',
-      'question_12497118004',
-      'question_12497119004',
-      'question_12497120004',
-    ]) {
-      expect(filledKeys).toContain(key);
+    const filled = filledKeys(sent);
+    for (const key of EXPECTED_FILLED_KEYS) {
+      expect(filled).toContain(key);
     }
 
-    expect(document.querySelector<HTMLInputElement>('#first_name')?.value).toBe(
-      'Ada',
-    );
-    expect(document.querySelector<HTMLInputElement>('#email')?.value).toBe(
-      'ada@example.com',
-    );
-    expect(
-      document.querySelector<HTMLTextAreaElement>('#question_12497120004')
-        ?.value,
-    ).toBe('To design with Figmates.');
+    expectFieldValue('#first_name', 'Ada');
+    expectFieldValue('#email', 'ada@example.com');
+    expectFieldValue('#question_12497120004', 'To design with Figmates.');
 
     // File inputs and unanswered customs are reported as missed, not filled.
-    const missedKeys = sent.flatMap((r) => (r.missed ?? []).map((m) => m.key));
-    expect(missedKeys).toContain('resume');
-    expect(missedKeys).toContain('g-recaptcha-response-100000');
+    const missed = missedKeys(sent);
+    expect(missed).toContain('resume');
+    expect(missed).toContain('g-recaptcha-response-100000');
 
     // Neither Apply nor Submit application was ever clicked.
     expect(submitSpy).not.toHaveBeenCalled();
   });
+});
 
+describe('runGreenhouseFill — login wall', () => {
   it('reports a blocker and fills nothing on a login wall', async () => {
     window.history.pushState({}, '', '/users/sign_in');
     document.body.innerHTML = GREENHOUSE_FORM;
@@ -167,7 +184,7 @@ describe('runGreenhouseFill — real Greenhouse form structure', () => {
       makeActiveFill({
         runId: 11,
         provider: 'greenhouse',
-        applyUrl: 'https://job-boards.greenhouse.io/figma/jobs/5426468004',
+        applyUrl: APPLY_URL,
         slots: { email: 'a@b.c' },
       }),
     );
@@ -176,6 +193,6 @@ describe('runGreenhouseFill — real Greenhouse form structure', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]?.done).toBe(false);
     expect(sent[0]?.blocker).toContain('login required');
-    expect(document.querySelector<HTMLInputElement>('#email')?.value).toBe('');
+    expectFieldValue('#email', '');
   });
 });

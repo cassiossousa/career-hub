@@ -63,7 +63,7 @@ describe('canonicalSkillName', () => {
   });
 });
 
-describe('collectSkillGroups', () => {
+describe('collectSkillGroups from roles', () => {
   it('returns every category with empty items when nothing is mentioned', () => {
     const groups = collectSkillGroups([]);
 
@@ -84,7 +84,9 @@ describe('collectSkillGroups', () => {
     expect(skillItems(groups, 'frontend')).toEqual(['Preact', 'React']);
     expect(skillItems(groups, 'backend')).toEqual(['Preact']);
   });
+});
 
+describe('collectSkillGroups from projects', () => {
   it('collects project technologies into their resolved category', () => {
     const groups = collectSkillGroups(
       [],

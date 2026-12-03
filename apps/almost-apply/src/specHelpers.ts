@@ -42,6 +42,8 @@ export function makeFormField(overrides: Partial<FormField> = {}): FormField {
   };
 }
 
+const FIXED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
+
 export function makeActiveFill(opts: {
   runId: number;
   provider: string;
@@ -52,7 +54,7 @@ export function makeActiveFill(opts: {
 }): ActiveFill {
   return {
     runId: opts.runId,
-    startedAt: '2026-01-01T00:00:00.000Z',
+    startedAt: FIXED_TIMESTAMP,
     plan: {
       applyUrl: opts.applyUrl,
       slots: opts.slots ?? {},
@@ -68,8 +70,8 @@ export function makeActiveFill(opts: {
         result: null,
         artifacts: {},
         error: null,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        updatedAt: '2026-01-01T00:00:00.000Z',
+        createdAt: FIXED_TIMESTAMP,
+        updatedAt: FIXED_TIMESTAMP,
         submittedAt: null,
       },
     },

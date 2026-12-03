@@ -40,6 +40,69 @@ export interface PdfViewerProps {
  * `@media print`, so only the document reaches the page. Domain viewers
  * (e.g. `ResumePdfViewer`) supply the content.
  */
+function PrintButton({ label }: { label: string }) {
+  return (
+    <Stack direction="row" sx={{ mb: 1, justifyContent: 'flex-start' }}>
+      <Button
+        variant="outlined"
+        size="small"
+        onClick={() => {
+          window.print();
+        }}
+      >
+        {label}
+      </Button>
+    </Stack>
+  );
+}
+
+function PagedContent({ children }: { children: ReactNode }) {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '24px',
+        '@media print': { gap: 0 },
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+
+function SinglePage({
+  children,
+  pageSx,
+}: {
+  children?: ReactNode;
+  pageSx?: SystemStyleObject<Theme> | undefined;
+}) {
+  return (
+    <Paper
+      className={RESUME_PRINT_CLASS}
+      component="article"
+      variant="outlined"
+      square
+      elevation={0}
+      // Array form: MUI merges items per-property, so a consumer
+      // `pageSx['@media print']` block can no longer clobber the
+      // print chrome resets in `resumePrintPageSx` (a plain spread
+      // would replace the whole '@media print' key).
+      sx={[
+        {
+          width: '100%',
+          p: { xs: 2.5, sm: 4 },
+        },
+        resumePrintPageSx,
+        ...(pageSx ? [pageSx] : []),
+      ]}
+    >
+      <Stack spacing={3}>{children}</Stack>
+    </Paper>
+  );
+}
+
 export function PdfViewer({
   printLabel,
   children,
@@ -49,52 +112,11 @@ export function PdfViewer({
   return (
     <>
       <GlobalStyles styles={resumePrintGlobalStyles} />
-      {printLabel ? (
-        <Stack direction="row" sx={{ mb: 1, justifyContent: 'flex-start' }}>
-          <Button
-            variant="outlined"
-            size="small"
-            onClick={() => {
-              window.print();
-            }}
-          >
-            {printLabel}
-          </Button>
-        </Stack>
-      ) : null}
+      {printLabel ? <PrintButton label={printLabel} /> : null}
       {pagedContent ? (
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '24px',
-            '@media print': { gap: 0 },
-          }}
-        >
-          {pagedContent}
-        </Box>
+        <PagedContent>{pagedContent}</PagedContent>
       ) : (
-        <Paper
-          className={RESUME_PRINT_CLASS}
-          component="article"
-          variant="outlined"
-          square
-          elevation={0}
-          // Array form: MUI merges items per-property, so a consumer
-          // `pageSx['@media print']` block can no longer clobber the
-          // print chrome resets in `resumePrintPageSx` (a plain spread
-          // would replace the whole '@media print' key).
-          sx={[
-            {
-              width: '100%',
-              p: { xs: 2.5, sm: 4 },
-            },
-            resumePrintPageSx,
-            ...(pageSx ? [pageSx] : []),
-          ]}
-        >
-          <Stack spacing={3}>{children}</Stack>
-        </Paper>
+        <SinglePage pageSx={pageSx}>{children}</SinglePage>
       )}
     </>
   );

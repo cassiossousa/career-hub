@@ -1,0 +1,10 @@
+# Baseline for scripts/check-data-literals.mjs — ratchet only.
+# Format: relpath=count (count = offending module-level literals in the file).
+# Adding entries or raising counts is forbidden; reducing a count requires
+# updating the entry here in the same change (the gate prints "shrink the
+# baseline" when counts drop).
+apps/almost-apply/e2e/fixtures/applyRunData.ts=2
+apps/almost-apply/src/lib/fakeIdentity.ts=1
+apps/almost-apply/src/lib/fillEngine.ts=1
+apps/job-tracker/src/services/types/application.ts=1
+packages/ui/theme/tokens.ts=1

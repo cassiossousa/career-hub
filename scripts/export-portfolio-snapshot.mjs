@@ -27,22 +27,33 @@ async function fetchJson(route) {
   return response.json();
 }
 
-function assertSiteShape(site) {
-  if (
-    !site ||
-    typeof site !== 'object' ||
-    !site.documents ||
-    typeof site.documents !== 'object' ||
-    Array.isArray(site.documents) ||
-    Object.keys(site.documents).length === 0
-  ) {
-    throw new Error('/api/portfolio/site returned an unexpected shape');
-  }
-  for (const [locale, doc] of Object.entries(site.documents)) {
+const SITE_SHAPE_ERROR = '/api/portfolio/site returned an unexpected shape';
+
+function assertDocumentBasics(documents) {
+  for (const [locale, doc] of Object.entries(documents)) {
     if (!doc || typeof doc !== 'object' || !doc.basics) {
       throw new Error(`/api/portfolio/site document "${locale}" is malformed`);
     }
   }
+}
+
+function assertDocumentsShape(documents) {
+  if (
+    typeof documents !== 'object' ||
+    documents === null ||
+    Array.isArray(documents) ||
+    Object.keys(documents).length === 0
+  ) {
+    throw new Error(SITE_SHAPE_ERROR);
+  }
+  assertDocumentBasics(documents);
+}
+
+function assertSiteShape(site) {
+  if (!site || typeof site !== 'object' || !site.documents) {
+    throw new Error(SITE_SHAPE_ERROR);
+  }
+  assertDocumentsShape(site.documents);
 }
 
 function assertProjectsShape(payload) {
@@ -64,26 +75,94 @@ function snapshotPath(locale) {
 // already lossily corrupted upstream. Either must never reach the snapshot.
 const MOJIBAKE_PAIR = /[\u00C0-\u00FF][\u0080-\u00BF]/;
 
+function assertCleanString(value, trail) {
+  if (value.includes('�') || MOJIBAKE_PAIR.test(value)) {
+    throw new Error(
+      `mojibake or replacement char detected at ${trail}: ${JSON.stringify(value.slice(0, 80))}`,
+    );
+  }
+}
+
+function assertCleanArray(value, trail) {
+  value.forEach((item, i) => {
+    assertCleanUnicode(item, `${trail}[${i}]`);
+  });
+}
+
+function assertCleanObject(value, trail) {
+  for (const [key, item] of Object.entries(value)) {
+    assertCleanUnicode(item, trail ? `${trail}.${key}` : key);
+  }
+}
+
 export function assertCleanUnicode(value, trail = '') {
   if (typeof value === 'string') {
-    if (value.includes('�') || MOJIBAKE_PAIR.test(value)) {
-      throw new Error(
-        `mojibake or replacement char detected at ${trail}: ${JSON.stringify(value.slice(0, 80))}`,
-      );
-    }
+    assertCleanString(value, trail);
     return;
   }
   if (Array.isArray(value)) {
-    value.forEach((item, i) => {
-      assertCleanUnicode(item, `${trail}[${i}]`);
-    });
+    assertCleanArray(value, trail);
     return;
   }
   if (value && typeof value === 'object') {
-    for (const [key, item] of Object.entries(value)) {
-      assertCleanUnicode(item, trail ? `${trail}.${key}` : key);
+    assertCleanObject(value, trail);
+  }
+}
+
+function buildSnapshots(site, github, locales) {
+  const generatedAt = new Date().toISOString();
+  return locales.map((locale) => ({
+    path: snapshotPath(locale),
+    data: {
+      locale,
+      generatedAt,
+      document: site.documents[locale],
+      projects: github.projects,
+    },
+  }));
+}
+
+async function readSnapshot(file) {
+  return fs
+    .readFile(file, 'utf8')
+    .then((text) => JSON.parse(text))
+    .catch(() => null);
+}
+
+// generatedAt is a write timestamp — drift check compares content only.
+function snapshotContentDiffers(existing, data) {
+  const expected = { ...data };
+  const actual = { ...existing };
+  delete expected.generatedAt;
+  delete actual.generatedAt;
+  return JSON.stringify(actual) !== JSON.stringify(expected);
+}
+
+async function checkSnapshots(snapshots, locales) {
+  let stale = false;
+  for (const { path: file, data } of snapshots) {
+    const existing = await readSnapshot(file);
+    if (snapshotContentDiffers(existing, data)) {
+      console.error(
+        `${path.relative(REPO_ROOT, file)} is stale — run ` +
+          '`npm run export:portfolio-snapshot`',
+      );
+      stale = true;
     }
   }
+  if (stale) process.exit(1);
+  console.log(`portfolio snapshots up to date (${locales.join(', ')})`);
+}
+
+async function writeSnapshots(snapshots, projectCount) {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  for (const { path: file, data } of snapshots) {
+    await fs.writeFile(file, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  }
+  const written = snapshots
+    .map(({ path: file }) => path.relative(REPO_ROOT, file))
+    .join(', ');
+  console.log(`wrote ${written} (${projectCount} projects)`);
 }
 
 async function main() {
@@ -97,50 +176,12 @@ async function main() {
   assertCleanUnicode(github.projects, 'projects');
 
   const locales = Object.keys(site.documents).toSorted();
-  const generatedAt = new Date().toISOString();
-  const snapshots = locales.map((locale) => ({
-    path: snapshotPath(locale),
-    data: {
-      locale,
-      generatedAt,
-      document: site.documents[locale],
-      projects: github.projects,
-    },
-  }));
-
+  const snapshots = buildSnapshots(site, github, locales);
   if (CHECK) {
-    // generatedAt is a write timestamp — drift check compares content only.
-    let stale = false;
-    for (const { path: file, data } of snapshots) {
-      const existing = await fs
-        .readFile(file, 'utf8')
-        .then((text) => JSON.parse(text))
-        .catch(() => null);
-      const expected = { ...data };
-      const actual = { ...existing };
-      delete expected.generatedAt;
-      delete actual.generatedAt;
-      if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-        console.error(
-          `${path.relative(REPO_ROOT, file)} is stale — run ` +
-            '`npm run export:portfolio-snapshot`',
-        );
-        stale = true;
-      }
-    }
-    if (stale) process.exit(1);
-    console.log(`portfolio snapshots up to date (${locales.join(', ')})`);
+    await checkSnapshots(snapshots, locales);
     return;
   }
-
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  for (const { path: file, data } of snapshots) {
-    await fs.writeFile(file, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
-  }
-  const written = snapshots
-    .map(({ path: file }) => path.relative(REPO_ROOT, file))
-    .join(', ');
-  console.log(`wrote ${written} (${github.projects.length} projects)`);
+  await writeSnapshots(snapshots, github.projects.length);
 }
 
 if (

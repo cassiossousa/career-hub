@@ -5,8 +5,19 @@ import { useState } from 'react';
 import { expectNoA11yViolations } from '../testkit/a11y';
 import { OptionGroup } from './OptionGroup';
 
-const OPTIONS = ['alpha', 'beta', 'gamma'] as const;
+const ALPHA = 'alpha';
+const BETA = 'beta';
+const GAMMA = 'gamma';
+const OPTIONS = [ALPHA, BETA, GAMMA] as const;
 type Option = (typeof OPTIONS)[number];
+
+function optionLabel(option: Option): string {
+  return `Label ${option}`;
+}
+
+function getOption(option: Option) {
+  return screen.getByLabelText(optionLabel(option));
+}
 
 function Harness({ initial = [] as Option[] }: { initial?: Option[] }) {
   const [selected, setSelected] = useState<Option[]>(initial);
@@ -26,27 +37,27 @@ describe('OptionGroup', () => {
     render(<Harness />);
     expect(screen.getByText('Pick options')).toBeInTheDocument();
     for (const option of OPTIONS) {
-      expect(screen.getByLabelText(`Label ${option}`)).toBeInTheDocument();
+      expect(getOption(option)).toBeInTheDocument();
     }
   });
 
   it('checks preselected options', () => {
-    render(<Harness initial={['beta']} />);
-    expect(screen.getByLabelText('Label beta')).toBeChecked();
-    expect(screen.getByLabelText('Label alpha')).not.toBeChecked();
+    render(<Harness initial={[BETA]} />);
+    expect(getOption(BETA)).toBeChecked();
+    expect(getOption(ALPHA)).not.toBeChecked();
   });
 
   it('toggles options on and off', async () => {
     const user = userEvent.setup();
-    render(<Harness initial={['alpha']} />);
+    render(<Harness initial={[ALPHA]} />);
 
-    await user.click(screen.getByLabelText('Label gamma'));
-    expect(screen.getByLabelText('Label gamma')).toBeChecked();
-    expect(screen.getByLabelText('Label alpha')).toBeChecked();
+    await user.click(getOption(GAMMA));
+    expect(getOption(GAMMA)).toBeChecked();
+    expect(getOption(ALPHA)).toBeChecked();
 
-    await user.click(screen.getByLabelText('Label alpha'));
-    expect(screen.getByLabelText('Label alpha')).not.toBeChecked();
-    expect(screen.getByLabelText('Label gamma')).toBeChecked();
+    await user.click(getOption(ALPHA));
+    expect(getOption(ALPHA)).not.toBeChecked();
+    expect(getOption(GAMMA)).toBeChecked();
   });
 
   it('has no axe violations', async () => {

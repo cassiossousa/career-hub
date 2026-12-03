@@ -92,6 +92,15 @@ export function classifyFile(file) {
   return new Set();
 }
 
+function jobsForTool(tool, toolFiles, tools, root) {
+  const { bin, checkArgs } = tools[tool];
+  return chunkFiles(toolFiles).map((chunk) => ({
+    name: `${tool} (${chunk.length} file${chunk.length === 1 ? '' : 's'})`,
+    argv: [NODE, bin, ...checkArgs, ...chunk],
+    cwd: root,
+  }));
+}
+
 export function planFileChecks(files, root = ROOT) {
   const tools = fileTools(root);
   const byTool = new Map();
@@ -102,26 +111,15 @@ export function planFileChecks(files, root = ROOT) {
       byTool.set(tool, list);
     }
   }
-  const jobs = [];
-  for (const [tool, toolFiles] of byTool) {
-    const { bin, checkArgs } = tools[tool];
-    for (const chunk of chunkFiles(toolFiles)) {
-      jobs.push({
-        name: `${tool} (${chunk.length} file${chunk.length === 1 ? '' : 's'})`,
-        argv: [NODE, bin, ...checkArgs, ...chunk],
-        cwd: root,
-      });
-    }
-  }
-  return jobs;
+  return [...byTool].flatMap(([tool, toolFiles]) =>
+    jobsForTool(tool, toolFiles, tools, root),
+  );
 }
 
 // Repo-wide gates — all measured <5s each on Windows; run in parallel.
 // Deliberately excludes anything >~5s or anything that builds.
-export function repoGates(root = ROOT) {
-  const nm = (...parts) => path.join(root, 'node_modules', ...parts);
-  const script = (...parts) => path.join(root, ...parts);
-  const gates = [
+function toolchainGates(nm, script) {
+  return [
     {
       name: 'types (tsc -b)',
       argv: [NODE, nm('typescript', 'bin', 'tsc'), '-b'],
@@ -148,6 +146,11 @@ export function repoGates(root = ROOT) {
         script('apps', 'job-tracker', 'scripts', 'check-mock-contract.mjs'),
       ],
     },
+  ];
+}
+
+function scriptCheckGates(script) {
+  return [
     {
       name: 'vocab',
       argv: [NODE, script('scripts', 'check-vocab.mjs')],
@@ -164,47 +167,64 @@ export function repoGates(root = ROOT) {
       name: 'data-literals',
       argv: [NODE, script('scripts', 'check-data-literals.mjs')],
     },
-    {
-      name: 'clones (jscpd)',
-      argv: [
-        NODE,
-        nm('jscpd', 'run-jscpd.js'),
-        'apps/professional-portfolio/src',
-        'apps/professional-portfolio/e2e',
-        'apps/professional-portfolio/scripts',
-        'apps/job-tracker/src',
-        'apps/job-tracker/e2e',
-        'apps/almost-apply/src',
-        'apps/almost-apply/e2e',
-        'packages/ui',
-        'packages/i18n',
+  ];
+}
+
+function jscpdGate(nm) {
+  return {
+    name: 'clones (jscpd)',
+    argv: [
+      NODE,
+      nm('jscpd', 'run-jscpd.js'),
+      'apps/professional-portfolio/src',
+      'apps/professional-portfolio/e2e',
+      'apps/professional-portfolio/scripts',
+      'apps/job-tracker/src',
+      'apps/job-tracker/e2e',
+      'apps/almost-apply/src',
+      'apps/almost-apply/e2e',
+      'packages/ui',
+      'packages/i18n',
+      'scripts',
+      '--min-lines',
+      '5',
+      '--min-tokens',
+      '40',
+      '--ignore',
+      '**/services/api/generated/**',
+      '--ignore',
+      '**/data/portfolio.snapshot.*.json',
+      '--reporters',
+      'console',
+      '--exit-code',
+      '1',
+    ],
+  };
+}
+
+function bloatGate(script) {
+  return {
+    name: 'bloat (depcruise)',
+    argv: [
+      NODE,
+      script(
+        'apps',
+        'professional-portfolio',
         'scripts',
-        '--min-lines',
-        '5',
-        '--min-tokens',
-        '40',
-        '--ignore',
-        '**/services/api/generated/**',
-        '--ignore',
-        '**/data/portfolio.snapshot.*.json',
-        '--reporters',
-        'console',
-        '--exit-code',
-        '1',
-      ],
-    },
-    {
-      name: 'bloat (depcruise)',
-      argv: [
-        NODE,
-        script(
-          'apps',
-          'professional-portfolio',
-          'scripts',
-          'audit-react-bloat.mjs',
-        ),
-      ],
-    },
+        'audit-react-bloat.mjs',
+      ),
+    ],
+  };
+}
+
+export function repoGates(root = ROOT) {
+  const nm = (...parts) => path.join(root, 'node_modules', ...parts);
+  const script = (...parts) => path.join(root, ...parts);
+  const gates = [
+    ...toolchainGates(nm, script),
+    ...scriptCheckGates(script),
+    jscpdGate(nm),
+    bloatGate(script),
   ];
   // A gate whose script file is absent from the checked tree references
   // code that was never committed — skip it rather than check the working
@@ -280,7 +300,7 @@ export function createCommittedWorktree(repoRoot = ROOT) {
   return dir;
 }
 
-export function removeCommittedWorktree(dir, repoRoot = ROOT) {
+function unlinkNodeModulesLinks(dir) {
   // Junctions must go before `git worktree remove`: on Windows git's
   // recursive delete follows them and would wipe the REAL node_modules
   // they point at. rmdir on a junction removes the link itself.
@@ -292,6 +312,9 @@ export function removeCommittedWorktree(dir, repoRoot = ROOT) {
       // absent or not a link — nothing to unlink
     }
   }
+}
+
+function removeWorktreeEntry(dir, repoRoot) {
   try {
     git(['worktree', 'remove', '--force', dir], repoRoot);
   } catch {
@@ -301,6 +324,11 @@ export function removeCommittedWorktree(dir, repoRoot = ROOT) {
       // best-effort cleanup; a stale admin entry is pruned next run
     }
   }
+}
+
+export function removeCommittedWorktree(dir, repoRoot = ROOT) {
+  unlinkNodeModulesLinks(dir);
+  removeWorktreeEntry(dir, repoRoot);
 }
 
 const JOB_TIMEOUT_MS = 120_000;
@@ -334,6 +362,18 @@ function runJob(job) {
   });
 }
 
+// Prints one job result; returns true when the job failed.
+function reportJobResult(r) {
+  if (r.code === 0) {
+    console.log(`ok    ${r.job.name} (${r.ms}ms)`);
+    return false;
+  }
+  console.log(`FAIL  ${r.job.name} (${r.ms}ms)`);
+  const tail = r.out.trim().split('\n').slice(-15).join('\n');
+  if (tail) console.log(tail);
+  return true;
+}
+
 async function main() {
   const files = changedFiles();
   const tree = createCommittedWorktree();
@@ -346,17 +386,7 @@ async function main() {
     );
     const results = await Promise.all(jobs.map(runJob));
     results.sort((a, b) => a.job.name.localeCompare(b.job.name));
-    let failed = 0;
-    for (const r of results) {
-      if (r.code === 0) {
-        console.log(`ok    ${r.job.name} (${r.ms}ms)`);
-      } else {
-        failed += 1;
-        console.log(`FAIL  ${r.job.name} (${r.ms}ms)`);
-        const tail = r.out.trim().split('\n').slice(-15).join('\n');
-        if (tail) console.log(tail);
-      }
-    }
+    const failed = results.filter(reportJobResult).length;
     if (failed > 0) {
       console.log(`${failed} check(s) failed — fix before pushing`);
       process.exitCode = 1;

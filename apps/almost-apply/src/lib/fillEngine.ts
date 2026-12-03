@@ -1,11 +1,14 @@
 /**
  * DOM-side fill engine for the Sólides application wizard.
  *
- * Ports the backend's canonical-slot heuristics
- * (job-tracker-api `domain/apply_answer_slots.py`) and adds pt-BR
- * patterns, since the Sólides wizard is Portuguese. Everything here is
- * pure DOM + string logic so it stays unit-testable under jsdom.
+ * Slot matching consumes the shared contract owned by job-tracker-api
+ * (`domain/apply_slot_rules.json`, mirrored to `applySlotRules.json` by
+ * `scripts/sync-slot-rules.mjs`) and adds nothing local except the
+ * extension-only NEVER_FILL social denylist. Everything here is pure DOM +
+ * string logic so it stays unit-testable under jsdom.
  */
+
+import slotRulesJson from './applySlotRules.json';
 
 export const DOM_FIELD_KINDS = [
   'text',
@@ -43,159 +46,86 @@ function normalize(value: string): string {
     .replace(/[^a-z0-9]+/g, '');
 }
 
-/** Ordered (normalized pattern -> canonical slot); first match wins. */
-const SLOT_PATTERNS: ReadonlyArray<readonly [string, string]> = [
-  ['primeironome', 'first_name'],
-  ['firstname', 'first_name'],
-  ['givenname', 'first_name'],
-  ['sobrenome', 'last_name'],
-  ['ultimonome', 'last_name'],
-  ['lastname', 'last_name'],
-  ['familyname', 'last_name'],
-  ['surname', 'last_name'],
-  // 'pronome'/'pronouns' contain 'nome' — they must precede full_name.
-  ['pronome', 'pronouns'],
-  ['pronouns', 'pronouns'],
-  ['nomecompleto', 'full_name'],
-  ['fullname', 'full_name'],
-  ['nome', 'full_name'],
-  ['name', 'full_name'],
-  // "Email secundário" resolves its own slot BEFORE generic 'email' claims it.
-  ['emailsecundario', 'secondary_email'],
-  ['secondaryemail', 'secondary_email'],
-  ['email', 'email'],
-  ['telefone', 'phone'],
-  ['celular', 'phone'],
-  ['phone', 'phone'],
-  ['mobile', 'phone'],
-  ['telephone', 'phone'],
-  ['cpf', 'cpf'],
-  ['cidade', 'location'],
-  ['city', 'location'],
-  ['localizacao', 'location'],
-  ['location', 'location'],
-  ['linkedin', 'linkedin'],
-  ['github', 'github'],
-  ['site', 'website'],
-  ['portfolio', 'website'],
-  ['website', 'website'],
-  ['autorizacao', 'work_authorization'],
-  ['authorizedtowork', 'work_authorization'],
-  ['workauthorization', 'work_authorization'],
-  ['eligibletowork', 'work_authorization'],
-  ['elegivel', 'work_authorization'],
-  ['visto', 'sponsorship'],
-  ['visa', 'sponsorship'],
-  ['sponsorship', 'sponsorship'],
-  ['salario', 'salary_expectation'],
-  ['salarial', 'salary_expectation'],
-  ['salary', 'salary_expectation'],
-  ['compensation', 'salary_expectation'],
-  ['remuneracao', 'salary_expectation'],
-  ['mudanca', 'relocation'],
-  ['realocar', 'relocation'],
-  ['relocation', 'relocation'],
-  ['willingtorelocate', 'relocation'],
-  ['datainicio', 'start_date'],
-  ['startdate', 'start_date'],
-  ['disponibilidade', 'start_date'],
-  ['availability', 'start_date'],
-  // "Data de nascimento" normalizes to 'datadenascimento' (extra 'de').
-  ['datadenascimento', 'birth_date'],
-  ['datanascimento', 'birth_date'],
-  ['datenascimento', 'birth_date'],
-  ['birthdate', 'birth_date'],
-  ['genero', 'gender'],
-  ['gender', 'gender'],
-  ['etnia', 'ethnicity'],
-  ['raca', 'ethnicity'],
-  // Sólides "raça/cor" can normalize to 'raacacor' (double-a).
-  ['raacacor', 'ethnicity'],
-  ['race', 'ethnicity'],
-  // 'orientacaosexual' contains 'sex' — orientation must precede sex. The
-  // slot is 'sex_at_birth' so 'sexual_orientation' facts can't out-compete it.
-  ['orientacao', 'sexual_orientation'],
-  ['orientation', 'sexual_orientation'],
-  ['sex', 'sex_at_birth'],
-  ['veterano', 'veteran_status'],
-  ['veteran', 'veteran_status'],
-  ['deficiencia', 'disability_status'],
-  ['disability', 'disability_status'],
-  // Sólides "Outras" step — sensitive application facts (never portfolio).
-  ['cnh', 'cnh'],
-  ['estadocivil', 'marital_status'],
-  ['maritalstatus', 'marital_status'],
-  // Bare 'estado'/'province' is the UF field — 'estadocivil' above wins
-  // first for "Estado Civil".
-  ['estado', 'address_state'],
-  ['province', 'address_state'],
-  // Bare 'rg' is a substring of 'cargo'/'charge' — matchSlot guards those.
-  ['rg', 'rg'],
-  ['cep', 'postal_code'],
-  ['zipcode', 'postal_code'],
-  ['postalcode', 'postal_code'],
-  ['bairro', 'address_neighborhood'],
-  ['district', 'address_neighborhood'],
-  ['neighborhood', 'address_neighborhood'],
-  ['rua', 'address_street'],
-  ['street', 'address_street'],
-  ['numero', 'address_number'],
-  ['number', 'address_number'],
-  ['addressnumber', 'address_number'],
-  ['complemento', 'address_complement'],
-  ['complement', 'address_complement'],
-  ['addresscomplement', 'address_complement'],
-  ['indicado', 'referral'],
-  ['indicacao', 'referral'],
-  ['referral', 'referral'],
-];
+interface SlotRulePattern {
+  pattern: string;
+  slot: string;
+}
 
-// Per-slot deny rules, checked when a SLOT_PATTERNS entry matches: the
-// normalized label must NOT match the regex or the slot is skipped.
-const SLOT_EXCLUSIONS: ReadonlyArray<readonly [string, RegExp]> = [
-  // Containers/roles that contain 'nome' but are not a person's name.
-  [
-    'full_name',
-    /company|user|file|empresa|usuario|arquivo|habilidade|skill|produto|product|curso|course|projeto|project|cargo|position|funcao|role|escola|school|instituicao|institution|idioma|language|moeda|currency|banco|bank|categoria|category|tag/,
-  ],
-  // 'RG' is a substring of 'cargo'/'charge'/'encargo' — never let
-  // those fields receive the document number.
-  ['rg', /cargo|charge|encargo/],
-  // "Qual a categoria da sua CNH?" asks for the license category
-  // (A–E), not the yes/no — leave it for the human. ('categoria', not
-  // 'category': the hasCNH radio group name contains 'Category'.)
-  ['cnh', /categoria/],
-];
+interface SlotRulesContract {
+  version: number;
+  patterns: SlotRulePattern[];
+  slotExclusions: Record<string, string[]>;
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === 'string')
+  );
+}
+
+function isPatternEntry(value: unknown): value is SlotRulePattern {
+  if (typeof value !== 'object' || value === null) return false;
+  const entry = value as Record<string, unknown>;
+  return typeof entry.pattern === 'string' && typeof entry.slot === 'string';
+}
+
+function isExclusionMap(value: unknown): value is Record<string, string[]> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+  return Object.values(value as Record<string, unknown>).every(isStringArray);
+}
+
+function hasValidPatterns(value: unknown): boolean {
+  return Array.isArray(value) && value.every(isPatternEntry);
+}
+
+/** Runtime shape guard for the synced contract (no zod in this app). */
+function assertSlotRulesContract(
+  value: unknown,
+): asserts value is SlotRulesContract {
+  if (typeof value !== 'object' || value === null) {
+    throw new Error('applySlotRules.json: expected an object');
+  }
+  const contract = value as Record<string, unknown>;
+  if (contract.version !== 1 || !hasValidPatterns(contract.patterns)) {
+    throw new Error('applySlotRules.json: unsupported contract shape');
+  }
+  if (!isExclusionMap(contract.slotExclusions)) {
+    throw new Error('applySlotRules.json: bad slotExclusions');
+  }
+}
+
+assertSlotRulesContract(slotRulesJson);
+
+/** Ordered (normalized pattern -> canonical slot); first match wins. */
+const SLOT_PATTERNS: ReadonlyArray<SlotRulePattern> = slotRulesJson.patterns;
+const SLOT_EXCLUSIONS: ReadonlyMap<string, ReadonlyArray<string>> = new Map(
+  Object.entries(slotRulesJson.slotExclusions),
+);
 
 // Hard denylist: social-profile links and video-presentation URLs are never
 // auto-filled — the human decides (a required video means don't apply).
+// Extension-local: intentionally NOT part of the shared backend contract.
 const NEVER_FILL = /instagram|facebook|fbcom|video|apresentacao/i;
 
 function isSlotExcluded(slot: string, normalized: string): boolean {
-  return SLOT_EXCLUSIONS.some(
-    ([excludedSlot, pattern]) =>
-      excludedSlot === slot && pattern.test(normalized),
-  );
+  const terms = SLOT_EXCLUSIONS.get(slot) ?? [];
+  return terms.some((term) => normalized.includes(term));
 }
 
 export function matchSlot(text: string): string | null {
   const normalized = normalize(text);
   if (NEVER_FILL.test(normalized)) return null;
-  for (const [pattern, slot] of SLOT_PATTERNS) {
-    if (normalized.includes(pattern) && !isSlotExcluded(slot, normalized)) {
-      return slot;
-    }
+  for (const { pattern, slot } of SLOT_PATTERNS) {
+    if (!normalized.includes(pattern)) continue;
+    if (isSlotExcluded(slot, normalized)) continue;
+    return slot;
   }
   return null;
 }
 
-function isVisible(element: HTMLElement): boolean {
-  if (
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement
-  ) {
-    if (element.type === 'hidden') return false;
-  }
+function hasVisibleBox(element: HTMLElement): boolean {
   const rect = element.getBoundingClientRect();
   const style = window.getComputedStyle(element);
   return (
@@ -206,46 +136,92 @@ function isVisible(element: HTMLElement): boolean {
   );
 }
 
-function associatedLabelText(element: HTMLElement): string {
-  if (element.id) {
-    const label = document.querySelector(
-      `label[for="${CSS.escape(element.id)}"]`,
-    );
-    const labelText = label?.textContent;
-    if (labelText?.trim()) return labelText.trim();
+function isVisible(element: HTMLElement): boolean {
+  if (
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLTextAreaElement
+  ) {
+    if (element.type === 'hidden') return false;
   }
-  // Radio/checkbox groups: the fieldset legend is the question, while the
-  // wrapping <label> only carries the option text ("Sim"/"Não").
-  const legendText = element
-    .closest('fieldset')
-    ?.querySelector('legend')?.textContent;
-  if (legendText?.trim()) return legendText.trim();
-  const wrappingText = element.closest('label')?.textContent;
-  return wrappingText?.trim() ?? '';
+  return hasVisibleBox(element);
 }
 
-function fieldLabel(element: HTMLElement): string {
-  const aria = element.getAttribute('aria-label');
-  if (aria) return aria;
-  const labelledBy = element.getAttribute('aria-labelledby');
-  if (labelledBy) {
-    const text = labelledBy
-      .split(/\s+/)
-      .map((id) => document.getElementById(id)?.textContent ?? '')
-      .join(' ')
-      .trim();
+function trimmedText(node: Element | null | undefined): string {
+  return node?.textContent.trim() ?? '';
+}
+
+function labelForId(element: HTMLElement): string {
+  if (!element.id) return '';
+  const label = document.querySelector(
+    `label[for="${CSS.escape(element.id)}"]`,
+  );
+  return trimmedText(label);
+}
+
+function fieldsetLegendText(element: HTMLElement): string {
+  // Radio/checkbox groups: the fieldset legend is the question, while the
+  // wrapping <label> only carries the option text ("Sim"/"Não").
+  return trimmedText(element.closest('fieldset')?.querySelector('legend'));
+}
+
+function wrappingLabelText(element: HTMLElement): string {
+  return trimmedText(element.closest('label'));
+}
+
+const LABEL_SOURCES = [
+  labelForId,
+  fieldsetLegendText,
+  wrappingLabelText,
+] as const;
+
+function associatedLabelText(element: HTMLElement): string {
+  for (const source of LABEL_SOURCES) {
+    const text = source(element);
     if (text) return text;
+  }
+  return '';
+}
+
+function labelledByText(element: HTMLElement): string {
+  const labelledBy = element.getAttribute('aria-labelledby');
+  if (!labelledBy) return '';
+  return labelledBy
+    .split(/\s+/)
+    .map((id) => document.getElementById(id)?.textContent ?? '')
+    .join(' ')
+    .trim();
+}
+
+function inputLikePlaceholder(element: HTMLElement): string {
+  if (
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLTextAreaElement
+  ) {
+    return element.placeholder;
+  }
+  return '';
+}
+
+function nameAsLabel(element: HTMLElement): string {
+  return (element.getAttribute('name') ?? '').replace(/[_-]+/g, ' ');
+}
+
+const ARIA_LABEL = 'aria-label';
+const LABEL_ATTRS = [ARIA_LABEL, 'aria-labelledby'] as const;
+
+function fieldLabel(element: HTMLElement): string {
+  for (const attr of LABEL_ATTRS) {
+    const resolved =
+      attr === ARIA_LABEL
+        ? element.getAttribute(attr)
+        : labelledByText(element);
+    if (resolved) return resolved;
   }
   const associated = associatedLabelText(element);
   if (associated) return associated;
-  const placeholder =
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement
-      ? element.placeholder
-      : '';
+  const placeholder = inputLikePlaceholder(element);
   if (placeholder) return placeholder;
-  const name = element.getAttribute('name') ?? '';
-  return name.replace(/[_-]+/g, ' ');
+  return nameAsLabel(element);
 }
 
 function classifyInput(element: HTMLInputElement): DomFieldKind {
@@ -264,26 +240,30 @@ function classify(element: HTMLElement): DomFieldKind {
   return 'other';
 }
 
+const FIELD_SELECTOR =
+  'input, textarea, select, [role="combobox"], [contenteditable="true"]';
+
+function isFillable(element: HTMLElement): boolean {
+  const disabled =
+    element.hasAttribute('disabled') ||
+    element.getAttribute('aria-disabled') === 'true';
+  return isVisible(element) && !disabled && classify(element) !== 'other';
+}
+
+function toDomField(element: HTMLElement): DomField {
+  return {
+    element,
+    kind: classify(element),
+    label: fieldLabel(element),
+    key: element.id || element.getAttribute('name') || '',
+  };
+}
+
 export function extractFields(root: ParentNode = document): DomField[] {
   const fields: DomField[] = [];
-  const elements = root.querySelectorAll<HTMLElement>(
-    'input, textarea, select, [role="combobox"], [contenteditable="true"]',
-  );
+  const elements = root.querySelectorAll<HTMLElement>(FIELD_SELECTOR);
   for (const element of elements) {
-    if (!isVisible(element)) continue;
-    if (
-      element.hasAttribute('disabled') ||
-      element.getAttribute('aria-disabled') === 'true'
-    )
-      continue;
-    const kind = classify(element);
-    if (kind === 'other') continue;
-    fields.push({
-      element,
-      kind,
-      label: fieldLabel(element),
-      key: element.id || element.getAttribute('name') || '',
-    });
+    if (isFillable(element)) fields.push(toDomField(element));
   }
   return fields;
 }
@@ -381,49 +361,81 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const OPTION_SELECTOR =
+  '[role="option"], [role="listbox"] li, [role="listbox"] [role="option"]';
+
+function optionMatches(option: HTMLElement, wanted: string): boolean {
+  if (!isVisible(option)) return false;
+  const text = normalize(option.textContent);
+  return text === wanted || text.includes(wanted) || wanted.includes(text);
+}
+
+function findMatchingOption(wanted: string): HTMLElement | null {
+  const options = document.querySelectorAll<HTMLElement>(OPTION_SELECTOR);
+  for (const option of options) {
+    if (optionMatches(option, wanted)) return option;
+  }
+  return null;
+}
+
+function mouseClick(el: HTMLElement): void {
+  el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+  el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+  el.click();
+}
+
 /** Open a role=combobox dropdown and click the option matching `value`. */
 async function fillCombobox(
   el: HTMLElement,
   value: string,
 ): Promise<'filled' | 'skipped'> {
-  el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-  el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
-  el.click();
+  mouseClick(el);
   const wanted = normalize(value);
   for (let attempt = 0; attempt < COMBOBOX_MAX_TRIES; attempt += 1) {
-    const options = document.querySelectorAll<HTMLElement>(
-      '[role="option"], [role="listbox"] li, [role="listbox"] [role="option"]',
-    );
-    for (const option of options) {
-      if (!isVisible(option)) continue;
-      const text = normalize(option.textContent);
-      if (text === wanted || text.includes(wanted) || wanted.includes(text)) {
-        option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-        option.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
-        option.click();
-        return 'filled';
-      }
+    const option = findMatchingOption(wanted);
+    if (option) {
+      mouseClick(option);
+      return 'filled';
     }
     await sleep(COMBOBOX_SETTLE_MS);
   }
   return 'skipped';
 }
 
+type FillOutcome = 'filled' | 'skipped' | 'failed';
+
+function fillInputKind(
+  el: HTMLInputElement,
+  field: DomField,
+  value: string,
+): 'filled' | 'skipped' | null {
+  if (el.type === 'file') return 'skipped';
+  if (el.type === 'checkbox') return fillCheckbox(el, value);
+  if (el.type === 'radio') return fillRadio(el, field, value);
+  return null;
+}
+
+async function fillByKind(
+  el: HTMLElement,
+  field: DomField,
+  value: string,
+): Promise<'filled' | 'skipped'> {
+  if (el instanceof HTMLInputElement) {
+    const inputOutcome = fillInputKind(el, field, value);
+    if (inputOutcome !== null) return inputOutcome;
+  }
+  if (el instanceof HTMLSelectElement) return fillSelect(el, value);
+  if (field.kind === 'combobox') return await fillCombobox(el, value);
+  return fillPlainText(el, value);
+}
+
 /** Fill one DOM field; returns a short outcome token for the report. */
 export async function fillField(
   field: DomField,
   value: string,
-): Promise<'filled' | 'skipped' | 'failed'> {
-  const el = field.element;
+): Promise<FillOutcome> {
   try {
-    if (el instanceof HTMLInputElement && el.type === 'file') return 'skipped';
-    if (el instanceof HTMLInputElement && el.type === 'checkbox')
-      return fillCheckbox(el, value);
-    if (el instanceof HTMLInputElement && el.type === 'radio')
-      return fillRadio(el, field, value);
-    if (el instanceof HTMLSelectElement) return fillSelect(el, value);
-    if (field.kind === 'combobox') return await fillCombobox(el, value);
-    return fillPlainText(el, value);
+    return await fillByKind(field.element, field, value);
   } catch {
     return 'failed';
   }
@@ -434,21 +446,32 @@ const SUBMIT_LIKE =
 const NEXT_LIKE = /pr[óo]ximo|avan[çc]ar|continuar|next|continue|seguir/i;
 
 function isSubmitLike(element: HTMLElement): boolean {
-  const text = `${element.textContent} ${element.getAttribute('aria-label') ?? ''}`;
+  const text = `${element.textContent} ${element.getAttribute(ARIA_LABEL) ?? ''}`;
   return SUBMIT_LIKE.test(text);
 }
+
+const BUTTON_TEXT_ATTRS = ['value'] as const;
+
+function controlText(el: HTMLElement): string {
+  const extras = BUTTON_TEXT_ATTRS.map(
+    (attr) => el.getAttribute(attr) ?? '',
+  ).join(' ');
+  return `${el.textContent} ${el.getAttribute(ARIA_LABEL) ?? ''} ${extras}`;
+}
+
+function isNextCandidate(el: HTMLElement): boolean {
+  return isVisible(el) && !isSubmitLike(el) && NEXT_LIKE.test(controlText(el));
+}
+
+const NAV_CANDIDATE_SELECTOR =
+  'button, a[role="button"], input[type="submit"], [role="button"]';
 
 export function findNextButton(
   root: ParentNode = document,
 ): HTMLElement | null {
-  const candidates = root.querySelectorAll<HTMLElement>(
-    'button, a[role="button"], input[type="submit"], [role="button"]',
-  );
+  const candidates = root.querySelectorAll<HTMLElement>(NAV_CANDIDATE_SELECTOR);
   for (const el of candidates) {
-    if (!isVisible(el)) continue;
-    if (isSubmitLike(el)) continue;
-    const text = `${el.textContent} ${el.getAttribute('aria-label') ?? ''} ${el.getAttribute('value') ?? ''}`;
-    if (NEXT_LIKE.test(text)) return el;
+    if (isNextCandidate(el)) return el;
   }
   return null;
 }

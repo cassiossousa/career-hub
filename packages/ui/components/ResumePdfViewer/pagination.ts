@@ -20,19 +20,27 @@ export interface PageUnit {
   entryGap?: number | undefined;
 }
 
+function previousUnit(units: PageUnit[], page: number[]): PageUnit | undefined {
+  return units[page[page.length - 1] ?? -1];
+}
+
+/** Gap charged to an 'entry' unit: the section's entry gap only when the
+ * previous unit on the page is an entry of the same section. */
+function entryGap(units: PageUnit[], unit: PageUnit, page: number[]): number {
+  const previous = previousUnit(units, page);
+  if (previous?.kind === 'entry' && previous.section === unit.section) {
+    return unit.entryGap ?? 0;
+  }
+  // First entry after its own section head: the head height already
+  // includes the margin above the entries stack.
+  return 0;
+}
+
 function unitGap(units: PageUnit[], index: number, page: number[]): number {
   if (page.length === 0) return 0;
   const unit = units[index];
-  if (unit?.kind === 'entry') {
-    const previous = units[page[page.length - 1] ?? -1];
-    if (previous?.kind === 'entry' && previous.section === unit.section) {
-      return unit.entryGap ?? 0;
-    }
-    // First entry after its own section head: the head height already
-    // includes the margin above the entries stack.
-    return 0;
-  }
-  return PAGE_BLOCK_GAP_PX;
+  if (unit?.kind !== 'entry') return PAGE_BLOCK_GAP_PX;
+  return entryGap(units, unit, page);
 }
 
 /** An entry directly after its own section head on the same page. */
@@ -50,12 +58,12 @@ function isBondedEntry(units: PageUnit[], index: number, page: number[]) {
 function unitFit(
   units: PageUnit[],
   index: number,
-  unit: PageUnit,
   page: number[],
   gap: number,
 ): number {
-  let fit = unit.height + gap;
-  if (unit.kind === 'head' && page.length > 0) {
+  const unit = units[index];
+  let fit = (unit?.height ?? 0) + gap;
+  if (unit?.kind === 'head' && page.length > 0) {
     const firstEntry = units[index + 1];
     if (firstEntry?.kind === 'entry' && firstEntry.section === unit.section) {
       fit += firstEntry.height;
@@ -70,6 +78,47 @@ function unitFit(
  * same page, even when the pair overflows a page. Returns pages as lists
  * of unit indices.
  */
+interface PackState {
+  pages: number[][];
+  page: number[];
+  used: number;
+}
+
+function flushPage(state: PackState): void {
+  if (state.page.length > 0) state.pages.push(state.page);
+  state.page = [];
+  state.used = 0;
+}
+
+/** Places one unit on the current page, or wraps to a fresh page first.
+ * A bonded entry never triggers the wrap — head and first entry stay
+ * together even when the pair overflows. */
+function placeUnit(
+  state: PackState,
+  units: PageUnit[],
+  index: number,
+  capacityPx: number,
+): void {
+  const unit = units[index];
+  if (!unit) return;
+
+  const gap = unitGap(units, index, state.page);
+  const fit = unitFit(units, index, state.page, gap);
+  const overflows = state.used + fit > capacityPx;
+  const canWrap =
+    state.page.length > 0 && !isBondedEntry(units, index, state.page);
+
+  if (overflows && canWrap) {
+    flushPage(state);
+    state.page.push(index);
+    state.used = unit.height;
+    return;
+  }
+
+  state.page.push(index);
+  state.used += unit.height + gap;
+}
+
 export function packPageUnits(
   units: PageUnit[],
   capacityPx: number,
@@ -78,37 +127,10 @@ export function packPageUnits(
     return units.length ? [units.map((_, i) => i)] : [];
   }
 
-  const pages: number[][] = [];
-  let page: number[] = [];
-  let used = 0;
-
-  const flush = () => {
-    if (page.length > 0) pages.push(page);
-    page = [];
-    used = 0;
-  };
-
+  const state: PackState = { pages: [], page: [], used: 0 };
   for (let i = 0; i < units.length; i += 1) {
-    const unit = units[i];
-    if (!unit) continue;
-
-    const gap = unitGap(units, i, page);
-    const fit = unitFit(units, i, unit, page, gap);
-
-    if (
-      used + fit > capacityPx &&
-      page.length > 0 &&
-      !isBondedEntry(units, i, page)
-    ) {
-      flush();
-      page.push(i);
-      used = unit.height;
-      continue;
-    }
-
-    page.push(i);
-    used += unit.height + gap;
+    placeUnit(state, units, i, capacityPx);
   }
-  flush();
-  return pages;
+  flushPage(state);
+  return state.pages;
 }

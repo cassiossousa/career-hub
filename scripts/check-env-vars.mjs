@@ -28,40 +28,55 @@ const ENV_ASSIGNMENT = /\bprocess\.env\.([A-Z][A-Z0-9_]*)\s*=(?!=)/g;
 const VITE_DECLARATION = /\breadonly\s+(VITE_[A-Z0-9_]+)\??:/g;
 const ENV_EXAMPLE_KEY = /^\s*#?\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/;
 
-function referencedVars(appDir) {
-  const found = new Set();
-  // Vars vite.config assigns itself (e.g. PORTFOLIO_ROOT for its plugins)
-  // are plumbing, not configuration — never documented. Only the config
-  // file counts: spec files legitimately assign process.env in test setup.
+// Specs are test scaffolding, not shipped config surface — they may read
+// env vars (.env fixtures, process.env setup) that need no documentation.
+function isScannableSource(file) {
+  return (
+    /\.(ts|tsx|mts|cts)$/.test(file) &&
+    !/\.(spec|test)\.[tj]sx?$/.test(file) &&
+    statSync(file, { throwIfNoEntry: false })?.isFile() === true
+  );
+}
+
+// Vars vite.config assigns itself (e.g. PORTFOLIO_ROOT for its plugins)
+// are plumbing, not configuration — never documented. Only the config
+// file counts: spec files legitimately assign process.env in test setup.
+function configAssignedVars(appDir) {
   const assigned = new Set();
   const configFile = path.join(appDir, 'vite.config.ts');
-  if (statSync(configFile, { throwIfNoEntry: false })?.isFile()) {
-    for (const match of readFileSync(configFile, 'utf8').matchAll(
-      ENV_ASSIGNMENT,
-    )) {
-      const name = match[1];
-      if (name !== undefined) assigned.add(name);
-    }
+  if (!statSync(configFile, { throwIfNoEntry: false })?.isFile()) {
+    return assigned;
   }
-  const candidates = [configFile, ...walk(path.join(appDir, 'src'))];
+  for (const match of readFileSync(configFile, 'utf8').matchAll(
+    ENV_ASSIGNMENT,
+  )) {
+    const name = match[1];
+    if (name !== undefined) assigned.add(name);
+  }
+  return assigned;
+}
+
+function collectFileVars(file, found) {
+  const text = readFileSync(file, 'utf8');
+  for (const match of text.matchAll(ENV_ACCESS)) {
+    const name = match[1];
+    if (name !== undefined && !BUILTIN_VARS.has(name)) found.add(name);
+  }
+  for (const match of text.matchAll(VITE_DECLARATION)) {
+    const name = match[1];
+    if (name !== undefined) found.add(name);
+  }
+}
+
+function referencedVars(appDir) {
+  const found = new Set();
+  const assigned = configAssignedVars(appDir);
+  const candidates = [
+    path.join(appDir, 'vite.config.ts'),
+    ...walk(path.join(appDir, 'src')),
+  ];
   for (const file of candidates) {
-    // Specs are test scaffolding, not shipped config surface — they may read
-    // env vars (.env fixtures, process.env setup) that need no documentation.
-    if (
-      /\.(spec|test)\.[tj]sx?$/.test(file) ||
-      !/\.(ts|tsx|mts|cts)$/.test(file) ||
-      !statSync(file, { throwIfNoEntry: false })?.isFile()
-    )
-      continue;
-    const text = readFileSync(file, 'utf8');
-    for (const match of text.matchAll(ENV_ACCESS)) {
-      const name = match[1];
-      if (name !== undefined && !BUILTIN_VARS.has(name)) found.add(name);
-    }
-    for (const match of text.matchAll(VITE_DECLARATION)) {
-      const name = match[1];
-      if (name !== undefined) found.add(name);
-    }
+    if (isScannableSource(file)) collectFileVars(file, found);
   }
   for (const name of assigned) found.delete(name);
   return found;

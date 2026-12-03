@@ -20,7 +20,10 @@ function makeDeps(overrides: Partial<SaveFlowDeps> = {}) {
   return { deps, saveSettings, requestOriginAccess };
 }
 
-describe('runSettingsSave', () => {
+const API_BASE_URL = 'https://api.example.com';
+const API_BASE_URL_SLASHED = `${API_BASE_URL}/`;
+
+describe('runSettingsSave — url validation and persistence', () => {
   it('returns invalid-url and never persists when the URL does not parse', async () => {
     const { deps, saveSettings, requestOriginAccess } = makeDeps();
     const result = await runSettingsSave('not a url', 'key', deps);
@@ -31,23 +34,21 @@ describe('runSettingsSave', () => {
 
   it('persists settings and reports granted when the origin request succeeds', async () => {
     const { deps, saveSettings, requestOriginAccess } = makeDeps();
-    const result = await runSettingsSave(
-      'https://api.example.com/',
-      'secret',
-      deps,
-    );
+    const result = await runSettingsSave(API_BASE_URL_SLASHED, 'secret', deps);
     expect(saveSettings).toHaveBeenCalledWith({
-      apiBaseUrl: 'https://api.example.com/',
+      apiBaseUrl: API_BASE_URL_SLASHED,
       apiKey: 'secret',
     });
-    expect(requestOriginAccess).toHaveBeenCalledWith('https://api.example.com');
+    expect(requestOriginAccess).toHaveBeenCalledWith(API_BASE_URL);
     expect(result).toEqual({
       kind: 'saved',
-      origin: 'https://api.example.com',
+      origin: API_BASE_URL,
       permission: 'granted',
     });
   });
+});
 
+describe('runSettingsSave — permission outcomes', () => {
   it('reports denied when the user refuses the origin request', async () => {
     const { deps } = makeDeps({
       requestOriginAccess: jest
@@ -68,10 +69,10 @@ describe('runSettingsSave', () => {
         .fn<Promise<boolean>, [string]>()
         .mockRejectedValue(new Error('no user gesture')),
     });
-    const result = await runSettingsSave('https://api.example.com', 'k', deps);
+    const result = await runSettingsSave(API_BASE_URL, 'k', deps);
     expect(result).toEqual({
       kind: 'saved',
-      origin: 'https://api.example.com',
+      origin: API_BASE_URL,
       permission: 'unavailable',
     });
   });

@@ -9,6 +9,7 @@ import {
   type ReportMessage,
   resetDriverSpecDom,
   restoreDriverSpecDom,
+  type SentReport,
 } from '../specHelpers';
 import { runSolidesFill } from './solides';
 
@@ -24,6 +25,27 @@ jest.mock('wxt/browser', () => ({
 const { browser: browserMock } = jest.requireMock<BrowserMock>('wxt/browser');
 const sendMessage = browserMock.runtime.sendMessage;
 // jscpd:ignore-end
+
+const APPLY_URL = 'https://solides.example.com/curriculo?vacancyId=1';
+
+function fillFor(
+  overrides: Partial<Parameters<typeof makeActiveFill>[0]> = {},
+): ActiveFill {
+  return makeActiveFill({
+    runId: 7,
+    provider: 'solides',
+    applyUrl: APPLY_URL,
+    ...overrides,
+  });
+}
+
+function filledKeys(sent: SentReport[]): string[] {
+  return sent.flatMap((r) => (r.filled ?? []).map((f) => f.key));
+}
+
+function missedLabels(sent: SentReport[]): string[] {
+  return sent.flatMap((r) => (r.missed ?? []).map((m) => m.label));
+}
 
 const PAGE_1 = `
   <form>
@@ -85,7 +107,7 @@ async function drive(active: ActiveFill): Promise<void> {
   await run;
 }
 
-describe('runSolidesFill — mocked Sólides wizard, step by step', () => {
+describe('runSolidesFill — login wall', () => {
   it('reports a login blocker and never touches the form', async () => {
     window.history.pushState({}, '', '/login');
     const submitSpy = jest.fn();
@@ -94,14 +116,7 @@ describe('runSolidesFill — mocked Sólides wizard, step by step', () => {
       .querySelector('button:not(.next)')
       ?.addEventListener('click', submitSpy);
 
-    await drive(
-      makeActiveFill({
-        runId: 7,
-        provider: 'solides',
-        applyUrl: 'https://solides.example.com/curriculo?vacancyId=1',
-        slots: { email: 'a@b.c' },
-      }),
-    );
+    await drive(fillFor({ slots: { email: 'a@b.c' } }));
 
     expect(sendMessage).toHaveBeenCalledTimes(1);
     const message = sendMessage.mock.calls[0]?.[0];
@@ -114,16 +129,15 @@ describe('runSolidesFill — mocked Sólides wizard, step by step', () => {
     expect(submitSpy).not.toHaveBeenCalled();
     expect(document.querySelector('#email')).not.toBeNull();
   });
+});
 
+describe('runSolidesFill — wizard flow', () => {
   it('fills each page, advances, and stops before the submit page', async () => {
     const submitSpy = jest.fn();
     wireThreePageWizard(submitSpy);
 
     await drive(
-      makeActiveFill({
-        runId: 7,
-        provider: 'solides',
-        applyUrl: 'https://solides.example.com/curriculo?vacancyId=1',
+      fillFor({
         slots: {
           full_name: 'Ada Lovelace',
           email: 'ada@example.com',
@@ -134,22 +148,18 @@ describe('runSolidesFill — mocked Sólides wizard, step by step', () => {
 
     const sent = driverReports(sendMessage);
     expect(sent.at(-1)).toMatchObject({ done: true, pageCount: 3 });
-
-    const filledKeys = sent.flatMap((r) => (r.filled ?? []).map((f) => f.key));
-    expect(filledKeys).toEqual(
+    expect(filledKeys(sent)).toEqual(
       expect.arrayContaining(['nome', 'email', 'cidade']),
     );
-
-    const missedLabels = sent.flatMap((r) =>
-      (r.missed ?? []).map((m) => m.label),
-    );
-    expect(missedLabels).toContain('Cor favorita');
+    expect(missedLabels(sent)).toContain('Cor favorita');
 
     // The review page's submit button was never clicked.
     expect(submitSpy).not.toHaveBeenCalled();
     expect(document.querySelector('#submit')).not.toBeNull();
   });
+});
 
+describe('runSolidesFill — bounds and fallbacks', () => {
   it('stops after MAX_PAGES when the wizard never ends', async () => {
     document.body.innerHTML = `
       <form>
@@ -158,14 +168,7 @@ describe('runSolidesFill — mocked Sólides wizard, step by step', () => {
         <button class="next" type="button">Próximo</button>
       </form>`;
 
-    await drive(
-      makeActiveFill({
-        runId: 7,
-        provider: 'solides',
-        applyUrl: 'https://solides.example.com/curriculo?vacancyId=1',
-        slots: { email: 'a@b.c' },
-      }),
-    );
+    await drive(fillFor({ slots: { email: 'a@b.c' } }));
 
     const sent = driverReports(sendMessage);
     expect(sent.at(-1)).toMatchObject({ done: true, pageCount: 15 });
@@ -180,10 +183,7 @@ describe('runSolidesFill — mocked Sólides wizard, step by step', () => {
       </form>`);
 
     await drive(
-      makeActiveFill({
-        runId: 7,
-        provider: 'solides',
-        applyUrl: 'https://solides.example.com/curriculo?vacancyId=1',
+      fillFor({
         formFields: [makeFormField({ key: 'empresa', label: 'Empresa' })],
         proposedAnswers: {
           empresa: { value: 'Acme Corp', source: 'resume', confidence: 0.9 },
@@ -193,7 +193,8 @@ describe('runSolidesFill — mocked Sólides wizard, step by step', () => {
 
     const sent = driverReports(sendMessage);
     expect(sent.at(-1)).toMatchObject({ done: true, pageCount: 1 });
-    expect((sent.at(-1)?.filled ?? []).map((f) => f.label)).toContain(
+    expect(missedLabels(sent)).not.toContain('Empresa');
+    expect(sent.flatMap((r) => (r.filled ?? []).map((f) => f.label))).toContain(
       'Empresa',
     );
     expect(document.querySelector<HTMLInputElement>('#emp')?.value).toBe(

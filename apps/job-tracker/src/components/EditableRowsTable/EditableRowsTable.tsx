@@ -39,6 +39,53 @@ interface EditableRowsTableProps<T extends object> {
  * Editable rows table shell shared by the row-editor features (skills,
  * facts): empty state, keyed rows, patch/remove helpers, add button.
  */
+interface EditableRowsBodyProps<T extends object> {
+  rows: T[];
+  keys: string[];
+  disabled?: boolean | undefined;
+  minWidth: number;
+  headerCells: ReactNode;
+  renderRow: EditableRowsTableProps<T>['renderRow'];
+  onUpdate: (index: number, patch: Partial<T>) => void;
+  onRemove: (index: number) => void;
+}
+
+function EditableRowsBody<T extends object>({
+  rows,
+  keys,
+  disabled,
+  minWidth,
+  headerCells,
+  renderRow,
+  onUpdate,
+  onRemove,
+}: EditableRowsBodyProps<T>) {
+  return (
+    <TableContainer sx={{ overflowX: 'auto' }}>
+      <Table size="small" sx={{ minWidth }}>
+        <TableHead>
+          <TableRow>{headerCells}</TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map((row, index) => (
+            <Fragment key={keys[index]}>
+              {renderRow(row, index, {
+                disabled,
+                update: (patch) => {
+                  onUpdate(index, patch);
+                },
+                remove: () => {
+                  onRemove(index);
+                },
+              })}
+            </Fragment>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
+}
+
 export function EditableRowsTable<T extends object>({
   rows,
   onChange,
@@ -67,28 +114,16 @@ export function EditableRowsTable<T extends object>({
           {emptyText}
         </Typography>
       ) : (
-        <TableContainer sx={{ overflowX: 'auto' }}>
-          <Table size="small" sx={{ minWidth }}>
-            <TableHead>
-              <TableRow>{headerCells}</TableRow>
-            </TableHead>
-            <TableBody>
-              {rows.map((row, index) => (
-                <Fragment key={keys[index]}>
-                  {renderRow(row, index, {
-                    disabled,
-                    update: (patch) => {
-                      updateAt(index, patch);
-                    },
-                    remove: () => {
-                      removeAt(index);
-                    },
-                  })}
-                </Fragment>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        <EditableRowsBody
+          rows={rows}
+          keys={keys}
+          disabled={disabled}
+          minWidth={minWidth}
+          headerCells={headerCells}
+          renderRow={renderRow}
+          onUpdate={updateAt}
+          onRemove={removeAt}
+        />
       )}
       <Button
         variant="outlined"

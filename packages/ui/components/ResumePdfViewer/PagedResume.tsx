@@ -2,6 +2,7 @@ import { Box, GlobalStyles, Paper, Stack } from '@mui/material';
 import {
   Fragment,
   type ReactNode,
+  type RefObject,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -13,6 +14,7 @@ import { type PageUnit, packPageUnits } from './pagination';
 import {
   buildResumePdfBlocks,
   type ResumePdfDocumentBlock,
+  type ResumePdfDocumentBlocks,
 } from './ResumePdfBlocks';
 import type {
   ResumePdfBlockKind,
@@ -28,6 +30,26 @@ const PAGE_CONTENT_HEIGHT_SX = '269mm';
 
 const pagedPrintGlobalStyles = {
   '@page': { size: 'A4', margin: '0' },
+} as const;
+
+const measureBoxSx = {
+  visibility: 'hidden',
+  height: 0,
+  overflow: 'hidden',
+  width: PAGE_WIDTH_SX,
+  maxWidth: '100%',
+  p: PAGE_PADDING_SX,
+  boxSizing: 'border-box',
+  fontFamily: 'system-ui, sans-serif',
+  fontSize: 13,
+  lineHeight: 1.5,
+} as const;
+
+const probeBoxSx = {
+  height: PAGE_CONTENT_HEIGHT_SX,
+  visibility: 'hidden',
+  position: 'absolute',
+  pointerEvents: 'none',
 } as const;
 
 function pagedPageSx(isLast: boolean) {
@@ -73,66 +95,228 @@ interface Chunk {
   titled?: boolean | undefined;
 }
 
-function chunksForPage(indices: number[], units: ResumePageUnit[]): Chunk[] {
-  const chunks: Chunk[] = [];
-  let open: {
-    key: string;
-    section: number;
-    start: number;
-    count: number;
-    titled: boolean;
-  } | null = null;
-  const close = () => {
-    if (open) {
-      chunks.push({
-        key: open.key,
-        type: 'section',
-        section: open.section,
-        start: open.start,
-        count: open.count,
-        titled: open.titled,
-      });
-      open = null;
-    }
-  };
-  const openEntry = (index: number, unit: ResumePageUnit) => {
-    if (!open || open.section !== unit.section) {
-      close();
-      open = {
-        key: `u${index}`,
-        section: unit.section ?? -1,
-        start: unit.entry ?? 0,
-        count: 0,
-        titled: false,
-      };
-    }
+interface OpenSectionRun {
+  key: string;
+  section: number;
+  start: number;
+  count: number;
+  titled: boolean;
+}
+
+interface ChunkBuild {
+  chunks: Chunk[];
+  open: OpenSectionRun | null;
+}
+
+function closeOpenRun(build: ChunkBuild): void {
+  if (!build.open) return;
+  build.chunks.push({
+    key: build.open.key,
+    type: 'section',
+    section: build.open.section,
+    start: build.open.start,
+    count: build.open.count,
+    titled: build.open.titled,
+  });
+  build.open = null;
+}
+
+function placeBlockUnit(
+  build: ChunkBuild,
+  index: number,
+  unit: ResumePageUnit,
+) {
+  closeOpenRun(build);
+  if (unit.node) {
+    build.chunks.push({ key: `u${index}`, type: 'block', node: unit.node });
+  }
+}
+
+function placeEntryUnit(
+  build: ChunkBuild,
+  index: number,
+  unit: ResumePageUnit,
+) {
+  const open = build.open;
+  if (open && open.section === unit.section) {
     open.count += 1;
+    return;
+  }
+  closeOpenRun(build);
+  build.open = {
+    key: `u${index}`,
+    section: unit.section ?? -1,
+    start: unit.entry ?? 0,
+    count: 1,
+    titled: false,
   };
+}
+
+function placeHeadUnit(build: ChunkBuild, index: number, unit: ResumePageUnit) {
+  closeOpenRun(build);
+  build.open = {
+    key: `u${index}`,
+    section: unit.section ?? -1,
+    start: 0,
+    count: 0,
+    titled: true,
+  };
+}
+
+function placeUnit(build: ChunkBuild, index: number, unit: ResumePageUnit) {
+  if (unit.kind === 'block') {
+    placeBlockUnit(build, index, unit);
+    return;
+  }
+  if (unit.kind === 'entry') {
+    placeEntryUnit(build, index, unit);
+    return;
+  }
+  placeHeadUnit(build, index, unit);
+}
+
+function chunksForPage(indices: number[], units: ResumePageUnit[]): Chunk[] {
+  const build: ChunkBuild = { chunks: [], open: null };
   for (const index of indices) {
     const unit = units[index];
-    if (!unit) continue;
-    if (unit.kind === 'block') {
-      close();
-      if (unit.node) {
-        chunks.push({ key: `u${index}`, type: 'block', node: unit.node });
-      }
-      continue;
-    }
-    if (unit.kind === 'entry') {
-      openEntry(index, unit);
-      continue;
-    }
-    close();
-    open = {
-      key: `u${index}`,
-      section: unit.section ?? -1,
-      start: 0,
-      count: 0,
-      titled: true,
-    };
+    if (unit) placeUnit(build, index, unit);
   }
-  close();
-  return chunks;
+  closeOpenRun(build);
+  return build.chunks;
+}
+
+function sectionUnits(
+  wrapper: HTMLElement,
+  spec: ResumePdfDocumentBlock,
+): ResumePageUnit[] {
+  const sectionEl = wrapper.querySelector('section');
+  const contentEl = sectionEl?.lastElementChild;
+  if (
+    !(sectionEl instanceof HTMLElement) ||
+    !(contentEl instanceof HTMLElement)
+  ) {
+    return [];
+  }
+  const head: ResumePageUnit = {
+    kind: 'head',
+    height: sectionEl.offsetHeight - contentEl.offsetHeight,
+    section: spec.sectionIndex,
+  };
+  const entries: ResumePageUnit[] = [];
+  Array.from(contentEl.children).forEach((article, entry) => {
+    if (article instanceof HTMLElement) {
+      entries.push({
+        kind: 'entry',
+        height: article.offsetHeight,
+        section: spec.sectionIndex,
+        entry,
+        entryGap: spec.entryGap,
+      });
+    }
+  });
+  return [head, ...entries];
+}
+
+function unitsForWrapper(
+  wrapper: HTMLElement,
+  spec: ResumePdfDocumentBlock | undefined,
+): ResumePageUnit[] {
+  if (spec?.kind !== 'section') {
+    return [{ kind: 'block', height: wrapper.offsetHeight, node: spec?.node }];
+  }
+  return sectionUnits(wrapper, spec);
+}
+
+function measureUnits(
+  container: HTMLElement,
+  blocks: ResumePdfDocumentBlock[],
+): ResumePageUnit[] {
+  const units: ResumePageUnit[] = [];
+  container
+    .querySelectorAll<HTMLElement>('[data-pdf-block]')
+    .forEach((wrapper, index) => {
+      units.push(...unitsForWrapper(wrapper, blocks[index]));
+    });
+  return units;
+}
+
+function MeasuringPass({
+  blocks,
+  measureRef,
+  probeRef,
+}: {
+  blocks: ResumePdfDocumentBlock[];
+  measureRef: RefObject<HTMLDivElement>;
+  probeRef: RefObject<HTMLDivElement>;
+}) {
+  return (
+    <>
+      <GlobalStyles styles={pagedPrintGlobalStyles} />
+      <Box ref={probeRef} aria-hidden data-pdf-probe sx={probeBoxSx} />
+      <Box ref={measureRef} aria-hidden sx={measureBoxSx}>
+        <Stack spacing={3}>
+          {blocks.map((block) => (
+            <div key={block.key} data-pdf-block={block.key}>
+              {block.node}
+            </div>
+          ))}
+        </Stack>
+      </Box>
+    </>
+  );
+}
+
+function renderChunk(
+  chunk: Chunk,
+  sections: ResumePdfDocumentBlocks['sections'],
+): ReactNode {
+  if (chunk.type === 'block') {
+    return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
+  }
+  const section = sections[chunk.section ?? -1];
+  return (
+    <Fragment key={chunk.key}>
+      {section?.renderSlice(
+        chunk.start ?? 0,
+        chunk.count ?? 0,
+        !(chunk.titled ?? false),
+      )}
+    </Fragment>
+  );
+}
+
+function PagedPages({
+  pages,
+  units,
+  sections,
+}: {
+  pages: number[][];
+  units: ResumePageUnit[];
+  sections: ResumePdfDocumentBlocks['sections'];
+}) {
+  const lastIndex = pages.length - 1;
+  return (
+    <>
+      <GlobalStyles styles={pagedPrintGlobalStyles} />
+      {pages.map((pageUnits, pageIndex) => (
+        <Paper
+          key={`page-${pageUnits[0]}-${pageUnits[pageUnits.length - 1]}`}
+          className={RESUME_PRINT_CLASS}
+          component="article"
+          variant="outlined"
+          square
+          elevation={0}
+          sx={pagedPageSx(pageIndex === lastIndex)}
+        >
+          <Stack spacing={3}>
+            {chunksForPage(pageUnits, units).map((chunk) =>
+              renderChunk(chunk, sections),
+            )}
+          </Stack>
+        </Paper>
+      ))}
+    </>
+  );
 }
 
 /**
@@ -169,47 +353,10 @@ export function PagedResume({
     const container = measureRef.current;
     const probe = probeRef.current;
     if (!container || !probe) return;
-    const capacity = probe.offsetHeight;
-    const units: ResumePageUnit[] = [];
-    container
-      .querySelectorAll<HTMLElement>('[data-pdf-block]')
-      .forEach((wrapper, index) => {
-        const spec: ResumePdfDocumentBlock | undefined = blocks[index];
-        if (spec?.kind === 'section') {
-          const sectionEl = wrapper.querySelector('section');
-          const contentEl = sectionEl?.lastElementChild;
-          if (
-            sectionEl instanceof HTMLElement &&
-            contentEl instanceof HTMLElement
-          ) {
-            units.push({
-              kind: 'head',
-              height: sectionEl.offsetHeight - contentEl.offsetHeight,
-              section: spec.sectionIndex,
-            });
-            Array.from(contentEl.children).forEach((article, entry) => {
-              if (article instanceof HTMLElement) {
-                units.push({
-                  kind: 'entry',
-                  height: article.offsetHeight,
-                  section: spec.sectionIndex,
-                  entry,
-                  entryGap: spec.entryGap,
-                });
-              }
-            });
-          }
-        } else {
-          units.push({
-            kind: 'block',
-            height: wrapper.offsetHeight,
-            node: spec?.node,
-          });
-        }
-      });
+    const units = measureUnits(container, blocks);
     setLayout({
       forBlocks: blocks,
-      value: { pages: packPageUnits(units, capacity), units },
+      value: { pages: packPageUnits(units, probe.offsetHeight), units },
     });
   }, [current, blocks]);
 
@@ -225,80 +372,19 @@ export function PagedResume({
 
   if (!current) {
     return (
-      <>
-        <GlobalStyles styles={pagedPrintGlobalStyles} />
-        <Box
-          ref={probeRef}
-          aria-hidden
-          data-pdf-probe
-          sx={{
-            height: PAGE_CONTENT_HEIGHT_SX,
-            visibility: 'hidden',
-            position: 'absolute',
-            pointerEvents: 'none',
-          }}
-        />
-        <Box
-          ref={measureRef}
-          aria-hidden
-          sx={{
-            visibility: 'hidden',
-            height: 0,
-            overflow: 'hidden',
-            width: PAGE_WIDTH_SX,
-            maxWidth: '100%',
-            p: PAGE_PADDING_SX,
-            boxSizing: 'border-box',
-            fontFamily: 'system-ui, sans-serif',
-            fontSize: 13,
-            lineHeight: 1.5,
-          }}
-        >
-          <Stack spacing={3}>
-            {blocks.map((block) => (
-              <div key={block.key} data-pdf-block={block.key}>
-                {block.node}
-              </div>
-            ))}
-          </Stack>
-        </Box>
-      </>
+      <MeasuringPass
+        blocks={blocks}
+        measureRef={measureRef}
+        probeRef={probeRef}
+      />
     );
   }
 
-  const lastIndex = current.pages.length - 1;
   return (
-    <>
-      <GlobalStyles styles={pagedPrintGlobalStyles} />
-      {current.pages.map((pageUnits, pageIndex) => (
-        <Paper
-          key={`page-${pageUnits[0]}-${pageUnits[pageUnits.length - 1]}`}
-          className={RESUME_PRINT_CLASS}
-          component="article"
-          variant="outlined"
-          square
-          elevation={0}
-          sx={pagedPageSx(pageIndex === lastIndex)}
-        >
-          <Stack spacing={3}>
-            {chunksForPage(pageUnits, current.units).map((chunk) => {
-              if (chunk.type === 'block') {
-                return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
-              }
-              const section = sections[chunk.section ?? -1];
-              return (
-                <Fragment key={chunk.key}>
-                  {section?.renderSlice(
-                    chunk.start ?? 0,
-                    chunk.count ?? 0,
-                    !(chunk.titled ?? false),
-                  )}
-                </Fragment>
-              );
-            })}
-          </Stack>
-        </Paper>
-      ))}
-    </>
+    <PagedPages
+      pages={current.pages}
+      units={current.units}
+      sections={sections}
+    />
   );
 }

@@ -17,9 +17,11 @@ import type {
   ResumePdfSkillGroup,
 } from './types';
 
+const ROLE = 'Chief Mathematician';
+
 const EXPERIENCE_ENTRY: ResumePdfExperienceEntry = {
   company: 'Analytical Engines',
-  role: 'Chief Mathematician',
+  role: ROLE,
   location: 'London',
   period: '1843–1852',
   bullets: ['Wrote the first algorithm'],
@@ -45,7 +47,7 @@ describe('ExperienceSection', () => {
     );
 
     expect(container.querySelector('ul')).not.toBeInTheDocument();
-    expect(container.textContent).toContain('Chief Mathematician');
+    expect(container.textContent).toContain(ROLE);
   });
 
   it('renders entries without the section title when bare', () => {
@@ -59,47 +61,52 @@ describe('ExperienceSection', () => {
 
     expect(container.querySelector('section')).not.toBeInTheDocument();
     expect(container.textContent).not.toContain('Experience');
-    expect(container.textContent).toContain('Chief Mathematician');
+    expect(container.textContent).toContain(ROLE);
   });
 });
 
+const REPOSITORY_LABEL = 'Repository';
+const DEMO_LABEL = 'Demo';
+const PROJECT_BASE: ResumePdfProjectEntry = {
+  title: 'Notes on the Engine',
+  highlights: ['Translated Menabrea'],
+};
+const PROJECT_LABELS = {
+  repositoryLabel: REPOSITORY_LABEL,
+  demoLabel: DEMO_LABEL,
+};
+
+function renderProject(entry: ResumePdfProjectEntry) {
+  return render(
+    <ProjectsSection title="Projects" entries={[entry]} {...PROJECT_LABELS} />,
+  );
+}
+
 describe('ProjectsSection', () => {
-  const base: ResumePdfProjectEntry = {
-    title: 'Notes on the Engine',
-    highlights: ['Translated Menabrea'],
-  };
-  const labels = { repositoryLabel: 'Repository', demoLabel: 'Demo' };
-
-  function renderProject(entry: ResumePdfProjectEntry) {
-    return render(
-      <ProjectsSection title="Projects" entries={[entry]} {...labels} />,
-    );
-  }
-
   it('renders only the repository link when there is no demo URL', () => {
     const { container } = renderProject({
-      ...base,
+      ...PROJECT_BASE,
       repoUrl: 'https://example.com/repo',
     });
 
-    expect(container.querySelector('a')?.textContent).toBe('Repository');
-    expect(container.textContent).not.toContain('Demo');
+    expect(container.querySelector('a')?.textContent).toBe(REPOSITORY_LABEL);
+    expect(container.textContent).not.toContain(DEMO_LABEL);
     expect(container.textContent).not.toContain('•');
   });
 
   it('renders only the demo link when there is no repository URL', () => {
     const { container } = renderProject({
-      ...base,
+      ...PROJECT_BASE,
       demoUrl: 'https://example.com/demo',
     });
 
-    expect(container.querySelector('a')?.textContent).toBe('Demo');
-    expect(container.textContent).not.toContain('Repository');
+    expect(container.querySelector('a')?.textContent).toBe(DEMO_LABEL);
+    expect(container.textContent).not.toContain(REPOSITORY_LABEL);
   });
 
   it('separates repository and demo links when both are present', () => {
     const { container } = renderProject({
-      ...base,
+      ...PROJECT_BASE,
       repoUrl: 'https://example.com/repo',
       demoUrl: 'https://example.com/demo',
     });
@@ -109,15 +116,17 @@ describe('ProjectsSection', () => {
   });
 
   it('renders no link row when the project has no URLs', () => {
-    const { container } = renderProject(base);
+    const { container } = renderProject(PROJECT_BASE);
 
     expect(container.querySelector('a')).not.toBeInTheDocument();
   });
 
   it('omits the technologies meta when the list is empty', () => {
-    const { container } = renderProject({ ...base, technologies: [] });
+    const { container } = renderProject({ ...PROJECT_BASE, technologies: [] });
 
-    expect(container.querySelector('header')?.textContent).toBe(base.title);
+    expect(container.querySelector('header')?.textContent).toBe(
+      PROJECT_BASE.title,
+    );
   });
 });
 

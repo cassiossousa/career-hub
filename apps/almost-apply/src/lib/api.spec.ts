@@ -50,8 +50,10 @@ import {
 
 const SETTINGS_KEY = 'almostApply.settings';
 const ACTIVE_FILL_KEY = 'almostApply.activeFill';
+const FIXED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
+const API_BASE = 'https://api.example.com';
 
-const settings = { apiBaseUrl: 'https://api.example.com/', apiKey: 'sekret' };
+const settings = { apiBaseUrl: `${API_BASE}/`, apiKey: 'sekret' };
 
 const run: ApplyRun = {
   id: 3,
@@ -65,8 +67,8 @@ const run: ApplyRun = {
   result: null,
   artifacts: {},
   error: null,
-  createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-01-01T00:00:00.000Z',
+  createdAt: FIXED_TIMESTAMP,
+  updatedAt: FIXED_TIMESTAMP,
   submittedAt: null,
 };
 
@@ -76,7 +78,7 @@ const plan: ApplyFillPlan = {
   slots: { email: 'a@b.c' },
 };
 
-const fill = { runId: 3, plan, startedAt: '2026-01-01T00:00:00.000Z' };
+const fill = { runId: 3, plan, startedAt: FIXED_TIMESTAMP };
 
 const report: FillReportPayload = {
   filled: [{ key: 'email', label: 'E-mail' }],
@@ -131,7 +133,7 @@ describe('active fill storage', () => {
   });
 });
 
-describe('apiFetch via endpoints', () => {
+describe('apiFetch — list endpoints', () => {
   it('normalizes trailing slashes, sends auth+json headers, parses JSON', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ runs: [], total: 0 }));
 
@@ -160,7 +162,9 @@ describe('apiFetch via endpoints', () => {
       status: 401,
     });
   });
+});
 
+describe('apiFetch — run actions', () => {
   it('claimFill POSTs without a body', async () => {
     fetchMock.mockResolvedValue(jsonResponse(plan));
     await claimFill(settings, 4);

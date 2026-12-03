@@ -30,6 +30,56 @@ function AppFooter() {
   return <Footer contentUpdatedAt={asOf} />;
 }
 
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path={routePaths.home} element={<Home />} />
+      <Route path={routePaths.projects} element={<Projects />} />
+      <Route path={routePaths.projectDetails} element={<ProjectDetails />} />
+      <Route path={routePaths.workExperience} element={<WorkExperience />} />
+      <Route path={routePaths.resume} element={<Resume />} />
+      <Route path="*" element={<Navigate to={routePaths.home} replace />} />
+    </Routes>
+  );
+}
+
+function AppShell({
+  themeMode,
+  onToggleTheme,
+}: {
+  themeMode: ThemeMode;
+  onToggleTheme: () => void;
+}) {
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'minmax(0, 1fr)',
+          md: 'minmax(0, 1fr) minmax(0, 900px) minmax(0, 1fr)',
+        },
+        gridTemplateRows: 'auto 1fr auto',
+        minHeight: '100vh',
+        '@media print': { minHeight: 0 },
+      }}
+    >
+      <Navbar themeMode={themeMode} onToggleTheme={onToggleTheme} />
+      <Box
+        component="main"
+        id="main-content"
+        tabIndex={-1}
+        sx={{
+          gridColumn: { xs: '1 / -1', md: '2' },
+          minWidth: 0,
+        }}
+      >
+        <AppRoutes />
+      </Box>
+      <AppFooter />
+    </Box>
+  );
+}
+
 function App() {
   const [themeMode, setThemeMode] = useState<ThemeMode>(initialThemeMode);
 
@@ -51,48 +101,7 @@ function App() {
       <TranslationProvider>
         <SkipToContent />
         <AppErrorBoundary>
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: 'minmax(0, 1fr)',
-                md: 'minmax(0, 1fr) minmax(0, 900px) minmax(0, 1fr)',
-              },
-              gridTemplateRows: 'auto 1fr auto',
-              minHeight: '100vh',
-              '@media print': { minHeight: 0 },
-            }}
-          >
-            <Navbar themeMode={themeMode} onToggleTheme={toggleThemeMode} />
-            <Box
-              component="main"
-              id="main-content"
-              tabIndex={-1}
-              sx={{
-                gridColumn: { xs: '1 / -1', md: '2' },
-                minWidth: 0,
-              }}
-            >
-              <Routes>
-                <Route path={routePaths.home} element={<Home />} />
-                <Route path={routePaths.projects} element={<Projects />} />
-                <Route
-                  path={routePaths.projectDetails}
-                  element={<ProjectDetails />}
-                />
-                <Route
-                  path={routePaths.workExperience}
-                  element={<WorkExperience />}
-                />
-                <Route path={routePaths.resume} element={<Resume />} />
-                <Route
-                  path="*"
-                  element={<Navigate to={routePaths.home} replace />}
-                />
-              </Routes>
-            </Box>
-            <AppFooter />
-          </Box>
+          <AppShell themeMode={themeMode} onToggleTheme={toggleThemeMode} />
         </AppErrorBoundary>
       </TranslationProvider>
     </ThemeProvider>

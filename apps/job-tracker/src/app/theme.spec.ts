@@ -8,25 +8,42 @@ import { appThemes } from './theme';
 
 type Rgba = readonly [number, number, number, number];
 
-function parseColor(value: string): Rgba {
+function parseHexColor(value: string): Rgba | null {
   const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (hex) {
-    const raw = hex[1] ?? '';
-    const full =
-      raw.length === 3
-        ? raw
-            .split('')
-            .map((ch) => ch + ch)
-            .join('')
-        : raw;
-    const int = Number.parseInt(full, 16);
-    return [(int >> 16) & 0xff, (int >> 8) & 0xff, int & 0xff, 1];
-  }
+  if (!hex) return null;
+  const raw = hex[1] ?? '';
+  const full =
+    raw.length === 3
+      ? raw
+          .split('')
+          .map((ch) => ch + ch)
+          .join('')
+      : raw;
+  const int = Number.parseInt(full, 16);
+  return [(int >> 16) & 0xff, (int >> 8) & 0xff, int & 0xff, 1];
+}
+
+function rgbaChannel(parts: number[], index: number, fallback: number): number {
+  return parts[index] ?? fallback;
+}
+
+function parseRgbColor(value: string): Rgba | null {
   const rgb = value.match(/^rgba?\(([^)]+)\)$/i);
-  if (rgb) {
-    const parts = (rgb[1] ?? '').split(',').map((p) => Number.parseFloat(p));
-    return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1];
-  }
+  if (!rgb) return null;
+  const parts = (rgb[1] ?? '').split(',').map((p) => Number.parseFloat(p));
+  return [
+    rgbaChannel(parts, 0, 0),
+    rgbaChannel(parts, 1, 0),
+    rgbaChannel(parts, 2, 0),
+    rgbaChannel(parts, 3, 1),
+  ];
+}
+
+function parseColor(value: string): Rgba {
+  const hex = parseHexColor(value);
+  if (hex) return hex;
+  const rgb = parseRgbColor(value);
+  if (rgb) return rgb;
   throw new Error(`Unsupported color format: ${value}`);
 }
 

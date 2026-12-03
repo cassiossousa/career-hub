@@ -10,12 +10,12 @@ export interface StorageFns {
   removeItem(key: string): void;
 }
 
-export function describeStorageContract(
+function describeRoundTripSpecs(
   storage: StorageFns,
   key: string,
   rawStorage: Storage,
 ): void {
-  describe('storage helpers', () => {
+  describe('round-trip', () => {
     beforeEach(() => {
       rawStorage.clear();
       jest.restoreAllMocks();
@@ -37,6 +37,14 @@ export function describeStorageContract(
       storage.removeItem(key);
 
       expect(storage.getItem(key)).toBeNull();
+    });
+  });
+}
+
+function describeFailureSpecs(storage: StorageFns, key: string): void {
+  describe('failure modes', () => {
+    beforeEach(() => {
+      jest.restoreAllMocks();
     });
 
     it('does not throw when storage removal fails', () => {
@@ -67,4 +75,13 @@ export function describeStorageContract(
       }).not.toThrow();
     });
   });
+}
+
+export function describeStorageContract(
+  storage: StorageFns,
+  key: string,
+  rawStorage: Storage,
+): void {
+  describeRoundTripSpecs(storage, key, rawStorage);
+  describeFailureSpecs(storage, key);
 }

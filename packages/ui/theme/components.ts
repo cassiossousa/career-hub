@@ -29,35 +29,82 @@ function chipLabelColor(theme: Theme, color: ChipColorName): string {
   return labels[color];
 }
 
+interface ChipModeAlphas {
+  tint: number;
+  hover: number;
+  ring: number;
+  border: number;
+  borderHover: number;
+  subtleBg: number;
+}
+
+const CHIP_MODE_ALPHAS: Record<'light' | 'dark', ChipModeAlphas> = {
+  light: {
+    tint: CHIP_TINT_ALPHA.light,
+    hover: 0.2,
+    ring: 0.28,
+    border: 0.45,
+    borderHover: 0.7,
+    subtleBg: 0.06,
+  },
+  dark: {
+    tint: CHIP_TINT_ALPHA.dark,
+    hover: 0.22,
+    ring: 0.35,
+    border: 0.5,
+    borderHover: 0.8,
+    subtleBg: 0.08,
+  },
+};
+
+function filledChipStyles(
+  theme: Theme,
+  color: ChipColorName,
+  a: ChipModeAlphas,
+): CSSInterpolation {
+  const tint = chipTintColor(theme, color);
+  return {
+    color: chipLabelColor(theme, color),
+    backgroundColor: alpha(tint, a.tint),
+    boxShadow: `inset 0 0 0 1px ${alpha(tint, a.ring)}`,
+    '&:hover': { backgroundColor: alpha(tint, a.hover) },
+    '&.Mui-disabled': { opacity: theme.palette.action.disabledOpacity },
+  };
+}
+
+function outlinedChipStyles(
+  theme: Theme,
+  color: ChipColorName,
+  a: ChipModeAlphas,
+): CSSInterpolation {
+  const tint = chipTintColor(theme, color);
+  return {
+    color: chipLabelColor(theme, color),
+    borderColor: alpha(tint, a.border),
+    '&:hover': {
+      borderColor: alpha(tint, a.borderHover),
+      backgroundColor: alpha(tint, a.subtleBg),
+    },
+  };
+}
+
 function chipOverrides(theme: Theme): CSSInterpolation {
   const isDark = theme.palette.mode === 'dark';
-  const tintAlpha = CHIP_TINT_ALPHA[isDark ? 'dark' : 'light'];
-  const hoverAlpha = isDark ? 0.22 : 0.2;
-  const ringAlpha = isDark ? 0.35 : 0.28;
-  const borderAlpha = isDark ? 0.5 : 0.45;
-  const borderHoverAlpha = isDark ? 0.8 : 0.7;
-  const subtleBgAlpha = isDark ? 0.08 : 0.06;
+  const a = CHIP_MODE_ALPHAS[isDark ? 'dark' : 'light'];
 
   const styles: Record<string, CSSInterpolation> = {};
   for (const color of CHIP_COLOR_NAMES) {
-    const tint = chipTintColor(theme, color);
-    const label = chipLabelColor(theme, color);
     const cls = color.charAt(0).toUpperCase() + color.slice(1);
-    styles[`&.MuiChip-filled.MuiChip-color${cls}`] = {
-      color: label,
-      backgroundColor: alpha(tint, tintAlpha),
-      boxShadow: `inset 0 0 0 1px ${alpha(tint, ringAlpha)}`,
-      '&:hover': { backgroundColor: alpha(tint, hoverAlpha) },
-      '&.Mui-disabled': { opacity: theme.palette.action.disabledOpacity },
-    };
-    styles[`&.MuiChip-outlined.MuiChip-color${cls}`] = {
-      color: label,
-      borderColor: alpha(tint, borderAlpha),
-      '&:hover': {
-        borderColor: alpha(tint, borderHoverAlpha),
-        backgroundColor: alpha(tint, subtleBgAlpha),
-      },
-    };
+    styles[`&.MuiChip-filled.MuiChip-color${cls}`] = filledChipStyles(
+      theme,
+      color,
+      a,
+    );
+    styles[`&.MuiChip-outlined.MuiChip-color${cls}`] = outlinedChipStyles(
+      theme,
+      color,
+      a,
+    );
   }
   return styles;
 }

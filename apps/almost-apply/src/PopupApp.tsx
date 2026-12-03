@@ -11,14 +11,59 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { type ExtensionSettings, getSettings } from './lib/api';
-import type { ApplyRun } from './lib/types';
+import type { ApplyRun, ApplyRunStatus } from './lib/types';
 
-const INTERESTING = new Set([
+const INTERESTING = new Set<ApplyRunStatus>([
   'awaiting_fill',
   'filling',
   'filled',
   'ready_for_review',
 ]);
+
+type RunAction = 'claim' | 'requestFill' | 'openApplication' | 'markSubmitted';
+
+const ACTIONS_BY_STATUS: Partial<Record<ApplyRunStatus, RunAction[]>> = {
+  awaiting_fill: ['claim', 'openApplication'],
+  ready_for_review: ['requestFill'],
+  filled: ['openApplication', 'markSubmitted'],
+};
+
+const ACTION_LABELS: Record<RunAction, string> = {
+  claim: 'Start fill',
+  requestFill: 'Request fill',
+  openApplication: 'Open application',
+  markSubmitted: 'Mark submitted',
+};
+
+interface RunWork {
+  work: (runId: number) => Promise<unknown>;
+  close?: boolean;
+}
+
+const RUN_ACTIONS: Record<RunAction, RunWork> = {
+  claim: {
+    work: (runId) => send({ type: 'aa:claim', runId }),
+    close: true,
+  },
+  requestFill: {
+    work: (runId) =>
+      send({ type: 'aa:review', runId, action: 'fill_with_extension' }),
+  },
+  openApplication: {
+    work: async (runId) => {
+      const plan = await send<{ applyUrl: string }>({
+        type: 'aa:fill-plan',
+        runId,
+      });
+      await browser.tabs.create({ url: plan.applyUrl });
+    },
+    close: true,
+  },
+  markSubmitted: {
+    work: (runId) =>
+      send({ type: 'aa:review', runId, action: 'mark_submitted' }),
+  },
+};
 
 interface MessageResult {
   error?: string;
@@ -38,80 +83,85 @@ function openOptions(): void {
   void browser.runtime.openOptionsPage();
 }
 
-function RunCard({
+function RunHeader({ run }: { run: ApplyRun }) {
+  return (
+    <Stack direction="row" spacing={1} sx={{ mb: 0.5, alignItems: 'center' }}>
+      <Chip label={run.status} size="small" />
+      <Typography variant="caption" color="text.secondary">
+        #{run.id} · {run.provider}
+      </Typography>
+    </Stack>
+  );
+}
+
+function RunError({ text }: { text: string }) {
+  return (
+    <Typography variant="caption" color="error" sx={{ display: 'block' }}>
+      {text}
+    </Typography>
+  );
+}
+
+function RunActions({
   run,
   busy,
-  onClaim,
-  onRequestFill,
-  onOpenApplication,
-  onMarkSubmitted,
+  onAction,
 }: {
   run: ApplyRun;
   busy: boolean;
-  onClaim: () => void;
-  onRequestFill: () => void;
-  onOpenApplication: () => void;
-  onMarkSubmitted: () => void;
+  onAction: (kind: RunAction) => void;
+}) {
+  const actions = ACTIONS_BY_STATUS[run.status] ?? [];
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      useFlexGap
+      sx={{ mt: 1, flexWrap: 'wrap' }}
+    >
+      {actions.map((kind) => (
+        <Button
+          key={kind}
+          size="small"
+          variant={kind === 'claim' ? 'contained' : 'text'}
+          disabled={busy}
+          onClick={() => {
+            onAction(kind);
+          }}
+        >
+          {ACTION_LABELS[kind]}
+        </Button>
+      ))}
+      {run.status === 'filling' && (
+        <Typography variant="caption" color="text.secondary">
+          Extension is filling…
+        </Typography>
+      )}
+    </Stack>
+  );
+}
+
+function RunCard({
+  run,
+  busy,
+  onAction,
+}: {
+  run: ApplyRun;
+  busy: boolean;
+  onAction: (kind: RunAction) => void;
 }) {
   return (
     <Paper variant="outlined" sx={{ p: 1.5, mb: 1 }}>
-      <Stack direction="row" spacing={1} sx={{ mb: 0.5, alignItems: 'center' }}>
-        <Chip label={run.status} size="small" />
-        <Typography variant="caption" color="text.secondary">
-          #{run.id} · {run.provider}
-        </Typography>
-      </Stack>
-      {run.error && (
-        <Typography variant="caption" color="error" sx={{ display: 'block' }}>
-          {run.error}
-        </Typography>
-      )}
-      <Stack
-        direction="row"
-        spacing={1}
-        useFlexGap
-        sx={{ mt: 1, flexWrap: 'wrap' }}
-      >
-        {run.status === 'awaiting_fill' && (
-          <Button
-            variant="contained"
-            size="small"
-            disabled={busy}
-            onClick={onClaim}
-          >
-            Start fill
-          </Button>
-        )}
-        {run.status === 'ready_for_review' && (
-          <Button size="small" disabled={busy} onClick={onRequestFill}>
-            Request fill
-          </Button>
-        )}
-        {(run.status === 'filled' || run.status === 'awaiting_fill') && (
-          <Button size="small" disabled={busy} onClick={onOpenApplication}>
-            Open application
-          </Button>
-        )}
-        {run.status === 'filled' && (
-          <Button size="small" disabled={busy} onClick={onMarkSubmitted}>
-            Mark submitted
-          </Button>
-        )}
-        {run.status === 'filling' && (
-          <Typography variant="caption" color="text.secondary">
-            Extension is filling…
-          </Typography>
-        )}
-      </Stack>
+      <RunHeader run={run} />
+      {run.error && <RunError text={run.error} />}
+      <RunActions run={run} busy={busy} onAction={onAction} />
     </Paper>
   );
 }
 
-export default function App() {
-  const [settings, setSettings] = useState<ExtensionSettings | null>(null);
+function useRuns(settings: ExtensionSettings | null) {
   const [runs, setRuns] = useState<ApplyRun[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<number | null>(null);
 
   const fetchRuns = useCallback(async () => {
     try {
@@ -131,10 +181,107 @@ export default function App() {
   useEffect(() => {
     // Extension popup: no query layer — settings and runs load once on mount.
     void getSettings().then((loaded) => {
-      setSettings(loaded);
       if (loaded.apiKey) void fetchRuns();
     });
   }, [fetchRuns]);
+
+  return { runs, error, setError, refresh };
+}
+
+function LoadingScreen() {
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+      <CircularProgress size={24} />
+    </Box>
+  );
+}
+
+function SetupPrompt() {
+  return (
+    <Box sx={{ width: 480, p: 2 }}>
+      <Typography variant="h6" component="h1" sx={{ mb: 1 }}>
+        Almost Apply
+      </Typography>
+      <Alert severity="info" sx={{ mb: 2 }}>
+        Connect to your job tracker API first.
+      </Alert>
+      <Button variant="contained" onClick={openOptions}>
+        Open settings
+      </Button>
+    </Box>
+  );
+}
+
+function RunsHeader({
+  busy,
+  onRefresh,
+}: {
+  busy: boolean;
+  onRefresh: () => void;
+}) {
+  return (
+    <Stack
+      direction="row"
+      sx={{ mb: 1.5, alignItems: 'center', justifyContent: 'space-between' }}
+    >
+      <Typography variant="h6" component="h1">
+        Almost Apply
+      </Typography>
+      <Button size="small" onClick={onRefresh} disabled={busy}>
+        Refresh
+      </Button>
+    </Stack>
+  );
+}
+
+function RunsView({
+  runs,
+  error,
+  busy,
+  onRefresh,
+  onAction,
+}: {
+  runs: ApplyRun[];
+  error: string | null;
+  busy: boolean;
+  onRefresh: () => void;
+  onAction: (runId: number, kind: RunAction) => void;
+}) {
+  return (
+    <Box sx={{ width: 480, p: 2 }}>
+      <RunsHeader busy={busy} onRefresh={onRefresh} />
+      {error && (
+        <Alert severity="error" sx={{ mb: 1.5 }}>
+          {error}
+        </Alert>
+      )}
+      {runs.length === 0 && !error && (
+        <Typography variant="body2" color="text.secondary">
+          No runs awaiting fill.
+        </Typography>
+      )}
+      {runs.map((run) => (
+        <RunCard
+          key={run.id}
+          run={run}
+          busy={busy}
+          onAction={(kind) => {
+            onAction(run.id, kind);
+          }}
+        />
+      ))}
+    </Box>
+  );
+}
+
+export default function App() {
+  const [settings, setSettings] = useState<ExtensionSettings | null>(null);
+  const { runs, error, setError, refresh } = useRuns(settings);
+  const [busy, setBusy] = useState<number | null>(null);
+
+  useEffect(() => {
+    void getSettings().then(setSettings);
+  }, []);
 
   const runAction = useCallback(
     async (
@@ -156,100 +303,27 @@ export default function App() {
         setBusy(null);
       }
     },
-    [refresh],
+    [refresh, setError],
   );
 
-  function claim(runId: number): Promise<void> {
-    return runAction(runId, () => send({ type: 'aa:claim', runId }), true);
-  }
+  const act = useCallback(
+    (runId: number, kind: RunAction): Promise<void> => {
+      const action = RUN_ACTIONS[kind];
+      return runAction(runId, () => action.work(runId), action.close ?? false);
+    },
+    [runAction],
+  );
 
-  function requestFill(runId: number): Promise<void> {
-    return runAction(runId, () =>
-      send({ type: 'aa:review', runId, action: 'fill_with_extension' }),
-    );
-  }
-
-  function openApplication(runId: number): Promise<void> {
-    return runAction(
-      runId,
-      async () => {
-        const plan = await send<{ applyUrl: string }>({
-          type: 'aa:fill-plan',
-          runId,
-        });
-        await browser.tabs.create({ url: plan.applyUrl });
-      },
-      true,
-    );
-  }
-
-  function markSubmitted(runId: number): Promise<void> {
-    return runAction(runId, () =>
-      send({ type: 'aa:review', runId, action: 'mark_submitted' }),
-    );
-  }
-
-  if (settings === null) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-        <CircularProgress size={24} />
-      </Box>
-    );
-  }
-  if (!settings.apiKey) {
-    return (
-      <Box sx={{ width: 480, p: 2 }}>
-        <Typography variant="h6" component="h1" sx={{ mb: 1 }}>
-          Almost Apply
-        </Typography>
-        <Alert severity="info" sx={{ mb: 2 }}>
-          Connect to your job tracker API first.
-        </Alert>
-        <Button variant="contained" onClick={openOptions}>
-          Open settings
-        </Button>
-      </Box>
-    );
-  }
+  if (settings === null) return <LoadingScreen />;
+  if (!settings.apiKey) return <SetupPrompt />;
 
   return (
-    <Box sx={{ width: 480, p: 2 }}>
-      <Stack
-        direction="row"
-        sx={{ mb: 1.5, alignItems: 'center', justifyContent: 'space-between' }}
-      >
-        <Typography variant="h6" component="h1">
-          Almost Apply
-        </Typography>
-        <Button
-          size="small"
-          onClick={() => void refresh()}
-          disabled={busy !== null}
-        >
-          Refresh
-        </Button>
-      </Stack>
-      {error && (
-        <Alert severity="error" sx={{ mb: 1.5 }}>
-          {error}
-        </Alert>
-      )}
-      {runs.length === 0 && !error && (
-        <Typography variant="body2" color="text.secondary">
-          No runs awaiting fill.
-        </Typography>
-      )}
-      {runs.map((run) => (
-        <RunCard
-          key={run.id}
-          run={run}
-          busy={busy !== null}
-          onClaim={() => void claim(run.id)}
-          onRequestFill={() => void requestFill(run.id)}
-          onOpenApplication={() => void openApplication(run.id)}
-          onMarkSubmitted={() => void markSubmitted(run.id)}
-        />
-      ))}
-    </Box>
+    <RunsView
+      runs={runs}
+      error={error}
+      busy={busy !== null}
+      onRefresh={() => void refresh()}
+      onAction={act}
+    />
   );
 }

@@ -23,6 +23,16 @@ function renderDetails(entry: string) {
   );
 }
 
+function expectExternalLinks() {
+  const githubLink = screen.getByRole('link', { name: 'GitHub' });
+  const demoLink = screen.getByRole('link', { name: 'Live Demo' });
+  expect(githubLink).toHaveAttribute(
+    'href',
+    'https://github.com/fixture/fixture-app',
+  );
+  expect(demoLink).toHaveAttribute('href', 'https://fixture.example.com');
+}
+
 describe('ProjectDetails', () => {
   it('renders the project detail sections and external links', () => {
     renderDetails('/projects/fixture-app');
@@ -39,13 +49,7 @@ describe('ProjectDetails', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Fixture highlight')).toBeInTheDocument();
 
-    const githubLink = screen.getByRole('link', { name: 'GitHub' });
-    const demoLink = screen.getByRole('link', { name: 'Live Demo' });
-    expect(githubLink).toHaveAttribute(
-      'href',
-      'https://github.com/fixture/fixture-app',
-    );
-    expect(demoLink).toHaveAttribute('href', 'https://fixture.example.com');
+    expectExternalLinks();
   });
 
   it('omits empty sections for sparse projects', () => {
@@ -72,7 +76,9 @@ describe('ProjectDetails', () => {
       screen.getByRole('link', { name: 'Back to projects' }),
     ).toHaveAttribute('href', routePaths.projects);
   });
+});
 
+describe('ProjectDetails accessibility', () => {
   it('has no axe violations', async () => {
     const { container } = renderDetails('/projects/fixture-app');
     await expectNoA11yViolations(container);

@@ -2,9 +2,13 @@ import { Card, CardContent, Grid, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobStats } from '../../services/api/jobs';
+import type { JobStats } from '../../services/types/job';
 import { LoadingState, QueryErrorAlert } from '../AsyncStatus/AsyncStatus';
 
 const EMPTY_VALUE = '—';
+
+const statOrDash = (value: number | undefined): ReactNode =>
+  value ?? EMPTY_VALUE;
 
 function StatCard({ value, label }: { value: ReactNode; label: string }) {
   return (
@@ -23,10 +27,33 @@ function StatCard({ value, label }: { value: ReactNode; label: string }) {
   );
 }
 
+function StatsGrid({ stats }: { stats: JobStats | undefined }) {
+  const { messages } = useTranslation();
+  return (
+    <Grid container spacing={2}>
+      <StatCard
+        value={statOrDash(stats?.total)}
+        label={messages.dashboard.totalJobs}
+      />
+      <StatCard
+        value={statOrDash(stats?.jobsByAge['<1d'])}
+        label={messages.dashboard.jobsToday}
+      />
+      <StatCard
+        value={statOrDash(stats?.jobsByAge['1-7d'])}
+        label={messages.dashboard.jobsThisWeek}
+      />
+      <StatCard
+        value={statOrDash(stats?.jobsByAge['7-30d'])}
+        label={messages.dashboard.jobsThisMonth}
+      />
+    </Grid>
+  );
+}
+
 export function DashboardStats() {
   const { messages } = useTranslation();
   const statsQuery = useJobStats();
-  const stats = statsQuery.data;
 
   return (
     <Stack spacing={2}>
@@ -38,24 +65,7 @@ export function DashboardStats() {
           onRetry={() => void statsQuery.refetch()}
         />
       )}
-      <Grid container spacing={2}>
-        <StatCard
-          value={stats?.total ?? EMPTY_VALUE}
-          label={messages.dashboard.totalJobs}
-        />
-        <StatCard
-          value={stats?.jobsByAge['<1d'] ?? EMPTY_VALUE}
-          label={messages.dashboard.jobsToday}
-        />
-        <StatCard
-          value={stats?.jobsByAge['1-7d'] ?? EMPTY_VALUE}
-          label={messages.dashboard.jobsThisWeek}
-        />
-        <StatCard
-          value={stats?.jobsByAge['7-30d'] ?? EMPTY_VALUE}
-          label={messages.dashboard.jobsThisMonth}
-        />
-      </Grid>
+      <StatsGrid stats={statsQuery.data} />
     </Stack>
   );
 }

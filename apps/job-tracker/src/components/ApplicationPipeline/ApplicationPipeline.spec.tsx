@@ -10,7 +10,7 @@ import {
 } from '../../test/TestUtils';
 import { ApplicationPipeline } from './ApplicationPipeline';
 
-describe('ApplicationPipeline', () => {
+describe('ApplicationPipeline rendering', () => {
   it('renders a tab per status with application counts', async () => {
     renderWithProviders(<ApplicationPipeline />);
     await waitFor(() => {
@@ -56,7 +56,9 @@ describe('ApplicationPipeline', () => {
     renderWithProviders(<ApplicationPipeline />);
     expect(await screen.findByText(/no applications/i)).toBeInTheDocument();
   });
+});
 
+describe('ApplicationPipeline interactions', () => {
   it('advances an application to the next status', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ApplicationPipeline />);

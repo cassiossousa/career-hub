@@ -97,15 +97,23 @@ export function mapSiteExperienceToRoles(
   }));
 }
 
+function roleStartTime(role: WorkRole): number | null {
+  if (role.start === undefined) return null;
+  const date = parseMonth(role.start);
+  return date === null ? null : date.getTime();
+}
+
+function compareRolesByStartDesc(a: WorkRole, b: WorkRole): number {
+  const aTime = roleStartTime(a);
+  const bTime = roleStartTime(b);
+
+  if (aTime === null && bTime === null) return 0;
+  if (aTime === null) return 1;
+  if (bTime === null) return -1;
+
+  return bTime - aTime;
+}
+
 export function sortRolesByStart(roles: WorkRole[]): WorkRole[] {
-  return roles.toSorted((a, b) => {
-    const aDate = a.start === undefined ? null : parseMonth(a.start);
-    const bDate = b.start === undefined ? null : parseMonth(b.start);
-
-    if (!aDate && !bDate) return 0;
-    if (!aDate) return 1;
-    if (!bDate) return -1;
-
-    return bDate.getTime() - aDate.getTime();
-  });
+  return roles.toSorted(compareRolesByStartDesc);
 }

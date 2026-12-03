@@ -8,6 +8,7 @@ import type {
   GithubProject,
   PortfolioSitePayload,
   SiteDocument,
+  SiteExperienceEntry,
 } from '../../types/portfolioSite';
 
 type PortfolioSiteDataSource = 'api' | 'snapshot' | 'mixed';
@@ -40,101 +41,108 @@ function stringArray(value: unknown): string[] {
     : [];
 }
 
+function optionalString(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+function stringOrEmpty(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+/** Maps each array item through `normalize`, dropping items that return
+ *  null. Non-array input yields an empty list. */
+function normalizeList<T>(
+  value: unknown,
+  normalize: (item: unknown) => T | null,
+): T[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const normalized = normalize(item);
+    return normalized === null ? [] : [normalized];
+  });
+}
+
+type SiteLink = SiteDocument['basics']['links'][number];
+type SiteBullet = SiteExperienceEntry['bullets'][number];
+type SiteLanguage = SiteDocument['languages'][number];
+
+function normalizeLink(value: unknown): SiteLink | null {
+  if (!isRecord(value) || typeof value.url !== 'string') return null;
+  return {
+    kind: optionalString(value.kind) ?? 'other',
+    url: value.url,
+    label: optionalString(value.label),
+  };
+}
+
+function normalizeBasicsLinks(value: unknown): SiteLink[] {
+  return normalizeList(value, normalizeLink);
+}
+
+function normalizeBasics(value: unknown): SiteDocument['basics'] | null {
+  if (!isRecord(value) || typeof value.fullName !== 'string') return null;
+  return {
+    fullName: value.fullName,
+    headline: optionalString(value.headline),
+    subtitle: optionalString(value.subtitle),
+    location: optionalString(value.location),
+    links: normalizeBasicsLinks(value.links),
+  };
+}
+
+function normalizeBullet(value: unknown): SiteBullet | null {
+  if (!isRecord(value) || typeof value.text !== 'string') return null;
+  return { text: value.text, skills: stringArray(value.skills) };
+}
+
+function normalizeExperienceEntry(value: unknown): SiteExperienceEntry | null {
+  if (
+    !isRecord(value) ||
+    typeof value.company !== 'string' ||
+    typeof value.role !== 'string' ||
+    typeof value.start !== 'string'
+  ) {
+    return null;
+  }
+  return {
+    company: value.company,
+    role: value.role,
+    location: optionalString(value.location),
+    start: value.start,
+    end: optionalString(value.end),
+    present: value.present === true || undefined,
+    bullets: normalizeList(value.bullets, normalizeBullet),
+  };
+}
+
+function normalizeLanguage(value: unknown): SiteLanguage | null {
+  if (
+    !isRecord(value) ||
+    typeof value.name !== 'string' ||
+    typeof value.proficiencyLabel !== 'string'
+  ) {
+    return null;
+  }
+  return {
+    language: stringOrEmpty(value.language),
+    proficiency: stringOrEmpty(value.proficiency),
+    name: value.name,
+    proficiencyLabel: value.proficiencyLabel,
+  };
+}
+
 function normalizeSiteDocument(value: unknown): SiteDocument | null {
-  if (!isRecord(value) || !isRecord(value.basics)) return null;
-  const basics = value.basics;
-  if (typeof basics.fullName !== 'string') return null;
-
-  const links = Array.isArray(basics.links)
-    ? basics.links.flatMap((link) => {
-        if (!isRecord(link) || typeof link.url !== 'string') return [];
-        return [
-          {
-            kind: typeof link.kind === 'string' ? link.kind : 'other',
-            url: link.url,
-            label: typeof link.label === 'string' ? link.label : undefined,
-          },
-        ];
-      })
-    : [];
-
-  const experience = Array.isArray(value.experience)
-    ? value.experience.flatMap((entry) => {
-        if (
-          !isRecord(entry) ||
-          typeof entry.company !== 'string' ||
-          typeof entry.role !== 'string' ||
-          typeof entry.start !== 'string'
-        ) {
-          return [];
-        }
-        return [
-          {
-            company: entry.company,
-            role: entry.role,
-            location:
-              typeof entry.location === 'string' ? entry.location : undefined,
-            start: entry.start,
-            end: typeof entry.end === 'string' ? entry.end : undefined,
-            present: entry.present === true ? true : undefined,
-            bullets: Array.isArray(entry.bullets)
-              ? entry.bullets.flatMap((bullet) => {
-                  if (!isRecord(bullet) || typeof bullet.text !== 'string') {
-                    return [];
-                  }
-                  return [
-                    {
-                      text: bullet.text,
-                      skills: stringArray(bullet.skills),
-                    },
-                  ];
-                })
-              : [],
-          },
-        ];
-      })
-    : [];
-
-  const languages = Array.isArray(value.languages)
-    ? value.languages.flatMap((language) => {
-        if (
-          !isRecord(language) ||
-          typeof language.name !== 'string' ||
-          typeof language.proficiencyLabel !== 'string'
-        ) {
-          return [];
-        }
-        return [
-          {
-            language:
-              typeof language.language === 'string' ? language.language : '',
-            proficiency:
-              typeof language.proficiency === 'string'
-                ? language.proficiency
-                : '',
-            name: language.name,
-            proficiencyLabel: language.proficiencyLabel,
-          },
-        ];
-      })
-    : [];
+  if (!isRecord(value)) return null;
+  const basics = normalizeBasics(value.basics);
+  if (basics === null) return null;
 
   return {
-    basics: {
-      fullName: basics.fullName,
-      headline:
-        typeof basics.headline === 'string' ? basics.headline : undefined,
-      subtitle:
-        typeof basics.subtitle === 'string' ? basics.subtitle : undefined,
-      location:
-        typeof basics.location === 'string' ? basics.location : undefined,
-      links,
-    },
-    summary: typeof value.summary === 'string' ? value.summary : '',
+    basics,
+    summary: stringOrEmpty(value.summary),
     summarySkills: stringArray(value.summarySkills),
-    experience,
+    experience: normalizeList(value.experience, normalizeExperienceEntry),
     skillGroups: [],
-    languages,
+    languages: normalizeList(value.languages, normalizeLanguage),
   };
 }
 
@@ -160,15 +168,15 @@ function normalizeGithubProject(value: unknown): GithubProject | null {
   return {
     slug: value.slug,
     title: value.title,
-    description: typeof value.description === 'string' ? value.description : '',
+    description: stringOrEmpty(value.description),
     repoUrl: value.repoUrl,
-    demoUrl: typeof value.demoUrl === 'string' ? value.demoUrl : undefined,
+    demoUrl: optionalString(value.demoUrl),
     stars: typeof value.stars === 'number' ? value.stars : undefined,
     technologies: stringArray(value.technologies),
     summary: stringArray(value.summary),
     highlights: stringArray(value.highlights),
     topics: stringArray(value.topics),
-    category: typeof value.category === 'string' ? value.category : undefined,
+    category: optionalString(value.category),
     featured: value.featured === true,
   };
 }
@@ -220,14 +228,21 @@ function resolveDocument(
   payload: PortfolioSitePayload | null,
   locale: string,
 ): SiteDocument {
-  const documents: Record<string, SiteDocument | undefined> | undefined =
-    payload?.documents;
-  return (
-    documents?.[locale] ??
-    documents?.en ??
-    (documents ? Object.values(documents)[0] : undefined) ??
-    EMPTY_SITE_DOCUMENT
-  );
+  const documents = payload?.documents;
+  if (documents === undefined) return EMPTY_SITE_DOCUMENT;
+  const fallback = Object.values(documents)[0];
+  return documents[locale] ?? documents.en ?? fallback ?? EMPTY_SITE_DOCUMENT;
+}
+
+interface GithubProjectsResponse {
+  projects: GithubProject[];
+}
+
+function normalizeGithubProjectsResponse(
+  value: unknown,
+): GithubProjectsResponse | null {
+  const projects = normalizeProjectsPayload(value);
+  return projects === null ? null : { projects };
 }
 
 async function fetchSection<T>(
@@ -243,43 +258,64 @@ async function fetchSection<T>(
   }
 }
 
+function sectionSource(servedByApi: boolean): PortfolioSiteDataSource {
+  return servedByApi ? 'api' : 'snapshot';
+}
+
+function combinedSource(
+  docFromApi: boolean,
+  projectsFromApi: boolean,
+): PortfolioSiteDataSource {
+  const docSource = sectionSource(docFromApi);
+  const projectSource = sectionSource(projectsFromApi);
+  return docSource === projectSource ? docSource : 'mixed';
+}
+
+function apiProjectsOrSnapshot(
+  apiProjects: GithubProjectsResponse | null,
+): GithubProject[] {
+  return apiProjects?.projects ?? snapshotProjects ?? [];
+}
+
+function publishReadyStates(
+  site: PortfolioSitePayload | null,
+  projects: GithubProject[],
+  source: PortfolioSiteDataSource,
+  asOf: string | null,
+): void {
+  for (const locale of LOCALES) {
+    states.set(locale, {
+      status: 'ready',
+      source,
+      asOf,
+      document: resolveDocument(site, locale),
+      projects,
+    });
+  }
+
+  inflight = null;
+  for (const listener of listeners) listener();
+}
+
+async function refreshFromApi(): Promise<void> {
+  const [apiSite, apiProjects] = await Promise.all([
+    fetchSection('/api/portfolio/site', normalizeSitePayload),
+    fetchSection('/api/github/projects', normalizeGithubProjectsResponse),
+  ]);
+
+  const source = combinedSource(apiSite !== null, apiProjects !== null);
+  publishReadyStates(
+    apiSite ?? snapshotDocuments,
+    apiProjectsOrSnapshot(apiProjects),
+    source,
+    source === 'api' ? null : SNAPSHOT_AS_OF,
+  );
+}
+
 async function load(): Promise<void> {
   if (inflight !== null) return inflight;
 
-  inflight = (async () => {
-    const [apiSite, apiProjects] = await Promise.all([
-      fetchSection('/api/portfolio/site', normalizeSitePayload),
-      fetchSection('/api/github/projects', (value) => {
-        const projects = normalizeProjectsPayload(value);
-        return projects === null ? null : { projects };
-      }),
-    ]);
-
-    const site = apiSite ?? snapshotDocuments;
-    const projects = apiProjects?.projects ?? snapshotProjects ?? [];
-    const docSource: PortfolioSiteDataSource =
-      apiSite !== null ? 'api' : 'snapshot';
-    const projectSource: PortfolioSiteDataSource =
-      apiProjects !== null ? 'api' : 'snapshot';
-    const source: PortfolioSiteDataSource =
-      docSource === projectSource ? docSource : 'mixed';
-    const asOf = source === 'api' ? null : SNAPSHOT_AS_OF;
-
-    for (const locale of LOCALES) {
-      const document = resolveDocument(site, locale);
-      states.set(locale, {
-        status: 'ready',
-        source,
-        asOf,
-        document,
-        projects,
-      });
-    }
-
-    inflight = null;
-    for (const listener of listeners) listener();
-  })();
-
+  inflight = refreshFromApi();
   return inflight;
 }
 

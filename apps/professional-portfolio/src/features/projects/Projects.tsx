@@ -40,9 +40,72 @@ export default function Projects() {
   );
 }
 
-function ProjectCard({ project }: { project: GithubProject }) {
+function ProjectSummary({ project }: { project: GithubProject }) {
+  if (project.summary.length === 0) return null;
+
+  return (
+    <BulletList>
+      {project.summary.slice(0, 3).map((bullet) => (
+        <li key={bullet}>
+          <Typography variant="body2">{bullet}</Typography>
+        </li>
+      ))}
+    </BulletList>
+  );
+}
+
+function ProjectTechnologies({ project }: { project: GithubProject }) {
+  if (project.technologies.length === 0) return null;
+
+  return (
+    <Grid container spacing={1}>
+      {project.technologies.map((tech) => (
+        <Grid key={tech} size="auto">
+          <Chip label={tech} size="small" />
+        </Grid>
+      ))}
+    </Grid>
+  );
+}
+
+function ProjectLinks({ project }: { project: GithubProject }) {
   const { messages: t } = useTranslation();
 
+  return (
+    <Stack direction="row" spacing={2}>
+      {project.stars !== undefined && project.stars > 0 && (
+        <Typography
+          variant="body2"
+          aria-label={`${project.stars} ${t.projects.stars}`}
+        >
+          ⭐ {project.stars}
+        </Typography>
+      )}
+      {project.repoUrl && (
+        <MuiLink
+          href={project.repoUrl}
+          target="_blank"
+          rel="noreferrer"
+          variant="body2"
+        >
+          {t.links.github}
+        </MuiLink>
+      )}
+      {project.demoUrl && (
+        <MuiLink
+          href={project.demoUrl}
+          target="_blank"
+          rel="noreferrer"
+          variant="body2"
+        >
+          {t.links.demo}
+        </MuiLink>
+      )}
+    </Stack>
+  );
+}
+
+function ProjectCard({ project }: { project: GithubProject }) {
   return (
     <Grid size={{ xs: 12, md: 6 }}>
       <Card component="article" variant="outlined">
@@ -60,56 +123,9 @@ function ProjectCard({ project }: { project: GithubProject }) {
               {project.title}
             </MuiLink>
 
-            {project.summary.length > 0 && (
-              <BulletList>
-                {project.summary.slice(0, 3).map((bullet) => (
-                  <li key={bullet}>
-                    <Typography variant="body2">{bullet}</Typography>
-                  </li>
-                ))}
-              </BulletList>
-            )}
-
-            {project.technologies.length > 0 && (
-              <Grid container spacing={1}>
-                {project.technologies.map((tech) => (
-                  <Grid key={tech} size="auto">
-                    <Chip label={tech} size="small" />
-                  </Grid>
-                ))}
-              </Grid>
-            )}
-
-            <Stack direction="row" spacing={2}>
-              {project.stars !== undefined && project.stars > 0 && (
-                <Typography
-                  variant="body2"
-                  aria-label={`${project.stars} ${t.projects.stars}`}
-                >
-                  ⭐ {project.stars}
-                </Typography>
-              )}
-              {project.repoUrl && (
-                <MuiLink
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  variant="body2"
-                >
-                  {t.links.github}
-                </MuiLink>
-              )}
-              {project.demoUrl && (
-                <MuiLink
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  variant="body2"
-                >
-                  {t.links.demo}
-                </MuiLink>
-              )}
-            </Stack>
+            <ProjectSummary project={project} />
+            <ProjectTechnologies project={project} />
+            <ProjectLinks project={project} />
           </Stack>
         </CardContent>
       </Card>

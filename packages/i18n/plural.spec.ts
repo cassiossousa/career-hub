@@ -13,15 +13,18 @@ describe('pluralCategory', () => {
   });
 });
 
+const ONE_THING = '{count} thing';
+const THINGS = '{count} things';
+
 describe('resolvePlural', () => {
   const message = {
-    one: '{count} thing',
-    other: '{count} things',
+    one: ONE_THING,
+    other: THINGS,
   };
 
   it('picks the matching category', () => {
-    expect(resolvePlural(message, 1, 'en')).toBe('{count} thing');
-    expect(resolvePlural(message, 3, 'en')).toBe('{count} things');
+    expect(resolvePlural(message, 1, 'en')).toBe(ONE_THING);
+    expect(resolvePlural(message, 3, 'en')).toBe(THINGS);
   });
 
   it('falls back to other when the category is absent', () => {
@@ -35,8 +38,8 @@ describe('resolvePlural', () => {
   });
 
   it('zero override wins for count=0 even without a CLDR zero category', () => {
-    const withZero = { zero: 'No things', other: '{count} things' };
+    const withZero = { zero: 'No things', other: THINGS };
     expect(resolvePlural(withZero, 0, 'en')).toBe('No things');
-    expect(resolvePlural(withZero, 2, 'en')).toBe('{count} things');
+    expect(resolvePlural(withZero, 2, 'en')).toBe(THINGS);
   });
 });

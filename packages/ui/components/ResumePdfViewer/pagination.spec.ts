@@ -15,7 +15,7 @@ function entry(
   return { kind: 'entry', height, section, entry: index, entryGap };
 }
 
-describe('packPageUnits', () => {
+describe('packPageUnits packing', () => {
   it('returns a single page when everything fits', () => {
     const units = [block(100), head(0), entry(0, 0), block(50)];
     expect(packPageUnits(units, 1000)).toEqual([[0, 1, 2, 3]]);
@@ -69,7 +69,9 @@ describe('packPageUnits', () => {
       [3, 4],
     ]);
   });
+});
 
+describe('packPageUnits edge cases', () => {
   it('treats a non-fitting lone unit as its own overflowing page', () => {
     const units = [block(2000)];
     expect(packPageUnits(units, 500)).toEqual([[0]]);

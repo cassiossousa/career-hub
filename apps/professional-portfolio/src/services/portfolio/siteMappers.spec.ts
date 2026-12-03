@@ -1,5 +1,8 @@
 import en from '../../i18n/locales/en';
-import type { SiteDocument } from '../../types/portfolioSite';
+import type {
+  SiteDocument,
+  SiteExperienceEntry,
+} from '../../types/portfolioSite';
 import {
   mapSiteExperienceToRoles,
   sortRolesByStart,
@@ -22,6 +25,28 @@ function documentWith(experience: SiteDocument['experience']): SiteDocument {
   return { ...baseDocument, experience };
 }
 
+function experienceEntry(
+  overrides: Partial<SiteExperienceEntry>,
+): SiteExperienceEntry {
+  return {
+    company: 'Acme',
+    role: 'Engineer',
+    start: '2020-01',
+    bullets: [],
+    ...overrides,
+  };
+}
+
+function firstRole(entry: SiteExperienceEntry): WorkRole {
+  const role = mapSiteExperienceToRoles(documentWith([entry]), en, 'en')[0];
+  if (role === undefined) throw new Error('expected one role');
+  return role;
+}
+
+function periodOf(entry: SiteExperienceEntry): string {
+  return firstRole(entry).period;
+}
+
 const undated = (company: string): WorkRole => ({
   company,
   title: 'Dev',
@@ -31,27 +56,18 @@ const undated = (company: string): WorkRole => ({
 
 describe('mapSiteExperienceToRoles', () => {
   it('maps entries newest fields into roles with resolved bullet skills', () => {
-    const roles = mapSiteExperienceToRoles(
-      documentWith([
-        {
-          company: 'Acme',
-          role: 'Engineer',
-          location: 'Remote',
-          start: '2022-06',
-          present: true,
-          bullets: [
-            { text: 'Built things', skills: ['TypeScript', 'Cursor'] },
-            { text: 'No skills', skills: [] },
-          ],
-        },
-      ]),
-      en,
-      'en',
+    const role = firstRole(
+      experienceEntry({
+        location: 'Remote',
+        start: '2022-06',
+        present: true,
+        bullets: [
+          { text: 'Built things', skills: ['TypeScript', 'Cursor'] },
+          { text: 'No skills', skills: [] },
+        ],
+      }),
     );
 
-    expect(roles).toHaveLength(1);
-    const role = roles[0];
-    if (role === undefined) throw new Error('expected one role');
     expect(role.company).toBe('Acme');
     expect(role.title).toBe('Engineer');
     expect(role.location).toBe('Remote');
@@ -63,88 +79,17 @@ describe('mapSiteExperienceToRoles', () => {
     ]);
   });
 
-  it('formats closed date ranges in the requested locale', () => {
-    const roles = mapSiteExperienceToRoles(
-      documentWith([
-        {
-          company: 'Acme',
-          role: 'Engineer',
-          start: '2019-06',
-          end: '2021-02',
-          bullets: [],
-        },
-      ]),
-      en,
-      'en',
-    );
-
-    expect(roles[0]?.period).toBe('Jun 2019 - Feb 2021');
-  });
-
-  it('treats a missing end date as open-ended even without the present flag', () => {
-    const roles = mapSiteExperienceToRoles(
-      documentWith([
-        {
-          company: 'Acme',
-          role: 'Engineer',
-          start: '2024-01',
-          bullets: [],
-        },
-      ]),
-      en,
-      'en',
-    );
-
-    expect(roles[0]?.period).toBe('Jan 2024 - Present');
-  });
-
-  it('returns the raw start string when it is not a YYYY-MM date', () => {
-    const roles = mapSiteExperienceToRoles(
-      documentWith([
-        { company: 'Acme', role: 'Engineer', start: 'early days', bullets: [] },
-      ]),
-      en,
-      'en',
-    );
-
-    expect(roles[0]?.period).toBe('early days');
-  });
-
-  it('keeps an unparseable end date verbatim in the period', () => {
-    const roles = mapSiteExperienceToRoles(
-      documentWith([
-        {
-          company: 'Acme',
-          role: 'Engineer',
-          start: '2020-01',
-          end: 'soon',
-          bullets: [],
-        },
-      ]),
-      en,
-      'en',
-    );
-
-    expect(roles[0]?.period).toBe('Jan 2020 - soon');
-  });
-
   it('warns and drops bullet skills outside the catalog', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     try {
-      const roles = mapSiteExperienceToRoles(
-        documentWith([
-          {
-            company: 'Acme',
-            role: 'Engineer',
-            start: '2024-01',
-            bullets: [{ text: 'x', skills: ['NotARealSkill', 'Vite'] }],
-          },
-        ]),
-        en,
-        'en',
+      const role = firstRole(
+        experienceEntry({
+          start: '2024-01',
+          bullets: [{ text: 'x', skills: ['NotARealSkill', 'Vite'] }],
+        }),
       );
 
-      expect(roles[0]?.bullets[0]?.skills).toEqual([
+      expect(role.bullets[0]?.skills).toEqual([
         { category: 'frontend', name: 'Vite' },
       ]);
       expect(warn).toHaveBeenCalledWith(
@@ -156,24 +101,46 @@ describe('mapSiteExperienceToRoles', () => {
   });
 });
 
+describe('mapSiteExperienceToRoles periods', () => {
+  it('formats closed date ranges in the requested locale', () => {
+    expect(
+      periodOf(experienceEntry({ start: '2019-06', end: '2021-02' })),
+    ).toBe('Jun 2019 - Feb 2021');
+  });
+
+  it('treats a missing end date as open-ended even without the present flag', () => {
+    expect(periodOf(experienceEntry({ start: '2024-01' }))).toBe(
+      'Jan 2024 - Present',
+    );
+  });
+
+  it('returns the raw start string when it is not a YYYY-MM date', () => {
+    expect(periodOf(experienceEntry({ start: 'early days' }))).toBe(
+      'early days',
+    );
+  });
+
+  it('keeps an unparseable end date verbatim in the period', () => {
+    expect(periodOf(experienceEntry({ start: '2020-01', end: 'soon' }))).toBe(
+      'Jan 2020 - soon',
+    );
+  });
+});
+
 describe('sortRolesByStart', () => {
   it('orders roles by start month descending', () => {
     const roles = mapSiteExperienceToRoles(
       documentWith([
-        {
+        experienceEntry({
           company: 'Old',
-          role: 'Dev',
           start: '2018-01',
           end: '2020-01',
-          bullets: [],
-        },
-        {
+        }),
+        experienceEntry({
           company: 'New',
-          role: 'Dev',
           start: '2022-01',
           present: true,
-          bullets: [],
-        },
+        }),
       ]),
       en,
       'en',

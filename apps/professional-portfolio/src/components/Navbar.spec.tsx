@@ -5,6 +5,8 @@ import { routePaths } from '../app/routePaths';
 import { TranslationProvider } from '../i18n/Provider';
 import Navbar from './Navbar';
 
+const ARIA_EXPANDED = 'aria-expanded';
+
 function renderNavbar(props?: {
   themeMode?: 'light' | 'dark';
   onToggleTheme?: () => void;
@@ -20,13 +22,7 @@ function renderNavbar(props?: {
 
 describe('Navbar', () => {
   it('shows the home name on small screens and keeps resume navigation in the app', () => {
-    render(
-      <MemoryRouter>
-        <TranslationProvider>
-          <Navbar />
-        </TranslationProvider>
-      </MemoryRouter>,
-    );
+    renderNavbar();
 
     const homeLink = screen.getByRole('link', {
       name: 'Cássio dos Santos Sousa',
@@ -39,13 +35,9 @@ describe('Navbar', () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 
-    expect(screen.getByRole('link', { name: /^Resume/ })).toHaveAttribute(
-      'href',
-      routePaths.resume,
-    );
-    expect(screen.getByRole('link', { name: /^Resume/ })).not.toHaveAttribute(
-      'target',
-    );
+    const resumeLink = screen.getByRole('link', { name: /^Resume/ });
+    expect(resumeLink).toHaveAttribute('href', routePaths.resume);
+    expect(resumeLink).not.toHaveAttribute('target');
   });
 
   it('renders the theme toggle only when theme props are provided', () => {
@@ -54,7 +46,9 @@ describe('Navbar', () => {
       screen.queryByRole('button', { name: 'Switch to dark mode' }),
     ).not.toBeInTheDocument();
   });
+});
 
+describe('Navbar theme toggle', () => {
   it('toggles theme mode from the light state', async () => {
     const onToggleTheme = jest.fn();
     const user = userEvent.setup();
@@ -78,21 +72,23 @@ describe('Navbar', () => {
     await user.click(toggle);
     expect(onToggleTheme).toHaveBeenCalledTimes(1);
   });
+});
 
+describe('Navbar mobile menu', () => {
   it('opens and closes the mobile menu', async () => {
     const user = userEvent.setup();
     renderNavbar();
 
     const menuButton = screen.getByRole('button', { name: 'Toggle menu' });
-    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(menuButton).toHaveAttribute(ARIA_EXPANDED, 'false');
 
     await user.click(menuButton);
-    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+    expect(menuButton).toHaveAttribute(ARIA_EXPANDED, 'true');
 
     const resumeLinks = screen.getAllByRole('link', { name: /^Resume/ });
     const lastResumeLink = resumeLinks.at(-1);
     if (!lastResumeLink) throw new Error('expected a Resume link');
     await user.click(lastResumeLink);
-    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(menuButton).toHaveAttribute(ARIA_EXPANDED, 'false');
   });
 });

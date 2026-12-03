@@ -15,6 +15,8 @@
     "zip:firefox": "wxt zip -b firefox",
     "zip:chrome": "wxt zip -b chrome",
     "compile": "tsc --noEmit",
+    "sync:slot-rules": "node scripts/sync-slot-rules.mjs",
+    "check:slot-rules": "node scripts/sync-slot-rules.mjs --check",
     "test": "jest",
     "test:e2e": "wxt build && playwright test",
     "postinstall": "wxt prepare"

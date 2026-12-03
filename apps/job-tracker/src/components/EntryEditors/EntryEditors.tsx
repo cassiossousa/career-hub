@@ -19,9 +19,11 @@ import {
   Typography,
 } from '@mui/material';
 import {
+  type Dispatch,
   type DragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
+  type SetStateAction,
   useMemo,
   useState,
 } from 'react';
@@ -39,6 +41,7 @@ import {
 import type {
   ExperienceBullet,
   ExperienceEntry,
+  LinkKind,
   PortfolioBasics,
   PortfolioLanguage,
   PortfolioLink,
@@ -51,7 +54,7 @@ import type {
   EducationEntry,
   LanguageEntry,
 } from '../../services/types/resume';
-import type { Locale } from '../../types/i18n';
+import type { Locale, Translation } from '../../types/i18n';
 
 type ListScalar = string | number | null | undefined;
 type EntryUpdater<T> = (
@@ -161,6 +164,58 @@ interface BoundFieldsProps<T> {
   disabled?: boolean | undefined;
 }
 
+function boundFieldValue<T>(entry: T, field: keyof T & string): ListScalar {
+  const raw: unknown = entry[field];
+  return typeof raw === 'string' ||
+    typeof raw === 'number' ||
+    raw === null ||
+    raw === undefined
+    ? raw
+    : undefined;
+}
+
+function boundFieldParsed<T extends object>(
+  spec: BoundFieldSpec<T>,
+  v: string,
+): ListScalar {
+  if (spec.num) return v === '' ? null : Number(v);
+  if (spec.nul) return emptyToNull(v);
+  return v;
+}
+
+interface BoundFieldProps<T extends object> {
+  spec: BoundFieldSpec<T>;
+  entry: T;
+  update: EntryUpdater<T>;
+  disabled?: boolean | undefined;
+}
+
+function BoundField<T extends object>({
+  spec,
+  entry,
+  update,
+  disabled,
+}: BoundFieldProps<T>) {
+  return (
+    <EntryField
+      key={spec.f}
+      label={spec.l}
+      value={boundFieldValue(entry, spec.f)}
+      disabled={disabled}
+      required={spec.req}
+      placeholder={spec.ph}
+      type={spec.num ? 'number' : undefined}
+      multiline={spec.ml}
+      rows={spec.rows}
+      fullWidth={spec.fw}
+      sx={spec.sx}
+      onValue={(v) => {
+        update(spec.f, boundFieldParsed(spec, v));
+      }}
+    />
+  );
+}
+
 function BoundFields<T extends object>({
   entry,
   update,
@@ -169,41 +224,15 @@ function BoundFields<T extends object>({
 }: BoundFieldsProps<T>) {
   return (
     <>
-      {specs.map((s) => {
-        const raw: unknown = entry[s.f];
-        const value: ListScalar =
-          typeof raw === 'string' ||
-          typeof raw === 'number' ||
-          raw === null ||
-          raw === undefined
-            ? raw
-            : undefined;
-        return (
-          <EntryField
-            key={s.f}
-            label={s.l}
-            value={value}
-            disabled={disabled}
-            required={s.req}
-            placeholder={s.ph}
-            type={s.num ? 'number' : undefined}
-            multiline={s.ml}
-            rows={s.rows}
-            fullWidth={s.fw}
-            sx={s.sx}
-            onValue={(v) => {
-              const parsed: ListScalar = s.num
-                ? v === ''
-                  ? null
-                  : Number(v)
-                : s.nul
-                  ? emptyToNull(v)
-                  : v;
-              update(s.f, parsed);
-            }}
-          />
-        );
-      })}
+      {specs.map((spec) => (
+        <BoundField
+          key={spec.f}
+          spec={spec}
+          entry={entry}
+          update={update}
+          disabled={disabled}
+        />
+      ))}
     </>
   );
 }
@@ -262,6 +291,71 @@ interface ReorderControls {
   handleProps: (index: number) => ReorderHandleProps;
 }
 
+interface ReorderState {
+  dragIndex: number | null;
+  dropIndex: number | null;
+  setDragIndex: Dispatch<SetStateAction<number | null>>;
+  setDropIndex: Dispatch<SetStateAction<number | null>>;
+  reset: () => void;
+}
+
+function rowDragPropsFor(
+  index: number,
+  state: ReorderState,
+  move: (from: number, to: number) => void,
+): ReorderRowDragProps {
+  return {
+    onDragOver: (e) => {
+      e.preventDefault();
+      if (state.dragIndex !== null) state.setDropIndex(index);
+    },
+    onDragLeave: () => {
+      state.setDropIndex((current) => (current === index ? null : current));
+    },
+    onDrop: (e) => {
+      e.preventDefault();
+      if (state.dragIndex !== null) move(state.dragIndex, index);
+      state.reset();
+    },
+  };
+}
+
+interface HandlePropsArgs {
+  index: number;
+  count: number;
+  move: (from: number, to: number) => void;
+  dragLabel: string;
+  disabled: boolean | undefined;
+  state: ReorderState;
+}
+
+function handleKeyMove(e: ReactKeyboardEvent, args: HandlePropsArgs) {
+  const { index, count, move } = args;
+  if (e.key === 'ArrowUp' && index > 0) {
+    e.preventDefault();
+    move(index, index - 1);
+  } else if (e.key === 'ArrowDown' && index < count - 1) {
+    e.preventDefault();
+    move(index, index + 1);
+  }
+}
+
+function handlePropsFor(args: HandlePropsArgs): ReorderHandleProps {
+  const { index, dragLabel, disabled, state } = args;
+  return {
+    'aria-label': dragLabel,
+    disabled,
+    draggable: !disabled,
+    onDragStart: () => {
+      state.setDragIndex(index);
+    },
+    onDragEnd: state.reset,
+    onKeyDown: (e) => {
+      handleKeyMove(e, args);
+    },
+  };
+}
+
 function useReorderControls(
   count: number,
   move: (from: number, to: number) => void,
@@ -274,41 +368,19 @@ function useReorderControls(
     setDragIndex(null);
     setDropIndex(null);
   };
+  const state: ReorderState = {
+    dragIndex,
+    dropIndex,
+    setDragIndex,
+    setDropIndex,
+    reset,
+  };
   return {
     isDropTarget: (index) =>
       dropIndex === index && dragIndex !== null && dragIndex !== index,
-    rowDragProps: (index) => ({
-      onDragOver: (e) => {
-        e.preventDefault();
-        if (dragIndex !== null) setDropIndex(index);
-      },
-      onDragLeave: () => {
-        setDropIndex((current) => (current === index ? null : current));
-      },
-      onDrop: (e) => {
-        e.preventDefault();
-        if (dragIndex !== null) move(dragIndex, index);
-        reset();
-      },
-    }),
-    handleProps: (index) => ({
-      'aria-label': dragLabel,
-      disabled,
-      draggable: !disabled,
-      onDragStart: () => {
-        setDragIndex(index);
-      },
-      onDragEnd: reset,
-      onKeyDown: (e) => {
-        if (e.key === 'ArrowUp' && index > 0) {
-          e.preventDefault();
-          move(index, index - 1);
-        } else if (e.key === 'ArrowDown' && index < count - 1) {
-          e.preventDefault();
-          move(index, index + 1);
-        }
-      },
-    }),
+    rowDragProps: (index) => rowDragPropsFor(index, state, move),
+    handleProps: (index) =>
+      handlePropsFor({ index, count, move, dragLabel, disabled, state }),
   };
 }
 
@@ -444,6 +516,117 @@ interface StringListEditorProps {
   restrictToSuggestions?: boolean | undefined;
 }
 
+function canonicalizeListItems(
+  source: string,
+  suggestions: readonly string[] | undefined,
+): string[] {
+  return textToStringList(source).map((item) =>
+    suggestions === undefined ? item : canonicalSkillName(item, suggestions),
+  );
+}
+
+function filterToSuggestions(
+  parsed: string[],
+  suggestions: readonly string[] | undefined,
+  restrict: boolean | undefined,
+): string[] {
+  if (restrict !== true || suggestions === undefined) return parsed;
+  return parsed.filter((item) =>
+    suggestions.some((name) => skillNameKey(name) === skillNameKey(item)),
+  );
+}
+
+interface StringListChipsProps {
+  items: string[] | undefined;
+  onRemove: (index: number) => void;
+}
+
+function StringListChips({ items, onRemove }: StringListChipsProps) {
+  const list = items ?? [];
+  if (list.length === 0) return null;
+  return (
+    <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>
+      {list.map((item, index) => (
+        <Chip
+          key={item}
+          label={item}
+          size="small"
+          onDelete={() => {
+            onRemove(index);
+          }}
+        />
+      ))}
+    </Stack>
+  );
+}
+
+interface DraftKeyDownProps {
+  onCommitDraft: () => void;
+}
+
+function draftKeyDown({ onCommitDraft }: DraftKeyDownProps) {
+  return (e: ReactKeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      onCommitDraft();
+    }
+  };
+}
+
+interface DraftInputProps {
+  suggestions: readonly string[] | undefined;
+  options: string[];
+  draft: string;
+  addLabel: string;
+  onDraftChange: (value: string) => void;
+  onCommitDraft: () => void;
+  onPick: (value: string) => void;
+}
+
+function DraftInput({
+  suggestions,
+  options,
+  draft,
+  addLabel,
+  onDraftChange,
+  onCommitDraft,
+  onPick,
+}: DraftInputProps) {
+  const handleKeyDown = draftKeyDown({ onCommitDraft });
+  if (suggestions === undefined) {
+    return (
+      <TextField
+        size="small"
+        label={addLabel}
+        value={draft}
+        onChange={(e) => {
+          onDraftChange(e.target.value);
+        }}
+        onKeyDown={handleKeyDown}
+        sx={{ flex: 1 }}
+      />
+    );
+  }
+  return (
+    <Autocomplete
+      freeSolo
+      size="small"
+      options={options}
+      inputValue={draft}
+      onInputChange={(_event, value, reason) => {
+        if (reason === 'input' || reason === 'clear') onDraftChange(value);
+      }}
+      onChange={(_event, value) => {
+        onPick(value ?? '');
+      }}
+      renderInput={(params) => (
+        <TextField {...params} label={addLabel} onKeyDown={handleKeyDown} />
+      )}
+      sx={{ flex: 1 }}
+    />
+  );
+}
+
 export function StringListEditor({
   label,
   items,
@@ -455,17 +638,12 @@ export function StringListEditor({
   const [draft, setDraft] = useState('');
 
   const commit = (source: string) => {
-    const parsed = textToStringList(source).map((item) =>
-      suggestions === undefined ? item : canonicalSkillName(item, suggestions),
+    const parsed = canonicalizeListItems(source, suggestions);
+    const allowed = filterToSuggestions(
+      parsed,
+      suggestions,
+      restrictToSuggestions,
     );
-    const allowed =
-      restrictToSuggestions === true && suggestions !== undefined
-        ? parsed.filter((item) =>
-            suggestions.some(
-              (name) => skillNameKey(name) === skillNameKey(item),
-            ),
-          )
-        : parsed;
     if (allowed.length === 0) return;
     const merged = [...(items ?? []), ...allowed];
     onChange([...new Set(merged)]);
@@ -487,64 +665,17 @@ export function StringListEditor({
   return (
     <Stack spacing={1}>
       <Typography variant="subtitle2">{label}</Typography>
-      {(items ?? []).length > 0 && (
-        <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>
-          {(items ?? []).map((item, index) => (
-            <Chip
-              key={item}
-              label={item}
-              size="small"
-              onDelete={() => {
-                remove(index);
-              }}
-            />
-          ))}
-        </Stack>
-      )}
+      <StringListChips items={items} onRemove={remove} />
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-        {suggestions === undefined ? (
-          <TextField
-            size="small"
-            label={messages.resumes.addItem}
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                commitDraft();
-              }
-            }}
-            sx={{ flex: 1 }}
-          />
-        ) : (
-          <Autocomplete
-            freeSolo
-            size="small"
-            options={options}
-            inputValue={draft}
-            onInputChange={(_event, value, reason) => {
-              if (reason === 'input' || reason === 'clear') setDraft(value);
-            }}
-            onChange={(_event, value) => {
-              commit(value ?? '');
-            }}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label={messages.resumes.addItem}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    commitDraft();
-                  }
-                }}
-              />
-            )}
-            sx={{ flex: 1 }}
-          />
-        )}
+        <DraftInput
+          suggestions={suggestions}
+          options={options}
+          draft={draft}
+          addLabel={messages.resumes.addItem}
+          onDraftChange={setDraft}
+          onCommitDraft={commitDraft}
+          onPick={commit}
+        />
         <IconButton
           aria-label={messages.common.add}
           onClick={commitDraft}
@@ -565,6 +696,49 @@ interface StringListInputsEditorProps {
   addLabel: string;
   reorderLabel: string;
   disabled?: boolean | undefined;
+}
+
+interface StringListItemRowProps {
+  item: string;
+  index: number;
+  label: string;
+  disabled: boolean | undefined;
+  controls: ReorderControls;
+  onRemove: () => void;
+  onItemChange: (value: string) => void;
+}
+
+function StringListItemRow({
+  item,
+  index,
+  label,
+  disabled,
+  controls,
+  onRemove,
+  onItemChange,
+}: StringListItemRowProps) {
+  return (
+    <ReorderableRow
+      index={index}
+      controls={controls}
+      disabled={disabled}
+      onRemove={onRemove}
+    >
+      <TextField
+        size="small"
+        fullWidth
+        placeholder={label}
+        value={item}
+        disabled={disabled}
+        onChange={(e) => {
+          onItemChange(e.target.value);
+        }}
+        slotProps={{
+          htmlInput: { 'aria-label': `${label} ${index + 1}` },
+        }}
+      />
+    </ReorderableRow>
+  );
 }
 
 function StringListInputsEditor({
@@ -593,33 +767,20 @@ function StringListInputsEditor({
       <Typography variant="subtitle2">{label}</Typography>
       <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
         {list.map((item, index) => (
-          <ReorderableRow
+          <StringListItemRow
             key={keys[index]}
+            item={item}
             index={index}
-            controls={reorder}
+            label={label}
             disabled={disabled}
+            controls={reorder}
             onRemove={() => {
               onChange(list.filter((_, i) => i !== index));
             }}
-          >
-            <TextField
-              size="small"
-              fullWidth
-              placeholder={label}
-              value={item}
-              disabled={disabled}
-              onChange={(e) => {
-                onChange(
-                  list.map((entry, i) =>
-                    i === index ? e.target.value : entry,
-                  ),
-                );
-              }}
-              slotProps={{
-                htmlInput: { 'aria-label': `${label} ${index + 1}` },
-              }}
-            />
-          </ReorderableRow>
+            onItemChange={(value) => {
+              onChange(list.map((entry, i) => (i === index ? value : entry)));
+            }}
+          />
         ))}
       </Stack>
       <AddItemButton
@@ -646,6 +807,75 @@ interface EntryListProps<T> {
   disabled?: boolean | undefined;
 }
 
+function updateEntryAt<T extends object>(
+  list: T[],
+  onChange: (items: T[]) => void,
+  index: number,
+  key: keyof T & string,
+  value: T[keyof T] | ListScalar,
+) {
+  onChange(
+    list.map((item, i) =>
+      i === index ? Object.assign({}, item, { [key]: value }) : item,
+    ),
+  );
+}
+
+function updateEntryManyAt<T extends object>(
+  list: T[],
+  onChange: (items: T[]) => void,
+  index: number,
+  patch: Partial<T>,
+) {
+  onChange(
+    list.map((item, i) =>
+      i === index ? Object.assign({}, item, patch) : item,
+    ),
+  );
+}
+
+function removeEntryAt<T extends object>(
+  list: T[],
+  onChange: (items: T[]) => void,
+  index: number,
+) {
+  onChange(list.filter((_, i) => i !== index));
+}
+
+interface EntryListItemProps<T extends object> {
+  item: T;
+  disabled: boolean | undefined;
+  renderItem: EntryListProps<T>['renderItem'];
+  onUpdate: (key: keyof T & string, value: T[keyof T] | ListScalar) => void;
+  onUpdateMany: (patch: Partial<T>) => void;
+  onRemove: () => void;
+}
+
+function EntryListItem<T extends object>({
+  item,
+  disabled,
+  renderItem,
+  onUpdate,
+  onUpdateMany,
+  onRemove,
+}: EntryListItemProps<T>) {
+  return (
+    <Box
+      sx={{
+        p: 2,
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: 1,
+      }}
+    >
+      <Stack spacing={1.5}>
+        <EntryRow disabled={disabled} onRemove={onRemove} />
+        {renderItem(item, onUpdate, onUpdateMany)}
+      </Stack>
+    </Box>
+  );
+}
+
 function EntryList<T extends object>({
   items,
   createItem,
@@ -656,58 +886,25 @@ function EntryList<T extends object>({
 }: EntryListProps<T>) {
   const list = items ?? [];
   const keys = useListKeys(list.length);
-  const updateAt = (
-    index: number,
-    key: keyof T & string,
-    value: T[keyof T] | ListScalar,
-  ) => {
-    onChange(
-      list.map((item, i) =>
-        i === index ? Object.assign({}, item, { [key]: value }) : item,
-      ),
-    );
-  };
-  const updateManyAt = (index: number, patch: Partial<T>) => {
-    onChange(
-      list.map((item, i) =>
-        i === index ? Object.assign({}, item, patch) : item,
-      ),
-    );
-  };
-  const removeAt = (index: number) => {
-    onChange(list.filter((_, i) => i !== index));
-  };
 
   return (
     <Stack spacing={2}>
       {list.map((item, index) => (
-        <Box
+        <EntryListItem
           key={keys[index]}
-          sx={{
-            p: 2,
-            border: 1,
-            borderColor: 'divider',
-            borderRadius: 1,
+          item={item}
+          disabled={disabled}
+          renderItem={renderItem}
+          onUpdate={(key, value) => {
+            updateEntryAt(list, onChange, index, key, value);
           }}
-        >
-          <Stack spacing={1.5}>
-            <EntryRow
-              disabled={disabled}
-              onRemove={() => {
-                removeAt(index);
-              }}
-            />
-            {renderItem(
-              item,
-              (key, value) => {
-                updateAt(index, key, value);
-              },
-              (patch) => {
-                updateManyAt(index, patch);
-              },
-            )}
-          </Stack>
-        </Box>
+          onUpdateMany={(patch) => {
+            updateEntryManyAt(list, onChange, index, patch);
+          }}
+          onRemove={() => {
+            removeEntryAt(list, onChange, index);
+          }}
+        />
       ))}
       <AddItemButton
         label={addLabel}
@@ -725,18 +922,175 @@ interface BasicsEditorProps {
   disabled?: boolean | undefined;
 }
 
+type BasicsMessages = ReturnType<
+  typeof useTranslation
+>['messages']['resumes']['basics'];
+
+interface LinkKindSelectProps {
+  value: string;
+  label: string;
+  disabled: boolean | undefined;
+  onChange: (kind: LinkKind) => void;
+}
+
+function LinkKindSelect({
+  value,
+  label,
+  disabled,
+  onChange,
+}: LinkKindSelectProps) {
+  return (
+    <FormControl size="small" sx={{ minWidth: 140 }}>
+      <InputLabel>{label}</InputLabel>
+      <Select
+        value={value}
+        label={label}
+        disabled={disabled}
+        onChange={(e) => {
+          const kind = LINK_KINDS.find((k) => k === e.target.value);
+          if (kind !== undefined) onChange(kind);
+        }}
+      >
+        {LINK_KINDS.map((kind) => (
+          <MenuItem key={kind} value={kind}>
+            {kind}
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+}
+
+interface BasicsLinkRowProps {
+  link: PortfolioLink;
+  index: number;
+  labels: BasicsMessages;
+  disabled: boolean | undefined;
+  controls: ReorderControls;
+  onUpdate: (patch: Partial<PortfolioLink>) => void;
+  onRemove: () => void;
+}
+
+function BasicsLinkRow({
+  link,
+  index,
+  labels,
+  disabled,
+  controls,
+  onUpdate,
+  onRemove,
+}: BasicsLinkRowProps) {
+  return (
+    <ReorderableRow
+      index={index}
+      controls={controls}
+      disabled={disabled}
+      wrap
+      onRemove={onRemove}
+    >
+      <LinkKindSelect
+        value={link.kind}
+        label={labels.linkKind}
+        disabled={disabled}
+        onChange={(kind) => {
+          onUpdate({ kind });
+        }}
+      />
+      <EntryField
+        label={labels.linkUrl}
+        value={link.url}
+        disabled={disabled}
+        size="small"
+        onValue={(v) => {
+          onUpdate({ url: v });
+        }}
+        sx={fieldFlexWide}
+      />
+      <EntryField
+        label={labels.linkLabel}
+        value={link.label}
+        disabled={disabled}
+        size="small"
+        onValue={(v) => {
+          onUpdate({ label: emptyToNull(v) });
+        }}
+        sx={fieldFlex}
+      />
+    </ReorderableRow>
+  );
+}
+
+interface BasicsLinksEditorProps {
+  links: PortfolioLink[];
+  onLinksChange: (links: PortfolioLink[]) => void;
+  disabled: boolean | undefined;
+  labels: BasicsMessages;
+}
+
+function BasicsLinksEditor({
+  links,
+  onLinksChange,
+  disabled,
+  labels,
+}: BasicsLinksEditorProps) {
+  const keys = useListKeys(links.length);
+
+  const updateLink = (index: number, patch: Partial<PortfolioLink>) => {
+    onLinksChange(
+      links.map((link, i) => (i === index ? { ...link, ...patch } : link)),
+    );
+  };
+
+  const moveLink = (from: number, to: number) => {
+    const item = links[from];
+    if (item === undefined || from === to) return;
+    const next = [...links];
+    next.splice(from, 1);
+    next.splice(to, 0, item);
+    onLinksChange(next);
+  };
+  const reorder = useReorderControls(
+    links.length,
+    moveLink,
+    labels.reorderLink,
+    disabled,
+  );
+
+  return (
+    <>
+      <Typography variant="subtitle2">{labels.links}</Typography>
+      <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+        {links.map((link, index) => (
+          <BasicsLinkRow
+            key={keys[index]}
+            link={link}
+            index={index}
+            labels={labels}
+            disabled={disabled}
+            controls={reorder}
+            onUpdate={(patch) => {
+              updateLink(index, patch);
+            }}
+            onRemove={() => {
+              onLinksChange(links.filter((_, i) => i !== index));
+            }}
+          />
+        ))}
+      </Stack>
+      <AddItemButton
+        label={labels.addLink}
+        disabled={disabled}
+        onClick={() => {
+          onLinksChange([...links, { kind: 'website', url: '', label: null }]);
+        }}
+      />
+    </>
+  );
+}
+
 export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
   const { messages } = useTranslation();
   const basics = messages.resumes.basics;
-  const links = value.links ?? [];
-  const linkKeys = useListKeys(links.length);
-
-  const set = <K extends keyof PortfolioBasics>(
-    key: K,
-    v: PortfolioBasics[K],
-  ) => {
-    onChange({ ...value, [key]: v });
-  };
 
   const updateBasics: EntryUpdater<PortfolioBasics> = (key, v) => {
     onChange(Object.assign({}, value, { [key]: v }));
@@ -749,28 +1103,6 @@ export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
     { f: 'location', l: basics.location, nul: true, fw: true },
   ];
 
-  const updateLink = (index: number, patch: Partial<PortfolioLink>) => {
-    set(
-      'links',
-      links.map((link, i) => (i === index ? { ...link, ...patch } : link)),
-    );
-  };
-
-  const moveLink = (from: number, to: number) => {
-    const item = links[from];
-    if (item === undefined || from === to) return;
-    const next = [...links];
-    next.splice(from, 1);
-    next.splice(to, 0, item);
-    set('links', next);
-  };
-  const reorder = useReorderControls(
-    links.length,
-    moveLink,
-    basics.reorderLink,
-    disabled,
-  );
-
   return (
     <Stack spacing={2}>
       <BoundFields
@@ -779,70 +1111,13 @@ export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
         specs={basicsSpecs}
         disabled={disabled}
       />
-      <Typography variant="subtitle2">{basics.links}</Typography>
-      <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
-        {links.map((link, index) => (
-          <ReorderableRow
-            key={linkKeys[index]}
-            index={index}
-            controls={reorder}
-            disabled={disabled}
-            wrap
-            onRemove={() => {
-              set(
-                'links',
-                links.filter((_, i) => i !== index),
-              );
-            }}
-          >
-            <FormControl size="small" sx={{ minWidth: 140 }}>
-              <InputLabel>{basics.linkKind}</InputLabel>
-              <Select
-                value={link.kind}
-                label={basics.linkKind}
-                disabled={disabled}
-                onChange={(e) => {
-                  updateLink(index, {
-                    kind: e.target.value,
-                  });
-                }}
-              >
-                {LINK_KINDS.map((kind) => (
-                  <MenuItem key={kind} value={kind}>
-                    {kind}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <EntryField
-              label={basics.linkUrl}
-              value={link.url}
-              disabled={disabled}
-              size="small"
-              onValue={(v) => {
-                updateLink(index, { url: v });
-              }}
-              sx={fieldFlexWide}
-            />
-            <EntryField
-              label={basics.linkLabel}
-              value={link.label}
-              disabled={disabled}
-              size="small"
-              onValue={(v) => {
-                updateLink(index, { label: emptyToNull(v) });
-              }}
-              sx={fieldFlex}
-            />
-          </ReorderableRow>
-        ))}
-      </Stack>
-      <AddItemButton
-        label={basics.addLink}
-        disabled={disabled}
-        onClick={() => {
-          set('links', [...links, { kind: 'website', url: '', label: null }]);
+      <BasicsLinksEditor
+        links={value.links ?? []}
+        onLinksChange={(links) => {
+          updateBasics('links', links);
         }}
+        disabled={disabled}
+        labels={basics}
       />
     </Stack>
   );
@@ -863,6 +1138,202 @@ interface ExperienceEditorProps {
   disabled?: boolean | undefined;
 }
 
+type ExperienceMessages = Translation['resumes']['experience'];
+
+interface ExperienceScheduleProps {
+  entry: ExperienceEntry;
+  update: EntryUpdater<ExperienceEntry>;
+  updateMany: (patch: Partial<ExperienceEntry>) => void;
+  disabled: boolean | undefined;
+  t: ExperienceMessages;
+}
+
+function ExperienceSchedule({
+  entry,
+  update,
+  updateMany,
+  disabled,
+  t,
+}: ExperienceScheduleProps) {
+  const locationSpecs: BoundFieldSpec<ExperienceEntry>[] = [
+    { f: 'location', l: t.location, nul: true, sx: fieldFlex },
+  ];
+  return (
+    <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+      <BoundFields
+        specs={locationSpecs}
+        entry={entry}
+        update={update}
+        disabled={disabled}
+      />
+      <DateRangeFields
+        start={entry.start}
+        end={entry.end}
+        labels={{ start: t.start, end: t.end }}
+        startPlaceholder="YYYY-MM"
+        endPlaceholder="YYYY-MM"
+        startRequired
+        endDisabled={entry.present === true}
+        disabled={disabled}
+        onStart={(v) => {
+          update('start', v ?? '');
+        }}
+        onEnd={(v) => {
+          update('end', v);
+        }}
+      />
+      <FormControlLabel
+        control={
+          <Checkbox
+            size="small"
+            checked={entry.present === true}
+            disabled={disabled}
+            onChange={(e) => {
+              updateMany(
+                e.target.checked
+                  ? { present: true, end: null }
+                  : { present: false },
+              );
+            }}
+          />
+        }
+        label={t.present}
+      />
+    </Stack>
+  );
+}
+
+interface ExperienceBulletFieldsProps {
+  bullet: ExperienceBullet;
+  updateBullet: EntryUpdater<ExperienceBullet>;
+  disabled: boolean | undefined;
+  t: ExperienceMessages;
+  catalogNames: readonly string[];
+  catalogReady: boolean;
+}
+
+function ExperienceBulletFields({
+  bullet,
+  updateBullet,
+  disabled,
+  t,
+  catalogNames,
+  catalogReady,
+}: ExperienceBulletFieldsProps) {
+  return (
+    <>
+      <BoundFields
+        entry={bullet}
+        update={updateBullet}
+        specs={[{ f: 'text', l: t.bulletText, req: true, fw: true }]}
+        disabled={disabled}
+      />
+      <StringListEditor
+        label={t.skills}
+        items={bullet.skills}
+        onChange={(skills) => {
+          updateBullet('skills', skills);
+        }}
+        suggestions={catalogNames}
+        restrictToSuggestions={catalogReady}
+      />
+    </>
+  );
+}
+
+interface ExperienceBulletsProps {
+  bullets: ExperienceBullet[] | undefined;
+  onBulletsChange: (bullets: ExperienceBullet[]) => void;
+  disabled: boolean | undefined;
+  t: ExperienceMessages;
+  catalogNames: readonly string[];
+  catalogReady: boolean;
+}
+
+function ExperienceBullets({
+  bullets,
+  onBulletsChange,
+  disabled,
+  t,
+  catalogNames,
+  catalogReady,
+}: ExperienceBulletsProps) {
+  return (
+    <>
+      <Typography variant="subtitle2">{t.bullets}</Typography>
+      <EntryList<ExperienceBullet>
+        items={bullets}
+        createItem={() => ({ text: '', skills: [] })}
+        onChange={onBulletsChange}
+        addLabel={t.addBullet}
+        disabled={disabled}
+        renderItem={(bullet, updateBullet) => (
+          <ExperienceBulletFields
+            bullet={bullet}
+            updateBullet={updateBullet}
+            disabled={disabled}
+            t={t}
+            catalogNames={catalogNames}
+            catalogReady={catalogReady}
+          />
+        )}
+      />
+    </>
+  );
+}
+
+interface ExperienceEntryFieldsProps {
+  entry: ExperienceEntry;
+  update: EntryUpdater<ExperienceEntry>;
+  updateMany: (patch: Partial<ExperienceEntry>) => void;
+  disabled: boolean | undefined;
+  t: ExperienceMessages;
+  catalogNames: readonly string[];
+  catalogReady: boolean;
+}
+
+function ExperienceEntryFields({
+  entry,
+  update,
+  updateMany,
+  disabled,
+  t,
+  catalogNames,
+  catalogReady,
+}: ExperienceEntryFieldsProps) {
+  const primarySpecs: BoundFieldSpec<ExperienceEntry>[] = [
+    { f: 'company', l: t.company, req: true, fw: true },
+    { f: 'role', l: t.role, req: true, fw: true },
+  ];
+  return (
+    <>
+      <BoundFields
+        entry={entry}
+        update={update}
+        specs={primarySpecs}
+        disabled={disabled}
+      />
+      <ExperienceSchedule
+        entry={entry}
+        update={update}
+        updateMany={updateMany}
+        disabled={disabled}
+        t={t}
+      />
+      <ExperienceBullets
+        bullets={entry.bullets}
+        onBulletsChange={(bullets) => {
+          update('bullets', bullets);
+        }}
+        disabled={disabled}
+        t={t}
+        catalogNames={catalogNames}
+        catalogReady={catalogReady}
+      />
+    </>
+  );
+}
+
 export function ExperienceEditor({
   value,
   onChange,
@@ -871,13 +1342,6 @@ export function ExperienceEditor({
   const { messages } = useTranslation();
   const t = messages.resumes.experience;
   const { skillNames: catalogNames, catalogReady } = useSkillCatalog();
-  const primarySpecs: BoundFieldSpec<ExperienceEntry>[] = [
-    { f: 'company', l: t.company, req: true, fw: true },
-    { f: 'role', l: t.role, req: true, fw: true },
-  ];
-  const locationSpecs: BoundFieldSpec<ExperienceEntry>[] = [
-    { f: 'location', l: t.location, nul: true, sx: fieldFlex },
-  ];
 
   return (
     <EntryList<ExperienceEntry>
@@ -895,84 +1359,15 @@ export function ExperienceEditor({
       addLabel={t.add}
       disabled={disabled}
       renderItem={(entry, update, updateMany) => (
-        <>
-          <BoundFields
-            entry={entry}
-            update={update}
-            specs={primarySpecs}
-            disabled={disabled}
-          />
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
-            <BoundFields
-              specs={locationSpecs}
-              entry={entry}
-              update={update}
-              disabled={disabled}
-            />
-            <DateRangeFields
-              start={entry.start}
-              end={entry.end}
-              labels={{ start: t.start, end: t.end }}
-              startPlaceholder="YYYY-MM"
-              endPlaceholder="YYYY-MM"
-              startRequired
-              endDisabled={entry.present === true}
-              disabled={disabled}
-              onStart={(v) => {
-                update('start', v ?? '');
-              }}
-              onEnd={(v) => {
-                update('end', v);
-              }}
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  size="small"
-                  checked={entry.present === true}
-                  disabled={disabled}
-                  onChange={(e) => {
-                    updateMany(
-                      e.target.checked
-                        ? { present: true, end: null }
-                        : { present: false },
-                    );
-                  }}
-                />
-              }
-              label={t.present}
-            />
-          </Stack>
-          <Typography variant="subtitle2">{t.bullets}</Typography>
-          <EntryList<ExperienceBullet>
-            items={entry.bullets}
-            createItem={() => ({ text: '', skills: [] })}
-            onChange={(bullets) => {
-              update('bullets', bullets);
-            }}
-            addLabel={t.addBullet}
-            disabled={disabled}
-            renderItem={(bullet, updateBullet) => (
-              <>
-                <BoundFields
-                  entry={bullet}
-                  update={updateBullet}
-                  specs={[{ f: 'text', l: t.bulletText, req: true, fw: true }]}
-                  disabled={disabled}
-                />
-                <StringListEditor
-                  label={t.skills}
-                  items={bullet.skills}
-                  onChange={(skills) => {
-                    updateBullet('skills', skills);
-                  }}
-                  suggestions={catalogNames}
-                  restrictToSuggestions={catalogReady}
-                />
-              </>
-            )}
-          />
-        </>
+        <ExperienceEntryFields
+          entry={entry}
+          update={update}
+          updateMany={updateMany}
+          disabled={disabled}
+          t={t}
+          catalogNames={catalogNames}
+          catalogReady={catalogReady}
+        />
       )}
     />
   );
@@ -984,13 +1379,21 @@ interface EducationEditorProps {
   disabled?: boolean | undefined;
 }
 
-export function EducationEditor({
-  value,
-  onChange,
+type EducationMessages = Translation['resumes']['education'];
+
+interface EducationEntryFieldsProps {
+  entry: EducationEntry;
+  update: EntryUpdater<EducationEntry>;
+  disabled: boolean | undefined;
+  t: EducationMessages;
+}
+
+function EducationEntryFields({
+  entry,
+  update,
   disabled,
-}: EducationEditorProps) {
-  const { messages } = useTranslation();
-  const t = messages.resumes.education;
+  t,
+}: EducationEntryFieldsProps) {
   const primarySpecs: BoundFieldSpec<EducationEntry>[] = [
     { f: 'institution', l: t.institution, req: true, fw: true },
     { f: 'degree', l: t.degree, req: true, fw: true },
@@ -999,6 +1402,47 @@ export function EducationEditor({
   const detailsSpecs: BoundFieldSpec<EducationEntry>[] = [
     { f: 'details', l: t.details, nul: true, ml: true, rows: 2, fw: true },
   ];
+  return (
+    <>
+      <BoundFields
+        specs={primarySpecs}
+        disabled={disabled}
+        entry={entry}
+        update={update}
+      />
+      <DateRangeFields
+        start={entry.start}
+        end={entry.end}
+        labels={{ start: t.start, end: t.end }}
+        startPlaceholder="YYYY-MM"
+        endPlaceholder="YYYY-MM"
+        startNullable
+        endNullable
+        disabled={disabled}
+        onStart={(v) => {
+          update('start', v);
+        }}
+        onEnd={(v) => {
+          update('end', v);
+        }}
+      />
+      <BoundFields
+        entry={entry}
+        update={update}
+        specs={detailsSpecs}
+        disabled={disabled}
+      />
+    </>
+  );
+}
+
+export function EducationEditor({
+  value,
+  onChange,
+  disabled,
+}: EducationEditorProps) {
+  const { messages } = useTranslation();
+  const t = messages.resumes.education;
 
   return (
     <EntryList<EducationEntry>
@@ -1015,36 +1459,12 @@ export function EducationEditor({
       addLabel={t.add}
       disabled={disabled}
       renderItem={(entry, update) => (
-        <>
-          <BoundFields
-            specs={primarySpecs}
-            disabled={disabled}
-            entry={entry}
-            update={update}
-          />
-          <DateRangeFields
-            start={entry.start}
-            end={entry.end}
-            labels={{ start: t.start, end: t.end }}
-            startPlaceholder="YYYY-MM"
-            endPlaceholder="YYYY-MM"
-            startNullable
-            endNullable
-            disabled={disabled}
-            onStart={(v) => {
-              update('start', v);
-            }}
-            onEnd={(v) => {
-              update('end', v);
-            }}
-          />
-          <BoundFields
-            entry={entry}
-            update={update}
-            specs={detailsSpecs}
-            disabled={disabled}
-          />
-        </>
+        <EducationEntryFields
+          entry={entry}
+          update={update}
+          disabled={disabled}
+          t={t}
+        />
       )}
     />
   );
@@ -1056,13 +1476,21 @@ interface CertificationEditorProps {
   disabled?: boolean | undefined;
 }
 
-export function CertificationEditor({
-  value,
-  onChange,
+type CertificationMessages = Translation['resumes']['certifications'];
+
+interface CertificationEntryFieldsProps {
+  entry: CertificationEntry;
+  update: EntryUpdater<CertificationEntry>;
+  disabled: boolean | undefined;
+  t: CertificationMessages;
+}
+
+function CertificationEntryFields({
+  entry,
+  update,
   disabled,
-}: CertificationEditorProps) {
-  const { messages } = useTranslation();
-  const t = messages.resumes.certifications;
+  t,
+}: CertificationEntryFieldsProps) {
   const nameSpecs: BoundFieldSpec<CertificationEntry>[] = [
     { f: 'name', l: t.name, req: true, fw: true },
   ];
@@ -1073,6 +1501,39 @@ export function CertificationEditor({
   const yearSpecs: BoundFieldSpec<CertificationEntry>[] = [
     { f: 'year', l: t.year, num: true, sx: fieldNarrow },
   ];
+  return (
+    <>
+      <BoundFields
+        disabled={disabled}
+        specs={nameSpecs}
+        update={update}
+        entry={entry}
+      />
+      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+        <BoundFields
+          entry={entry}
+          update={update}
+          specs={rowSpecs}
+          disabled={disabled}
+        />
+        <BoundFields
+          specs={yearSpecs}
+          update={update}
+          entry={entry}
+          disabled={disabled}
+        />
+      </Stack>
+    </>
+  );
+}
+
+export function CertificationEditor({
+  value,
+  onChange,
+  disabled,
+}: CertificationEditorProps) {
+  const { messages } = useTranslation();
+  const t = messages.resumes.certifications;
 
   return (
     <EntryList<CertificationEntry>
@@ -1082,28 +1543,12 @@ export function CertificationEditor({
       addLabel={t.add}
       disabled={disabled}
       renderItem={(entry, update) => (
-        <>
-          <BoundFields
-            disabled={disabled}
-            specs={nameSpecs}
-            update={update}
-            entry={entry}
-          />
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
-            <BoundFields
-              entry={entry}
-              update={update}
-              specs={rowSpecs}
-              disabled={disabled}
-            />
-            <BoundFields
-              specs={yearSpecs}
-              update={update}
-              entry={entry}
-              disabled={disabled}
-            />
-          </Stack>
-        </>
+        <CertificationEntryFields
+          entry={entry}
+          update={update}
+          disabled={disabled}
+          t={t}
+        />
       )}
     />
   );

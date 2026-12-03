@@ -1,0 +1,28 @@
+# Baseline for scripts/check-ascii.mjs - ratchet only.
+# Format: relpath=count (count = offending non-ASCII punctuation/symbol
+# characters in the file; non-ASCII letters like accents are always allowed).
+# Adding entries or raising counts is forbidden; reducing a count requires
+# updating the entry here in the same change (the gate prints "shrink the
+# baseline" when counts drop). Most remaining entries are deliberate:
+# `->` arrows in doc comments, the section sign in gate messages, the
+# copyright glyph, and unicode fixtures that test the unicode checker itself.
+apps/almost-apply/e2e/fixtures/solidesWizard.ts=4
+apps/job-tracker/src/components/ApplicationPipeline/ApplicationPipeline.tsx=1
+apps/job-tracker/src/features/applications/ApplicationCard.tsx=1
+apps/job-tracker/src/features/applications/HubActivity.tsx=1
+apps/job-tracker/src/i18n/dictionaries.spec.ts=2
+apps/job-tracker/src/mocks/data.ts=1
+apps/job-tracker/src/mocks/handlers.ts=3
+apps/professional-portfolio/scripts/check-visual-baseline-drift.mjs=2
+apps/professional-portfolio/scripts/update-visual-baselines.mjs=1
+apps/professional-portfolio/src/components/Footer.spec.tsx=1
+apps/professional-portfolio/src/components/Footer.tsx=1
+apps/professional-portfolio/src/features/projects/Projects.tsx=1
+apps/professional-portfolio/src/services/portfolio/siteData.ts=2
+eslint.config.ts=1
+packages/ui/components/ResumePdfViewer/pagination.spec.ts=7
+packages/ui/components/ResumePdfViewer/pagination.ts=2
+packages/ui/theme/primitives.ts=3
+scripts/export-portfolio-snapshot.mjs=1
+scripts/export-portfolio-snapshot.spec.mjs=4
+scripts/test-changed.mjs=1

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Pre-push hook orchestrator — must finish in <10s on Windows.
+// Pre-push hook orchestrator - must finish in <10s on Windows.
 //
 // Checks run against a temporary `git worktree` of HEAD, never the working
 // tree: uncommitted edits, staged-but-uncommitted files, and untracked files
 // cannot influence the result (same contract as `git checkout-index` /
-// SonarQube-style pre-push scanners — only what the push transfers is
+// SonarQube-style pre-push scanners - only what the push transfers is
 // verified).
 //
 // Three tiers, all deterministic (filesystem/git inputs only):
-//  1. File-scoped checks on files changed vs the upstream merge-base —
+//  1. File-scoped checks on files changed vs the upstream merge-base -
 //     check-mode only (no --fix/--write; lint-staged already autofixed
 //     them at commit time).
 //  2. Repo-wide invariant gates spawned in parallel, bypassing `npm run`
@@ -17,7 +17,7 @@
 //     stays in `verify:all`/CI, which is authoritative on every push.
 //
 // All tool bins are Node-launchable JS entries, so we spawn
-// `node <bin>` directly — no .cmd/shell quoting issues on Windows.
+// `node <bin>` directly - no .cmd/shell quoting issues on Windows.
 
 import { execFileSync, spawn } from 'node:child_process';
 import {
@@ -37,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NODE = process.execPath;
 
 // node_modules dirs that must exist inside the committed worktree for the
-// gates to resolve their toolchain. Junctioned/symlinked to the real ones —
+// gates to resolve their toolchain. Junctioned/symlinked to the real ones -
 // dependencies are never committed, so the worktree borrows them.
 const NM_DIRS = [
   'node_modules',
@@ -116,7 +116,7 @@ export function planFileChecks(files, root = ROOT) {
   );
 }
 
-// Repo-wide gates — all measured <5s each on Windows; run in parallel.
+// Repo-wide gates - all measured <5s each on Windows; run in parallel.
 // Deliberately excludes anything >~5s or anything that builds.
 function toolchainGates(nm, script) {
   return [
@@ -166,6 +166,10 @@ function scriptCheckGates(script) {
     {
       name: 'data-literals',
       argv: [NODE, script('scripts', 'check-data-literals.mjs')],
+    },
+    {
+      name: 'ascii',
+      argv: [NODE, script('scripts', 'check-ascii.mjs')],
     },
   ];
 }
@@ -227,7 +231,7 @@ export function repoGates(root = ROOT) {
     bloatGate(script),
   ];
   // A gate whose script file is absent from the checked tree references
-  // code that was never committed — skip it rather than check the working
+  // code that was never committed - skip it rather than check the working
   // tree's copy or fail on a file the push does not contain.
   return gates
     .map((gate) => ({ ...gate, cwd: root }))
@@ -283,7 +287,7 @@ export function changedFiles(repoRoot = ROOT) {
 
 // Materialize HEAD as a standalone worktree so every gate reads committed
 // content only. node_modules is gitignored, so each workspace's deps dir is
-// linked in — the worktree sees the same installed toolchain.
+// linked in - the worktree sees the same installed toolchain.
 export function createCommittedWorktree(repoRoot = ROOT) {
   const dir = path.join(
     tmpdir(),
@@ -309,7 +313,7 @@ function unlinkNodeModulesLinks(dir) {
     try {
       if (lstatSync(link).isSymbolicLink()) rmdirSync(link);
     } catch {
-      // absent or not a link — nothing to unlink
+      // absent or not a link - nothing to unlink
     }
   }
 }
@@ -388,7 +392,7 @@ async function main() {
     results.sort((a, b) => a.job.name.localeCompare(b.job.name));
     const failed = results.filter(reportJobResult).length;
     if (failed > 0) {
-      console.log(`${failed} check(s) failed — fix before pushing`);
+      console.log(`${failed} check(s) failed - fix before pushing`);
       process.exitCode = 1;
     } else {
       console.log('all pre-push checks passed');

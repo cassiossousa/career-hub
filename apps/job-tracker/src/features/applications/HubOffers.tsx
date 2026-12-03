@@ -1,6 +1,5 @@
 import { Chip, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -16,8 +15,8 @@ import {
   type OfferStatus,
 } from '../../services/types/offer';
 import {
-  AddItemButton,
   FieldRow,
+  HubItemSection,
   ItemCard,
   ItemDeleteButton,
   ItemHeader,
@@ -40,10 +39,23 @@ export function HubOffers({ application }: { application: Application }) {
       subject={messages.applicationHub.tabs.offers}
     >
       {(page) => (
-        <Stack spacing={2} sx={{ maxWidth: 720 }}>
-          {page.offers.length === 0 && !showForm && (
-            <EmptyState title={messages.applicationHub.offers.empty} />
-          )}
+        <HubItemSection
+          isEmpty={page.offers.length === 0}
+          emptyText={messages.applicationHub.offers.empty}
+          addLabel={messages.applicationHub.offers.add}
+          showForm={showForm}
+          onShowForm={() => {
+            setShowForm(true);
+          }}
+          form={
+            <OfferForm
+              createMutation={createMutation}
+              onDone={() => {
+                setShowForm(false);
+              }}
+            />
+          }
+        >
           {page.offers.map((offer) => (
             <OfferRow
               key={offer.id}
@@ -51,22 +63,7 @@ export function HubOffers({ application }: { application: Application }) {
               applicationId={application.id}
             />
           ))}
-          {showForm ? (
-            <OfferForm
-              createMutation={createMutation}
-              onDone={() => {
-                setShowForm(false);
-              }}
-            />
-          ) : (
-            <AddItemButton
-              label={messages.applicationHub.offers.add}
-              onClick={() => {
-                setShowForm(true);
-              }}
-            />
-          )}
-        </Stack>
+        </HubItemSection>
       )}
     </PanelGate>
   );

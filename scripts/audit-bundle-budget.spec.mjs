@@ -1,6 +1,6 @@
 // Tests for scripts/audit-bundle-budget.mjs - run with
 // `node --test scripts/audit-bundle-budget.spec.mjs`.
-// The script accepts `--root=<dir>` so fixtures live in a tmp tree with a
+// The script accepts `--root <dir>` so fixtures live in a tmp tree with a
 // synthetic dist/assets payload.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -29,7 +29,7 @@ function fixtureApp(files = { 'index.js': SMALL_JS }) {
 function runAudit(root, app = 'apps/demo', extraArgs = []) {
   return spawnSync(
     process.execPath,
-    [SCRIPT, `--root=${root}`, app, ...extraArgs],
+    [SCRIPT, '--root', root, app, ...extraArgs],
     { encoding: 'utf8' },
   );
 }

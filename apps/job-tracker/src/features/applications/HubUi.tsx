@@ -2,6 +2,7 @@ import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import { Alert, Button, IconButton, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import {
+  EmptyState,
   QueryErrorAlert,
   QueryGate,
 } from '../../components/AsyncStatus/AsyncStatus';
@@ -141,6 +142,39 @@ export function AddItemButton({
     >
       {label}
     </Button>
+  );
+}
+
+interface HubItemSectionProps {
+  isEmpty: boolean;
+  emptyText: string;
+  addLabel: string;
+  showForm: boolean;
+  onShowForm: () => void;
+  form: ReactNode;
+  children: ReactNode;
+}
+
+/** Item list shell shared by hub CRUD panels: empty state, rows, add/form toggle. */
+export function HubItemSection({
+  isEmpty,
+  emptyText,
+  addLabel,
+  showForm,
+  onShowForm,
+  form,
+  children,
+}: HubItemSectionProps) {
+  return (
+    <Stack spacing={2} sx={{ maxWidth: 720 }}>
+      {isEmpty && !showForm && <EmptyState title={emptyText} />}
+      {children}
+      {showForm ? (
+        form
+      ) : (
+        <AddItemButton label={addLabel} onClick={onShowForm} />
+      )}
+    </Stack>
   );
 }
 

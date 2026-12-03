@@ -3,18 +3,13 @@
 // Only the --dry-run path is exercised: a real run spawns Stryker, which is
 // covered by the mutation gates themselves, not unit specs.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import path from 'node:path';
 import test from 'node:test';
-import { ROOT } from './repo-root.mjs';
+import { runRepoScript } from './spec-helpers.mjs';
 
-const SCRIPT = path.join(ROOT, 'scripts', 'check-mutation-core.mjs');
+const SCRIPT = 'scripts/check-mutation-core.mjs';
 
 function runCore(args) {
-  return spawnSync(process.execPath, [SCRIPT, ...args], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  });
+  return runRepoScript(SCRIPT, args);
 }
 
 test('--dry-run prints the workspace core globs and exits 0', () => {

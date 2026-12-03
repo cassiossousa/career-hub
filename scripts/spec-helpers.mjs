@@ -29,6 +29,19 @@ export function runScript(root, scriptRelPath, extraArgs = []) {
   );
 }
 
+// Runs a repo script in-place (no --root fixture): for specs that exercise
+// the script's real-repo argument handling rather than gate logic.
+export function runRepoScript(scriptRelPath, args = [], options = {}) {
+  return spawnSync(
+    process.execPath,
+    [path.join(ROOT, scriptRelPath), ...args],
+    {
+      cwd: options.cwd ?? ROOT,
+      encoding: 'utf8',
+    },
+  );
+}
+
 // One-call fixture+run for the check-* gate specs: builds a tmp tree from
 // `files` and runs `scriptRelPath` against it.
 export function runGateOnTree(prefix, scriptRelPath, files) {

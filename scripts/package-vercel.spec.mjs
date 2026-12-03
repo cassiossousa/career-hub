@@ -1,6 +1,6 @@
 // Tests for scripts/package-vercel.mjs - run with
 // `node --test scripts/package-vercel.spec.mjs`.
-// The script takes `--root=<dir>` so fixtures live in a tmp tree.
+// The script takes `--root <dir>` so fixtures live in a tmp tree.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -23,7 +23,7 @@ function fixtureApp(vercelJson, distFiles = { 'index.html': '<h1>app</h1>' }) {
 }
 
 function runPackage(root, app = 'demo') {
-  return spawnSync(process.execPath, [SCRIPT, `--root=${root}`, app], {
+  return spawnSync(process.execPath, [SCRIPT, '--root', root, app], {
     encoding: 'utf8',
   });
 }

@@ -1,6 +1,5 @@
 import { Chip, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -18,8 +17,8 @@ import {
   type InterviewOutcome,
 } from '../../services/types/interview';
 import {
-  AddItemButton,
   FieldRow,
+  HubItemSection,
   ItemCard,
   ItemDeleteButton,
   ItemHeader,
@@ -59,8 +58,16 @@ function InterviewsList({
       new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
   );
   return (
-    <Stack spacing={2} sx={{ maxWidth: 720 }}>
-      {sorted.length === 0 && !showForm && <EmptyState title={emptyText} />}
+    <HubItemSection
+      isEmpty={sorted.length === 0}
+      emptyText={emptyText}
+      addLabel={addLabel}
+      showForm={showForm}
+      onShowForm={onShowForm}
+      form={
+        <InterviewForm createMutation={createMutation} onDone={onHideForm} />
+      }
+    >
       {sorted.map((interview) => (
         <InterviewRow
           key={interview.id}
@@ -68,12 +75,7 @@ function InterviewsList({
           applicationId={applicationId}
         />
       ))}
-      {showForm ? (
-        <InterviewForm createMutation={createMutation} onDone={onHideForm} />
-      ) : (
-        <AddItemButton label={addLabel} onClick={onShowForm} />
-      )}
-    </Stack>
+    </HubItemSection>
   );
 }
 

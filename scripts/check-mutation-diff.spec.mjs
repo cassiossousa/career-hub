@@ -3,24 +3,20 @@
 // --dry-run resolves targets without spawning Stryker; the git diff runs in
 // the spawned cwd, so a non-repo cwd exercises the failure path.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { ROOT } from './repo-root.mjs';
+import { runRepoScript } from './spec-helpers.mjs';
 
-const SCRIPT = path.join(ROOT, 'scripts', 'check-mutation-diff.mjs');
+const SCRIPT = 'scripts/check-mutation-diff.mjs';
 
 function runDiff(args, cwd) {
-  return spawnSync(process.execPath, [SCRIPT, ...args], {
-    cwd,
-    encoding: 'utf8',
-  });
+  return runRepoScript(SCRIPT, args, cwd === undefined ? {} : { cwd });
 }
 
 test('--dry-run in the repo resolves changed-file targets', () => {
-  const result = runDiff(['apps/job-tracker', '--dry-run'], ROOT);
+  const result = runDiff(['apps/job-tracker', '--dry-run']);
   // Either changed files exist (targets listed) or none do - both exit 0.
   assert.equal(result.status, 0, result.stderr);
   assert.match(
@@ -40,7 +36,7 @@ test('falsification: cwd without git history fails instead of mutating', () => {
 });
 
 test('missing workspace arg prints usage and exits 1', () => {
-  const result = runDiff([], ROOT);
+  const result = runDiff([]);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Usage: node scripts\/check-mutation-diff\.mjs/);
 });

@@ -5,7 +5,7 @@ module.exports = {
   // No <rootDir> in testMatch: Stryker's jest runner re-roots into
   // .stryker-tmp/sandbox-*, where <rootDir>-based patterns stop matching.
   testMatch: ['**/components/**/*.spec.{ts,tsx}', '**/pdf/**/*.spec.ts'],
-  // Stale Stryker sandboxes contain copied specs — never let Jest see them.
+  // Stale Stryker sandboxes contain copied specs - never let Jest see them.
   testPathIgnorePatterns: ['<rootDir>/.stryker-tmp/'],
   modulePathIgnorePatterns: ['<rootDir>/.stryker-tmp/'],
   setupFilesAfterEnv: ['@testing-library/jest-dom'],
@@ -25,7 +25,7 @@ module.exports = {
   ],
   // packages/ui is the reusable-component home, so its bar is a single
   // package-wide floor (same shape as the apps' global thresholds). Raise
-  // it as coverage improves — never lower it to pass.
+  // it as coverage improves - never lower it to pass.
   coverageThreshold: {
     global: {
       branches: 80,
@@ -35,7 +35,7 @@ module.exports = {
     },
   },
   // TS6: ts-jest's per-file program needs explicit rootDir (TS5011);
-  // diagnostics off — tsc -b still type-checks specs.
+  // diagnostics off - tsc -b still type-checks specs.
   transform: {
     '^.+\\.(ts|tsx)$': [
       'ts-jest',

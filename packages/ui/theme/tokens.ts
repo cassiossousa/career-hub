@@ -4,7 +4,7 @@ import { darkSemantic, lightSemantic, type SemanticColors } from './semantic';
 // Soft, layered shadows (shadcn/Tailwind-style) instead of MUI's default
 // heavy black elevation. Index 0 is always 'none'; the rest scale with
 // elevation so Cards, Menus, Dialogs and Drawers share one depth language.
-// Dark mode relies on surface steps + borders instead — shadows barely read.
+// Dark mode relies on surface steps + borders instead - shadows barely read.
 const softShadows: NonNullable<ThemeOptions['shadows']> = [
   'none',
   '0 1px 2px rgba(15, 23, 42, 0.06)',
@@ -45,12 +45,12 @@ export const CHIP_COLOR_NAMES = [
 
 export type ChipColorName = (typeof CHIP_COLOR_NAMES)[number];
 
-// Translucent tint alpha for filled/outlined chips, per mode — consumed by
+// Translucent tint alpha for filled/outlined chips, per mode - consumed by
 // chipOverrides in components.ts and asserted by theme.spec.ts.
 export const CHIP_TINT_ALPHA = { light: 0.12, dark: 0.14 } as const;
 
 // Chip label colors sit on a translucent tint of the palette color composited
-// over the paper surface — every entry keeps >= 4.5:1, verified by
+// over the paper surface - every entry keeps >= 4.5:1, verified by
 // apps/job-tracker/src/app/theme.spec.ts.
 export const lightChipLabelColors: Record<ChipColorName, string> = {
   default: '#475569',
@@ -160,7 +160,7 @@ function greyRamp(pick: PickByMode) {
 }
 
 // Projects the semantic roles onto every MUI palette key a component can
-// touch — nothing falls back to MUI defaults (Primer/Carbon lesson: assign
+// touch - nothing falls back to MUI defaults (Primer/Carbon lesson: assign
 // the whole palette per mode, don't patch a few keys).
 function paletteFrom(mode: 'light' | 'dark'): ThemeOptions['palette'] {
   const pick: PickByMode = <T>(dark: T, light: T): T =>

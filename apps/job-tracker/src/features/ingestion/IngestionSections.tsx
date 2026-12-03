@@ -21,6 +21,7 @@ import type {
 } from '../../services/types/ingestion';
 import type { JobSource } from '../../services/types/job';
 import { JOB_SOURCES } from '../../services/types/job';
+import type { Translation } from '../../types/i18n';
 
 const STATUS_COLORS: Record<
   IngestionRunStatus,
@@ -72,10 +73,92 @@ export function SourceCounts({
   );
 }
 
+function NoRunsForSource({
+  title,
+  actionLabel,
+  onClear,
+}: {
+  title: string;
+  actionLabel: string;
+  onClear: () => void;
+}) {
+  return (
+    <EmptyState
+      title={title}
+      action={
+        <Button variant="outlined" size="small" onClick={onClear}>
+          {actionLabel}
+        </Button>
+      }
+    />
+  );
+}
+
 interface RunsTableProps {
   runs: IngestionRun[];
   sourceFilter: JobSource | null;
   onClearSourceFilter: () => void;
+}
+
+function RunsTableHead({
+  columns,
+}: {
+  columns: Translation['ingestion']['columns'];
+}) {
+  return (
+    <TableHead>
+      <TableRow>
+        <TableCell>{columns.started}</TableCell>
+        <TableCell>{columns.source}</TableCell>
+        <TableCell>{columns.status}</TableCell>
+        <TableCell align="right">{columns.fetched}</TableCell>
+        <TableCell align="right">{columns.inserted}</TableCell>
+        <TableCell align="right">{columns.updated}</TableCell>
+        <TableCell align="right">{columns.failed}</TableCell>
+        <TableCell>{columns.error}</TableCell>
+      </TableRow>
+    </TableHead>
+  );
+}
+
+function RunRow({
+  run,
+  locale,
+  sourceLabel,
+  statusLabel,
+}: {
+  run: IngestionRun;
+  locale: string;
+  sourceLabel: string;
+  statusLabel: string;
+}) {
+  return (
+    <TableRow>
+      <TableCell>{formatTimestamp(run.startedAt, locale)}</TableCell>
+      <TableCell>{sourceLabel}</TableCell>
+      <TableCell>
+        <Chip
+          size="small"
+          color={STATUS_COLORS[run.status]}
+          label={statusLabel}
+        />
+      </TableCell>
+      <TableCell align="right">{run.fetched}</TableCell>
+      <TableCell align="right">{run.inserted}</TableCell>
+      <TableCell align="right">{run.updated}</TableCell>
+      <TableCell align="right">{run.failed}</TableCell>
+      <TableCell
+        sx={{
+          maxWidth: 280,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {run.error ?? ''}
+      </TableCell>
+    </TableRow>
+  );
 }
 
 export function RunsTable({
@@ -97,15 +180,12 @@ export function RunsTable({
 
   if (visibleRuns.length === 0 && sourceFilter !== null) {
     return (
-      <EmptyState
+      <NoRunsForSource
         title={interpolate(t.noRunsForSource, {
           source: messages.jobs.sources[sourceFilter],
         })}
-        action={
-          <Button variant="outlined" size="small" onClick={onClearSourceFilter}>
-            {t.showAllSources}
-          </Button>
-        }
+        actionLabel={t.showAllSources}
+        onClear={onClearSourceFilter}
       />
     );
   }
@@ -113,45 +193,16 @@ export function RunsTable({
   return (
     <TableContainer>
       <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>{t.columns.started}</TableCell>
-            <TableCell>{t.columns.source}</TableCell>
-            <TableCell>{t.columns.status}</TableCell>
-            <TableCell align="right">{t.columns.fetched}</TableCell>
-            <TableCell align="right">{t.columns.inserted}</TableCell>
-            <TableCell align="right">{t.columns.updated}</TableCell>
-            <TableCell align="right">{t.columns.failed}</TableCell>
-            <TableCell>{t.columns.error}</TableCell>
-          </TableRow>
-        </TableHead>
+        <RunsTableHead columns={t.columns} />
         <TableBody>
           {visibleRuns.map((run) => (
-            <TableRow key={run.id}>
-              <TableCell>{formatTimestamp(run.startedAt, locale)}</TableCell>
-              <TableCell>{messages.jobs.sources[run.source]}</TableCell>
-              <TableCell>
-                <Chip
-                  size="small"
-                  color={STATUS_COLORS[run.status]}
-                  label={t.status[run.status]}
-                />
-              </TableCell>
-              <TableCell align="right">{run.fetched}</TableCell>
-              <TableCell align="right">{run.inserted}</TableCell>
-              <TableCell align="right">{run.updated}</TableCell>
-              <TableCell align="right">{run.failed}</TableCell>
-              <TableCell
-                sx={{
-                  maxWidth: 280,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {run.error ?? ''}
-              </TableCell>
-            </TableRow>
+            <RunRow
+              key={run.id}
+              run={run}
+              locale={locale}
+              sourceLabel={messages.jobs.sources[run.source]}
+              statusLabel={t.status[run.status]}
+            />
           ))}
         </TableBody>
       </Table>

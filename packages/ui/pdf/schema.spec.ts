@@ -11,7 +11,7 @@ const RAW_DOCUMENT = {
     {
       company: 'Analytical Engines',
       role: 'Chief Mathematician',
-      period: '1843–1852',
+      period: '1843-1852',
       bullets: ['Wrote the first algorithm', '   ', 'Coined the term'],
     },
   ],

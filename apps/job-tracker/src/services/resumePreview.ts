@@ -73,7 +73,7 @@ function formatPeriod(
     : present === false
       ? ''
       : presentLabel;
-  return [startLabel, endLabel].filter(Boolean).join(' – ');
+  return [startLabel, endLabel].filter(Boolean).join(' - ');
 }
 
 function formatOptionalPeriod(
@@ -84,7 +84,7 @@ function formatOptionalPeriod(
   const parts = [start, end]
     .filter((value): value is string => Boolean(value))
     .map((value) => formatMonthYear(value) ?? value);
-  return parts.length > 0 ? parts.join(' – ') : undefined;
+  return parts.length > 0 ? parts.join(' - ') : undefined;
 }
 
 function toBasics(

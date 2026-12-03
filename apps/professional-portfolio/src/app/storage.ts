@@ -10,7 +10,7 @@ export function storageSetItem(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
   } catch {
-    // Storage unavailable (private mode, quota, disabled) — value stays in memory.
+    // Storage unavailable (private mode, quota, disabled) - value stays in memory.
   }
 }
 
@@ -18,6 +18,6 @@ export function storageRemoveItem(key: string) {
   try {
     localStorage.removeItem(key);
   } catch {
-    // Storage unavailable — nothing to remove.
+    // Storage unavailable - nothing to remove.
   }
 }

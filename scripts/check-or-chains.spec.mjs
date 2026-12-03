@@ -1,4 +1,4 @@
-// Tests for scripts/check-or-chains.mjs — run with
+// Tests for scripts/check-or-chains.mjs - run with
 // `node --test scripts/check-or-chains.spec.mjs`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -53,7 +53,7 @@ test('pass: && and ?? chains are not counted', () => {
 });
 
 test('nested || groups inside && count independently', () => {
-  // Two groups of 3 each — neither exceeds 5 even though the whole
+  // Two groups of 3 each - neither exceeds 5 even though the whole
   // expression has 6 truthy operands.
   const root = makeRoot({
     'apps/demo/src/index.ts': 'const ok = (a || b || c) && (d || e || f);\n',

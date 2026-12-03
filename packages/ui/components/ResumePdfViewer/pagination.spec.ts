@@ -62,7 +62,7 @@ describe('packPageUnits packing', () => {
       head(1, 40),
       entry(1, 0, 100, 8),
     ];
-    // page capacity 400: head40 + e100 + gap16 + e100 = 256; +head1(24+40)+e1(8? no—entry after head gap 0 → 100) = 420 > 400 → page2
+    // page capacity 400: head40 + e100 + gap16 + e100 = 256; +head1(24+40)+e1(8? no-entry after head gap 0 → 100) = 420 > 400 → page2
     // Wait: head(1) gap = PAGE_BLOCK_GAP 24 + 40 = 64; entry(1,0) gap 0 +100 → total page1 would be 256+164=420 >400 → split.
     expect(packPageUnits(units, 400)).toEqual([
       [0, 1, 2],

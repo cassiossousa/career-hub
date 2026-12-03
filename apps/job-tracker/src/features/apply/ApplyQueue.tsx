@@ -21,17 +21,129 @@ import {
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplyRuns } from '../../services/api/applyRuns';
-import { useJobSummariesFor } from '../../services/api/jobs';
+import { type JobSummary, useJobSummariesFor } from '../../services/api/jobs';
 import {
   APPLY_RUN_STATUSES,
+  type ApplyRun,
   type ApplyRunStatus,
 } from '../../services/types/applyRun';
+import type { Translation } from '../../types/i18n';
 
 const ALL_STATUSES = 'all';
 type StatusFilter = ApplyRunStatus | typeof ALL_STATUSES;
 
 function isApplyRunStatus(value: string): value is ApplyRunStatus {
   return (APPLY_RUN_STATUSES as readonly string[]).includes(value);
+}
+
+function StatusFilterSelect({
+  value,
+  onChange,
+  allLabel,
+  statusLabels,
+  ariaLabel,
+}: {
+  value: StatusFilter;
+  onChange: (value: StatusFilter) => void;
+  allLabel: string;
+  statusLabels: Record<ApplyRunStatus, string>;
+  ariaLabel: string;
+}) {
+  return (
+    <Select
+      size="small"
+      value={value}
+      onChange={(e) => {
+        const next = e.target.value;
+        onChange(
+          next === ALL_STATUSES || isApplyRunStatus(next) ? next : ALL_STATUSES,
+        );
+      }}
+      sx={{ minWidth: 200 }}
+      aria-label={ariaLabel}
+    >
+      <MenuItem value={ALL_STATUSES}>{allLabel}</MenuItem>
+      {APPLY_RUN_STATUSES.map((s) => (
+        <MenuItem key={s} value={s}>
+          {statusLabels[s]}
+        </MenuItem>
+      ))}
+    </Select>
+  );
+}
+
+function ApplyRunRow({
+  run,
+  summary,
+  locale,
+  providerLabel,
+  jobFallback,
+}: {
+  run: ApplyRun;
+  summary: JobSummary | undefined;
+  locale: string;
+  providerLabel: string;
+  jobFallback: string;
+}) {
+  return (
+    <TableRow hover>
+      <TableCell>
+        <RouterLink to={routePaths.applyRun(String(run.id))}>
+          {summary?.title ??
+            interpolate(jobFallback, { id: String(run.jobId) })}
+        </RouterLink>
+      </TableCell>
+      <TableCell>{summary?.company ?? '-'}</TableCell>
+      <TableCell>{providerLabel}</TableCell>
+      <TableCell>
+        <ApplyRunStatusChip status={run.status} />
+      </TableCell>
+      <TableCell>{run.attempt}</TableCell>
+      <TableCell>{new Date(run.updatedAt).toLocaleString(locale)}</TableCell>
+    </TableRow>
+  );
+}
+
+function ApplyRunsTable({
+  runs,
+  jobSummaries,
+  locale,
+  messages,
+}: {
+  runs: ApplyRun[];
+  jobSummaries: Map<number, JobSummary>;
+  locale: string;
+  messages: Translation;
+}) {
+  const t = messages.apply;
+  return (
+    <TableContainer>
+      <Table size="small">
+        <TableHead>
+          <TableRow>
+            <TableCell>{t.columns.job}</TableCell>
+            <TableCell>{t.columns.company}</TableCell>
+            <TableCell>{t.columns.provider}</TableCell>
+            <TableCell>{t.columns.status}</TableCell>
+            <TableCell>{t.columns.attempt}</TableCell>
+            <TableCell>{t.columns.updated}</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {runs.map((run) => (
+            <ApplyRunRow
+              key={run.id}
+              run={run}
+              summary={jobSummaries.get(run.jobId)}
+              locale={locale}
+              providerLabel={t.providers[run.provider]}
+              jobFallback={messages.applications.jobFallback}
+            />
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
 }
 
 export function ApplyQueue() {
@@ -54,27 +166,13 @@ export function ApplyQueue() {
         <Typography component="h1" variant="h5">
           {messages.apply.title}
         </Typography>
-        <Select
-          size="small"
+        <StatusFilterSelect
           value={statusFilter}
-          onChange={(e) => {
-            const next = e.target.value;
-            setStatusFilter(
-              next === ALL_STATUSES || isApplyRunStatus(next)
-                ? next
-                : ALL_STATUSES,
-            );
-          }}
-          sx={{ minWidth: 200 }}
-          aria-label={messages.apply.columns.status}
-        >
-          <MenuItem value={ALL_STATUSES}>{messages.apply.allStatuses}</MenuItem>
-          {APPLY_RUN_STATUSES.map((s) => (
-            <MenuItem key={s} value={s}>
-              {messages.apply.status[s]}
-            </MenuItem>
-          ))}
-        </Select>
+          onChange={setStatusFilter}
+          allLabel={messages.apply.allStatuses}
+          statusLabels={messages.apply.status}
+          ariaLabel={messages.apply.columns.status}
+        />
       </Stack>
       <QueryGate
         query={runsQuery}
@@ -83,48 +181,12 @@ export function ApplyQueue() {
         empty={<EmptyState title={messages.apply.empty} />}
       >
         {(page) => (
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>{messages.apply.columns.job}</TableCell>
-                  <TableCell>{messages.apply.columns.company}</TableCell>
-                  <TableCell>{messages.apply.columns.provider}</TableCell>
-                  <TableCell>{messages.apply.columns.status}</TableCell>
-                  <TableCell>{messages.apply.columns.attempt}</TableCell>
-                  <TableCell>{messages.apply.columns.updated}</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {page.runs.map((run) => {
-                  const summary = jobSummaries.get(run.jobId);
-                  return (
-                    <TableRow key={run.id} hover>
-                      <TableCell>
-                        <RouterLink to={routePaths.applyRun(String(run.id))}>
-                          {summary?.title ??
-                            interpolate(messages.applications.jobFallback, {
-                              id: String(run.jobId),
-                            })}
-                        </RouterLink>
-                      </TableCell>
-                      <TableCell>{summary?.company ?? '—'}</TableCell>
-                      <TableCell>
-                        {messages.apply.providers[run.provider]}
-                      </TableCell>
-                      <TableCell>
-                        <ApplyRunStatusChip status={run.status} />
-                      </TableCell>
-                      <TableCell>{run.attempt}</TableCell>
-                      <TableCell>
-                        {new Date(run.updatedAt).toLocaleString(locale)}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </TableContainer>
+          <ApplyRunsTable
+            runs={page.runs}
+            jobSummaries={jobSummaries}
+            locale={locale}
+            messages={messages}
+          />
         )}
       </QueryGate>
     </Stack>

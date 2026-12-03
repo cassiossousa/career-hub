@@ -68,7 +68,7 @@ Developer portfolio built with React, TypeScript, and Vite. Project and work exp
 
 Each app is a static frontend deployed as its own Vercel project (Root
 Directory = `apps/<app>`). The portfolio deploys publicly; the job tracker
-deploys privately — its Vercel project has Deployment Protection → Vercel
+deploys privately - its Vercel project has Deployment Protection → Vercel
 Authentication → "All Deployments" enabled, because `VITE_API_KEY` is
 inlined into the bundle and must never be reachable without a Vercel login.
 Job-tracker build-time env vars (`VITE_API_URL`, `VITE_API_KEY`) are set in

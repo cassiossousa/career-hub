@@ -115,6 +115,48 @@ interface GroupsSubmitArgs {
   skillsMessages: GroupsMessages;
 }
 
+type GroupMutationFns = {
+  createGroup: ReturnType<typeof useCreateSkillGroup>['mutateAsync'];
+  renameGroup: ReturnType<typeof useRenameSkillGroup>['mutateAsync'];
+  deleteGroup: ReturnType<typeof useDeleteSkillGroup>['mutateAsync'];
+};
+
+interface GroupSaveArgs extends GroupMutationFns {
+  changes: GroupChanges;
+  doc: GroupsDoc;
+  queryClient: QueryClient;
+  setDoc: (doc: GroupsDoc) => void;
+  setBaseline: (doc: GroupsDoc) => void;
+  setFeedback: (feedback: FormFeedback | null) => void;
+  setIsSaving: (saving: boolean) => void;
+  savedText: string;
+}
+
+function runGroupSave(args: GroupSaveArgs): void {
+  const mutations: GroupMutations = {
+    remove: (name) => args.deleteGroup(name),
+    rename: (rename) =>
+      args.renameGroup({ group: rename.group, patch: rename.patch }),
+    create: (value) => args.createGroup(value),
+  };
+  void runSkillSave(
+    { setIsSaving: args.setIsSaving, setFeedback: args.setFeedback },
+    () => invalidateGroupsQueries(args.queryClient),
+    () => applyGroupChanges(args.changes, mutations),
+    {
+      successText: args.savedText,
+      onSaved: () => {
+        resyncGroups({
+          queryClient: args.queryClient,
+          setDoc: args.setDoc,
+          setBaseline: args.setBaseline,
+          fallback: args.doc,
+        });
+      },
+    },
+  );
+}
+
 function useGroupsSubmit({
   groups,
   doc,
@@ -139,26 +181,19 @@ function useGroupsSubmit({
     }
     const changes = diffGroupRows(groups, doc.rows);
     if (savedIfUnchanged(changes, setFeedback, savedText)) return;
-    const mutations: GroupMutations = {
-      remove: (name) => deleteGroup(name),
-      rename: (args) => renameGroup(args),
-      create: (value) => createGroup(value),
-    };
-    void runSkillSave(
-      { setIsSaving, setFeedback },
-      () => invalidateGroupsQueries(queryClient),
-      () => applyGroupChanges(changes, mutations),
-      {
-        successText: savedText,
-        onSaved: () =>
-          resyncGroups({
-            queryClient,
-            setDoc,
-            setBaseline,
-            fallback: doc,
-          }),
-      },
-    );
+    runGroupSave({
+      changes,
+      doc,
+      queryClient,
+      setDoc,
+      setBaseline,
+      setFeedback,
+      setIsSaving,
+      savedText,
+      createGroup,
+      renameGroup,
+      deleteGroup,
+    });
   };
 }
 

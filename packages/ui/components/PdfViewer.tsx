@@ -35,7 +35,7 @@ export interface PdfViewerProps {
 /**
  * Generic print-ready document viewer: owns the print button, the print
  * global styles, and the single-page paper chrome. Printing uses the
- * browser's native `window.print()` — `resumePrintGlobalStyles` hides
+ * browser's native `window.print()` - `resumePrintGlobalStyles` hides
  * everything that is not the `.resume-print-page` subtree under
  * `@media print`, so only the document reaches the page. Domain viewers
  * (e.g. `ResumePdfViewer`) supply the content.

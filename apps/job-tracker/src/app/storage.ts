@@ -2,7 +2,7 @@ function ignoreStorageError(call: () => void): void {
   try {
     call();
   } catch {
-    // Storage unavailable (private mode, quota, disabled) — value stays in memory.
+    // Storage unavailable (private mode, quota, disabled) - value stays in memory.
   }
 }
 

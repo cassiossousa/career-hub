@@ -31,7 +31,7 @@ export function formatJobSalary(job: Job): string | null {
   if (salaryMin !== null && salaryMax !== null) {
     return salaryMin === salaryMax
       ? format(salaryMin)
-      : `${format(salaryMin)} – ${format(salaryMax)}`;
+      : `${format(salaryMin)} - ${format(salaryMax)}`;
   }
   const value = salaryMin ?? salaryMax;
   return value === null ? null : format(value);

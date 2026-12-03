@@ -26,13 +26,13 @@ async function bootstrap() {
     try {
       const { worker } = await import('./mocks/browser');
       // Await before render so no query can fire before the service worker
-      // controls the page — required for the demo-mode no-real-API guarantee.
+      // controls the page - required for the demo-mode no-real-API guarantee.
       // Unhandled requests must bypass: 'error' would also break static
       // assets. The /api/* catch-all handler is the real block.
       await worker.start({ onUnhandledRequest: 'bypass' });
     } catch {
       // Render anyway: without the worker, /api/* hits the SPA fallback and
-      // fails — it can never reach the real API in demo mode.
+      // fails - it can never reach the real API in demo mode.
     }
   }
 

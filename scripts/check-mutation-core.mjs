@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Mutation-tests each workspace's core on every run — the diff-based gate
+ * Mutation-tests each workspace's core on every run - the diff-based gate
  * only covers changed files, so pre-existing weak spots would never
  * surface. Core globs live in scripts/mutation-targets.mjs.
  */

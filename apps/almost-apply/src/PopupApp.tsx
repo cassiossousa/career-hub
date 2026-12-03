@@ -88,7 +88,7 @@ function RunHeader({ run }: { run: ApplyRun }) {
     <Stack direction="row" spacing={1} sx={{ mb: 0.5, alignItems: 'center' }}>
       <Chip label={run.status} size="small" />
       <Typography variant="caption" color="text.secondary">
-        #{run.id} · {run.provider}
+        #{run.id} | {run.provider}
       </Typography>
     </Stack>
   );
@@ -134,7 +134,7 @@ function RunActions({
       ))}
       {run.status === 'filling' && (
         <Typography variant="caption" color="text.secondary">
-          Extension is filling…
+          Extension is filling...
         </Typography>
       )}
     </Stack>
@@ -179,7 +179,7 @@ function useRuns(settings: ExtensionSettings | null) {
   }, [settings, fetchRuns]);
 
   useEffect(() => {
-    // Extension popup: no query layer — settings and runs load once on mount.
+    // Extension popup: no query layer - settings and runs load once on mount.
     void getSettings().then((loaded) => {
       if (loaded.apiKey) void fetchRuns();
     });

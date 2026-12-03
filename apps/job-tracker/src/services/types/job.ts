@@ -70,7 +70,7 @@ export type JobCreate = Wire<Schemas['JobCreate']>;
 
 export type JobPatch = Wire<Schemas['JobPatch']>;
 
-/** Query parameters for GET /api/jobs — not part of the JSON contract. */
+/** Query parameters for GET /api/jobs - not part of the JSON contract. */
 export interface JobFilter {
   source?: JobSource | undefined;
   level?: JobLevel | undefined;

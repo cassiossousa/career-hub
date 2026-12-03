@@ -34,20 +34,20 @@ npm run audit:deep
 All e2e specs green on the host platform; axe clean on every route; visual
 baselines regenerated for BOTH win32 (local) and linux (Playwright
 container `mcr.microsoft.com/playwright:v1.65.1-noble`) when render output
-changes — same PR as the visual change, or `no-visual-change` commit marker
+changes - same PR as the visual change, or `no-visual-change` commit marker
 for pixel-neutral refactors.
 
 **Standing rule:** every loop must adopt AT LEAST ONE additional WCAG
-guideline as an explicit project rule — written into
+guideline as an explicit project rule - written into
 `.agents/skills/ui-ux-guidelines/SKILL.md` (the UI/UX constitution) or the
-relevant app `AGENTS.md` — and verify the codebase complies (fix
+relevant app `AGENTS.md` - and verify the codebase complies (fix
 violations found). One guideline per loop minimum; record which SC/WCAG
 criterion was added in the loop log.
 
 ## Integrity rules
 
 - Baselines are platform-suffixed and only valid in the environment that
-  produced them — never commit baselines from another OS; never
+  produced them - never commit baselines from another OS; never
   blanket-update snapshots; review diff images.
 - Custom e2e assertion helpers must be registered in root
   `eslint.config.ts` playwright `expect-expect` `assertFunctionNames`.

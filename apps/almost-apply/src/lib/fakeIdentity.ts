@@ -6,7 +6,7 @@
  * SMP mobile shape, and Correios CEP state ranges. The +55 DD 9XXXX-XXXX mask
  * cannot emit non-geographic numbers (0800/0300/4003/SUP), so phone rejection
  * only targets degenerate subscriber digits. Real personal data must never
- * appear in versioned files — see AGENTS.md "NO PERSONAL/SENSITIVE DATA VERSIONED".
+ * appear in versioned files - see AGENTS.md "NO PERSONAL/SENSITIVE DATA VERSIONED".
  */
 
 export function randomPick<T>(items: readonly T[]): T {

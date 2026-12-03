@@ -241,7 +241,7 @@ function LinkExistingForm({
           {contacts.map((contact) => (
             <MenuItem key={contact.id} value={String(contact.id)}>
               {contact.name}
-              {contact.role !== null ? ` — ${contact.role}` : ''}
+              {contact.role !== null ? ` - ${contact.role}` : ''}
             </MenuItem>
           ))}
         </Select>

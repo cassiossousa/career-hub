@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
 // vite.config.ts runs before Vite loads .env files into import.meta.env, and
-// only VITE_* vars are exposed there anyway — so API_PROXY_TARGET (a Node-side,
+// only VITE_* vars are exposed there anyway - so API_PROXY_TARGET (a Node-side,
 // non-VITE var) must be read from the env files explicitly. Empty prefix
 // returns every parsed var; real shell env vars still take precedence.
 export default defineConfig(({ mode }) => {

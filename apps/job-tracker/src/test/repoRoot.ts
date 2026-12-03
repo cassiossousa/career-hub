@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
- * Walks up from `start` to the monorepo root — identified by the
+ * Walks up from `start` to the monorepo root - identified by the
  * package.json that declares `workspaces`. Unlike a fixed `../..` count,
  * this still resolves correctly inside a Stryker sandbox, which nests the
  * app copy under `apps/<app>/.stryker-tmp/sandbox-*` inside the real repo.

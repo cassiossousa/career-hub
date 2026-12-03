@@ -37,7 +37,7 @@ export async function runSolidesFill(active: ActiveFill): Promise<void> {
       filled,
       missed,
       done: false,
-      blocker: 'login required — sign in to Sólides, then retry the fill',
+      blocker: 'login required - sign in to Sólides, then retry the fill',
       pageCount,
     });
     return;
@@ -52,7 +52,7 @@ export async function runSolidesFill(active: ActiveFill): Promise<void> {
     await reportFill(active, { filled, missed, done: false, pageCount });
 
     const next = findNextButton();
-    if (!next) break; // last page before submit — stop here by design
+    if (!next) break; // last page before submit - stop here by design
     next.click();
     await sleep(PAGE_SETTLE_MS * 2);
   }

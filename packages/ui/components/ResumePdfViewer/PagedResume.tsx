@@ -22,7 +22,7 @@ import type {
   ResumePdfViewerLabels,
 } from './types';
 
-/** A4 at 96dpi: 210×297mm; 14mm padding leaves a 269mm content area. */
+/** A4 at 96dpi: 210x297mm; 14mm padding leaves a 269mm content area. */
 const PAGE_WIDTH_SX = '210mm';
 const PAGE_MIN_HEIGHT_SX = '297mm';
 const PAGE_PADDING_SX = '14mm';
@@ -329,7 +329,7 @@ function PagedPages({
 /**
  * Renders the resume as fixed A4 pages. A hidden measuring pass captures
  * every block/entry height, `packPageUnits` distributes them across pages,
- * and each page re-renders only its slice — section continuations use the
+ * and each page re-renders only its slice - section continuations use the
  * `bare` variant so titles never repeat.
  */
 function usePagedLayout(blocks: ResumePdfDocumentBlock[]) {

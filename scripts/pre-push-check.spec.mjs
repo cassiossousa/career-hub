@@ -1,4 +1,4 @@
-// Tests for scripts/pre-push-check.mjs — run with
+// Tests for scripts/pre-push-check.mjs - run with
 // `node --test scripts/pre-push-check.spec.mjs`.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -117,7 +117,7 @@ test('falsification: no repo gate builds or runs the heavy checks', () => {
 });
 
 // Fixture tree that looks like a committed checkout: every repo script a
-// gate references exists (empty is fine — existence is all the planner
+// gate references exists (empty is fine - existence is all the planner
 // checks), plus one changed source file for the file-scoped checks.
 function fakeCommittedTree(t, extraFiles = {}) {
   const files = { [FOO_TS]: 'export {};\n' };
@@ -250,8 +250,8 @@ test('regression: worktree removal never deletes through node_modules junctions'
 
 test('changedFiles reports the committed diff range only', () => {
   // On this repo HEAD may have zero unpushed commits; the contract is that
-  // the file list comes from `git diff <merge-base> HEAD` — committed
-  // objects — and contains no working-tree-only paths.
+  // the file list comes from `git diff <merge-base> HEAD` - committed
+  // objects - and contains no working-tree-only paths.
   const files = changedFiles();
   for (const f of files) {
     assert.ok(!f.startsWith('.git'), f);

@@ -32,7 +32,7 @@ async function clickFirstDelete(user: ReturnType<typeof userEvent.setup>) {
 const basics: PortfolioBasics = {
   fullName: 'Cassio Sousa',
   headline: 'Senior Frontend Engineer',
-  subtitle: 'React · TypeScript',
+  subtitle: 'React | TypeScript',
   location: 'Remote',
   links: [
     { kind: 'github', url: 'https://github.com/cassiossousa', label: null },

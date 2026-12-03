@@ -20,7 +20,7 @@ function HeaderLinks({ links }: { links: ResumePdfBasics['links'] }) {
         <Fragment key={`${link.label}-${link.url}`}>
           {index > 0 ? (
             <Typography component="span" variant="caption" sx={secondaryTextSx}>
-              •
+              -
             </Typography>
           ) : null}
           <Link
@@ -41,7 +41,7 @@ function HeaderLinks({ links }: { links: ResumePdfBasics['links'] }) {
 export function ResumePdfHeader({ basics }: { basics: ResumePdfBasics }) {
   const title = [basics.headline, basics.subtitle]
     .filter((part): part is string => Boolean(part))
-    .join(' • ');
+    .join(' - ');
   return (
     <Stack
       component="header"

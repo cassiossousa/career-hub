@@ -36,17 +36,17 @@ function statusForSaveResult(result: SaveFlowResult): Status {
     };
   }
   if (result.permission === 'granted') {
-    return { severity: 'success', text: 'Saved — API origin access granted.' };
+    return { severity: 'success', text: 'Saved - API origin access granted.' };
   }
   if (result.permission === 'denied') {
     return {
       severity: 'warning',
-      text: `Saved, but access to ${result.origin} was denied — allow it under the extension's Site access or the connection will fail.`,
+      text: `Saved, but access to ${result.origin} was denied - allow it under the extension's Site access or the connection will fail.`,
     };
   }
   return {
     severity: 'warning',
-    text: `Saved, but the access prompt failed — allow ${result.origin} under the extension's Site access if the connection fails.`,
+    text: `Saved, but the access prompt failed - allow ${result.origin} under the extension's Site access if the connection fails.`,
   };
 }
 
@@ -81,12 +81,12 @@ async function testConnectionFlow(
   apiKey: string,
   setStatus: (status: Status) => void,
 ): Promise<void> {
-  setStatus({ severity: 'info', text: 'Testing…' });
+  setStatus({ severity: 'info', text: 'Testing...' });
   try {
     const result = await testConnection({ apiBaseUrl, apiKey });
     setStatus({
       severity: 'success',
-      text: `Connected — ${String(result.runs.length)} recent runs.`,
+      text: `Connected - ${String(result.runs.length)} recent runs.`,
     });
   } catch (err) {
     setStatus({
@@ -127,7 +127,7 @@ function SettingsFields({
         onChange={(e) => {
           onApiKey(e.target.value);
         }}
-        placeholder="jt_…"
+        placeholder="jt_..."
         autoComplete="off"
         fullWidth
         margin="normal"
@@ -167,7 +167,7 @@ function OptionsIntro() {
       </Typography>
       <Alert severity="info" sx={{ mb: 2 }}>
         Connect to your job-tracker API. Almost Apply fills Sólides applications
-        up to — never including — the final submit. Your Sólides login stays in
+        up to - never including - the final submit. Your Sólides login stays in
         your browser; no credentials are stored here.
       </Alert>
     </>

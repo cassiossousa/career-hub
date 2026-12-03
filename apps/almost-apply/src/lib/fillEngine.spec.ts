@@ -27,7 +27,7 @@ afterEach(() => {
   window.history.pushState({}, '', '/');
 });
 
-describe('matchSlot — slot mapping', () => {
+describe('matchSlot - slot mapping', () => {
   it.each([
     ['E-mail', 'email'],
     ['Telefone', 'phone'],
@@ -73,7 +73,7 @@ describe('matchSlot — slot mapping', () => {
   });
 });
 
-describe('matchSlot — ordering edge cases', () => {
+describe('matchSlot - ordering edge cases', () => {
   it('secondary_email beats the generic email pattern', () => {
     expect(matchSlot('E-mail secundário')).toBe('secondary_email');
     expect(matchSlot('Secondary email')).toBe('secondary_email');
@@ -98,7 +98,7 @@ describe('matchSlot — ordering edge cases', () => {
   });
 });
 
-describe('matchSlot — denylists', () => {
+describe('matchSlot - denylists', () => {
   it.each([
     'Link do Instagram',
     'Instagram',
@@ -134,7 +134,7 @@ describe('matchSlot — denylists', () => {
   });
 });
 
-describe('extractFields — collection and visibility', () => {
+describe('extractFields - collection and visibility', () => {
   it('collects visible text inputs, textareas and selects with resolved labels', () => {
     document.body.innerHTML = `
       <form>
@@ -166,7 +166,7 @@ describe('extractFields — collection and visibility', () => {
   });
 });
 
-describe('extractFields — labels and kinds', () => {
+describe('extractFields - labels and kinds', () => {
   it('resolves labels from aria-labelledby, wrapping label, placeholder then name', () => {
     document.body.innerHTML = `
       <span id="lbl">Cidade</span>
@@ -202,7 +202,7 @@ describe('extractFields — labels and kinds', () => {
   });
 });
 
-describe('fillField — text-like inputs', () => {
+describe('fillField - text-like inputs', () => {
   it('sets a text input via the native setter and fires input+change', async () => {
     const input = document.createElement('input');
     document.body.appendChild(input);
@@ -224,7 +224,7 @@ describe('fillField — text-like inputs', () => {
   });
 });
 
-describe('fillField — checkbox and radio', () => {
+describe('fillField - checkbox and radio', () => {
   it.each([
     ['sim', true],
     ['yes', true],
@@ -258,7 +258,7 @@ describe('fillField — checkbox and radio', () => {
   });
 });
 
-describe('fillField — select, file and contenteditable', () => {
+describe('fillField - select, file and contenteditable', () => {
   it('selects an option by exact then partial normalized match', async () => {
     const select = document.createElement('select');
     select.innerHTML =
@@ -280,7 +280,7 @@ describe('fillField — select, file and contenteditable', () => {
     expect(select.value).toBe('a');
   });
 
-  it('always skips file inputs — the human attaches those', async () => {
+  it('always skips file inputs - the human attaches those', async () => {
     const input = document.createElement('input');
     input.type = 'file';
     expect(await fillField(fieldOf(input), 'anything')).toBe('skipped');
@@ -297,7 +297,7 @@ describe('fillField — select, file and contenteditable', () => {
   });
 });
 
-describe('fillField — combobox', () => {
+describe('fillField - combobox', () => {
   it('fills a combobox by opening it and clicking the matching option', async () => {
     document.body.innerHTML = `
       <div class="field">
@@ -340,7 +340,7 @@ describe('fillField — combobox', () => {
   });
 });
 
-describe('fillField — failure handling', () => {
+describe('fillField - failure handling', () => {
   it('returns failed when the native value setter throws', async () => {
     const input = document.createElement('input');
     const proto = HTMLInputElement.prototype;
@@ -360,7 +360,7 @@ describe('fillField — failure handling', () => {
   });
 });
 
-describe('findNextButton — the never-submit invariant', () => {
+describe('findNextButton - the never-submit invariant', () => {
   it('finds pt-BR and en advance buttons', () => {
     document.body.innerHTML = '<button>Próximo</button>';
     expect(findNextButton()?.textContent).toBe('Próximo');

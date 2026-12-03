@@ -1,4 +1,4 @@
-# Hills index — career-hub
+# Hills index - career-hub
 
 One loop = measure → one bounded improvement → record, per hill. See
 `README.md` for the file contract and integrity rules; full measured
@@ -16,10 +16,10 @@ evidence in `baseline-2026-12-02.md`.
 
 † Environment-dependent: e2e needs Playwright Chromium (present locally);
 linux visual baselines + audit:deep memlab need Docker.
-Stryker mutation gates ride along inside `test-coverage` — core runs are
-deferred to dedicated sessions (minutes–hours).
+Stryker mutation gates ride along inside `test-coverage` - core runs are
+deferred to dedicated sessions (minutes-hours).
 
-Removed 2026-12-02 (pure gate echoes — the repo already enforces them
+Removed 2026-12-02 (pure gate echoes - the repo already enforces them
 hard): `bundle-budget`, `ts-strictness`, `clones`, `dead-code`,
 `api-contract`, `lighthouse`. Kept `test-coverage` because gradual
 increase beyond the floor is a real climb.

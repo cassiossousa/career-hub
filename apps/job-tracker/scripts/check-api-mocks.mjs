@@ -153,7 +153,7 @@ for (const file of walk(SRC_DIR)) {
 
 if (calls.length === 0) {
   console.error(
-    'check-api-mocks: no apiClient calls found — scanner is broken or the API layer moved.',
+    'check-api-mocks: no apiClient calls found - scanner is broken or the API layer moved.',
   );
   process.exit(1);
 }
@@ -193,5 +193,5 @@ if (missing.length > 0) {
 
 const unique = new Set(calls.map((c) => `${c.method} ${c.path}`));
 console.log(
-  `check-api-mocks: OK — ${calls.length} call sites covering ${unique.size} unique routes, all mocked.`,
+  `check-api-mocks: OK - ${calls.length} call sites covering ${unique.size} unique routes, all mocked.`,
 );

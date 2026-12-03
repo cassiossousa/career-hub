@@ -23,7 +23,7 @@ export function runNodeScript(script: string, args: string[] = []) {
 
 /**
  * Registers beforeEach/afterEach hooks that hand each test a fresh temp
- * dir and remove it afterwards. Returns an accessor for the current dir —
+ * dir and remove it afterwards. Returns an accessor for the current dir -
  * call it inside tests/fixtures, never at module scope.
  */
 export function tempFixtureDir(prefix: string): () => string {

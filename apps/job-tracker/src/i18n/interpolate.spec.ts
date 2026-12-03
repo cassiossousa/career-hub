@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { interpolate } from './interpolate';
 
-// Values must not contain braces — a value like "{name}" would legitimately
+// Values must not contain braces - a value like "{name}" would legitimately
 // reintroduce the token after substitution.
 const safeValueArb = fc
   .string()

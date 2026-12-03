@@ -1,7 +1,7 @@
 /**
  * Shared contract for the per-app `app/storage.ts` Web Storage wrappers.
  * Each app keeps its own module (it is the storage boundary), but the
- * failure-mode behavior — never throw, degrade gracefully — is identical,
+ * failure-mode behavior - never throw, degrade gracefully - is identical,
  * so the spec body lives here once.
  */
 export interface StorageFns {

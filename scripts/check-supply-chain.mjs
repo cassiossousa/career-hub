@@ -5,8 +5,8 @@ import { ROOT } from './repo-root.mjs';
 // On-demand supply-chain audit of package-lock.json: every resolved tarball
 // must come from the npm registry over HTTPS with an integrity hash, and no
 // git/file/http dependencies may appear. Packages with install scripts are
-// listed for manual review (reported, not failed — several legit deps use
-// them). NOT wired into verify:* — run manually or in a dedicated security
+// listed for manual review (reported, not failed - several legit deps use
+// them). NOT wired into verify:* - run manually or in a dedicated security
 // job. Usage: node scripts/check-supply-chain.mjs [--lockfile <path>]
 
 const lockfileArgIndex = process.argv.indexOf('--lockfile');

@@ -22,7 +22,7 @@ const FULL_DOCUMENT: ResumePdfDocument = {
       company: 'Analytical Engines',
       role: 'Chief Mathematician',
       location: 'London',
-      period: '1843–1852',
+      period: '1843-1852',
       bullets: ['Wrote the first algorithm', 'Coined the term'],
     },
   ],
@@ -92,7 +92,7 @@ describe('ResumePdfViewer', () => {
     expect(
       screen.getByRole('heading', { name: 'Ada Lovelace' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Engineer • Polymath')).toBeInTheDocument();
+    expect(screen.getByText('Engineer - Polymath')).toBeInTheDocument();
     expect(screen.getByText('London')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Site' })).toHaveAttribute(
       'href',
@@ -121,7 +121,7 @@ describe('ResumePdfViewer', () => {
       .getByRole('heading', { name: 'Ada Lovelace' })
       .closest('header');
     expect(header).not.toBeNull();
-    expect(header).toHaveTextContent('•');
+    expect(header).toHaveTextContent('-');
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
       'https://github.com/example',
@@ -139,7 +139,7 @@ describe('ResumePdfViewer', () => {
     expect(screen.getByText('First programmer.')).toBeInTheDocument();
     expect(screen.getByText('Chief Mathematician')).toBeInTheDocument();
     expect(screen.getByText('Analytical Engines')).toBeInTheDocument();
-    expect(screen.getByText('London | 1843–1852')).toBeInTheDocument();
+    expect(screen.getByText('London | 1843-1852')).toBeInTheDocument();
     expect(screen.getByText('Wrote the first algorithm')).toBeInTheDocument();
 
     expect(screen.getByText('Notes on the Engine')).toBeInTheDocument();
@@ -155,12 +155,12 @@ describe('ResumePdfViewer', () => {
     expect(screen.getByText('Translated Menabrea')).toBeInTheDocument();
 
     expect(screen.getByText('Languages: English, French')).toBeInTheDocument();
-    expect(screen.getByText('Mathematics — Computing')).toBeInTheDocument();
+    expect(screen.getByText('Mathematics - Computing')).toBeInTheDocument();
     expect(screen.getByText('Correspondence course')).toBeInTheDocument();
     expect(screen.getByText('Fellow')).toBeInTheDocument();
     expect(screen.getByText('Royal Society')).toBeInTheDocument();
     expect(screen.getByText('1835')).toBeInTheDocument();
-    expect(screen.getByText('English — Native')).toBeInTheDocument();
+    expect(screen.getByText('English - Native')).toBeInTheDocument();
     expect(screen.getByText('French')).toBeInTheDocument();
   });
 
@@ -287,7 +287,7 @@ describe('ResumePdfViewer', () => {
     );
     expect(generatedClass).toBeDefined();
 
-    // Emotion inserts rules via CSSOM, so `textContent` stays empty —
+    // Emotion inserts rules via CSSOM, so `textContent` stays empty -
     // read the rules back through `sheet.cssRules` instead.
     const cssText = [...document.querySelectorAll('style')]
       .map((style) => {
@@ -306,7 +306,7 @@ describe('ResumePdfViewer', () => {
       .slice(1)
       .map((block) => block.split('@media')[0] ?? '');
     // MUI may emit the base resets and the consumer overrides as separate
-    // `@media print` rules for the same class — the cascade merges them,
+    // `@media print` rules for the same class - the cascade merges them,
     // so assert on the union of every print block targeting the paper.
     const paperPrintCss = printBlocks
       .filter((block) => block.includes(`.${generatedClass}`))

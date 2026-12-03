@@ -88,7 +88,7 @@ function ResumeEntrySection<T>({
   spacing?: number;
   entryKey: (entry: T) => string;
   renderEntry: (entry: T) => ReactNode;
-  /** Renders only the entries — used when a section continues on a later page. */
+  /** Renders only the entries - used when a section continues on a later page. */
   bare?: boolean | undefined;
 }) {
   if (!entries?.length) return null;
@@ -106,7 +106,7 @@ function ResumeEntrySection<T>({
 interface EntrySectionProps<T> {
   title: string;
   entries?: T[] | undefined;
-  /** Renders only the entries — used when a section continues on a later page. */
+  /** Renders only the entries - used when a section continues on a later page. */
   bare?: boolean | undefined;
 }
 
@@ -168,7 +168,7 @@ function ProjectLinks({
         <Fragment key={link.href}>
           {index > 0 ? (
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              •
+              -
             </Typography>
           ) : null}
           <ProjectLink href={link.href} label={link.label} />
@@ -265,7 +265,7 @@ export function EducationSection(
         <ResumeEntry
           title={
             entry.fieldOfStudy
-              ? `${entry.degree} — ${entry.fieldOfStudy}`
+              ? `${entry.degree} - ${entry.fieldOfStudy}`
               : entry.degree
           }
           subtitle={entry.institution}
@@ -312,7 +312,7 @@ export function LanguagesSection({
       <BulletList
         items={entries.map((entry) =>
           entry.proficiency
-            ? `${entry.name} — ${entry.proficiency}`
+            ? `${entry.name} - ${entry.proficiency}`
             : entry.name,
         )}
       />

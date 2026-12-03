@@ -29,6 +29,61 @@ const fallbackLabel = (
   return skillGroupDisplayName(entry.group, groupLabels, locale);
 };
 
+interface LabelTableRowProps {
+  row: LabelEntry;
+  groupLabels: readonly SkillGroupLabels[];
+  localeNames: Record<Locale, string>;
+  onLabelChange: (key: string, locale: Locale, value: string) => void;
+  disabled?: boolean | undefined;
+}
+
+function LabelTableRow({
+  row,
+  groupLabels,
+  localeNames,
+  onLabelChange,
+  disabled,
+}: LabelTableRowProps) {
+  const { messages, locale } = useTranslation();
+  const t = messages.skills;
+  const groupName = (group: string) =>
+    skillGroupDisplayName(group, groupLabels, locale);
+  const title = row.kind === 'skill' ? row.name : groupName(row.group);
+  const caption = row.kind === 'skill' ? groupName(row.group) : t.kindGroup;
+  const kindLabel = row.kind === 'skill' ? t.kindSkill : t.kindGroup;
+
+  return (
+    <TableRow>
+      <TableCell sx={{ minWidth: 200 }}>
+        <Typography variant="body2">{title}</Typography>
+        <Typography variant="caption" color="text.secondary">
+          {row.kind === 'skill' ? `${t.kindSkill} | ${caption}` : caption}
+        </Typography>
+      </TableCell>
+      {LOCALES.map((loc) => (
+        <TableCell key={loc} sx={{ minWidth: 160 }}>
+          <TextField
+            size="small"
+            fullWidth
+            value={row.labels[loc] ?? ''}
+            placeholder={fallbackLabel(row, loc, groupLabels)}
+            disabled={disabled}
+            slotProps={{
+              htmlInput: {
+                'aria-label': `${kindLabel}: ${title} ${localeNames[loc]}`,
+                maxLength: LABEL_MAX_LENGTH,
+              },
+            }}
+            onChange={(e) => {
+              onLabelChange(labelEntryKey(row), loc, e.target.value);
+            }}
+          />
+        </TableCell>
+      ))}
+    </TableRow>
+  );
+}
+
 interface LabelsTableProps {
   rows: LabelEntry[];
   groupLabels: readonly SkillGroupLabels[];
@@ -42,18 +97,10 @@ export function LabelsTable({
   onLabelChange,
   disabled,
 }: LabelsTableProps) {
-  const { messages, locale } = useTranslation();
+  const { messages } = useTranslation();
   const t = messages.skills;
   const keys = useListKeys(rows.length);
   const localeNames = messages.common.locales;
-  const groupName = (group: string) =>
-    skillGroupDisplayName(group, groupLabels, locale);
-
-  const entityLabel = (entry: LabelEntry) => {
-    const kind = entry.kind === 'skill' ? t.kindSkill : t.kindGroup;
-    const title = entry.kind === 'skill' ? entry.name : groupName(entry.group);
-    return `${kind}: ${title}`;
-  };
 
   return (
     <TableContainer sx={{ overflowX: 'auto' }}>
@@ -67,44 +114,16 @@ export function LabelsTable({
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.map((row, index) => {
-            const title =
-              row.kind === 'skill' ? row.name : groupName(row.group);
-            const caption =
-              row.kind === 'skill' ? groupName(row.group) : t.kindGroup;
-            return (
-              <TableRow key={keys[index]}>
-                <TableCell sx={{ minWidth: 200 }}>
-                  <Typography variant="body2">{title}</Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {row.kind === 'skill'
-                      ? `${t.kindSkill} · ${caption}`
-                      : caption}
-                  </Typography>
-                </TableCell>
-                {LOCALES.map((loc) => (
-                  <TableCell key={loc} sx={{ minWidth: 160 }}>
-                    <TextField
-                      size="small"
-                      fullWidth
-                      value={row.labels[loc] ?? ''}
-                      placeholder={fallbackLabel(row, loc, groupLabels)}
-                      disabled={disabled}
-                      slotProps={{
-                        htmlInput: {
-                          'aria-label': `${entityLabel(row)} ${localeNames[loc]}`,
-                          maxLength: LABEL_MAX_LENGTH,
-                        },
-                      }}
-                      onChange={(e) => {
-                        onLabelChange(labelEntryKey(row), loc, e.target.value);
-                      }}
-                    />
-                  </TableCell>
-                ))}
-              </TableRow>
-            );
-          })}
+          {rows.map((row, index) => (
+            <LabelTableRow
+              key={keys[index]}
+              row={row}
+              groupLabels={groupLabels}
+              localeNames={localeNames}
+              onLabelChange={onLabelChange}
+              disabled={disabled}
+            />
+          ))}
         </TableBody>
       </Table>
     </TableContainer>

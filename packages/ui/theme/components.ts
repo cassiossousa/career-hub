@@ -15,7 +15,7 @@ import {
 // Chips get a soft tonal treatment in BOTH modes (Primer/Linear-style):
 // a translucent tint of the palette color behind a high-contrast label,
 // plus a hairline ring (filled) or tinted border (outlined). Label colors
-// are chosen for WCAG AA over the composited tint — verified by
+// are chosen for WCAG AA over the composited tint - verified by
 // apps/job-tracker/src/app/theme.spec.ts.
 function chipTintColor(theme: Theme, color: ChipColorName): string {
   return color === 'default'
@@ -131,7 +131,7 @@ export const brandedComponents: ThemeOptions['components'] = {
     styleOverrides: {
       root: ({ theme }) => ({
         // Border colors come from the semantic border roles via palette.divider
-        // (>= 3:1 in both modes) — never MUI's faint default outline.
+        // (>= 3:1 in both modes) - never MUI's faint default outline.
         '& .MuiOutlinedInput-notchedOutline': {
           borderColor: theme.palette.divider,
         },
@@ -152,10 +152,10 @@ export const brandedComponents: ThemeOptions['components'] = {
         // top hairline, which read as "only a top border" when divider was faint.
         border: `1px solid ${theme.palette.divider}`,
         // Accordions render as separated cards (Stack gap), not a joined
-        // list — every corner rounds, not just first-top/last-bottom.
+        // list - every corner rounds, not just first-top/last-bottom.
         borderRadius: theme.shape.borderRadius,
         // The ::before hairline and the expanded-state 16px margins fight the
-        // parent Stack's rhythm — borders + stack spacing own separation now.
+        // parent Stack's rhythm - borders + stack spacing own separation now.
         '&::before': { display: 'none' },
         // MUI adds margin '16px 0' when expanded; the bottom half doubles the
         // parent Stack's gap. Keep the top (Stack/MUI agree on 16px) and drop

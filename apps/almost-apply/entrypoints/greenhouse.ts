@@ -13,7 +13,7 @@ export default defineContentScript({
     void (async () => {
       // Only job application pages drive a fill; board indexes are inert.
       if (!window.location.pathname.includes('/jobs/')) return;
-      // storage.session is trusted-context only — ask the background.
+      // storage.session is trusted-context only - ask the background.
       const active = (await browser.runtime.sendMessage({
         type: 'aa:get-active-fill',
       })) as ActiveFill | null;

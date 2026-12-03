@@ -144,7 +144,7 @@ describe('appThemes', () => {
   });
 
   it('keeps functional borders at WCAG non-text contrast (3:1), both modes', () => {
-    // palette.divider backs card/accordion/input/entry-box boundaries —
+    // palette.divider backs card/accordion/input/entry-box boundaries -
     // #e2e8f0 previously measured ~1.2:1 and was nearly invisible.
     for (const { palette, surface } of themeSurfaces()) {
       expectContrast(palette.divider, surface, 3);

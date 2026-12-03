@@ -129,6 +129,40 @@ function useLabelsSubmit({
   };
 }
 
+interface LabelEditArgs {
+  serverEntries: readonly LabelEntry[];
+  prev: LabelsDoc;
+  key: string;
+  locale: Locale;
+  value: string;
+}
+
+function withLabelEdit({
+  serverEntries,
+  prev,
+  key,
+  locale,
+  value,
+}: LabelEditArgs): LabelsDoc {
+  const entry = serverEntries.find((e) => labelEntryKey(e) === key);
+  if (entry === undefined) return prev;
+  const base = prev.edits[key] ?? entry.labels;
+  return {
+    edits: { ...prev.edits, [key]: { ...base, [locale]: value } },
+  };
+}
+
+function createLabelChange(
+  serverEntries: readonly LabelEntry[],
+  setDoc: React.Dispatch<React.SetStateAction<LabelsDoc>>,
+) {
+  return (key: string, locale: Locale, value: string) => {
+    setDoc((prev) =>
+      withLabelEdit({ serverEntries, prev, key, locale, value }),
+    );
+  };
+}
+
 export function LabelsForm({ skills, groups, groupLabels }: LabelsFormProps) {
   const { messages } = useTranslation();
   const { doc, setDoc, baseline, setBaseline, feedback, setFeedback, blocker } =
@@ -143,16 +177,7 @@ export function LabelsForm({ skills, groups, groupLabels }: LabelsFormProps) {
   );
   const rows = applyLabelEdits(serverEntries, doc.edits);
 
-  const handleLabelChange = (key: string, locale: Locale, value: string) => {
-    setDoc((prev) => {
-      const entry = serverEntries.find((e) => labelEntryKey(e) === key);
-      if (entry === undefined) return prev;
-      const base = prev.edits[key] ?? entry.labels;
-      return {
-        edits: { ...prev.edits, [key]: { ...base, [locale]: value } },
-      };
-    });
-  };
+  const handleLabelChange = createLabelChange(serverEntries, setDoc);
 
   const handleSubmit = useLabelsSubmit({
     serverEntries,

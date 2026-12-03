@@ -13,7 +13,7 @@ import {
 
 const RESUME_TAILORING_QUERY_KEY = ['resumeTailoring'];
 
-/** Deterministic tailoring guidance for an application's job match — no LLM. */
+/** Deterministic tailoring guidance for an application's job match - no LLM. */
 export function useTailoringSuggestions(
   applicationId: number,
   options?: Omit<UseQueryOptions<TailoringSuggestions>, 'queryKey' | 'queryFn'>,
@@ -32,7 +32,7 @@ export function useTailoringSuggestions(
 
 /**
  * Opt-in LLM dry-run: returns a preview document + guard report. Nothing is
- * persisted — the human reviews and saves via the normal PUT /resume path.
+ * persisted - the human reviews and saves via the normal PUT /resume path.
  */
 export function useTailorResume(
   applicationId: number,

@@ -13,15 +13,15 @@ const en: Translation = {
     apply: 'Apply',
     settings: 'Settings',
     ingestion: 'Ingestion',
-    switchToEnglish: 'EN — Switch to English',
-    switchToPortuguese: 'PT — Switch to Portuguese',
+    switchToEnglish: 'EN - Switch to English',
+    switchToPortuguese: 'PT - Switch to Portuguese',
     addJob: 'Add Job',
     menu: 'Open navigation menu',
     mainNav: 'Main navigation',
     skipToContent: 'Skip to content',
     mockData: 'Mock data',
-    mockDataOn: 'On — fake data',
-    mockDataOff: 'Off — real API',
+    mockDataOn: 'On - fake data',
+    mockDataOff: 'Off - real API',
     switchToDarkMode: 'Switch to dark mode',
     switchToLightMode: 'Switch to light mode',
   },
@@ -149,7 +149,7 @@ const en: Translation = {
     },
     weightShort: 'w{weight}',
     scoreMeaning:
-      "Share of this job's requirements your resume covers — higher is better.",
+      "Share of this job's requirements your resume covers - higher is better.",
     moreTerms: '+{count} more',
     tiers: {
       proven: 'Proven',
@@ -192,7 +192,7 @@ const en: Translation = {
     submitting: 'Adding...',
     salaryOrder: 'Minimum salary must not exceed maximum salary.',
     duplicateWarning:
-      'A job with this company and title already exists — check for duplicates before adding.',
+      'A job with this company and title already exists - check for duplicates before adding.',
   },
 
   applications: {
@@ -269,7 +269,7 @@ const en: Translation = {
       save: 'Save changes',
     },
     coverLetter: {
-      empty: 'No cover letter yet — write one below.',
+      empty: 'No cover letter yet - write one below.',
       locale: 'Language',
       subject: 'Subject',
       body: 'Body',
@@ -368,7 +368,7 @@ const en: Translation = {
     locked:
       'This resume is locked because the application has already been submitted.',
     lockedError:
-      'This resume can no longer be edited — the application was already submitted.',
+      'This resume can no longer be edited - the application was already submitted.',
     addItem: 'Add item',
     preview: {
       title: 'Preview',
@@ -472,7 +472,7 @@ const en: Translation = {
       tailorButton: 'Preview AI-tailored draft',
       draftTitle: 'AI-tailored draft (not saved)',
       draftNote:
-        'This is a dry-run preview. Loading it replaces the editor contents — nothing is saved until you press Save.',
+        'This is a dry-run preview. Loading it replaces the editor contents - nothing is saved until you press Save.',
       guardPassed: 'Draft passed fabrication checks',
       guardFailed: 'Draft failed fabrication checks',
       violations: 'Violations',
@@ -484,7 +484,7 @@ const en: Translation = {
   portfolio: {
     title: 'Portfolio',
     noDocumentForLocale:
-      'No {locale} document yet — fill in the basics below to create it.',
+      'No {locale} document yet - fill in the basics below to create it.',
     locale: 'Document locale',
     sections: {
       basics: 'Basics',
@@ -508,7 +508,7 @@ const en: Translation = {
     skillColumn: 'Skill',
     groupColumn: 'Group',
     addSkill: 'Add skill',
-    empty: 'No skills yet — add your first one.',
+    empty: 'No skills yet - add your first one.',
     nameRequired: 'Every saved skill needs a name.',
     duplicateName: 'Skill names must be unique.',
     save: 'Save Skills',
@@ -524,7 +524,7 @@ const en: Translation = {
     groupNameColumn: 'Name',
     groupSkillsColumn: 'Skills',
     addGroup: 'Add group',
-    groupsEmpty: 'No groups yet — add your first one.',
+    groupsEmpty: 'No groups yet - add your first one.',
     groupNameRequired: 'Every saved group needs a name.',
     invalidGroupName:
       'Group names must be lowercase letters, numbers and dashes (e.g. front-end).',
@@ -542,7 +542,7 @@ const en: Translation = {
     valueColumn: 'Answer',
     sensitivityColumn: 'Sensitivity',
     addFact: 'Add fact',
-    empty: 'No facts yet — add your first answer.',
+    empty: 'No facts yet - add your first answer.',
     save: 'Save Facts',
     keyRequired: 'Every fact needs a key.',
     invalidKey:
@@ -568,19 +568,19 @@ const en: Translation = {
   apply: {
     title: 'Apply queue',
     allStatuses: 'All statuses',
-    empty: 'No apply runs yet — enqueue one from a saved application.',
+    empty: 'No apply runs yet - enqueue one from a saved application.',
     reviewTitle: 'Apply run review',
     notFound: 'Apply run not found.',
     almostApply: 'Almost apply',
-    almostApplying: 'Preparing…',
+    almostApplying: 'Preparing...',
     status: {
       queued: 'Queued',
       inspecting: 'Inspecting',
       ready_for_review: 'Ready for review',
       approved: 'Approved',
       awaiting_fill: 'Awaiting extension',
-      filling: 'Filling…',
-      filled: 'Filled — ready to submit',
+      filling: 'Filling...',
+      filled: 'Filled - ready to submit',
       submitted: 'Submitted',
       failed: 'Failed',
       skipped: 'Skipped',
@@ -636,11 +636,11 @@ const en: Translation = {
       latestRun: 'Latest auto-apply run',
       viewRun: 'Review run',
       approveHint:
-        'Approving locks in your answers — you still submit the application yourself on the employer site.',
+        'Approving locks in your answers - you still submit the application yourself on the employer site.',
       approvedHint:
         'Submit the application on the employer site, then mark it as submitted here.',
       genericNotice:
-        "The employer's form couldn't be read — this is a generic checklist. Copy each answer into the real application, then mark it as submitted.",
+        "The employer's form couldn't be read - this is a generic checklist. Copy each answer into the real application, then mark it as submitted.",
       tailoringTitle: 'Tailoring suggestions',
       tailoringHint:
         'Keyword overlap between this job and the resume being submitted. Emphasize matched terms and review unmet requirements before approving.',
@@ -649,10 +649,10 @@ const en: Translation = {
         'Hands this run to the Almost Apply browser extension, which fills the employer form in your logged-in browser and stops before submit.',
       openApplication: 'Open application',
       awaitingFillHint:
-        'Waiting for the Almost Apply extension — open the application and start the fill from the extension popup.',
-      fillingHint: 'The extension is filling the application form…',
+        'Waiting for the Almost Apply extension - open the application and start the fill from the extension popup.',
+      fillingHint: 'The extension is filling the application form...',
       filledHint:
-        'The form is filled — review it on the employer site, submit it yourself, then mark as submitted here.',
+        'The form is filled - review it on the employer site, submit it yourself, then mark as submitted here.',
     },
   },
 
@@ -675,7 +675,7 @@ const en: Translation = {
   ingestion: {
     title: 'Job ingestion',
     runAll: 'Run all sources',
-    running: 'Running…',
+    running: 'Running...',
     jobsBySource: 'Jobs by source',
     runsTitle: 'Recent runs',
     noRuns: 'No ingestion runs yet.',
@@ -727,7 +727,7 @@ const en: Translation = {
     },
     errors: {
       unauthorized:
-        'The API rejected the request — the API key is missing or invalid. Check your local environment configuration.',
+        'The API rejected the request - the API key is missing or invalid. Check your local environment configuration.',
       unreachable: 'Could not reach the API server. Make sure it is running.',
     },
   },

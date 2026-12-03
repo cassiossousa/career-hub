@@ -13,7 +13,7 @@ import {
 } from '../specHelpers';
 import { runGreenhouseFill } from './greenhouse';
 
-// jscpd:ignore-start — jest.mock must live in each spec file (hoisted per-module).
+// jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
 jest.mock('wxt/browser', () => ({
   browser: {
     runtime: {
@@ -142,7 +142,7 @@ const EXPECTED_FILLED_KEYS = [
   'question_12497120004',
 ];
 
-describe('runGreenhouseFill — real Greenhouse form structure', () => {
+describe('runGreenhouseFill - real Greenhouse form structure', () => {
   it('fills every matchable field and reports done without clicking submit', async () => {
     const submitSpy = jest.fn();
     document.body.innerHTML = GREENHOUSE_FORM;
@@ -175,7 +175,7 @@ describe('runGreenhouseFill — real Greenhouse form structure', () => {
   });
 });
 
-describe('runGreenhouseFill — login wall', () => {
+describe('runGreenhouseFill - login wall', () => {
   it('reports a blocker and fills nothing on a login wall', async () => {
     window.history.pushState({}, '', '/users/sign_in');
     document.body.innerHTML = GREENHOUSE_FORM;

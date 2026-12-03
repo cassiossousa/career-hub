@@ -1,6 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
-// Fails the test when the page throws an uncaught exception at any point —
+// Fails the test when the page throws an uncaught exception at any point -
 // React render errors, failed dynamic imports, and unhandled rejections all
 // surface as pageerror and would otherwise only show up as a broken screenshot.
 export const test = base.extend({
@@ -40,7 +40,7 @@ export async function expectSkipLinkFocusesMain(
 ): Promise<void> {
   await page.goto(url);
   const skipLink = page.getByRole('link', { name: 'Skip to content' });
-  // Wait for hydration before pressing Tab — an early Tab is consumed by the
+  // Wait for hydration before pressing Tab - an early Tab is consumed by the
   // not-yet-mounted link and focus never lands on it.
   await expect(skipLink).toBeAttached();
   await page.keyboard.press('Tab');

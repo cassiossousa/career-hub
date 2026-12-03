@@ -1,4 +1,4 @@
-# Hills — agent-maintained metrics registry
+# Hills - agent-maintained metrics registry
 
 A **hill** is a measurable property of this repo with a fitness command, a
 baseline, a target, and integrity rules. Hill-climbing = raise the metric
@@ -8,7 +8,7 @@ writer.
 
 ## Ownership
 
-- Maintained by agents and humans. The **context scout never writes here** —
+- Maintained by agents and humans. The **context scout never writes here** -
   its only write scope is `.agents/context/**`. Do not move these files into
   `.agents/context/`.
 - `.agents/context/index.md` links here for discoverability, but that file is
@@ -19,12 +19,12 @@ writer.
 Each `*.md` hill file (except `index.md`/`README.md`/`baseline-*.md`) carries:
 
 - Header fields: `hill:`, `area:`, `last-measured:` (HEAD SHA + date).
-- **Baseline** — the measured numbers and how they were produced.
-- **Fitness command** — the deterministic command that produces the metric.
-- **Target** — the value that counts as "climbed" (gate floor or aspirational).
-- **Integrity rules** — what must never be edited to make the metric pass.
-- **Environment** — prerequisites (browsers, Docker, sibling repo) or `local`.
-- **Loop log** — append-only entries: `date | HEAD SHA | metric before→after |
+- **Baseline** - the measured numbers and how they were produced.
+- **Fitness command** - the deterministic command that produces the metric.
+- **Target** - the value that counts as "climbed" (gate floor or aspirational).
+- **Integrity rules** - what must never be edited to make the metric pass.
+- **Environment** - prerequisites (browsers, Docker, sibling repo) or `local`.
+- **Loop log** - append-only entries: `date | HEAD SHA | metric before→after |
   change | outcome` (`improved`, `at-ceiling`, `attempt-failed`, `needs-env`).
 
 `index.md` is the summary table across all hills; keep it in sync with the
@@ -55,11 +55,11 @@ These apply to every hill. Violating them is worse than not climbing:
   specs must assert behavior/state, not mock configuration (see
   `test-falsification` skill).
 - **No type escapes.** No `any`, `as` casts to silence errors, `!`
-  non-null assertions, or `@ts-ignore` — narrow at boundaries instead.
+  non-null assertions, or `@ts-ignore` - narrow at boundaries instead.
 - **One commit per hill.** A loop may touch several hills but each hill's
   changes land in their own conventional commit.
 - **Revert failed attempts.** If an improvement fails its gates, revert it
-  and log `attempt-failed` — do not force it through.
+  and log `attempt-failed` - do not force it through.
 
 ## Running a loop
 

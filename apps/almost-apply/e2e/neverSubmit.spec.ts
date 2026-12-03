@@ -36,7 +36,7 @@ test.describe('almost-apply never-submit invariant', () => {
     expect(report?.filled.map((f) => f.key)).toContain('observacoes');
     expect(report?.pageCount).toBe(1);
 
-    // The review step's only advance path is the submit-like button — the
+    // The review step's only advance path is the submit-like button - the
     // driver must leave it (and Salvar/Cancelar) untouched and finish done.
     const flags = await readSubmitFlags(page);
     expect(flags.submit).toBeNull();

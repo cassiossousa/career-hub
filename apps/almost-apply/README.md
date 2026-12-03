@@ -1,7 +1,7 @@
 # Almost Apply
 
 Browser extension (Chrome or Firefox, MV3) that drives employer application
-wizards — Sólides first — filling every page **up to, never including, the
+wizards - Sólides first - filling every page **up to, never including, the
 submit button**. The human always presses submit.
 
 Pairs with `job-tracker-api`'s apply-run pipeline: the API inspects a form,
@@ -19,7 +19,7 @@ answers view in the job-tracker UI.
    candidatura URL in a tab, and the content script walks the wizard:
    extract visible fields → match canonical slots (EN + pt-BR) → fill safe
    controls → click "Próximo/Continuar" → repeat (max 15 pages).
-4. Submit-like buttons (`Enviar`, `Finalizar`, `Candidatar-se`, …) are never
+4. Submit-like buttons (`Enviar`, `Finalizar`, `Candidatar-se`, ...) are never
    clicked. On the last page the extension reports `done` and the run moves
    to `filled`.
 5. You review, submit manually in Sólides, then **Mark submitted** in the
@@ -41,19 +41,19 @@ npm run zip:chrome --workspace almost-apply      # → .output/almost-apply-<ver
 
 **Chrome:** `chrome://extensions` → enable **Developer mode** → **Load
 unpacked** → select `apps/almost-apply/.output/chrome-mv3`. Chrome shows
-`browser_specific_settings` as an unknown-key warning — it's the Firefox
+`browser_specific_settings` as an unknown-key warning - it's the Firefox
 gecko ID and is ignored; safe to ignore.
 
 **Firefox:** load `.output/firefox-mv3` (or the zip) via `about:debugging` →
 This Firefox → Load Temporary Add-on.
 
 **Dev mode** (`dev:chrome` / `dev:firefox`) builds to `.output/<browser>-mv3-dev`
-and launches a dedicated profile — edits hot-reload, no manual reload needed.
+and launches a dedicated profile - edits hot-reload, no manual reload needed.
 
 Open the extension's **options page** and set:
 
-- **API base URL** — e.g. `http://localhost:8000`
-- **API key** — a job-tracker API key with apply-run access
+- **API base URL** - e.g. `http://localhost:8000`
+- **API key** - a job-tracker API key with apply-run access
 
 Saving requests host permission for the API origin (required for the
 cross-origin fetches).
@@ -64,8 +64,8 @@ cross-origin fetches).
 | --- | --- |
 | `entrypoints/background.ts` | Message router: list runs, claim, report, review actions |
 | `entrypoints/content.ts` | Sólides content script entry (`*.vagas.solides.com.br`) |
-| `entrypoints/popup/` | Shell only (`main.tsx` + `index.html`) — UI is `src/PopupApp.tsx` |
-| `entrypoints/options/` | Shell only — UI is `src/OptionsApp.tsx` |
+| `entrypoints/popup/` | Shell only (`main.tsx` + `index.html`) - UI is `src/PopupApp.tsx` |
+| `entrypoints/options/` | Shell only - UI is `src/OptionsApp.tsx` |
 | `src/lib/api.ts` | Typed API client + settings/active-fill storage |
 | `src/lib/optionsFlow.ts` | Pure options-page save/test decision logic (Jest-spec'd) |
 | `src/lib/fillEngine.ts` | DOM field extraction, slot matching, safe fill actions |
@@ -79,7 +79,7 @@ cross-origin fetches).
 - File inputs and unmatched radios are skipped and reported as missed.
 - The extension stores only the API key + base URL (`storage.local`) and
   the in-flight fill (`storage.session`); your Sólides session stays in the
-  browser — no credentials are stored.
+  browser - no credentials are stored.
 - Per-field outcomes are reported to the API after every page, so a crash
   mid-wizard still leaves a partial report.
 - UI uses MUI + the shared `@career-hub/ui` theme (`src/MountRoot.tsx`).

@@ -62,7 +62,7 @@ describe('formatJobSalary', () => {
       makeJob({ salaryMin: 1000, salaryMax: 2000, currency: 'USD' }),
     );
     expect(result).toContain('USD');
-    expect(result).toContain('–');
+    expect(result).toContain('-');
   });
 
   it('formats a single bound', () => {
@@ -83,7 +83,7 @@ describe('formatJobSalary', () => {
     );
 
     expect(equalBounds).toBe(singleBound);
-    expect(equalBounds).not.toContain('–');
+    expect(equalBounds).not.toContain('-');
   });
 });
 

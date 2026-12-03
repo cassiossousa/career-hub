@@ -12,7 +12,7 @@ function sleep(ms: number): Promise<void> {
 
 /**
  * Greenhouse job-boards apply form is a single page: fill every extractable
- * field once, then report done. Never clicks anything — "Apply"/"Submit
+ * field once, then report done. Never clicks anything - "Apply"/"Submit
  * application" stay untouched for the human.
  */
 export async function runGreenhouseFill(active: ActiveFill): Promise<void> {
@@ -24,7 +24,7 @@ export async function runGreenhouseFill(active: ActiveFill): Promise<void> {
       filled,
       missed,
       done: false,
-      blocker: 'login required — sign in to Greenhouse, then retry the fill',
+      blocker: 'login required - sign in to Greenhouse, then retry the fill',
       pageCount: 0,
     });
     return;

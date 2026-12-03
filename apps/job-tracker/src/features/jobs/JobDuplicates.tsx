@@ -5,7 +5,7 @@ import type { Job } from '../../services/types/job';
 
 function jobLabel(job: Job | undefined, jobId: number): string {
   if (job === undefined) return `#${jobId}`;
-  return `${job.title} — ${job.company}`;
+  return `${job.title} - ${job.company}`;
 }
 
 export function JobDuplicates() {

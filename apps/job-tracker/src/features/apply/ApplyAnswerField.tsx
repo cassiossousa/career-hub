@@ -23,7 +23,31 @@ interface ApplyAnswerInputProps {
   onChange: (key: string, value: string) => void;
 }
 
-function ApplyAnswerInput({
+function FileAnswerInput({
+  label,
+  value,
+  disabled,
+}: {
+  label: string;
+  value: string;
+  disabled: boolean;
+}) {
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <Typography variant="body2" color="text.secondary">
+        {label}
+      </Typography>
+      <Chip
+        size="small"
+        variant="outlined"
+        label={value === '' ? '-' : value}
+        disabled={disabled}
+      />
+    </Stack>
+  );
+}
+
+function SelectAnswerInput({
   field,
   value,
   label,
@@ -31,47 +55,36 @@ function ApplyAnswerInput({
   onChange,
 }: ApplyAnswerInputProps) {
   const { messages } = useTranslation();
-
-  if (field.kind === 'file') {
-    return (
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-        <Typography variant="body2" color="text.secondary">
-          {label}
-        </Typography>
-        <Chip
-          size="small"
-          variant="outlined"
-          label={value === '' ? '—' : value}
-          disabled={disabled}
-        />
-      </Stack>
-    );
-  }
-
-  if (field.kind === 'select' && field.options.length > 0) {
-    return (
-      <TextField
-        select
-        size="small"
-        label={label}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => {
-          onChange(field.key, e.target.value);
-        }}
-      >
-        <MenuItem value="">
-          <em>{messages.apply.sources.none}</em>
+  return (
+    <TextField
+      select
+      size="small"
+      label={label}
+      value={value}
+      disabled={disabled}
+      onChange={(e) => {
+        onChange(field.key, e.target.value);
+      }}
+    >
+      <MenuItem value="">
+        <em>{messages.apply.sources.none}</em>
+      </MenuItem>
+      {field.options.map((option) => (
+        <MenuItem key={option} value={option}>
+          {option}
         </MenuItem>
-        {field.options.map((option) => (
-          <MenuItem key={option} value={option}>
-            {option}
-          </MenuItem>
-        ))}
-      </TextField>
-    );
-  }
+      ))}
+    </TextField>
+  );
+}
 
+function TextAnswerInput({
+  field,
+  value,
+  label,
+  disabled,
+  onChange,
+}: ApplyAnswerInputProps) {
   return (
     <TextField
       size="small"
@@ -83,6 +96,38 @@ function ApplyAnswerInput({
       onChange={(e) => {
         onChange(field.key, e.target.value);
       }}
+    />
+  );
+}
+
+function ApplyAnswerInput({
+  field,
+  value,
+  label,
+  disabled,
+  onChange,
+}: ApplyAnswerInputProps) {
+  if (field.kind === 'file') {
+    return <FileAnswerInput label={label} value={value} disabled={disabled} />;
+  }
+  if (field.kind === 'select' && field.options.length > 0) {
+    return (
+      <SelectAnswerInput
+        field={field}
+        value={value}
+        label={label}
+        disabled={disabled}
+        onChange={onChange}
+      />
+    );
+  }
+  return (
+    <TextAnswerInput
+      field={field}
+      value={value}
+      label={label}
+      disabled={disabled}
+      onChange={onChange}
     />
   );
 }

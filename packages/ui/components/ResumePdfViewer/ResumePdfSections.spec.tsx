@@ -23,7 +23,7 @@ const EXPERIENCE_ENTRY: ResumePdfExperienceEntry = {
   company: 'Analytical Engines',
   role: ROLE,
   location: 'London',
-  period: '1843–1852',
+  period: '1843-1852',
   bullets: ['Wrote the first algorithm'],
 };
 
@@ -91,7 +91,7 @@ describe('ProjectsSection', () => {
 
     expect(container.querySelector('a')?.textContent).toBe(REPOSITORY_LABEL);
     expect(container.textContent).not.toContain(DEMO_LABEL);
-    expect(container.textContent).not.toContain('•');
+    expect(container.textContent).not.toContain('-');
   });
 
   it('renders only the demo link when there is no repository URL', () => {
@@ -112,7 +112,7 @@ describe('ProjectsSection', () => {
     });
 
     expect(container.querySelectorAll('a')).toHaveLength(2);
-    expect(container.textContent).toContain('•');
+    expect(container.textContent).toContain('-');
   });
 
   it('renders no link row when the project has no URLs', () => {
@@ -171,7 +171,7 @@ describe('EducationSection', () => {
     );
 
     expect(container.textContent).toContain('Mathematics');
-    expect(container.textContent).not.toContain('—');
+    expect(container.textContent).not.toContain('-');
   });
 
   it('omits period meta and details when they are missing', () => {
@@ -218,6 +218,6 @@ describe('LanguagesSection', () => {
     );
 
     expect(container.textContent).toContain('French');
-    expect(container.textContent).not.toContain('—');
+    expect(container.textContent).not.toContain('-');
   });
 });

@@ -1,4 +1,4 @@
-// Tests for scripts/context-hook.mjs — run with `node --test scripts/context-hook.spec.mjs`.
+// Tests for scripts/context-hook.mjs - run with `node --test scripts/context-hook.spec.mjs`.
 // Each case builds a fixture project dir with .agents/context/ and drives the
 // hook with a stdin JSON payload, asserting on stdout/exit code/filesystem.
 import assert from 'node:assert/strict';
@@ -65,7 +65,7 @@ function unsurveyedFlagPath(dir) {
   return join(dir, '.agents', 'context', '.runtime', 'unsurveyed-edits');
 }
 
-// Simulates an edit outside .agents/context — sets the unsurveyed-edits flag.
+// Simulates an edit outside .agents/context - sets the unsurveyed-edits flag.
 function editSourceFile(dir) {
   runHook(dir, {
     hook_event_name: 'PostToolUse',
@@ -212,7 +212,7 @@ test('Stop is silent without the unsurveyed-edits flag', () => {
   }
 });
 
-test('UserPromptSubmit is retired — always silent', () => {
+test('UserPromptSubmit is retired - always silent', () => {
   const dir = makeProject();
   try {
     // The per-prompt staleness nag was removed (2026-12): the Stop hook owns

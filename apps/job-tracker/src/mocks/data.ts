@@ -509,7 +509,7 @@ export const seedJobs: Job[] = [
     url: 'https://jobs.example.com/google/1818',
     title: 'Fullstack Engineer',
     company: 'Meridian Pay',
-    location: 'Hybrid — São Paulo',
+    location: 'Hybrid - São Paulo',
     area: 'fullstack',
     level: 'senior',
     contractType: 'CLT',
@@ -647,7 +647,7 @@ export const seedApplications: Application[] = [
     jobId: 3,
     portfolioId: 1,
     status: 'saved',
-    notes: 'Junior role — evaluate whether to apply.',
+    notes: 'Junior role - evaluate whether to apply.',
     appliedAt: null,
     statusChangedAt: daysAgo(3),
     createdAt: daysAgo(3),
@@ -671,7 +671,7 @@ export const seedApplications: Application[] = [
     jobId: 11,
     portfolioId: 1,
     status: 'interview',
-    notes: 'Final round scheduled — prepare Kubernetes deep dive.',
+    notes: 'Final round scheduled - prepare Kubernetes deep dive.',
     appliedAt: dateDaysAgo(9),
     statusChangedAt: daysAgo(2),
     createdAt: daysAgo(9),
@@ -695,7 +695,7 @@ export const seedApplications: Application[] = [
     jobId: 5,
     portfolioId: 1,
     status: 'rejected',
-    notes: 'Rejected after screening — asked to revisit in 6 months.',
+    notes: 'Rejected after screening - asked to revisit in 6 months.',
     appliedAt: dateDaysAgo(12),
     statusChangedAt: daysAgo(6),
     createdAt: daysAgo(12),
@@ -707,7 +707,7 @@ export const seedApplications: Application[] = [
     jobId: 15,
     portfolioId: 1,
     status: 'withdrawn',
-    notes: 'Withdrew — role pivoted away from Python.',
+    notes: 'Withdrew - role pivoted away from Python.',
     appliedAt: dateDaysAgo(20),
     statusChangedAt: daysAgo(10),
     createdAt: daysAgo(20),
@@ -719,7 +719,7 @@ export const seedApplications: Application[] = [
     jobId: 20,
     portfolioId: 1,
     status: 'offer',
-    notes: 'Offer received — negotiate remote days.',
+    notes: 'Offer received - negotiate remote days.',
     appliedAt: dateDaysAgo(15),
     statusChangedAt: daysAgo(1),
     createdAt: daysAgo(15),
@@ -743,7 +743,7 @@ export const seedApplications: Application[] = [
     jobId: 19,
     portfolioId: 1,
     status: 'saved',
-    notes: 'Sólides listing — fill via the Almost Apply extension.',
+    notes: 'Sólides listing - fill via the Almost Apply extension.',
     appliedAt: null,
     statusChangedAt: daysAgo(0),
     createdAt: daysAgo(0),
@@ -756,7 +756,7 @@ const enContent: PortfolioContent = {
   basics: {
     fullName: 'Cassio Sousa',
     headline: 'Senior Frontend Engineer',
-    subtitle: 'React · TypeScript · Design systems',
+    subtitle: 'React | TypeScript | Design systems',
     location: 'Remote',
     links: [
       { kind: 'github', url: 'https://github.com/cassiossousa', label: null },
@@ -837,7 +837,7 @@ const ptBRContent: PortfolioContent = {
   basics: {
     ...enContent.basics,
     headline: 'Engenheiro Frontend Sênior',
-    subtitle: 'React · TypeScript · Design systems',
+    subtitle: 'React | TypeScript | Design systems',
   },
 };
 
@@ -893,7 +893,7 @@ export const seedResume: Resume = {
   updatedAt: daysAgo(2),
 };
 
-// Draft resume for the 'saved' application — stays editable (not locked).
+// Draft resume for the 'saved' application - stays editable (not locked).
 export const seedResumeDraft: Resume = {
   ...seedResume,
   id: 2,
@@ -1116,7 +1116,7 @@ export const seedContacts: Contact[] = [
     linkedinUrl: 'https://linkedin.com/in/beatriz-lima',
     company: 'Vetta Bank',
     role: 'Senior Frontend Engineer',
-    notes: 'Referral contact — mentioned the team is hiring.',
+    notes: 'Referral contact - mentioned the team is hiring.',
     createdAt: daysAgo(8),
     updatedAt: daysAgo(8),
   },
@@ -1144,7 +1144,7 @@ export const seedInterviews: Interview[] = [
     durationMinutes: 45,
     roundLabel: 'Screening',
     location: null,
-    notes: 'Went well — they asked about design systems.',
+    notes: 'Went well - they asked about design systems.',
     createdAt: daysAgo(3),
     updatedAt: daysAgo(1),
   },
@@ -1169,7 +1169,7 @@ export const seedInterviews: Interview[] = [
     scheduledAt: new Date(Date.now() + 3 * 86400000).toISOString(),
     durationMinutes: 240,
     roundLabel: 'Final round',
-    location: 'Meridian Pay HQ — São Paulo',
+    location: 'Meridian Pay HQ - São Paulo',
     notes: 'Prepare Kubernetes deep dive.',
     createdAt: daysAgo(2),
     updatedAt: daysAgo(1),
@@ -1211,7 +1211,7 @@ export const seedCoverLetters: CoverLetter[] = [
     id: 1,
     applicationId: 1,
     locale: 'en',
-    subject: 'Frontend Developer — Cassio Sousa',
+    subject: 'Frontend Developer - Cassio Sousa',
     bodyText:
       'Dear hiring team,\n\nI am excited to apply for the Frontend Developer role at Vetta Bank. My experience building React and TypeScript products aligns closely with your needs.\n\nBest regards,\nCassio Sousa',
     createdAt: daysAgo(2),
@@ -1221,7 +1221,7 @@ export const seedCoverLetters: CoverLetter[] = [
     id: 2,
     applicationId: 10,
     locale: 'pt-BR',
-    subject: 'Frontend Developer — Cassio Sousa',
+    subject: 'Frontend Developer - Cassio Sousa',
     bodyText:
       'Prezado(a) responsável,\n\nTenho muito interesse na vaga de Frontend Developer na Ostra Health. Minha experiência com React e TypeScript se alinha ao que vocês buscam.\n\nAtenciosamente,\nCassio Sousa',
     createdAt: daysAgo(1),
@@ -1510,7 +1510,7 @@ export const seedApplyRuns: ApplyRun[] = [
     proposedAnswers: {},
     artifacts: {},
     result: null,
-    error: 'captcha required — complete the application manually',
+    error: 'captcha required - complete the application manually',
     submittedAt: null,
     createdAt: daysAgo(1),
     updatedAt: daysAgo(1),
@@ -1591,7 +1591,7 @@ export const seedApplyRuns: ApplyRun[] = [
 
 /**
  * Fabricated generic-checklist payload mirroring the backend's
- * `GENERIC_FORM_FIELDS` fallback (ADR 0037) — used by `drainApplyRuns`
+ * `GENERIC_FORM_FIELDS` fallback (ADR 0037) - used by `drainApplyRuns`
  * for providers the mock ATS cannot inspect.
  */
 export const genericApplyTemplate: Pick<
@@ -1835,7 +1835,7 @@ export const seedApplyArtifacts: Record<
 > = {
   '1:resume.txt': {
     contentType: 'text/plain',
-    text: 'Cassio Sousa\nSenior Frontend Engineer\n\nSUMMARY\n\nBuilds fast, accessible web apps.\n\nEXPERIENCE\n\nSenior Frontend Engineer — Vetta Bank\n- Led migration to React 19\n',
+    text: 'Cassio Sousa\nSenior Frontend Engineer\n\nSUMMARY\n\nBuilds fast, accessible web apps.\n\nEXPERIENCE\n\nSenior Frontend Engineer - Vetta Bank\n- Led migration to React 19\n',
   },
   '1:cover_letter.txt': {
     contentType: 'text/plain',

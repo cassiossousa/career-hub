@@ -53,6 +53,101 @@ function BoardCard({
   );
 }
 
+function groupByStatus(
+  applications: Application[],
+): Map<ApplicationStatus, Application[]> {
+  const byStatus = new Map<ApplicationStatus, Application[]>();
+  for (const status of APPLICATION_STATUS_ORDER) {
+    byStatus.set(status, []);
+  }
+  for (const app of applications) {
+    byStatus.get(app.status)?.push(app);
+  }
+  return byStatus;
+}
+
+function ColumnHeader({
+  status,
+  count,
+}: {
+  status: ApplicationStatus;
+  count: number;
+}) {
+  return (
+    <Stack
+      direction="row"
+      sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+    >
+      <ApplicationStatusChip status={status} />
+      <Typography variant="caption" color="text.secondary">
+        {count}
+      </Typography>
+    </Stack>
+  );
+}
+
+interface BoardColumnProps {
+  status: ApplicationStatus;
+  items: Application[];
+  isDropTarget: boolean;
+  titleForJob: (jobId: number) => string;
+  companyForJob: (jobId: number) => string | null;
+  onDragOver: () => void;
+  onDragLeave: () => void;
+  onDrop: () => void;
+  onDragStartCard: (id: number) => void;
+}
+
+function BoardColumn({
+  status,
+  items,
+  isDropTarget,
+  titleForJob,
+  companyForJob,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragStartCard,
+}: BoardColumnProps) {
+  return (
+    <Box
+      onDragOver={(e) => {
+        e.preventDefault();
+        onDragOver();
+      }}
+      onDragLeave={onDragLeave}
+      onDrop={(e) => {
+        e.preventDefault();
+        onDrop();
+      }}
+      sx={{
+        flex: '1 0 180px',
+        minWidth: 160,
+        maxWidth: 260,
+        borderRadius: 1,
+        border: 1,
+        borderStyle: 'dashed',
+        borderColor: isDropTarget ? 'primary.main' : 'divider',
+        bgcolor: isDropTarget ? 'action.hover' : 'transparent',
+        p: 1,
+      }}
+    >
+      <Stack spacing={1}>
+        <ColumnHeader status={status} count={items.length} />
+        {items.map((app) => (
+          <BoardCard
+            key={app.id}
+            application={app}
+            title={titleForJob(app.jobId)}
+            company={companyForJob(app.jobId)}
+            onDragStart={onDragStartCard}
+          />
+        ))}
+      </Stack>
+    </Box>
+  );
+}
+
 export function ApplicationBoard({
   applications,
   onMove,
@@ -63,14 +158,7 @@ export function ApplicationBoard({
   );
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const [dropTarget, setDropTarget] = useState<ApplicationStatus | null>(null);
-
-  const byStatus = new Map<ApplicationStatus, Application[]>();
-  for (const status of APPLICATION_STATUS_ORDER) {
-    byStatus.set(status, []);
-  }
-  for (const app of applications) {
-    byStatus.get(app.status)?.push(app);
-  }
+  const byStatus = groupByStatus(applications);
 
   return (
     <Box
@@ -82,63 +170,31 @@ export function ApplicationBoard({
         alignItems: 'flex-start',
       }}
     >
-      {APPLICATION_STATUS_ORDER.map((status) => {
-        const items = byStatus.get(status) ?? [];
-        const isDropTarget = dropTarget === status;
-        return (
-          <Box
-            key={status}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDropTarget(status);
-            }}
-            onDragLeave={() => {
-              setDropTarget((current) => (current === status ? null : current));
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              const app = applications.find((a) => a.id === draggedId);
-              setDraggedId(null);
-              setDropTarget(null);
-              if (app !== undefined && app.status !== status) {
-                onMove(app, status);
-              }
-            }}
-            sx={{
-              flex: '1 0 180px',
-              minWidth: 160,
-              maxWidth: 260,
-              borderRadius: 1,
-              border: 1,
-              borderStyle: 'dashed',
-              borderColor: isDropTarget ? 'primary.main' : 'divider',
-              bgcolor: isDropTarget ? 'action.hover' : 'transparent',
-              p: 1,
-            }}
-          >
-            <Stack spacing={1}>
-              <Stack
-                direction="row"
-                sx={{ justifyContent: 'space-between', alignItems: 'center' }}
-              >
-                <ApplicationStatusChip status={status} />
-                <Typography variant="caption" color="text.secondary">
-                  {items.length}
-                </Typography>
-              </Stack>
-              {items.map((app) => (
-                <BoardCard
-                  key={app.id}
-                  application={app}
-                  title={titleForJob(app.jobId)}
-                  company={companyForJob(app.jobId)}
-                  onDragStart={setDraggedId}
-                />
-              ))}
-            </Stack>
-          </Box>
-        );
-      })}
+      {APPLICATION_STATUS_ORDER.map((status) => (
+        <BoardColumn
+          key={status}
+          status={status}
+          items={byStatus.get(status) ?? []}
+          isDropTarget={dropTarget === status}
+          titleForJob={titleForJob}
+          companyForJob={companyForJob}
+          onDragOver={() => {
+            setDropTarget(status);
+          }}
+          onDragLeave={() => {
+            setDropTarget((current) => (current === status ? null : current));
+          }}
+          onDrop={() => {
+            const app = applications.find((a) => a.id === draggedId);
+            setDraggedId(null);
+            setDropTarget(null);
+            if (app !== undefined && app.status !== status) {
+              onMove(app, status);
+            }
+          }}
+          onDragStartCard={setDraggedId}
+        />
+      ))}
     </Box>
   );
 }

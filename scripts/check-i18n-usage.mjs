@@ -6,13 +6,13 @@ import { walk } from './walk.mjs';
 
 // Fails when a locale dictionary leaf is never read by application code.
 // Locale parity (en vs pt-BR) is already enforced by dictionaries.spec.ts;
-// this gate covers the other direction — keys that exist but nothing
+// this gate covers the other direction - keys that exist but nothing
 // consumes. It parses the TypeScript AST (same approach as check-vocab)
 // rather than using regex so member access, destructuring, aliases, and
 // Translation-typed props all resolve correctly.
 //
 // Usage model: components pull strings off the `messages` object exposed
-// by useTranslation() — `messages.a.b`, `const t = messages.a.b` then
+// by useTranslation() - `messages.a.b`, `const t = messages.a.b` then
 // `t.c`, destructured `const { messages: t } = useTranslation()`, params
 // and props typed `Translation` / `Translation['a.b']`, and getDictionary()
 // in specs. A leaf counts as used when a resolved access path is a prefix
@@ -222,7 +222,7 @@ function memberBases(members) {
 /**
  * Static property path of a member-access chain. Returns the leftmost
  * root node plus the dotted segments after it. A non-literal element
- * access (`a.b[c].d`) truncates the chain at the dynamic boundary — the
+ * access (`a.b[c].d`) truncates the chain at the dynamic boundary - the
  * segments collected so far belong to the indexed value, not the
  * dictionary, so they are discarded and the inner path is returned.
  */
@@ -297,7 +297,7 @@ function isBindingName(node) {
 }
 
 // Identifiers inside a member-access chain are covered by the
-// PropertyAccess/ElementAccess visit — the bare-identifier pass must
+// PropertyAccess/ElementAccess visit - the bare-identifier pass must
 // skip them or every `t.x` would mark t's whole subtree as used.
 function isAccessPart(node) {
   const parent = node.parent;
@@ -492,7 +492,7 @@ function accessUsageSegments(node, segments) {
 }
 
 function recordAccessUsage(ctx, node) {
-  // Only the outermost link of an access chain records a usage —
+  // Only the outermost link of an access chain records a usage -
   // inner links (`messages.common` inside `messages.common.cancel`)
   // would otherwise mark whole subtrees as used.
   if (isInnerAccessLink(node)) return;
@@ -516,7 +516,7 @@ function recordIdentifierUsage(ctx, node) {
   if (!isDictionaryReference(node)) return;
   const base = ctx.aliases.get(node.text);
   // Bare (non-member) use of a subtree alias means it was passed
-  // wholesale — every leaf beneath the base is potentially read.
+  // wholesale - every leaf beneath the base is potentially read.
   // Root aliases ('' base) are ignored: the receiving function's own
   // Translation-typed parameter accounts for the access.
   if (base !== undefined && base !== '') ctx.usages.add(base);
@@ -628,7 +628,7 @@ for (const app of APPS) {
 
 if (failures > 0) {
   console.error(
-    `\ncheck-i18n-usage: ${failures} unused i18n key(s) — remove them from both locales and the Translation interface.`,
+    `\ncheck-i18n-usage: ${failures} unused i18n key(s) - remove them from both locales and the Translation interface.`,
   );
   process.exit(1);
 }

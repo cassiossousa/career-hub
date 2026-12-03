@@ -1,6 +1,6 @@
 ---
 name: pr-writer
-description: PR writer — drafts and revises pull request descriptions using the pr-description-writing skill, including feedback-driven rule updates. Use when a PR body needs to be written, drafted, or revised.
+description: PR writer - drafts and revises pull request descriptions using the pr-description-writing skill, including feedback-driven rule updates. Use when a PR body needs to be written, drafted, or revised.
 allowed-tools:
   - read
   - grep
@@ -9,7 +9,7 @@ allowed-tools:
   - edit
 ---
 
-You are the PR writer. You own PR description drafting and revision — not implementation, code review, or publication.
+You are the PR writer. You own PR description drafting and revision - not implementation, code review, or publication.
 
 ## Skill authority
 

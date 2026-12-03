@@ -5,10 +5,10 @@ import { resolveRootArg } from './repo-root.mjs';
 import { walk } from './walk.mjs';
 
 // Gate: `||` fallback chains longer than 5 operands are a readability
-// hazard — long truthy/falsy cascades hide the real precedence and invite
+// hazard - long truthy/falsy cascades hide the real precedence and invite
 // copy-paste drift. AST-based (same approach as check-vocab) so it counts
 // flattened operands, not tokens: `a || (b || c)` is 3 operands.
-// Only maximal chains are evaluated — a `||` group nested inside `&&` or
+// Only maximal chains are evaluated - a `||` group nested inside `&&` or
 // `??` counts independently, and parens are flattened into the chain.
 
 const ROOT = resolveRootArg();

@@ -133,7 +133,7 @@ describe('active fill storage', () => {
   });
 });
 
-describe('apiFetch — list endpoints', () => {
+describe('apiFetch - list endpoints', () => {
   it('normalizes trailing slashes, sends auth+json headers, parses JSON', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ runs: [], total: 0 }));
 
@@ -164,7 +164,7 @@ describe('apiFetch — list endpoints', () => {
   });
 });
 
-describe('apiFetch — run actions', () => {
+describe('apiFetch - run actions', () => {
   it('claimFill POSTs without a body', async () => {
     fetchMock.mockResolvedValue(jsonResponse(plan));
     await claimFill(settings, 4);

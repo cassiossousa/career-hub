@@ -5,7 +5,7 @@ import { useJobStats } from '../../services/api/jobs';
 import type { JobStats } from '../../services/types/job';
 import { LoadingState, QueryErrorAlert } from '../AsyncStatus/AsyncStatus';
 
-const EMPTY_VALUE = '—';
+const EMPTY_VALUE = '-';
 
 const statOrDash = (value: number | undefined): ReactNode =>
   value ?? EMPTY_VALUE;

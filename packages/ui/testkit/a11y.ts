@@ -1,6 +1,6 @@
 import axe from 'axe-core';
 
-// WCAG 2.x A/AA tags — matches the e2e axe audits (WCAG 2.1 AA).
+// WCAG 2.x A/AA tags - matches the e2e axe audits (WCAG 2.1 AA).
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 // jsdom has no layout engine: color-contrast needs computed styles/boxes axe
@@ -18,7 +18,7 @@ export async function expectNoA11yViolations(
 
   const violations = results.violations.map(
     (violation) =>
-      `${violation.id} [${violation.impact ?? 'unknown'}]: ${violation.help} — ` +
+      `${violation.id} [${violation.impact ?? 'unknown'}]: ${violation.help} - ` +
       violation.nodes
         .map((node) => `${node.target.join(' ')} (${node.failureSummary})`)
         .join('; '),

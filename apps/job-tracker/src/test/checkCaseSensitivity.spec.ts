@@ -32,7 +32,7 @@ describe('check:case gate', () => {
     try {
       repo.write('src/MixedCase.ts');
       repo.commit('add file');
-      // Inject an index entry whose casing differs from the on-disk name —
+      // Inject an index entry whose casing differs from the on-disk name -
       // reproduces the Windows->Linux break without needing a real rename.
       const sha = repo.run(['hash-object', '-w', 'src/MixedCase.ts']).trim();
       repo.run([

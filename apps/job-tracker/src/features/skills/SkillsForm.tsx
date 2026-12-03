@@ -128,8 +128,9 @@ function useSkillsSubmit({
         }),
       {
         successText: savedText,
-        onSaved: () =>
-          resyncSkills({ queryClient, setDoc, setBaseline, fallback: doc }),
+        onSaved: () => {
+          resyncSkills({ queryClient, setDoc, setBaseline, fallback: doc });
+        },
       },
     );
   };

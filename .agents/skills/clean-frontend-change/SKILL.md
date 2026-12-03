@@ -12,7 +12,7 @@ Follow this exact 4-step protocol whenever implementing a feature or bugfix:
 Before creating any new component, hook, or utility:
 
 1. Search `apps/professional-portfolio/src/components/`, `apps/professional-portfolio/src/services/`, and `apps/professional-portfolio/src/app/` for existing primitives.
-2. Check `package.json`—do NOT add new dependencies when existing utilities or native Web APIs suffice.
+2. Check `package.json`-do NOT add new dependencies when existing utilities or native Web APIs suffice.
 3. Respect enforced boundaries: features under `apps/professional-portfolio/src/features/` must not import sibling features, and `apps/professional-portfolio/src/components/` must not import features or services (`apps/professional-portfolio/src/architecture.spec.ts` fails otherwise).
 
 ## Step 2: Keep Diffs Small & Vertically Bounded

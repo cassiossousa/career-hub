@@ -66,11 +66,11 @@
             "skills": ["Angular"]
           },
           {
-            "text": "Designed and implemented user-facing web features for internal platforms used across Santander’s global operations.",
+            "text": "Designed and implemented user-facing web features for internal platforms used across Santander's global operations.",
             "skills": ["TypeScript"]
           },
           {
-            "text": "Led migration of a large-scale incident analysis platform to Santander’s ALMA observability stack, integrating dashboards, alerts, and real-time telemetry.",
+            "text": "Led migration of a large-scale incident analysis platform to Santander's ALMA observability stack, integrating dashboards, alerts, and real-time telemetry.",
             "skills": ["Grafana"]
           },
           {

@@ -14,7 +14,7 @@ describe('i18n dictionaries', () => {
     const pseudo = Object.fromEntries(
       Object.entries(enLeaves).map(([key, value]) => [
         key,
-        `⟦${value}⟧`.padEnd(Math.ceil(value.length * 1.35), '·'),
+        `⟦${value}⟧`.padEnd(Math.ceil(value.length * 1.35), '|'),
       ]),
     );
     expect(Object.keys(pseudo).toSorted()).toEqual(

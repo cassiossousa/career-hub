@@ -14,7 +14,7 @@ export type Schemas = components['schemas'];
  *
  * `exactOptionalPropertyTypes` forbids assigning explicit `undefined` to
  * `k?: T`, while zod's `.optional()`/`.nullish()` always produce
- * `T | undefined` — without this mapping every `satisfies z.ZodType<T>`
+ * `T | undefined` - without this mapping every `satisfies z.ZodType<T>`
  * check against a generated type would fail. Index signatures are left
  * strict so `Record<string, number>` contract fields stay `number`, not
  * `number | undefined`.

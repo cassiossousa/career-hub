@@ -2,7 +2,7 @@
  * Single registry of mutation-gated workspaces: which source prefix the
  * diff gate watches and which globs the core gate mutates. A workspace only
  * belongs here once it has a stryker.config.mjs and Jest specs covering the
- * scoped surface — mutating untested code produces a permanently red gate.
+ * scoped surface - mutating untested code produces a permanently red gate.
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -43,7 +43,7 @@ const MUTATION_WORKSPACES = {
     ].join(','),
   },
   'packages/ui': {
-    // packages/ui has no src/ dir — its mutation surface is components/ and
+    // packages/ui has no src/ dir - its mutation surface is components/ and
     // pdf/, the directories with Jest specs. theme/, i18n/, testkit/
     // are untested and stay out until specs exist.
     srcPrefixes: ['packages/ui/components/', 'packages/ui/pdf/'],
@@ -91,7 +91,7 @@ export function resolveMutationWorkspace(scriptName, argv = process.argv) {
     workspace,
     workspaceRoot,
     dryRun: argv.includes('--dry-run'),
-    // Args after <workspaceDir>, minus our own flags — forwarded to Stryker.
+    // Args after <workspaceDir>, minus our own flags - forwarded to Stryker.
     extraArgs: argv.slice(3).filter((arg) => arg !== '--dry-run'),
   };
 }

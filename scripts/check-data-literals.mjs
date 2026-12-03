@@ -5,10 +5,10 @@ import { resolveRootArg } from './repo-root.mjs';
 import { walk } from './walk.mjs';
 
 // Gate: giant module-level array/object literals are data that wants to
-// live in a data file, a generated artifact, or a typed fixture — not
+// live in a data file, a generated artifact, or a typed fixture - not
 // inline in a module where it inflates review diffs and bypasses the
 // snapshot/content gates. Counts OFFENDING LITERALS per file (module-level
-// `const X = [...]` / `const X = {...}` only — function-local and nested
+// `const X = [...]` / `const X = {...}` only - function-local and nested
 // literals are exempt) and compares against a committed baseline with
 // ratchet semantics: above baseline fails, below baseline asks to shrink
 // the baseline.
@@ -37,7 +37,7 @@ const SKIP_SEGMENTS = new Set([
   'generated',
 ]);
 
-// Exempt path fragments — dictionaries, committed data snapshots, API
+// Exempt path fragments - dictionaries, committed data snapshots, API
 // contracts, MSW mocks, generated artifacts, and the shared testkit are
 // data-by-design surfaces.
 const EXEMPT_FRAGMENTS = [
@@ -184,11 +184,11 @@ if (failures.length > 0) {
     console.error(`  ${rel} count=${count} (baseline ${allowed})`);
   }
   console.error(
-    'Move the data to a data file/fixture or reduce it — do not raise the baseline.',
+    'Move the data to a data file/fixture or reduce it - do not raise the baseline.',
   );
 }
 if (shrinkNotes.length > 0) {
-  console.error('shrink the baseline — counts dropped below it:');
+  console.error('shrink the baseline - counts dropped below it:');
   for (const { rel, count, allowed } of shrinkNotes) {
     console.error(`  ${rel} count=${count} (baseline ${allowed})`);
   }

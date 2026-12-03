@@ -1,4 +1,4 @@
-// Raw color ramps — values only, no semantics. Light and dark neutrals are
+// Raw color ramps - values only, no semantics. Light and dark neutrals are
 // separate ramps (Primer/Atlassian pattern): dark mode is designed, never an
 // inversion of light. Steps follow the Carbon/Polaris convention where lower
 // numbers are lighter surfaces and higher numbers are darker ink.
@@ -17,7 +17,7 @@ export const neutralLight = {
   950: '#020617',
 } as const;
 
-// Blue-tinted dark ramp — evolves the previous #0b1120/#111a2e surfaces into
+// Blue-tinted dark ramp - evolves the previous #0b1120/#111a2e surfaces into
 // a proper layer ladder (canvas → paper → raised → overlay).
 export const neutralDark = {
   50: '#0b1120',
@@ -48,7 +48,7 @@ export const brand = {
   950: '#1e1b4b',
 } as const;
 
-// Violet secondary ramp — distinguishes secondary actions from primary.
+// Violet secondary ramp - distinguishes secondary actions from primary.
 export const violet = {
   50: '#f5f3ff',
   100: '#ede9fe',

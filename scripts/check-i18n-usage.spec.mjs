@@ -1,4 +1,4 @@
-// Tests for scripts/check-i18n-usage.mjs — run with
+// Tests for scripts/check-i18n-usage.mjs - run with
 // `node --test scripts/check-i18n-usage.spec.mjs`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -72,7 +72,7 @@ test('falsification: an unread key fails the gate and is named', () => {
   return <div>{messages.common.save}</div>;
 }
 `,
-      // Fixture dictionary gains an unused leaf via a second locale file? No —
+      // Fixture dictionary gains an unused leaf via a second locale file? No -
       // leaves come from en.ts; inject the dead key there instead.
     },
     portfolioFiles: PORTFOLIO_HOME,

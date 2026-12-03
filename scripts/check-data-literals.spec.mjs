@@ -1,4 +1,4 @@
-// Tests for scripts/check-data-literals.mjs — run with
+// Tests for scripts/check-data-literals.mjs - run with
 // `node --test scripts/check-data-literals.spec.mjs`.
 import assert from 'node:assert/strict';
 import test from 'node:test';

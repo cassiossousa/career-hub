@@ -7,15 +7,15 @@ import { walk } from './walk.mjs';
 // Closed string vocabularies (enums) must have exactly ONE canonical
 // declaration: an `as const` array in the domain types module. Union types,
 // zod schemas, option lists, and i18n maps derive from it. jscpd cannot see
-// this defect class — the same values re-declared in different syntactic
+// this defect class - the same values re-declared in different syntactic
 // forms are not textual clones. This check parses the TypeScript AST and
 // fails when one normalized literal set is declared in more than one place
 // within a workspace.
 //
 // Declaration forms detected:
-//   union — `type X = 'a' | 'b'` or inline `kind: 'a' | 'b'` property types
-//   array — `const X = ['a', 'b']` (as const / annotated / plain)
-//   zod   — `z.enum(['a', 'b'])` literal lists (z.enum(IDENT) is derived)
+//   union - `type X = 'a' | 'b'` or inline `kind: 'a' | 'b'` property types
+//   array - `const X = ['a', 'b']` (as const / annotated / plain)
+//   zod   - `z.enum(['a', 'b'])` literal lists (z.enum(IDENT) is derived)
 //
 // Clustering is per workspace (apps/<name>, packages/<name>) so legitimately
 // separate vocabularies in different packages do not collide.
@@ -23,7 +23,7 @@ import { walk } from './walk.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCAN_ROOTS = ['apps', 'packages'];
 // Auto-generated artifacts (e.g. openapi-typescript output) are themselves
-// single-sourced from their upstream spec — not hand-maintained vocab.
+// single-sourced from their upstream spec - not hand-maintained vocab.
 const isSourceFile = (file) => /\.tsx?$/.test(file) && !file.endsWith('.d.ts');
 const EXCLUDED_KEYMAP_PATH = /[/\\]locales[/\\]/;
 
@@ -254,8 +254,8 @@ for (const cluster of clusters.values()) {
     clusterKeysByWs.set(cluster.ws, new Set());
   clusterKeysByWs.get(cluster.ws).add(clusterKey(cluster.values));
 }
-// WARN tier targets only the Translation interface files — component-level
-// Record<Enum, …> label maps are the sanctioned derived pattern, not noise.
+// WARN tier targets only the Translation interface files - component-level
+// Record<Enum, ...> label maps are the sanctioned derived pattern, not noise.
 const KEYMAP_WATCH = /[/\\]types[/\\]i18n\.tsx?$/;
 for (const { relPath, sets } of allKeyMaps) {
   if (!KEYMAP_WATCH.test(relPath)) continue;

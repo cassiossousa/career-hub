@@ -105,28 +105,143 @@ function NullableNumberSelect({
   );
 }
 
-export function FilterBar() {
+function SearchFilter() {
   const { messages } = useTranslation();
-  const {
-    level,
-    location,
-    area,
-    remoteOnly,
-    maxAgeDays,
-    preset,
-    search,
-    setLevel,
-    setLocation,
-    setArea,
-    setRemoteOnly,
-    setMaxAgeDays,
-    setPreset,
-    setSearch,
-    resetFilters,
-  } = useFilterStore();
-  useUrlSyncedFilters();
+  const { search, setSearch } = useFilterStore();
+  return (
+    <TextField
+      size="small"
+      label={messages.dashboard.filterBar.search}
+      value={search ?? ''}
+      onChange={(e) => {
+        setSearch(e.target.value || undefined);
+      }}
+      sx={{ minWidth: 180 }}
+    />
+  );
+}
 
+function LocationFilter() {
+  const { messages } = useTranslation();
+  const { location, setLocation } = useFilterStore();
+  return (
+    <TextField
+      size="small"
+      label={messages.dashboard.filterBar.location}
+      value={location || ''}
+      onChange={(e) => {
+        setLocation(e.target.value || undefined);
+      }}
+      sx={{ minWidth: 170 }}
+    />
+  );
+}
+
+function LevelAreaFilters() {
+  const { messages } = useTranslation();
+  const { level, area, setLevel, setArea } = useFilterStore();
   const filterBar = messages.dashboard.filterBar;
+  return (
+    <>
+      <EnumSelect
+        label={filterBar.level}
+        allLabel={filterBar.allOption}
+        value={level ?? ''}
+        onChange={setLevel}
+        options={JOB_LEVELS}
+        renderOption={(l) => messages.jobs.levels[l]}
+      />
+      <EnumSelect
+        label={filterBar.area}
+        allLabel={filterBar.allOption}
+        value={area ?? ''}
+        onChange={setArea}
+        options={JOB_AREAS}
+        renderOption={(a) => messages.jobs.areas[a]}
+      />
+    </>
+  );
+}
+
+function RemoteOnlyFilter() {
+  const { messages } = useTranslation();
+  const { remoteOnly, setRemoteOnly } = useFilterStore();
+  return (
+    <FormControlLabel
+      control={
+        <Switch
+          checked={remoteOnly}
+          onChange={(e) => {
+            setRemoteOnly(e.target.checked);
+          }}
+        />
+      }
+      label={messages.dashboard.filterBar.remoteOnly}
+    />
+  );
+}
+
+function AgeFilter() {
+  const { messages } = useTranslation();
+  const { maxAgeDays, setMaxAgeDays } = useFilterStore();
+  const filterBar = messages.dashboard.filterBar;
+  const ageLabels = {
+    oneDay: filterBar.ageOptions.oneDay,
+    sevenDays: filterBar.ageOptions.sevenDays,
+    thirtyDays: filterBar.ageOptions.thirtyDays,
+    ninetyDays: filterBar.ageOptions.ninetyDays,
+  } as const;
+  return (
+    <NullableNumberSelect
+      label={filterBar.maxAgeDays}
+      allLabel={filterBar.allOption}
+      value={maxAgeDays}
+      onChange={setMaxAgeDays}
+      minWidth={160}
+      options={ageOptions.map((opt) => ({
+        value: opt.value,
+        label: ageLabels[opt.key],
+      }))}
+    />
+  );
+}
+
+function ProfilePresetFilter() {
+  const { messages } = useTranslation();
+  const { preset, setPreset } = useFilterStore();
+  return (
+    <FormControlLabel
+      control={
+        <Switch
+          checked={preset === 'profile'}
+          onChange={(e) => {
+            setPreset(e.target.checked ? 'profile' : null);
+          }}
+        />
+      }
+      label={messages.dashboard.filterBar.useProfileFilters}
+    />
+  );
+}
+
+function ResetFiltersButton() {
+  const { messages } = useTranslation();
+  const { resetFilters } = useFilterStore();
+  return (
+    <Button
+      onClick={resetFilters}
+      variant="text"
+      size="small"
+      sx={{ marginInlineStart: { sm: 'auto' } }}
+    >
+      {messages.dashboard.filterBar.reset}
+    </Button>
+  );
+}
+
+function ActiveFilterChip() {
+  const { level, location, area, remoteOnly, maxAgeDays, preset, search } =
+    useFilterStore();
   const activeCount = [
     level,
     location,
@@ -136,111 +251,34 @@ export function FilterBar() {
     preset,
     search,
   ].filter(Boolean).length;
+  if (activeCount === 0) return null;
+  return (
+    <Chip
+      label={String(activeCount)}
+      size="small"
+      color="primary"
+      variant="outlined"
+      aria-label={`${activeCount} active filters`}
+    />
+  );
+}
 
-  const ageLabels = {
-    oneDay: filterBar.ageOptions.oneDay,
-    sevenDays: filterBar.ageOptions.sevenDays,
-    thirtyDays: filterBar.ageOptions.thirtyDays,
-    ninetyDays: filterBar.ageOptions.ninetyDays,
-  } as const;
+export function FilterBar() {
+  useUrlSyncedFilters();
 
   return (
     <Stack
       direction="row"
       sx={{ flexWrap: 'wrap', gap: 2, alignItems: 'center' }}
     >
-      {activeCount > 0 && (
-        <Chip
-          label={String(activeCount)}
-          size="small"
-          color="primary"
-          variant="outlined"
-          aria-label={`${activeCount} active filters`}
-        />
-      )}
-
-      <TextField
-        size="small"
-        label={filterBar.search}
-        value={search ?? ''}
-        onChange={(e) => {
-          setSearch(e.target.value || undefined);
-        }}
-        sx={{ minWidth: 180 }}
-      />
-
-      <EnumSelect
-        label={filterBar.level}
-        allLabel={filterBar.allOption}
-        value={level ?? ''}
-        onChange={setLevel}
-        options={JOB_LEVELS}
-        renderOption={(l) => messages.jobs.levels[l]}
-      />
-
-      <EnumSelect
-        label={filterBar.area}
-        allLabel={filterBar.allOption}
-        value={area ?? ''}
-        onChange={setArea}
-        options={JOB_AREAS}
-        renderOption={(a) => messages.jobs.areas[a]}
-      />
-
-      <TextField
-        size="small"
-        label={filterBar.location}
-        value={location || ''}
-        onChange={(e) => {
-          setLocation(e.target.value || undefined);
-        }}
-        sx={{ minWidth: 170 }}
-      />
-
-      <FormControlLabel
-        control={
-          <Switch
-            checked={remoteOnly}
-            onChange={(e) => {
-              setRemoteOnly(e.target.checked);
-            }}
-          />
-        }
-        label={filterBar.remoteOnly}
-      />
-
-      <NullableNumberSelect
-        label={filterBar.maxAgeDays}
-        allLabel={filterBar.allOption}
-        value={maxAgeDays}
-        onChange={setMaxAgeDays}
-        minWidth={160}
-        options={ageOptions.map((opt) => ({
-          value: opt.value,
-          label: ageLabels[opt.key],
-        }))}
-      />
-
-      <FormControlLabel
-        control={
-          <Switch
-            checked={preset === 'profile'}
-            onChange={(e) => {
-              setPreset(e.target.checked ? 'profile' : null);
-            }}
-          />
-        }
-        label={filterBar.useProfileFilters}
-      />
-
-      <Button
-        onClick={resetFilters}
-        variant="text"
-        size="small"
-        sx={{ marginInlineStart: { sm: 'auto' } }}
-      >
-        {filterBar.reset}
-      </Button>
+      <ActiveFilterChip />
+      <SearchFilter />
+      <LevelAreaFilters />
+      <LocationFilter />
+      <RemoteOnlyFilter />
+      <AgeFilter />
+      <ProfilePresetFilter />
+      <ResetFiltersButton />
     </Stack>
   );
 }

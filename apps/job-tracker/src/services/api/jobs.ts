@@ -166,7 +166,7 @@ export function useJobSummaries(): Map<number, JobSummary> {
 /**
  * Job summaries for an explicit id set. `useJobs` only returns the first
  * page (JOBS_PAGE_SIZE), so ids outside it are fetched individually via
- * `useQueries` — applications must never lose their job link just because
+ * `useQueries` - applications must never lose their job link just because
  * the job fell off the first page.
  */
 export function useJobSummariesFor(

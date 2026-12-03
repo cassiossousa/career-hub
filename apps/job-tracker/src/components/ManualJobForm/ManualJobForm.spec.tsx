@@ -27,7 +27,7 @@ function fillRequiredFields() {
 
 function submitForm() {
   // The submit button uses the HTML `form` attribute, which jsdom does not
-  // associate — dispatch the submit event on the form directly. The dialog
+  // associate - dispatch the submit event on the form directly. The dialog
   // renders in a portal, so query the document rather than the container.
   const form = document.getElementById('manual-job-form');
   if (!form) throw new Error('expected manual job form element');
@@ -54,7 +54,7 @@ describe('ManualJobForm', () => {
     useUIStore.getState().openManualJobForm();
     renderWithProviders(<ManualJobForm />);
     expect(await screen.findByText('Add Job Manually')).toBeInTheDocument();
-    // The dialog renders in a portal — audit the whole document.
+    // The dialog renders in a portal - audit the whole document.
     await expectNoA11yViolations(document.body);
   });
 

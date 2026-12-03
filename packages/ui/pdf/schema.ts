@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 // Contract for the PDF preview document. Everything except the applicant's
-// name is optional — a partially filled resume still renders, missing pieces
+// name is optional - a partially filled resume still renders, missing pieces
 // simply don't appear. Blank strings inside lists are dropped so empty editor
 // rows never reach the page.
 
@@ -61,7 +61,7 @@ const languageEntrySchema = z.object({
 
 // Provenance envelope (ADR 0035): which resume schema produced the
 // document and where it came from. Rendering ignores it; the viewer and
-// download flows may surface it. All fields optional — older documents
+// download flows may surface it. All fields optional - older documents
 // simply carry no meta.
 const resumeDocumentMetaSchema = z.object({
   locale: optionalText,

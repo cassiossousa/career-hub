@@ -23,7 +23,7 @@ function makeDeps(overrides: Partial<SaveFlowDeps> = {}) {
 const API_BASE_URL = 'https://api.example.com';
 const API_BASE_URL_SLASHED = `${API_BASE_URL}/`;
 
-describe('runSettingsSave — url validation and persistence', () => {
+describe('runSettingsSave - url validation and persistence', () => {
   it('returns invalid-url and never persists when the URL does not parse', async () => {
     const { deps, saveSettings, requestOriginAccess } = makeDeps();
     const result = await runSettingsSave('not a url', 'key', deps);
@@ -48,7 +48,7 @@ describe('runSettingsSave — url validation and persistence', () => {
   });
 });
 
-describe('runSettingsSave — permission outcomes', () => {
+describe('runSettingsSave - permission outcomes', () => {
   it('reports denied when the user refuses the origin request', async () => {
     const { deps } = makeDeps({
       requestOriginAccess: jest
@@ -86,7 +86,7 @@ describe('describeConnectionError', () => {
         'https://api.example.com',
       ),
     ).toBe(
-      'Cannot reach https://api.example.com — check the URL and that Site access is granted for its origin.',
+      'Cannot reach https://api.example.com - check the URL and that Site access is granted for its origin.',
     );
   });
 

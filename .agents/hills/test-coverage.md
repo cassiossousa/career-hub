@@ -14,7 +14,7 @@ last-measured: 2026-12-02 @ baseline-2026-12-02
 | job-tracker            | 75 / 474     | 93.28% | 80.97% | 89.75% | 80 all      | pass                     |
 | @career-hub/ui         | 13 / 78      | 98.31% | 92.62% | 98.82% | 95/80/95/95 | pass                     |
 | @career-hub/i18n       | 2 / 11       | 100%   | 100%   | 100%   | 90 all      | pass                     |
-| almost-apply           | 1 / 7        | —      | —      | —      | none        | see `almost-apply-tests` |
+| almost-apply           | 1 / 7        | -      | -      | -      | none        | see `almost-apply-tests` |
 
 Portfolio branch hotspots: `services/portfolio/siteMappers.ts` 47.4%,
 `services/portfolio/siteData.ts` 70%, `features/work-experience/
@@ -34,24 +34,24 @@ npm run test:cov -- --runInBand   # portfolio + job-tracker (the gate)
 ## Target
 
 Portfolio global floor: statements ≥95, branches ≥90, functions ≥95,
-lines ≥95 — aim ≥2% margin. Never lower `coverageThreshold` to pass.
+lines ≥95 - aim ≥2% margin. Never lower `coverageThreshold` to pass.
 
 ## Integrity rules
 
-- Specs must be falsifiable — real state/behavior assertions, boundary and
+- Specs must be falsifiable - real state/behavior assertions, boundary and
   malformed-input cases (see `test-falsification` skill).
-- No `diagnostics:false` escape for spec type errors — `tsc -b` is the type
+- No `diagnostics:false` escape for spec type errors - `tsc -b` is the type
   gate; fix types properly.
 - Don't game coverage by testing trivial getters; cover branches that carry
   logic (guards, fallbacks, ordering, warn paths).
 
 ## Environment
 
-Local — Jest + jsdom, no browsers needed.
+Local - Jest + jsdom, no browsers needed.
 
 ## Loop log
 
 | Date       | HEAD    | Metric before→after                                     | Change                                                                                                                                                                                                              | Outcome  |
 | ---------- | ------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | 2026-12-02 | 2b1f445 | portfolio branch 76.3% → ~90.8%                         | verified floors pass after upstream coverage commits (77 tests, stmts 97.9%/branch ~90.8% services-portfolio); no code change needed this loop                                                                      | passing  |
-| 2026-12-02 | 1f21cc3 | portfolio branch 93.59% → 96.05%, stmts 98.94% → 99.47% | +2 siteData.spec.ts tests covering normalization edge branches (absent optional sections, non-record documents/basics); almost-apply api.spec.ts added earlier (f094001, 11 tests — workspace has no coverage gate) | improved |
+| 2026-12-02 | 1f21cc3 | portfolio branch 93.59% → 96.05%, stmts 98.94% → 99.47% | +2 siteData.spec.ts tests covering normalization edge branches (absent optional sections, non-record documents/basics); almost-apply api.spec.ts added earlier (f094001, 11 tests - workspace has no coverage gate) | improved |

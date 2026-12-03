@@ -26,7 +26,7 @@ function answerCaption(
   sources: ApplySources,
 ): string {
   if (proposed === undefined || proposed.source === 'manual') return '';
-  return `${sources[proposed.source]} · ${Math.round(proposed.confidence * 100)}%`;
+  return `${sources[proposed.source]} | ${Math.round(proposed.confidence * 100)}%`;
 }
 
 interface CopyFieldButtonProps {

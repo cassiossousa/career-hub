@@ -1,4 +1,4 @@
-// Tests for scripts/test-changed.mjs — run with `node --test scripts/test-changed.spec.mjs`.
+// Tests for scripts/test-changed.mjs - run with `node --test scripts/test-changed.spec.mjs`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

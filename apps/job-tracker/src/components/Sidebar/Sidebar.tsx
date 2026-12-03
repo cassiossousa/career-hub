@@ -25,6 +25,149 @@ function isActivePath(pathname: string, path: string): boolean {
   return path === '/' ? pathname === '/' : pathname.startsWith(path);
 }
 
+type NavItems = ReturnType<typeof getNavItems>;
+
+function NavList({
+  items,
+  pathname,
+  onClose,
+}: {
+  items: NavItems;
+  pathname: string;
+  onClose: () => void;
+}) {
+  return (
+    <List sx={{ flexGrow: 1 }}>
+      {items.map((item) => (
+        <ListItem key={item.path} disablePadding>
+          <ListItemButton
+            component={Link}
+            to={item.path}
+            selected={isActivePath(pathname, item.path)}
+            aria-current={
+              isActivePath(pathname, item.path) ? 'page' : undefined
+            }
+            onClick={onClose}
+          >
+            <ListItemText primary={item.label} />
+          </ListItemButton>
+        </ListItem>
+      ))}
+    </List>
+  );
+}
+
+function MockDataControls({
+  isDev,
+  enabled,
+  onToggle,
+  label,
+  onText,
+  offText,
+}: {
+  isDev: boolean;
+  enabled: boolean;
+  onToggle: () => void;
+  label: string;
+  onText: string;
+  offText: string;
+}) {
+  if (isDev) {
+    return (
+      <ListItem disablePadding>
+        <ListItemButton onClick={onToggle} aria-pressed={enabled}>
+          <ListItemText
+            primary={label}
+            secondary={enabled ? onText : offText}
+          />
+        </ListItemButton>
+      </ListItem>
+    );
+  }
+  if (!enabled) return null;
+  return (
+    <ListItem disablePadding>
+      <ListItemText primary={label} secondary={onText} sx={{ px: 2, py: 1 }} />
+    </ListItem>
+  );
+}
+
+function SidebarFooter({
+  addJobLabel,
+  onAddJob,
+  mockEnabled,
+  onToggleMock,
+  mockLabel,
+  mockOnText,
+  mockOffText,
+}: {
+  addJobLabel: string;
+  onAddJob: () => void;
+  mockEnabled: boolean;
+  onToggleMock: () => void;
+  mockLabel: string;
+  mockOnText: string;
+  mockOffText: string;
+}) {
+  return (
+    <>
+      <Divider />
+      <List disablePadding>
+        <ListItem disablePadding>
+          <ListItemButton onClick={onAddJob}>
+            <ListItemIcon sx={{ minWidth: 40 }}>
+              <AddIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary={addJobLabel} />
+          </ListItemButton>
+        </ListItem>
+        <MockDataControls
+          isDev={env.isDev}
+          enabled={mockEnabled}
+          onToggle={onToggleMock}
+          label={mockLabel}
+          onText={mockOnText}
+          offText={mockOffText}
+        />
+      </List>
+    </>
+  );
+}
+
+const DRAWER_PAPER_SX = {
+  boxSizing: 'border-box',
+  width: DRAWER_WIDTH,
+  display: 'flex',
+  flexDirection: 'column',
+} as const;
+
+function SidebarDrawer({
+  isMobile,
+  open,
+  onClose,
+  children,
+}: {
+  isMobile: boolean;
+  open: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Drawer
+      variant={isMobile ? 'temporary' : 'permanent'}
+      open={open}
+      onClose={onClose}
+      ModalProps={{
+        keepMounted: true,
+      }}
+      sx={{ '& .MuiDrawer-paper': DRAWER_PAPER_SX }}
+    >
+      <Toolbar />
+      {children}
+    </Drawer>
+  );
+}
+
 export function Sidebar({
   open,
   onClose,
@@ -39,6 +182,7 @@ export function Sidebar({
   const navItems = getNavItems(messages.navigation);
   const mockEnabled = isMockApiEnabled(env);
   const { openManualJobForm } = useUIStore();
+  const nav = messages.navigation;
 
   const toggleMockData = () => {
     setMockApiEnabled(!mockEnabled);
@@ -48,86 +192,24 @@ export function Sidebar({
   return (
     <Box
       component="nav"
-      aria-label={messages.navigation.mainNav}
+      aria-label={nav.mainNav}
       sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}
     >
-      <Drawer
-        variant={isMobile ? 'temporary' : 'permanent'}
-        open={open}
-        onClose={onClose}
-        ModalProps={{
-          keepMounted: true,
-        }}
-        sx={{
-          '& .MuiDrawer-paper': {
-            boxSizing: 'border-box',
-            width: DRAWER_WIDTH,
-            display: 'flex',
-            flexDirection: 'column',
-          },
-        }}
-      >
-        <Toolbar />
-        <List sx={{ flexGrow: 1 }}>
-          {navItems.map((item) => (
-            <ListItem key={item.path} disablePadding>
-              <ListItemButton
-                component={Link}
-                to={item.path}
-                selected={isActivePath(pathname, item.path)}
-                aria-current={
-                  isActivePath(pathname, item.path) ? 'page' : undefined
-                }
-                onClick={onClose}
-              >
-                <ListItemText primary={item.label} />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
-        <Divider />
-        <List disablePadding>
-          <ListItem disablePadding>
-            <ListItemButton
-              onClick={() => {
-                openManualJobForm();
-                onClose();
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 40 }}>
-                <AddIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText primary={messages.navigation.addJob} />
-            </ListItemButton>
-          </ListItem>
-          {env.isDev && (
-            <ListItem disablePadding>
-              <ListItemButton
-                onClick={toggleMockData}
-                aria-pressed={mockEnabled}
-              >
-                <ListItemText
-                  primary={messages.navigation.mockData}
-                  secondary={
-                    mockEnabled
-                      ? messages.navigation.mockDataOn
-                      : messages.navigation.mockDataOff
-                  }
-                />
-              </ListItemButton>
-            </ListItem>
-          )}
-          {!env.isDev && mockEnabled && (
-            <ListItem disablePadding>
-              <ListItemText
-                primary={messages.navigation.mockData}
-                secondary={messages.navigation.mockDataOn}
-                sx={{ px: 2, py: 1 }}
-              />
-            </ListItem>
-          )}
-        </List>
-      </Drawer>
+      <SidebarDrawer isMobile={isMobile} open={open} onClose={onClose}>
+        <NavList items={navItems} pathname={pathname} onClose={onClose} />
+        <SidebarFooter
+          addJobLabel={nav.addJob}
+          onAddJob={() => {
+            openManualJobForm();
+            onClose();
+          }}
+          mockEnabled={mockEnabled}
+          onToggleMock={toggleMockData}
+          mockLabel={nav.mockData}
+          mockOnText={nav.mockDataOn}
+          mockOffText={nav.mockDataOff}
+        />
+      </SidebarDrawer>
     </Box>
   );
 }

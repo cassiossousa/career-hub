@@ -10,7 +10,7 @@ export default defineContentScript({
     void (async () => {
       // Only the candidatura wizard drives a fill; vaga pages are inert.
       if (!window.location.pathname.startsWith('/curriculo')) return;
-      // storage.session is trusted-context only — ask the background.
+      // storage.session is trusted-context only - ask the background.
       const active = (await browser.runtime.sendMessage({
         type: 'aa:get-active-fill',
       })) as ActiveFill | null;

@@ -29,7 +29,7 @@ describe('audit:bundle-budget gate', () => {
     makeDistApp(fixtureRoot(), 2048);
     const result = runBudget(fixtureRoot(), ['--js-limit-kb', '400']);
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('— OK');
+    expect(result.stdout).toContain('- OK');
   });
 
   it('fails when the gzip total exceeds the configured limit', () => {

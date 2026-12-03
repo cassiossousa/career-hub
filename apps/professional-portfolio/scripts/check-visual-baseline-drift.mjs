@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 // Fails when a PR changes render-affecting source without updating the
 // committed linux visual baselines. Baselines are generated in the Playwright
-// Docker image — see AGENTS.md §3 for the update ritual.
+// Docker image - see AGENTS.md §3 for the update ritual.
 
 const VISUAL_SOURCES = [
   /^apps\/professional-portfolio\/src\/.*\.tsx$/,
@@ -26,7 +26,7 @@ function changedFiles() {
       .filter(Boolean);
   } catch {
     console.log(
-      'No merge-base with origin/main — skipping baseline drift check.',
+      'No merge-base with origin/main - skipping baseline drift check.',
     );
     process.exit(0);
   }
@@ -43,20 +43,20 @@ const visualChanges = files.filter((file) => {
 const snapshotChanges = files.filter((file) => file.startsWith(SNAPSHOT_DIR));
 
 if (visualChanges.length === 0) {
-  console.log('No visual-affecting changes — baseline drift check skipped.');
+  console.log('No visual-affecting changes - baseline drift check skipped.');
   process.exit(0);
 }
 
 if (snapshotChanges.length > 0) {
   console.log(
-    `Visual changes detected with ${snapshotChanges.length} updated baseline(s) — OK.`,
+    `Visual changes detected with ${snapshotChanges.length} updated baseline(s) - OK.`,
   );
   process.exit(0);
 }
 
 // Escape hatch for provably pixel-neutral edits (e.g. a refactor that touches
 // .tsx files but cannot change rendered output). Requires an explicit
-// `no-visual-change` token in a commit message on the PR — regenerated
+// `no-visual-change` token in a commit message on the PR - regenerated
 // baselines that come out byte-identical produce no git diff, so this is the
 // only way to acknowledge "checked, pixels unchanged".
 try {
@@ -67,13 +67,13 @@ try {
   );
   if (/no-visual-change/i.test(messages)) {
     console.log(
-      '`no-visual-change` marker found in commit messages — accepting ' +
+      '`no-visual-change` marker found in commit messages - accepting ' +
         'pixel-neutral .tsx edits without baseline updates.',
     );
     process.exit(0);
   }
 } catch {
-  // git log unavailable — fall through to the failure below.
+  // git log unavailable - fall through to the failure below.
 }
 
 console.error(

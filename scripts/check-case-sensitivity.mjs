@@ -20,7 +20,7 @@ for (const file of tracked) {
   try {
     entries = readdirSync(dir);
   } catch {
-    continue; // deleted file — git status handles that
+    continue; // deleted file - git status handles that
   }
   const onDisk = entries.find(
     (entry) => entry.toLowerCase() === base.toLowerCase(),

@@ -1,7 +1,7 @@
 /**
  * Shared print-page surface styles for document viewers. `PdfViewer`
  * (and through it `ResumePdfViewer`) plus the portfolio's
- * `ResumeDocument` render the same "printed page" language — keep the
+ * `ResumeDocument` render the same "printed page" language - keep the
  * shared subset here so the surfaces cannot drift.
  */
 export const resumePrintPageSx = {
@@ -33,13 +33,13 @@ export const RESUME_PRINT_CLASS = 'resume-print-page';
  */
 export const resumePrintGlobalStyles = {
   '@media print': {
-    // Ancestors of the print page must not contribute layout — app shells
+    // Ancestors of the print page must not contribute layout - app shells
     // commonly carry min-height:100vh, which would print as a blank page.
     [`body *:has(.${RESUME_PRINT_CLASS})`]: {
       display: 'contents',
     },
     // Chrome's parser drops the rule when `:not(:has(...))` leads the
-    // selector list — keep it inside a single `:not(:is(...))` instead.
+    // selector list - keep it inside a single `:not(:is(...))` instead.
     [`body *:not(:is(.${RESUME_PRINT_CLASS}, .${RESUME_PRINT_CLASS} *, :has(.${RESUME_PRINT_CLASS})))`]:
       {
         display: 'none',

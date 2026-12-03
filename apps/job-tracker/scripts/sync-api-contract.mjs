@@ -88,7 +88,7 @@ async function loadSpec(source) {
   return readFileSync(source);
 }
 
-// Invoke the package CLIs through node directly — .cmd shims can't be
+// Invoke the package CLIs through node directly - .cmd shims can't be
 // execFile'd on Windows without a shell.
 const OPENAPI_TS_CLI = join(
   REPO_ROOT,

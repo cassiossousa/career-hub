@@ -4,7 +4,7 @@ import { useBlocker } from 'react-router-dom';
 /**
  * Blocks SPA navigation and tab close/reload while `dirty` is true.
  * Returns the react-router blocker so callers can render a confirm dialog.
- * When `allowSamePathNavigation` is set, only pathname changes are blocked —
+ * When `allowSamePathNavigation` is set, only pathname changes are blocked -
  * same-page query updates (e.g. editor tab switches) keep the draft mounted.
  */
 export function useUnsavedChangesGuard(

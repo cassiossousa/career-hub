@@ -10,7 +10,7 @@ import {
   warning as warningRamp,
 } from './primitives';
 
-// Semantic color roles — the layer components actually consume. Every value is
+// Semantic color roles - the layer components actually consume. Every value is
 // resolved from primitives (or an explicitly curated literal) and verified for
 // WCAG contrast by apps/job-tracker/src/app/theme.spec.ts. Dark mode is a
 // separately designed ramp set, not an inversion of light.
@@ -40,7 +40,7 @@ export interface SemanticColors {
     raised: string;
     /** Recessed/inset fill. */
     subtle: string;
-    /** Highest layer — menus, dialogs, popovers. */
+    /** Highest layer - menus, dialogs, popovers. */
     overlay: string;
   };
   text: {
@@ -50,9 +50,9 @@ export interface SemanticColors {
     onAccent: string;
   };
   border: {
-    /** Decorative hairlines only — may sit below 3:1. */
+    /** Decorative hairlines only - may sit below 3:1. */
     subtle: string;
-    /** Functional boundaries (inputs, cards, accordions) — >= 3:1. */
+    /** Functional boundaries (inputs, cards, accordions) - >= 3:1. */
     default: string;
     /** Hover/active boundary state. */
     strong: string;
@@ -106,7 +106,7 @@ export const lightSemantic: SemanticColors = {
   },
   border: {
     subtle: neutralLight[200],
-    // ~4.8:1 on white — inputs/cards need a clearly visible boundary,
+    // ~4.8:1 on white - inputs/cards need a clearly visible boundary,
     // not a hairline that reads as missing.
     default: neutralLight[500],
     strong: neutralLight[600],
@@ -185,7 +185,7 @@ export const darkSemantic: SemanticColors = {
   },
   border: {
     subtle: neutralDark[400],
-    // One step lighter than the dark surface ladder — borders carry
+    // One step lighter than the dark surface ladder - borders carry
     // separation on dark, so default must read clearly, not as a hairline.
     default: neutralDark[700],
     strong: neutralDark[800],

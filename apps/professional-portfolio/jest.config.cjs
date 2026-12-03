@@ -10,7 +10,7 @@ module.exports = {
   },
   transform: {
     // TS6: ts-jest's per-file program needs explicit rootDir (TS5011);
-    // diagnostics off — tsc -b still type-checks specs.
+    // diagnostics off - tsc -b still type-checks specs.
     '^.+\\.(ts|tsx)$': [
       'ts-jest',
       { tsconfig: '<rootDir>/tsconfig.json', diagnostics: false },
@@ -30,7 +30,7 @@ module.exports = {
     '!<rootDir>/src/app/env.ts',
   ],
   // Single package-wide floor (same shape as job-tracker and packages/ui);
-  // raise it as coverage improves — never lower it to pass.
+  // raise it as coverage improves - never lower it to pass.
   coverageThreshold: {
     global: {
       statements: 95,

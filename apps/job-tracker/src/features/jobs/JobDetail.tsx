@@ -69,7 +69,7 @@ export function JobDetail() {
         const salary = formatJobSalary(job);
         const meta = [salary, job.contractType]
           .filter((part): part is string => part !== null && part !== '')
-          .join(' · ');
+          .join(' | ');
 
         const saveForLater = () => {
           createApplication(

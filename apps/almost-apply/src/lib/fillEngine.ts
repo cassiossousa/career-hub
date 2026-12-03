@@ -105,7 +105,7 @@ const SLOT_EXCLUSIONS: ReadonlyMap<string, ReadonlyArray<string>> = new Map(
 );
 
 // Hard denylist: social-profile links and video-presentation URLs are never
-// auto-filled — the human decides (a required video means don't apply).
+// auto-filled - the human decides (a required video means don't apply).
 // Extension-local: intentionally NOT part of the shared backend contract.
 const NEVER_FILL = /instagram|facebook|fbcom|video|apresentacao/i;
 

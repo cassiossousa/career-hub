@@ -129,7 +129,7 @@ async function readSnapshot(file) {
     .catch(() => null);
 }
 
-// generatedAt is a write timestamp — drift check compares content only.
+// generatedAt is a write timestamp - drift check compares content only.
 function snapshotContentDiffers(existing, data) {
   const expected = { ...data };
   const actual = { ...existing };
@@ -144,7 +144,7 @@ async function checkSnapshots(snapshots, locales) {
     const existing = await readSnapshot(file);
     if (snapshotContentDiffers(existing, data)) {
       console.error(
-        `${path.relative(REPO_ROOT, file)} is stale — run ` +
+        `${path.relative(REPO_ROOT, file)} is stale - run ` +
           '`npm run export:portfolio-snapshot`',
       );
       stale = true;

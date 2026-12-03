@@ -54,7 +54,7 @@ async function expectMotivationRegenerated(): Promise<void> {
 
 const writeText = jest.fn().mockResolvedValue(undefined);
 
-// userEvent.setup() swaps navigator.clipboard for its own stub — re-mock
+// userEvent.setup() swaps navigator.clipboard for its own stub - re-mock
 // after setup so assertions see our spy.
 function mockClipboard(): void {
   Object.defineProperty(navigator, 'clipboard', {
@@ -77,7 +77,7 @@ describe('ApplyRunReview', () => {
     expect(screen.getByText('Personal information')).toBeInTheDocument();
     expect(screen.getByText('Eligibility')).toBeInTheDocument();
     expect(screen.getByDisplayValue('cassio@example.com')).toBeInTheDocument();
-    expect(screen.getAllByText('Fact · 100%').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Fact | 100%').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /^approve$/i })).toBeEnabled();
   });
 
@@ -121,7 +121,7 @@ describe('ApplyRunReview', () => {
     });
 
     await user.click(screen.getByRole('button', { name: /^approve$/i }));
-    // Approving parks the run — submission stays manual.
+    // Approving parks the run - submission stays manual.
     await waitFor(() => {
       expect(screen.getByText('Approved')).toBeInTheDocument();
     });
@@ -243,7 +243,7 @@ describe('ApplyRunReview', () => {
     renderReview(routePaths.applyRun('5'));
 
     expect(
-      await screen.findByText('Filled — ready to submit'),
+      await screen.findByText('Filled - ready to submit'),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/form is filled.*submit it yourself/i),

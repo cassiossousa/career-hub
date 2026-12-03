@@ -30,8 +30,8 @@ if (!existsSync(APP_ROOT) || !existsSync(path.join(APP_ROOT, 'package.json'))) {
 }
 
 // On-demand visualizer: rebuilds with sourcemaps, then renders an
-// interactive treemap per JS asset. Not a gate — output is for humans.
-// .cmd shims must be invoked directly on Windows — shell:true with an args
+// interactive treemap per JS asset. Not a gate - output is for humans.
+// .cmd shims must be invoked directly on Windows - shell:true with an args
 // array is deprecated (DEP0190) and concatenates unescaped.
 const NPM = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const NPX = process.platform === 'win32' ? 'npx.cmd' : 'npx';
@@ -63,7 +63,7 @@ const jsonReport = path.join(OUT_DIR, 'report.json');
 console.log(
   `[analyze-bundle] rendering treemap for ${bundles.length} asset(s)...`,
 );
-// --html and --json are mutually exclusive — run explorer twice.
+// --html and --json are mutually exclusive - run explorer twice.
 for (const [flag, outFile] of [
   ['--html', htmlReport],
   ['--json', jsonReport],

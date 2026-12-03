@@ -93,7 +93,7 @@ function unitFit(
 
 /**
  * Greedy first-fit packing of measured units into fixed-capacity pages.
- * A section 'head' is bonded to its first entry — they always land on the
+ * A section 'head' is bonded to its first entry - they always land on the
  * same page, even when the pair overflows a page. Returns pages as lists
  * of unit indices.
  */
@@ -110,7 +110,7 @@ function flushPage(state: PackState): void {
 }
 
 /** Places one unit on the current page, or wraps to a fresh page first.
- * A bonded entry never triggers the wrap — head and first entry stay
+ * A bonded entry never triggers the wrap - head and first entry stay
  * together even when the pair overflows. */
 function placeUnit(
   state: PackState,

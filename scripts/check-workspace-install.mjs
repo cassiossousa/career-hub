@@ -27,7 +27,7 @@ try {
     path.join(ROOT, 'package-lock.json'),
     path.join(tmp, 'package-lock.json'),
   );
-  // The lockfile references every workspace, so mirror all of apps/ —
+  // The lockfile references every workspace, so mirror all of apps/ -
   // Vercel checks out the full repo too.
   cpSync(path.join(ROOT, 'apps'), path.join(tmp, 'apps'), {
     recursive: true,
@@ -43,7 +43,7 @@ try {
       !src.includes(`${path.sep}dist${path.sep}`),
   });
   // professional-portfolio's vite config reads MDX content from the repo-root
-  // content/ dir at build time — Vercel checks out the full repo, so mirror it.
+  // content/ dir at build time - Vercel checks out the full repo, so mirror it.
   const contentDir = path.join(ROOT, 'content');
   if (existsSync(contentDir)) {
     cpSync(contentDir, path.join(tmp, 'content'), { recursive: true });

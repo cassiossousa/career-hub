@@ -87,9 +87,9 @@ describe('toResumePdfDocument', () => {
     const result = toResumePdfDocument(doc, 'en', copy);
     const [current, past] = result.experience ?? [];
 
-    expect(current?.period).toBe('Mar 2021 – Present');
+    expect(current?.period).toBe('Mar 2021 - Present');
     expect(current?.bullets).toEqual(['Did things']);
-    expect(past?.period).toBe('Jan 2019 – Feb 2021');
+    expect(past?.period).toBe('Jan 2019 - Feb 2021');
   });
 
   it('honors the explicit present flag and keeps legacy end-null entries ongoing', () => {
@@ -118,9 +118,9 @@ describe('toResumePdfDocument', () => {
     const result = toResumePdfDocument(doc, 'en', copy);
     const [current, undated, legacy] = result.experience ?? [];
 
-    expect(current?.period).toBe('Mar 2021 – Present');
+    expect(current?.period).toBe('Mar 2021 - Present');
     expect(undated?.period).toBe('Jan 2020');
-    expect(legacy?.period).toBe('May 2018 – Present');
+    expect(legacy?.period).toBe('May 2018 - Present');
   });
 
   it('drops experience entries left completely empty by the editor', () => {
@@ -153,7 +153,7 @@ describe('toResumePdfDocument', () => {
 
     const result = toResumePdfDocument(doc, 'en', copy);
 
-    expect(result.experience?.[0]?.period).toBe('unknown – Present');
+    expect(result.experience?.[0]?.period).toBe('unknown - Present');
   });
 
   it('localizes month names through Intl', () => {
@@ -197,7 +197,7 @@ describe('toResumePdfDocument', () => {
     expect(noDates?.period).toBeUndefined();
     expect(noDates?.fieldOfStudy).toBe('CS');
     expect(noDates?.details).toBeUndefined();
-    expect(withDates?.period).toBe('Feb 2018 – Dec 2020');
+    expect(withDates?.period).toBe('Feb 2018 - Dec 2020');
   });
 
   it('prefers project highlights and falls back to summary', () => {
@@ -282,7 +282,7 @@ describe('toResumePdfDocument', () => {
       copy,
     );
 
-    // The output must already satisfy the viewer contract — re-parsing is
+    // The output must already satisfy the viewer contract - re-parsing is
     // a no-op, so no undeclared keys or unnormalized values can leak through.
     expect(resumePdfDocumentSchema.safeParse(result).success).toBe(true);
     expect(resumePdfDocumentSchema.parse(result)).toEqual(result);
@@ -346,7 +346,7 @@ describe('toPortfolioPdfDocument', () => {
     expect(result.basics.links).toEqual([
       { label: 'GitHub', url: 'https://github.com/cassio' },
     ]);
-    expect(result.experience?.[0]?.period).toBe('Mar 2021 – Present');
+    expect(result.experience?.[0]?.period).toBe('Mar 2021 - Present');
     expect(result.skillGroups).toEqual([
       { category: 'Frontend', items: ['React'] },
     ]);

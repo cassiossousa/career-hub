@@ -72,6 +72,14 @@ export function HubOffers({ application }: { application: Application }) {
   );
 }
 
+function formatSalary(offer: Offer, locale: string): string | null {
+  if (offer.salaryMin === null && offer.salaryMax === null) return null;
+  return [offer.salaryMin, offer.salaryMax]
+    .filter((v): v is number => v !== null)
+    .map((v) => `${offer.currency} ${v.toLocaleString(locale)}`)
+    .join(' - ');
+}
+
 function OfferRow({
   offer,
   applicationId,
@@ -82,13 +90,7 @@ function OfferRow({
   const { locale, messages } = useTranslation();
   const t = messages.applicationHub.offers;
   const deleteMutation = useDeleteOffer(applicationId);
-  const salary =
-    offer.salaryMin === null && offer.salaryMax === null
-      ? null
-      : [offer.salaryMin, offer.salaryMax]
-          .filter((v): v is number => v !== null)
-          .map((v) => `${offer.currency} ${v.toLocaleString(locale)}`)
-          .join(' – ');
+  const salary = formatSalary(offer, locale);
 
   return (
     <ItemCard>
@@ -134,7 +136,7 @@ function optionalNumber(raw: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-function buildOfferCreate(draft: {
+type OfferDraft = {
   currency: string;
   salaryMin: string;
   salaryMax: string;
@@ -143,134 +145,210 @@ function buildOfferCreate(draft: {
   status: OfferStatus;
   decidedAt: string;
   notes: string;
-}): OfferCreate {
-  const data: OfferCreate = {
-    currency: draft.currency.trim().toUpperCase(),
-    status: draft.status,
-  };
+};
+
+const EMPTY_OFFER_DRAFT: OfferDraft = {
+  currency: '',
+  salaryMin: '',
+  salaryMax: '',
+  equity: '',
+  benefits: '',
+  status: 'received',
+  decidedAt: '',
+  notes: '',
+};
+
+function compensationFields(
+  draft: OfferDraft,
+): Pick<
+  OfferCreate,
+  'salaryMin' | 'salaryMax' | 'equityNotes' | 'benefitsNotes'
+> {
+  const data: Pick<
+    OfferCreate,
+    'salaryMin' | 'salaryMax' | 'equityNotes' | 'benefitsNotes'
+  > = {};
   const min = optionalNumber(draft.salaryMin);
   const max = optionalNumber(draft.salaryMax);
   if (min !== null) data.salaryMin = min;
   if (max !== null) data.salaryMax = max;
-  if (draft.equity.trim() !== '') data.equityNotes = draft.equity.trim();
-  if (draft.benefits.trim() !== '') {
-    data.benefitsNotes = draft.benefits.trim();
-  }
-  if (draft.decidedAt !== '') {
-    data.decidedAt = new Date(draft.decidedAt).toISOString();
-  }
-  if (draft.notes.trim() !== '') data.notes = draft.notes.trim();
+  const equity = draft.equity.trim();
+  if (equity !== '') data.equityNotes = equity;
+  const benefits = draft.benefits.trim();
+  if (benefits !== '') data.benefitsNotes = benefits;
   return data;
 }
 
-function OfferForm({ createMutation, onDone }: OfferFormProps) {
+function timingFields(
+  draft: OfferDraft,
+): Pick<OfferCreate, 'decidedAt' | 'notes'> {
+  const data: Pick<OfferCreate, 'decidedAt' | 'notes'> = {};
+  if (draft.decidedAt !== '') {
+    data.decidedAt = new Date(draft.decidedAt).toISOString();
+  }
+  const notes = draft.notes.trim();
+  if (notes !== '') data.notes = notes;
+  return data;
+}
+
+function buildOfferCreate(draft: OfferDraft): OfferCreate {
+  return {
+    currency: draft.currency.trim().toUpperCase(),
+    status: draft.status,
+    ...compensationFields(draft),
+    ...timingFields(draft),
+  };
+}
+
+function CompensationFields({
+  draft,
+  update,
+  currencyError,
+}: {
+  draft: OfferDraft;
+  update: (patch: Partial<OfferDraft>) => void;
+  currencyError: boolean;
+}) {
   const { messages } = useTranslation();
   const t = messages.applicationHub.offers;
-  const [currency, setCurrency] = useState('');
-  const [salaryMin, setSalaryMin] = useState('');
-  const [salaryMax, setSalaryMax] = useState('');
-  const [equity, setEquity] = useState('');
-  const [benefits, setBenefits] = useState('');
-  const [status, setStatus] = useState<OfferStatus>('received');
-  const [decidedAt, setDecidedAt] = useState('');
-  const [notes, setNotes] = useState('');
-  const [currencyError, setCurrencyError] = useState(false);
-
-  const currencyValid = /^[a-z]{3}$/i.test(currency.trim());
-
-  const submit = () => {
-    if (!currencyValid) {
-      setCurrencyError(true);
-      return;
-    }
-    setCurrencyError(false);
-    createMutation.mutate(
-      buildOfferCreate({
-        currency,
-        salaryMin,
-        salaryMax,
-        equity,
-        benefits,
-        status,
-        decidedAt,
-        notes,
-      }),
-      { onSuccess: onDone },
-    );
-  };
-
   return (
-    <Stack spacing={1.5} sx={{ maxWidth: 720 }}>
-      <FieldRow>
-        <TextField
-          size="small"
-          label={t.currency}
-          value={currency}
-          onChange={(e) => {
-            setCurrency(e.target.value);
-          }}
-          error={currencyError}
-          helperText={currencyError ? t.currencyRequired : ''}
-          sx={{ width: 120 }}
-        />
-        <TextField
-          size="small"
-          type="number"
-          label={t.salaryMin}
-          value={salaryMin}
-          onChange={(e) => {
-            setSalaryMin(e.target.value);
-          }}
-          sx={{ flex: 1 }}
-        />
-        <TextField
-          size="small"
-          type="number"
-          label={t.salaryMax}
-          value={salaryMax}
-          onChange={(e) => {
-            setSalaryMax(e.target.value);
-          }}
-          sx={{ flex: 1 }}
-        />
-      </FieldRow>
-      <FieldRow>
-        <EnumSelectField
-          label={t.status}
-          value={status}
-          options={OFFER_STATUSES}
-          optionLabel={(option) => t.statuses[option]}
-          onChange={setStatus}
-        />
-        <TextField
-          size="small"
-          type="date"
-          label={t.decidedAt}
-          value={decidedAt}
-          onChange={(e) => {
-            setDecidedAt(e.target.value);
-          }}
-          slotProps={{ inputLabel: { shrink: true } }}
-          sx={{ flex: 1 }}
-        />
-      </FieldRow>
+    <FieldRow>
+      <TextField
+        size="small"
+        label={t.currency}
+        value={draft.currency}
+        onChange={(e) => {
+          update({ currency: e.target.value });
+        }}
+        error={currencyError}
+        helperText={currencyError ? t.currencyRequired : ''}
+        sx={{ width: 120 }}
+      />
+      <TextField
+        size="small"
+        type="number"
+        label={t.salaryMin}
+        value={draft.salaryMin}
+        onChange={(e) => {
+          update({ salaryMin: e.target.value });
+        }}
+        sx={{ flex: 1 }}
+      />
+      <TextField
+        size="small"
+        type="number"
+        label={t.salaryMax}
+        value={draft.salaryMax}
+        onChange={(e) => {
+          update({ salaryMax: e.target.value });
+        }}
+        sx={{ flex: 1 }}
+      />
+    </FieldRow>
+  );
+}
+
+function StatusDateFields({
+  draft,
+  update,
+}: {
+  draft: OfferDraft;
+  update: (patch: Partial<OfferDraft>) => void;
+}) {
+  const { messages } = useTranslation();
+  const t = messages.applicationHub.offers;
+  return (
+    <FieldRow>
+      <EnumSelectField
+        label={t.status}
+        value={draft.status}
+        options={OFFER_STATUSES}
+        optionLabel={(option) => t.statuses[option]}
+        onChange={(status) => {
+          update({ status });
+        }}
+      />
+      <TextField
+        size="small"
+        type="date"
+        label={t.decidedAt}
+        value={draft.decidedAt}
+        onChange={(e) => {
+          update({ decidedAt: e.target.value });
+        }}
+        slotProps={{ inputLabel: { shrink: true } }}
+        sx={{ flex: 1 }}
+      />
+    </FieldRow>
+  );
+}
+
+function OfferNotesFields({
+  draft,
+  update,
+}: {
+  draft: OfferDraft;
+  update: (patch: Partial<OfferDraft>) => void;
+}) {
+  const { messages } = useTranslation();
+  const t = messages.applicationHub.offers;
+  return (
+    <>
       <TextField
         size="small"
         label={t.equity}
-        value={equity}
+        value={draft.equity}
         onChange={(e) => {
-          setEquity(e.target.value);
+          update({ equity: e.target.value });
         }}
       />
       <TextField
         size="small"
         label={t.benefits}
-        value={benefits}
+        value={draft.benefits}
         onChange={(e) => {
-          setBenefits(e.target.value);
+          update({ benefits: e.target.value });
         }}
       />
-      <NotesTextField label={t.notes} value={notes} onChange={setNotes} />
+      <NotesTextField
+        label={t.notes}
+        value={draft.notes}
+        onChange={(notes) => {
+          update({ notes });
+        }}
+      />
+    </>
+  );
+}
+
+function OfferForm({ createMutation, onDone }: OfferFormProps) {
+  const { messages } = useTranslation();
+  const t = messages.applicationHub.offers;
+  const [draft, setDraft] = useState<OfferDraft>(EMPTY_OFFER_DRAFT);
+  const [currencyError, setCurrencyError] = useState(false);
+
+  const update = (patch: Partial<OfferDraft>) => {
+    setDraft((current) => ({ ...current, ...patch }));
+  };
+
+  const submit = () => {
+    if (!/^[a-z]{3}$/i.test(draft.currency.trim())) {
+      setCurrencyError(true);
+      return;
+    }
+    setCurrencyError(false);
+    createMutation.mutate(buildOfferCreate(draft), { onSuccess: onDone });
+  };
+
+  return (
+    <Stack spacing={1.5} sx={{ maxWidth: 720 }}>
+      <CompensationFields
+        draft={draft}
+        update={update}
+        currencyError={currencyError}
+      />
+      <StatusDateFields draft={draft} update={update} />
+      <OfferNotesFields draft={draft} update={update} />
       <MutationFormActions
         mutation={createMutation}
         submitLabel={t.add}

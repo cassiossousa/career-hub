@@ -170,7 +170,7 @@ function recordApplicationPatchEvents(
 
 // Handlers mutate entities in place (Object.assign, field writes), so a
 // shallow array copy would leak mutations into the shared seed objects and
-// across tests. Seeds are JSON-safe — ISO strings, no Dates or Maps.
+// across tests. Seeds are JSON-safe - ISO strings, no Dates or Maps.
 const freshSeed = <T>(seed: T): T => JSON.parse(JSON.stringify(seed)) as T;
 
 export function resetMockData() {
@@ -656,7 +656,7 @@ function drainApplyRuns() {
       }
       return inspected;
     }
-    // `approved` runs park: submission is manual (ADR 0032) — the mock
+    // `approved` runs park: submission is manual (ADR 0032) - the mock
     // worker never advances them.
     return run;
   });

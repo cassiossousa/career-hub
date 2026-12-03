@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// .agents/context lifecycle hook — career-hub implementation.
+// .agents/context lifecycle hook - career-hub implementation.
 // Wired for SessionStart, PostCompaction, and SessionEnd only: the
 // PostToolUse/Stop/UserPromptSubmit events fired on every edit, turn, and
 // prompt and were pure noise. Their handlers remain below (spec-covered)
@@ -64,7 +64,7 @@ function configMentionsHook(file) {
     const text = readFileSync(file, 'utf8');
     return text.includes('context-hook') || text.includes('context_hook');
   } catch {
-    // missing/unreadable config — keep checking
+    // missing/unreadable config - keep checking
     return false;
   }
 }
@@ -108,13 +108,13 @@ function staleness() {
   for (const f of areaFiles()) {
     const sha = lastReviewedSha(f);
     if (!sha) {
-      rows.push(`- \`${f}\` — no last-reviewed marker`);
+      rows.push(`- \`${f}\` - no last-reviewed marker`);
       continue;
     }
     const behind = commitsBehind(sha);
     if (behind !== null) maxBehind = Math.max(maxBehind, behind);
     rows.push(
-      `- \`${f}\` — reviewed at \`${sha.slice(0, 8)}\`${
+      `- \`${f}\` - reviewed at \`${sha.slice(0, 8)}\`${
         behind === null ? '' : `, ${behind} commit(s) behind HEAD`
       }`,
     );
@@ -135,10 +135,10 @@ function handleInject(event) {
     '',
     index,
     '',
-    `Freshness (HEAD vs last scout review${maxBehind > 0 ? ` — ${maxBehind} commit(s) behind` : ''}):`,
+    `Freshness (HEAD vs last scout review${maxBehind > 0 ? ` - ${maxBehind} commit(s) behind` : ''}):`,
     ...rows,
     '',
-    'Protocol: read the relevant area file under .agents/context/ before editing that area. The scout refreshes these files — run /context-scout after meaningful changes.',
+    'Protocol: read the relevant area file under .agents/context/ before editing that area. The scout refreshes these files - run /context-scout after meaningful changes.',
   ].join('\n');
   emit({
     hookSpecificOutput: { hookEventName: event, additionalContext: context },

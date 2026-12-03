@@ -91,7 +91,7 @@ async function main() {
   );
 
   console.log('=== [5/5] Core Web Vitals budgets (Lighthouse CI) ===');
-  // dist/ was already built for the MemLab step — skip the duplicate build.
+  // dist/ was already built for the MemLab step - skip the duplicate build.
   run(
     'node apps/professional-portfolio/scripts/lighthouse-run.mjs --skip-build',
   );

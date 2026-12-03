@@ -5,14 +5,14 @@ import { fileURLToPath } from 'node:url';
 
 // Dev accelerator, NOT a gate: runs only the Jest specs related to the
 // working-tree changes via --findRelatedTests, instead of the full suite.
-// verify:all/verify:push still run everything — never wire this into them.
+// verify:all/verify:push still run everything - never wire this into them.
 // Deterministic: git + jest module graph only, sorted output, arg-array
 // spawn (no shell), explicit exit codes.
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 // Above this many changed files per workspace the change is broad enough
-// that related-tests selection saves little — run that workspace's whole
+// that related-tests selection saves little - run that workspace's whole
 // Jest suite instead of risking Windows command-line length limits.
 export const FULL_SUITE_FILE_THRESHOLD = 100;
 
@@ -45,7 +45,7 @@ function gitNameOnly(args) {
 function changedFiles() {
   const files = new Set([
     ...gitNameOnly(['diff', '--name-only', 'HEAD']),
-    // Untracked files — deletions are dropped by the existsSync filter below.
+    // Untracked files - deletions are dropped by the existsSync filter below.
     ...gitNameOnly(['ls-files', '--others', '--exclude-standard']),
   ]);
 
@@ -69,7 +69,7 @@ function changedFiles() {
     .toSorted();
 }
 
-// Bucket repo-relative changed paths into per-workspace Jest runs. Pure —
+// Bucket repo-relative changed paths into per-workspace Jest runs. Pure -
 // exported for scripts/test-changed.spec.mjs.
 export function planRuns(files) {
   const byWorkspace = new Map();
@@ -100,7 +100,7 @@ function findJestBin() {
     if (existsSync(candidate)) return candidate;
     const parent = dirname(dir);
     if (parent === dir) {
-      throw new Error('jest bin not found — run npm install first');
+      throw new Error('jest bin not found - run npm install first');
     }
     dir = parent;
   }
@@ -110,12 +110,12 @@ function runWorkspace(jestBin, { config, targets, fullSuite }) {
   const args = [jestBin, '--config', join(ROOT, config)];
   if (fullSuite) {
     console.log(
-      `test-changed: ${targets.length} files changed in ${config} — running its full Jest suite.`,
+      `test-changed: ${targets.length} files changed in ${config} - running its full Jest suite.`,
     );
   } else {
     args.push('--findRelatedTests', ...targets);
     console.log(
-      `test-changed: ${config} — ${targets.length} changed file(s), running related specs.`,
+      `test-changed: ${config} - ${targets.length} changed file(s), running related specs.`,
     );
   }
 
@@ -130,7 +130,7 @@ function runWorkspace(jestBin, { config, targets, fullSuite }) {
 function main() {
   const files = changedFiles();
   if (files.length === 0) {
-    console.log('test-changed: no changed files — nothing to run.');
+    console.log('test-changed: no changed files - nothing to run.');
     return 0;
   }
 
@@ -146,7 +146,7 @@ function main() {
   }
 
   const jestBin = findJestBin();
-  // map (not forEach) runs every workspace before every() short-circuits —
+  // map (not forEach) runs every workspace before every() short-circuits -
   // a failing workspace must not skip the remaining suites.
   const allOk = runs.map((run) => runWorkspace(jestBin, run)).every(Boolean);
   return allOk ? 0 : 1;

@@ -62,7 +62,7 @@ interface QueryErrorLike {
   refetch: () => unknown;
 }
 
-/** Error alert that retries the failed query — shared by hub panels and editors. */
+/** Error alert that retries the failed query - shared by hub panels and editors. */
 export function QueryErrorState({
   query,
   subject,
@@ -133,14 +133,14 @@ export function ItemDeleteButton({
   );
 }
 
-/** Secondary metadata line joined with `·`. */
+/** Secondary metadata line joined with `|`. */
 export function joinedMeta(parts: (string | null | undefined)[]): string {
   return parts
     .filter(
       (part): part is string =>
         part !== null && part !== undefined && part !== '',
     )
-    .join(' · ');
+    .join(' | ');
 }
 
 export function MetaText({ text }: { text: string }) {

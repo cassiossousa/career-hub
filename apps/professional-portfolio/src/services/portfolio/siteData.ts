@@ -14,12 +14,12 @@ import type {
 type PortfolioSiteDataSource = 'api' | 'snapshot' | 'mixed';
 
 export interface PortfolioSiteDataState {
-  /** 'loading' only while the API refresh is in flight — snapshot content
+  /** 'loading' only while the API refresh is in flight - snapshot content
    *  is already populated, so consumers never gate rendering on it. */
   status: 'loading' | 'ready';
   /** Which upstream served each section: both api, both snapshot, or mixed. */
   source: PortfolioSiteDataSource;
-  /** Snapshot `generatedAt` — set only when snapshot data is being served. */
+  /** Snapshot `generatedAt` - set only when snapshot data is being served. */
   asOf: string | null;
   /** Site document resolved for the requested locale (locale → en → first).
    *  Never null: the committed snapshot is the guaranteed baseline. */
@@ -213,7 +213,7 @@ const snapshotDocuments = normalizeSitePayload({
 const snapshotProjects = normalizeProjectsPayload(SNAPSHOT_FILES.en);
 
 // Last-resort shape so `document` stays non-null even if every payload
-// fails normalization — the snapshot gate (`--check`) makes this unreachable
+// fails normalization - the snapshot gate (`--check`) makes this unreachable
 // in practice, but the type must never admit "no content".
 const EMPTY_SITE_DOCUMENT: SiteDocument = {
   basics: { fullName: '', links: [] },
@@ -329,7 +329,7 @@ function subscribe(locale: string, onStoreChange: () => void): () => void {
   };
 }
 
-// getSnapshot must return a stable reference — build the fallback state
+// getSnapshot must return a stable reference - build the fallback state
 // once per locale instead of allocating on every call.
 const snapshotStates = new Map<string, PortfolioSiteDataState>();
 
@@ -349,7 +349,7 @@ function snapshotState(locale: string): PortfolioSiteDataState {
 }
 
 function getSnapshot(locale: string): PortfolioSiteDataState {
-  // The committed snapshot is the synchronous baseline — content is never
+  // The committed snapshot is the synchronous baseline - content is never
   // unavailable; the API load only upgrades `source`/`asOf` when it lands.
   return states.get(locale) ?? snapshotState(locale);
 }

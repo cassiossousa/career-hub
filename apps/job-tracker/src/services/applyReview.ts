@@ -65,7 +65,7 @@ export function missingRequiredFields(run: ApplyRun): ApplyFormField[] {
 
 /**
  * True when the run's form is the backend's generic checklist rather than
- * a real ATS inspection (ADR 0037) — the reviewer fills the employer's
+ * a real ATS inspection (ADR 0037) - the reviewer fills the employer's
  * form by hand either way.
  */
 export function isGenericFormRun(run: ApplyRun): boolean {

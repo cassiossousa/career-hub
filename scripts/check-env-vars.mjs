@@ -4,7 +4,7 @@ import { resolveRootArg } from './repo-root.mjs';
 import { walk } from './walk.mjs';
 
 // Every environment variable an app reads must be documented in that app's
-// .env.example, and every documented variable must actually be referenced —
+// .env.example, and every documented variable must actually be referenced -
 // undocumented vars are invisible to anyone setting up the repo, and stale
 // docs rot into misinformation. Scans import.meta.env/process.env/fileEnv
 // member access plus viteEnv.d.ts declarations, per app workspace.
@@ -12,7 +12,7 @@ import { walk } from './walk.mjs';
 const ROOT = resolveRootArg();
 const APPS_DIR = path.join(ROOT, 'apps');
 
-// Vite builtins and Node conventions — never documented in .env.example.
+// Vite builtins and Node conventions - never documented in .env.example.
 const BUILTIN_VARS = new Set([
   'DEV',
   'PROD',
@@ -28,7 +28,7 @@ const ENV_ASSIGNMENT = /\bprocess\.env\.([A-Z][A-Z0-9_]*)\s*=(?!=)/g;
 const VITE_DECLARATION = /\breadonly\s+(VITE_[A-Z0-9_]+)\??:/g;
 const ENV_EXAMPLE_KEY = /^\s*#?\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/;
 
-// Specs are test scaffolding, not shipped config surface — they may read
+// Specs are test scaffolding, not shipped config surface - they may read
 // env vars (.env fixtures, process.env setup) that need no documentation.
 function isScannableSource(file) {
   return (
@@ -39,7 +39,7 @@ function isScannableSource(file) {
 }
 
 // Vars vite.config assigns itself (e.g. PORTFOLIO_ROOT for its plugins)
-// are plumbing, not configuration — never documented. Only the config
+// are plumbing, not configuration - never documented. Only the config
 // file counts: spec files legitimately assign process.env in test setup.
 function configAssignedVars(appDir) {
   const assigned = new Set();

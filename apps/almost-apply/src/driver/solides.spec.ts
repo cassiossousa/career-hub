@@ -13,7 +13,7 @@ import {
 } from '../specHelpers';
 import { runSolidesFill } from './solides';
 
-// jscpd:ignore-start — jest.mock must live in each spec file (hoisted per-module).
+// jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
 jest.mock('wxt/browser', () => ({
   browser: {
     runtime: {
@@ -107,7 +107,7 @@ async function drive(active: ActiveFill): Promise<void> {
   await run;
 }
 
-describe('runSolidesFill — login wall', () => {
+describe('runSolidesFill - login wall', () => {
   it('reports a login blocker and never touches the form', async () => {
     window.history.pushState({}, '', '/login');
     const submitSpy = jest.fn();
@@ -131,7 +131,7 @@ describe('runSolidesFill — login wall', () => {
   });
 });
 
-describe('runSolidesFill — wizard flow', () => {
+describe('runSolidesFill - wizard flow', () => {
   it('fills each page, advances, and stops before the submit page', async () => {
     const submitSpy = jest.fn();
     wireThreePageWizard(submitSpy);
@@ -159,7 +159,7 @@ describe('runSolidesFill — wizard flow', () => {
   });
 });
 
-describe('runSolidesFill — bounds and fallbacks', () => {
+describe('runSolidesFill - bounds and fallbacks', () => {
   it('stops after MAX_PAGES when the wizard never ends', async () => {
     document.body.innerHTML = `
       <form>

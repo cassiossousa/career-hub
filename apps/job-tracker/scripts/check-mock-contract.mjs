@@ -80,7 +80,7 @@ for (const file of walk(MOCKS_DIR)) {
 
 if (handlers.length === 0) {
   console.error(
-    'check-mock-contract: no MSW handlers found — scanner is broken or the mocks moved.',
+    'check-mock-contract: no MSW handlers found - scanner is broken or the mocks moved.',
   );
   process.exit(1);
 }
@@ -102,5 +102,5 @@ if (unknown.length > 0) {
 }
 
 console.log(
-  `check-mock-contract: OK — ${handlers.length} MSW handlers all match contract/openapi.json routes.`,
+  `check-mock-contract: OK - ${handlers.length} MSW handlers all match contract/openapi.json routes.`,
 );

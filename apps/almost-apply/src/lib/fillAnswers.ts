@@ -13,7 +13,7 @@ function matchSlotIfPresent(text: string): string | null {
 }
 
 /** Canonical slot for a DOM field: human-facing label first, machine key
- * only as fallback — ids like "habilidade-nome" would otherwise hijack
+ * only as fallback - ids like "habilidade-nome" would otherwise hijack
  * full_name. */
 function slotForField(field: DomField): string | null {
   return (

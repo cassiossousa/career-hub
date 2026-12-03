@@ -31,7 +31,7 @@ const DIST_ASSETS = path.join(APP_ROOT, 'dist', 'assets');
 const BASELINE_FILE = path.join(APP_ROOT, '.bundle-baseline.json');
 const UPDATE_BASELINE = args.includes('--update-baseline');
 
-// Budgets are gzip sizes — what actually ships over the wire.
+// Budgets are gzip sizes - what actually ships over the wire.
 const BUDGETS = [
   {
     key: 'js',
@@ -52,7 +52,7 @@ const BUDGETS = [
 const DELTA_LIMIT_BYTES = 5 * 1024;
 
 if (!statSync(DIST_ASSETS, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error(`${appDir}: dist/assets not found — run build first.`);
+  console.error(`${appDir}: dist/assets not found - run build first.`);
   process.exit(1);
 }
 
@@ -109,7 +109,7 @@ for (const budget of BUDGETS) {
   } else {
     console.log(
       `${appDir} ${budget.label} bundle: ${totalKb} kB gzipped ` +
-        `(limit ${limitKb} kB) — OK`,
+        `(limit ${limitKb} kB) - OK`,
     );
   }
 }
@@ -131,13 +131,13 @@ if (existsSync(BASELINE_FILE)) {
     } else if (delta > 0) {
       console.log(
         `${appDir} ${budget.label} bundle grew ` +
-          `${(delta / 1024).toFixed(1)} kB vs baseline — within tolerance.`,
+          `${(delta / 1024).toFixed(1)} kB vs baseline - within tolerance.`,
       );
     }
   }
 } else {
   console.log(
-    `${appDir}: no .bundle-baseline.json — record one with ` +
+    `${appDir}: no .bundle-baseline.json - record one with ` +
       `--update-baseline.`,
   );
 }

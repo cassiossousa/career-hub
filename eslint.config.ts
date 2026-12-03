@@ -16,13 +16,13 @@ import testingLibrary from 'eslint-plugin-testing-library';
 import tseslint from 'typescript-eslint';
 
 const STORAGE_MESSAGE =
-  'Use storageGetItem/storageSetItem from app/storage — raw Web Storage throws when disabled.';
+  'Use storageGetItem/storageSetItem from app/storage - raw Web Storage throws when disabled.';
 
 const BANNED_FIELD_WRAPPER_SELECTOR = {
   selector:
     "JSXOpeningElement[name.name='RequiredField'], JSXOpeningElement[name.name='NullableField']",
   message:
-    'RequiredField/NullableField are banned — use EntryField (required prop, emptyToNull for nullable values) or BoundFields req/nul/num spec flags.',
+    'RequiredField/NullableField are banned - use EntryField (required prop, emptyToNull for nullable values) or BoundFields req/nul/num spec flags.',
 };
 
 const APP_SOURCE_FILES = [
@@ -34,7 +34,7 @@ const eslintConfig = defineConfig([
   ...tseslint.configs.recommended,
   {
     // Register every plugin globally so `<plugin>/*` eslint-disable
-    // directives resolve in any file — including zones where a plugin's
+    // directives resolve in any file - including zones where a plugin's
     // rules are intentionally scoped (e2e, specs, test helpers). Without
     // this, a disable comment outside a plugin's files scope fails with
     // "Definition for rule ... was not found".
@@ -71,7 +71,7 @@ const eslintConfig = defineConfig([
       'apps/*/src/services/**',
       'apps/*/src/**/*.spec.ts',
       'apps/*/src/test/**',
-      // testkit is the packages/ equivalent of the excluded test helpers —
+      // testkit is the packages/ equivalent of the excluded test helpers -
       // its fs walkers take caller-supplied scan roots by design.
       'packages/*/testkit/**',
     ],
@@ -83,7 +83,7 @@ const eslintConfig = defineConfig([
   {
     files: APP_SOURCE_FILES,
     ...eslintReact.configs['recommended-type-checked'],
-    // Plugin is registered globally above — redeclaring it here is a
+    // Plugin is registered globally above - redeclaring it here is a
     // "Cannot redefine plugin" config error.
     plugins: {},
   },
@@ -130,7 +130,7 @@ const eslintConfig = defineConfig([
             {
               name: '@mui/icons-material',
               message:
-                'Use direct path imports, e.g. @mui/icons-material/Check — the root import pulls the entire icon pack into the bundle.',
+                'Use direct path imports, e.g. @mui/icons-material/Check - the root import pulls the entire icon pack into the bundle.',
             },
           ],
         },
@@ -139,7 +139,7 @@ const eslintConfig = defineConfig([
   },
   {
     // Spec calibration, not exemption: the rules stay on but thresholds are
-    // relaxed for test ergonomics — arrange/act/assert callbacks run longer
+    // relaxed for test ergonomics - arrange/act/assert callbacks run longer
     // and fixture literals repeat intentionally rather than being abstracted.
     // Same direction mainstream presets take (@vllnt/eslint-config and
     // theodrosyimer/eslint-config relax these rules for *.test/*.spec;
@@ -155,7 +155,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // Repo tooling scripts get the same complexity brakes as app source —
+    // Repo tooling scripts get the same complexity brakes as app source -
     // gate scripts rot silently without them. sonarjs is registered
     // globally; core rules need no plugins. .spec.mjs files are included
     // on purpose.
@@ -204,7 +204,7 @@ const eslintConfig = defineConfig([
     plugins: {},
   },
   {
-    // Testing Library discipline on unit specs only — e2e specs drive a real
+    // Testing Library discipline on unit specs only - e2e specs drive a real
     // browser via Playwright and must not be held to RTL query rules.
     files: [
       'apps/*/src/**/*.spec.ts',
@@ -288,7 +288,7 @@ const eslintConfig = defineConfig([
   },
   {
     // Specs and e2e must not re-declare production parsing/business-rule
-    // patterns — import the constant from source instead (AGENTS.md §2).
+    // patterns - import the constant from source instead (AGENTS.md §2).
     files: ['**/*.spec.ts', '**/*.spec.tsx', 'apps/*/e2e/**/*.ts'],
     rules: {
       'no-restricted-syntax': [
@@ -296,12 +296,12 @@ const eslintConfig = defineConfig([
         {
           selector: 'VariableDeclarator > Literal[regex]',
           message:
-            "Don't re-declare parsing/business-rule patterns in tests — import the constant from source.",
+            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
         },
         {
           selector: 'VariableDeclarator > NewExpression[callee.name="RegExp"]',
           message:
-            "Don't re-declare parsing/business-rule patterns in tests — import the constant from source.",
+            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
         },
         BANNED_FIELD_WRAPPER_SELECTOR,
       ],
@@ -328,12 +328,12 @@ const eslintConfig = defineConfig([
         {
           selector: 'VariableDeclarator > Literal[regex]',
           message:
-            "Don't re-declare parsing/business-rule patterns in tests — import the constant from source.",
+            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
         },
         {
           selector: 'VariableDeclarator > NewExpression[callee.name="RegExp"]',
           message:
-            "Don't re-declare parsing/business-rule patterns in tests — import the constant from source.",
+            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
         },
         BANNED_FIELD_WRAPPER_SELECTOR,
       ],
@@ -341,7 +341,7 @@ const eslintConfig = defineConfig([
   },
   {
     // The storage spec must touch raw Web Storage to simulate disabled/quota
-    // storage — that failure path is untestable through the wrapper itself.
+    // storage - that failure path is untestable through the wrapper itself.
     files: ['apps/*/src/app/storage.spec.ts'],
     rules: { 'no-restricted-syntax': 'off' },
   },
@@ -354,13 +354,13 @@ const eslintConfig = defineConfig([
     rules: { 'check-file/filename-naming-convention': 'off' },
   },
   {
-    // Package entry points are the package's public API surface — re-export
+    // Package entry points are the package's public API surface - re-export
     // barrels are the intended pattern there, unlike inside app source.
     files: ['packages/*/**/index.ts'],
     rules: { 'no-barrel-files/no-barrel-files': 'off' },
   },
   {
-    // .cjs files are CommonJS by definition — require() is the module system,
+    // .cjs files are CommonJS by definition - require() is the module system,
     // not an import-style violation.
     files: ['**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
@@ -371,14 +371,14 @@ const eslintConfig = defineConfig([
     '**/.vercel/**',
     '**/.stryker-tmp/**',
     '**/coverage/**',
-    // Generated MSW worker — not hand-written source.
+    // Generated MSW worker - not hand-written source.
     'apps/*/public/**',
-    // WXT-generated dirs — not hand-written source.
+    // WXT-generated dirs - not hand-written source.
     'apps/almost-apply/.output/**',
     'apps/almost-apply/.wxt/**',
-    // Generated from the backend OpenAPI spec — do not hand-edit.
+    // Generated from the backend OpenAPI spec - do not hand-edit.
     'apps/job-tracker/src/services/api/generated/**',
-    // Playwright output dirs — gitignored artifacts, not source. ESLint does
+    // Playwright output dirs - gitignored artifacts, not source. ESLint does
     // not read .gitignore, so they must be ignored explicitly or `npm run
     // lint` fails on minified report bundles after any e2e run.
     '**/playwright-report/**',

@@ -55,7 +55,7 @@ function rowChanged(
 }
 
 /**
- * Diffs draft rows against the server facts. Rows are matched by key — the
+ * Diffs draft rows against the server facts. Rows are matched by key - the
  * backend upserts on key, so a renamed key naturally becomes delete + create.
  * Rows with a blank key and blank value are ignored (untouched add-row slots);
  * any other incomplete row is reported via `findFactRowError` before saving.

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 // Regenerates visual-regression baselines for BOTH canonical environments:
 //   1. host platform (win32 locally) via `playwright test visual --update-snapshots`
-//   2. linux inside mcr.microsoft.com/playwright:v1.65.1-noble — the same image
+//   2. linux inside mcr.microsoft.com/playwright:v1.65.1-noble - the same image
 //      CI's e2e job runs in (baselines are only valid in their environment).
 // See AGENTS.md §3 for the baseline rules.
 //
@@ -103,7 +103,7 @@ async function regenerateLinuxBaselines() {
       'cd /src && npm ci --ignore-scripts && npx playwright test --config apps/professional-portfolio/playwright.config.ts visual --update-snapshots',
     ]);
 
-    // Pull only the linux-suffixed snapshots back — win32 files inside the
+    // Pull only the linux-suffixed snapshots back - win32 files inside the
     // container are the committed copies and must not be overwritten.
     const tmp = mkdtempSync(join(tmpdir(), 'visual-baselines-'));
     try {

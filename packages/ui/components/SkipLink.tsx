@@ -2,7 +2,7 @@ import { Box } from '@mui/material';
 import type { MouseEvent } from 'react';
 
 export interface SkipLinkProps {
-  /** Hash target, e.g. `#main-content` — the element must exist and be focusable (`tabIndex={-1}`). */
+  /** Hash target, e.g. `#main-content` - the element must exist and be focusable (`tabIndex={-1}`). */
   href: string;
   label: string;
 }

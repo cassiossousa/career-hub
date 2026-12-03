@@ -11,7 +11,7 @@ import { SOLIDES_STEPS } from './solidesWizard';
 type ApplyFormField = ApplyRun['formFields'][number];
 
 /**
- * Every value below is synthetic and randomized per call — e2e fixtures must
+ * Every value below is synthetic and randomized per call - e2e fixtures must
  * never carry real PII (names, CPF, birth date, contacts, demographics), and
  * real data lives only in the job-tracker-api database via the API.
  * Generators live in `src/lib/fakeIdentity.ts` (unit-tested there).
@@ -63,7 +63,7 @@ const LAST_NAMES = [
   'Teixeira',
   'Vieira',
 ] as const;
-// Only cities that exist as options in the wizard's "Cidade" combobox —
+// Only cities that exist as options in the wizard's "Cidade" combobox -
 // the engine partial-matches 'City, UF' slots onto bare city options.
 const CITIES = [
   'São Paulo, SP',
@@ -155,7 +155,7 @@ export function makeFillPlan(run: ApplyRun, applyUrl: string): ApplyFillPlan {
 }
 
 /**
- * Synthetic profile photo for the wizard's file input — a valid 1x1 PNG,
+ * Synthetic profile photo for the wizard's file input - a valid 1x1 PNG,
  * far under the 2MB cap. Photos are sensitive PII: this is a generated
  * placeholder, never a real image. Specs attach it via setInputFiles to
  * simulate the human, since file inputs are deliberately human-owned.

@@ -99,7 +99,7 @@ function MatchBreakdown({ result }: { result: MatchResult }) {
           sx={{ display: 'block' }}
         >
           {messages.match.baseline[result.baseline.kind]}
-          {baselineLocale ? ` · ${baselineLocale}` : ''}
+          {baselineLocale ? ` | ${baselineLocale}` : ''}
         </Typography>
       </Box>
 
@@ -234,7 +234,7 @@ function MatchBreakdown({ result }: { result: MatchResult }) {
                     }
                   />
                   <Typography variant="caption" color="text.secondary">
-                    {req.score}% ·{' '}
+                    {req.score}% |{' '}
                     {messages.match.weightShort.replace(
                       '{weight}',
                       String(req.weight),

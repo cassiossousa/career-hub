@@ -58,7 +58,7 @@ export type ApplyRun = Wire<Schemas['ApplyRunResponse']>;
 
 export type ApplyRunListPage = Wire<Schemas['ApplyRunListResponse']>;
 
-/** GET /api/apply-runs/{id}/fill-plan — extension + copy-paste payload. */
+/** GET /api/apply-runs/{id}/fill-plan - extension + copy-paste payload. */
 export type ApplyFillPlan = Wire<Schemas['ApplyFillPlanResponse']>;
 
 export type ApplyFormField = Wire<Schemas['ApplyFormFieldResponse']>;

@@ -13,15 +13,15 @@ const ptBR: Translation = {
     apply: 'Candidatar',
     settings: 'Configurações',
     ingestion: 'Ingestão',
-    switchToEnglish: 'EN — Mudar para Inglês',
-    switchToPortuguese: 'PT — Mudar para Português',
+    switchToEnglish: 'EN - Mudar para Inglês',
+    switchToPortuguese: 'PT - Mudar para Português',
     addJob: 'Adicionar Vaga',
     menu: 'Abrir menu de navegação',
     mainNav: 'Navegação principal',
     skipToContent: 'Pular para o conteúdo',
     mockData: 'Dados simulados',
-    mockDataOn: 'Ativado — dados falsos',
-    mockDataOff: 'Desativado — API real',
+    mockDataOn: 'Ativado - dados falsos',
+    mockDataOff: 'Desativado - API real',
     switchToDarkMode: 'Mudar para modo escuro',
     switchToLightMode: 'Mudar para modo claro',
   },
@@ -149,7 +149,7 @@ const ptBR: Translation = {
     },
     weightShort: 'p{weight}',
     scoreMeaning:
-      'Parcela dos requisitos desta vaga que seu currículo cobre — quanto maior, melhor.',
+      'Parcela dos requisitos desta vaga que seu currículo cobre - quanto maior, melhor.',
     moreTerms: '+{count} a mais',
     tiers: {
       proven: 'Comprovado',
@@ -192,7 +192,7 @@ const ptBR: Translation = {
     submitting: 'Adicionando...',
     salaryOrder: 'O salário mínimo não pode ser maior que o salário máximo.',
     duplicateWarning:
-      'Já existe uma vaga com esta empresa e título — verifique duplicatas antes de adicionar.',
+      'Já existe uma vaga com esta empresa e título - verifique duplicatas antes de adicionar.',
   },
 
   applications: {
@@ -269,7 +269,7 @@ const ptBR: Translation = {
       save: 'Salvar alterações',
     },
     coverLetter: {
-      empty: 'Nenhuma carta de apresentação ainda — escreva uma abaixo.',
+      empty: 'Nenhuma carta de apresentação ainda - escreva uma abaixo.',
       locale: 'Idioma',
       subject: 'Assunto',
       body: 'Texto',
@@ -368,7 +368,7 @@ const ptBR: Translation = {
     locked:
       'Este currículo está bloqueado porque a candidatura já foi enviada.',
     lockedError:
-      'Este currículo não pode mais ser editado — a candidatura já foi enviada.',
+      'Este currículo não pode mais ser editado - a candidatura já foi enviada.',
     addItem: 'Adicionar item',
     preview: {
       title: 'Pré-visualização',
@@ -474,7 +474,7 @@ const ptBR: Translation = {
       tailorButton: 'Pré-visualizar rascunho de IA',
       draftTitle: 'Rascunho adaptado por IA (não salvo)',
       draftNote:
-        'Esta é uma pré-visualização — nada é salvo até você pressionar Salvar. Carregar o rascunho substitui o conteúdo do editor.',
+        'Esta é uma pré-visualização - nada é salvo até você pressionar Salvar. Carregar o rascunho substitui o conteúdo do editor.',
       guardPassed: 'Rascunho passou nas verificações de fabricação',
       guardFailed: 'Rascunho falhou nas verificações de fabricação',
       violations: 'Violações',
@@ -486,7 +486,7 @@ const ptBR: Translation = {
   portfolio: {
     title: 'Portfólio',
     noDocumentForLocale:
-      'Ainda não há documento em {locale} — preencha os dados básicos abaixo para criá-lo.',
+      'Ainda não há documento em {locale} - preencha os dados básicos abaixo para criá-lo.',
     locale: 'Idioma do documento',
     sections: {
       basics: 'Dados básicos',
@@ -510,7 +510,7 @@ const ptBR: Translation = {
     skillColumn: 'Habilidade',
     groupColumn: 'Grupo',
     addSkill: 'Adicionar habilidade',
-    empty: 'Nenhuma habilidade ainda — adicione a primeira.',
+    empty: 'Nenhuma habilidade ainda - adicione a primeira.',
     nameRequired: 'Toda habilidade salva precisa de um nome.',
     duplicateName: 'Os nomes das habilidades devem ser únicos.',
     save: 'Salvar Habilidades',
@@ -526,7 +526,7 @@ const ptBR: Translation = {
     groupNameColumn: 'Nome',
     groupSkillsColumn: 'Habilidades',
     addGroup: 'Adicionar grupo',
-    groupsEmpty: 'Nenhum grupo ainda — adicione o primeiro.',
+    groupsEmpty: 'Nenhum grupo ainda - adicione o primeiro.',
     groupNameRequired: 'Todo grupo salvo precisa de um nome.',
     invalidGroupName:
       'Nomes de grupo devem usar letras minúsculas, números e hífens (ex.: front-end).',
@@ -544,7 +544,7 @@ const ptBR: Translation = {
     valueColumn: 'Resposta',
     sensitivityColumn: 'Sensibilidade',
     addFact: 'Adicionar dado',
-    empty: 'Nenhum dado ainda — adicione a primeira resposta.',
+    empty: 'Nenhum dado ainda - adicione a primeira resposta.',
     save: 'Salvar Dados',
     keyRequired: 'Todo dado precisa de uma chave.',
     invalidKey:
@@ -571,19 +571,19 @@ const ptBR: Translation = {
     title: 'Fila de candidaturas',
     allStatuses: 'Todos os status',
     empty:
-      'Nenhuma execução ainda — enfileire a partir de uma candidatura salva.',
+      'Nenhuma execução ainda - enfileire a partir de uma candidatura salva.',
     reviewTitle: 'Revisão de candidatura',
     notFound: 'Execução de candidatura não encontrada.',
     almostApply: 'Quase candidatura',
-    almostApplying: 'Preparando…',
+    almostApplying: 'Preparando...',
     status: {
       queued: 'Na fila',
       inspecting: 'Inspecionando',
       ready_for_review: 'Pronta para revisão',
       approved: 'Aprovada',
       awaiting_fill: 'Aguardando extensão',
-      filling: 'Preenchendo…',
-      filled: 'Preenchida — pronta para envio',
+      filling: 'Preenchendo...',
+      filled: 'Preenchida - pronta para envio',
       submitted: 'Enviada',
       failed: 'Falhou',
       skipped: 'Ignorada',
@@ -639,11 +639,11 @@ const ptBR: Translation = {
       latestRun: 'Última execução automática',
       viewRun: 'Revisar execução',
       approveHint:
-        'Aprovar confirma suas respostas — você ainda envia a candidatura no site do empregador.',
+        'Aprovar confirma suas respostas - você ainda envia a candidatura no site do empregador.',
       approvedHint:
         'Envie a candidatura no site do empregador e depois marque como enviada aqui.',
       genericNotice:
-        'Não foi possível ler o formulário do empregador — esta é uma lista genérica. Copie cada resposta para a candidatura real e marque como enviada.',
+        'Não foi possível ler o formulário do empregador - esta é uma lista genérica. Copie cada resposta para a candidatura real e marque como enviada.',
       tailoringTitle: 'Sugestões de adequação',
       tailoringHint:
         'Sobreposição de palavras-chave entre esta vaga e o currículo enviado. Enfatize os termos correspondentes e revise os requisitos não atendidos antes de aprovar.',
@@ -652,10 +652,10 @@ const ptBR: Translation = {
         'Entrega esta execução à extensão Almost Apply, que preenche o formulário do empregador no seu navegador logado e para antes do envio.',
       openApplication: 'Abrir candidatura',
       awaitingFillHint:
-        'Aguardando a extensão Almost Apply — abra a candidatura e inicie o preenchimento no popup da extensão.',
-      fillingHint: 'A extensão está preenchendo o formulário de candidatura…',
+        'Aguardando a extensão Almost Apply - abra a candidatura e inicie o preenchimento no popup da extensão.',
+      fillingHint: 'A extensão está preenchendo o formulário de candidatura...',
       filledHint:
-        'O formulário foi preenchido — revise no site do empregador, envie você mesmo e depois marque como enviada aqui.',
+        'O formulário foi preenchido - revise no site do empregador, envie você mesmo e depois marque como enviada aqui.',
     },
   },
 
@@ -679,7 +679,7 @@ const ptBR: Translation = {
   ingestion: {
     title: 'Ingestão de vagas',
     runAll: 'Executar todas as fontes',
-    running: 'Executando…',
+    running: 'Executando...',
     jobsBySource: 'Vagas por fonte',
     runsTitle: 'Execuções recentes',
     noRuns: 'Nenhuma execução de ingestão ainda.',
@@ -731,7 +731,7 @@ const ptBR: Translation = {
     },
     errors: {
       unauthorized:
-        'A API rejeitou a requisição — a chave de API está ausente ou é inválida. Verifique a configuração de ambiente local.',
+        'A API rejeitou a requisição - a chave de API está ausente ou é inválida. Verifique a configuração de ambiente local.',
       unreachable:
         'Não foi possível alcançar o servidor da API. Verifique se ele está em execução.',
     },

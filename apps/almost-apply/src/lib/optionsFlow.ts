@@ -39,7 +39,7 @@ export function describeConnectionError(
   apiBaseUrl: string,
 ): string {
   if (err instanceof TypeError) {
-    return `Cannot reach ${apiBaseUrl} — check the URL and that Site access is granted for its origin.`;
+    return `Cannot reach ${apiBaseUrl} - check the URL and that Site access is granted for its origin.`;
   }
   return err instanceof Error ? err.message : String(err);
 }

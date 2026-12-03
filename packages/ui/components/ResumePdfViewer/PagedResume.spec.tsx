@@ -64,7 +64,7 @@ describe('PagedResume rendering', () => {
 
     const pages = document.querySelectorAll('.resume-print-page');
     expect(pages.length).toBeGreaterThan(1);
-    // The section title renders once — continuations use the bare variant.
+    // The section title renders once - continuations use the bare variant.
     expect(document.body.textContent.match(/Experience/g) ?? []).toHaveLength(
       1,
     );

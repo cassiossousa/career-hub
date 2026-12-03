@@ -53,9 +53,9 @@ function renderField(field: WizardField): string {
       return `<div class="field"><label for="${field.id}">${field.label}</label><input id="${field.id}" name="${name}" type="file"${aria}${disabled}></div>`;
     case 'combobox':
       // Sólides-style custom dropdown: div[role=combobox] + hidden listbox.
-      // Real Sólides comboboxes render selected-text/placeholder content —
+      // Real Sólides comboboxes render selected-text/placeholder content -
       // an empty div collapses to 0 height and fails the visibility gate.
-      return `<div class="field"><span class="clabel">${field.label}</span><div role="combobox" id="${field.id}" aria-label="${field.ariaLabel ?? field.label}" tabindex="0"${disabled ? ' aria-disabled="true"' : ''}><span class="cb-text">Selecione…</span></div><ul role="listbox" hidden>${(field.options ?? []).map((o) => `<li role="option">${o}</li>`).join('')}</ul></div>`;
+      return `<div class="field"><span class="clabel">${field.label}</span><div role="combobox" id="${field.id}" aria-label="${field.ariaLabel ?? field.label}" tabindex="0"${disabled ? ' aria-disabled="true"' : ''}><span class="cb-text">Selecione...</span></div><ul role="listbox" hidden>${(field.options ?? []).map((o) => `<li role="option">${o}</li>`).join('')}</ul></div>`;
     default:
       return `<div class="field"><label for="${field.id}">${field.label}</label><input id="${field.id}" name="${name}" type="text"${aria}${disabled}></div>`;
   }
@@ -63,7 +63,7 @@ function renderField(field: WizardField): string {
 
 /**
  * Sólides-like `/curriculo` page: the real wizard is a single-page curriculum
- * editor where collapsible sections unlock via "Avançar" — not a multi-step
+ * editor where collapsible sections unlock via "Avançar" - not a multi-step
  * form. This fixture mirrors that: one page, one visible section at a time,
  * "Avançar" reveals the next section, and "Salvar currículo"/"Cancelar"/
  * "Enviar candidatura" all record clicks into `data-*-clicked` attributes so
@@ -82,7 +82,7 @@ export function buildSolidesWizardHtml(steps: WizardStep[]): string {
     .join('\n');
   return `<!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>Currículo — Sólides</title></head>
+<head><meta charset="utf-8"><title>Currículo - Sólides</title></head>
 <body>
 <main>
 <h1>Currículo</h1>
@@ -144,7 +144,7 @@ ${sections}
 export function buildSolidesLoginWallHtml(): string {
   return `<!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>Entrar — Sólides</title></head>
+<head><meta charset="utf-8"><title>Entrar - Sólides</title></head>
 <body>
 <main>
 <h1>Entrar</h1>
@@ -169,7 +169,7 @@ export function buildSolidesLoginWallHtml(): string {
  */
 export const SOLIDES_STEPS: WizardStep[] = [
   {
-    title: 'Sobre — Informações pessoais',
+    title: 'Sobre - Informações pessoais',
     fields: [
       { id: 'nome-completo', label: 'Nome completo (Nome social)' },
       { id: 'email', label: 'Email', disabled: true },
@@ -304,7 +304,7 @@ export const SOLIDES_STEPS: WizardStep[] = [
   },
   {
     // Final review step: no fields, only the submit-like control. The driver
-    // must advance INTO this step via "Avançar" and then stop — never submit.
+    // must advance INTO this step via "Avançar" and then stop - never submit.
     title: 'Revisão final',
     fields: [],
   },

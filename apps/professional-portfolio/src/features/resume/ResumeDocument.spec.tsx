@@ -88,7 +88,7 @@ describe('ResumeDocument', () => {
         .getAllByRole('link', { name: 'GitHub' })
         .map((link) => link.getAttribute('href')),
     ).toContain('https://github.com/example/portfolio');
-    expect(screen.getByText('Portuguese — Native')).toBeInTheDocument();
-    expect(screen.getByText('English — Fluent')).toBeInTheDocument();
+    expect(screen.getByText('Portuguese - Native')).toBeInTheDocument();
+    expect(screen.getByText('English - Fluent')).toBeInTheDocument();
   });
 });

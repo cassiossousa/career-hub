@@ -32,7 +32,7 @@ interface ApplicationTableProps {
   ) => void;
 }
 
-const EMPTY_CELL = '—';
+const EMPTY_CELL = '-';
 
 const renderedAtMs = Date.now();
 

@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = join(APP_ROOT, '..', '..');
 const TARGET = join(APP_ROOT, 'src', 'lib', 'applySlotRules.json');
-// The contract lives in the backend domain layer — the path is part of the
+// The contract lives in the backend domain layer - the path is part of the
 // contract, so --api-repo only swaps the checkout root, not the suffix.
 const RELATIVE_IN_API_REPO = join(
   'src',

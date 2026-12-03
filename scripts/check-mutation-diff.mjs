@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Mutation-tests the sources a workspace changed vs origin/main. The diff
- * gate only covers changed files — run via `check:mutate:diff`.
+ * gate only covers changed files - run via `check:mutate:diff`.
  *
  * `git diff` runs in the current working directory, so invoke from inside
  * the repo (or a fixture repo, for tests). `--dry-run` prints the resolved
@@ -27,7 +27,7 @@ const changedFiles = execFileSync(
       !file.endsWith('.d.ts') &&
       !/\.(test|spec)\.(ts|tsx)$/.test(file),
   )
-  // Stryker runs with the workspace dir as its working directory — strip
+  // Stryker runs with the workspace dir as its working directory - strip
   // the repo-root-relative prefix git reports down to that dir.
   .map((file) => file.slice(`${workspaceDir}/`.length));
 

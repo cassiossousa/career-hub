@@ -29,7 +29,7 @@ export interface TranslationProviderProps<TMessages> {
 }
 
 // Each app mounts at most one provider per page, so a single module-level
-// context is safe; `never` erases the per-app message type at the boundary —
+// context is safe; `never` erases the per-app message type at the boundary -
 // useTranslation<TMessages> restores it for consumers.
 const TranslationContext = createContext<TranslationContextValue<never> | null>(
   null,

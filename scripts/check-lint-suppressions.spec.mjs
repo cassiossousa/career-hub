@@ -1,4 +1,4 @@
-// Tests for scripts/check-lint-suppressions.mjs — run with
+// Tests for scripts/check-lint-suppressions.mjs - run with
 // `node --test scripts/check-lint-suppressions.spec.mjs`.
 import assert from 'node:assert/strict';
 import test from 'node:test';

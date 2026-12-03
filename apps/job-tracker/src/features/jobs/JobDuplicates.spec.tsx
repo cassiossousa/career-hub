@@ -25,6 +25,6 @@ describe('JobDuplicates', () => {
       await screen.findByText('Possible duplicate postings'),
     ).toBeInTheDocument();
     // Job ids resolve against the fetched jobs page when available.
-    await screen.findAllByText(/—/);
+    await screen.findAllByText(/-/);
   });
 });

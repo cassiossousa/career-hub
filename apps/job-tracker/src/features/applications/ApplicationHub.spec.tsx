@@ -19,7 +19,7 @@ async function linkExistingContact(user: User) {
 
 async function renderEmptyCoverLetter() {
   renderHub('2', 'coverLetter');
-  await screen.findByText('No cover letter yet — write one below.');
+  await screen.findByText('No cover letter yet - write one below.');
 }
 
 async function typeCoverLetterBody(user: User) {
@@ -101,7 +101,7 @@ describe('ApplicationHub', () => {
   it('shows the cover letter body for applications that have one', async () => {
     renderHub('1', 'coverLetter');
     expect(
-      await screen.findByDisplayValue(/Frontend Developer — Cassio Sousa/),
+      await screen.findByDisplayValue(/Frontend Developer - Cassio Sousa/),
     ).toBeInTheDocument();
     expect(
       screen.getByDisplayValue(/I am excited to apply/),
@@ -193,7 +193,7 @@ describe('ApplicationHub', () => {
       screen.getByRole('button', { name: 'Schedule interview' }),
     );
 
-    expect(await screen.findByText(/Technical · 45 min/)).toBeInTheDocument();
+    expect(await screen.findByText(/Technical | 45 min/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() => {
       expect(
@@ -284,7 +284,7 @@ describe('ApplicationHub', () => {
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() => {
       expect(
-        screen.getByText('No cover letter yet — write one below.'),
+        screen.getByText('No cover letter yet - write one below.'),
       ).toBeInTheDocument();
     });
   });

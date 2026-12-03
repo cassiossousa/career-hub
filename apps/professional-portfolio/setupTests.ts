@@ -6,7 +6,7 @@ import { TextDecoder, TextEncoder } from 'node:util';
 Object.assign(globalThis, { TextDecoder, TextEncoder });
 
 // content.ts resolves committed MDX from PORTFOLIO_ROOT (repo root). Jest's
-// cwd is the app dir — and under Stryker a sandbox dir nested inside it —
+// cwd is the app dir - and under Stryker a sandbox dir nested inside it -
 // so walk up to the package.json that declares workspaces rather than
 // counting ../.. levels.
 function findRepoRoot(start: string): string {

@@ -100,7 +100,7 @@ test.describe('almost-apply fill flow', () => {
     const disabilityOther =
       slots.disability_status === 'Sim' ? 'deficiencia-Não' : 'deficiencia-Sim';
     // 'Cidade' combobox options are bare city names; the location slot is
-    // 'City, UF' — the engine partial-matches and picks the city option.
+    // 'City, UF' - the engine partial-matches and picks the city option.
     const cityOption = (slots.location ?? '').split(',')[0]?.trim() ?? '';
 
     const popup = await extensionContext.newPage();
@@ -119,7 +119,7 @@ test.describe('almost-apply fill flow', () => {
     await wizardPage.goto(SOLIDES_WIZARD_URL);
     await wizardPage.waitForLoadState();
 
-    // The human attaches the profile photo — file inputs are never
+    // The human attaches the profile photo - file inputs are never
     // auto-filled. Simulate the attachment while the driver works.
     await wizardPage.setInputFiles('#foto', {
       name: 'foto.png',
@@ -128,7 +128,7 @@ test.describe('almost-apply fill flow', () => {
     });
 
     // The driver walks sections with ~1s settle delays; combobox fills add
-    // ~1s each — allow generous headroom.
+    // ~1s each - allow generous headroom.
     const report = await waitForLastReport(api, (r) => r.done === true, 90_000);
     expect(report?.pageCount).toBe(SOLIDES_STEPS.length);
     expect(report?.filled.map((f) => f.key)).toEqual(
@@ -170,7 +170,7 @@ test.describe('almost-apply fill flow', () => {
     expect(values.portfolio).toBe(slots.website);
     expect(values.salario).toBe(slots.salary_expectation);
 
-    // Fields with no backend answer stay empty — critically, the secondary
+    // Fields with no backend answer stay empty - critically, the secondary
     // email must NOT receive the primary address, and sensitive fields the
     // plan cannot answer (RG, CEP, address, CNH, indicação) stay untouched.
     for (const id of [
@@ -209,7 +209,7 @@ test.describe('almost-apply fill flow', () => {
     });
     expect(photoFiles).toBe(1);
 
-    // The driver advanced through "Avançar" into the final review step —
+    // The driver advanced through "Avançar" into the final review step -
     // the last section is visible and holds only the submit-like control.
     const lastStepVisible = await wizardPage.evaluate(() => {
       const steps = document.querySelectorAll('.aa-step');

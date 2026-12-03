@@ -142,7 +142,7 @@ export function ResumeEditor({ embedded = false }: { embedded?: boolean }) {
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {jobSummary?.title ?? `Job #${application.jobId}`}
-            {jobSummary != null && ` — ${jobSummary.company}`}
+            {jobSummary != null && ` - ${jobSummary.company}`}
           </Typography>
         </Stack>
       )}

@@ -60,7 +60,7 @@ if (hits.length === 0) {
   console.log('check-lint-suppressions: clean');
 } else {
   console.error(
-    'Lint/type suppressions found — fix the code, do not silence rules:',
+    'Lint/type suppressions found - fix the code, do not silence rules:',
   );
   for (const hit of hits) {
     console.error(`  ${hit.file}:${hit.line}  ${hit.text}`);

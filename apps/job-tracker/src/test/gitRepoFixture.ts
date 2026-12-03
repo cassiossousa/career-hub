@@ -11,7 +11,7 @@ export interface FixtureRepo {
   dispose: () => void;
 }
 
-/** Throwaway git repo for gate-script specs — never touches the real index. */
+/** Throwaway git repo for gate-script specs - never touches the real index. */
 export function makeFixtureRepo(): FixtureRepo {
   const dir = mkdtempSync(path.join(tmpdir(), 'gate-repo-'));
   const run = (args: string[]) =>

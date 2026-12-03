@@ -39,6 +39,132 @@ function titleForPath(
   return match?.navLabel === undefined ? 'Job Tracker' : match.navLabel(nav);
 }
 
+interface AppBarControlsProps {
+  isMobile: boolean;
+  onMenuToggle: () => void;
+  menuLabel: string;
+  themeMode: 'light' | 'dark';
+  onToggleTheme: () => void;
+  themeLightLabel: string;
+  themeDarkLabel: string;
+  locale: Locale;
+  languageOptions: ReturnType<typeof createLanguageOptions<Locale>>;
+  onLocaleChange: (locale: Locale) => void;
+}
+
+interface HeaderControlsProps {
+  themeMode: 'light' | 'dark';
+  onToggleTheme: () => void;
+  themeLightLabel: string;
+  themeDarkLabel: string;
+  locale: Locale;
+  languageOptions: ReturnType<typeof createLanguageOptions<Locale>>;
+  onLocaleChange: (locale: Locale) => void;
+}
+
+function HeaderControls({
+  themeMode,
+  onToggleTheme,
+  themeLightLabel,
+  themeDarkLabel,
+  locale,
+  languageOptions,
+  onLocaleChange,
+}: HeaderControlsProps) {
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <ThemeModeToggle
+        mode={themeMode}
+        onToggle={onToggleTheme}
+        ariaLabel={themeMode === 'dark' ? themeLightLabel : themeDarkLabel}
+      />
+      <LanguageSwitcher
+        locale={locale}
+        options={languageOptions}
+        onLocaleChange={onLocaleChange}
+      />
+    </Stack>
+  );
+}
+
+const APP_BAR_SX = {
+  bgcolor: 'background.paper',
+  color: 'text.primary',
+  borderBottom: 1,
+  borderColor: 'divider',
+  width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+  marginInlineStart: { md: `${DRAWER_WIDTH}px` },
+} as const;
+
+function LayoutAppBar({
+  isMobile,
+  onMenuToggle,
+  menuLabel,
+  themeMode,
+  onToggleTheme,
+  themeLightLabel,
+  themeDarkLabel,
+  locale,
+  languageOptions,
+  onLocaleChange,
+}: AppBarControlsProps) {
+  return (
+    <AppBar position="fixed" color="inherit" sx={APP_BAR_SX}>
+      <Toolbar>
+        {isMobile && (
+          <IconButton
+            color="inherit"
+            edge="start"
+            onClick={onMenuToggle}
+            aria-label={menuLabel}
+            sx={{ marginInlineEnd: 2 }}
+          >
+            <MenuIcon />
+          </IconButton>
+        )}
+        <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+          Job Tracker
+        </Typography>
+        <HeaderControls
+          themeMode={themeMode}
+          onToggleTheme={onToggleTheme}
+          themeLightLabel={themeLightLabel}
+          themeDarkLabel={themeDarkLabel}
+          locale={locale}
+          languageOptions={languageOptions}
+          onLocaleChange={onLocaleChange}
+        />
+      </Toolbar>
+    </AppBar>
+  );
+}
+
+function LayoutMain({ children }: { children: React.ReactNode }) {
+  return (
+    <Box
+      component="main"
+      id="main-content"
+      tabIndex={-1}
+      sx={{
+        flexGrow: 1,
+        minWidth: 0,
+        p: 3,
+        width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+      }}
+    >
+      <Toolbar />
+      {children}
+    </Box>
+  );
+}
+
+function languageOptionsFor(nav: Translation['navigation']) {
+  return createLanguageOptions<Locale>([
+    { flag: 'us', value: 'en', ariaLabel: nav.switchToEnglish },
+    { flag: 'br', value: 'pt-BR', ariaLabel: nav.switchToPortuguese },
+  ]);
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const theme = useTheme();
@@ -55,85 +181,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  const languageOptions = createLanguageOptions<Locale>([
-    { flag: 'us', value: 'en', ariaLabel: messages.navigation.switchToEnglish },
-    {
-      flag: 'br',
-      value: 'pt-BR',
-      ariaLabel: messages.navigation.switchToPortuguese,
-    },
-  ]);
-
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
   };
+  const nav = messages.navigation;
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <SkipLink
-        href="#main-content"
-        label={messages.navigation.skipToContent}
+      <SkipLink href="#main-content" label={nav.skipToContent} />
+      <LayoutAppBar
+        isMobile={isMobile}
+        onMenuToggle={handleDrawerToggle}
+        menuLabel={nav.menu}
+        themeMode={themeMode}
+        onToggleTheme={toggleThemeMode}
+        themeLightLabel={nav.switchToLightMode}
+        themeDarkLabel={nav.switchToDarkMode}
+        locale={locale}
+        languageOptions={languageOptionsFor(nav)}
+        onLocaleChange={onLocaleChange}
       />
-      <AppBar
-        position="fixed"
-        color="inherit"
-        sx={{
-          bgcolor: 'background.paper',
-          color: 'text.primary',
-          borderBottom: 1,
-          borderColor: 'divider',
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-          marginInlineStart: { md: `${DRAWER_WIDTH}px` },
-        }}
-      >
-        <Toolbar>
-          {isMobile && (
-            <IconButton
-              color="inherit"
-              edge="start"
-              onClick={handleDrawerToggle}
-              aria-label={messages.navigation.menu}
-              sx={{ marginInlineEnd: 2 }}
-            >
-              <MenuIcon />
-            </IconButton>
-          )}
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Job Tracker
-          </Typography>
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <ThemeModeToggle
-              mode={themeMode}
-              onToggle={toggleThemeMode}
-              ariaLabel={
-                themeMode === 'dark'
-                  ? messages.navigation.switchToLightMode
-                  : messages.navigation.switchToDarkMode
-              }
-            />
-            <LanguageSwitcher
-              locale={locale}
-              options={languageOptions}
-              onLocaleChange={onLocaleChange}
-            />
-          </Stack>
-        </Toolbar>
-      </AppBar>
       <Sidebar open={mobileOpen} onClose={handleDrawerToggle} />
-      <Box
-        component="main"
-        id="main-content"
-        tabIndex={-1}
-        sx={{
-          flexGrow: 1,
-          minWidth: 0,
-          p: 3,
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-        }}
-      >
-        <Toolbar />
-        {children}
-      </Box>
+      <LayoutMain>{children}</LayoutMain>
     </Box>
   );
 }

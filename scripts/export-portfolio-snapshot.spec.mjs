@@ -1,4 +1,4 @@
-// Tests for scripts/export-portfolio-snapshot.mjs — run with
+// Tests for scripts/export-portfolio-snapshot.mjs - run with
 // `node --test scripts/export-portfolio-snapshot.spec.mjs`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -11,7 +11,7 @@ test('accepts clean Portuguese and English text', () => {
     city: 'São Paulo, Brasil',
     adjective: 'dinâmica',
     word: 'Ação e coração',
-    bullet: 'Melhorei • métricas — com “aspas”',
+    bullet: 'Melhorei - métricas - com "aspas"',
     degree: 'Engenheiro de Software Sênior',
   });
 });

@@ -132,7 +132,7 @@ function requireExperience(
 }
 
 function firstBulletSkills(calls: ExperienceEntry[][]): string[] {
-  const skills = requireExperience(calls).bullets[0]?.skills;
+  const skills = requireExperience(calls).bullets?.[0]?.skills;
   if (skills === undefined) throw new Error('expected bullet skills');
   return skills;
 }

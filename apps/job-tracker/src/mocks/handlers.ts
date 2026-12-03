@@ -43,6 +43,8 @@ import type {
 import type { MatchResult } from '../services/types/match';
 import type { Offer, OfferCreate, OfferUpdate } from '../services/types/offer';
 import type {
+  ExperienceBullet,
+  ExperienceEntry,
   Portfolio,
   PortfolioContent,
   PortfolioDocumentWrite,
@@ -145,21 +147,29 @@ function pushAppEvent(
   });
 }
 
+function changed(
+  body: ApplicationUpdate,
+  before: Application,
+  key: keyof ApplicationUpdate & keyof Application,
+): boolean {
+  return body[key] !== undefined && body[key] !== before[key];
+}
+
 function recordApplicationPatchEvents(
   app: Application,
   before: Application,
   body: ApplicationUpdate,
 ) {
-  if (body.status !== undefined && body.status !== before.status) {
+  if (changed(body, before, 'status')) {
     pushAppEvent(app.id, 'status_changed', {
       from: before.status,
       to: app.status,
     });
   }
-  if (body.notes !== undefined && body.notes !== before.notes) {
+  if (changed(body, before, 'notes')) {
     pushAppEvent(app.id, 'note_added', {});
   }
-  if (body.followUpAt !== undefined && body.followUpAt !== before.followUpAt) {
+  if (changed(body, before, 'followUpAt')) {
     pushAppEvent(
       app.id,
       body.followUpAt === null ? 'follow_up_cleared' : 'follow_up_set',
@@ -219,6 +229,24 @@ function ageInDays(postedAt: string | null): number {
 const notFoundJson = (message: string) =>
   HttpResponse.json({ error: { code: 'not_found', message } }, { status: 404 });
 
+const or = <T>(value: T | null | undefined, fallback: T): T =>
+  value ?? fallback;
+
+const notFoundFor = (message: string) => () => notFoundJson(message);
+const conflictFor = (code: string, message: string) => () =>
+  conflictJson(code, message);
+
+const jobNotFoundJson = notFoundFor('Job not found');
+const applicationNotFoundJson = notFoundFor('Application not found');
+const resumeNotFoundJson = notFoundFor('Resume not found');
+const resumeLockedJson = conflictFor('resume_locked', 'Resume is locked');
+const skillNotFoundJson = notFoundFor('Skill not found');
+const skillGroupNotFoundJson = notFoundFor('Skill group not found');
+
+const COVER_LETTER_PATH = '/api/applications/:id/cover-letter';
+const SKILL_PATH = '/api/skills/:id';
+const FACT_PATH = '/api/facts/:key';
+
 const conflictJson = (code: string, message: string) =>
   HttpResponse.json({ error: { code, message } }, { status: 409 });
 
@@ -262,42 +290,86 @@ function withApplication(job: Job): Job {
   };
 }
 
+type JobPredicate = (job: Job) => boolean;
+
+function listPredicate(
+  values: readonly string[] | undefined,
+  pick: (job: Job) => string,
+): JobPredicate | null {
+  if (values === undefined || values.length === 0) return null;
+  const allowed = new Set(values);
+  return (job) => allowed.has(pick(job));
+}
+
+function locationPredicate(
+  locations: readonly string[] | undefined,
+): JobPredicate | null {
+  if (locations === undefined || locations.length === 0) return null;
+  const needles = locations.map((loc) => loc.toLowerCase());
+  return (job) =>
+    needles.some((needle) => job.location.toLowerCase().includes(needle));
+}
+
 function applyProfilePreset(result: Job[], rules: Portfolio['filters']): Job[] {
-  const levels = rules.levels ?? [];
-  const areas = rules.areas ?? [];
-  const locations = rules.locations ?? [];
-  if (levels.length > 0)
-    result = result.filter((j) => levels.includes(j.level));
-  if (areas.length > 0) result = result.filter((j) => areas.includes(j.area));
-  if (locations.length > 0)
-    result = result.filter((j) =>
-      locations.some((loc) =>
-        j.location.toLowerCase().includes(loc.toLowerCase()),
-      ),
-    );
-  if (rules.remoteOnly) result = result.filter((j) => j.remote);
-  return result;
+  const predicates = [
+    listPredicate(rules.levels, (j) => j.level),
+    listPredicate(rules.areas, (j) => j.area),
+    locationPredicate(rules.locations),
+    rules.remoteOnly ? (j: Job) => j.remote : null,
+  ];
+  return predicates.reduce(
+    (acc, predicate) => (predicate === null ? acc : acc.filter(predicate)),
+    result,
+  );
+}
+
+const EXACT_FILTERS: ReadonlyArray<{
+  pick: (filter: JobFilter) => string | undefined;
+  match: (job: Job, value: string) => boolean;
+}> = [
+  {
+    pick: (filter) => filter.source,
+    match: (job, value) => job.source === value,
+  },
+  {
+    pick: (filter) => filter.level,
+    match: (job, value) => job.level === value,
+  },
+  {
+    pick: (filter) => filter.area,
+    match: (job, value) => job.area === value,
+  },
+];
+
+function filterJobsByParams(result: Job[], filter: JobFilter): Job[] {
+  const locationNeedle = filter.location?.toLowerCase();
+  const steps: JobPredicate[] = EXACT_FILTERS.flatMap(({ pick, match }) => {
+    const value = pick(filter);
+    return value === undefined ? [] : [(job: Job) => match(job, value)];
+  });
+  if (locationNeedle) {
+    const needle = locationNeedle;
+    steps.push((job) => job.location.toLowerCase().includes(needle));
+  }
+  if (filter.remoteOnly) steps.push((job) => job.remote);
+  return steps.reduce((acc, predicate) => acc.filter(predicate), result);
+}
+
+function filterJobsByPresetAndAge(result: Job[], filter: JobFilter): Job[] {
+  let scoped =
+    filter.preset === 'profile' && portfolio !== null
+      ? applyProfilePreset(result, portfolio.filters)
+      : result;
+  const maxAgeDays = filter.maxAgeDays;
+  if (maxAgeDays !== undefined) {
+    scoped = scoped.filter((job) => ageInDays(job.postedAt) <= maxAgeDays);
+  }
+  return scoped;
 }
 
 function filterJobs(filter: JobFilter): Job[] {
-  let result = [...jobs];
-  if (filter.source) result = result.filter((j) => j.source === filter.source);
-  if (filter.level) result = result.filter((j) => j.level === filter.level);
-  const locationNeedle = filter.location?.toLowerCase();
-  if (locationNeedle)
-    result = result.filter((j) =>
-      j.location.toLowerCase().includes(locationNeedle),
-    );
-  if (filter.area) result = result.filter((j) => j.area === filter.area);
-  if (filter.remoteOnly) result = result.filter((j) => j.remote);
-  if (filter.preset === 'profile' && portfolio !== null) {
-    result = applyProfilePreset(result, portfolio.filters);
-  }
-  const maxAgeDays = filter.maxAgeDays;
-  if (maxAgeDays !== undefined)
-    result = result.filter((j) => ageInDays(j.postedAt) <= maxAgeDays);
-
-  return result.toSorted(
+  const result = filterJobsByParams([...jobs], filter);
+  return filterJobsByPresetAndAge(result, filter).toSorted(
     (a, b) =>
       new Date(b.postedAt ?? 0).getTime() - new Date(a.postedAt ?? 0).getTime(),
   );
@@ -320,8 +392,21 @@ function ageBucket(days: number): string {
   return '>30d';
 }
 
-function jobStats() {
-  const filtered: Record<string, number> = {
+function increment(acc: Record<string, number>, key: string) {
+  acc[key] = (acc[key] ?? 0) + 1;
+}
+
+function countByKey(
+  items: readonly Job[],
+  key: (job: Job) => string,
+): Record<string, number> {
+  const acc: Record<string, number> = {};
+  for (const item of items) increment(acc, key(item));
+  return acc;
+}
+
+function countByFilterResult(): Record<string, number> {
+  const acc: Record<string, number> = {
     unevaluated: 0,
     passed: 0,
     filtered_level: 0,
@@ -330,101 +415,156 @@ function jobStats() {
     filtered_remote: 0,
     filtered_age: 0,
   };
-  for (const j of jobs)
-    filtered[j.filterResult] = (filtered[j.filterResult] ?? 0) + 1;
-  const countBy = (key: (j: (typeof jobs)[number]) => string) => {
-    const acc: Record<string, number> = {};
-    for (const j of jobs) acc[key(j)] = (acc[key(j)] ?? 0) + 1;
-    return acc;
-  };
-  const jobsByAge: Record<string, number> = {};
-  for (const j of jobs) {
-    const b = ageBucket(ageInDays(j.postedAt));
-    jobsByAge[b] = (jobsByAge[b] ?? 0) + 1;
+  for (const job of jobs) increment(acc, job.filterResult);
+  return acc;
+}
+
+function jobsByAgeBucket(): Record<string, number> {
+  const acc: Record<string, number> = {};
+  for (const job of jobs) {
+    increment(acc, ageBucket(ageInDays(job.postedAt)));
   }
-  const appsByStatus: Record<string, number> = {};
-  for (const a of applications) {
-    appsByStatus[a.status] = (appsByStatus[a.status] ?? 0) + 1;
-  }
+  return acc;
+}
+
+function applicationsByStatusCount(): Record<string, number> {
+  const acc: Record<string, number> = {};
+  for (const app of applications) increment(acc, app.status);
+  return acc;
+}
+
+function jobStats() {
   return {
     total: jobs.length,
-    bySource: countBy((j) => j.source),
-    byLevel: countBy((j) => j.level),
-    byArea: countBy((j) => j.area),
-    filtered,
-    applicationsByStatus: appsByStatus,
-    jobsByAge,
+    bySource: countByKey(jobs, (j) => j.source),
+    byLevel: countByKey(jobs, (j) => j.level),
+    byArea: countByKey(jobs, (j) => j.area),
+    filtered: countByFilterResult(),
+    applicationsByStatus: applicationsByStatusCount(),
+    jobsByAge: jobsByAgeBucket(),
   };
 }
 
-function docSearchText(content: PortfolioContent | ResumeDocument): string {
-  const parts: string[] = [
-    content.basics.fullName,
+type SearchableDoc = PortfolioContent | ResumeDocument;
+
+function basicsSearchParts(content: SearchableDoc): string[] {
+  const basics = content.basics;
+  return [
+    basics.fullName,
     content.summary ?? '',
-    content.basics.headline ?? '',
-    content.basics.subtitle ?? '',
-    ...(content.basics.links ?? []).map((l) => l.url),
+    basics.headline ?? '',
+    basics.subtitle ?? '',
+    ...(basics.links ?? []).map((link) => link.url),
   ];
+}
+
+function skillGroupSearchParts(content: SearchableDoc): string[] {
+  const parts: string[] = [];
   for (const group of content.skillGroups ?? []) {
     parts.push(group.category, ...(group.items ?? []));
   }
-  for (const exp of content.experience ?? []) {
-    parts.push(exp.company, exp.role, exp.location ?? '');
-    for (const bullet of exp.bullets ?? []) {
-      parts.push(bullet.text, ...(bullet.skills ?? []));
-    }
+  return parts;
+}
+
+function bulletSearchParts(bullet: ExperienceBullet): string[] {
+  return [bullet.text, ...(bullet.skills ?? [])];
+}
+
+function experienceEntryParts(exp: ExperienceEntry): string[] {
+  const parts = [exp.company, exp.role, exp.location ?? ''];
+  for (const bullet of exp.bullets ?? []) {
+    parts.push(...bulletSearchParts(bullet));
   }
+  return parts;
+}
+
+function experienceSearchParts(content: SearchableDoc): string[] {
+  return (content.experience ?? []).flatMap(experienceEntryParts);
+}
+
+function projectSearchParts(content: SearchableDoc): string[] {
+  const parts: string[] = [];
   for (const project of content.projects ?? []) {
     parts.push(project.title, project.summary, ...(project.technologies ?? []));
   }
+  return parts;
+}
+
+function docSearchText(content: SearchableDoc): string {
+  const parts = [
+    ...basicsSearchParts(content),
+    ...skillGroupSearchParts(content),
+    ...experienceSearchParts(content),
+    ...projectSearchParts(content),
+  ];
   return parts.join(' ').toLowerCase();
+}
+
+const MATCH_ALGORITHMS = ['keyword', 'tfidf', 'hybrid'] as const;
+
+function requirementTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[^a-z0-9+#.]+/)
+    .filter(Boolean);
+}
+
+function matchRequirement(req: Job['requirements'][number], haystack: string) {
+  const matched = requirementTokens(req.text).some((token) =>
+    haystack.includes(token),
+  );
+  return {
+    text: req.text,
+    weight: req.weight ?? 5,
+    matched,
+    score: matched ? 100 : 0,
+  };
+}
+
+function weightedScore(matches: ReturnType<typeof matchRequirement>[]): number {
+  const totalWeight = matches.reduce((sum, r) => sum + r.weight, 0);
+  if (totalWeight === 0) return 0;
+  const matchedWeight = matches
+    .filter((r) => r.matched)
+    .reduce((sum, r) => sum + r.weight, 0);
+  return Math.round((matchedWeight / totalWeight) * 100);
+}
+
+function matchedTermTexts(
+  matches: ReturnType<typeof matchRequirement>[],
+  matched: boolean,
+): string[] {
+  return matches.filter((r) => r.matched === matched).map((r) => r.text);
+}
+
+function resolveAlgorithm(algorithm: string): MatchResult['algorithm'] {
+  return (MATCH_ALGORITHMS as readonly string[]).includes(algorithm)
+    ? (algorithm as MatchResult['algorithm'])
+    : 'hybrid';
 }
 
 function computeMatch(
   job: Job,
-  baselineDoc: PortfolioContent | ResumeDocument,
+  baselineDoc: SearchableDoc,
   algorithm: string,
   baseline: MatchResult['baseline'],
 ): MatchResult {
   const haystack = docSearchText(baselineDoc);
-  const requirementMatches = job.requirements.map((req) => {
-    const tokens = req.text
-      .toLowerCase()
-      .split(/[^a-z0-9+#.]+/)
-      .filter(Boolean);
-    const matched = tokens.some((token) => haystack.includes(token));
-    return {
-      text: req.text,
-      weight: req.weight ?? 5,
-      matched,
-      score: matched ? 100 : 0,
-    };
-  });
-  const totalWeight = requirementMatches.reduce((s, r) => s + r.weight, 0);
-  const matchedWeight = requirementMatches
-    .filter((r) => r.matched)
-    .reduce((s, r) => s + r.weight, 0);
-  const score =
-    totalWeight > 0 ? Math.round((matchedWeight / totalWeight) * 100) : 0;
-  const matchedTerms = requirementMatches
-    .filter((r) => r.matched)
-    .map((r) => r.text);
-  const missingTerms = requirementMatches
-    .filter((r) => !r.matched)
-    .map((r) => r.text);
+  const requirementMatches = job.requirements.map((req) =>
+    matchRequirement(req, haystack),
+  );
+  const score = weightedScore(requirementMatches);
   return {
     score,
-    algorithm: (['keyword', 'tfidf', 'hybrid'].includes(algorithm)
-      ? algorithm
-      : 'hybrid') as MatchResult['algorithm'],
+    algorithm: resolveAlgorithm(algorithm),
     baseline,
     components: {
       keyword: score,
       tfidf: score,
       skill_coverage: score,
     },
-    matchedTerms,
-    missingTerms,
+    matchedTerms: matchedTermTexts(requirementMatches, true),
+    missingTerms: matchedTermTexts(requirementMatches, false),
     requirements: requirementMatches,
   };
 }
@@ -440,47 +580,63 @@ function portfolioBaselineDoc(): {
   return doc === undefined ? null : { doc, locale };
 }
 
+type MatchBaseline = {
+  doc: SearchableDoc;
+  baseline: MatchResult['baseline'];
+};
+
+function resumeBaseline(applicationId: number): MatchBaseline | null {
+  const resume = resumes.find((r) => r.applicationId === applicationId);
+  if (resume === undefined) return null;
+  return {
+    doc: resume,
+    baseline: {
+      kind: 'resume',
+      locale: resume.locale,
+      applicationId,
+    },
+  };
+}
+
+function portfolioMatchBaseline(): MatchBaseline | null {
+  const resolved = portfolioBaselineDoc();
+  if (resolved === null) return null;
+  return {
+    doc: resolved.doc,
+    baseline: {
+      kind: 'portfolio',
+      locale: resolved.locale,
+      applicationId: null,
+    },
+  };
+}
+
+function resolveMatchBaseline(
+  applicationId: number | undefined,
+): MatchBaseline | Response {
+  if (applicationId !== undefined) {
+    if (!applications.some((a) => a.id === applicationId)) {
+      return applicationNotFoundJson();
+    }
+    const resume = resumeBaseline(applicationId);
+    if (resume !== null) return resume;
+  }
+  const fallback = portfolioMatchBaseline();
+  return fallback ?? notFoundJson('Portfolio not found');
+}
+
 function matchJobById(
   jobId: number,
   algorithm: string,
   applicationId: number | undefined,
-): MatchResult | ReturnType<typeof notFoundJson> {
+): MatchResult | Response {
   const job = jobs.find((j) => j.id === jobId);
-  if (!job) return notFoundJson('Job not found');
+  if (!job) return jobNotFoundJson();
 
-  let baselineDoc: PortfolioContent | ResumeDocument | null = null;
-  let baseline: MatchResult['baseline'] = {
-    kind: 'portfolio',
-    locale: null,
-    applicationId: null,
-  };
+  const resolved = resolveMatchBaseline(applicationId);
+  if (resolved instanceof Response) return resolved;
 
-  if (applicationId !== undefined) {
-    const application = applications.find((a) => a.id === applicationId);
-    if (!application) return notFoundJson('Application not found');
-    const resume = resumes.find((r) => r.applicationId === applicationId);
-    if (resume) {
-      baselineDoc = resume;
-      baseline = {
-        kind: 'resume',
-        locale: resume.locale,
-        applicationId,
-      };
-    }
-  }
-
-  if (baselineDoc === null) {
-    const resolved = portfolioBaselineDoc();
-    if (resolved === null) return notFoundJson('Portfolio not found');
-    baselineDoc = resolved.doc;
-    baseline = {
-      kind: 'portfolio',
-      locale: resolved.locale,
-      applicationId: null,
-    };
-  }
-
-  return computeMatch(job, baselineDoc, algorithm, baseline);
+  return computeMatch(job, resolved.doc, algorithm, resolved.baseline);
 }
 
 function tailoringSuggestionsFor(
@@ -517,10 +673,7 @@ function tailoringSuggestionsFor(
 }
 
 function findApplication(id: number): Application | Response {
-  return (
-    applications.find((a) => a.id === id) ??
-    notFoundJson('Application not found')
-  );
+  return applications.find((a) => a.id === id) ?? applicationNotFoundJson();
 }
 
 function applicationResume(applicationId: number): Resume | undefined {
@@ -532,17 +685,19 @@ function resumeLocked(applicationId: number): boolean {
   return application === undefined || application.status !== 'saved';
 }
 
+const orEmpty = <T>(value: T[] | null | undefined): T[] => value ?? [];
+
 function documentFromBody(body: ResumeDocument): ResumeDocument {
   return {
     locale: body.locale,
     summary: body.summary,
     basics: body.basics,
-    experience: body.experience ?? [],
-    education: body.education ?? [],
-    certifications: body.certifications ?? [],
-    languages: body.languages ?? [],
-    projects: body.projects ?? [],
-    skillGroups: body.skillGroups ?? [],
+    experience: orEmpty(body.experience),
+    education: orEmpty(body.education),
+    certifications: orEmpty(body.certifications),
+    languages: orEmpty(body.languages),
+    projects: orEmpty(body.projects),
+    skillGroups: orEmpty(body.skillGroups),
     schemaVersion: body.schemaVersion,
   };
 }
@@ -630,31 +785,43 @@ function detectApplyProvider(url: string): ApplyRun['provider'] {
 }
 
 /** Simulates the apply worker draining the queue on read (demo mode). */
+function copyArtifactTexts(run: ApplyRun) {
+  for (const name of Object.keys(run.artifacts)) {
+    const canned = applyArtifactTexts.get(`1:${name}`);
+    if (canned !== undefined) {
+      applyArtifactTexts.set(`${run.id}:${name}`, canned);
+    }
+  }
+}
+
+function inspectApplyRun(
+  run: ApplyRun,
+  template: ApplyRun,
+  now: string,
+): ApplyRun {
+  const generic = GENERIC_APPLY_PROVIDERS.has(run.provider);
+  const source = generic ? genericApplyTemplate : template;
+  const inspected: ApplyRun = {
+    ...run,
+    status: 'ready_for_review',
+    attempt: run.attempt + 1,
+    formFields: source.formFields,
+    proposedAnswers: { ...source.proposedAnswers },
+    artifacts: { ...source.artifacts },
+    result: generic ? { formSource: 'generic' } : null,
+    updatedAt: now,
+  };
+  copyArtifactTexts(inspected);
+  return inspected;
+}
+
 function drainApplyRuns() {
   const template = seedApplyRuns[0];
   if (template === undefined) return;
   const now = new Date().toISOString();
   applyRuns = applyRuns.map((run) => {
     if (run.status === 'queued' || run.status === 'inspecting') {
-      const generic = GENERIC_APPLY_PROVIDERS.has(run.provider);
-      const source = generic ? genericApplyTemplate : template;
-      const inspected: ApplyRun = {
-        ...run,
-        status: 'ready_for_review',
-        attempt: run.attempt + 1,
-        formFields: source.formFields,
-        proposedAnswers: { ...source.proposedAnswers },
-        artifacts: { ...source.artifacts },
-        result: generic ? { formSource: 'generic' } : null,
-        updatedAt: now,
-      };
-      for (const name of Object.keys(inspected.artifacts)) {
-        const canned = applyArtifactTexts.get(`1:${name}`);
-        if (canned !== undefined) {
-          applyArtifactTexts.set(`${inspected.id}:${name}`, canned);
-        }
-      }
-      return inspected;
+      return inspectApplyRun(run, template, now);
     }
     // `approved` runs park: submission is manual (ADR 0032) - the mock
     // worker never advances them.
@@ -697,23 +864,16 @@ function applyReviewError(status: number, code: string, message: string) {
   return HttpResponse.json({ error: { code, message } }, { status });
 }
 
-function approveApplyRun(run: ApplyRun, now: string): ApplyRun | Response {
-  if (run.status !== 'ready_for_review') {
-    return conflictJson('invalid_transition', 'Run is not ready for review');
-  }
-  const missing = run.formFields.filter(
-    (f) =>
-      f.required &&
-      (run.proposedAnswers[f.key] === undefined ||
-        run.proposedAnswers[f.key]?.source === 'none'),
+function unansweredRequiredFields(run: ApplyRun) {
+  return run.formFields.filter(
+    (field) =>
+      field.required &&
+      (run.proposedAnswers[field.key] === undefined ||
+        run.proposedAnswers[field.key]?.source === 'none'),
   );
-  if (missing.length > 0) {
-    return applyReviewError(
-      422,
-      'validation_failed',
-      `required fields unanswered: ${missing.map((f) => f.key).join(', ')}`,
-    );
-  }
+}
+
+function firstInvalidOptionKey(run: ApplyRun): string | null {
   for (const field of run.formFields) {
     const answer = run.proposedAnswers[field.key];
     if (field.options.length === 0 || answer === undefined) continue;
@@ -721,13 +881,30 @@ function approveApplyRun(run: ApplyRun, now: string): ApplyRun | Response {
       .split(',')
       .map((part) => part.trim())
       .filter((part) => !field.options.includes(part));
-    if (invalid.length > 0) {
-      return applyReviewError(
-        422,
-        'validation_failed',
-        `answer for '${field.key}' is not one of the allowed options`,
-      );
-    }
+    if (invalid.length > 0) return field.key;
+  }
+  return null;
+}
+
+function approveApplyRun(run: ApplyRun, now: string): ApplyRun | Response {
+  if (run.status !== 'ready_for_review') {
+    return conflictJson('invalid_transition', 'Run is not ready for review');
+  }
+  const missing = unansweredRequiredFields(run);
+  if (missing.length > 0) {
+    return applyReviewError(
+      422,
+      'validation_failed',
+      `required fields unanswered: ${missing.map((f) => f.key).join(', ')}`,
+    );
+  }
+  const invalidKey = firstInvalidOptionKey(run);
+  if (invalidKey !== null) {
+    return applyReviewError(
+      422,
+      'validation_failed',
+      `answer for '${invalidKey}' is not one of the allowed options`,
+    );
   }
   pushAppEvent(run.applicationId, 'apply_approved', { run_id: run.id });
   return { ...run, status: 'approved', updatedAt: now };
@@ -758,22 +935,45 @@ const manualAnswer = (value: string): ProposedAnswer => ({
   confidence: 1,
 });
 
-function mergeAnswerEdits(
+function mergeExistingAnswers(
   run: ApplyRun,
   edits: Map<string, string>,
-): Record<string, ProposedAnswer> {
-  const proposedAnswers: Record<string, ProposedAnswer> = {};
+  proposedAnswers: Record<string, ProposedAnswer>,
+) {
   for (const [key, answer] of Object.entries(run.proposedAnswers)) {
     const edit = edits.get(key);
     if (edit === '') continue;
     proposedAnswers[key] = edit === undefined ? answer : manualAnswer(edit);
   }
+}
+
+function mergeNewAnswers(
+  run: ApplyRun,
+  edits: Map<string, string>,
+  proposedAnswers: Record<string, ProposedAnswer>,
+) {
   for (const [key, edit] of edits) {
     if (edit !== '' && run.proposedAnswers[key] === undefined) {
       proposedAnswers[key] = manualAnswer(edit);
     }
   }
+}
+
+function mergeAnswerEdits(
+  run: ApplyRun,
+  edits: Map<string, string>,
+): Record<string, ProposedAnswer> {
+  const proposedAnswers: Record<string, ProposedAnswer> = {};
+  mergeExistingAnswers(run, edits, proposedAnswers);
+  mergeNewAnswers(run, edits, proposedAnswers);
   return proposedAnswers;
+}
+
+function isEditableApplyRun(run: ApplyRun, hadAnswers: boolean): boolean {
+  return (
+    run.status === 'ready_for_review' ||
+    (run.status === 'needs_human' && hadAnswers)
+  );
 }
 
 function editApplyRun(
@@ -782,10 +982,7 @@ function editApplyRun(
   now: string,
 ): ApplyRun | Response {
   const hadAnswers = answers !== undefined && answers !== null;
-  const editable =
-    run.status === 'ready_for_review' ||
-    (run.status === 'needs_human' && hadAnswers);
-  if (!editable) {
+  if (!isEditableApplyRun(run, hadAnswers)) {
     return conflictJson('invalid_transition', 'Run cannot be edited');
   }
   const edits = collectAnswerEdits(run, answers ?? {});
@@ -819,24 +1016,28 @@ function requestExtensionFill(run: ApplyRun, now: string): ApplyRun | Response {
   return { ...run, status: 'awaiting_fill', updatedAt: now };
 }
 
+function rejectApplyRun(run: ApplyRun, now: string): ApplyRun | Response {
+  if (run.status !== 'ready_for_review' && run.status !== 'needs_human') {
+    return conflictJson('invalid_transition', 'Run cannot be rejected');
+  }
+  pushAppEvent(run.applicationId, 'apply_rejected', { run_id: run.id });
+  return { ...run, status: 'skipped', updatedAt: now };
+}
+
+function retryApplyRun(run: ApplyRun, now: string): ApplyRun | Response {
+  if (run.status !== 'failed' && run.status !== 'needs_human') {
+    return conflictJson('invalid_transition', 'Run cannot be retried');
+  }
+  return { ...run, status: 'queued', error: null, updatedAt: now };
+}
+
 function rejectOrRetryRun(
   run: ApplyRun,
   body: ApplyRunReview,
   now: string,
 ): ApplyRun | Response | undefined {
-  if (body.action === 'reject') {
-    if (run.status !== 'ready_for_review' && run.status !== 'needs_human') {
-      return conflictJson('invalid_transition', 'Run cannot be rejected');
-    }
-    pushAppEvent(run.applicationId, 'apply_rejected', { run_id: run.id });
-    return { ...run, status: 'skipped', updatedAt: now };
-  }
-  if (body.action === 'retry') {
-    if (run.status !== 'failed' && run.status !== 'needs_human') {
-      return conflictJson('invalid_transition', 'Run cannot be retried');
-    }
-    return { ...run, status: 'queued', error: null, updatedAt: now };
-  }
+  if (body.action === 'reject') return rejectApplyRun(run, now);
+  if (body.action === 'retry') return retryApplyRun(run, now);
   return undefined;
 }
 
@@ -861,31 +1062,40 @@ const REDRAFT_TEXTS = [
   'I believe my experience makes me a strong fit, and I would welcome the chance to discuss it further.',
 ];
 
+function isRedraftableRun(run: ApplyRun): boolean {
+  return (
+    run.status === 'ready_for_review' ||
+    (run.status === 'needs_human' && run.formFields.length > 0)
+  );
+}
+
+function redraftText(): string {
+  redraftSeq += 1;
+  return (
+    REDRAFT_TEXTS[redraftSeq % REDRAFT_TEXTS.length] ?? REDRAFT_TEXTS[0] ?? ''
+  );
+}
+
+function redraftAnswer(answer: ProposedAnswer): ProposedAnswer {
+  if (answer.source !== 'ai') return answer;
+  return { ...answer, value: redraftText(), confidence: 0.6 };
+}
+
 function redraftApplyRun(
   run: ApplyRun,
   now: string,
   fieldKey: string | undefined,
 ): ApplyRun | Response {
-  const editable =
-    run.status === 'ready_for_review' ||
-    (run.status === 'needs_human' && run.formFields.length > 0);
-  if (!editable) {
+  if (!isRedraftableRun(run)) {
     return conflictJson('invalid_transition', 'Run cannot be redrafted');
   }
   const answers = { ...run.proposedAnswers };
   const keys = fieldKey === undefined ? Object.keys(answers) : [fieldKey];
   for (const key of keys) {
     const answer = answers[key];
-    if (answer === undefined || answer.source !== 'ai') continue;
-    redraftSeq += 1;
-    answers[key] = {
-      ...answer,
-      value:
-        REDRAFT_TEXTS[redraftSeq % REDRAFT_TEXTS.length] ??
-        REDRAFT_TEXTS[0] ??
-        '',
-      confidence: 0.6,
-    };
+    if (answer !== undefined) {
+      answers[key] = redraftAnswer(answer);
+    }
   }
   return { ...run, proposedAnswers: answers, updatedAt: now };
 }
@@ -900,28 +1110,46 @@ function applyRunReview(
   return next;
 }
 
+function isSolidesHost(host: string): boolean {
+  return (
+    host === 'vagas.solides.com.br' || host.endsWith('.vagas.solides.com.br')
+  );
+}
+
+function solidesVacancyId(parsed: URL, segments: string[]): string | null {
+  const vacancyId = segments[1];
+  const valid =
+    segments[0] === 'vaga' &&
+    vacancyId !== undefined &&
+    /^\d+$/.test(vacancyId);
+  if (!isSolidesHost(parsed.hostname.toLowerCase()) || !valid) {
+    return null;
+  }
+  return vacancyId;
+}
+
+/** Sólides vaga page → /curriculo wizard URL, or null when unparseable. */
+function solidesCurriculoUrl(jobUrl: string): string | null {
+  try {
+    const parsed = new URL(jobUrl);
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    const vacancyId = solidesVacancyId(parsed, segments);
+    if (vacancyId !== null) {
+      return `https://perfil.vagas.solides.com.br/curriculo?vacancyId=${vacancyId}`;
+    }
+  } catch {
+    // Fall through to the job URL.
+  }
+  return null;
+}
+
 /** Mirrors backend `apply_url_for`: Sólides vaga pages → /curriculo wizard. */
 function mockApplyUrl(run: ApplyRun): string {
   const job = jobs.find((j) => j.id === run.jobId);
   const jobUrl = job?.url ?? '';
   if (run.provider === 'solides') {
-    try {
-      const parsed = new URL(jobUrl);
-      const host = parsed.hostname.toLowerCase();
-      const segments = parsed.pathname.split('/').filter(Boolean);
-      const vacancyId = segments[1];
-      if (
-        (host === 'vagas.solides.com.br' ||
-          host.endsWith('.vagas.solides.com.br')) &&
-        segments[0] === 'vaga' &&
-        vacancyId !== undefined &&
-        /^\d+$/.test(vacancyId)
-      ) {
-        return `https://perfil.vagas.solides.com.br/curriculo?vacancyId=${vacancyId}`;
-      }
-    } catch {
-      // Fall through to the job URL.
-    }
+    const curriculo = solidesCurriculoUrl(jobUrl);
+    if (curriculo !== null) return curriculo;
   }
   return jobUrl;
 }
@@ -937,6 +1165,242 @@ function mockFillSlots(run: ApplyRun): Record<string, string> {
     }
   }
   return slots;
+}
+
+function jobFilterFromParams(params: URLSearchParams): JobFilter {
+  const remoteOnly = params.get('remoteOnly');
+  const maxAgeDays = params.get('maxAgeDays');
+  return {
+    source: or(params.get('source') as JobFilter['source'], undefined),
+    level: or(params.get('level') as JobFilter['level'], undefined),
+    location: or(params.get('location'), undefined),
+    area: or(params.get('area') as JobFilter['area'], undefined),
+    remoteOnly: remoteOnly === null ? undefined : remoteOnly === 'true',
+    maxAgeDays: maxAgeDays ? Number(maxAgeDays) : undefined,
+    preset: or(params.get('preset') as JobFilter['preset'], undefined),
+  };
+}
+
+function listJobsHandler({ request }: { request: Request }) {
+  const params = new URL(request.url).searchParams;
+  const { items, total } = pageOf(
+    filterJobs(jobFilterFromParams(params)),
+    params,
+  );
+  return HttpResponse.json({ jobs: items.map(withApplication), total });
+}
+
+function applicationFromBody(body: ApplicationCreate): Application | Response {
+  if (applications.some((a) => a.jobId === body.jobId)) {
+    return conflictJson('conflict', 'Application already exists');
+  }
+  const now = new Date().toISOString();
+  const app: Application = {
+    id: nextApplicationId++,
+    status: or(body.status, 'saved'),
+    notes: or(body.notes, null),
+    appliedAt: or(body.appliedAt, null),
+    followUpAt: or(body.followUpAt, null),
+    tags: or(body.tags, []),
+    portfolioId: or(portfolio?.id, 1),
+    statusChangedAt: now,
+    createdAt: now,
+    jobId: body.jobId,
+  };
+  applications.push(app);
+  eventsForApp(app.id);
+  pushAppEvent(app.id, 'created', { status: app.status });
+  return app;
+}
+
+function buildInterview(
+  body: InterviewCreate,
+  applicationId: number,
+  now: string,
+): Interview {
+  return {
+    id: nextInterviewId++,
+    applicationId,
+    mode: or(body.mode, 'video'),
+    outcome: or(body.outcome, 'pending'),
+    scheduledAt: body.scheduledAt,
+    durationMinutes: or(body.durationMinutes, null),
+    roundLabel: or(body.roundLabel, null),
+    location: or(body.location, null),
+    notes: or(body.notes, null),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function buildContact(body: ContactCreate, now: string): Contact {
+  return {
+    id: nextContactId++,
+    name: body.name,
+    email: or(body.email, null),
+    phone: or(body.phone, null),
+    linkedinUrl: or(body.linkedinUrl, null),
+    company: or(body.company, null),
+    role: or(body.role, null),
+    notes: or(body.notes, null),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function buildOffer(
+  applicationId: number,
+  body: OfferCreate,
+  now: string,
+): Offer {
+  return {
+    id: nextOfferId++,
+    applicationId,
+    status: or(body.status, 'received'),
+    currency: body.currency.toUpperCase(),
+    salaryMin: or(body.salaryMin, null),
+    salaryMax: or(body.salaryMax, null),
+    equityNotes: or(body.equityNotes, null),
+    benefitsNotes: or(body.benefitsNotes, null),
+    decidedAt: or(body.decidedAt, null),
+    notes: or(body.notes, null),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function resumeFields(existing: Resume | undefined, now: string) {
+  if (existing === undefined) {
+    return {
+      id: nextResumeId++,
+      submittedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+  return {
+    id: existing.id,
+    submittedAt: existing.submittedAt,
+    createdAt: existing.createdAt,
+    updatedAt: now,
+  };
+}
+
+function upsertApplicationResume(
+  applicationId: number,
+  body: ResumeDocument,
+): Resume | Response {
+  if (resumeLocked(applicationId)) return resumeLockedJson();
+  const existing = applicationResume(applicationId);
+  const now = new Date().toISOString();
+  const resume: Resume = {
+    applicationId,
+    ...documentFromBody(body),
+    ...resumeFields(existing, now),
+  };
+  if (existing) {
+    resumes = resumes.map((r) => (r.id === resume.id ? resume : r));
+  } else {
+    resumes.push(resume);
+  }
+  return resume;
+}
+
+function letterFields(existing: CoverLetter | undefined, now: string) {
+  return {
+    id: existing?.id ?? nextCoverLetterId++,
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+  };
+}
+
+function upsertCoverLetter(
+  applicationId: number,
+  body: CoverLetterUpsert,
+): CoverLetter {
+  const now = new Date().toISOString();
+  const existing = coverLetters.find((l) => l.applicationId === applicationId);
+  const letter: CoverLetter = {
+    applicationId,
+    locale: body.locale,
+    subject: or(body.subject, null),
+    bodyText: body.bodyText,
+    ...letterFields(existing, now),
+  };
+  if (existing) {
+    coverLetters = coverLetters.map((l) => (l.id === letter.id ? letter : l));
+  } else {
+    coverLetters.push(letter);
+  }
+  return letter;
+}
+
+function portfolioContentFromBody(
+  body: PortfolioDocumentWrite,
+): PortfolioContent {
+  return {
+    basics: body.basics,
+    summary: body.summary,
+    summarySkills: body.summarySkills,
+    experience: orEmpty(body.experience),
+    skillGroups: orEmpty(body.skillGroups),
+    projects: orEmpty(body.projects),
+    languages: orEmpty(body.languages),
+  };
+}
+
+const emptyPortfolioFilters = (): Portfolio['filters'] => ({
+  levels: [],
+  areas: [],
+  locations: [],
+  remoteOnly: false,
+});
+
+function portfolioFiltersFor(
+  body: PortfolioDocumentWrite,
+): Portfolio['filters'] {
+  return body.filters ?? portfolio?.filters ?? emptyPortfolioFilters();
+}
+
+function upsertPortfolioDocument(body: PortfolioDocumentWrite): Portfolio {
+  const now = new Date().toISOString();
+  const current = portfolio;
+  portfolio = {
+    id: current === null ? 1 : current.id,
+    filters: portfolioFiltersFor(body),
+    documents: {
+      ...(current === null ? {} : current.documents),
+      [body.locale]: portfolioContentFromBody(body),
+    },
+    createdAt: current === null ? now : current.createdAt,
+    updatedAt: now,
+  };
+  return portfolio;
+}
+
+function applySkillRename(skill: Skill, body: SkillPatch): Response | null {
+  if (body.name == null) return null;
+  const name = body.name.trim().replace(/\s+/g, ' ');
+  const clash = skills.some(
+    (s) => s.id !== skill.id && skillNameKey(s.name) === skillNameKey(name),
+  );
+  if (clash) {
+    return conflictJson('conflict', `skill '${name}' already exists`);
+  }
+  skill.name = name;
+  return null;
+}
+
+function applySkillGroupChange(
+  skill: Skill,
+  group: string | null | undefined,
+): Response | null {
+  if (group == null) return null;
+  if (!skillGroups.some((g) => g.name === group)) {
+    return unknownSkillGroupJson(group);
+  }
+  skill.group = group;
+  return null;
 }
 
 export const handlers = [
@@ -964,25 +1428,7 @@ export const handlers = [
 
   http.get('/api/jobs/stats', () => HttpResponse.json(jobStats())),
 
-  http.get('/api/jobs', ({ request }) => {
-    const params = new URL(request.url).searchParams;
-    const filter: JobFilter = {
-      source: (params.get('source') as JobFilter['source']) ?? undefined,
-      level: (params.get('level') as JobFilter['level']) ?? undefined,
-      location: params.get('location') ?? undefined,
-      area: (params.get('area') as JobFilter['area']) ?? undefined,
-      remoteOnly:
-        params.get('remoteOnly') === null
-          ? undefined
-          : params.get('remoteOnly') === 'true',
-      maxAgeDays: params.get('maxAgeDays')
-        ? Number(params.get('maxAgeDays'))
-        : undefined,
-      preset: (params.get('preset') as JobFilter['preset']) ?? undefined,
-    };
-    const { items, total } = pageOf(filterJobs(filter), params);
-    return HttpResponse.json({ jobs: items.map(withApplication), total });
-  }),
+  http.get('/api/jobs', listJobsHandler),
 
   http.post('/api/jobs', async ({ request }) => {
     const body = (await request.json()) as JobCreate;
@@ -1032,7 +1478,7 @@ export const handlers = [
   http.get('/api/jobs/:id', ({ params }) => {
     const job = jobs.find((j) => j.id === Number(params.id));
     if (!job) {
-      return notFoundJson('Job not found');
+      return jobNotFoundJson();
     }
     return HttpResponse.json(withApplication(job));
   }),
@@ -1040,7 +1486,7 @@ export const handlers = [
   http.patch('/api/jobs/:id', async ({ params, request }) => {
     const job = jobs.find((j) => j.id === Number(params.id));
     if (!job) {
-      return notFoundJson('Job not found');
+      return jobNotFoundJson();
     }
     const body = (await request.json()) as JobPatch;
     Object.assign(job, body);
@@ -1071,25 +1517,8 @@ export const handlers = [
 
   http.post('/api/applications', async ({ request }) => {
     const body = (await request.json()) as ApplicationCreate;
-    if (applications.some((a) => a.jobId === body.jobId)) {
-      return conflictJson('conflict', 'Application already exists');
-    }
-    const now = new Date().toISOString();
-    const app = {
-      id: nextApplicationId++,
-      status: body.status ?? 'saved',
-      notes: body.notes ?? null,
-      appliedAt: body.appliedAt ?? null,
-      followUpAt: body.followUpAt ?? null,
-      tags: body.tags ?? [],
-      portfolioId: portfolio?.id ?? 1,
-      statusChangedAt: now,
-      createdAt: now,
-      jobId: body.jobId,
-    };
-    applications.push(app);
-    eventsForApp(app.id);
-    pushAppEvent(app.id, 'created', { status: app.status });
+    const app = applicationFromBody(body);
+    if (app instanceof Response) return app;
     return HttpResponse.json(app, { status: 201 });
   }),
 
@@ -1141,11 +1570,11 @@ export const handlers = [
     const application = findApplication(applicationId);
     if (application instanceof Response) return application;
     if (application.status !== 'saved') {
-      return conflictJson('resume_locked', 'Resume is locked');
+      return resumeLockedJson();
     }
     const resume = applicationResume(applicationId);
     if (!resume) {
-      return notFoundJson('Resume not found');
+      return resumeNotFoundJson();
     }
     const suggestions = tailoringSuggestionsFor(applicationId);
     if (suggestions instanceof Response) return suggestions;
@@ -1167,34 +1596,17 @@ export const handlers = [
   http.get('/api/applications/:id/resume', ({ params }) => {
     const resume = applicationResume(Number(params.id));
     if (!resume) {
-      return notFoundJson('Resume not found');
+      return resumeNotFoundJson();
     }
     return HttpResponse.json(resume);
   }),
 
   http.put('/api/applications/:id/resume', async ({ params, request }) => {
-    const applicationId = Number(params.id);
-    const application = findApplication(applicationId);
+    const application = findApplication(Number(params.id));
     if (application instanceof Response) return application;
-    if (resumeLocked(applicationId)) {
-      return conflictJson('resume_locked', 'Resume is locked');
-    }
     const body = (await request.json()) as ResumeDocument;
-    const existing = applicationResume(applicationId);
-    const now = new Date().toISOString();
-    const resume: Resume = {
-      id: existing?.id ?? nextResumeId++,
-      applicationId,
-      ...documentFromBody(body),
-      submittedAt: existing?.submittedAt ?? null,
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-    };
-    if (existing) {
-      resumes = resumes.map((r) => (r.id === resume.id ? resume : r));
-    } else {
-      resumes.push(resume);
-    }
+    const resume = upsertApplicationResume(application.id, body);
+    if (resume instanceof Response) return resume;
     return HttpResponse.json(resume);
   }),
 
@@ -1212,20 +1624,7 @@ export const handlers = [
     const app = findApplication(Number(params.id));
     if (app instanceof Response) return app;
     const body = (await request.json()) as InterviewCreate;
-    const now = new Date().toISOString();
-    const interview: Interview = {
-      id: nextInterviewId++,
-      applicationId: app.id,
-      mode: body.mode ?? 'video',
-      outcome: body.outcome ?? 'pending',
-      scheduledAt: body.scheduledAt,
-      durationMinutes: body.durationMinutes ?? null,
-      roundLabel: body.roundLabel ?? null,
-      location: body.location ?? null,
-      notes: body.notes ?? null,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const interview = buildInterview(body, app.id, new Date().toISOString());
     interviews.push(interview);
     return HttpResponse.json(interview, { status: 201 });
   }),
@@ -1259,19 +1658,7 @@ export const handlers = [
 
   http.post('/api/contacts', async ({ request }) => {
     const body = (await request.json()) as ContactCreate;
-    const now = new Date().toISOString();
-    const contact: Contact = {
-      id: nextContactId++,
-      name: body.name,
-      email: body.email ?? null,
-      phone: body.phone ?? null,
-      linkedinUrl: body.linkedinUrl ?? null,
-      company: body.company ?? null,
-      role: body.role ?? null,
-      notes: body.notes ?? null,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const contact = buildContact(body, new Date().toISOString());
     contacts.push(contact);
     return HttpResponse.json(contact, { status: 201 });
   }),
@@ -1354,21 +1741,7 @@ export const handlers = [
     const app = findApplication(Number(params.id));
     if (app instanceof Response) return app;
     const body = (await request.json()) as OfferCreate;
-    const now = new Date().toISOString();
-    const offer: Offer = {
-      id: nextOfferId++,
-      applicationId: app.id,
-      status: body.status ?? 'received',
-      currency: body.currency.toUpperCase(),
-      salaryMin: body.salaryMin ?? null,
-      salaryMax: body.salaryMax ?? null,
-      equityNotes: body.equityNotes ?? null,
-      benefitsNotes: body.benefitsNotes ?? null,
-      decidedAt: body.decidedAt ?? null,
-      notes: body.notes ?? null,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const offer = buildOffer(app.id, body, new Date().toISOString());
     offers.push(offer);
     return HttpResponse.json(offer, { status: 201 });
   }),
@@ -1392,7 +1765,7 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
-  http.get('/api/applications/:id/cover-letter', ({ params }) => {
+  http.get(COVER_LETTER_PATH, ({ params }) => {
     const app = findApplication(Number(params.id));
     if (app instanceof Response) return app;
     const letter = coverLetters.find((l) => l.applicationId === app.id);
@@ -1402,35 +1775,15 @@ export const handlers = [
     return HttpResponse.json(letter);
   }),
 
-  http.put(
-    '/api/applications/:id/cover-letter',
-    async ({ params, request }) => {
-      const app = findApplication(Number(params.id));
-      if (app instanceof Response) return app;
-      const body = (await request.json()) as CoverLetterUpsert;
-      const now = new Date().toISOString();
-      const existing = coverLetters.find((l) => l.applicationId === app.id);
-      const letter: CoverLetter = {
-        id: existing?.id ?? nextCoverLetterId++,
-        applicationId: app.id,
-        locale: body.locale,
-        subject: body.subject ?? null,
-        bodyText: body.bodyText,
-        createdAt: existing?.createdAt ?? now,
-        updatedAt: now,
-      };
-      if (existing) {
-        coverLetters = coverLetters.map((l) =>
-          l.id === letter.id ? letter : l,
-        );
-      } else {
-        coverLetters.push(letter);
-      }
-      return HttpResponse.json(letter);
-    },
-  ),
+  http.put(COVER_LETTER_PATH, async ({ params, request }) => {
+    const app = findApplication(Number(params.id));
+    if (app instanceof Response) return app;
+    const body = (await request.json()) as CoverLetterUpsert;
+    const letter = upsertCoverLetter(app.id, body);
+    return HttpResponse.json(letter);
+  }),
 
-  http.delete('/api/applications/:id/cover-letter', ({ params }) => {
+  http.delete(COVER_LETTER_PATH, ({ params }) => {
     const app = findApplication(Number(params.id));
     if (app instanceof Response) return app;
     const index = coverLetters.findIndex((l) => l.applicationId === app.id);
@@ -1515,7 +1868,7 @@ export const handlers = [
   http.get('/api/resumes/:id', ({ params }) => {
     const resume = resumes.find((r) => r.id === Number(params.id));
     if (!resume) {
-      return notFoundJson('Resume not found');
+      return resumeNotFoundJson();
     }
     return HttpResponse.json(resume);
   }),
@@ -1523,10 +1876,10 @@ export const handlers = [
   http.put('/api/resumes/:id', async ({ params, request }) => {
     const resume = resumes.find((r) => r.id === Number(params.id));
     if (!resume) {
-      return notFoundJson('Resume not found');
+      return resumeNotFoundJson();
     }
     if (resumeLocked(resume.applicationId)) {
-      return conflictJson('resume_locked', 'Resume is locked');
+      return resumeLockedJson();
     }
     const body = (await request.json()) as ResumeDocument;
     const updated: Resume = {
@@ -1547,33 +1900,8 @@ export const handlers = [
 
   http.put('/api/portfolio', async ({ request }) => {
     const body = (await request.json()) as PortfolioDocumentWrite;
-    const now = new Date().toISOString();
-    const content: PortfolioContent = {
-      basics: body.basics,
-      summary: body.summary,
-      summarySkills: body.summarySkills,
-      experience: body.experience ?? [],
-      skillGroups: body.skillGroups ?? [],
-      projects: body.projects ?? [],
-      languages: body.languages ?? [],
-    };
-    portfolio = {
-      id: portfolio?.id ?? 1,
-      filters: body.filters ??
-        portfolio?.filters ?? {
-          levels: [],
-          areas: [],
-          locations: [],
-          remoteOnly: false,
-        },
-      documents: {
-        ...portfolio?.documents,
-        [body.locale]: content,
-      },
-      createdAt: portfolio?.createdAt ?? now,
-      updatedAt: now,
-    };
-    return HttpResponse.json(portfolio);
+    const portfolioDoc = upsertPortfolioDocument(body);
+    return HttpResponse.json(portfolioDoc);
   }),
 
   http.get('/api/skills', ({ request }) => {
@@ -1611,45 +1939,33 @@ export const handlers = [
     return HttpResponse.json(skill, { status: 201 });
   }),
 
-  http.get('/api/skills/:id', ({ params }) => {
+  http.get(SKILL_PATH, ({ params }) => {
     const skill = skills.find((s) => s.id === Number(params.id));
     if (!skill) {
-      return notFoundJson('Skill not found');
+      return skillNotFoundJson();
     }
     return HttpResponse.json(skill);
   }),
 
-  http.patch('/api/skills/:id', async ({ params, request }) => {
+  http.patch(SKILL_PATH, async ({ params, request }) => {
     const skill = skills.find((s) => s.id === Number(params.id));
     if (!skill) {
-      return notFoundJson('Skill not found');
+      return skillNotFoundJson();
     }
     const body = (await request.json()) as SkillPatch;
-    if (body.name != null) {
-      const name = body.name.trim().replace(/\s+/g, ' ');
-      const clash = skills.some(
-        (s) => s.id !== skill.id && skillNameKey(s.name) === skillNameKey(name),
-      );
-      if (clash) {
-        return conflictJson('conflict', `skill '${name}' already exists`);
-      }
-      skill.name = name;
-    }
-    if (body.group != null) {
-      if (!skillGroups.some((g) => g.name === body.group)) {
-        return unknownSkillGroupJson(body.group);
-      }
-      skill.group = body.group;
-    }
+    const renameError = applySkillRename(skill, body);
+    if (renameError) return renameError;
+    const groupError = applySkillGroupChange(skill, body.group);
+    if (groupError) return groupError;
     if (body.labels != null) skill.labels = { ...body.labels };
     skill.updatedAt = new Date().toISOString();
     return HttpResponse.json(skill);
   }),
 
-  http.delete('/api/skills/:id', ({ params }) => {
+  http.delete(SKILL_PATH, ({ params }) => {
     const index = skills.findIndex((s) => s.id === Number(params.id));
     if (index === -1) {
-      return notFoundJson('Skill not found');
+      return skillNotFoundJson();
     }
     skills.splice(index, 1);
     return new HttpResponse(null, { status: 204 });
@@ -1666,7 +1982,7 @@ export const handlers = [
     return HttpResponse.json({ facts: items, total });
   }),
 
-  http.get('/api/facts/:key', ({ params }) => {
+  http.get(FACT_PATH, ({ params }) => {
     const fact = profileFacts.find((f) => f.key === params.key);
     if (!fact) {
       return notFoundJson('Profile fact not found');
@@ -1674,7 +1990,7 @@ export const handlers = [
     return HttpResponse.json(fact);
   }),
 
-  http.put('/api/facts/:key', async ({ params, request }) => {
+  http.put(FACT_PATH, async ({ params, request }) => {
     const body = (await request.json()) as ProfileFactUpsert;
     const key = String(params.key).toLowerCase();
     const now = new Date().toISOString();
@@ -1694,7 +2010,7 @@ export const handlers = [
     return HttpResponse.json(fact);
   }),
 
-  http.delete('/api/facts/:key', ({ params }) => {
+  http.delete(FACT_PATH, ({ params }) => {
     const index = profileFacts.findIndex((f) => f.key === params.key);
     if (index === -1) {
       return notFoundJson('Profile fact not found');
@@ -1731,7 +2047,7 @@ export const handlers = [
   http.patch('/api/skill-groups/:group', async ({ params, request }) => {
     const group = skillGroups.find((g) => g.name === String(params.group));
     if (!group) {
-      return notFoundJson('Skill group not found');
+      return skillGroupNotFoundJson();
     }
     const body = (await request.json()) as SkillGroupRename;
     const resolved = resolveSkillGroupName(body.name);
@@ -1755,7 +2071,7 @@ export const handlers = [
     const name = String(params.group);
     const index = skillGroups.findIndex((g) => g.name === name);
     if (index === -1) {
-      return notFoundJson('Skill group not found');
+      return skillGroupNotFoundJson();
     }
     if (skills.some((s) => s.group === name)) {
       return conflictJson('conflict', `skill group '${name}' still has skills`);
@@ -1781,7 +2097,7 @@ export const handlers = [
     const group = String(params.group);
     const entry = skillGroupLabels.find((e) => e.group === group);
     if (!entry) {
-      return notFoundJson('Skill group not found');
+      return skillGroupNotFoundJson();
     }
     const body = (await request.json()) as { labels: Record<string, string> };
     entry.labels = { ...body.labels };

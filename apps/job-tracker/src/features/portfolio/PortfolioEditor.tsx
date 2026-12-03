@@ -13,7 +13,7 @@ import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { PortfolioQueryGate } from '../../components/PortfolioQueryGate/PortfolioQueryGate';
 import { useTranslation } from '../../i18n/Provider';
 import type { PortfolioContent } from '../../services/types/portfolio';
-import { LOCALES } from '../../types/i18n';
+import { LOCALES, type Locale } from '../../types/i18n';
 import { PortfolioForm } from './PortfolioForm';
 
 const EMPTY_CONTENT: PortfolioContent = {
@@ -88,7 +88,7 @@ function PortfolioEditorHeader({
 interface PortfolioEditorContentProps {
   documents: Partial<Record<string, PortfolioContent>>;
   missing: boolean;
-  selectedLocale: string;
+  selectedLocale: Locale;
   onLocaleChange: (locale: string) => void;
 }
 

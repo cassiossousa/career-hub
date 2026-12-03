@@ -64,10 +64,13 @@ const CALL_OPENER_RE = new RegExp(
   `apiClient\\.(${METHOD_PATTERN})(?:<[^>]*>)?\\s*\\(`,
   'g',
 );
+// Matches `http.<method>('<path>')` or `http.<method>(PATH_CONST)` where the
+// const is a module-level `const NAME = '/path'` string literal.
 const MOCK_RE = new RegExp(
-  `http\\.(${METHOD_PATTERN})\\s*\\(\\s*['"\`]([^'"\`]+)['"\`]`,
+  `http\\.(${METHOD_PATTERN})\\s*\\(\\s*(?:['"\`]([^'"\`]+)['"\`]|([A-Za-z_$][\\w$]*))`,
   'g',
 );
+const CONST_RE = /\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*'([^'\n]+)'\s*;/g;
 
 function stripQuery(path) {
   let depth = 0;
@@ -161,10 +164,16 @@ if (calls.length === 0) {
 const mockRoutes = [];
 for (const file of walk(MOCKS_DIR)) {
   const text = readFileSync(file, 'utf8');
+  const consts = new Map();
+  for (const decl of text.matchAll(CONST_RE)) {
+    consts.set(decl[1], decl[2]);
+  }
   for (const match of text.matchAll(MOCK_RE)) {
+    const raw = match[2] ?? consts.get(match[3]);
+    if (raw === undefined) continue;
     mockRoutes.push({
       method: match[1].toLowerCase(),
-      segments: segments(match[2]),
+      segments: segments(raw),
     });
   }
 }

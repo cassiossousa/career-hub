@@ -24,10 +24,13 @@ const CONTRACT_PATH = join(APP_ROOT, 'contract', 'openapi.json');
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
 const METHOD_PATTERN = METHODS.join('|');
+// Matches `http.<method>('<path>')` or `http.<method>(PATH_CONST)` where the
+// const is a module-level `const NAME = '/path'` string literal.
 const MOCK_RE = new RegExp(
-  `http\\.(${METHOD_PATTERN})\\s*\\(\\s*['"\`]([^'"\`]+)['"\`]`,
+  `http\\.(${METHOD_PATTERN})\\s*\\(\\s*(?:['"\`]([^'"\`]+)['"\`]|([A-Za-z_$][\\w$]*))`,
   'g',
 );
+const CONST_RE = /\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*'([^'\n]+)'\s*;/g;
 
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -69,10 +72,16 @@ const handlers = [];
 for (const file of walk(MOCKS_DIR)) {
   const text = readFileSync(file, 'utf8');
   const rel = relative(APP_ROOT, file).replaceAll('\\', '/');
+  const consts = new Map();
+  for (const decl of text.matchAll(CONST_RE)) {
+    consts.set(decl[1], decl[2]);
+  }
   for (const match of text.matchAll(MOCK_RE)) {
+    const raw = match[2] ?? consts.get(match[3]);
+    if (raw === undefined) continue;
     handlers.push({
       method: match[1].toLowerCase(),
-      segments: segments(match[2]),
+      segments: segments(raw),
       file: rel,
     });
   }

@@ -220,7 +220,7 @@ function buildAdvanceActions(deps: AdvanceActionsDeps) {
     }
   };
 
-  const confirmPending = (reason: string) => {
+  const confirmPending = (reason: string | undefined) => {
     const pending = deps.advance.pendingAdvance;
     setPendingAdvance(null);
     if (pending !== null) {
@@ -719,7 +719,7 @@ function AdvanceDialog({
 }: {
   pendingAdvance: PendingAdvance | null;
   titleFor: (app: Application) => string;
-  onConfirm: (reason: string) => void;
+  onConfirm: (reason: string | undefined) => void;
   onCancel: () => void;
 }) {
   const { messages, locale } = useTranslation();
@@ -765,7 +765,7 @@ function UndoSnackbar({
 
 type AdvanceWithActions = ReturnType<typeof useAdvanceState> & {
   requestAdvance: (apps: Application[], target: ApplicationStatus) => void;
-  confirmPending: (reason: string) => void;
+  confirmPending: (reason: string | undefined) => void;
   runUndo: () => Promise<void>;
 };
 

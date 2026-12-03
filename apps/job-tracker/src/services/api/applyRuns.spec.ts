@@ -6,6 +6,7 @@ import {
   mockApiJson,
   waitForQuerySuccess,
 } from '../../test/TestUtils';
+import type { ApplyRun } from '../types/applyRun';
 import {
   useApplyArtifact,
   useApplyRun,
@@ -14,6 +15,11 @@ import {
   useReviewApplyRun,
 } from './applyRuns';
 import { apiClient } from './client';
+
+function expectPhoneProposed(run: ApplyRun | undefined): void {
+  expect(run?.proposedAnswers.phone?.value).toBe('+55 11 98888-7777');
+  expect(run?.proposedAnswers.phone?.source).toBe('manual');
+}
 
 describe('apply runs api', () => {
   it('lists the seeded runs', async () => {
@@ -96,12 +102,7 @@ describe('apply runs api', () => {
       review: { action: 'edit', answers: { phone: '+55 11 98888-7777' } },
     });
     await waitForQuerySuccess(() => result.current.review.isSuccess);
-    expect(result.current.review.data?.proposedAnswers.phone?.value).toBe(
-      '+55 11 98888-7777',
-    );
-    expect(result.current.review.data?.proposedAnswers.phone?.source).toBe(
-      'manual',
-    );
+    expectPhoneProposed(result.current.review.data);
 
     result.current.review.mutate({ id: 1, review: { action: 'approve' } });
     await waitForQuerySuccess(() => result.current.review.isSuccess);

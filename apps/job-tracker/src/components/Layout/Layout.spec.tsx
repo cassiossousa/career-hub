@@ -13,6 +13,8 @@ function renderLayout() {
 
 import { Layout } from './Layout';
 
+const SELECTED_CLASS = 'Mui-selected';
+
 describe('Layout', () => {
   it('renders navigation and language switcher', () => {
     renderLayout();
@@ -31,7 +33,7 @@ describe('Layout', () => {
     await user.click(screen.getByRole('link', { name: 'Job openings' }));
     await waitFor(() => {
       expect(screen.getByRole('link', { name: 'Job openings' })).toHaveClass(
-        'Mui-selected',
+        SELECTED_CLASS,
       );
     });
   });
@@ -81,20 +83,20 @@ describe('Layout', () => {
       { route: routePaths.jobDetail('42') },
     );
     expect(screen.getByRole('link', { name: 'Job openings' })).toHaveClass(
-      'Mui-selected',
+      SELECTED_CLASS,
     );
     expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveClass(
-      'Mui-selected',
+      SELECTED_CLASS,
     );
   });
 
   it('marks only the dashboard item on the root route', () => {
     renderLayout();
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveClass(
-      'Mui-selected',
+      SELECTED_CLASS,
     );
     expect(screen.getByRole('link', { name: 'Job openings' })).not.toHaveClass(
-      'Mui-selected',
+      SELECTED_CLASS,
     );
   });
 

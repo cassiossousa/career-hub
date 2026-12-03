@@ -9,6 +9,20 @@ import {
   useUpdateInterview,
 } from './interviews';
 
+function scheduledAtOf(
+  interview: { scheduledAt?: string | null } | undefined,
+): string {
+  return interview?.scheduledAt ?? '';
+}
+
+function expectScheduleOrdered(
+  interviews: { scheduledAt?: string | null }[],
+): void {
+  expect(scheduledAtOf(interviews[0]) <= scheduledAtOf(interviews[1])).toBe(
+    true,
+  );
+}
+
 describe('interviews api', () => {
   it('lists interviews for an application ordered by schedule', async () => {
     const { result } = renderHook(() => useInterviews(5), {
@@ -17,9 +31,7 @@ describe('interviews api', () => {
     await waitForQuerySuccess(() => result.current.isSuccess);
     const interviews = result.current.data?.interviews ?? [];
     expect(interviews).toHaveLength(2);
-    expect(
-      (interviews[0]?.scheduledAt ?? '') <= (interviews[1]?.scheduledAt ?? ''),
-    ).toBe(true);
+    expectScheduleOrdered(interviews);
   });
 
   it('creates an interview and refetches the list', async () => {

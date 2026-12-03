@@ -1,3 +1,4 @@
+import type { ResumePdfDocument } from '@career-hub/ui/components';
 import { resumePdfDocumentSchema } from '@career-hub/ui/pdf';
 import {
   type ResumePreviewCopy,
@@ -27,7 +28,7 @@ function makeDoc(overrides: Partial<ResumeDocument> = {}): ResumeDocument {
     locale: 'en',
     summary: 'Summary text',
     basics: {
-      fullName: 'Cassio Sousa',
+      fullName: FULL_NAME,
       headline: 'Engineer',
       subtitle: '',
       location: 'Remote',
@@ -37,11 +38,37 @@ function makeDoc(overrides: Partial<ResumeDocument> = {}): ResumeDocument {
   };
 }
 
+const FULL_NAME = 'Cassio Sousa';
+
+function periodAt(
+  entries: { period?: string | null }[] | undefined,
+  index: number,
+): string | null | undefined {
+  return entries?.[index]?.period;
+}
+
+type EduEntry = NonNullable<ResumePdfDocument['education']>[number];
+
+function highlightsAt(
+  projects: { highlights?: string[] }[] | undefined,
+  index: number,
+): string[] | undefined {
+  return projects?.[index]?.highlights;
+}
+
+function expectEducationPeriods(education: EduEntry[] | undefined): void {
+  const [noDates, withDates] = education ?? [];
+  expect(noDates?.period).toBeUndefined();
+  expect(noDates?.fieldOfStudy).toBe('CS');
+  expect(noDates?.details).toBeUndefined();
+  expect(withDates?.period).toBe('Feb 2018 - Dec 2020');
+}
+
 describe('toResumePdfDocument', () => {
   it('maps basics and filters out empty links', () => {
     const doc = makeDoc({
       basics: {
-        fullName: 'Cassio Sousa',
+        fullName: FULL_NAME,
         headline: 'Engineer',
         subtitle: 'Subtitle',
         location: 'Remote',
@@ -55,7 +82,7 @@ describe('toResumePdfDocument', () => {
 
     const result = toResumePdfDocument(doc, 'en', copy);
 
-    expect(result.basics.fullName).toBe('Cassio Sousa');
+    expect(result.basics.fullName).toBe(FULL_NAME);
     expect(result.basics.headline).toBe('Engineer');
     expect(result.basics.subtitle).toBe('Subtitle');
     expect(result.basics.links).toEqual([
@@ -143,7 +170,9 @@ describe('toResumePdfDocument', () => {
     expect(result.experience).toHaveLength(1);
     expect(result.experience?.[0]?.company).toBe('Acme');
   });
+});
 
+describe('toResumePdfDocument sections', () => {
   it('passes through unparseable dates instead of dropping them', () => {
     const doc = makeDoc({
       experience: [
@@ -166,9 +195,9 @@ describe('toResumePdfDocument', () => {
     const en = toResumePdfDocument(doc, 'en', copy);
     const pt = toResumePdfDocument(doc, 'pt-BR', copy);
 
-    expect(en.experience?.[0]?.period).toContain('Mar 2021');
-    expect(pt.experience?.[0]?.period).toContain('2021');
-    expect(pt.experience?.[0]?.period).not.toBe(en.experience?.[0]?.period);
+    expect(periodAt(en.experience, 0)).toContain('Mar 2021');
+    expect(periodAt(pt.experience, 0)).toContain('2021');
+    expect(periodAt(pt.experience, 0)).not.toBe(periodAt(en.experience, 0));
   });
 
   it('omits education period when no dates are set', () => {
@@ -192,12 +221,9 @@ describe('toResumePdfDocument', () => {
     });
 
     const result = toResumePdfDocument(doc, 'en', copy);
-    const [noDates, withDates] = result.education ?? [];
 
-    expect(noDates?.period).toBeUndefined();
-    expect(noDates?.fieldOfStudy).toBe('CS');
-    expect(noDates?.details).toBeUndefined();
-    expect(withDates?.period).toBe('Feb 2018 - Dec 2020');
+    expect(result.education).toBeDefined();
+    expectEducationPeriods(result.education);
   });
 
   it('prefers project highlights and falls back to summary', () => {
@@ -216,9 +242,9 @@ describe('toResumePdfDocument', () => {
 
     const result = toResumePdfDocument(doc, 'en', copy);
 
-    expect(result.projects?.[0]?.highlights).toEqual(['h1', 'h2']);
-    expect(result.projects?.[1]?.highlights).toEqual(['Just a summary']);
-    expect(result.projects?.[2]?.highlights).toEqual([]);
+    expect(highlightsAt(result.projects, 0)).toEqual(['h1', 'h2']);
+    expect(highlightsAt(result.projects, 1)).toEqual(['Just a summary']);
+    expect(highlightsAt(result.projects, 2)).toEqual([]);
   });
 
   it('resolves skill group labels and defaults missing items', () => {
@@ -239,7 +265,9 @@ describe('toResumePdfDocument', () => {
       { category: 'Data engineering', items: ['dbt'] },
     ]);
   });
+});
 
+describe('toResumePdfDocument certifications and contract', () => {
   it('stringifies certification years and drops nullish values', () => {
     const doc = makeDoc({
       certifications: [
@@ -328,7 +356,7 @@ describe('toResumePdfDocument', () => {
 describe('toPortfolioPdfDocument', () => {
   const PORTFOLIO_CONTENT: PortfolioContent = {
     basics: {
-      fullName: 'Cassio Sousa',
+      fullName: FULL_NAME,
       headline: 'Engineer',
       subtitle: '',
       location: 'Remote',
@@ -342,7 +370,7 @@ describe('toPortfolioPdfDocument', () => {
   it('maps portfolio sections and leaves resume-only sections empty', () => {
     const result = toPortfolioPdfDocument(PORTFOLIO_CONTENT, 'en', copy);
 
-    expect(result.basics.fullName).toBe('Cassio Sousa');
+    expect(result.basics.fullName).toBe(FULL_NAME);
     expect(result.basics.links).toEqual([
       { label: 'GitHub', url: 'https://github.com/cassio' },
     ]);
@@ -360,7 +388,7 @@ describe('toPortfolioPdfDocument', () => {
   it('resolves portfolio language labels per locale', () => {
     const content: PortfolioContent = {
       basics: {
-        fullName: 'Cassio Sousa',
+        fullName: FULL_NAME,
         headline: 'Engineer',
         subtitle: '',
         location: 'Remote',

@@ -122,6 +122,33 @@ function commitSkill(itemsInput: HTMLElement, value: string) {
   fireEvent.keyDown(itemsInput, { key: 'Enter' });
 }
 
+function requireExperience(
+  calls: ExperienceEntry[][],
+  index = 0,
+): ExperienceEntry {
+  const entry = lastCall(calls)[index];
+  if (entry === undefined) throw new Error('expected experience entry');
+  return entry;
+}
+
+function firstBulletSkills(calls: ExperienceEntry[][]): string[] {
+  const skills = requireExperience(calls).bullets[0]?.skills;
+  if (skills === undefined) throw new Error('expected bullet skills');
+  return skills;
+}
+
+function requireSkillsInput(index = 0): HTMLElement {
+  const input = screen.getAllByLabelText('Add item')[index];
+  if (!input) throw new Error('expected skills input');
+  return input;
+}
+
+function requireChipDelete(): Element {
+  const icon = document.querySelector('.MuiChip-deleteIcon');
+  if (!icon) throw new Error('expected chip delete icon');
+  return icon;
+}
+
 function renderSkillGroupsEditor() {
   const user = userEvent.setup();
   const { Harness, calls } = makeHarness([skillGroup], SkillGroupsEditor);
@@ -227,38 +254,27 @@ describe('ExperienceEditor', () => {
     fireEvent.change(screen.getByLabelText(/company/i), {
       target: { value: 'New Corp' },
     });
-    expect(lastCall(calls)[0]?.company).toBe('New Corp');
+    expect(requireExperience(calls).company).toBe('New Corp');
 
     fireEvent.change(screen.getByLabelText(/start \(yyyy-mm\)/i), {
       target: { value: '2020-01' },
     });
-    expect(lastCall(calls)[0]?.start).toBe('2020-01');
+    expect(requireExperience(calls).start).toBe('2020-01');
     fireEvent.change(screen.getByLabelText(/end \(yyyy-mm/i), {
       target: { value: '' },
     });
-    expect(lastCall(calls)[0]?.end).toBeNull();
+    expect(requireExperience(calls).end).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /add bullet/i }));
-    expect(lastCall(calls)[0]?.bullets).toHaveLength(2);
+    expect(requireExperience(calls).bullets).toHaveLength(2);
 
-    const skillsInput = screen.getAllByLabelText('Add item')[0];
-    if (!skillsInput) throw new Error('expected skills input');
-    fireEvent.change(skillsInput, { target: { value: 'Python, Jest' } });
-    fireEvent.keyDown(skillsInput, { key: 'Enter' });
-    expect(lastCall(calls)[0]?.bullets?.[0]?.skills).toEqual([
-      'React',
-      'Python',
-      'Jest',
-    ]);
+    const skillsInput = requireSkillsInput();
+    commitSkill(skillsInput, 'Python, Jest');
+    expect(firstBulletSkills(calls)).toEqual(['React', 'Python', 'Jest']);
     expect(screen.getByText('Jest')).toBeInTheDocument();
 
-    const chipDelete = document.querySelector('.MuiChip-deleteIcon');
-    if (!chipDelete) throw new Error('expected chip delete icon');
-    fireEvent.click(chipDelete);
-    expect(lastCall(calls)[0]?.bullets?.[0]?.skills).toEqual([
-      'Python',
-      'Jest',
-    ]);
+    fireEvent.click(requireChipDelete());
+    expect(firstBulletSkills(calls)).toEqual(['Python', 'Jest']);
 
     const callsBeforeEmptyCommit = calls.length;
     fireEvent.keyDown(skillsInput, { key: 'Enter' });

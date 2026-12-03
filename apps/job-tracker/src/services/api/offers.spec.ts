@@ -60,6 +60,14 @@ describe('application offers api', () => {
   });
 });
 
+function firstOfferId(page: { offers: { id: number }[] } | undefined): number {
+  return page?.offers[0]?.id ?? 0;
+}
+
+function pageTotal(page: { total: number } | undefined): number {
+  return page?.total ?? 0;
+}
+
 describe('offers hooks', () => {
   it('lists offers for an application and refetches after create', async () => {
     const { result } = renderHook(
@@ -90,8 +98,8 @@ describe('offers hooks', () => {
       { wrapper: ApiTestWrapper },
     );
     await waitForQuerySuccess(() => result.current.list.isSuccess);
-    const offerId = result.current.list.data?.offers[0]?.id ?? 0;
-    const before = result.current.list.data?.total ?? 0;
+    const offerId = firstOfferId(result.current.list.data);
+    const before = pageTotal(result.current.list.data);
 
     result.current.update.mutate({ id: offerId, data: { status: 'accepted' } });
     await waitForQuerySuccess(() => result.current.update.isSuccess);
@@ -99,7 +107,7 @@ describe('offers hooks', () => {
 
     result.current.delete.mutate(offerId);
     await waitFor(() => {
-      expect(result.current.list.data?.total).toBe(before - 1);
+      expect(pageTotal(result.current.list.data)).toBe(before - 1);
     });
   });
 

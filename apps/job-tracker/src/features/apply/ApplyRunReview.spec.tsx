@@ -17,12 +17,13 @@ function renderReview(route: string) {
 }
 
 type User = ReturnType<typeof userEvent.setup>;
+const DEMO_EMAIL = 'cassio@example.com';
 
 /** Renders run 1 (ready_for_review) and waits for its answers to load. */
 async function renderReadyRun(): Promise<User> {
   const user = userEvent.setup();
   renderReview(routePaths.applyRun('1'));
-  await screen.findByDisplayValue('cassio@example.com');
+  await screen.findByDisplayValue(DEMO_EMAIL);
   return user;
 }
 
@@ -34,7 +35,7 @@ async function markSubmitted(user: User): Promise<void> {
 }
 
 async function replaceEmail(user: User, value: string): Promise<void> {
-  const emailInput = await screen.findByDisplayValue('cassio@example.com');
+  const emailInput = await screen.findByDisplayValue(DEMO_EMAIL);
   await user.clear(emailInput);
   await user.type(emailInput, value);
 }
@@ -76,7 +77,7 @@ describe('ApplyRunReview', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Personal information')).toBeInTheDocument();
     expect(screen.getByText('Eligibility')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('cassio@example.com')).toBeInTheDocument();
+    expect(screen.getByDisplayValue(DEMO_EMAIL)).toBeInTheDocument();
     expect(screen.getAllByText('Fact | 100%').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /^approve$/i })).toBeEnabled();
   });
@@ -161,7 +162,9 @@ describe('ApplyRunReview', () => {
     await expectMotivationRegenerated();
     expect(screen.getByDisplayValue('draft@example.com')).toBeInTheDocument();
   });
+});
 
+describe('ApplyRunReview actions', () => {
   it('shows the generic checklist notice when the form is not inspectable', async () => {
     // Application 10 is saved and its job URL matches no known ATS host, so
     // the mock worker drains the run with the generic template (ADR 0037).
@@ -178,11 +181,11 @@ describe('ApplyRunReview', () => {
     const user = userEvent.setup();
     mockClipboard();
     renderReview(routePaths.applyRun('1'));
-    await screen.findByDisplayValue('cassio@example.com');
+    await screen.findByDisplayValue(DEMO_EMAIL);
 
     await user.click(screen.getByRole('button', { name: /copy: email/i }));
 
-    expect(writeText).toHaveBeenCalledWith('cassio@example.com');
+    expect(writeText).toHaveBeenCalledWith(DEMO_EMAIL);
   });
 
   it('copies artifact text from the preview dialog', async () => {

@@ -41,6 +41,8 @@ function makeSkill(overrides: Partial<Skill> = {}): Skill {
   };
 }
 
+const DATA_GROUP = 'data-engineering';
+
 describe('skillNameKey', () => {
   it('normalizes case and whitespace like the backend', () => {
     expect(skillNameKey('  Ruby   on Rails ')).toBe('ruby on rails');
@@ -133,7 +135,7 @@ describe('derivePortfolioSkillGroups', () => {
 
   it('orders groups by the catalog order and unknown groups last', () => {
     const customCatalog = [
-      makeSkill({ id: 5, name: 'dbt', group: 'data-engineering' }),
+      makeSkill({ id: 5, name: 'dbt', group: DATA_GROUP }),
       makeSkill({ id: 1, name: 'React', group: 'frontend' }),
     ];
     const result = derivePortfolioSkillGroups(
@@ -152,7 +154,7 @@ describe('derivePortfolioSkillGroups', () => {
     );
     expect(result.map((group) => group.category)).toEqual([
       'frontend',
-      'data-engineering',
+      DATA_GROUP,
     ]);
   });
 
@@ -376,10 +378,8 @@ describe('skillNameKey (property)', () => {
 
 describe('skill group names', () => {
   it('normalizes and validates slug names like the backend', () => {
-    expect(normalizeSkillGroupName('  Data-Engineering ')).toBe(
-      'data-engineering',
-    );
-    expect(isValidSkillGroupName('data-engineering')).toBe(true);
+    expect(normalizeSkillGroupName('  Data-Engineering ')).toBe(DATA_GROUP);
+    expect(isValidSkillGroupName(DATA_GROUP)).toBe(true);
     expect(isValidSkillGroupName('data engineering')).toBe(false);
     expect(isValidSkillGroupName('Data')).toBe(false);
     expect(isValidSkillGroupName('a'.repeat(51))).toBe(false);
@@ -399,7 +399,7 @@ describe('skillGroupDisplayName', () => {
     expect(skillGroupDisplayName('frontend', labels, 'en')).toBe('Frontend');
     expect(skillGroupDisplayName('cloud', labels, 'en')).toBe('Cloud');
     expect(skillGroupDisplayName('cloud', labels, 'pt-BR')).toBe('Nuvem');
-    expect(skillGroupDisplayName('data-engineering', labels, 'en')).toBe(
+    expect(skillGroupDisplayName(DATA_GROUP, labels, 'en')).toBe(
       'Data engineering',
     );
   });
@@ -432,7 +432,7 @@ describe('group rows', () => {
       { original: null, name: '   ', skillCount: 0 },
     ];
     expect(diffGroupRows(original, rows)).toEqual({
-      creates: [{ name: 'data-engineering' }],
+      creates: [{ name: DATA_GROUP }],
       renames: [{ from: 'frontend', to: 'ui' }],
       deletes: ['backend'],
     });

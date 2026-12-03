@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // .agents/context lifecycle hook - career-hub implementation.
-// Wired for SessionStart, PostCompaction, and SessionEnd only: the
-// PostToolUse/Stop/UserPromptSubmit events fired on every edit, turn, and
-// prompt and were pure noise. Their handlers remain below (spec-covered)
-// so the wiring can be restored deliberately. Always exits 0; any internal
-// failure is silent so hooks never break a session.
+// Wired for SessionStart, PostCompaction, PostToolUse, Stop, and SessionEnd:
+// PostToolUse only writes the unsurveyed-edits flag (silent), and the Stop
+// nudge fires solely once the tree is clean and fully pushed - the very end
+// of the work, never mid-task. UserPromptSubmit stays retired. Always exits
+// 0; any internal failure is silent so hooks never break a session.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -161,9 +161,19 @@ function handlePostToolUse(payload) {
   }
 }
 
+// The Stop nudge only fires once the work is truly finished: clean working
+// tree AND no unpushed commits (@{u}..HEAD == 0). Mid-task stops stay silent
+// and do not consume the once-per-prompt marker.
+function cleanAndPushed() {
+  const status = git(['status', '--porcelain']);
+  if (status === null || status !== '') return false;
+  return git(['rev-list', '--count', '@{u}..HEAD']) === '0';
+}
+
 function handleStop(payload) {
   if (payload.stop_hook_active) return;
   if (!existsSync(flagFile)) return;
+  if (!cleanAndPushed()) return;
   const promptId = String(payload.prompt_id || 'unknown').replace(
     /[^a-zA-Z0-9_-]/g,
     '_',

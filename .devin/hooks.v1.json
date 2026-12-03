@@ -23,6 +23,30 @@
       ]
     }
   ],
+  "PostToolUse": [
+    {
+      "matcher": "^(write|edit|apply_patch|notebook_edit)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node scripts/context-hook.mjs",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node scripts/context-hook.mjs",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
   "SessionEnd": [
     {
       "matcher": "",

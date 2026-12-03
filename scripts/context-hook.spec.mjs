@@ -1,6 +1,6 @@
 // Tests for scripts/context-hook.mjs - run with `node --test scripts/context-hook.spec.mjs`.
-// Each case builds a fixture project dir with .agents/context/ and drives the
-// hook with a stdin JSON payload, asserting on stdout/exit code/filesystem.
+// Git-backed Stop-hook cases live in context-hook-stop.spec.mjs; fixtures
+// are shared via contextHookFixture.mjs.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
@@ -11,68 +11,16 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-
-const SCRIPT = join(
-  dirname(fileURLToPath(import.meta.url)),
-  'context-hook.mjs',
-);
-
-function makeProject({ withContext = true, withIndex = true } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'ctx-hook-'));
-  if (withContext) {
-    mkdirSync(join(dir, '.agents', 'context'), { recursive: true });
-    if (withIndex) {
-      writeFileSync(
-        join(dir, '.agents', 'context', 'index.md'),
-        '# Index\n\n| file | area |\n|---|---|\n| jobs.md | jobs |\n',
-      );
-      writeFileSync(
-        join(dir, '.agents', 'context', 'jobs.md'),
-        '---\narea: jobs\nlast-reviewed: deadbeefdeadbeefdeadbeefdeadbeefdeadbeef\n---\n\n# Jobs\n',
-      );
-    }
-  }
-  return dir;
-}
-
-function runHook(dir, payload, extraEnv = {}) {
-  const res = spawnSync(process.execPath, [SCRIPT], {
-    input: JSON.stringify(payload),
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      DEVIN_PROJECT_DIR: dir,
-      DEVIN_CONTEXT_HOOK: 'global',
-      ...extraEnv,
-    },
-    timeout: 15000,
-  });
-  return {
-    status: res.status,
-    stdout: (res.stdout || '').trim(),
-    stderr: res.stderr || '',
-  };
-}
-
-function parseStdout(out) {
-  return out ? JSON.parse(out.split('\n')[0]) : null;
-}
-
-function unsurveyedFlagPath(dir) {
-  return join(dir, '.agents', 'context', '.runtime', 'unsurveyed-edits');
-}
-
-// Simulates an edit outside .agents/context - sets the unsurveyed-edits flag.
-function editSourceFile(dir) {
-  runHook(dir, {
-    hook_event_name: 'PostToolUse',
-    tool_name: 'edit',
-    tool_input: { file_path: join(dir, 'src', 'foo.ts') },
-  });
-}
+import {
+  editSourceFile,
+  makeProject,
+  parseStdout,
+  runHook,
+  SCRIPT,
+  unsurveyedFlagPath,
+} from './contextHookFixture.mjs';
 
 test('no-ops silently outside a context project', () => {
   const dir = makeProject({ withContext: false });
@@ -147,66 +95,6 @@ test('PostToolUse flags writes outside .agents/context only', () => {
       tool_input: { file_path: join(dir, 'src', 'foo.ts') },
     });
     assert.equal(readOnly.stdout, '');
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('Stop blocks once per prompt when flag is set', () => {
-  const dir = makeProject();
-  try {
-    editSourceFile(dir);
-    const first = runHook(dir, {
-      hook_event_name: 'Stop',
-      session_id: 's1',
-      prompt_id: 'p1',
-      stop_hook_active: false,
-    });
-    const out = parseStdout(first.stdout);
-    assert.equal(out.decision, 'block');
-    assert.match(out.reason, /context-scout/);
-
-    // second stop attempt for the same prompt is allowed through
-    const second = runHook(dir, {
-      hook_event_name: 'Stop',
-      session_id: 's1',
-      prompt_id: 'p1',
-      stop_hook_active: false,
-    });
-    assert.equal(second.stdout, '');
-
-    // a new prompt gets nudged again while the flag persists
-    const third = runHook(dir, {
-      hook_event_name: 'Stop',
-      session_id: 's1',
-      prompt_id: 'p2',
-      stop_hook_active: false,
-    });
-    assert.equal(parseStdout(third.stdout).decision, 'block');
-
-    // stop_hook_active always allows
-    const active = runHook(dir, {
-      hook_event_name: 'Stop',
-      session_id: 's1',
-      prompt_id: 'p3',
-      stop_hook_active: true,
-    });
-    assert.equal(active.stdout, '');
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('Stop is silent without the unsurveyed-edits flag', () => {
-  const dir = makeProject();
-  try {
-    const r = runHook(dir, {
-      hook_event_name: 'Stop',
-      session_id: 's1',
-      prompt_id: 'p1',
-      stop_hook_active: false,
-    });
-    assert.equal(r.stdout, '');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -7,10 +7,12 @@ import { ResumePdfViewer } from './ResumePdfViewer';
 import { RESUME_PDF_SPEC_LABELS } from './specFixtures';
 import type { ResumePdfDocument } from './types';
 
+const SAMPLE_NAME = 'Ada Lovelace';
+
 const FULL_DOCUMENT: ResumePdfDocument = {
   schemaVersion: 1,
   basics: {
-    fullName: 'Ada Lovelace',
+    fullName: SAMPLE_NAME,
     headline: 'Engineer',
     subtitle: 'Polymath',
     location: 'London',
@@ -90,7 +92,7 @@ describe('ResumePdfViewer', () => {
     );
 
     expect(
-      screen.getByRole('heading', { name: 'Ada Lovelace' }),
+      screen.getByRole('heading', { name: SAMPLE_NAME }),
     ).toBeInTheDocument();
     expect(screen.getByText('Engineer - Polymath')).toBeInTheDocument();
     expect(screen.getByText('London')).toBeInTheDocument();
@@ -118,7 +120,7 @@ describe('ResumePdfViewer', () => {
     );
 
     const header = screen
-      .getByRole('heading', { name: 'Ada Lovelace' })
+      .getByRole('heading', { name: SAMPLE_NAME })
       .closest('header');
     expect(header).not.toBeNull();
     expect(header).toHaveTextContent('-');
@@ -188,7 +190,9 @@ describe('ResumePdfViewer', () => {
     expect(screen.getByText('Languages')).toBeInTheDocument();
     expect(screen.getByText('English')).toBeInTheDocument();
   });
+});
 
+describe('ResumePdfViewer - print and rendering', () => {
   it('renders no print button without a printLabel', () => {
     render(
       <ResumePdfViewer
@@ -224,7 +228,7 @@ describe('ResumePdfViewer', () => {
 
     const pages = document.querySelectorAll('.resume-print-page');
     expect(pages.length).toBeGreaterThanOrEqual(1);
-    expect(pages[0]?.textContent).toContain('Ada Lovelace');
+    expect(pages[0]?.textContent).toContain(SAMPLE_NAME);
     expect(pages[0]?.textContent).toContain('Analytical Engines');
   });
 
@@ -259,10 +263,12 @@ describe('ResumePdfViewer', () => {
 
     expect(screen.queryByText(/INJECTED/)).not.toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Ada Lovelace' }),
+      screen.getByRole('heading', { name: SAMPLE_NAME }),
     ).toBeInTheDocument();
   });
+});
 
+describe('ResumePdfViewer - print CSS', () => {
   it('keeps the print chrome resets when pageSx adds its own print overrides', () => {
     // Regression: spreading `pageSx` after `resumePrintPageSx` used to
     // replace the whole '@media print' block, so border/box-shadow/

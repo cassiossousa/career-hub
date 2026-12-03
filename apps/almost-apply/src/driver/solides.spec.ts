@@ -107,6 +107,16 @@ async function drive(active: ActiveFill): Promise<void> {
   await run;
 }
 
+function expectLoginWallReport(submitSpy: jest.Mock): void {
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+  const [call] = sendMessage.mock.calls;
+  expect(call?.[0]).toMatchObject({ type: 'aa:report', runId: 7 });
+  const [report] = driverReports(sendMessage);
+  expect(report).toMatchObject({ done: false, pageCount: 0 });
+  expect(report?.blocker).toContain('login required');
+  expect(submitSpy).not.toHaveBeenCalled();
+}
+
 describe('runSolidesFill - login wall', () => {
   it('reports a login blocker and never touches the form', async () => {
     window.history.pushState({}, '', '/login');
@@ -118,15 +128,7 @@ describe('runSolidesFill - login wall', () => {
 
     await drive(fillFor({ slots: { email: 'a@b.c' } }));
 
-    expect(sendMessage).toHaveBeenCalledTimes(1);
-    const message = sendMessage.mock.calls[0]?.[0];
-    expect(message?.type).toBe('aa:report');
-    expect(message?.runId).toBe(7);
-    const report = driverReports(sendMessage)[0];
-    expect(report?.done).toBe(false);
-    expect(report?.pageCount).toBe(0);
-    expect(report?.blocker).toContain('login required');
-    expect(submitSpy).not.toHaveBeenCalled();
+    expectLoginWallReport(submitSpy);
     expect(document.querySelector('#email')).not.toBeNull();
   });
 });

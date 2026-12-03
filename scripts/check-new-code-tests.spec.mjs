@@ -14,6 +14,10 @@ import {
 import { makeTmpRoot, runScript, writeTree } from './spec-helpers.mjs';
 
 const SCRIPT = 'scripts/check-new-code-tests.mjs';
+const JOBS_TS = 'apps/job-tracker/src/services/api/jobs.ts';
+const EXPORT_X = 'export const x = 1;\n';
+const EXPORT_V1 = 'export const v1 = 1;\n';
+const EXPORT_W = 'export const w = 1;\n';
 
 function git(root, args) {
   execFileSync('git', args, { cwd: root, stdio: 'ignore' });
@@ -27,6 +31,7 @@ function commitAll(root, message) {
     '-c',
     'user.name=gate',
     'commit',
+    '--allow-empty',
     '-qm',
     message,
   ]);
@@ -72,7 +77,7 @@ test('src target maps to sibling and same-stem specs in its workspace', () => {
 });
 
 test('src mapping falls back to same-stem spec anywhere in the src tree', () => {
-  const target = 'apps/job-tracker/src/services/api/jobs.ts';
+  const target = JOBS_TS;
   const changed = new Set([target, 'apps/job-tracker/src/mocks/jobs.spec.ts']);
   assert.deepEqual(coveringTests(target, changed), [
     'apps/job-tracker/src/mocks/jobs.spec.ts',
@@ -80,14 +85,14 @@ test('src mapping falls back to same-stem spec anywhere in the src tree', () => 
 });
 
 test('src mapping ignores other stems, workspaces, and non-test files', () => {
-  const target = 'apps/job-tracker/src/services/api/jobs.ts';
+  const target = JOBS_TS;
   const changed = new Set([
     target,
     'apps/job-tracker/src/services/api/jobsHelper.spec.ts',
     'apps/job-tracker/src/services/api/jobs.test.ts.snap',
     'packages/ui/jobs.spec.ts',
     'apps/job-tracker/e2e/jobs.spec.ts',
-    'apps/job-tracker/src/services/api/jobs.ts',
+    JOBS_TS,
   ]);
   assert.deepEqual(coveringTests(target, changed), []);
 });
@@ -123,7 +128,7 @@ test('target classification: src, scripts, and exemptions', () => {
   const root = makeTmpRoot('nt-classify-', {
     'packages/demo/index.ts':
       "export { a } from './a';\nexport type { B } from './b';\n",
-    'packages/demo/logic.ts': 'export const x = 1;\n',
+    'packages/demo/logic.ts': EXPORT_X,
   });
   assert.equal(isTargetFile('apps/x/src/foo/bar.ts', root), true);
   assert.equal(isTargetFile('apps/x/src/foo/bar.spec.ts', root), false);
@@ -153,7 +158,7 @@ test('fileHasRealAssertion rejects stub specs and accepts real ones', () => {
       '    assert.strictEqual(1, 1);\n' +
       '  });\n' +
       '});\n',
-    'no-tests.ts': 'export const x = 1;\n',
+    'no-tests.ts': EXPORT_X,
   });
   assert.equal(fileHasRealAssertion(`${root}/real.spec.ts`), true);
   assert.equal(fileHasRealAssertion(`${root}/stub.spec.ts`), false);
@@ -164,9 +169,9 @@ test('fileHasRealAssertion rejects stub specs and accepts real ones', () => {
 
 test('gate passes when a committed src change lands with its spec', () => {
   const root = makeRepo(
-    { 'apps/demo/src/index.ts': 'export const v1 = 1;\n' },
+    { 'apps/demo/src/index.ts': EXPORT_V1 },
     {
-      'apps/demo/src/feature/widget.ts': 'export const w = 1;\n',
+      'apps/demo/src/feature/widget.ts': EXPORT_W,
       'apps/demo/src/feature/widget.spec.ts': REAL_SPEC,
     },
   );
@@ -177,8 +182,8 @@ test('gate passes when a committed src change lands with its spec', () => {
 
 test('gate fails when a committed src change has no test', () => {
   const root = makeRepo(
-    { 'apps/demo/src/index.ts': 'export const v1 = 1;\n' },
-    { 'apps/demo/src/feature/widget.ts': 'export const w = 1;\n' },
+    { 'apps/demo/src/index.ts': EXPORT_V1 },
+    { 'apps/demo/src/feature/widget.ts': EXPORT_W },
   );
   const result = runScript(root, SCRIPT);
   assert.equal(result.status, 1);
@@ -188,9 +193,9 @@ test('gate fails when a committed src change has no test', () => {
 
 test('gate rejects a stub spec that asserts nothing', () => {
   const root = makeRepo(
-    { 'apps/demo/src/index.ts': 'export const v1 = 1;\n' },
+    { 'apps/demo/src/index.ts': EXPORT_V1 },
     {
-      'apps/demo/src/feature/widget.ts': 'export const w = 1;\n',
+      'apps/demo/src/feature/widget.ts': EXPORT_W,
       'apps/demo/src/feature/widget.spec.ts': STUB_SPEC,
     },
   );
@@ -201,7 +206,7 @@ test('gate rejects a stub spec that asserts nothing', () => {
 
 test('gate enforces the scripts/<name>.spec.mjs convention', () => {
   const root = makeRepo(
-    { 'scripts/existing.mjs': 'export const v1 = 1;\n' },
+    { 'scripts/existing.mjs': EXPORT_V1 },
     { 'scripts/check-gate.mjs': 'export const g = 1;\n' },
   );
   const missing = runScript(root, SCRIPT);
@@ -217,7 +222,7 @@ test('gate enforces the scripts/<name>.spec.mjs convention', () => {
 
 test('gate exempts pure re-export package barrels', () => {
   const root = makeRepo(
-    { 'packages/demo/logic.ts': 'export const v1 = 1;\n' },
+    { 'packages/demo/logic.ts': EXPORT_V1 },
     {
       'packages/demo/index.ts':
         "export { x } from './logic';\nexport type { Y } from './types';\n",
@@ -230,9 +235,9 @@ test('gate exempts pure re-export package barrels', () => {
 
 test('allowlist accepts a justified entry and fails on empty reason', () => {
   const files = {
-    'apps/demo/src/feature/widget.ts': 'export const w = 1;\n',
+    'apps/demo/src/feature/widget.ts': EXPORT_W,
   };
-  const v1 = { 'apps/demo/src/index.ts': 'export const v1 = 1;\n' };
+  const v1 = { 'apps/demo/src/index.ts': EXPORT_V1 };
   const okRoot = makeRepo(v1, files);
   writeTree(okRoot, {
     '.regression-gate-allowlist.json': JSON.stringify([
@@ -258,9 +263,9 @@ test('allowlist accepts a justified entry and fails on empty reason', () => {
 
 test('stale allowlist entries warn but do not fail', () => {
   const root = makeRepo(
-    { 'apps/demo/src/index.ts': 'export const v1 = 1;\n' },
+    { 'apps/demo/src/index.ts': EXPORT_V1 },
     {
-      'apps/demo/src/feature/widget.ts': 'export const w = 1;\n',
+      'apps/demo/src/feature/widget.ts': EXPORT_W,
       'apps/demo/src/feature/widget.spec.ts': REAL_SPEC,
     },
   );
@@ -275,7 +280,7 @@ test('stale allowlist entries warn but do not fail', () => {
 
 test('gate skips cleanly when no base ref exists', () => {
   const root = makeTmpRoot('nt-nobase-', {
-    'apps/demo/src/foo.ts': 'export const x = 1;\n',
+    'apps/demo/src/foo.ts': EXPORT_X,
   });
   const result = runScript(root, SCRIPT);
   assert.equal(result.status, 0, result.stderr);
@@ -283,7 +288,7 @@ test('gate skips cleanly when no base ref exists', () => {
 });
 
 test('untracked files count toward the changed set', () => {
-  const root = makeRepo({ 'apps/demo/src/index.ts': 'export const v1 = 1;\n' });
+  const root = makeRepo({ 'apps/demo/src/index.ts': EXPORT_V1 });
   writeTree(root, {
     'apps/demo/src/newThing.ts': 'export const n = 1;\n',
     'apps/demo/src/newThing.spec.ts': REAL_SPEC,
@@ -291,7 +296,7 @@ test('untracked files count toward the changed set', () => {
   const result = runScript(root, SCRIPT);
   assert.equal(result.status, 0, result.stderr);
 
-  const bare = makeRepo({ 'apps/demo/src/index.ts': 'export const v1 = 1;\n' });
+  const bare = makeRepo({ 'apps/demo/src/index.ts': EXPORT_V1 });
   writeTree(bare, { 'apps/demo/src/lonely.ts': 'export const l = 1;\n' });
   const failing = runScript(bare, SCRIPT);
   assert.equal(failing.status, 1);

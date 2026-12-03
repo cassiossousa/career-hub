@@ -26,6 +26,7 @@ import {
 import { toPortfolioPdfDocument } from '../../services/resumePreview';
 import { derivePortfolioSkillGroups } from '../../services/skills';
 import type { PortfolioContent } from '../../services/types/portfolio';
+import type { SkillGroupLabels } from '../../services/types/skills';
 import type { Locale } from '../../types/i18n';
 
 interface PortfolioFormProps {
@@ -33,12 +34,10 @@ interface PortfolioFormProps {
   initial: PortfolioContent;
 }
 
-export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
-  const { messages } = useTranslation();
-  const { mutate: upsertPortfolio, isPending } = useUpsertPortfolio();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { doc, setBaseline, feedback, setFeedback, blocker, bind, set } =
-    useDocumentDraft(initial, true, true);
+type PortfolioDraft = ReturnType<typeof useDocumentDraft<PortfolioContent>>;
+type SkillData = ReturnType<typeof usePortfolioSkillData>;
+
+function usePortfolioSkillData(doc: PortfolioContent) {
   const skillsQuery = useSkills();
   const groupsQuery = useSkillGroups();
   const groupLabelsQuery = useSkillGroupLabels();
@@ -55,26 +54,17 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
         : derivePortfolioSkillGroups(doc, skillCatalog, groupOrder),
     [doc, skillCatalog, groupOrder],
   );
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFeedback(null);
-    if (derivedSkillGroups === undefined) {
-      setFeedback({ type: 'error', text: messages.common.error });
-      return;
-    }
-    upsertPortfolio(
-      { locale, ...doc, skillGroups: derivedSkillGroups },
-      saveFeedbackOptions({
-        savedText: messages.common.saved,
-        setFeedback,
-        onSaved: () => {
-          setBaseline(doc);
-        },
-      }),
-    );
+  return {
+    skillsQuery,
+    groupsQuery,
+    groupLabelsQuery,
+    skillNames,
+    derivedSkillGroups,
   };
+}
 
+function usePreviewTab() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('view') === 'preview' ? 1 : 0;
   const handleTabChange = (_event: React.SyntheticEvent, value: number) => {
     // Preserve sibling params (?locale=) when toggling the preview tab.
@@ -88,10 +78,17 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
       return next;
     });
   };
+  return { activeTab, handleTabChange };
+}
 
-  const t = messages.portfolio.sections;
+function usePortfolioPreview(
+  doc: PortfolioContent,
+  derivedSkillGroups: SkillData['derivedSkillGroups'],
+  locale: Locale,
+  groupLabels: readonly SkillGroupLabels[],
+) {
+  const { messages } = useTranslation();
   const resumeMessages = messages.resumes;
-
   const previewDocument = useMemo(() => {
     const content =
       derivedSkillGroups === undefined
@@ -100,9 +97,9 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
     return toPortfolioPdfDocument(content, locale, {
       presentLabel: resumeMessages.experience.present,
       linkKindLabels: resumeMessages.basics.linkKinds,
-      skillGroupLabels: groupLabelsQuery.data?.groups ?? [],
+      skillGroupLabels: groupLabels,
     });
-  }, [doc, derivedSkillGroups, locale, resumeMessages, groupLabelsQuery.data]);
+  }, [doc, derivedSkillGroups, locale, resumeMessages, groupLabels]);
 
   const previewLabels: ResumePdfViewerLabels = {
     summary: resumeMessages.sections.summary,
@@ -115,107 +112,304 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
     repository: resumeMessages.preview.repository,
     demo: resumeMessages.preview.demo,
   };
+  return { previewDocument, previewLabels };
+}
+
+interface PortfolioSectionsProps {
+  doc: PortfolioContent;
+  draft: PortfolioDraft;
+  locale: Locale;
+  skillNames: readonly string[];
+  skillCatalogReady: boolean;
+}
+
+function SummarySection({
+  doc,
+  draft,
+  skillNames,
+  skillCatalogReady,
+}: Omit<PortfolioSectionsProps, 'locale'>) {
+  const { messages } = useTranslation();
+  const t = messages.portfolio.sections;
+  return (
+    <AccordionSection title={t.summary}>
+      <Stack spacing={2}>
+        <TextField
+          label={t.summary}
+          value={doc.summary ?? ''}
+          onChange={(e) => {
+            draft.set('summary', e.target.value);
+          }}
+          multiline
+          rows={4}
+          fullWidth
+          slotProps={{ htmlInput: { maxLength: 2000 } }}
+        />
+        <StringListEditor
+          label={messages.skills.title}
+          items={doc.summarySkills}
+          onChange={draft.bind('summarySkills')}
+          suggestions={skillNames}
+          restrictToSuggestions={skillCatalogReady}
+        />
+      </Stack>
+    </AccordionSection>
+  );
+}
+
+const entryCount = (list: readonly unknown[] | undefined) => list?.length ?? 0;
+
+function PortfolioListSections({
+  doc,
+  draft,
+  locale,
+}: Pick<PortfolioSectionsProps, 'doc' | 'draft' | 'locale'>) {
+  const { messages } = useTranslation();
+  const t = messages.portfolio.sections;
+  return (
+    <>
+      <AccordionSection title={t.experience} count={entryCount(doc.experience)}>
+        <ExperienceEditor
+          value={doc.experience}
+          onChange={draft.bind('experience')}
+        />
+      </AccordionSection>
+      <AccordionSection title={t.projects} count={entryCount(doc.projects)}>
+        <ProjectEditor value={doc.projects} onChange={draft.bind('projects')} />
+      </AccordionSection>
+      <AccordionSection title={t.languages} count={entryCount(doc.languages)}>
+        <PortfolioLanguagesEditor
+          value={doc.languages}
+          onChange={draft.bind('languages')}
+          locale={locale}
+        />
+      </AccordionSection>
+    </>
+  );
+}
+
+function PortfolioSections({
+  doc,
+  draft,
+  locale,
+  skillNames,
+  skillCatalogReady,
+}: PortfolioSectionsProps) {
+  const { messages } = useTranslation();
+  const t = messages.portfolio.sections;
+  return (
+    <>
+      <AccordionSection title={t.basics} defaultExpanded>
+        <BasicsEditor value={doc.basics} onChange={draft.bind('basics')} />
+      </AccordionSection>
+      <SummarySection
+        doc={doc}
+        draft={draft}
+        skillNames={skillNames}
+        skillCatalogReady={skillCatalogReady}
+      />
+      <PortfolioListSections doc={doc} draft={draft} locale={locale} />
+    </>
+  );
+}
+
+function SkillQueriesAlert({
+  skillsQuery,
+  groupsQuery,
+}: {
+  skillsQuery: SkillData['skillsQuery'];
+  groupsQuery: SkillData['groupsQuery'];
+}) {
+  const { messages } = useTranslation();
+  if (!skillsQuery.isError && !groupsQuery.isError) {
+    return null;
+  }
+  return (
+    <QueryErrorAlert
+      error={skillsQuery.error ?? groupsQuery.error}
+      subject={messages.skills.title}
+      onRetry={() => {
+        void skillsQuery.refetch();
+        void groupsQuery.refetch();
+      }}
+    />
+  );
+}
+
+interface PortfolioEditPanelProps {
+  locale: Locale;
+  draft: PortfolioDraft;
+  skillData: SkillData;
+  onSubmit: (e: React.FormEvent) => void;
+  isPending: boolean;
+}
+
+function PortfolioEditPanel({
+  locale,
+  draft,
+  skillData,
+  onSubmit,
+  isPending,
+}: PortfolioEditPanelProps) {
+  const { messages } = useTranslation();
+  const { skillsQuery, groupsQuery, skillNames, derivedSkillGroups } =
+    skillData;
+  return (
+    <FormCard onSubmit={onSubmit}>
+      <SkillQueriesAlert skillsQuery={skillsQuery} groupsQuery={groupsQuery} />
+      <PortfolioSections
+        doc={draft.doc}
+        draft={draft}
+        locale={locale}
+        skillNames={skillNames}
+        skillCatalogReady={skillsQuery.data !== undefined}
+      />
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={isPending || derivedSkillGroups === undefined}
+      >
+        {isPending ? messages.common.saving : messages.portfolio.save}
+      </Button>
+      {draft.feedback && (
+        <Alert severity={draft.feedback.type}>{draft.feedback.text}</Alert>
+      )}
+      <UnsavedChangesDialog blocker={draft.blocker} />
+    </FormCard>
+  );
+}
+
+function PortfolioPreviewPanel({
+  previewDocument,
+  previewLabels,
+  printLabel,
+}: {
+  previewDocument: ReturnType<typeof toPortfolioPdfDocument>;
+  previewLabels: ResumePdfViewerLabels;
+  printLabel: string;
+}) {
+  return (
+    <PagedResumePdfViewer
+      document={previewDocument}
+      labels={previewLabels}
+      printLabel={printLabel}
+    />
+  );
+}
+
+function usePortfolioSubmit(
+  doc: PortfolioContent,
+  derivedSkillGroups: SkillData['derivedSkillGroups'],
+  locale: Locale,
+  draft: PortfolioDraft,
+) {
+  const { messages } = useTranslation();
+  const { mutate: upsertPortfolio, isPending } = useUpsertPortfolio();
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    draft.setFeedback(null);
+    if (derivedSkillGroups === undefined) {
+      draft.setFeedback({ type: 'error', text: messages.common.error });
+      return;
+    }
+    upsertPortfolio(
+      { locale, ...doc, skillGroups: derivedSkillGroups },
+      saveFeedbackOptions({
+        savedText: messages.common.saved,
+        setFeedback: draft.setFeedback,
+        onSaved: () => {
+          draft.setBaseline(doc);
+        },
+      }),
+    );
+  };
+  return { handleSubmit, isPending };
+}
+
+function TabPanel({
+  hidden,
+  panelId,
+  sx,
+  children,
+}: {
+  hidden: boolean;
+  panelId: string;
+  sx?: React.ComponentProps<typeof Box>['sx'];
+  children: React.ReactNode;
+}) {
+  return (
+    <Box role="tabpanel" aria-labelledby={panelId} hidden={hidden} sx={sx}>
+      {children}
+    </Box>
+  );
+}
+
+function PortfolioTabs({
+  activeTab,
+  onChange,
+}: {
+  activeTab: number;
+  onChange: (event: React.SyntheticEvent, value: number) => void;
+}) {
+  const { messages } = useTranslation();
+  return (
+    <Tabs
+      value={activeTab}
+      onChange={onChange}
+      aria-label={messages.portfolio.title}
+    >
+      <Tab id="portfolio-tab-edit" label={messages.common.edit} />
+      <Tab id="portfolio-tab-preview" label={messages.resumes.preview.title} />
+    </Tabs>
+  );
+}
+
+export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
+  const { messages } = useTranslation();
+  const draft = useDocumentDraft(initial, true, true);
+  const skillData = usePortfolioSkillData(draft.doc);
+  const { activeTab, handleTabChange } = usePreviewTab();
+  const { previewDocument, previewLabels } = usePortfolioPreview(
+    draft.doc,
+    skillData.derivedSkillGroups,
+    locale,
+    skillData.groupLabelsQuery.data?.groups ?? [],
+  );
+  const { handleSubmit, isPending } = usePortfolioSubmit(
+    draft.doc,
+    skillData.derivedSkillGroups,
+    locale,
+    draft,
+  );
+  const resumeMessages = messages.resumes;
 
   return (
     <Box>
-      <Tabs
-        value={activeTab}
-        onChange={handleTabChange}
-        aria-label={messages.portfolio.title}
-      >
-        <Tab id="portfolio-tab-edit" label={messages.common.edit} />
-        <Tab id="portfolio-tab-preview" label={resumeMessages.preview.title} />
-      </Tabs>
-      <Box
-        role="tabpanel"
-        aria-labelledby="portfolio-tab-edit"
+      <PortfolioTabs activeTab={activeTab} onChange={handleTabChange} />
+      <TabPanel
         hidden={activeTab !== 0}
+        panelId="portfolio-tab-edit"
         sx={{ pt: 2 }}
       >
-        <FormCard onSubmit={handleSubmit}>
-          {(skillsQuery.isError || groupsQuery.isError) && (
-            <QueryErrorAlert
-              error={skillsQuery.error ?? groupsQuery.error}
-              subject={messages.skills.title}
-              onRetry={() => {
-                void skillsQuery.refetch();
-                void groupsQuery.refetch();
-              }}
-            />
-          )}
-          <AccordionSection title={t.basics} defaultExpanded>
-            <BasicsEditor value={doc.basics} onChange={bind('basics')} />
-          </AccordionSection>
-          <AccordionSection title={t.summary}>
-            <Stack spacing={2}>
-              <TextField
-                label={t.summary}
-                value={doc.summary ?? ''}
-                onChange={(e) => {
-                  set('summary', e.target.value);
-                }}
-                multiline
-                rows={4}
-                fullWidth
-                slotProps={{ htmlInput: { maxLength: 2000 } }}
-              />
-              <StringListEditor
-                label={messages.skills.title}
-                items={doc.summarySkills}
-                onChange={bind('summarySkills')}
-                suggestions={skillNames}
-                restrictToSuggestions={skillCatalog !== undefined}
-              />
-            </Stack>
-          </AccordionSection>
-          <AccordionSection
-            title={t.experience}
-            count={doc.experience?.length ?? 0}
-          >
-            <ExperienceEditor
-              value={doc.experience}
-              onChange={bind('experience')}
-            />
-          </AccordionSection>
-          <AccordionSection
-            title={t.projects}
-            count={doc.projects?.length ?? 0}
-          >
-            <ProjectEditor value={doc.projects} onChange={bind('projects')} />
-          </AccordionSection>
-          <AccordionSection
-            title={t.languages}
-            count={doc.languages?.length ?? 0}
-          >
-            <PortfolioLanguagesEditor
-              value={doc.languages}
-              onChange={bind('languages')}
-              locale={locale}
-            />
-          </AccordionSection>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={isPending || derivedSkillGroups === undefined}
-          >
-            {isPending ? messages.common.saving : messages.portfolio.save}
-          </Button>
-          {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
-          <UnsavedChangesDialog blocker={blocker} />
-        </FormCard>
-      </Box>
-      <Box
-        role="tabpanel"
-        aria-labelledby="portfolio-tab-preview"
+        <PortfolioEditPanel
+          locale={locale}
+          draft={draft}
+          skillData={skillData}
+          onSubmit={handleSubmit}
+          isPending={isPending}
+        />
+      </TabPanel>
+      <TabPanel
         hidden={activeTab !== 1}
+        panelId="portfolio-tab-preview"
         sx={{ pt: 2, width: '100%', maxWidth: 840, mx: 'auto' }}
       >
-        <PagedResumePdfViewer
-          document={previewDocument}
-          labels={previewLabels}
+        <PortfolioPreviewPanel
+          previewDocument={previewDocument}
+          previewLabels={previewLabels}
           printLabel={resumeMessages.preview.downloadPdf}
         />
-      </Box>
+      </TabPanel>
     </Box>
   );
 }

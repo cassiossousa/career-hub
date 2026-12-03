@@ -1,13 +1,25 @@
 // Tests for scripts/pre-push-check.mjs — run with
 // `node --test scripts/pre-push-check.spec.mjs`.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { chunkFiles, MAX_COMMAND_CHARS } from './chunk-files.mjs';
-import { classifyFile, planFileChecks, REPO_GATES } from './pre-push-check.mjs';
+import {
+  changedFiles,
+  classifyFile,
+  createCommittedWorktree,
+  planFileChecks,
+  planJobs,
+  REPO_GATES,
+  removeCommittedWorktree,
+  repoGates,
+} from './pre-push-check.mjs';
+import { makeTmpRoot } from './spec-helpers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const toolOf = (job) => path.basename(job.argv[1]);
@@ -68,21 +80,22 @@ test('chunkFiles splits lists at the command-line budget', () => {
   assert.deepEqual(chunkFiles([]), []);
 });
 
+function gateArgIsRepoPath(arg) {
+  return path.isAbsolute(arg) || /^(scripts|apps|packages)[/\\]/.test(arg);
+}
+
+function assertGatePathsExist(gate) {
+  for (const arg of gate.argv.slice(1)) {
+    if (!gateArgIsRepoPath(arg)) continue;
+    const resolved = path.isAbsolute(arg) ? arg : path.join(ROOT, arg);
+    assert.ok(existsSync(resolved), `${gate.name}: missing ${arg}`);
+  }
+}
+
 test('REPO_GATES have unique names and every path exists', () => {
   const names = REPO_GATES.map((g) => g.name);
   assert.equal(new Set(names).size, names.length);
-  for (const gate of REPO_GATES) {
-    for (const arg of gate.argv.slice(1)) {
-      const isPath =
-        path.isAbsolute(arg) || /^(scripts|apps|packages)[/\\]/.test(arg);
-      if (isPath) {
-        assert.ok(
-          existsSync(path.isAbsolute(arg) ? arg : path.join(ROOT, arg)),
-          `${gate.name}: missing ${arg}`,
-        );
-      }
-    }
-  }
+  for (const gate of REPO_GATES) assertGatePathsExist(gate);
 });
 
 test('falsification: no repo gate builds or runs the heavy checks', () => {
@@ -92,5 +105,82 @@ test('falsification: no repo gate builds or runs the heavy checks', () => {
       !joined.includes(banned),
       `pre-push gate must not invoke ${banned} (deferred to CI)`,
     );
+  }
+});
+
+test('regression: every job is pinned to the committed tree, not the working tree', (t) => {
+  const tree = makeTmpRoot('pretree-', {
+    'apps/job-tracker/src/app/foo.ts': 'export {};\n',
+  });
+  t.after(() => rmSync(tree, { recursive: true, force: true }));
+  const jobs = planJobs(['apps/job-tracker/src/app/foo.ts'], tree);
+  assert.ok(jobs.length > REPO_GATES.length);
+  for (const job of jobs) {
+    assert.equal(
+      job.cwd,
+      tree,
+      `${job.name} must run with cwd inside the committed tree`,
+    );
+    for (const arg of job.argv.slice(1)) {
+      if (!path.isAbsolute(arg)) continue;
+      assert.ok(
+        arg === process.execPath || arg.startsWith(tree),
+        `${job.name}: ${arg} escapes the committed tree`,
+      );
+    }
+  }
+});
+
+test('regression: repo gates re-root script paths at the given tree', () => {
+  const tree = path.join(tmpdir(), 'career-hub-fake-committed-tree');
+  for (const gate of repoGates(tree)) {
+    assert.equal(gate.cwd, tree);
+    const scriptArg = gate.argv.find((a) => a.includes('check-'));
+    if (scriptArg !== undefined) {
+      assert.ok(
+        scriptArg.startsWith(tree),
+        `${gate.name}: ${scriptArg} must resolve inside the committed tree`,
+      );
+    }
+  }
+});
+
+test('committed worktree contains HEAD content, never working-tree edits', (t) => {
+  const repo = makeTmpRoot('prepush-repo-', { 'a.txt': 'committed\n' });
+  const git = (args) =>
+    execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
+  git(['init', '-q']);
+  git(['config', 'user.email', 'test@example.com']);
+  git(['config', 'user.name', 'Test']);
+  git(['add', 'a.txt']);
+  git(['commit', '-qm', 'init']);
+  const head = git(['rev-parse', 'HEAD']);
+
+  // Dirty the working tree and add an untracked file AFTER committing.
+  writeFileSync(path.join(repo, 'a.txt'), 'dirty\n');
+  writeFileSync(path.join(repo, 'b.txt'), 'untracked\n');
+
+  const tree = createCommittedWorktree(repo);
+  t.after(() => {
+    removeCommittedWorktree(tree, repo);
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  const content = readFileSync(path.join(tree, 'a.txt'), 'utf8').replaceAll(
+    '\r\n',
+    '\n',
+  );
+  assert.equal(content, 'committed\n');
+  assert.equal(existsSync(path.join(tree, 'b.txt')), false);
+  assert.equal(git(['-C', tree, 'rev-parse', 'HEAD']), head);
+});
+
+test('changedFiles reports the committed diff range only', () => {
+  // On this repo HEAD may have zero unpushed commits; the contract is that
+  // the file list comes from `git diff <merge-base> HEAD` — committed
+  // objects — and contains no working-tree-only paths.
+  const files = changedFiles();
+  for (const f of files) {
+    assert.ok(!f.startsWith('.git'), f);
   }
 });

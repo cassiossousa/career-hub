@@ -1,7 +1,13 @@
 #!/usr/bin/env node
 // Pre-push hook orchestrator — must finish in <10s on Windows.
 //
-// Two tiers, both deterministic (filesystem/git inputs only):
+// Checks run against a temporary `git worktree` of HEAD, never the working
+// tree: uncommitted edits, staged-but-uncommitted files, and untracked files
+// cannot influence the result (same contract as `git checkout-index` /
+// SonarQube-style pre-push scanners — only what the push transfers is
+// verified).
+//
+// Three tiers, all deterministic (filesystem/git inputs only):
 //  1. File-scoped checks on files changed vs the upstream merge-base —
 //     check-mode only (no --fix/--write; lint-staged already autofixed
 //     them at commit time).
@@ -14,7 +20,8 @@
 // `node <bin>` directly — no .cmd/shell quoting issues on Windows.
 
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -22,32 +29,44 @@ import { chunkFiles } from './chunk-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NODE = process.execPath;
-const nm = (...parts) => path.join(ROOT, 'node_modules', ...parts);
-const script = (...parts) => path.join(ROOT, ...parts);
 
-// Mirrors the glob groups in lint-staged.config.mjs, in check mode.
+// node_modules dirs that must exist inside the committed worktree for the
+// gates to resolve their toolchain. Junctioned/symlinked to the real ones —
+// dependencies are never committed, so the worktree borrows them.
+const NM_DIRS = [
+  'node_modules',
+  'apps/professional-portfolio/node_modules',
+  'apps/job-tracker/node_modules',
+  'apps/almost-apply/node_modules',
+  'packages/ui/node_modules',
+  'packages/i18n/node_modules',
+];
+
 const CODE_EXTS = new Set(['js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs']);
 const STYLE_EXTS = new Set(['css']);
 const DOC_EXTS = new Set(['json', 'jsonc', 'html', 'md', 'mdx', 'yml', 'yaml']);
 
-const FILE_TOOLS = {
-  prettier: {
-    bin: nm('prettier', 'bin', 'prettier.cjs'),
-    checkArgs: ['--check'],
-  },
-  oxlint: {
-    bin: nm('oxlint', 'bin', 'oxlint'),
-    checkArgs: ['--deny-warnings', '-D', 'correctness', '-D', 'suspicious'],
-  },
-  biome: {
-    bin: nm('@biomejs', 'biome', 'bin', 'biome'),
-    checkArgs: ['check'],
-  },
-  secretlint: {
-    bin: nm('secretlint', 'bin', 'secretlint.js'),
-    checkArgs: [],
-  },
-};
+function fileTools(root) {
+  const nm = (...parts) => path.join(root, 'node_modules', ...parts);
+  return {
+    prettier: {
+      bin: nm('prettier', 'bin', 'prettier.cjs'),
+      checkArgs: ['--check'],
+    },
+    oxlint: {
+      bin: nm('oxlint', 'bin', 'oxlint'),
+      checkArgs: ['--deny-warnings', '-D', 'correctness', '-D', 'suspicious'],
+    },
+    biome: {
+      bin: nm('@biomejs', 'biome', 'bin', 'biome'),
+      checkArgs: ['check'],
+    },
+    secretlint: {
+      bin: nm('secretlint', 'bin', 'secretlint.js'),
+      checkArgs: [],
+    },
+  };
+}
 
 function extOf(file) {
   const base = path.posix.basename(file.replaceAll('\\', '/'));
@@ -67,7 +86,8 @@ export function classifyFile(file) {
   return new Set();
 }
 
-export function planFileChecks(files) {
+export function planFileChecks(files, root = ROOT) {
+  const tools = fileTools(root);
   const byTool = new Map();
   for (const file of files) {
     for (const tool of classifyFile(file)) {
@@ -78,11 +98,12 @@ export function planFileChecks(files) {
   }
   const jobs = [];
   for (const [tool, toolFiles] of byTool) {
-    const { bin, checkArgs } = FILE_TOOLS[tool];
+    const { bin, checkArgs } = tools[tool];
     for (const chunk of chunkFiles(toolFiles)) {
       jobs.push({
         name: `${tool} (${chunk.length} file${chunk.length === 1 ? '' : 's'})`,
         argv: [NODE, bin, ...checkArgs, ...chunk],
+        cwd: root,
       });
     }
   }
@@ -91,119 +112,173 @@ export function planFileChecks(files) {
 
 // Repo-wide gates — all measured <5s each on Windows; run in parallel.
 // Deliberately excludes anything >~5s or anything that builds.
-export const REPO_GATES = [
-  {
-    name: 'types (tsc -b)',
-    argv: [NODE, nm('typescript', 'bin', 'tsc'), '-b'],
-  },
-  {
-    name: 'case-sensitivity',
-    argv: [NODE, script('scripts', 'check-case-sensitivity.mjs')],
-  },
-  {
-    name: 'env-vars',
-    argv: [NODE, script('scripts', 'check-env-vars.mjs')],
-  },
-  {
-    name: 'api-mocks',
-    argv: [
-      NODE,
-      script('apps', 'job-tracker', 'scripts', 'check-api-mocks.mjs'),
-    ],
-  },
-  {
-    name: 'mock-contract',
-    argv: [
-      NODE,
-      script('apps', 'job-tracker', 'scripts', 'check-mock-contract.mjs'),
-    ],
-  },
-  {
-    name: 'vocab',
-    argv: [NODE, script('scripts', 'check-vocab.mjs')],
-  },
-  {
-    name: 'suppressions',
-    argv: [NODE, script('scripts', 'check-lint-suppressions.mjs')],
-  },
-  {
-    name: 'clones (jscpd)',
-    argv: [
-      NODE,
-      nm('jscpd', 'run-jscpd.js'),
-      'apps/professional-portfolio/src',
-      'apps/professional-portfolio/e2e',
-      'apps/professional-portfolio/scripts',
-      'apps/job-tracker/src',
-      'apps/job-tracker/e2e',
-      'apps/almost-apply/src',
-      'apps/almost-apply/e2e',
-      'packages/ui',
-      'packages/i18n',
-      'scripts',
-      '--min-lines',
-      '5',
-      '--min-tokens',
-      '40',
-      '--ignore',
-      '**/services/api/generated/**',
-      '--ignore',
-      '**/data/portfolio.snapshot.*.json',
-      '--reporters',
-      'console',
-      '--exit-code',
-      '1',
-    ],
-  },
-  {
-    name: 'bloat (depcruise)',
-    argv: [
-      NODE,
-      script(
-        'apps',
-        'professional-portfolio',
+export function repoGates(root = ROOT) {
+  const nm = (...parts) => path.join(root, 'node_modules', ...parts);
+  const script = (...parts) => path.join(root, ...parts);
+  const gates = [
+    {
+      name: 'types (tsc -b)',
+      argv: [NODE, nm('typescript', 'bin', 'tsc'), '-b'],
+    },
+    {
+      name: 'case-sensitivity',
+      argv: [NODE, script('scripts', 'check-case-sensitivity.mjs')],
+    },
+    {
+      name: 'env-vars',
+      argv: [NODE, script('scripts', 'check-env-vars.mjs')],
+    },
+    {
+      name: 'api-mocks',
+      argv: [
+        NODE,
+        script('apps', 'job-tracker', 'scripts', 'check-api-mocks.mjs'),
+      ],
+    },
+    {
+      name: 'mock-contract',
+      argv: [
+        NODE,
+        script('apps', 'job-tracker', 'scripts', 'check-mock-contract.mjs'),
+      ],
+    },
+    {
+      name: 'vocab',
+      argv: [NODE, script('scripts', 'check-vocab.mjs')],
+    },
+    {
+      name: 'suppressions',
+      argv: [NODE, script('scripts', 'check-lint-suppressions.mjs')],
+    },
+    {
+      name: 'or-chains',
+      argv: [NODE, script('scripts', 'check-or-chains.mjs')],
+    },
+    {
+      name: 'data-literals',
+      argv: [NODE, script('scripts', 'check-data-literals.mjs')],
+    },
+    {
+      name: 'clones (jscpd)',
+      argv: [
+        NODE,
+        nm('jscpd', 'run-jscpd.js'),
+        'apps/professional-portfolio/src',
+        'apps/professional-portfolio/e2e',
+        'apps/professional-portfolio/scripts',
+        'apps/job-tracker/src',
+        'apps/job-tracker/e2e',
+        'apps/almost-apply/src',
+        'apps/almost-apply/e2e',
+        'packages/ui',
+        'packages/i18n',
         'scripts',
-        'audit-react-bloat.mjs',
-      ),
-    ],
-  },
-];
+        '--min-lines',
+        '5',
+        '--min-tokens',
+        '40',
+        '--ignore',
+        '**/services/api/generated/**',
+        '--ignore',
+        '**/data/portfolio.snapshot.*.json',
+        '--reporters',
+        'console',
+        '--exit-code',
+        '1',
+      ],
+    },
+    {
+      name: 'bloat (depcruise)',
+      argv: [
+        NODE,
+        script(
+          'apps',
+          'professional-portfolio',
+          'scripts',
+          'audit-react-bloat.mjs',
+        ),
+      ],
+    },
+  ];
+  return gates.map((gate) => ({ ...gate, cwd: root }));
+}
 
-const JOB_TIMEOUT_MS = 120_000;
+export const REPO_GATES = repoGates(ROOT);
 
-function git(args) {
+export function planJobs(files, root = ROOT) {
+  const existing = files.filter((f) => existsSync(path.join(root, f)));
+  return [...repoGates(root), ...planFileChecks(existing, root)];
+}
+
+function git(args, cwd = ROOT) {
   return execFileSync('git', args, {
-    cwd: ROOT,
+    cwd,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   }).trim();
 }
 
-export function changedFiles() {
+export function changedFiles(repoRoot = ROOT) {
   let base;
   try {
-    const upstream = git(['rev-parse', '--abbrev-ref', '@{upstream}']);
-    base = git(['merge-base', 'HEAD', upstream]);
+    const upstream = git(
+      ['rev-parse', '--abbrev-ref', '@{upstream}'],
+      repoRoot,
+    );
+    base = git(['merge-base', 'HEAD', upstream], repoRoot);
   } catch {
     try {
-      base = git(['merge-base', 'HEAD', 'origin/main']);
+      base = git(['merge-base', 'HEAD', 'origin/main'], repoRoot);
     } catch {
       return [];
     }
   }
   if (!base) return [];
-  const out = git(['diff', '--name-only', base, 'HEAD']);
+  const out = git(['diff', '--name-only', base, 'HEAD'], repoRoot);
   return out
     .split('\n')
     .map((f) => f.trim())
-    .filter((f) => f && existsSync(path.join(ROOT, f)));
+    .filter(Boolean);
 }
+
+// Materialize HEAD as a standalone worktree so every gate reads committed
+// content only. node_modules is gitignored, so each workspace's deps dir is
+// linked in — the worktree sees the same installed toolchain.
+export function createCommittedWorktree(repoRoot = ROOT) {
+  const dir = path.join(
+    tmpdir(),
+    `career-hub-prepush-${process.pid}-${Date.now()}`,
+  );
+  git(['worktree', 'add', '--detach', dir, 'HEAD'], repoRoot);
+  for (const rel of NM_DIRS) {
+    const src = path.join(repoRoot, rel);
+    if (!existsSync(src)) continue;
+    const dest = path.join(dir, rel);
+    mkdirSync(path.dirname(dest), { recursive: true });
+    symlinkSync(src, dest, process.platform === 'win32' ? 'junction' : 'dir');
+  }
+  return dir;
+}
+
+export function removeCommittedWorktree(dir, repoRoot = ROOT) {
+  try {
+    git(['worktree', 'remove', '--force', dir], repoRoot);
+  } catch {
+    try {
+      git(['worktree', 'prune'], repoRoot);
+    } catch {
+      // best-effort cleanup; a stale admin entry is pruned next run
+    }
+  }
+}
+
+const JOB_TIMEOUT_MS = 120_000;
 
 function runJob(job) {
   return new Promise((resolve) => {
     const start = performance.now();
     const child = spawn(job.argv[0], job.argv.slice(1), {
-      cwd: ROOT,
+      cwd: job.cwd,
       windowsHide: true,
     });
     let out = '';
@@ -230,29 +305,35 @@ function runJob(job) {
 
 async function main() {
   const files = changedFiles();
-  const jobs = [...REPO_GATES, ...planFileChecks(files)];
-  console.log(
-    `pre-push: ${files.length} changed file(s), ${jobs.length} check(s) ` +
-      `(heavy gates deferred to CI verify:all)`,
-  );
-  const results = await Promise.all(jobs.map(runJob));
-  results.sort((a, b) => a.job.name.localeCompare(b.job.name));
-  let failed = 0;
-  for (const r of results) {
-    if (r.code === 0) {
-      console.log(`ok    ${r.job.name} (${r.ms}ms)`);
-    } else {
-      failed += 1;
-      console.log(`FAIL  ${r.job.name} (${r.ms}ms)`);
-      const tail = r.out.trim().split('\n').slice(-15).join('\n');
-      if (tail) console.log(tail);
+  const tree = createCommittedWorktree();
+  try {
+    const jobs = planJobs(files, tree);
+    console.log(
+      `pre-push: ${files.length} changed file(s), ${jobs.length} check(s) ` +
+        `against committed tree ${tree} ` +
+        `(heavy gates deferred to CI verify:all)`,
+    );
+    const results = await Promise.all(jobs.map(runJob));
+    results.sort((a, b) => a.job.name.localeCompare(b.job.name));
+    let failed = 0;
+    for (const r of results) {
+      if (r.code === 0) {
+        console.log(`ok    ${r.job.name} (${r.ms}ms)`);
+      } else {
+        failed += 1;
+        console.log(`FAIL  ${r.job.name} (${r.ms}ms)`);
+        const tail = r.out.trim().split('\n').slice(-15).join('\n');
+        if (tail) console.log(tail);
+      }
     }
-  }
-  if (failed > 0) {
-    console.log(`${failed} check(s) failed — fix before pushing`);
-    process.exitCode = 1;
-  } else {
-    console.log('all pre-push checks passed');
+    if (failed > 0) {
+      console.log(`${failed} check(s) failed — fix before pushing`);
+      process.exitCode = 1;
+    } else {
+      console.log('all pre-push checks passed');
+    }
+  } finally {
+    removeCommittedWorktree(tree);
   }
 }
 

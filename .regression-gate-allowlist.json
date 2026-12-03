@@ -1,0 +1,14 @@
+[
+  {
+    "path": "scripts/repo-root.mjs",
+    "reason": "Trivial ROOT/--root arg helpers exercised transitively by every gate script and scripts/*.spec.mjs run."
+  },
+  {
+    "path": "scripts/spec-helpers.mjs",
+    "reason": "Test scaffolding for scripts/*.spec.mjs itself - exercised by every gate spec that uses makeTmpRoot/writeTree/runScript."
+  },
+  {
+    "path": "scripts/mutation-targets.mjs",
+    "reason": "Declarative mutation-workspace registry (data, not logic); consumed and validated by the check-mutation-*.mjs gates."
+  }
+]

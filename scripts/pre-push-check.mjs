@@ -168,6 +168,10 @@ function scriptCheckGates(script) {
       argv: [NODE, script('scripts', 'check-data-literals.mjs')],
     },
     {
+      name: 'new-code-tests',
+      argv: [NODE, script('scripts', 'check-new-code-tests.mjs')],
+    },
+    {
       name: 'ascii',
       argv: [NODE, script('scripts', 'check-ascii.mjs')],
     },

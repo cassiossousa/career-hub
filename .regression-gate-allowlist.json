@@ -10,5 +10,9 @@
   {
     "path": "scripts/mutation-targets.mjs",
     "reason": "Declarative mutation-workspace registry (data, not logic); consumed and validated by the check-mutation-*.mjs gates."
+  },
+  {
+    "path": "scripts/contextHookFixture.mjs",
+    "reason": "Test scaffolding for the context-hook specs - exercised by context-hook.spec.mjs and context-hook-stop.spec.mjs."
   }
 ]

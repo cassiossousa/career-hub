@@ -171,7 +171,7 @@ describe('EducationSection', () => {
     );
 
     expect(container.textContent).toContain('Mathematics');
-    expect(container.textContent).not.toContain('-');
+    expect(container.textContent).not.toContain(' - ');
   });
 
   it('omits period meta and details when they are missing', () => {

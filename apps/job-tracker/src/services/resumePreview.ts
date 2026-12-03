@@ -36,20 +36,34 @@ function createMonthYearFormat(locale: string): FormatMonthYear {
   });
   return (value) => {
     const match = MONTH_YEAR_PATTERN.exec(value);
-    if (!match) return null;
-    const year = Number.parseInt(match[1] ?? '', 10);
-    const month = Number.parseInt(match[2] ?? '', 10);
-    if (!Number.isInteger(year) || month < 1 || month > 12) return null;
-    return formatter.format(new Date(Date.UTC(year, month - 1, 1)));
+    const parsed = match === null ? null : parseMonthYear(match);
+    if (parsed === null) return null;
+    return formatter.format(
+      new Date(Date.UTC(parsed.year, parsed.month - 1, 1)),
+    );
   };
+}
+
+function parseMonthYear(
+  match: RegExpExecArray,
+): { year: number; month: number } | null {
+  const [, yearText = '', monthText = ''] = match;
+  const year = Number.parseInt(yearText, 10);
+  const month = Number.parseInt(monthText, 10);
+  if (!Number.isInteger(year) || month < 1 || month > 12) return null;
+  return { year, month };
+}
+
+interface PeriodFormat {
+  formatMonthYear: FormatMonthYear;
+  presentLabel: string;
 }
 
 function formatPeriod(
   start: string,
   end: string | null | undefined,
   present: boolean | null | undefined,
-  formatMonthYear: FormatMonthYear,
-  presentLabel: string,
+  { formatMonthYear, presentLabel }: PeriodFormat,
 ): string {
   const startLabel = start ? (formatMonthYear(start) ?? start) : '';
   // ``present`` absent means a pre-flag document: ``end: null`` keeps its
@@ -96,12 +110,15 @@ function isBlank(value: string | null | undefined): boolean {
 }
 
 function isEmptyExperience(entry: ExperienceEntry): boolean {
+  const fields = [
+    entry.company,
+    entry.role,
+    entry.location,
+    entry.start,
+    entry.end,
+  ];
   return (
-    isBlank(entry.company) &&
-    isBlank(entry.role) &&
-    isBlank(entry.location) &&
-    isBlank(entry.start) &&
-    isBlank(entry.end) &&
+    fields.every(isBlank) &&
     (entry.bullets ?? []).every((bullet) => isBlank(bullet.text))
   );
 }
@@ -115,13 +132,10 @@ function toExperience(
     company: entry.company,
     role: entry.role,
     location: entry.location ?? undefined,
-    period: formatPeriod(
-      entry.start,
-      entry.end,
-      entry.present,
+    period: formatPeriod(entry.start, entry.end, entry.present, {
       formatMonthYear,
-      copy.presentLabel,
-    ),
+      presentLabel: copy.presentLabel,
+    }),
     bullets: (entry.bullets ?? []).map((bullet) => bullet.text),
   };
 }
@@ -195,6 +209,10 @@ function toLanguage(
 
 const LABEL_FALLBACK_LOCALE = 'en';
 
+function orEmpty<T>(list: readonly T[] | null | undefined): T[] {
+  return [...(list ?? [])];
+}
+
 function humanizeEnum(value: string): string {
   return value.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }
@@ -235,18 +253,18 @@ export function toResumePdfDocument(
   return resumePdfDocumentSchema.parse({
     basics: toBasics(doc.basics, copy),
     summary: doc.summary.trim() === '' ? undefined : doc.summary,
-    experience: (doc.experience ?? [])
+    experience: orEmpty(doc.experience)
       .filter((entry) => !isEmptyExperience(entry))
       .map((entry) => toExperience(entry, formatMonthYear, copy)),
-    projects: (doc.projects ?? []).map(toProject),
-    skillGroups: (doc.skillGroups ?? []).map((group) =>
+    projects: orEmpty(doc.projects).map(toProject),
+    skillGroups: orEmpty(doc.skillGroups).map((group) =>
       toSkillGroup(group, copy, locale),
     ),
-    education: (doc.education ?? []).map((entry) =>
+    education: orEmpty(doc.education).map((entry) =>
       toEducation(entry, formatMonthYear),
     ),
-    certifications: (doc.certifications ?? []).map(toCertification),
-    languages: (doc.languages ?? []).map(toLanguage),
+    certifications: orEmpty(doc.certifications).map(toCertification),
+    languages: orEmpty(doc.languages).map(toLanguage),
   });
 }
 

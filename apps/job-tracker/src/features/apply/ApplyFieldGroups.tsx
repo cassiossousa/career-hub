@@ -15,6 +15,61 @@ export interface ApplyFieldGroupsProps {
   onRedraftField: ((key: string) => void) | undefined;
 }
 
+type FieldGroup = ReturnType<typeof groupFieldsBySection>[number];
+
+interface FieldGroupCardProps {
+  group: FieldGroup;
+  draft: Record<string, string>;
+  proposedAnswers: ApplyRun['proposedAnswers'];
+  disabled: boolean;
+  missing: ReadonlySet<string>;
+  uncategorizedLabel: string;
+  requiredText: string;
+  onChange: (key: string, value: string) => void;
+  onRedraftField: ((key: string) => void) | undefined;
+}
+
+function FieldGroupCard({
+  group,
+  draft,
+  proposedAnswers,
+  disabled,
+  missing,
+  uncategorizedLabel,
+  requiredText,
+  onChange,
+  onRedraftField,
+}: FieldGroupCardProps) {
+  return (
+    <Card variant="outlined">
+      <CardContent>
+        <Stack spacing={2}>
+          <Typography component="h3" variant="subtitle1">
+            {group.section ?? uncategorizedLabel}
+          </Typography>
+          {group.fields.map((field) => (
+            <Stack key={field.key} spacing={0.25}>
+              <ApplyAnswerField
+                field={field}
+                value={draft[field.key] ?? ''}
+                proposed={proposedAnswers[field.key]}
+                disabled={disabled}
+                onChange={onChange}
+                onRedraft={onRedraftField}
+              />
+              {missing.has(field.key) && (
+                <Typography variant="caption" color="warning.main">
+                  {requiredText}
+                </Typography>
+              )}
+            </Stack>
+          ))}
+        </Stack>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function ApplyFieldGroups({
   run,
   draft,
@@ -37,32 +92,18 @@ export function ApplyFieldGroups({
   return (
     <Stack spacing={2}>
       {groups.map((group) => (
-        <Card key={group.section ?? '__none__'} variant="outlined">
-          <CardContent>
-            <Stack spacing={2}>
-              <Typography component="h3" variant="subtitle1">
-                {group.section ?? messages.apply.review.uncategorized}
-              </Typography>
-              {group.fields.map((field) => (
-                <Stack key={field.key} spacing={0.25}>
-                  <ApplyAnswerField
-                    field={field}
-                    value={draft[field.key] ?? ''}
-                    proposed={run.proposedAnswers[field.key]}
-                    disabled={disabled}
-                    onChange={onChange}
-                    onRedraft={onRedraftField}
-                  />
-                  {missing.has(field.key) && (
-                    <Typography variant="caption" color="warning.main">
-                      {messages.apply.review.required}
-                    </Typography>
-                  )}
-                </Stack>
-              ))}
-            </Stack>
-          </CardContent>
-        </Card>
+        <FieldGroupCard
+          key={group.section ?? '__none__'}
+          group={group}
+          draft={draft}
+          proposedAnswers={run.proposedAnswers}
+          disabled={disabled}
+          missing={missing}
+          uncategorizedLabel={messages.apply.review.uncategorized}
+          requiredText={messages.apply.review.required}
+          onChange={onChange}
+          onRedraftField={onRedraftField}
+        />
       ))}
     </Stack>
   );

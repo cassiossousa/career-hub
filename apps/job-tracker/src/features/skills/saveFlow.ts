@@ -37,12 +37,16 @@ export function savedIfUnchanged(
  * invalidates the relevant queries on both success and failure so the tables
  * resync with whatever the server actually persisted.
  */
+export interface SkillSaveOptions {
+  successText: string;
+  onSaved?: (() => void) | undefined;
+}
+
 export async function runSkillSave(
   { setIsSaving, setFeedback }: SaveContext,
   invalidate: () => Promise<unknown>,
   work: () => Promise<void>,
-  successText: string,
-  onSaved?: () => void,
+  { successText, onSaved }: SkillSaveOptions,
 ): Promise<void> {
   setIsSaving(true);
   try {

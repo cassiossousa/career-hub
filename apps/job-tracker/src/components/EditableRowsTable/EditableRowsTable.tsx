@@ -86,6 +86,46 @@ function EditableRowsBody<T extends object>({
   );
 }
 
+interface AddRowButtonProps {
+  disabled?: boolean | undefined;
+  addLabel: string;
+  onAdd: () => void;
+}
+
+function AddRowButton({ disabled, addLabel, onAdd }: AddRowButtonProps) {
+  return (
+    <Button
+      variant="outlined"
+      size="small"
+      startIcon={<AddIcon />}
+      disabled={disabled}
+      onClick={onAdd}
+      sx={{ alignSelf: 'flex-start' }}
+    >
+      {addLabel}
+    </Button>
+  );
+}
+
+interface RowsContentProps<T extends object> extends EditableRowsBodyProps<T> {
+  emptyText: string;
+}
+
+function RowsContent<T extends object>({
+  rows,
+  emptyText,
+  ...bodyProps
+}: RowsContentProps<T>) {
+  if (rows.length === 0) {
+    return (
+      <Typography variant="body2" color="text.secondary">
+        {emptyText}
+      </Typography>
+    );
+  }
+  return <EditableRowsBody rows={rows} {...bodyProps} />;
+}
+
 export function EditableRowsTable<T extends object>({
   rows,
   onChange,
@@ -107,36 +147,24 @@ export function EditableRowsTable<T extends object>({
     onChange(rows.filter((_, i) => i !== index));
   };
 
+  const addRow = () => {
+    onChange([...rows, createRow()]);
+  };
+
   return (
     <Stack spacing={1.5}>
-      {rows.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">
-          {emptyText}
-        </Typography>
-      ) : (
-        <EditableRowsBody
-          rows={rows}
-          keys={keys}
-          disabled={disabled}
-          minWidth={minWidth}
-          headerCells={headerCells}
-          renderRow={renderRow}
-          onUpdate={updateAt}
-          onRemove={removeAt}
-        />
-      )}
-      <Button
-        variant="outlined"
-        size="small"
-        startIcon={<AddIcon />}
+      <RowsContent
+        rows={rows}
+        keys={keys}
         disabled={disabled}
-        onClick={() => {
-          onChange([...rows, createRow()]);
-        }}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        {addLabel}
-      </Button>
+        minWidth={minWidth}
+        emptyText={emptyText}
+        headerCells={headerCells}
+        renderRow={renderRow}
+        onUpdate={updateAt}
+        onRemove={removeAt}
+      />
+      <AddRowButton disabled={disabled} addLabel={addLabel} onAdd={addRow} />
     </Stack>
   );
 }

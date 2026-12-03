@@ -54,6 +54,30 @@ function isBondedEntry(units: PageUnit[], index: number, page: number[]) {
   );
 }
 
+function bondedFirstEntryHeight(
+  units: PageUnit[],
+  index: number,
+  unit: PageUnit,
+): number {
+  const firstEntry = units[index + 1];
+  if (firstEntry?.kind === 'entry' && firstEntry.section === unit.section) {
+    return firstEntry.height;
+  }
+  return 0;
+}
+
+/** Extra height a section head carries: its bonded first entry, when the
+ * entry directly follows the head on the same page. */
+function bondedEntryHeight(
+  units: PageUnit[],
+  index: number,
+  unit: PageUnit | undefined,
+  page: number[],
+): number {
+  if (unit?.kind !== 'head' || page.length === 0) return 0;
+  return bondedFirstEntryHeight(units, index, unit);
+}
+
 /** Height + preceding gap, plus the first entry when the head is bonded. */
 function unitFit(
   units: PageUnit[],
@@ -62,14 +86,9 @@ function unitFit(
   gap: number,
 ): number {
   const unit = units[index];
-  let fit = (unit?.height ?? 0) + gap;
-  if (unit?.kind === 'head' && page.length > 0) {
-    const firstEntry = units[index + 1];
-    if (firstEntry?.kind === 'entry' && firstEntry.section === unit.section) {
-      fit += firstEntry.height;
-    }
-  }
-  return fit;
+  return (
+    (unit?.height ?? 0) + gap + bondedEntryHeight(units, index, unit, page)
+  );
 }
 
 /**

@@ -138,6 +138,23 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // Spec calibration, not exemption: the rules stay on but thresholds are
+    // relaxed for test ergonomics — arrange/act/assert callbacks run longer
+    // and fixture literals repeat intentionally rather than being abstracted.
+    // Same direction mainstream presets take (@vllnt/eslint-config and
+    // theodrosyimer/eslint-config relax these rules for *.test/*.spec;
+    // SonarSource/eslint-plugin-sonarjs#176 documents that test literals
+    // should not be abstracted). Complexity rules keep production thresholds.
+    files: ['**/*.spec.ts', '**/*.spec.tsx'],
+    rules: {
+      'max-lines-per-function': [
+        'error',
+        { max: 120, skipBlankLines: true, skipComments: true },
+      ],
+      'sonarjs/no-duplicate-string': ['error', { threshold: 5 }],
+    },
+  },
+  {
     // Repo tooling scripts get the same complexity brakes as app source —
     // gate scripts rot silently without them. sonarjs is registered
     // globally; core rules need no plugins. .spec.mjs files are included

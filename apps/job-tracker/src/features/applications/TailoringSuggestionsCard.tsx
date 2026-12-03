@@ -20,6 +20,19 @@ interface TailoringSuggestionsCardProps {
   onUseDraft: (document: ResumeDocument) => void;
 }
 
+function useTailorDraft() {
+  const [draft, setDraft] = useState<TailoredResume | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const openDraft = (result: TailoredResume) => {
+    setDraft(result);
+    setDialogOpen(true);
+  };
+  const closeDialog = () => {
+    setDialogOpen(false);
+  };
+  return { draft, dialogOpen, openDraft, closeDialog };
+}
+
 export function TailoringSuggestionsCard({
   applicationId,
   canTailor,
@@ -29,8 +42,7 @@ export function TailoringSuggestionsCard({
   const t = messages.resumes.tailoring;
   const suggestionsQuery = useTailoringSuggestions(applicationId);
   const tailor = useTailorResume(applicationId);
-  const [draft, setDraft] = useState<TailoredResume | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const { draft, dialogOpen, openDraft, closeDialog } = useTailorDraft();
 
   const suggestions = suggestionsQuery.data;
 
@@ -52,12 +64,7 @@ export function TailoringSuggestionsCard({
               tailorPending={tailor.isPending}
               tailorError={tailor.error}
               onTailor={() => {
-                tailor.mutate(undefined, {
-                  onSuccess: (result) => {
-                    setDraft(result);
-                    setDialogOpen(true);
-                  },
-                });
+                tailor.mutate(undefined, { onSuccess: openDraft });
               }}
             />
           ) : null}
@@ -67,9 +74,7 @@ export function TailoringSuggestionsCard({
         draft={draft}
         open={dialogOpen}
         onUseDraft={onUseDraft}
-        onClose={() => {
-          setDialogOpen(false);
-        }}
+        onClose={closeDialog}
       />
     </Card>
   );

@@ -1,4 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
+import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useDocumentForm } from '../../app/useDocumentForm';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
@@ -11,6 +12,8 @@ import {
 import {
   diffSkillRows,
   findDuplicateSkillName,
+  type SkillChanges,
+  type SkillRowDraft,
   toRowDrafts,
 } from '../../services/skills';
 import type {
@@ -31,12 +34,109 @@ interface SkillsFormProps {
   groupLabels: SkillGroupLabels[];
 }
 
-export function SkillsForm({ skills, groups, groupLabels }: SkillsFormProps) {
-  const { messages } = useTranslation();
+interface SkillsDoc {
+  rows: SkillRowDraft[];
+}
+
+function skillRowsError(
+  rows: readonly SkillRowDraft[],
+  skills: ReturnType<typeof useTranslation>['messages']['skills'],
+): string | null {
+  if (rows.some((row) => row.id !== null && row.name.trim() === '')) {
+    return skills.nameRequired;
+  }
+  if (findDuplicateSkillName(rows) !== null) return skills.duplicateName;
+  return null;
+}
+
+async function applySkillChanges(
+  changes: SkillChanges,
+  mutations: {
+    remove: (id: number) => Promise<unknown>;
+    update: (value: SkillChanges['updates'][number]) => Promise<unknown>;
+    create: (value: SkillChanges['creates'][number]) => Promise<unknown>;
+  },
+): Promise<void> {
+  for (const id of changes.deletes) await mutations.remove(id);
+  for (const update of changes.updates) await mutations.update(update);
+  for (const create of changes.creates) await mutations.create(create);
+}
+
+function invalidateSkillsQuery(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY });
+}
+
+function resyncSkills(args: {
+  queryClient: QueryClient;
+  setDoc: (doc: SkillsDoc) => void;
+  setBaseline: (doc: SkillsDoc) => void;
+  fallback: SkillsDoc;
+}): void {
+  const fresh = args.queryClient.getQueryData<SkillListPage>(SKILLS_QUERY_KEY);
+  if (fresh === undefined) {
+    args.setBaseline(args.fallback);
+    return;
+  }
+  const next = { rows: toRowDrafts(fresh.skills) };
+  args.setDoc(next);
+  args.setBaseline(next);
+}
+
+interface SkillsSubmitArgs {
+  skills: Skill[];
+  doc: SkillsDoc;
+  setDoc: (doc: SkillsDoc) => void;
+  setBaseline: (doc: SkillsDoc) => void;
+  setFeedback: (feedback: FormFeedback | null) => void;
+  setIsSaving: (saving: boolean) => void;
+  savedText: string;
+  skillsMessages: ReturnType<typeof useTranslation>['messages']['skills'];
+}
+
+function useSkillsSubmit({
+  skills,
+  doc,
+  setDoc,
+  setBaseline,
+  setFeedback,
+  setIsSaving,
+  savedText,
+  skillsMessages,
+}: SkillsSubmitArgs) {
   const queryClient = useQueryClient();
   const { mutateAsync: createSkill } = useCreateSkill(DEFER_INVALIDATION);
   const { mutateAsync: updateSkill } = useUpdateSkill(DEFER_INVALIDATION);
   const { mutateAsync: deleteSkill } = useDeleteSkill(DEFER_INVALIDATION);
+
+  return (event: React.FormEvent) => {
+    beginSubmit(event, setFeedback);
+    const error = skillRowsError(doc.rows, skillsMessages);
+    if (error !== null) {
+      setFeedback({ type: 'error', text: error });
+      return;
+    }
+    const changes = diffSkillRows(skills, doc.rows);
+    if (savedIfUnchanged(changes, setFeedback, savedText)) return;
+    void runSkillSave(
+      { setIsSaving, setFeedback },
+      () => invalidateSkillsQuery(queryClient),
+      () =>
+        applySkillChanges(changes, {
+          remove: (id) => deleteSkill(id),
+          update: (value) => updateSkill(value),
+          create: (value) => createSkill(value),
+        }),
+      {
+        successText: savedText,
+        onSaved: () =>
+          resyncSkills({ queryClient, setDoc, setBaseline, fallback: doc }),
+      },
+    );
+  };
+}
+
+export function SkillsForm({ skills, groups, groupLabels }: SkillsFormProps) {
+  const { messages } = useTranslation();
   const {
     doc,
     setDoc,
@@ -49,42 +149,16 @@ export function SkillsForm({ skills, groups, groupLabels }: SkillsFormProps) {
     isSaving,
     setIsSaving,
   } = useDocumentForm({ rows: toRowDrafts(skills) });
-
-  const handleSubmit = (event: React.FormEvent) => {
-    beginSubmit(event, setFeedback);
-    if (doc.rows.some((row) => row.id !== null && row.name.trim() === '')) {
-      setFeedback({ type: 'error', text: messages.skills.nameRequired });
-      return;
-    }
-    if (findDuplicateSkillName(doc.rows) !== null) {
-      setFeedback({ type: 'error', text: messages.skills.duplicateName });
-      return;
-    }
-    const changes = diffSkillRows(skills, doc.rows);
-    if (savedIfUnchanged(changes, setFeedback, messages.common.saved)) {
-      return;
-    }
-    void runSkillSave(
-      { setIsSaving, setFeedback },
-      () => queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY }),
-      async () => {
-        for (const id of changes.deletes) await deleteSkill(id);
-        for (const update of changes.updates) await updateSkill(update);
-        for (const create of changes.creates) await createSkill(create);
-      },
-      messages.common.saved,
-      () => {
-        const fresh = queryClient.getQueryData<SkillListPage>(SKILLS_QUERY_KEY);
-        if (fresh !== undefined) {
-          const next = { rows: toRowDrafts(fresh.skills) };
-          setDoc(next);
-          setBaseline(next);
-        } else {
-          setBaseline(doc);
-        }
-      },
-    );
-  };
+  const handleSubmit = useSkillsSubmit({
+    skills,
+    doc,
+    setDoc,
+    setBaseline,
+    setFeedback,
+    setIsSaving,
+    savedText: messages.common.saved,
+    skillsMessages: messages.skills,
+  });
 
   return (
     <EditorForm

@@ -99,6 +99,14 @@ export const FACT_ROW_ERRORS = [
 ] as const;
 export type FactRowError = (typeof FACT_ROW_ERRORS)[number];
 
+function keyProblem(key: string, seen: Set<string>): FactRowError | null {
+  if (key === '') return 'keyRequired';
+  if (!isValidFactKey(key)) return 'invalidKey';
+  if (seen.has(key)) return 'duplicateKey';
+  seen.add(key);
+  return null;
+}
+
 function factRowError(
   row: FactRowDraft,
   seen: Set<string>,
@@ -106,12 +114,9 @@ function factRowError(
   const key = normalizeFactKey(row.key);
   const value = row.value.trim();
   if (key === '' && value === '') return null;
-  if (key === '') return 'keyRequired';
-  if (!isValidFactKey(key)) return 'invalidKey';
-  if (seen.has(key)) return 'duplicateKey';
-  seen.add(key);
-  if (value === '') return 'valueRequired';
-  return null;
+  const problem = keyProblem(key, seen);
+  if (problem !== null) return problem;
+  return value === '' ? 'valueRequired' : null;
 }
 
 /** First blocking row problem, or null when every row is saveable. */

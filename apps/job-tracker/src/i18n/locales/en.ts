@@ -1,5 +1,7 @@
 import type { Translation } from '../../types/i18n';
 
+const STATUS_CHANGED = 'Status changed';
+
 const en: Translation = {
   navigation: {
     dashboard: 'Dashboard',
@@ -207,7 +209,7 @@ const en: Translation = {
       no_response: 'No response',
     },
     appliedAt: 'Applied At',
-    statusChangedAt: 'Status changed',
+    statusChangedAt: STATUS_CHANGED,
     notes: 'Notes',
     advanceTo: 'Advance {title} to {status}',
     advanceConfirmTitle: 'Advance application?',
@@ -260,7 +262,7 @@ const en: Translation = {
     overview: {
       company: 'Company',
       appliedAt: 'Applied at',
-      statusChangedAt: 'Status changed',
+      statusChangedAt: STATUS_CHANGED,
       followUp: 'Follow-up',
       followUpHint: 'Get a reminder to follow up on this application.',
       notes: 'Notes',
@@ -339,7 +341,7 @@ const en: Translation = {
       empty: 'No activity recorded yet.',
       kinds: {
         created: 'Application created',
-        status_changed: 'Status changed',
+        status_changed: STATUS_CHANGED,
         note_added: 'Note added',
         follow_up_set: 'Follow-up scheduled',
         follow_up_cleared: 'Follow-up cleared',

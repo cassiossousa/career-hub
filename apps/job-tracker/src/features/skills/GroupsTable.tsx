@@ -4,6 +4,58 @@ import { useTranslation } from '../../i18n/Provider';
 import type { GroupRowDraft } from '../../services/skills';
 import { DeleteRowButton } from './DeleteRowButton';
 
+interface GroupRowProps {
+  row: GroupRowDraft;
+  index: number;
+  disabled?: boolean | undefined;
+  groupNameColumn: string;
+  groupInUseHint: string | undefined;
+  update: (patch: Partial<GroupRowDraft>) => void;
+  remove: () => void;
+}
+
+function GroupRow({
+  row,
+  index,
+  disabled,
+  groupNameColumn,
+  groupInUseHint,
+  update,
+  remove,
+}: GroupRowProps) {
+  const inUse = row.skillCount > 0;
+  return (
+    <TableRow>
+      <TableCell sx={{ minWidth: 220 }}>
+        <TextField
+          size="small"
+          fullWidth
+          value={row.name}
+          disabled={disabled}
+          slotProps={{
+            htmlInput: {
+              'aria-label': `${groupNameColumn} ${index + 1}`,
+            },
+          }}
+          onChange={(e) => {
+            update({ name: e.target.value });
+          }}
+        />
+      </TableCell>
+      <TableCell sx={{ minWidth: 100 }}>{row.skillCount}</TableCell>
+      <TableCell align="right">
+        <DeleteRowButton
+          item={row.name}
+          index={index}
+          disabled={disabled === true || inUse}
+          title={inUse ? groupInUseHint : undefined}
+          onClick={remove}
+        />
+      </TableCell>
+    </TableRow>
+  );
+}
+
 interface GroupsTableProps {
   rows: GroupRowDraft[];
   onChange: (rows: GroupRowDraft[]) => void;
@@ -30,39 +82,17 @@ export function GroupsTable({ rows, onChange, disabled }: GroupsTableProps) {
           <TableCell />
         </>
       }
-      renderRow={(row, index, { disabled: rowDisabled, update, remove }) => {
-        const inUse = row.skillCount > 0;
-        return (
-          <TableRow>
-            <TableCell sx={{ minWidth: 220 }}>
-              <TextField
-                size="small"
-                fullWidth
-                value={row.name}
-                disabled={rowDisabled}
-                slotProps={{
-                  htmlInput: {
-                    'aria-label': `${t.groupNameColumn} ${index + 1}`,
-                  },
-                }}
-                onChange={(e) => {
-                  update({ name: e.target.value });
-                }}
-              />
-            </TableCell>
-            <TableCell sx={{ minWidth: 100 }}>{row.skillCount}</TableCell>
-            <TableCell align="right">
-              <DeleteRowButton
-                item={row.name}
-                index={index}
-                disabled={rowDisabled || inUse}
-                title={inUse ? t.groupInUseHint : undefined}
-                onClick={remove}
-              />
-            </TableCell>
-          </TableRow>
-        );
-      }}
+      renderRow={(row, index, { disabled: rowDisabled, update, remove }) => (
+        <GroupRow
+          row={row}
+          index={index}
+          disabled={rowDisabled}
+          groupNameColumn={t.groupNameColumn}
+          groupInUseHint={t.groupInUseHint}
+          update={update}
+          remove={remove}
+        />
+      )}
     />
   );
 }

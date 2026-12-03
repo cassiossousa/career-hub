@@ -137,8 +137,8 @@ export function useJobMatchAllAlgorithms(
     return {
       algorithm,
       result: query?.data,
-      isLoading: query?.isLoading ?? false,
-      isError: query?.isError ?? false,
+      isLoading: query?.isLoading === true,
+      isError: query?.isError === true,
       error: query?.error,
     };
   });

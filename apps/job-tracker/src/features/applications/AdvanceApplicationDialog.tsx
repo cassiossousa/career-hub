@@ -8,6 +8,28 @@ import {
   TERMINAL_APPLICATION_STATUSES,
 } from '../../services/types/application';
 
+interface ReasonFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function ReasonField({ label, value, onChange }: ReasonFieldProps) {
+  return (
+    <TextField
+      fullWidth
+      size="small"
+      label={label}
+      value={value}
+      onChange={(e) => {
+        onChange(e.target.value);
+      }}
+      sx={{ mt: 2 }}
+      slotProps={{ htmlInput: { maxLength: 500 } }}
+    />
+  );
+}
+
 interface AdvanceApplicationDialogProps {
   open: boolean;
   title: string;
@@ -49,16 +71,10 @@ export function AdvanceApplicationDialog({
       }}
     >
       {needsReason && (
-        <TextField
-          fullWidth
-          size="small"
+        <ReasonField
           label={messages.applications.reasonLabel}
           value={reason}
-          onChange={(e) => {
-            setReason(e.target.value);
-          }}
-          sx={{ mt: 2 }}
-          slotProps={{ htmlInput: { maxLength: 500 } }}
+          onChange={setReason}
         />
       )}
     </ConfirmDialog>

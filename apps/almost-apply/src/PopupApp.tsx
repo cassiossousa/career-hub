@@ -274,14 +274,11 @@ function RunsView({
   );
 }
 
-export default function App() {
-  const [settings, setSettings] = useState<ExtensionSettings | null>(null);
-  const { runs, error, setError, refresh } = useRuns(settings);
+function useRunActions(
+  refresh: () => Promise<unknown>,
+  setError: (message: string) => void,
+) {
   const [busy, setBusy] = useState<number | null>(null);
-
-  useEffect(() => {
-    void getSettings().then(setSettings);
-  }, []);
 
   const runAction = useCallback(
     async (
@@ -314,6 +311,18 @@ export default function App() {
     [runAction],
   );
 
+  return { busy, act };
+}
+
+export default function App() {
+  const [settings, setSettings] = useState<ExtensionSettings | null>(null);
+  const { runs, error, setError, refresh } = useRuns(settings);
+  const { busy, act } = useRunActions(refresh, setError);
+
+  useEffect(() => {
+    void getSettings().then(setSettings);
+  }, []);
+
   if (settings === null) return <LoadingScreen />;
   if (!settings.apiKey) return <SetupPrompt />;
 
@@ -323,7 +332,7 @@ export default function App() {
       error={error}
       busy={busy !== null}
       onRefresh={() => void refresh()}
-      onAction={act}
+      onAction={(runId, kind) => void act(runId, kind)}
     />
   );
 }

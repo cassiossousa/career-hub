@@ -266,13 +266,10 @@ function MeasuringPass({
   );
 }
 
-function renderChunk(
+function renderSectionChunk(
   chunk: Chunk,
   sections: ResumePdfDocumentBlocks['sections'],
 ): ReactNode {
-  if (chunk.type === 'block') {
-    return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
-  }
   const section = sections[chunk.section ?? -1];
   return (
     <Fragment key={chunk.key}>
@@ -283,6 +280,16 @@ function renderChunk(
       )}
     </Fragment>
   );
+}
+
+function renderChunk(
+  chunk: Chunk,
+  sections: ResumePdfDocumentBlocks['sections'],
+): ReactNode {
+  if (chunk.type === 'block') {
+    return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
+  }
+  return renderSectionChunk(chunk, sections);
 }
 
 function PagedPages({
@@ -325,23 +332,13 @@ function PagedPages({
  * and each page re-renders only its slice — section continuations use the
  * `bare` variant so titles never repeat.
  */
-export function PagedResume({
-  document,
-  labels,
-}: {
-  document: ResumePdfDocument;
-  labels: ResumePdfViewerLabels;
-}) {
-  const { blocks, sections } = useMemo(
-    () => buildResumePdfBlocks(document, labels),
-    [document, labels],
-  );
+function usePagedLayout(blocks: ResumePdfDocumentBlock[]) {
+  const measureRef = useRef<HTMLDivElement>(null);
+  const probeRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<{
     forBlocks: ResumePdfDocumentBlock[];
     value: PagedLayout;
   } | null>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
-  const probeRef = useRef<HTMLDivElement>(null);
 
   // The measured layout is only valid for the blocks it was computed
   // from; new content falls back to the measuring pass, which re-runs
@@ -369,6 +366,22 @@ export function PagedResume({
       window.removeEventListener('resize', onResize);
     };
   }, []);
+
+  return { measureRef, probeRef, current };
+}
+
+export function PagedResume({
+  document,
+  labels,
+}: {
+  document: ResumePdfDocument;
+  labels: ResumePdfViewerLabels;
+}) {
+  const { blocks, sections } = useMemo(
+    () => buildResumePdfBlocks(document, labels),
+    [document, labels],
+  );
+  const { measureRef, probeRef, current } = usePagedLayout(blocks);
 
   if (!current) {
     return (

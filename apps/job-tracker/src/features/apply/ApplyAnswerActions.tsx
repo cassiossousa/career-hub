@@ -17,6 +17,84 @@ interface ApplyAnswerActionsProps {
   onRedraft: ((key: string) => void) | undefined;
 }
 
+type ApplySources = ReturnType<
+  typeof useTranslation
+>['messages']['apply']['sources'];
+
+function answerCaption(
+  proposed: ProposedAnswer | undefined,
+  sources: ApplySources,
+): string {
+  if (proposed === undefined || proposed.source === 'manual') return '';
+  return `${sources[proposed.source]} · ${Math.round(proposed.confidence * 100)}%`;
+}
+
+interface CopyFieldButtonProps {
+  value: string;
+  fieldLabel: string;
+  copyLabel: string;
+  copied: boolean;
+  copy: (value: string) => void;
+}
+
+function CopyFieldButton({
+  value,
+  fieldLabel,
+  copyLabel,
+  copied,
+  copy,
+}: CopyFieldButtonProps) {
+  return (
+    <IconButton
+      size="small"
+      aria-label={`${copyLabel}: ${fieldLabel}`}
+      title={copyLabel}
+      onClick={() => {
+        copy(value);
+      }}
+      sx={{ p: 0.25 }}
+    >
+      {copied ? (
+        <CheckIcon sx={{ fontSize: 14 }} />
+      ) : (
+        <ContentCopyIcon sx={{ fontSize: 14 }} />
+      )}
+    </IconButton>
+  );
+}
+
+interface RedraftFieldButtonProps {
+  field: ApplyFormField;
+  proposed: ProposedAnswer | undefined;
+  disabled: boolean;
+  onRedraft: ((key: string) => void) | undefined;
+  redraftLabel: string;
+}
+
+function RedraftFieldButton({
+  field,
+  proposed,
+  disabled,
+  onRedraft,
+  redraftLabel,
+}: RedraftFieldButtonProps) {
+  if (proposed?.source !== 'ai' || onRedraft === undefined) return null;
+  return (
+    <IconButton
+      size="small"
+      aria-label={`${redraftLabel}: ${field.label}`}
+      title={redraftLabel}
+      disabled={disabled}
+      onClick={() => {
+        onRedraft(field.key);
+      }}
+      sx={{ p: 0.25 }}
+    >
+      <RefreshIcon sx={{ fontSize: 14 }} />
+    </IconButton>
+  );
+}
+
 /** Source/confidence caption plus copy and AI-regenerate actions. */
 export function ApplyAnswerActions({
   field,
@@ -27,47 +105,30 @@ export function ApplyAnswerActions({
 }: ApplyAnswerActionsProps) {
   const { messages } = useTranslation();
   const { copy, copied } = useClipboard();
-  const caption =
-    proposed !== undefined && proposed.source !== 'manual'
-      ? `${messages.apply.sources[proposed.source]} · ${Math.round(proposed.confidence * 100)}%`
-      : '';
+  const caption = answerCaption(proposed, messages.apply.sources);
+  const canCopy = value.trim() !== '' && field.kind !== 'file';
 
   return (
     <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
       <Typography variant="caption" color="text.secondary" sx={{ flexGrow: 1 }}>
         {caption}
       </Typography>
-      {value.trim() !== '' && field.kind !== 'file' && (
-        <IconButton
-          size="small"
-          aria-label={`${messages.apply.review.copy}: ${field.label}`}
-          title={messages.apply.review.copy}
-          onClick={() => {
-            copy(value);
-          }}
-          sx={{ p: 0.25 }}
-        >
-          {copied ? (
-            <CheckIcon sx={{ fontSize: 14 }} />
-          ) : (
-            <ContentCopyIcon sx={{ fontSize: 14 }} />
-          )}
-        </IconButton>
+      {canCopy && (
+        <CopyFieldButton
+          value={value}
+          fieldLabel={field.label}
+          copyLabel={messages.apply.review.copy}
+          copied={copied}
+          copy={copy}
+        />
       )}
-      {proposed?.source === 'ai' && onRedraft !== undefined && (
-        <IconButton
-          size="small"
-          aria-label={`${messages.apply.review.redraftField}: ${field.label}`}
-          title={messages.apply.review.redraftField}
-          disabled={disabled}
-          onClick={() => {
-            onRedraft(field.key);
-          }}
-          sx={{ p: 0.25 }}
-        >
-          <RefreshIcon sx={{ fontSize: 14 }} />
-        </IconButton>
-      )}
+      <RedraftFieldButton
+        field={field}
+        proposed={proposed}
+        disabled={disabled}
+        onRedraft={onRedraft}
+        redraftLabel={messages.apply.review.redraftField}
+      />
     </Stack>
   );
 }

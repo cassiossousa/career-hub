@@ -153,24 +153,27 @@ function ProjectLinks({
   repositoryLabel: string;
   demoLabel: string;
 }) {
-  if (!entry.repoUrl && !entry.demoUrl) return null;
+  const links = [
+    entry.repoUrl ? { href: entry.repoUrl, label: repositoryLabel } : null,
+    entry.demoUrl ? { href: entry.demoUrl, label: demoLabel } : null,
+  ].filter((link) => link !== null);
+  if (links.length === 0) return null;
   return (
     <Stack
       direction="row"
       spacing={1}
       sx={{ alignItems: 'center', flexWrap: 'wrap' }}
     >
-      {entry.repoUrl ? (
-        <ProjectLink href={entry.repoUrl} label={repositoryLabel} />
-      ) : null}
-      {entry.repoUrl && entry.demoUrl ? (
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          •
-        </Typography>
-      ) : null}
-      {entry.demoUrl ? (
-        <ProjectLink href={entry.demoUrl} label={demoLabel} />
-      ) : null}
+      {links.map((link, index) => (
+        <Fragment key={link.href}>
+          {index > 0 ? (
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              •
+            </Typography>
+          ) : null}
+          <ProjectLink href={link.href} label={link.label} />
+        </Fragment>
+      ))}
     </Stack>
   );
 }

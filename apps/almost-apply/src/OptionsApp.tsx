@@ -159,6 +159,21 @@ function StatusAlerts({
   );
 }
 
+function OptionsIntro() {
+  return (
+    <>
+      <Typography variant="h5" component="h1" sx={{ mb: 1 }}>
+        Almost Apply
+      </Typography>
+      <Alert severity="info" sx={{ mb: 2 }}>
+        Connect to your job-tracker API. Almost Apply fills Sólides applications
+        up to — never including — the final submit. Your Sólides login stays in
+        your browser; no credentials are stored here.
+      </Alert>
+    </>
+  );
+}
+
 function OptionsView({
   apiBaseUrl,
   apiKey,
@@ -180,14 +195,7 @@ function OptionsView({
 }) {
   return (
     <Box sx={{ maxWidth: 520, mx: 'auto', p: 3 }}>
-      <Typography variant="h5" component="h1" sx={{ mb: 1 }}>
-        Almost Apply
-      </Typography>
-      <Alert severity="info" sx={{ mb: 2 }}>
-        Connect to your job-tracker API. Almost Apply fills Sólides applications
-        up to — never including — the final submit. Your Sólides login stays in
-        your browser; no credentials are stored here.
-      </Alert>
+      <OptionsIntro />
 
       <SettingsFields
         apiBaseUrl={apiBaseUrl}

@@ -54,6 +54,22 @@ function resolveUrl(url: string): string {
   return new URL(url, base).toString();
 }
 
+function parseBody(text: string): unknown {
+  if (text === '') return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function loadError(xhr: XMLHttpRequest, data: unknown): Error {
+  const envelope = (data as ErrorResponse | null)?.error;
+  return envelope !== undefined
+    ? new ApiErrorWrapper(envelope)
+    : new Error(`Request failed with status ${xhr.status}`);
+}
+
 // XHR keeps the client dependency-free and gives MSW a transport it
 // intercepts in both the browser (msw/browser) and Jest (msw/node) setups.
 function request<T>(
@@ -75,25 +91,12 @@ function request<T>(
         reject(new UnreachableError());
         return;
       }
-      const text = xhr.responseText;
-      let data: unknown = null;
-      if (text !== '') {
-        try {
-          data = JSON.parse(text);
-        } catch {
-          data = null;
-        }
-      }
+      const data = parseBody(xhr.responseText);
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve({ data: data as T });
         return;
       }
-      const envelope = (data as ErrorResponse | null)?.error;
-      if (envelope !== undefined) {
-        reject(new ApiErrorWrapper(envelope));
-      } else {
-        reject(new Error(`Request failed with status ${xhr.status}`));
-      }
+      reject(loadError(xhr, data));
     });
     xhr.addEventListener('error', () => {
       reject(new UnreachableError());

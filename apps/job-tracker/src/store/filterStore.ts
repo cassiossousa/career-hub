@@ -47,8 +47,22 @@ const saveState = (state: PersistedFilterState) => {
   savePersistedState(FILTERS_STORAGE_KEY, state);
 };
 
+const CLEARED_FILTERS: PersistedFilterState = {
+  level: undefined,
+  location: undefined,
+  area: undefined,
+  remoteOnly: false,
+  maxAgeDays: undefined,
+  preset: null,
+  search: undefined,
+};
+
 export const useFilterStore = create<FilterState>((set, get) => {
   const initialState = loadState();
+  const update = (patch: Partial<FilterState>) => {
+    set(patch);
+    saveState(get());
+  };
 
   return {
     level: initialState.level,
@@ -59,45 +73,30 @@ export const useFilterStore = create<FilterState>((set, get) => {
     preset: initialState.preset ?? null,
     search: initialState.search,
     setLevel: (level) => {
-      set({ level });
-      saveState(get());
+      update({ level });
     },
     setLocation: (location) => {
-      set({ location });
-      saveState(get());
+      update({ location });
     },
     setArea: (area) => {
-      set({ area });
-      saveState(get());
+      update({ area });
     },
     setRemoteOnly: (remoteOnly) => {
-      set({ remoteOnly });
-      saveState(get());
+      update({ remoteOnly });
     },
     setMaxAgeDays: (maxAgeDays) => {
-      set({ maxAgeDays });
-      saveState(get());
+      update({ maxAgeDays });
     },
     setPreset: (preset) => {
-      set({ preset });
-      saveState(get());
+      update({ preset });
     },
     setSearch: (search) => {
-      set({ search });
-      saveState(get());
+      update({ search });
     },
     resetFilters: () => {
-      const newState: PersistedFilterState = {
-        level: undefined,
-        location: undefined,
-        area: undefined,
-        remoteOnly: false,
-        maxAgeDays: undefined,
-        preset: null,
-        search: undefined,
-      };
-      set({ ...newState, remoteOnly: false, preset: newState.preset ?? null });
-      saveState(newState);
+      const cleared = { ...CLEARED_FILTERS, remoteOnly: false, preset: null };
+      set(cleared);
+      saveState(cleared);
     },
   };
 });

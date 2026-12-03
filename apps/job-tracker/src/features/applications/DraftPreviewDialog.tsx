@@ -24,12 +24,31 @@ interface DraftPreviewDialogProps {
   onClose: () => void;
 }
 
-export function DraftPreviewDialog({
+type TailoringMessages = ReturnType<
+  typeof useTranslation
+>['messages']['resumes']['tailoring'];
+
+function GuardAlert({
   draft,
-  open,
-  onUseDraft,
-  onClose,
-}: DraftPreviewDialogProps) {
+  t,
+}: {
+  draft: TailoredResume;
+  t: TailoringMessages;
+}) {
+  return (
+    <Alert severity={draft.guard.passed ? 'success' : 'warning'}>
+      {draft.guard.passed ? t.guardPassed : t.guardFailed}
+      {!draft.guard.passed && draft.guard.violations.length > 0 && (
+        <span>
+          {' '}
+          {t.violations}: {draft.guard.violations.join(', ')}
+        </span>
+      )}
+    </Alert>
+  );
+}
+
+function useDraftPreview(draft: TailoredResume | null) {
   const { messages, locale } = useTranslation();
   const groupLabelsQuery = useSkillGroupLabels();
   const { copy, labels } = useMemo(
@@ -37,12 +56,22 @@ export function DraftPreviewDialog({
       buildResumePreviewLabels(messages, groupLabelsQuery.data?.groups ?? []),
     [messages, groupLabelsQuery.data],
   );
-  const t = messages.resumes.tailoring;
   const previewDocument = useMemo(
     () =>
       draft === null ? null : toResumePdfDocument(draft.document, locale, copy),
     [draft, locale, copy],
   );
+  return { messages, labels, previewDocument };
+}
+
+export function DraftPreviewDialog({
+  draft,
+  open,
+  onUseDraft,
+  onClose,
+}: DraftPreviewDialogProps) {
+  const { messages, labels, previewDocument } = useDraftPreview(draft);
+  const t = messages.resumes.tailoring;
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
@@ -54,15 +83,7 @@ export function DraftPreviewDialog({
           </Typography>
           {draft !== null && (
             <>
-              <Alert severity={draft.guard.passed ? 'success' : 'warning'}>
-                {draft.guard.passed ? t.guardPassed : t.guardFailed}
-                {!draft.guard.passed && draft.guard.violations.length > 0 && (
-                  <span>
-                    {' '}
-                    {t.violations}: {draft.guard.violations.join(', ')}
-                  </span>
-                )}
-              </Alert>
+              <GuardAlert draft={draft} t={t} />
               {previewDocument !== null && (
                 <PagedResumePdfViewer
                   document={previewDocument}

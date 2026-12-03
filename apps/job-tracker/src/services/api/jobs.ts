@@ -36,22 +36,42 @@ export interface JobsQueryOptions {
   offset?: number | undefined;
 }
 
+function paramText(
+  value: string | number | boolean | null | undefined,
+): string | null {
+  if (value === undefined || value === null || value === '') return null;
+  return String(value);
+}
+
+function jobsParams(
+  filter: JobFilter,
+  limit: number,
+  offset: number,
+): URLSearchParams {
+  const params = paginationParams(limit, offset);
+  const pairs: Array<[string, JobFilter[keyof JobFilter]]> = [
+    ['source', filter.source],
+    ['level', filter.level],
+    ['location', filter.location],
+    ['area', filter.area],
+    ['remoteOnly', filter.remoteOnly],
+    ['maxAgeDays', filter.maxAgeDays],
+    ['preset', filter.preset],
+  ];
+  for (const [key, value] of pairs) {
+    const text = paramText(value);
+    if (text !== null) params.set(key, text);
+  }
+  return params;
+}
+
 export function useJobs(
   filter: JobFilter = {},
   options?: Omit<UseQueryOptions<JobListPage>, 'queryKey' | 'queryFn'> &
     JobsQueryOptions,
 ) {
   const { limit = JOBS_PAGE_SIZE, offset = 0, ...queryOptions } = options ?? {};
-  const params = paginationParams(limit, offset);
-  if (filter.source) params.set('source', filter.source);
-  if (filter.level) params.set('level', filter.level);
-  if (filter.location) params.set('location', filter.location);
-  if (filter.area) params.set('area', filter.area);
-  if (filter.remoteOnly !== undefined)
-    params.set('remoteOnly', String(filter.remoteOnly));
-  if (filter.maxAgeDays !== undefined)
-    params.set('maxAgeDays', String(filter.maxAgeDays));
-  if (filter.preset) params.set('preset', filter.preset);
+  const params = jobsParams(filter, limit, offset);
 
   return useQuery({
     queryKey: [...JOBS_QUERY_KEY, filter, limit, offset],

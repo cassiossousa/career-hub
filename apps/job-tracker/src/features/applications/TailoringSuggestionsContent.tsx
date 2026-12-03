@@ -47,6 +47,58 @@ function SuggestionSection({
   );
 }
 
+function RequirementsSection({
+  requirements,
+  title,
+}: {
+  requirements: TailoringSuggestions['unmetRequirements'];
+  title: string;
+}) {
+  return (
+    <SuggestionSection title={title}>
+      <Stack spacing={0.25}>
+        {requirements.slice(0, MAX_REQUIREMENTS).map((req) => (
+          <Typography key={req.text} variant="body2">
+            {req.text}
+          </Typography>
+        ))}
+      </Stack>
+    </SuggestionSection>
+  );
+}
+
+function TailorControls({
+  canTailor,
+  pending,
+  error,
+  onTailor,
+  loadingLabel,
+  buttonLabel,
+}: {
+  canTailor: boolean;
+  pending: boolean;
+  error: unknown;
+  onTailor: () => void;
+  loadingLabel: string;
+  buttonLabel: string;
+}) {
+  if (!canTailor) return null;
+  return (
+    <Stack spacing={1}>
+      <Button
+        variant="outlined"
+        size="small"
+        disabled={pending}
+        onClick={onTailor}
+        sx={{ alignSelf: 'flex-start' }}
+      >
+        {pending ? loadingLabel : buttonLabel}
+      </Button>
+      {error != null && <Alert severity="error">{errorMessage(error)}</Alert>}
+    </Stack>
+  );
+}
+
 export function TailoringSuggestionsContent({
   suggestions,
   canTailor,
@@ -81,34 +133,19 @@ export function TailoringSuggestionsContent({
         </SuggestionSection>
       )}
       {suggestions.unmetRequirements.length > 0 && (
-        <SuggestionSection title={t.unmetRequirements}>
-          <Stack spacing={0.25}>
-            {suggestions.unmetRequirements
-              .slice(0, MAX_REQUIREMENTS)
-              .map((req) => (
-                <Typography key={req.text} variant="body2">
-                  {req.text}
-                </Typography>
-              ))}
-          </Stack>
-        </SuggestionSection>
+        <RequirementsSection
+          requirements={suggestions.unmetRequirements}
+          title={t.unmetRequirements}
+        />
       )}
-      {canTailor && (
-        <Stack spacing={1}>
-          <Button
-            variant="outlined"
-            size="small"
-            disabled={tailorPending}
-            onClick={onTailor}
-            sx={{ alignSelf: 'flex-start' }}
-          >
-            {tailorPending ? messages.common.loading : t.tailorButton}
-          </Button>
-          {tailorError != null && (
-            <Alert severity="error">{errorMessage(tailorError)}</Alert>
-          )}
-        </Stack>
-      )}
+      <TailorControls
+        canTailor={canTailor}
+        pending={tailorPending}
+        error={tailorError}
+        onTailor={onTailor}
+        loadingLabel={messages.common.loading}
+        buttonLabel={t.tailorButton}
+      />
     </>
   );
 }

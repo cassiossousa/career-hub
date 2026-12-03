@@ -41,6 +41,50 @@ function payloadSummary(
   return null;
 }
 
+function ActivityRow({
+  event,
+  locale,
+  kindLabel,
+}: {
+  event: ApplicationEvent;
+  locale: string;
+  kindLabel: string;
+}) {
+  const summary = payloadSummary(event, locale);
+  return (
+    <Stack
+      direction="row"
+      spacing={2}
+      sx={{
+        py: 1,
+        borderBottom: 1,
+        borderColor: 'divider',
+        alignItems: 'baseline',
+      }}
+    >
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ minWidth: 160, flexShrink: 0 }}
+      >
+        {new Date(event.createdAt).toLocaleString(locale)}
+      </Typography>
+      <Stack spacing={0.25} sx={{ minWidth: 0 }}>
+        <Typography variant="body2">{kindLabel}</Typography>
+        {summary !== null && (
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ overflowWrap: 'anywhere' }}
+          >
+            {summary}
+          </Typography>
+        )}
+      </Stack>
+    </Stack>
+  );
+}
+
 export function HubActivity({ application }: { application: Application }) {
   const { locale, messages } = useTranslation();
   const eventsQuery = useApplicationEvents(application.id);
@@ -71,42 +115,14 @@ export function HubActivity({ application }: { application: Application }) {
 
   return (
     <Stack spacing={0} sx={{ maxWidth: 720 }}>
-      {events.map((event) => {
-        const summary = payloadSummary(event, locale);
-        return (
-          <Stack
-            key={event.id}
-            direction="row"
-            spacing={2}
-            sx={{
-              py: 1,
-              borderBottom: 1,
-              borderColor: 'divider',
-              alignItems: 'baseline',
-            }}
-          >
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ minWidth: 160, flexShrink: 0 }}
-            >
-              {new Date(event.createdAt).toLocaleString(locale)}
-            </Typography>
-            <Stack spacing={0.25} sx={{ minWidth: 0 }}>
-              <Typography variant="body2">{t.kinds[event.kind]}</Typography>
-              {summary !== null && (
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ overflowWrap: 'anywhere' }}
-                >
-                  {summary}
-                </Typography>
-              )}
-            </Stack>
-          </Stack>
-        );
-      })}
+      {events.map((event) => (
+        <ActivityRow
+          key={event.id}
+          event={event}
+          locale={locale}
+          kindLabel={t.kinds[event.kind]}
+        />
+      ))}
     </Stack>
   );
 }

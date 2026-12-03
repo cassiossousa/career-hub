@@ -46,14 +46,19 @@ export function useUrlSyncedFilters() {
   }, [searchParams, store]);
 
   useEffect(() => {
+    const pairs: Array<[string, string | null | undefined]> = [
+      ['level', level],
+      ['location', location],
+      ['area', area],
+      ['remote', remoteOnly ? '1' : null],
+      ['age', maxAgeDays === undefined ? null : String(maxAgeDays)],
+      ['preset', preset],
+      ['q', search],
+    ];
     const next = new URLSearchParams();
-    if (level) next.set('level', level);
-    if (location) next.set('location', location);
-    if (area) next.set('area', area);
-    if (remoteOnly) next.set('remote', '1');
-    if (maxAgeDays !== undefined) next.set('age', String(maxAgeDays));
-    if (preset) next.set('preset', preset);
-    if (search) next.set('q', search);
+    for (const [key, value] of pairs) {
+      if (value) next.set(key, value);
+    }
     setSearchParams(next, { replace: true });
   }, [
     level,

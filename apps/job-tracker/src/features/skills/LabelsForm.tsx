@@ -1,5 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useDocumentDraft } from '../../app/useDocumentDraft';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
@@ -12,6 +13,7 @@ import {
 import {
   applyLabelEdits,
   diffLabelEdits,
+  type LabelChanges,
   type LabelEdits,
   labelEntryKey,
   toLabelEntries,
@@ -38,12 +40,97 @@ interface LabelsFormProps {
   groupLabels: SkillGroupLabels[];
 }
 
-export function LabelsForm({ skills, groups, groupLabels }: LabelsFormProps) {
-  const { messages } = useTranslation();
+type LabelEntry = ReturnType<typeof toLabelEntries>[number];
+
+interface LabelMutations {
+  updateSkill: (
+    update: LabelChanges['skillUpdates'][number],
+  ) => Promise<unknown>;
+  replaceGroupLabels: (
+    update: LabelChanges['groupUpdates'][number],
+  ) => Promise<unknown>;
+}
+
+async function applyLabelChanges(
+  changes: LabelChanges,
+  mutations: LabelMutations,
+): Promise<void> {
+  for (const update of changes.skillUpdates) {
+    await mutations.updateSkill(update);
+  }
+  for (const update of changes.groupUpdates) {
+    await mutations.replaceGroupLabels(update);
+  }
+}
+
+function invalidateLabelsQueries(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY }),
+    queryClient.invalidateQueries({
+      queryKey: SKILL_GROUP_LABELS_QUERY_KEY,
+    }),
+  ]);
+}
+
+interface LabelsSubmitArgs {
+  serverEntries: readonly LabelEntry[];
+  edits: LabelEdits;
+  setDoc: (doc: LabelsDoc) => void;
+  setBaseline: (doc: LabelsDoc) => void;
+  setFeedback: (feedback: FormFeedback | null) => void;
+  setIsSaving: (saving: boolean) => void;
+  savedText: string;
+}
+
+function useLabelsSubmit({
+  serverEntries,
+  edits,
+  setDoc,
+  setBaseline,
+  setFeedback,
+  setIsSaving,
+  savedText,
+}: LabelsSubmitArgs) {
   const queryClient = useQueryClient();
   const { mutateAsync: updateSkill } = useUpdateSkill(DEFER_INVALIDATION);
   const { mutateAsync: replaceGroupLabels } =
     useReplaceSkillGroupLabels(DEFER_INVALIDATION);
+
+  return (event: React.FormEvent) => {
+    event.preventDefault();
+    setFeedback(null);
+    const changes = diffLabelEdits(serverEntries, edits);
+    if (
+      changes.skillUpdates.length === 0 &&
+      changes.groupUpdates.length === 0
+    ) {
+      setFeedback({ type: 'success', text: savedText });
+      return;
+    }
+    const mutations: LabelMutations = {
+      updateSkill: (update) =>
+        updateSkill({ id: update.id, patch: { labels: update.labels } }),
+      replaceGroupLabels: (update) =>
+        replaceGroupLabels({ group: update.group, labels: update.labels }),
+    };
+    void runSkillSave(
+      { setIsSaving, setFeedback },
+      () => invalidateLabelsQueries(queryClient),
+      () => applyLabelChanges(changes, mutations),
+      {
+        successText: savedText,
+        // Clearing edits falls back to the refetched server labels.
+        onSaved: () => {
+          setDoc({ edits: {} });
+          setBaseline({ edits: {} });
+        },
+      },
+    );
+  };
+}
+
+export function LabelsForm({ skills, groups, groupLabels }: LabelsFormProps) {
+  const { messages } = useTranslation();
   const { doc, setDoc, baseline, setBaseline, feedback, setFeedback, blocker } =
     useDocumentDraft<LabelsDoc>({ edits: {} });
   const [isSaving, setIsSaving] = useState(false);
@@ -67,50 +154,15 @@ export function LabelsForm({ skills, groups, groupLabels }: LabelsFormProps) {
     });
   };
 
-  const invalidateSkillsQueries = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY }),
-      queryClient.invalidateQueries({
-        queryKey: SKILL_GROUP_LABELS_QUERY_KEY,
-      }),
-    ]);
-
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setFeedback(null);
-    const changes = diffLabelEdits(serverEntries, doc.edits);
-    if (
-      changes.skillUpdates.length === 0 &&
-      changes.groupUpdates.length === 0
-    ) {
-      setFeedback({ type: 'success', text: messages.common.saved });
-      return;
-    }
-    void runSkillSave(
-      { setIsSaving, setFeedback },
-      invalidateSkillsQueries,
-      async () => {
-        for (const update of changes.skillUpdates) {
-          await updateSkill({
-            id: update.id,
-            patch: { labels: update.labels },
-          });
-        }
-        for (const update of changes.groupUpdates) {
-          await replaceGroupLabels({
-            group: update.group,
-            labels: update.labels,
-          });
-        }
-      },
-      messages.common.saved,
-      // Clearing edits falls back to the refetched server labels.
-      () => {
-        setDoc({ edits: {} });
-        setBaseline({ edits: {} });
-      },
-    );
-  };
+  const handleSubmit = useLabelsSubmit({
+    serverEntries,
+    edits: doc.edits,
+    setDoc,
+    setBaseline,
+    setFeedback,
+    setIsSaving,
+    savedText: messages.common.saved,
+  });
 
   return (
     <EditorForm

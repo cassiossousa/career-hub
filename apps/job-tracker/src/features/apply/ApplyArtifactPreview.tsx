@@ -15,6 +15,49 @@ import {
 import { useTranslation } from '../../i18n/Provider';
 import { useApplyArtifact } from '../../services/api/applyRuns';
 
+type ArtifactQuery = ReturnType<typeof useApplyArtifact>;
+
+function ArtifactStatus({
+  query,
+  name,
+  loadingLabel,
+  notFoundLabel,
+}: {
+  query: ArtifactQuery;
+  name: string;
+  loadingLabel: string;
+  notFoundLabel: string;
+}) {
+  return (
+    <>
+      {query.isLoading && <LoadingState label={loadingLabel} />}
+      {query.isError && (
+        <QueryErrorAlert
+          error={query.error}
+          subject={name}
+          onRetry={() => void query.refetch()}
+        />
+      )}
+      {query.data === undefined && !query.isLoading && !query.isError && (
+        <EmptyState title={notFoundLabel} />
+      )}
+    </>
+  );
+}
+
+function ArtifactContent({ query }: { query: ArtifactQuery }) {
+  if (query.data === undefined) return null;
+  return (
+    <Typography
+      component="pre"
+      variant="body2"
+      sx={{ whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}
+    >
+      {query.data.text}
+    </Typography>
+  );
+}
+
 interface ApplyArtifactPreviewProps {
   runId: number;
   name: string;
@@ -36,30 +79,13 @@ export function ApplyArtifactPreview({
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{name}</DialogTitle>
       <DialogContent>
-        {artifactQuery.isLoading && (
-          <LoadingState label={messages.common.loading} />
-        )}
-        {artifactQuery.isError && (
-          <QueryErrorAlert
-            error={artifactQuery.error}
-            subject={name}
-            onRetry={() => void artifactQuery.refetch()}
-          />
-        )}
-        {artifactQuery.data !== undefined && (
-          <Typography
-            component="pre"
-            variant="body2"
-            sx={{ whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}
-          >
-            {artifactQuery.data.text}
-          </Typography>
-        )}
-        {artifactQuery.data === undefined &&
-          !artifactQuery.isLoading &&
-          !artifactQuery.isError && (
-            <EmptyState title={messages.common.notFound} />
-          )}
+        <ArtifactStatus
+          query={artifactQuery}
+          name={name}
+          loadingLabel={messages.common.loading}
+          notFoundLabel={messages.common.notFound}
+        />
+        <ArtifactContent query={artifactQuery} />
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{messages.common.close}</Button>

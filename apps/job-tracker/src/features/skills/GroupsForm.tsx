@@ -1,4 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
+import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useDocumentForm } from '../../app/useDocumentForm';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
@@ -13,6 +14,8 @@ import {
 import {
   diffGroupRows,
   findDuplicateGroupName,
+  type GroupChanges,
+  type GroupRowDraft,
   isValidSkillGroupName,
   normalizeSkillGroupName,
   toGroupRowDrafts,
@@ -31,12 +34,136 @@ interface GroupsFormProps {
   groups: SkillGroupDefinition[];
 }
 
-export function GroupsForm({ groups }: GroupsFormProps) {
-  const { messages } = useTranslation();
+interface GroupsDoc {
+  rows: GroupRowDraft[];
+}
+
+type GroupsMessages = ReturnType<typeof useTranslation>['messages']['skills'];
+
+function groupRowsError(
+  rows: readonly GroupRowDraft[],
+  skills: GroupsMessages,
+): string | null {
+  if (rows.some((row) => row.original !== null && row.name.trim() === '')) {
+    return skills.groupNameRequired;
+  }
+  const invalid = rows.some((row) => {
+    const name = normalizeSkillGroupName(row.name);
+    return name !== '' && !isValidSkillGroupName(name);
+  });
+  if (invalid) return skills.invalidGroupName;
+  if (findDuplicateGroupName(rows) !== null) return skills.duplicateGroup;
+  return null;
+}
+
+interface GroupMutations {
+  remove: (name: string) => Promise<unknown>;
+  rename: (args: {
+    group: string;
+    patch: { name: string };
+  }) => Promise<unknown>;
+  create: (value: GroupChanges['creates'][number]) => Promise<unknown>;
+}
+
+async function applyGroupChanges(
+  changes: GroupChanges,
+  mutations: GroupMutations,
+): Promise<void> {
+  for (const name of changes.deletes) await mutations.remove(name);
+  for (const rename of changes.renames) {
+    await mutations.rename({ group: rename.from, patch: { name: rename.to } });
+  }
+  for (const create of changes.creates) await mutations.create(create);
+}
+
+function invalidateGroupsQueries(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: SKILL_GROUPS_QUERY_KEY }),
+    queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY }),
+    queryClient.invalidateQueries({
+      queryKey: SKILL_GROUP_LABELS_QUERY_KEY,
+    }),
+  ]);
+}
+
+function resyncGroups(args: {
+  queryClient: QueryClient;
+  setDoc: (doc: GroupsDoc) => void;
+  setBaseline: (doc: GroupsDoc) => void;
+  fallback: GroupsDoc;
+}): void {
+  const fresh = args.queryClient.getQueryData<SkillGroupList>(
+    SKILL_GROUPS_QUERY_KEY,
+  );
+  if (fresh === undefined) {
+    args.setBaseline(args.fallback);
+    return;
+  }
+  const next = { rows: toGroupRowDrafts(fresh.groups) };
+  args.setDoc(next);
+  args.setBaseline(next);
+}
+
+interface GroupsSubmitArgs {
+  groups: SkillGroupDefinition[];
+  doc: GroupsDoc;
+  setDoc: (doc: GroupsDoc) => void;
+  setBaseline: (doc: GroupsDoc) => void;
+  setFeedback: (feedback: FormFeedback | null) => void;
+  setIsSaving: (saving: boolean) => void;
+  savedText: string;
+  skillsMessages: GroupsMessages;
+}
+
+function useGroupsSubmit({
+  groups,
+  doc,
+  setDoc,
+  setBaseline,
+  setFeedback,
+  setIsSaving,
+  savedText,
+  skillsMessages,
+}: GroupsSubmitArgs) {
   const queryClient = useQueryClient();
   const { mutateAsync: createGroup } = useCreateSkillGroup(DEFER_INVALIDATION);
   const { mutateAsync: renameGroup } = useRenameSkillGroup(DEFER_INVALIDATION);
   const { mutateAsync: deleteGroup } = useDeleteSkillGroup(DEFER_INVALIDATION);
+
+  return (event: React.FormEvent) => {
+    beginSubmit(event, setFeedback);
+    const error = groupRowsError(doc.rows, skillsMessages);
+    if (error !== null) {
+      setFeedback({ type: 'error', text: error });
+      return;
+    }
+    const changes = diffGroupRows(groups, doc.rows);
+    if (savedIfUnchanged(changes, setFeedback, savedText)) return;
+    const mutations: GroupMutations = {
+      remove: (name) => deleteGroup(name),
+      rename: (args) => renameGroup(args),
+      create: (value) => createGroup(value),
+    };
+    void runSkillSave(
+      { setIsSaving, setFeedback },
+      () => invalidateGroupsQueries(queryClient),
+      () => applyGroupChanges(changes, mutations),
+      {
+        successText: savedText,
+        onSaved: () =>
+          resyncGroups({
+            queryClient,
+            setDoc,
+            setBaseline,
+            fallback: doc,
+          }),
+      },
+    );
+  };
+}
+
+export function GroupsForm({ groups }: GroupsFormProps) {
+  const { messages } = useTranslation();
   const {
     doc,
     setDoc,
@@ -49,68 +176,16 @@ export function GroupsForm({ groups }: GroupsFormProps) {
     isSaving,
     setIsSaving,
   } = useDocumentForm({ rows: toGroupRowDrafts(groups) });
-
-  const handleSubmit = (event: React.FormEvent) => {
-    beginSubmit(event, setFeedback);
-    if (
-      doc.rows.some((row) => row.original !== null && row.name.trim() === '')
-    ) {
-      setFeedback({ type: 'error', text: messages.skills.groupNameRequired });
-      return;
-    }
-    if (
-      doc.rows.some(
-        (row) =>
-          normalizeSkillGroupName(row.name) !== '' &&
-          !isValidSkillGroupName(normalizeSkillGroupName(row.name)),
-      )
-    ) {
-      setFeedback({ type: 'error', text: messages.skills.invalidGroupName });
-      return;
-    }
-    if (findDuplicateGroupName(doc.rows) !== null) {
-      setFeedback({ type: 'error', text: messages.skills.duplicateGroup });
-      return;
-    }
-    const changes = diffGroupRows(groups, doc.rows);
-    if (savedIfUnchanged(changes, setFeedback, messages.common.saved)) {
-      return;
-    }
-    void runSkillSave(
-      { setIsSaving, setFeedback },
-      () =>
-        Promise.all([
-          queryClient.invalidateQueries({ queryKey: SKILL_GROUPS_QUERY_KEY }),
-          queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY }),
-          queryClient.invalidateQueries({
-            queryKey: SKILL_GROUP_LABELS_QUERY_KEY,
-          }),
-        ]),
-      async () => {
-        for (const name of changes.deletes) await deleteGroup(name);
-        for (const rename of changes.renames) {
-          await renameGroup({
-            group: rename.from,
-            patch: { name: rename.to },
-          });
-        }
-        for (const create of changes.creates) await createGroup(create);
-      },
-      messages.common.saved,
-      () => {
-        const fresh = queryClient.getQueryData<SkillGroupList>(
-          SKILL_GROUPS_QUERY_KEY,
-        );
-        if (fresh !== undefined) {
-          const next = { rows: toGroupRowDrafts(fresh.groups) };
-          setDoc(next);
-          setBaseline(next);
-        } else {
-          setBaseline(doc);
-        }
-      },
-    );
-  };
+  const handleSubmit = useGroupsSubmit({
+    groups,
+    doc,
+    setDoc,
+    setBaseline,
+    setFeedback,
+    setIsSaving,
+    savedText: messages.common.saved,
+    skillsMessages: messages.skills,
+  });
 
   return (
     <EditorForm

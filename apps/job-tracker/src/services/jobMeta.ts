@@ -27,11 +27,11 @@ export function hasExplicitSalaryRange(job: Job): boolean {
 
 export function formatJobSalary(job: Job): string | null {
   const { salaryMin, salaryMax, currency } = job;
-  if (salaryMin === null && salaryMax === null) return null;
   const format = (value: number) => `${currency} ${value.toLocaleString()}`;
   if (salaryMin !== null && salaryMax !== null) {
-    if (salaryMin === salaryMax) return format(salaryMin);
-    return `${format(salaryMin)} – ${format(salaryMax)}`;
+    return salaryMin === salaryMax
+      ? format(salaryMin)
+      : `${format(salaryMin)} – ${format(salaryMax)}`;
   }
   const value = salaryMin ?? salaryMax;
   return value === null ? null : format(value);

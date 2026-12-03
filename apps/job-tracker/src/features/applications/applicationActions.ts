@@ -20,6 +20,16 @@ function appendReason(
   return notes ? `${notes}\n${entry}` : entry;
 }
 
+function appliedAtPatch(
+  application: Application,
+  target: ApplicationStatus,
+  today: string,
+): Pick<ApplicationUpdate, 'appliedAt'> {
+  return target === 'applied' && application.appliedAt === null
+    ? { appliedAt: today }
+    : {};
+}
+
 export function buildAdvanceUpdate(
   application: Application,
   target: ApplicationStatus,
@@ -30,9 +40,7 @@ export function buildAdvanceUpdate(
   const needsReason = TERMINAL_APPLICATION_STATUSES.has(target);
   return {
     status: target,
-    ...(target === 'applied' && application.appliedAt === null
-      ? { appliedAt: today }
-      : {}),
+    ...appliedAtPatch(application, target, today),
     ...(needsReason
       ? {
           notes: appendReason(application.notes, options.reason, today),

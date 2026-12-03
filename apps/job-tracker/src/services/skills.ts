@@ -82,6 +82,22 @@ function classifyRow(
   return patch === null ? null : { kind: 'update', id: row.id, patch };
 }
 
+function collectRowChange(
+  row: SkillRowDraft,
+  originalById: Map<number, Skill>,
+  creates: SkillCreate[],
+  updates: { id: number; patch: SkillPatch }[],
+): void {
+  const change = classifyRow(row, originalById);
+  if (change?.kind === 'create') {
+    creates.push(change.value);
+    return;
+  }
+  if (change?.kind === 'update') {
+    updates.push({ id: change.id, patch: change.patch });
+  }
+}
+
 export function diffSkillRows(
   original: readonly Skill[],
   rows: readonly SkillRowDraft[],
@@ -93,11 +109,7 @@ export function diffSkillRows(
 
   for (const row of rows) {
     if (row.id !== null) seenIds.add(row.id);
-    const change = classifyRow(row, originalById);
-    if (change?.kind === 'create') creates.push(change.value);
-    if (change?.kind === 'update') {
-      updates.push({ id: change.id, patch: change.patch });
-    }
+    collectRowChange(row, originalById, creates, updates);
   }
 
   const deletes = original
@@ -127,8 +139,44 @@ export function findDuplicateSkillName(
  * categorized here. `groupOrder` is the catalog ordering (position); groups
  * missing from it sort last by name, mirroring the backend derivation.
  */
+type PortfolioSkillContent = Pick<
+  PortfolioContent,
+  'summarySkills' | 'experience' | 'projects'
+>;
+
+function tagsOf<T>(
+  list: readonly T[] | null | undefined,
+  pick: (item: T) => readonly string[] | null | undefined,
+): string[] {
+  return (list ?? []).flatMap((item) => pick(item) ?? []);
+}
+
+function contentTags(content: PortfolioSkillContent): string[] {
+  return [
+    ...tagsOf(content.summarySkills, (tag) => [tag]),
+    ...tagsOf(content.experience, (entry) =>
+      (entry.bullets ?? []).flatMap((bullet) => bullet.skills ?? []),
+    ),
+    ...tagsOf(content.projects, (project) => project.technologies),
+  ];
+}
+
+function collectCatalogTag(
+  tag: string,
+  catalogByKey: ReadonlyMap<string, Skill>,
+  itemsByCategory: Map<string, Map<string, string>>,
+): void {
+  const key = skillNameKey(tag);
+  if (key === '') return;
+  const skill = catalogByKey.get(key);
+  if (skill === undefined) return;
+  const items = itemsByCategory.get(skill.group) ?? new Map<string, string>();
+  if (!items.has(key)) items.set(key, skill.name);
+  itemsByCategory.set(skill.group, items);
+}
+
 export function derivePortfolioSkillGroups(
-  content: Pick<PortfolioContent, 'summarySkills' | 'experience' | 'projects'>,
+  content: PortfolioSkillContent,
   catalog: readonly Skill[],
   groupOrder: readonly string[],
 ): SkillGroup[] {
@@ -137,24 +185,8 @@ export function derivePortfolioSkillGroups(
   );
   const itemsByCategory = new Map<string, Map<string, string>>();
 
-  const collect = (tag: string) => {
-    const key = skillNameKey(tag);
-    if (key === '') return;
-    const skill = catalogByKey.get(key);
-    if (skill === undefined) return;
-    const items = itemsByCategory.get(skill.group) ?? new Map<string, string>();
-    if (!items.has(key)) items.set(key, skill.name);
-    itemsByCategory.set(skill.group, items);
-  };
-
-  for (const tag of content.summarySkills ?? []) collect(tag);
-  for (const entry of content.experience ?? []) {
-    for (const bullet of entry.bullets ?? []) {
-      for (const tag of bullet.skills ?? []) collect(tag);
-    }
-  }
-  for (const project of content.projects ?? []) {
-    for (const tag of project.technologies ?? []) collect(tag);
+  for (const tag of contentTags(content)) {
+    collectCatalogTag(tag, catalogByKey, itemsByCategory);
   }
 
   const rank = (category: string) => {

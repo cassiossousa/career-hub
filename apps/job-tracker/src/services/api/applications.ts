@@ -34,10 +34,7 @@ export interface ApplicationsQueryFilter {
   offset?: number | undefined;
 }
 
-export function useApplications(
-  filter: ApplicationsQueryFilter = {},
-  options?: Omit<UseQueryOptions<ApplicationListPage>, 'queryKey' | 'queryFn'>,
-) {
+function applicationsParams(filter: ApplicationsQueryFilter): URLSearchParams {
   const {
     limit = JOBS_PAGE_SIZE,
     offset = 0,
@@ -47,10 +44,23 @@ export function useApplications(
     tag,
   } = filter;
   const params = paginationParams(limit, offset);
-  if (status) params.set('status', status);
-  if (jobId) params.set('jobId', String(jobId));
-  if (followUp) params.set('followUp', followUp);
-  if (tag) params.set('tag', tag);
+  const pairs: Array<[string, string | number | undefined]> = [
+    ['status', status],
+    ['jobId', jobId],
+    ['followUp', followUp],
+    ['tag', tag],
+  ];
+  for (const [key, value] of pairs) {
+    if (value) params.set(key, String(value));
+  }
+  return params;
+}
+
+export function useApplications(
+  filter: ApplicationsQueryFilter = {},
+  options?: Omit<UseQueryOptions<ApplicationListPage>, 'queryKey' | 'queryFn'>,
+) {
+  const params = applicationsParams(filter);
 
   return useQuery({
     queryKey: [...APPLICATIONS_QUERY_KEY, filter],

@@ -1,5 +1,7 @@
 import type { Translation } from '../../types/i18n';
 
+const LOCALIZACAO = 'Localização';
+
 const ptBR: Translation = {
   navigation: {
     dashboard: 'Painel',
@@ -32,7 +34,7 @@ const ptBR: Translation = {
     jobsThisMonth: 'Vagas Este Mês',
     filterBar: {
       level: 'Nível',
-      location: 'Localização',
+      location: LOCALIZACAO,
       area: 'Área',
       remoteOnly: 'Apenas Remoto',
       maxAgeDays: 'Idade Máxima (dias)',
@@ -180,7 +182,7 @@ const ptBR: Translation = {
     urlHint: 'Cole o URL da vaga (ex: LinkedIn, site da empresa)',
     jobTitle: 'Título da Vaga',
     company: 'Empresa',
-    location: 'Localização',
+    location: LOCALIZACAO,
     description: 'Descrição',
     salaryMin: 'Salário Mín',
     salaryMax: 'Salário Máx',
@@ -388,7 +390,7 @@ const ptBR: Translation = {
       fullName: 'Nome Completo',
       headline: 'Título',
       subtitle: 'Subtítulo',
-      location: 'Localização',
+      location: LOCALIZACAO,
       links: 'Links',
       linkKind: 'Tipo',
       linkUrl: 'URL',
@@ -408,7 +410,7 @@ const ptBR: Translation = {
       addBullet: 'Adicionar tópico',
       company: 'Empresa',
       role: 'Cargo',
-      location: 'Localização',
+      location: LOCALIZACAO,
       start: 'Início (AAAA-MM)',
       end: 'Fim (AAAA-MM)',
       present: 'Atual',

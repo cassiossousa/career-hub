@@ -1,7 +1,6 @@
 import {
   Card,
   CardContent,
-  Chip,
   Container,
   Grid,
   Link as MuiLink,
@@ -11,6 +10,7 @@ import {
 import { generatePath, Link } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import BulletList from '../../components/BulletList';
+import ProjectTechnologies from '../../components/ProjectTechnologies';
 import { useTranslation } from '../../i18n/Provider';
 import { usePortfolioSiteData } from '../../services/portfolio/siteData';
 import type { GithubProject } from '../../types/portfolioSite';
@@ -51,20 +51,6 @@ function ProjectSummary({ project }: { project: GithubProject }) {
         </li>
       ))}
     </BulletList>
-  );
-}
-
-function ProjectTechnologies({ project }: { project: GithubProject }) {
-  if (project.technologies.length === 0) return null;
-
-  return (
-    <Grid container spacing={1}>
-      {project.technologies.map((tech) => (
-        <Grid key={tech} size="auto">
-          <Chip label={tech} size="small" />
-        </Grid>
-      ))}
-    </Grid>
   );
 }
 

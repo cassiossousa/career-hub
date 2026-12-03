@@ -207,46 +207,52 @@ function EditorAccordion<V>({
   );
 }
 
-function ResumePrimarySections({
-  draft,
-  locked,
-}: {
-  draft: ResumeDraft;
-  locked: boolean;
-}) {
-  const { messages } = useTranslation();
-  const t = messages.resumes.sections;
-  const { doc } = draft;
-  return (
-    <>
-      <EditorAccordion
-        title={t.basics}
-        defaultExpanded
-        value={doc.basics}
-        onChange={draft.bind('basics')}
-        disabled={locked}
-        Editor={BasicsEditor}
-      />
-      <SummaryTextField draft={draft} locked={locked} />
-      <EditorAccordion
-        title={t.experience}
-        value={doc.experience}
-        onChange={draft.bind('experience')}
-        disabled={locked}
-        Editor={ExperienceEditor}
-      />
-      <EditorAccordion
-        title={t.projects}
-        value={doc.projects}
-        onChange={draft.bind('projects')}
-        disabled={locked}
-        Editor={ProjectEditor}
-      />
-    </>
-  );
+interface ResumeSectionEditorProps<V> {
+  value: V;
+  onChange: (value: V) => void;
+  disabled?: boolean | undefined;
 }
 
-function ResumeSecondarySections({
+function makeResumeSection<K extends keyof ResumeDocument>(
+  key: K,
+  Editor: ComponentType<ResumeSectionEditorProps<ResumeDocument[K]>>,
+) {
+  return function ResumeSection({
+    title,
+    defaultExpanded,
+    draft,
+    locked,
+  }: {
+    title: string;
+    defaultExpanded?: boolean | undefined;
+    draft: ResumeDraft;
+    locked: boolean;
+  }) {
+    return (
+      <EditorAccordion
+        title={title}
+        defaultExpanded={defaultExpanded}
+        value={draft.doc[key]}
+        onChange={draft.bind(key)}
+        disabled={locked}
+        Editor={Editor}
+      />
+    );
+  };
+}
+
+const BasicsSection = makeResumeSection('basics', BasicsEditor);
+const ExperienceSection = makeResumeSection('experience', ExperienceEditor);
+const ProjectsSection = makeResumeSection('projects', ProjectEditor);
+const SkillGroupsSection = makeResumeSection('skillGroups', SkillGroupsEditor);
+const EducationSection = makeResumeSection('education', EducationEditor);
+const CertificationsSection = makeResumeSection(
+  'certifications',
+  CertificationEditor,
+);
+const LanguagesSection = makeResumeSection('languages', LanguageEditor);
+
+function ResumeDocSections({
   draft,
   locked,
 }: {
@@ -255,37 +261,26 @@ function ResumeSecondarySections({
 }) {
   const { messages } = useTranslation();
   const t = messages.resumes.sections;
-  const { doc } = draft;
+  const sections = [
+    { Section: ExperienceSection, title: t.experience },
+    { Section: ProjectsSection, title: t.projects },
+    { Section: SkillGroupsSection, title: t.skillGroups },
+    { Section: EducationSection, title: t.education },
+    { Section: CertificationsSection, title: t.certifications },
+    { Section: LanguagesSection, title: t.languages },
+  ];
   return (
     <>
-      <EditorAccordion
-        title={t.skillGroups}
-        value={doc.skillGroups}
-        onChange={draft.bind('skillGroups')}
-        disabled={locked}
-        Editor={SkillGroupsEditor}
+      <BasicsSection
+        title={t.basics}
+        defaultExpanded
+        draft={draft}
+        locked={locked}
       />
-      <EditorAccordion
-        title={t.education}
-        value={doc.education}
-        onChange={draft.bind('education')}
-        disabled={locked}
-        Editor={EducationEditor}
-      />
-      <EditorAccordion
-        title={t.certifications}
-        value={doc.certifications}
-        onChange={draft.bind('certifications')}
-        disabled={locked}
-        Editor={CertificationEditor}
-      />
-      <EditorAccordion
-        title={t.languages}
-        value={doc.languages}
-        onChange={draft.bind('languages')}
-        disabled={locked}
-        Editor={LanguageEditor}
-      />
+      <SummaryTextField draft={draft} locked={locked} />
+      {sections.map(({ Section, title }) => (
+        <Section key={title} title={title} draft={draft} locked={locked} />
+      ))}
     </>
   );
 }
@@ -353,8 +348,7 @@ export function ResumeForm({
         locked={locked}
       />
       <ResumeLocaleSelect draft={draft} locked={locked} />
-      <ResumePrimarySections draft={draft} locked={locked} />
-      <ResumeSecondarySections draft={draft} locked={locked} />
+      <ResumeDocSections draft={draft} locked={locked} />
       <ResumeActionsRow
         isPending={submit.isPending}
         locked={locked}

@@ -1,6 +1,4 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
-import type { FormFeedback } from '../../app/useDocumentDraft';
-import { useDocumentForm } from '../../app/useDocumentForm';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -22,8 +20,18 @@ import type {
   SkillGroupLabels,
   SkillListPage,
 } from '../../services/types/skills';
+import {
+  type RowsDocumentForm,
+  type RowsSubmitArgs,
+  useRowsDocumentForm,
+} from './documentForm';
 import { SkillsTable } from './SkillsTable';
-import { beginSubmit, runSkillSave, savedIfUnchanged } from './saveFlow';
+import {
+  applyFreshRows,
+  beginSubmit,
+  runSkillSave,
+  savedIfUnchanged,
+} from './saveFlow';
 
 // Batch saves invalidate the skills query once, after every mutation settles.
 const DEFER_INVALIDATION = { onSuccess: () => undefined } as const;
@@ -66,40 +74,25 @@ function invalidateSkillsQuery(queryClient: QueryClient) {
   return queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY });
 }
 
-function resyncSkills(args: {
-  queryClient: QueryClient;
-  setDoc: (doc: SkillsDoc) => void;
-  setBaseline: (doc: SkillsDoc) => void;
-  fallback: SkillsDoc;
-}): void {
-  const fresh = args.queryClient.getQueryData<SkillListPage>(SKILLS_QUERY_KEY);
-  if (fresh === undefined) {
-    args.setBaseline(args.fallback);
-    return;
-  }
-  const next = { rows: toRowDrafts(fresh.skills) };
-  args.setDoc(next);
-  args.setBaseline(next);
+function resyncSkills(
+  queryClient: QueryClient,
+  form: RowsDocumentForm<SkillsDoc>,
+): void {
+  const fresh = queryClient.getQueryData<SkillListPage>(SKILLS_QUERY_KEY);
+  applyFreshRows({
+    fresh:
+      fresh === undefined ? undefined : { rows: toRowDrafts(fresh.skills) },
+    fallback: form.doc,
+    setDoc: form.setDoc,
+    setBaseline: form.setBaseline,
+  });
 }
 
-interface SkillsSubmitArgs {
-  skills: Skill[];
-  doc: SkillsDoc;
-  setDoc: (doc: SkillsDoc) => void;
-  setBaseline: (doc: SkillsDoc) => void;
-  setFeedback: (feedback: FormFeedback | null) => void;
-  setIsSaving: (saving: boolean) => void;
-  savedText: string;
-  skillsMessages: ReturnType<typeof useTranslation>['messages']['skills'];
-}
+type SkillsSubmitArgs = RowsSubmitArgs<SkillsDoc, Skill>;
 
 function useSkillsSubmit({
-  skills,
-  doc,
-  setDoc,
-  setBaseline,
-  setFeedback,
-  setIsSaving,
+  items,
+  form,
   savedText,
   skillsMessages,
 }: SkillsSubmitArgs) {
@@ -109,16 +102,16 @@ function useSkillsSubmit({
   const { mutateAsync: deleteSkill } = useDeleteSkill(DEFER_INVALIDATION);
 
   return (event: React.FormEvent) => {
-    beginSubmit(event, setFeedback);
-    const error = skillRowsError(doc.rows, skillsMessages);
+    beginSubmit(event, form.setFeedback);
+    const error = skillRowsError(form.doc.rows, skillsMessages);
     if (error !== null) {
-      setFeedback({ type: 'error', text: error });
+      form.setFeedback({ type: 'error', text: error });
       return;
     }
-    const changes = diffSkillRows(skills, doc.rows);
-    if (savedIfUnchanged(changes, setFeedback, savedText)) return;
+    const changes = diffSkillRows(items, form.doc.rows);
+    if (savedIfUnchanged(changes, form.setFeedback, savedText)) return;
     void runSkillSave(
-      { setIsSaving, setFeedback },
+      { setIsSaving: form.setIsSaving, setFeedback: form.setFeedback },
       () => invalidateSkillsQuery(queryClient),
       () =>
         applySkillChanges(changes, {
@@ -129,7 +122,7 @@ function useSkillsSubmit({
       {
         successText: savedText,
         onSaved: () => {
-          resyncSkills({ queryClient, setDoc, setBaseline, fallback: doc });
+          resyncSkills(queryClient, form);
         },
       },
     );
@@ -138,25 +131,11 @@ function useSkillsSubmit({
 
 export function SkillsForm({ skills, groups, groupLabels }: SkillsFormProps) {
   const { messages } = useTranslation();
-  const {
-    doc,
-    setDoc,
-    setBaseline,
-    feedback,
-    setFeedback,
-    blocker,
-    bind,
-    dirty,
-    isSaving,
-    setIsSaving,
-  } = useDocumentForm({ rows: toRowDrafts(skills) });
+  const form = useRowsDocumentForm(toRowDrafts(skills));
+  const { doc, feedback, blocker, bind, dirty, isSaving } = form;
   const handleSubmit = useSkillsSubmit({
-    skills,
-    doc,
-    setDoc,
-    setBaseline,
-    setFeedback,
-    setIsSaving,
+    items: skills,
+    form,
     savedText: messages.common.saved,
     skillsMessages: messages.skills,
   });

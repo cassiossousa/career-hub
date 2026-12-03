@@ -1,6 +1,4 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
-import type { FormFeedback } from '../../app/useDocumentDraft';
-import { useDocumentForm } from '../../app/useDocumentForm';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -24,8 +22,19 @@ import type {
   SkillGroupDefinition,
   SkillGroupList,
 } from '../../services/types/skills';
+import {
+  type RowsDocumentForm,
+  type RowsSubmitArgs,
+  type SkillsMessages,
+  useRowsDocumentForm,
+} from './documentForm';
 import { GroupsTable } from './GroupsTable';
-import { beginSubmit, runSkillSave, savedIfUnchanged } from './saveFlow';
+import {
+  applyFreshRows,
+  beginSubmit,
+  runSkillSave,
+  savedIfUnchanged,
+} from './saveFlow';
 
 // Batch saves invalidate the skills queries once, after every mutation settles.
 const DEFER_INVALIDATION = { onSuccess: () => undefined } as const;
@@ -38,11 +47,9 @@ interface GroupsDoc {
   rows: GroupRowDraft[];
 }
 
-type GroupsMessages = ReturnType<typeof useTranslation>['messages']['skills'];
-
 function groupRowsError(
   rows: readonly GroupRowDraft[],
-  skills: GroupsMessages,
+  skills: SkillsMessages,
 ): string | null {
   if (rows.some((row) => row.original !== null && row.name.trim() === '')) {
     return skills.groupNameRequired;
@@ -86,34 +93,25 @@ function invalidateGroupsQueries(queryClient: QueryClient) {
   ]);
 }
 
-function resyncGroups(args: {
-  queryClient: QueryClient;
-  setDoc: (doc: GroupsDoc) => void;
-  setBaseline: (doc: GroupsDoc) => void;
-  fallback: GroupsDoc;
-}): void {
-  const fresh = args.queryClient.getQueryData<SkillGroupList>(
+function resyncGroups(
+  queryClient: QueryClient,
+  form: RowsDocumentForm<GroupsDoc>,
+): void {
+  const fresh = queryClient.getQueryData<SkillGroupList>(
     SKILL_GROUPS_QUERY_KEY,
   );
-  if (fresh === undefined) {
-    args.setBaseline(args.fallback);
-    return;
-  }
-  const next = { rows: toGroupRowDrafts(fresh.groups) };
-  args.setDoc(next);
-  args.setBaseline(next);
+  applyFreshRows({
+    fresh:
+      fresh === undefined
+        ? undefined
+        : { rows: toGroupRowDrafts(fresh.groups) },
+    fallback: form.doc,
+    setDoc: form.setDoc,
+    setBaseline: form.setBaseline,
+  });
 }
 
-interface GroupsSubmitArgs {
-  groups: SkillGroupDefinition[];
-  doc: GroupsDoc;
-  setDoc: (doc: GroupsDoc) => void;
-  setBaseline: (doc: GroupsDoc) => void;
-  setFeedback: (feedback: FormFeedback | null) => void;
-  setIsSaving: (saving: boolean) => void;
-  savedText: string;
-  skillsMessages: GroupsMessages;
-}
+type GroupsSubmitArgs = RowsSubmitArgs<GroupsDoc, SkillGroupDefinition>;
 
 type GroupMutationFns = {
   createGroup: ReturnType<typeof useCreateSkillGroup>['mutateAsync'];
@@ -123,12 +121,8 @@ type GroupMutationFns = {
 
 interface GroupSaveArgs extends GroupMutationFns {
   changes: GroupChanges;
-  doc: GroupsDoc;
+  form: RowsDocumentForm<GroupsDoc>;
   queryClient: QueryClient;
-  setDoc: (doc: GroupsDoc) => void;
-  setBaseline: (doc: GroupsDoc) => void;
-  setFeedback: (feedback: FormFeedback | null) => void;
-  setIsSaving: (saving: boolean) => void;
   savedText: string;
 }
 
@@ -140,30 +134,24 @@ function runGroupSave(args: GroupSaveArgs): void {
     create: (value) => args.createGroup(value),
   };
   void runSkillSave(
-    { setIsSaving: args.setIsSaving, setFeedback: args.setFeedback },
+    {
+      setIsSaving: args.form.setIsSaving,
+      setFeedback: args.form.setFeedback,
+    },
     () => invalidateGroupsQueries(args.queryClient),
     () => applyGroupChanges(args.changes, mutations),
     {
       successText: args.savedText,
       onSaved: () => {
-        resyncGroups({
-          queryClient: args.queryClient,
-          setDoc: args.setDoc,
-          setBaseline: args.setBaseline,
-          fallback: args.doc,
-        });
+        resyncGroups(args.queryClient, args.form);
       },
     },
   );
 }
 
 function useGroupsSubmit({
-  groups,
-  doc,
-  setDoc,
-  setBaseline,
-  setFeedback,
-  setIsSaving,
+  items,
+  form,
   savedText,
   skillsMessages,
 }: GroupsSubmitArgs) {
@@ -173,22 +161,18 @@ function useGroupsSubmit({
   const { mutateAsync: deleteGroup } = useDeleteSkillGroup(DEFER_INVALIDATION);
 
   return (event: React.FormEvent) => {
-    beginSubmit(event, setFeedback);
-    const error = groupRowsError(doc.rows, skillsMessages);
+    beginSubmit(event, form.setFeedback);
+    const error = groupRowsError(form.doc.rows, skillsMessages);
     if (error !== null) {
-      setFeedback({ type: 'error', text: error });
+      form.setFeedback({ type: 'error', text: error });
       return;
     }
-    const changes = diffGroupRows(groups, doc.rows);
-    if (savedIfUnchanged(changes, setFeedback, savedText)) return;
+    const changes = diffGroupRows(items, form.doc.rows);
+    if (savedIfUnchanged(changes, form.setFeedback, savedText)) return;
     runGroupSave({
       changes,
-      doc,
+      form,
       queryClient,
-      setDoc,
-      setBaseline,
-      setFeedback,
-      setIsSaving,
       savedText,
       createGroup,
       renameGroup,
@@ -199,28 +183,14 @@ function useGroupsSubmit({
 
 export function GroupsForm({ groups }: GroupsFormProps) {
   const { messages } = useTranslation();
-  const {
-    doc,
-    setDoc,
-    setBaseline,
-    feedback,
-    setFeedback,
-    blocker,
-    bind,
-    dirty,
-    isSaving,
-    setIsSaving,
-  } = useDocumentForm({ rows: toGroupRowDrafts(groups) });
+  const form = useRowsDocumentForm(toGroupRowDrafts(groups));
   const handleSubmit = useGroupsSubmit({
-    groups,
-    doc,
-    setDoc,
-    setBaseline,
-    setFeedback,
-    setIsSaving,
+    items: groups,
+    form,
     savedText: messages.common.saved,
     skillsMessages: messages.skills,
   });
+  const { doc, feedback, blocker, bind, dirty, isSaving } = form;
 
   return (
     <EditorForm

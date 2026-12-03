@@ -32,6 +32,21 @@ export function savedIfUnchanged(
   return true;
 }
 
+/** Resyncs the editor doc from a fresh query result, falling back to baseline. */
+export function applyFreshRows<Doc>(args: {
+  fresh: Doc | undefined;
+  fallback: Doc;
+  setDoc: (doc: Doc) => void;
+  setBaseline: (doc: Doc) => void;
+}): void {
+  if (args.fresh === undefined) {
+    args.setBaseline(args.fallback);
+    return;
+  }
+  args.setDoc(args.fresh);
+  args.setBaseline(args.fresh);
+}
+
 /**
  * Shared batch-save flow for the skills editors: runs the mutations, then
  * invalidates the relevant queries on both success and failure so the tables

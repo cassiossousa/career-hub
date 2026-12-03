@@ -1,19 +1,10 @@
-import {
-  Alert,
-  Button,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import {
   LoadingState,
   QueryErrorAlert,
 } from '../../components/AsyncStatus/AsyncStatus';
+import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useCoverLetter,
@@ -22,7 +13,6 @@ import {
 } from '../../services/api/coverLetters';
 import type { Application } from '../../services/types/application';
 import type { CoverLetter } from '../../services/types/coverLetter';
-import { LOCALES } from '../../types/i18n';
 
 export function HubCoverLetter({ application }: { application: Application }) {
   const { messages } = useTranslation();
@@ -69,24 +59,13 @@ function CoverLetterLocaleSelect({
   onChange: (locale: string) => void;
 }) {
   const { messages } = useTranslation();
-  const label = messages.applicationHub.coverLetter.locale;
   return (
-    <FormControl size="small" sx={{ maxWidth: 200 }}>
-      <InputLabel>{label}</InputLabel>
-      <Select
-        label={label}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-      >
-        {LOCALES.map((option) => (
-          <MenuItem key={option} value={option}>
-            {messages.common.locales[option]}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <LocaleSelect
+      value={value}
+      onChange={onChange}
+      label={messages.applicationHub.coverLetter.locale}
+      sx={{ maxWidth: 200 }}
+    />
   );
 }
 

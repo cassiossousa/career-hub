@@ -21,7 +21,7 @@ import {
   applicationEventsResponseSchema,
   applicationResponseSchema,
   applicationsResponseSchema,
-} from './schemas';
+} from './schemas/applicationSchemas';
 
 const APPLICATIONS_QUERY_KEY = ['applications'];
 

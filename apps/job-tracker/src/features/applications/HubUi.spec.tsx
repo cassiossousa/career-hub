@@ -1,7 +1,8 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../test/TestUtils';
-import { AddItemButton, FieldRow, joinedMeta, MetaText } from './HubUi';
+import { AddItemButton, joinedMeta, MetaText } from './HubItemUi';
+import { FieldRow } from './HubUi';
 
 describe('HubUi helpers', () => {
   it('joinedMeta joins non-empty parts with a pipe', () => {

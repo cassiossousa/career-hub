@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 import { configure } from '@testing-library/react';
-import { resetMockData } from '../mocks/handlers';
+import { resetMockData } from '../mocks/mockState';
 import { server } from '../mocks/server';
 
 configure({ asyncUtilTimeout: 8000 });

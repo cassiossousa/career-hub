@@ -12,7 +12,7 @@ import type {
 import { apiClient } from './client';
 import { JOB_STATS_QUERY_KEY, JOBS_QUERY_KEY } from './jobs';
 import { paginationParams } from './pagination';
-import { ingestionRunListResponseSchema } from './schemas';
+import { ingestionRunListResponseSchema } from './schemas/ingestionSchemas';
 
 const INGESTION_RUNS_QUERY_KEY = ['ingestionRuns'];
 const INGESTION_RUNS_PAGE_SIZE = 50;

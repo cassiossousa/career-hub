@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-query';
 import type { Portfolio, PortfolioDocumentWrite } from '../types/portfolio';
 import { apiClient } from './client';
-import { portfolioResponseSchema } from './schemas';
+import { portfolioResponseSchema } from './schemas/portfolioSchemas';
 
 const PORTFOLIO_QUERY_KEY = ['portfolio'];
 

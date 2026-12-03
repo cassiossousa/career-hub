@@ -1,7 +1,7 @@
 import { expectNoA11yViolations } from '@career-hub/ui/testkit';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { seedApplications } from '../../mocks/data';
+import { seedApplications } from '../../mocks/seeds/seedApplications';
 import type { ApplicationStatus } from '../../services/types/application';
 import { renderWithProviders } from '../../test/TestUtils';
 import { ApplicationTable } from './ApplicationTable';

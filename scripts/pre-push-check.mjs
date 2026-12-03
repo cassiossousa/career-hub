@@ -31,10 +31,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { chunkFiles } from './chunk-files.mjs';
+import { planFileChecks } from './prepushFileChecks.mjs';
+import { repoGates } from './prepushGates.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const NODE = process.execPath;
 
 // node_modules dirs that must exist inside the committed worktree for the
 // gates to resolve their toolchain. Junctioned/symlinked to the real ones -
@@ -48,215 +48,15 @@ const NM_DIRS = [
   'packages/i18n/node_modules',
 ];
 
-const CODE_EXTS = new Set(['js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs']);
-const STYLE_EXTS = new Set(['css']);
-const DOC_EXTS = new Set(['json', 'jsonc', 'html', 'md', 'mdx', 'yml', 'yaml']);
-
-function fileTools(root) {
-  const nm = (...parts) => path.join(root, 'node_modules', ...parts);
-  return {
-    prettier: {
-      bin: nm('prettier', 'bin', 'prettier.cjs'),
-      checkArgs: ['--check'],
-    },
-    oxlint: {
-      bin: nm('oxlint', 'bin', 'oxlint'),
-      checkArgs: ['--deny-warnings', '-D', 'correctness', '-D', 'suspicious'],
-    },
-    biome: {
-      bin: nm('@biomejs', 'biome', 'bin', 'biome'),
-      checkArgs: ['check'],
-    },
-    secretlint: {
-      bin: nm('secretlint', 'bin', 'secretlint.js'),
-      checkArgs: [],
-    },
-  };
-}
-
-function extOf(file) {
-  const base = path.posix.basename(file.replaceAll('\\', '/'));
-  const dot = base.lastIndexOf('.');
-  return dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
-}
-
-export function classifyFile(file) {
-  const base = path.posix.basename(file.replaceAll('\\', '/'));
-  if (base.includes('.env')) return new Set(['secretlint']);
-  const ext = extOf(file);
-  if (CODE_EXTS.has(ext)) {
-    return new Set(['prettier', 'oxlint', 'biome', 'secretlint']);
-  }
-  if (STYLE_EXTS.has(ext)) return new Set(['prettier', 'biome']);
-  if (DOC_EXTS.has(ext)) return new Set(['prettier', 'secretlint']);
-  return new Set();
-}
-
-function jobsForTool(tool, toolFiles, tools, root) {
-  const { bin, checkArgs } = tools[tool];
-  return chunkFiles(toolFiles).map((chunk) => ({
-    name: `${tool} (${chunk.length} file${chunk.length === 1 ? '' : 's'})`,
-    argv: [NODE, bin, ...checkArgs, ...chunk],
-    cwd: root,
-  }));
-}
-
-export function planFileChecks(files, root = ROOT) {
-  const tools = fileTools(root);
-  const byTool = new Map();
-  for (const file of files) {
-    for (const tool of classifyFile(file)) {
-      const list = byTool.get(tool) ?? [];
-      list.push(file);
-      byTool.set(tool, list);
-    }
-  }
-  return [...byTool].flatMap(([tool, toolFiles]) =>
-    jobsForTool(tool, toolFiles, tools, root),
-  );
-}
-
-// Repo-wide gates - all measured <5s each on Windows; run in parallel.
-// Deliberately excludes anything >~5s or anything that builds.
-function toolchainGates(nm, script) {
-  return [
-    {
-      name: 'types (tsc -b)',
-      argv: [NODE, nm('typescript', 'bin', 'tsc'), '-b'],
-    },
-    {
-      name: 'case-sensitivity',
-      argv: [NODE, script('scripts', 'check-case-sensitivity.mjs')],
-    },
-    {
-      name: 'env-vars',
-      argv: [NODE, script('scripts', 'check-env-vars.mjs')],
-    },
-    {
-      name: 'api-mocks',
-      argv: [
-        NODE,
-        script('apps', 'job-tracker', 'scripts', 'check-api-mocks.mjs'),
-      ],
-    },
-    {
-      name: 'mock-contract',
-      argv: [
-        NODE,
-        script('apps', 'job-tracker', 'scripts', 'check-mock-contract.mjs'),
-      ],
-    },
-  ];
-}
-
-function scriptCheckGates(script) {
-  return [
-    {
-      name: 'vocab',
-      argv: [NODE, script('scripts', 'check-vocab.mjs')],
-    },
-    {
-      name: 'suppressions',
-      argv: [NODE, script('scripts', 'check-lint-suppressions.mjs')],
-    },
-    {
-      name: 'or-chains',
-      argv: [NODE, script('scripts', 'check-or-chains.mjs')],
-    },
-    {
-      name: 'data-literals',
-      argv: [NODE, script('scripts', 'check-data-literals.mjs')],
-    },
-    {
-      name: 'new-code-tests',
-      argv: [NODE, script('scripts', 'check-new-code-tests.mjs')],
-    },
-    {
-      name: 'ascii',
-      argv: [NODE, script('scripts', 'check-ascii.mjs')],
-    },
-  ];
-}
-
-function jscpdGate(nm) {
-  return {
-    name: 'clones (jscpd)',
-    argv: [
-      NODE,
-      nm('jscpd', 'run-jscpd.js'),
-      'apps/professional-portfolio/src',
-      'apps/professional-portfolio/e2e',
-      'apps/professional-portfolio/scripts',
-      'apps/job-tracker/src',
-      'apps/job-tracker/e2e',
-      'apps/almost-apply/src',
-      'apps/almost-apply/e2e',
-      'packages/ui',
-      'packages/i18n',
-      'scripts',
-      '--min-lines',
-      '5',
-      '--min-tokens',
-      '40',
-      '--ignore',
-      '**/services/api/generated/**',
-      '--ignore',
-      '**/data/portfolio.snapshot.*.json',
-      '--reporters',
-      'console',
-      '--exit-code',
-      '1',
-    ],
-  };
-}
-
-function bloatGate(script) {
-  return {
-    name: 'bloat (depcruise)',
-    argv: [
-      NODE,
-      script(
-        'apps',
-        'professional-portfolio',
-        'scripts',
-        'audit-react-bloat.mjs',
-      ),
-    ],
-  };
-}
-
-export function repoGates(root = ROOT) {
-  const nm = (...parts) => path.join(root, 'node_modules', ...parts);
-  const script = (...parts) => path.join(root, ...parts);
-  const gates = [
-    ...toolchainGates(nm, script),
-    ...scriptCheckGates(script),
-    jscpdGate(nm),
-    bloatGate(script),
-  ];
-  // A gate whose script file is absent from the checked tree references
-  // code that was never committed - skip it rather than check the working
-  // tree's copy or fail on a file the push does not contain.
-  return gates
-    .map((gate) => ({ ...gate, cwd: root }))
-    .filter((gate) =>
-      gate.argv
-        .slice(1)
-        .every(
-          (arg) =>
-            !path.isAbsolute(arg) ||
-            arg.includes(`${path.sep}node_modules${path.sep}`) ||
-            existsSync(arg),
-        ),
-    );
-}
-
 export const REPO_GATES = repoGates(ROOT);
 
 export function planJobs(files, root = ROOT) {
   const existing = files.filter((f) => existsSync(path.join(root, f)));
   return [...repoGates(root), ...planFileChecks(existing, root)];
 }
+
+export { classifyFile, planFileChecks } from './prepushFileChecks.mjs';
+export { repoGates } from './prepushGates.mjs';
 
 function git(args, cwd = ROOT) {
   return execFileSync('git', args, {

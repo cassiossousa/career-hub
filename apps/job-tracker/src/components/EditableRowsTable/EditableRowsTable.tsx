@@ -10,7 +10,7 @@ import {
   Typography,
 } from '@mui/material';
 import { Fragment, type ReactNode } from 'react';
-import { useListKeys } from '../EntryEditors/EntryEditors';
+import { useListKeys } from '../EntryEditors/entryEditorShared';
 
 interface EditableRowControls<T> {
   disabled?: boolean | undefined;

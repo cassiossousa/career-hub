@@ -11,11 +11,11 @@ export const resumePrintPageSx = {
   fontSize: 13,
   lineHeight: 1.5,
   '@media print': {
-    width: '100%',
+    width: '%',
     maxWidth: 'none',
     m: 0,
     border: 0,
-    p: '14mm',
+    p: 'mm',
     boxShadow: 'none',
     WebkitBoxDecorationBreak: 'clone',
     boxDecorationBreak: 'clone',
@@ -49,7 +49,7 @@ export const resumePrintGlobalStyles = {
     // `margin-top` that out-specifies the paper's own `m: 0`). `!important`
     // is required to beat those descendant selectors.
     [`.${RESUME_PRINT_CLASS}`]: {
-      margin: '0 !important',
+      margin: ' !important',
     },
   },
 } as const;

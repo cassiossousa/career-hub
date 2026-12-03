@@ -1,0 +1,204 @@
+import {
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  type SelectChangeEvent,
+  Stack,
+  TextField,
+} from '@mui/material';
+import { useId } from 'react';
+import { useTranslation } from '../../i18n/Provider';
+import { JOB_AREAS, JOB_LEVELS, JOB_SOURCES } from '../../services/types/job';
+import type { ManualJobFormState } from './manualJobFormDraft';
+
+interface JobTextInputProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  helperText?: string;
+  multiline?: boolean;
+  rows?: number;
+  type?: string;
+  autoComplete?: string;
+  error?: boolean;
+}
+
+export function JobTextInput({
+  label,
+  value,
+  onChange,
+  required,
+  helperText,
+  multiline,
+  rows,
+  type,
+  autoComplete,
+  error,
+}: JobTextInputProps) {
+  return (
+    <TextField
+      label={label}
+      type={type}
+      autoComplete={autoComplete}
+      value={value}
+      onChange={(e) => {
+        onChange(e.target.value);
+      }}
+      required={required}
+      fullWidth
+      helperText={helperText}
+      multiline={multiline}
+      rows={rows}
+      error={error}
+    />
+  );
+}
+
+function JobSelectField<T extends string>({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  optionLabel,
+}: {
+  id: string;
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: readonly T[];
+  optionLabel: (option: T) => string;
+}) {
+  return (
+    <FormControl size="small" sx={{ minWidth: 160 }}>
+      <InputLabel id={id}>{label}</InputLabel>
+      <Select
+        labelId={id}
+        value={value}
+        label={label}
+        onChange={(e: SelectChangeEvent<T>) => {
+          onChange(e.target.value as T);
+        }}
+      >
+        {options.map((o) => (
+          <MenuItem key={o} value={o}>
+            {optionLabel(o)}
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+}
+
+export interface JobFieldsProps {
+  form: ManualJobFormState;
+  update: (patch: Partial<ManualJobFormState>) => void;
+}
+
+export function JobUrlTitleFields({ form, update }: JobFieldsProps) {
+  const { messages } = useTranslation();
+  const f = messages.manualJobForm;
+  return (
+    <>
+      <JobTextInput
+        label={f.url}
+        type="url"
+        autoComplete="url"
+        value={form.url}
+        onChange={(v) => {
+          update({ url: v });
+        }}
+        required
+        helperText={f.urlHint}
+      />
+      <JobTextInput
+        label={f.jobTitle}
+        autoComplete="organization-title"
+        value={form.title}
+        onChange={(v) => {
+          update({ title: v });
+        }}
+        required
+      />
+    </>
+  );
+}
+
+export function JobCompanyLocationFields({ form, update }: JobFieldsProps) {
+  const { messages } = useTranslation();
+  const f = messages.manualJobForm;
+  return (
+    <>
+      <JobTextInput
+        label={f.company}
+        autoComplete="organization"
+        value={form.company}
+        onChange={(v) => {
+          update({ company: v });
+        }}
+        required
+      />
+      <JobTextInput
+        label={f.location}
+        autoComplete="address-level2"
+        value={form.location}
+        onChange={(v) => {
+          update({ location: v });
+        }}
+        required
+      />
+    </>
+  );
+}
+
+function JobSourceField({ form, update }: JobFieldsProps) {
+  const { messages } = useTranslation();
+  const sourceLabelId = useId();
+  return (
+    <JobSelectField
+      id={sourceLabelId}
+      label={messages.manualJobForm.source}
+      value={form.source}
+      onChange={(v) => {
+        update({ source: v });
+      }}
+      options={JOB_SOURCES}
+      optionLabel={(s) => messages.jobs.sources[s]}
+    />
+  );
+}
+
+export function JobClassFields({ form, update }: JobFieldsProps) {
+  const { messages } = useTranslation();
+  const areaLabelId = useId();
+  const levelLabelId = useId();
+  return (
+    <>
+      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+        <JobSelectField
+          id={areaLabelId}
+          label={messages.dashboard.filterBar.area}
+          value={form.area}
+          onChange={(v) => {
+            update({ area: v });
+          }}
+          options={JOB_AREAS}
+          optionLabel={(a) => messages.jobs.areas[a]}
+        />
+        <JobSelectField
+          id={levelLabelId}
+          label={messages.dashboard.filterBar.level}
+          value={form.level}
+          onChange={(v) => {
+            update({ level: v });
+          }}
+          options={JOB_LEVELS}
+          optionLabel={(l) => messages.jobs.levels[l]}
+        />
+      </Stack>
+      <JobSourceField form={form} update={update} />
+    </>
+  );
+}

@@ -14,7 +14,10 @@ import {
   useInvalidatingDelete,
   useInvalidatingMutation,
 } from './mutationUtils';
-import { offerResponseSchema, offersResponseSchema } from './schemas';
+import {
+  offerResponseSchema,
+  offersResponseSchema,
+} from './schemas/offerSchemas';
 
 const OFFERS_QUERY_KEY = ['offers'];
 

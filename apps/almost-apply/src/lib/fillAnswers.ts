@@ -1,5 +1,7 @@
 import type { ActiveFill } from './api';
-import { type DomField, fillField, matchSlot } from './fillEngine';
+import type { DomField } from './domFields';
+import { fillField } from './fieldActions';
+import { matchSlot } from './slotMatching';
 import type { ApplyRun, FillFieldReport } from './types';
 
 type FormField = ApplyRun['formFields'][number];

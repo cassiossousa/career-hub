@@ -67,3 +67,13 @@ test('pass: array literal and union with different sets are distinct', () => {
   });
   expectGateOk(result);
 });
+
+test('pass: interface property unions and key maps are recognized', () => {
+  const result = runGate({
+    'apps/demo/src/types.ts':
+      "export interface Row {\n  kind: 'alpha' | 'beta';\n  tag: string;\n}\n" +
+      "export const labels = { alpha: 'A', beta: 'B', gamma: 'G' };\n",
+  });
+  expectGateOk(result);
+  assert.match(result.stdout, /Vocab check OK/);
+});

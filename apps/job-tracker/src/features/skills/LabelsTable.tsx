@@ -8,15 +8,12 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useListKeys } from '../../components/EntryEditors/EntryEditors';
+import { useListKeys } from '../../components/EntryEditors/entryEditorShared';
 import { useTranslation } from '../../i18n/Provider';
-import {
-  type LabelEntry,
-  labelEntryKey,
-  skillGroupDisplayName,
-} from '../../services/skills';
+import { skillGroupDisplayName } from '../../services/skillGroups';
+import { type LabelEntry, labelEntryKey } from '../../services/skillLabels';
 import type { SkillGroupLabels } from '../../services/types/skills';
-import { LOCALES, type Locale } from '../../types/i18n';
+import { LOCALES, type Locale } from '../../types/locale';
 
 const LABEL_MAX_LENGTH = 100;
 

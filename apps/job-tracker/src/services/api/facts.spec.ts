@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { seedProfileFacts } from '../../mocks/data';
+import { seedProfileFacts } from '../../mocks/seeds/seedProfileFacts';
 import { expectApiErrorCode } from '../../test/apiError';
 import {
   ApiTestWrapper,

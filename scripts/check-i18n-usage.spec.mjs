@@ -105,3 +105,20 @@ test('aliases, dynamic Record indexing, and method calls count as usage', () => 
   const result = runGate(root);
   assert.equal(result.status, 0, result.stderr);
 });
+
+test('destructured dictionary members count as usage of their leaf', () => {
+  const root = makeRoot({
+    jobTrackerFiles: {
+      'App.tsx': `export function App({ messages }) {
+  const { save, cancel } = messages.common;
+  const junior = messages.jobs.levels.junior;
+  const senior = messages.jobs.levels.senior;
+  return <div>{save}{cancel}{junior}{senior}</div>;
+}
+`,
+    },
+    portfolioFiles: PORTFOLIO_HOME,
+  });
+  const result = runGate(root);
+  assert.equal(result.status, 0, result.stderr);
+});

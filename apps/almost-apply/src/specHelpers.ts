@@ -1,5 +1,7 @@
 /** Shared jsdom setup for the fill-engine specs. */
 
+import { act, type ReactElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import type { ActiveFill } from './lib/api';
 import type { ApplyRun } from './lib/types';
 
@@ -43,6 +45,26 @@ export function makeFormField(overrides: Partial<FormField> = {}): FormField {
 }
 
 const FIXED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
+
+export function makeApplyRun(overrides: Partial<ApplyRun> = {}): ApplyRun {
+  return {
+    id: 1,
+    applicationId: 1,
+    jobId: 2,
+    status: 'awaiting_fill',
+    provider: 'solides',
+    attempt: 1,
+    formFields: [],
+    proposedAnswers: {},
+    result: null,
+    artifacts: {},
+    error: null,
+    createdAt: FIXED_TIMESTAMP,
+    updatedAt: FIXED_TIMESTAMP,
+    submittedAt: null,
+    ...overrides,
+  };
+}
 
 export function makeActiveFill(opts: {
   runId: number;
@@ -99,6 +121,19 @@ export function restoreDriverSpecDom(): void {
   window.history.pushState({}, '', '/');
 }
 
+/** jsdom lifecycle shared by the DOM lib specs: CSS.escape shim, visible
+ * rects, clean body per test, spy restore after. */
+export function installDomSpecLifecycle(): void {
+  beforeAll(installCssEscape);
+  beforeEach(() => {
+    mockVisibleRects();
+    document.body.innerHTML = '';
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+}
+
 /** jsdom does not implement CSS.escape; test ids are escape-safe. */
 export function installCssEscape(): void {
   if (typeof CSS === 'undefined') {
@@ -123,4 +158,31 @@ export function mockVisibleRects(): void {
     height: 10,
     toJSON: () => ({}),
   });
+}
+
+export interface Rendered {
+  container: HTMLElement;
+  unmount: () => void;
+}
+
+/** Minimal react-dom render for component specs (no testing-library dep). */
+export function renderIntoDom(element: ReactElement): Rendered {
+  (
+    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  act(() => {
+    root.render(element);
+  });
+  return {
+    container,
+    unmount: () => {
+      act(() => {
+        root.unmount();
+      });
+      container.remove();
+    },
+  };
 }

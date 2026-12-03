@@ -14,7 +14,10 @@ import {
   useInvalidatingDelete,
   useInvalidatingMutation,
 } from './mutationUtils';
-import { interviewResponseSchema, interviewsResponseSchema } from './schemas';
+import {
+  interviewResponseSchema,
+  interviewsResponseSchema,
+} from './schemas/interviewSchemas';
 
 const INTERVIEWS_QUERY_KEY = ['interviews'];
 

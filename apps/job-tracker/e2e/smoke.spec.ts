@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { publicRoutePaths } from '../src/app/routePaths';
 import { LOCALE_STORAGE_KEY } from '../src/i18n/localeStorageKey';
-import { LOCALES } from '../src/types/i18n';
+import { LOCALES } from '../src/types/locale';
 
 const VIEWPORTS = [
   { name: 'mobile-360', width: 360, height: 800 },

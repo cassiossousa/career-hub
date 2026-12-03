@@ -1,12 +1,9 @@
 import { reportFill } from '../lib/aaReport';
 import type { ActiveFill } from '../lib/api';
+import type { DomField } from '../lib/domFields';
+import { extractFields } from '../lib/domFields';
 import { fillFields } from '../lib/fillAnswers';
-import {
-  type DomField,
-  extractFields,
-  findNextButton,
-  hasLoginWall,
-} from '../lib/fillEngine';
+import { findNextButton, hasLoginWall } from '../lib/fillEngine';
 import type { FillFieldReport } from '../lib/types';
 
 const MAX_PAGES = 15;

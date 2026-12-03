@@ -1,3 +1,4 @@
+import { makeApplyRun } from '../specHelpers';
 import type { ApplyFillPlan, ApplyRun, FillReportPayload } from './types';
 
 const mockStorage = new Map<string, unknown>();
@@ -55,22 +56,7 @@ const API_BASE = 'https://api.example.com';
 
 const settings = { apiBaseUrl: `${API_BASE}/`, apiKey: 'sekret' };
 
-const run: ApplyRun = {
-  id: 3,
-  applicationId: 1,
-  jobId: 2,
-  status: 'awaiting_fill',
-  provider: 'solides',
-  attempt: 1,
-  formFields: [],
-  proposedAnswers: {},
-  result: null,
-  artifacts: {},
-  error: null,
-  createdAt: FIXED_TIMESTAMP,
-  updatedAt: FIXED_TIMESTAMP,
-  submittedAt: null,
-};
+const run: ApplyRun = makeApplyRun({ id: 3 });
 
 const plan: ApplyFillPlan = {
   run,

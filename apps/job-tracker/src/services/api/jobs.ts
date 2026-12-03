@@ -19,11 +19,11 @@ import type { DuplicateGroupList } from '../types/tailoring';
 import { apiClient } from './client';
 import { paginationParams } from './pagination';
 import {
-  duplicateGroupsResponseSchema,
   jobResponseSchema,
   jobStatsResponseSchema,
   jobsResponseSchema,
-} from './schemas';
+} from './schemas/jobSchemas';
+import { duplicateGroupsResponseSchema } from './schemas/tailoringSchemas';
 
 export const JOBS_PAGE_SIZE = 200;
 

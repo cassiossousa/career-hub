@@ -17,7 +17,7 @@ import {
   isValidSkillGroupName,
   normalizeSkillGroupName,
   toGroupRowDrafts,
-} from '../../services/skills';
+} from '../../services/skillGroups';
 import type {
   SkillGroupDefinition,
   SkillGroupList,

@@ -14,7 +14,7 @@ import { apiClient } from './client';
 import {
   profileFactResponseSchema,
   profileFactsResponseSchema,
-} from './schemas';
+} from './schemas/factSchemas';
 
 export const PROFILE_FACTS_QUERY_KEY = ['profile-facts'];
 

@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, HttpResponse, http } from 'msw';
-import { seedJobs } from '../../mocks/data';
+import { seedJobs } from '../../mocks/seeds/seedJobs';
 import { server } from '../../mocks/server';
 import { useFilterStore } from '../../store/filterStore';
 import {

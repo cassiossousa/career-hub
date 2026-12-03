@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { appRoutes } from '../../app/routes';
-import { seedApplyRuns } from '../../mocks/data';
+import { seedApplyRuns } from '../../mocks/seeds/seedApplyRuns';
 import { server } from '../../mocks/server';
 import { renderWithProviders } from '../../test/TestUtils';
 import { JobDetail } from './JobDetail';

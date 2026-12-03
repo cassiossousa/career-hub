@@ -1,0 +1,70 @@
+// Tests for scripts/prepushFileChecks.mjs - run with
+// `node --test scripts/prepushFileChecks.spec.mjs`.
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { classifyFile, planFileChecks } from './prepushFileChecks.mjs';
+
+test('classifyFile routes code files to all four tools', () => {
+  assert.deepEqual([...classifyFile('src/app/main.tsx')].toSorted(), [
+    'biome',
+    'oxlint',
+    'prettier',
+    'secretlint',
+  ]);
+});
+
+test('classifyFile treats .env paths as secretlint-only', () => {
+  assert.deepEqual([...classifyFile('apps/demo/.env.local')], ['secretlint']);
+});
+
+test('classifyFile routes styles to prettier+biome only', () => {
+  assert.deepEqual([...classifyFile('src/styles/global.css')].toSorted(), [
+    'biome',
+    'prettier',
+  ]);
+});
+
+test('classifyFile routes docs and data to prettier+secretlint', () => {
+  assert.deepEqual([...classifyFile('docs/guide.md')].toSorted(), [
+    'prettier',
+    'secretlint',
+  ]);
+});
+
+test('classifyFile ignores unknown extensions', () => {
+  assert.equal(classifyFile('assets/logo.png').size, 0);
+});
+
+test('planFileChecks groups files per tool into chunked jobs', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'prepush-'));
+  try {
+    const jobs = planFileChecks(['src/a.ts', 'src/b.ts'], root);
+    const byTool = new Map(jobs.map((j) => [j.name.split(' ')[0], j]));
+    assert.equal(jobs.length, 4);
+    assert.equal(byTool.get('prettier').name, 'prettier (2 files)');
+    assert.ok(byTool.get('oxlint').argv.includes('--deny-warnings'));
+    assert.ok(byTool.get('biome').argv.includes('check'));
+    assert.deepEqual(byTool.get('secretlint').argv.slice(2), [
+      'src/a.ts',
+      'src/b.ts',
+    ]);
+    for (const job of jobs) {
+      assert.equal(job.cwd, root);
+      assert.ok(job.argv[1].includes('node_modules'));
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('planFileChecks emits no jobs for unclassified files', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'prepush-'));
+  try {
+    assert.deepEqual(planFileChecks(['assets/logo.png'], root), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

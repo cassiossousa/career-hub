@@ -25,7 +25,7 @@ import {
   skillGroupResponseSchema,
   skillResponseSchema,
   skillsResponseSchema,
-} from './schemas';
+} from './schemas/skillSchemas';
 
 export const SKILLS_QUERY_KEY = ['skills'];
 export const SKILL_GROUPS_QUERY_KEY = ['skill-groups'];

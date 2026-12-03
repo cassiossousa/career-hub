@@ -1,8 +1,6 @@
 import { useParams } from 'react-router-dom';
-import {
-  EmptyState,
-  QueryGate,
-} from '../../components/AsyncStatus/AsyncStatus';
+import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
+import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplyRun } from '../../services/api/applyRuns';
 import { ApplyRunReviewBody } from './ApplyRunReviewBody';

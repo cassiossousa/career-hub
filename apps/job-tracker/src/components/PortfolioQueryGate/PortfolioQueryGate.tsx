@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { isApiError } from '../../services/api/client';
 import { usePortfolio } from '../../services/api/portfolio';
 import type { Portfolio } from '../../services/types/portfolio';
-import { LoadingState, QueryErrorAlert } from '../AsyncStatus/AsyncStatus';
+import { LoadingState } from '../AsyncStatus/AsyncStatus';
+import { QueryErrorAlert } from '../AsyncStatus/QueryStatus';
 
 interface PortfolioQueryGateProps {
   subject: string;

@@ -18,7 +18,7 @@ import {
   applicationContactsResponseSchema,
   contactResponseSchema,
   contactsResponseSchema,
-} from './schemas';
+} from './schemas/contactSchemas';
 
 const CONTACTS_QUERY_KEY = ['contacts'];
 const APPLICATION_CONTACTS_QUERY_KEY = 'applicationContacts';

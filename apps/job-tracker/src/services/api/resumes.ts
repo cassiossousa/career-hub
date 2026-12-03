@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-query';
 import type { Resume, ResumeDocument } from '../types/resume';
 import { apiClient, isApiError } from './client';
-import { resumeResponseSchema } from './schemas';
+import { resumeResponseSchema } from './schemas/resumeSchemas';
 
 const RESUMES_QUERY_KEY = ['resumes'];
 

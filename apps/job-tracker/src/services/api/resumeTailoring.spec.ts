@@ -3,7 +3,7 @@ import { expectApiErrorCode } from '../../test/apiError';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import { apiClient, isApiError } from './client';
 import { useTailoringSuggestions, useTailorResume } from './resumeTailoring';
-import { resumeResponseSchema } from './schemas';
+import { resumeResponseSchema } from './schemas/resumeSchemas';
 
 describe('resume tailoring api', () => {
   it('returns deterministic suggestions for an application', async () => {

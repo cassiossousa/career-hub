@@ -5,11 +5,8 @@ import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
 import type { Job, JobListPage } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
-import {
-  EmptyState,
-  QueryGate,
-  SkeletonGrid,
-} from '../AsyncStatus/AsyncStatus';
+import { EmptyState, SkeletonGrid } from '../AsyncStatus/AsyncStatus';
+import { QueryGate } from '../AsyncStatus/QueryStatus';
 import { JobCard } from '../JobCard/JobCard';
 
 interface RecommendationsBodyProps {

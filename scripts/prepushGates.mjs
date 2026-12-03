@@ -1,0 +1,141 @@
+// Repo-wide gate definitions for pre-push-check.mjs. All measured <5s each
+// on Windows; run in parallel. Deliberately excludes anything >~5s or
+// anything that builds - heavy gates stay in verify:all/CI.
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+function toolchainGates(nm, script) {
+  return [
+    {
+      name: 'types (tsc -b)',
+      argv: [process.execPath, nm('typescript', 'bin', 'tsc'), '-b'],
+    },
+    {
+      name: 'case-sensitivity',
+      argv: [process.execPath, script('scripts', 'check-case-sensitivity.mjs')],
+    },
+    {
+      name: 'env-vars',
+      argv: [process.execPath, script('scripts', 'check-env-vars.mjs')],
+    },
+    {
+      name: 'api-mocks',
+      argv: [
+        process.execPath,
+        script('apps', 'job-tracker', 'scripts', 'check-api-mocks.mjs'),
+      ],
+    },
+    {
+      name: 'mock-contract',
+      argv: [
+        process.execPath,
+        script('apps', 'job-tracker', 'scripts', 'check-mock-contract.mjs'),
+      ],
+    },
+  ];
+}
+
+function scriptCheckGates(script) {
+  return [
+    {
+      name: 'vocab',
+      argv: [process.execPath, script('scripts', 'check-vocab.mjs')],
+    },
+    {
+      name: 'suppressions',
+      argv: [
+        process.execPath,
+        script('scripts', 'check-lint-suppressions.mjs'),
+      ],
+    },
+    {
+      name: 'or-chains',
+      argv: [process.execPath, script('scripts', 'check-or-chains.mjs')],
+    },
+    {
+      name: 'data-literals',
+      argv: [process.execPath, script('scripts', 'check-data-literals.mjs')],
+    },
+    {
+      name: 'new-code-tests',
+      argv: [process.execPath, script('scripts', 'check-new-code-tests.mjs')],
+    },
+    {
+      name: 'ascii',
+      argv: [process.execPath, script('scripts', 'check-ascii.mjs')],
+    },
+  ];
+}
+
+function jscpdGate(nm) {
+  return {
+    name: 'clones (jscpd)',
+    argv: [
+      process.execPath,
+      nm('jscpd', 'run-jscpd.js'),
+      'apps/professional-portfolio/src',
+      'apps/professional-portfolio/e2e',
+      'apps/professional-portfolio/scripts',
+      'apps/job-tracker/src',
+      'apps/job-tracker/e2e',
+      'apps/almost-apply/src',
+      'apps/almost-apply/e2e',
+      'packages/ui',
+      'packages/i18n',
+      'scripts',
+      '--min-lines',
+      '5',
+      '--min-tokens',
+      '40',
+      '--ignore',
+      '**/services/api/generated/**',
+      '--ignore',
+      '**/data/portfolio.snapshot.*.json',
+      '--reporters',
+      'console',
+      '--exit-code',
+      '1',
+    ],
+  };
+}
+
+function bloatGate(script) {
+  return {
+    name: 'bloat (depcruise)',
+    argv: [
+      process.execPath,
+      script(
+        'apps',
+        'professional-portfolio',
+        'scripts',
+        'audit-react-bloat.mjs',
+      ),
+    ],
+  };
+}
+
+export function repoGates(root) {
+  const nm = (...parts) => path.join(root, 'node_modules', ...parts);
+  const script = (...parts) => path.join(root, ...parts);
+  const gates = [
+    ...toolchainGates(nm, script),
+    ...scriptCheckGates(script),
+    jscpdGate(nm),
+    bloatGate(script),
+  ];
+  // A gate whose script file is absent from the checked tree references
+  // code that was never committed - skip it rather than check the working
+  // tree's copy or fail on a file the push does not contain.
+  return gates
+    .map((gate) => ({ ...gate, cwd: root }))
+    .filter((gate) =>
+      gate.argv
+        .slice(1)
+        .every(
+          (arg) =>
+            !path.isAbsolute(arg) ||
+            arg.includes(`${path.sep}node_modules${path.sep}`) ||
+            existsSync(arg),
+        ),
+    );
+}

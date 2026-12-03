@@ -7,7 +7,7 @@ import {
   type Theme,
 } from '@mui/material';
 import { useTranslation } from '../../i18n/Provider';
-import { LOCALES, type Locale } from '../../types/i18n';
+import { LOCALES, type Locale } from '../../types/locale';
 
 interface LocaleSelectProps {
   value: string;

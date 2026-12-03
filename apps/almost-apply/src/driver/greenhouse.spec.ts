@@ -196,3 +196,23 @@ describe('runGreenhouseFill - login wall', () => {
     expectFieldValue('#email', '');
   });
 });
+
+describe('runGreenhouseFill - unmatched fields', () => {
+  it('reports no-matching-answer for fields outside the slot table', async () => {
+    document.body.innerHTML = `
+      <form>
+        <label for="shoe_size">Shoe size</label>
+        <input id="shoe_size" />
+        <button type="submit">Submit application</button>
+      </form>`;
+
+    await drive(greenhouseFill());
+
+    const sent = driverReports(sendMessage);
+    expect(missedKeys(sent)).toContain('shoe_size');
+    const shoe = sent
+      .flatMap((r) => r.missed ?? [])
+      .find((m) => m.key === 'shoe_size');
+    expect(shoe?.reason).toBe('no matching answer');
+  });
+});

@@ -1,13 +1,13 @@
 import { Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { ResumePdfHeader } from './ResumePdfHeader';
+import { ResumePdfSection } from './ResumePdfPrimitives';
 import {
   CertificationsSection,
   EducationSection,
   ExperienceSection,
   LanguagesSection,
   ProjectsSection,
-  ResumePdfSection,
   SkillGroupsSection,
 } from './ResumePdfSections';
 import type {

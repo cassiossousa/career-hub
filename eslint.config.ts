@@ -14,21 +14,13 @@ import security from 'eslint-plugin-security';
 import sonarjs from 'eslint-plugin-sonarjs';
 import testingLibrary from 'eslint-plugin-testing-library';
 import tseslint from 'typescript-eslint';
-
-const STORAGE_MESSAGE =
-  'Use storageGetItem/storageSetItem from app/storage - raw Web Storage throws when disabled.';
-
-const BANNED_FIELD_WRAPPER_SELECTOR = {
-  selector:
-    "JSXOpeningElement[name.name='RequiredField'], JSXOpeningElement[name.name='NullableField']",
-  message:
-    'RequiredField/NullableField are banned - use EntryField (required prop, emptyToNull for nullable values) or BoundFields req/nul/num spec flags.',
-};
-
-const APP_SOURCE_FILES = [
-  'apps/*/src/**/*.{ts,tsx}',
-  'packages/*/**/*.{ts,tsx}',
-];
+import {
+  APP_SOURCE_FILES,
+  BANNED_FIELD_WRAPPER_SELECTOR,
+  STORAGE_MESSAGE,
+} from './eslintShared';
+import { specRules, specSyntaxRules } from './eslintSpecRules';
+import { toolingRules } from './eslintToolingRules';
 
 const eslintConfig = defineConfig([
   ...tseslint.configs.recommended,
@@ -63,6 +55,14 @@ const eslintConfig = defineConfig([
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
+    },
+  },
+  {
+    // Monorepo-wide file-length gate - same 240 physical lines as the
+    // backend's pylint too-many-lines. Applies to every linted file:
+    // src, specs, scripts, e2e. No per-file disables; split instead.
+    rules: {
+      'max-lines': ['error', { max: 240 }],
     },
   },
   {
@@ -137,124 +137,11 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  {
-    // Spec calibration, not exemption: the rules stay on but thresholds are
-    // relaxed for test ergonomics - arrange/act/assert callbacks run longer
-    // and fixture literals repeat intentionally rather than being abstracted.
-    // Same direction mainstream presets take (@vllnt/eslint-config and
-    // theodrosyimer/eslint-config relax these rules for *.test/*.spec;
-    // SonarSource/eslint-plugin-sonarjs#176 documents that test literals
-    // should not be abstracted). Complexity rules keep production thresholds.
-    files: ['**/*.spec.ts', '**/*.spec.tsx'],
-    rules: {
-      'max-lines-per-function': [
-        'error',
-        { max: 120, skipBlankLines: true, skipComments: true },
-      ],
-      'sonarjs/no-duplicate-string': ['error', { threshold: 5 }],
-    },
-  },
-  {
-    // Repo tooling scripts get the same complexity brakes as app source -
-    // gate scripts rot silently without them. sonarjs is registered
-    // globally; core rules need no plugins. .spec.mjs files are included
-    // on purpose.
-    files: ['scripts/**/*.mjs'],
-    rules: {
-      'sonarjs/cognitive-complexity': ['error', 8],
-      'sonarjs/no-duplicate-string': ['error', { threshold: 3 }],
-      complexity: ['error', 6],
-      'max-depth': ['error', 3],
-      'max-params': ['error', 4],
-      'max-lines-per-function': [
-        'error',
-        { max: 45, skipBlankLines: true, skipComments: true },
-      ],
-    },
-  },
-  {
-    files: ['apps/*/e2e/**/*.ts', 'apps/*/playwright.config.ts'],
-    ...playwright.configs['flat/recommended'],
-    plugins: {},
-    rules: {
-      'playwright/expect-expect': [
-        'error',
-        {
-          assertFunctionNames: [
-            'expectMainLandmarks',
-            'expectNoHorizontalOverflow',
-            'expectSkipLinkFocusesMain',
-            'expectDashboard',
-          ],
-        },
-      ],
-      'playwright/no-skipped-test': [
-        'warn',
-        { allowConditional: { skip: true } },
-      ],
-    },
-  },
-  {
-    files: [
-      'apps/*/src/**/*.spec.ts',
-      'apps/*/src/**/*.spec.tsx',
-      'apps/*/src/test/**/*.ts',
-    ],
-    ...jest.configs['flat/recommended'],
-    plugins: {},
-  },
-  {
-    // Testing Library discipline on unit specs only - e2e specs drive a real
-    // browser via Playwright and must not be held to RTL query rules.
-    files: [
-      'apps/*/src/**/*.spec.ts',
-      'apps/*/src/**/*.spec.tsx',
-      'apps/*/src/test/**/*.ts',
-      'packages/*/**/*.spec.ts',
-      'packages/*/**/*.spec.tsx',
-    ],
-    ignores: ['apps/*/e2e/**', '**/.stryker-tmp/**'],
-    ...testingLibrary.configs['flat/react'],
-    rules: {
-      // Specs legitimately assert on DOM surfaces RTL queries can't express:
-      // MUI-internal class hooks, portaled dialogs/forms, the iframe print
-      // preview's contentDocument, and drag-drop column traversal. The
-      // high-signal rules (prefer-screen-queries, no-container,
-      // no-await-sync-events, render-result-naming) stay enabled.
-      'testing-library/no-node-access': 'off',
-    },
-    plugins: {},
-  },
-  {
-    files: ['apps/*/src/**/*.spec.ts', 'apps/*/src/**/*.spec.tsx'],
-    rules: {
-      'jest/no-disabled-tests': 'error',
-      'jest/no-focused-tests': 'error',
-      'jest/expect-expect': [
-        'error',
-        {
-          assertFunctionNames: [
-            'expect',
-            'expectContrast',
-            'expectChipLabelContrast',
-            'expectNotFoundError',
-            'expectStandardEntry',
-            'expectErrorWithRetry',
-            'expectJobTitlesRendered',
-            'expectApiErrorCode',
-            'expectContentViolation',
-            'expectNoA11yViolations',
-            'waitForQuerySuccess',
-            'saveAndExpectSuccess',
-            'renderJobListLoaded',
-            'fc.assert',
-          ],
-        },
-      ],
-      'jest/no-conditional-expect': 'error',
-      'jest/valid-expect': 'error',
-    },
-  },
+  // Spec/test-file blocks live in eslintSpecRules.ts; tooling zones
+  // (scripts, e2e) in eslintToolingRules.ts; shared selectors in
+  // eslintShared.ts - all kept verbatim, order preserved.
+  ...specRules,
+  ...toolingRules,
   {
     files: APP_SOURCE_FILES,
     rules: {
@@ -286,65 +173,9 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  {
-    // Specs and e2e must not re-declare production parsing/business-rule
-    // patterns - import the constant from source instead (AGENTS.md §2).
-    files: ['**/*.spec.ts', '**/*.spec.tsx', 'apps/*/e2e/**/*.ts'],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'VariableDeclarator > Literal[regex]',
-          message:
-            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
-        },
-        {
-          selector: 'VariableDeclarator > NewExpression[callee.name="RegExp"]',
-          message:
-            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
-        },
-        BANNED_FIELD_WRAPPER_SELECTOR,
-      ],
-    },
-  },
-  {
-    // src specs additionally keep the Web Storage ban. no-restricted-syntax
-    // is replaced, not merged, for files matched by multiple blocks, so the
-    // selectors are re-declared here alongside the pattern ban.
-    files: ['apps/*/src/**/*.spec.ts', 'apps/*/src/**/*.spec.tsx'],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            "MemberExpression[object.name='localStorage'], MemberExpression[object.name='sessionStorage']",
-          message: STORAGE_MESSAGE,
-        },
-        {
-          selector:
-            "MemberExpression[property.name='localStorage'], MemberExpression[property.name='sessionStorage']",
-          message: STORAGE_MESSAGE,
-        },
-        {
-          selector: 'VariableDeclarator > Literal[regex]',
-          message:
-            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
-        },
-        {
-          selector: 'VariableDeclarator > NewExpression[callee.name="RegExp"]',
-          message:
-            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
-        },
-        BANNED_FIELD_WRAPPER_SELECTOR,
-      ],
-    },
-  },
-  {
-    // The storage spec must touch raw Web Storage to simulate disabled/quota
-    // storage - that failure path is untestable through the wrapper itself.
-    files: ['apps/*/src/app/storage.spec.ts'],
-    rules: { 'no-restricted-syntax': 'off' },
-  },
+  // specSyntaxRules must stay last among the no-restricted-syntax blocks:
+  // the rule is replaced per file, not merged.
+  ...specSyntaxRules,
   {
     files: ['apps/*/src/i18n/locales/*.ts'],
     rules: { 'check-file/filename-naming-convention': 'off' },

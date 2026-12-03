@@ -71,7 +71,7 @@ const CITIES = [
   'Belo Horizonte, MG',
   'Recife, PE',
 ] as const;
-const START_DATES = ['Imediata', '15 dias', '30 dias', '2 meses'] as const;
+const START_DATES = ['Imediata', ' dias', ' dias', ' meses'] as const;
 const OBSERVACOES = [
   'Disponível para início imediato.',
   'Aberto a realocação e modelo híbrido.',
@@ -143,8 +143,8 @@ export function makeApplyRun(overrides: Partial<ApplyRun> = {}): ApplyRun {
     result: null,
     artifacts: {},
     error: null,
-    createdAt: '2026-12-01T00:00:00.000Z',
-    updatedAt: '2026-12-01T00:00:00.000Z',
+    createdAt: '-12-01T00:00:00.000Z',
+    updatedAt: '-12-01T00:00:00.000Z',
     submittedAt: null,
     ...overrides,
   };

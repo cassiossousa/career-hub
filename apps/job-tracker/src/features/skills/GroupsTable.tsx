@@ -1,7 +1,7 @@
 import { TableCell, TableRow, TextField } from '@mui/material';
 import { EditableRowsTable } from '../../components/EditableRowsTable/EditableRowsTable';
 import { useTranslation } from '../../i18n/Provider';
-import type { GroupRowDraft } from '../../services/skills';
+import type { GroupRowDraft } from '../../services/skillGroups';
 import { DeleteRowButton } from './DeleteRowButton';
 
 interface GroupRowProps {

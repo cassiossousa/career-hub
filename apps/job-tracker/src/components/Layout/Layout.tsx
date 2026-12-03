@@ -21,7 +21,8 @@ import { useLocation } from 'react-router-dom';
 import { appRoutes } from '../../app/routes';
 import { useTranslation } from '../../i18n/Provider';
 import { useUIStore } from '../../store/uiStore';
-import type { Locale, Translation } from '../../types/i18n';
+import type { Translation } from '../../types/i18n';
+import type { Locale } from '../../types/locale';
 import { DRAWER_WIDTH, Sidebar } from '../Sidebar/Sidebar';
 
 function titleForPath(

@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { seedPortfolio } from '../../mocks/data';
+import { seedPortfolio } from '../../mocks/seeds/seedPortfolio';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import type { PortfolioDocumentWrite } from '../types/portfolio';
 import { usePortfolio, useUpsertPortfolio } from './portfolio';

@@ -20,7 +20,7 @@ import {
   applyFillPlanResponseSchema,
   applyRunResponseSchema,
   applyRunsResponseSchema,
-} from './schemas';
+} from './schemas/applySchemas';
 
 const APPLY_RUNS_QUERY_KEY = ['apply-runs'];
 

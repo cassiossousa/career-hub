@@ -6,7 +6,7 @@ import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { PortfolioQueryGate } from '../../components/PortfolioQueryGate/PortfolioQueryGate';
 import { useTranslation } from '../../i18n/Provider';
 import type { PortfolioContent } from '../../services/types/portfolio';
-import { LOCALES, type Locale } from '../../types/i18n';
+import { LOCALES, type Locale } from '../../types/locale';
 import { PortfolioForm } from './PortfolioForm';
 
 const EMPTY_CONTENT: PortfolioContent = {

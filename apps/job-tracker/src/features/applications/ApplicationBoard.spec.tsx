@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { seedApplications } from '../../mocks/data';
+import { seedApplications } from '../../mocks/seeds/seedApplications';
 import {
   APPLICATION_STATUS_ORDER,
   type ApplicationStatus,

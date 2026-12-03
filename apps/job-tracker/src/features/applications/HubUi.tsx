@@ -1,11 +1,9 @@
-import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
-import { Alert, Button, IconButton, Stack, Typography } from '@mui/material';
+import { Alert, Button, Stack } from '@mui/material';
 import type { ReactNode } from 'react';
 import {
-  EmptyState,
   QueryErrorAlert,
   QueryGate,
-} from '../../components/AsyncStatus/AsyncStatus';
+} from '../../components/AsyncStatus/QueryStatus';
 import { useTranslation } from '../../i18n/Provider';
 
 interface QueryLike<T> {
@@ -52,129 +50,6 @@ export function QueryErrorState({
         void query.refetch();
       }}
     />
-  );
-}
-
-/** Bordered card used for interviews, contacts, and offers rows. */
-export function ItemCard({ children }: { children: ReactNode }) {
-  return (
-    <Stack
-      spacing={0.5}
-      sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 1.5 }}
-    >
-      {children}
-    </Stack>
-  );
-}
-
-/** Title row for item cards; trailing content (chips, delete) goes in children. */
-export function ItemHeader({
-  title,
-  children,
-}: {
-  title: ReactNode;
-  children?: ReactNode;
-}) {
-  return (
-    <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-      <Typography variant="subtitle2">{title}</Typography>
-      {children}
-    </Stack>
-  );
-}
-
-interface ItemDeleteButtonProps {
-  label: string;
-  pending: boolean;
-  onClick: () => void;
-}
-
-export function ItemDeleteButton({
-  label,
-  pending,
-  onClick,
-}: ItemDeleteButtonProps) {
-  return (
-    <IconButton
-      size="small"
-      aria-label={label}
-      sx={{ ml: 'auto' }}
-      disabled={pending}
-      onClick={onClick}
-    >
-      <DeleteOutlinedIcon fontSize="small" />
-    </IconButton>
-  );
-}
-
-/** Secondary metadata line joined with `|`. */
-export function joinedMeta(parts: (string | null | undefined)[]): string {
-  return parts
-    .filter(
-      (part): part is string =>
-        part !== null && part !== undefined && part !== '',
-    )
-    .join(' | ');
-}
-
-export function MetaText({ text }: { text: string }) {
-  return (
-    <Typography variant="body2" color="text.secondary">
-      {text}
-    </Typography>
-  );
-}
-
-/** Outlined button that reveals a create form. */
-export function AddItemButton({
-  label,
-  onClick,
-}: {
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <Button
-      variant="outlined"
-      size="small"
-      sx={{ alignSelf: 'flex-start' }}
-      onClick={onClick}
-    >
-      {label}
-    </Button>
-  );
-}
-
-interface HubItemSectionProps {
-  isEmpty: boolean;
-  emptyText: string;
-  addLabel: string;
-  showForm: boolean;
-  onShowForm: () => void;
-  form: ReactNode;
-  children: ReactNode;
-}
-
-/** Item list shell shared by hub CRUD panels: empty state, rows, add/form toggle. */
-export function HubItemSection({
-  isEmpty,
-  emptyText,
-  addLabel,
-  showForm,
-  onShowForm,
-  form,
-  children,
-}: HubItemSectionProps) {
-  return (
-    <Stack spacing={2} sx={{ maxWidth: 720 }}>
-      {isEmpty && !showForm && <EmptyState title={emptyText} />}
-      {children}
-      {showForm ? (
-        form
-      ) : (
-        <AddItemButton label={addLabel} onClick={onShowForm} />
-      )}
-    </Stack>
   );
 }
 

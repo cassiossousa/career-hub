@@ -204,3 +204,34 @@ describe('runSolidesFill - bounds and fallbacks', () => {
     );
   });
 });
+
+describe('runSolidesFill - combobox fields', () => {
+  it('opens the listbox and picks the matching option', async () => {
+    document.body.innerHTML = `
+      <form>
+        <div class="field">
+          <span>Cidade</span>
+          <div role="combobox" id="cidade" aria-label="Cidade" tabindex="0"></div>
+          <ul role="listbox" hidden>
+            <li role="option">São Paulo</li>
+            <li role="option">Rio de Janeiro</li>
+          </ul>
+        </div>
+        <button type="button">Enviar</button>
+      </form>`;
+    const box = document.getElementById('cidade') as HTMLElement;
+    box.addEventListener('click', () => {
+      const list = box.parentElement?.querySelector('[role="listbox"]');
+      if (list) list.removeAttribute('hidden');
+    });
+
+    await drive(fillFor({ slots: { location: 'Rio de Janeiro' } }));
+
+    const sent = driverReports(sendMessage);
+    const filled = sent.flatMap((r) => r.filled ?? []);
+    expect(filled.map((f) => f.label)).toContain('Cidade');
+    expect(
+      document.querySelector('[role="listbox"]')?.hasAttribute('hidden'),
+    ).toBe(false);
+  });
+});

@@ -1,9 +1,7 @@
 import { Card, CardContent, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
-import {
-  LoadingState,
-  QueryErrorAlert,
-} from '../../components/AsyncStatus/AsyncStatus';
+import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
+import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useTailoringSuggestions,

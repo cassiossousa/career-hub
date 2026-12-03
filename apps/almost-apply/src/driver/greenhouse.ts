@@ -1,7 +1,8 @@
 import { reportFill } from '../lib/aaReport';
 import type { ActiveFill } from '../lib/api';
+import { extractFields } from '../lib/domFields';
 import { fillFields } from '../lib/fillAnswers';
-import { extractFields, hasLoginWall } from '../lib/fillEngine';
+import { hasLoginWall } from '../lib/fillEngine';
 import type { FillFieldReport } from '../lib/types';
 
 const SETTLE_MS = 900;

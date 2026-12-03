@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobStats } from '../../services/api/jobs';
 import type { JobStats } from '../../services/types/job';
-import { LoadingState, QueryErrorAlert } from '../AsyncStatus/AsyncStatus';
+import { LoadingState } from '../AsyncStatus/AsyncStatus';
+import { QueryErrorAlert } from '../AsyncStatus/QueryStatus';
 
 const EMPTY_VALUE = '-';
 

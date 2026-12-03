@@ -4,7 +4,10 @@ import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import type { ResumeDocument } from '../types/resume';
 import { apiClient, isApiError } from './client';
 import { useApplicationResume, useUpsertApplicationResume } from './resumes';
-import { resumeResponseSchema, resumesResponseSchema } from './schemas';
+import {
+  resumeResponseSchema,
+  resumesResponseSchema,
+} from './schemas/resumeSchemas';
 
 const resumeDocument: ResumeDocument = {
   locale: 'en',

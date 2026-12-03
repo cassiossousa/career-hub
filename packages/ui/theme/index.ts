@@ -4,8 +4,8 @@ import type { ThemeMode } from './mode';
 import { brandedTokens, brandedTokensDark } from './tokens';
 
 export type { ThemeMode } from './mode';
-export type { SemanticColors } from './semantic';
 export { semanticColors } from './semantic';
+export type { SemanticColors } from './semanticTypes';
 export {
   CHIP_COLOR_NAMES,
   CHIP_TINT_ALPHA,

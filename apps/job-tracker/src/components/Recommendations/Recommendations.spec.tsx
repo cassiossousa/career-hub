@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { useLocation } from 'react-router-dom';
-import { seedJobs } from '../../mocks/data';
+import { seedJobs } from '../../mocks/seeds/seedJobs';
 import { server } from '../../mocks/server';
 import { useFilterStore } from '../../store/filterStore';
 import {

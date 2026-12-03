@@ -1,0 +1,93 @@
+import { Button, Stack, Typography } from '@mui/material';
+import { useState } from 'react';
+import { useTranslation } from '../../i18n/Provider';
+import { useUpdateApplication } from '../../services/api/applications';
+import type { Application } from '../../services/types/application';
+import { NotesTextField } from './NotesTextField';
+
+function NotesEditForm({
+  application,
+  onDone,
+}: {
+  application: Application;
+  onDone: () => void;
+}) {
+  const { messages } = useTranslation();
+  const updateMutation = useUpdateApplication();
+  const [notesDraft, setNotesDraft] = useState(application.notes ?? '');
+
+  const saveNotes = () => {
+    const trimmed = notesDraft.trim();
+    updateMutation.mutate({
+      id: application.id,
+      data: { notes: trimmed === '' ? null : trimmed },
+    });
+    onDone();
+  };
+
+  const cancel = () => {
+    setNotesDraft(application.notes ?? '');
+    onDone();
+  };
+
+  return (
+    <Stack spacing={1}>
+      <NotesTextField
+        minRows={2}
+        label={messages.applications.notes}
+        value={notesDraft}
+        onChange={setNotesDraft}
+      />
+      <Stack direction="row" spacing={1}>
+        <Button size="small" variant="contained" onClick={saveNotes}>
+          {messages.common.save}
+        </Button>
+        <Button size="small" onClick={cancel}>
+          {messages.common.cancel}
+        </Button>
+      </Stack>
+    </Stack>
+  );
+}
+
+export function ApplicationNotes({
+  application,
+}: {
+  application: Application;
+}) {
+  const { messages } = useTranslation();
+  const [editingNotes, setEditingNotes] = useState(false);
+
+  if (editingNotes) {
+    return (
+      <NotesEditForm
+        application={application}
+        onDone={() => {
+          setEditingNotes(false);
+        }}
+      />
+    );
+  }
+  return (
+    <>
+      {application.notes && (
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ whiteSpace: 'pre-wrap' }}
+        >
+          {application.notes}
+        </Typography>
+      )}
+      <Button
+        size="small"
+        sx={{ alignSelf: 'flex-start', px: 0, minWidth: 0 }}
+        onClick={() => {
+          setEditingNotes(true);
+        }}
+      >
+        {application.notes ? messages.common.edit : messages.common.add}
+      </Button>
+    </>
+  );
+}

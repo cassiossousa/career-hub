@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { seedJobs } from '../../mocks/data';
+import { seedJobs } from '../../mocks/seeds/seedJobs';
 import type { Job } from '../../services/types/job';
 import { renderWithProviders } from '../../test/TestUtils';
 import { JobAgeBadge } from './JobAgeBadge';

@@ -1,0 +1,170 @@
+/** @jest-environment jsdom */
+
+import { installDomSpecLifecycle } from '../specHelpers';
+import type { DomField } from './domFields';
+import { extractFields } from './domFields';
+import { fillField } from './fieldActions';
+
+function fieldOf(element: HTMLElement, label = ''): DomField {
+  return { element, kind: 'text', label, key: '' };
+}
+
+installDomSpecLifecycle();
+
+describe('fillField - text-like inputs', () => {
+  it('sets a text input via the native setter and fires input+change', async () => {
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    const seen: string[] = [];
+    input.addEventListener('input', () => seen.push('input'));
+    input.addEventListener('change', () => seen.push('change'));
+
+    expect(await fillField(fieldOf(input), 'hello')).toBe('filled');
+    expect(input.value).toBe('hello');
+    expect(seen).toEqual(['input', 'change']);
+  });
+
+  it('returns filled without rewriting when the value already matches', async () => {
+    const input = document.createElement('input');
+    input.value = 'same';
+    const spy = jest.spyOn(input, 'dispatchEvent');
+    expect(await fillField(fieldOf(input), 'same')).toBe('filled');
+    expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe('fillField - checkbox and radio', () => {
+  it.each([
+    ['sim', true],
+    ['yes', true],
+    ['1', true],
+    ['correct', true],
+    ['não', false],
+    ['no', false],
+    ['', false],
+  ])('maps checkbox value %j to checked=%s', async (value, checked) => {
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    expect(await fillField(fieldOf(input), value)).toBe('filled');
+    expect(input.checked).toBe(checked);
+  });
+
+  it('checks a radio only when its value or label matches the answer', async () => {
+    const yes = document.createElement('input');
+    yes.type = 'radio';
+    yes.value = 'Sim';
+    const field = fieldOf(yes, 'Autorizado a trabalhar?');
+
+    expect(await fillField(field, 'sim')).toBe('filled');
+    expect(yes.checked).toBe(true);
+
+    const other = document.createElement('input');
+    other.type = 'radio';
+    other.value = 'Não';
+    const otherField = fieldOf(other, 'Autorizado a trabalhar?');
+    expect(await fillField(otherField, 'sim')).toBe('skipped');
+    expect(other.checked).toBe(false);
+  });
+});
+
+describe('fillField - select, file and contenteditable', () => {
+  it('selects an option by exact then partial normalized match', async () => {
+    const select = document.createElement('select');
+    select.innerHTML =
+      '<option value="br">Brasil</option><option value="pt">Portugal</option>';
+
+    expect(await fillField(fieldOf(select), 'brasil')).toBe('filled');
+    expect(select.value).toBe('br');
+
+    const select2 = document.createElement('select');
+    select2.innerHTML = '<option value="x">São Paulo</option>';
+    expect(await fillField(fieldOf(select2), 'paulo')).toBe('filled');
+    expect(select2.value).toBe('x');
+  });
+
+  it('skips selects with no matching option', async () => {
+    const select = document.createElement('select');
+    select.innerHTML = '<option value="a">Alpha</option>';
+    expect(await fillField(fieldOf(select), 'zzz')).toBe('skipped');
+    expect(select.value).toBe('a');
+  });
+
+  it('always skips file inputs - the human attaches those', async () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    expect(await fillField(fieldOf(input), 'anything')).toBe('skipped');
+  });
+
+  it('fills contenteditable elements and skips other nodes', async () => {
+    const editable = document.createElement('div');
+    editable.setAttribute('contenteditable', 'true');
+    expect(await fillField(fieldOf(editable), 'rich text')).toBe('filled');
+    expect(editable.textContent).toBe('rich text');
+
+    const plain = document.createElement('div');
+    expect(await fillField(fieldOf(plain), 'x')).toBe('skipped');
+  });
+});
+
+describe('fillField - combobox', () => {
+  it('fills a combobox by opening it and clicking the matching option', async () => {
+    document.body.innerHTML = `
+      <div class="field">
+        <span>Sexo</span>
+        <div role="combobox" id="sexo" aria-label="Sexo" tabindex="0"></div>
+        <ul role="listbox" hidden>
+          <li role="option">Feminino</li>
+          <li role="option">Masculino</li>
+        </ul>
+      </div>`;
+    const box = document.getElementById('sexo') as HTMLElement;
+    box.addEventListener('click', () => {
+      const list = box.parentElement?.querySelector('[role="listbox"]');
+      if (list) list.removeAttribute('hidden');
+    });
+    const option = document.querySelectorAll<HTMLElement>('[role="option"]')[1];
+    if (!option) throw new Error('expected Masculino option');
+    const picked: string[] = [];
+    option.addEventListener('click', () => picked.push(option.textContent));
+
+    const field = extractFields().find((f) => f.key === 'sexo');
+    if (!field) throw new Error('expected combobox field');
+    expect(field.kind).toBe('combobox');
+    expect(field.label).toBe('Sexo');
+    expect(await fillField(field, 'masculino')).toBe('filled');
+    expect(picked).toEqual(['Masculino']);
+  });
+
+  it('skips a combobox when no option matches', async () => {
+    document.body.innerHTML = `
+      <div role="combobox" id="box" aria-label="Gênero"></div>
+      <ul role="listbox">
+        <li role="option">A</li>
+        <li role="option">B</li>
+      </ul>`;
+    const box = document.getElementById('box') as HTMLElement;
+    const field = fieldOf(box);
+    field.kind = 'combobox';
+    expect(await fillField(field, 'qqq')).toBe('skipped');
+  });
+});
+
+describe('fillField - failure handling', () => {
+  it('returns failed when the native value setter throws', async () => {
+    const input = document.createElement('input');
+    const proto = HTMLInputElement.prototype;
+    const original = Object.getOwnPropertyDescriptor(proto, 'value');
+    if (!original) throw new Error('expected input value descriptor');
+    Object.defineProperty(proto, 'value', {
+      ...original,
+      set: () => {
+        throw new Error('read-only');
+      },
+    });
+    try {
+      expect(await fillField(fieldOf(input), 'x')).toBe('failed');
+    } finally {
+      Object.defineProperty(proto, 'value', original);
+    }
+  });
+});

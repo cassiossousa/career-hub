@@ -14,10 +14,8 @@ import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { ApplyRunStatusChip } from '../../components/ApplyRunStatusChip/ApplyRunStatusChip';
-import {
-  EmptyState,
-  QueryGate,
-} from '../../components/AsyncStatus/AsyncStatus';
+import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
+import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplyRuns } from '../../services/api/applyRuns';

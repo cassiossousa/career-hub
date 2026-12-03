@@ -6,7 +6,7 @@ import {
 import type { CoverLetter, CoverLetterUpsert } from '../types/coverLetter';
 import { apiClient, isApiError } from './client';
 import { useInvalidatingMutation } from './mutationUtils';
-import { coverLetterResponseSchema } from './schemas';
+import { coverLetterResponseSchema } from './schemas/coverLetterSchemas';
 
 const COVER_LETTERS_QUERY_KEY = ['coverLetters'];
 

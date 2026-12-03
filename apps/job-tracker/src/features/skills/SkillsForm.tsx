@@ -13,7 +13,7 @@ import {
   type SkillChanges,
   type SkillRowDraft,
   toRowDrafts,
-} from '../../services/skills';
+} from '../../services/skillRows';
 import type {
   Skill,
   SkillGroupDefinition,

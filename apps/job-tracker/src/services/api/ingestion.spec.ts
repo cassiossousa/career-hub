@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { seedIngestionRuns } from '../../mocks/data';
+import { seedIngestionRuns } from '../../mocks/seeds/seedIngestionRuns';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import type { IngestionRunListPage } from '../types/ingestion';
 import { useIngestionRuns, useTriggerIngestionRuns } from './ingestion';

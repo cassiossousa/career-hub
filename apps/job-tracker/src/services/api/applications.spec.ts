@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { seedApplications, seedJobs } from '../../mocks/data';
+import { seedApplications } from '../../mocks/seeds/seedApplications';
+import { seedJobs } from '../../mocks/seeds/seedJobs';
 import { server } from '../../mocks/server';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import type { Application, ApplicationListPage } from '../types/application';

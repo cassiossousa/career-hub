@@ -9,8 +9,8 @@ import {
 } from '@mui/material';
 import { EditableRowsTable } from '../../components/EditableRowsTable/EditableRowsTable';
 import { useTranslation } from '../../i18n/Provider';
-import type { SkillRowDraft } from '../../services/skills';
-import { skillGroupDisplayName } from '../../services/skills';
+import { skillGroupDisplayName } from '../../services/skillGroups';
+import type { SkillRowDraft } from '../../services/skillRows';
 import type {
   SkillGroupDefinition,
   SkillGroupLabels,

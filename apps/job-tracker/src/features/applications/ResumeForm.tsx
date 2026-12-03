@@ -1,23 +1,13 @@
-import { Alert, Button, Stack, TextField } from '@mui/material';
-import { type ComponentType, useMemo } from 'react';
+import { Alert, Button, Stack } from '@mui/material';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import {
   type FormFeedback,
   useDocumentDraft,
 } from '../../app/useDocumentDraft';
-import { AccordionSection } from '../../components/AccordionSection/AccordionSection';
 import { errorMessage } from '../../components/AsyncStatus/AsyncStatus';
 import { DocumentEditorLayout } from '../../components/DocumentEditorLayout/DocumentEditorLayout';
-import {
-  BasicsEditor,
-  CertificationEditor,
-  EducationEditor,
-  ExperienceEditor,
-  LanguageEditor,
-  ProjectEditor,
-  SkillGroupsEditor,
-} from '../../components/EntryEditors/EntryEditors';
 import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';
 import { useTranslation } from '../../i18n/Provider';
@@ -25,7 +15,8 @@ import { isApiError } from '../../services/api/client';
 import { useUpsertApplicationResume } from '../../services/api/resumes';
 import { toResumePdfDocument } from '../../services/resumePreview';
 import type { ResumeDocument } from '../../services/types/resume';
-import type { Locale } from '../../types/i18n';
+import type { Locale } from '../../types/locale';
+import { ResumeDocSections, type ResumeDraft } from './ResumeFormSections';
 import { useResumePreviewLabels } from './useResumePreviewLabels';
 
 interface ResumeFormProps {
@@ -35,20 +26,6 @@ interface ResumeFormProps {
   seededFromPortfolio: boolean;
   savedNotice: boolean;
   onSaved: () => void;
-}
-
-interface ResumeDraft {
-  doc: ResumeDocument;
-  setDoc: React.Dispatch<React.SetStateAction<ResumeDocument>>;
-  setBaseline: (baseline: ResumeDocument) => void;
-  setFeedback: React.Dispatch<React.SetStateAction<FormFeedback | null>>;
-  set: <K extends keyof ResumeDocument>(
-    key: K,
-    value: ResumeDocument[K],
-  ) => void;
-  bind: <K extends keyof ResumeDocument>(
-    key: K,
-  ) => (value: ResumeDocument[K]) => void;
 }
 
 type ResumeMessages = ReturnType<typeof useTranslation>['messages'];
@@ -148,140 +125,6 @@ function ResumeLocaleSelect({
       disabled={locked}
       sx={{ minWidth: 160 }}
     />
-  );
-}
-
-function SummaryTextField({
-  draft,
-  locked,
-}: {
-  draft: ResumeDraft;
-  locked: boolean;
-}) {
-  const { messages } = useTranslation();
-  const t = messages.resumes.sections;
-  return (
-    <AccordionSection title={t.summary}>
-      <TextField
-        label={t.summary}
-        value={draft.doc.summary}
-        onChange={(e) => {
-          draft.set('summary', e.target.value);
-        }}
-        required
-        multiline
-        rows={4}
-        fullWidth
-        disabled={locked}
-        slotProps={{ htmlInput: { maxLength: 2000 } }}
-      />
-    </AccordionSection>
-  );
-}
-
-interface EditorAccordionProps<V> {
-  title: string;
-  value: V;
-  onChange: (value: V) => void;
-  disabled: boolean;
-  Editor: ComponentType<{
-    value: V;
-    onChange: (value: V) => void;
-    disabled?: boolean | undefined;
-  }>;
-  defaultExpanded?: boolean | undefined;
-}
-
-function EditorAccordion<V>({
-  title,
-  value,
-  onChange,
-  disabled,
-  Editor,
-  defaultExpanded,
-}: EditorAccordionProps<V>) {
-  return (
-    <AccordionSection title={title} defaultExpanded={defaultExpanded}>
-      <Editor value={value} onChange={onChange} disabled={disabled} />
-    </AccordionSection>
-  );
-}
-
-interface ResumeSectionEditorProps<V> {
-  value: V;
-  onChange: (value: V) => void;
-  disabled?: boolean | undefined;
-}
-
-function makeResumeSection<K extends keyof ResumeDocument>(
-  key: K,
-  Editor: ComponentType<ResumeSectionEditorProps<ResumeDocument[K]>>,
-) {
-  return function ResumeSection({
-    title,
-    defaultExpanded,
-    draft,
-    locked,
-  }: {
-    title: string;
-    defaultExpanded?: boolean | undefined;
-    draft: ResumeDraft;
-    locked: boolean;
-  }) {
-    return (
-      <EditorAccordion
-        title={title}
-        defaultExpanded={defaultExpanded}
-        value={draft.doc[key]}
-        onChange={draft.bind(key)}
-        disabled={locked}
-        Editor={Editor}
-      />
-    );
-  };
-}
-
-const BasicsSection = makeResumeSection('basics', BasicsEditor);
-const ExperienceSection = makeResumeSection('experience', ExperienceEditor);
-const ProjectsSection = makeResumeSection('projects', ProjectEditor);
-const SkillGroupsSection = makeResumeSection('skillGroups', SkillGroupsEditor);
-const EducationSection = makeResumeSection('education', EducationEditor);
-const CertificationsSection = makeResumeSection(
-  'certifications',
-  CertificationEditor,
-);
-const LanguagesSection = makeResumeSection('languages', LanguageEditor);
-
-function ResumeDocSections({
-  draft,
-  locked,
-}: {
-  draft: ResumeDraft;
-  locked: boolean;
-}) {
-  const { messages } = useTranslation();
-  const t = messages.resumes.sections;
-  const sections = [
-    { Section: ExperienceSection, title: t.experience },
-    { Section: ProjectsSection, title: t.projects },
-    { Section: SkillGroupsSection, title: t.skillGroups },
-    { Section: EducationSection, title: t.education },
-    { Section: CertificationsSection, title: t.certifications },
-    { Section: LanguagesSection, title: t.languages },
-  ];
-  return (
-    <>
-      <BasicsSection
-        title={t.basics}
-        defaultExpanded
-        draft={draft}
-        locked={locked}
-      />
-      <SummaryTextField draft={draft} locked={locked} />
-      {sections.map(({ Section, title }) => (
-        <Section key={title} title={title} draft={draft} locked={locked} />
-      ))}
-    </>
   );
 }
 

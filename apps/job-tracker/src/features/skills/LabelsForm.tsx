@@ -17,13 +17,13 @@ import {
   type LabelEdits,
   labelEntryKey,
   toLabelEntries,
-} from '../../services/skills';
+} from '../../services/skillLabels';
 import type {
   Skill,
   SkillGroupDefinition,
   SkillGroupLabels,
 } from '../../services/types/skills';
-import type { Locale } from '../../types/i18n';
+import type { Locale } from '../../types/locale';
 import { LabelsTable } from './LabelsTable';
 import { runSkillSave } from './saveFlow';
 

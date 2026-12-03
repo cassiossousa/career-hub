@@ -2,8 +2,8 @@ import { Stack, Typography } from '@mui/material';
 import {
   EmptyState,
   LoadingState,
-  QueryErrorAlert,
 } from '../../components/AsyncStatus/AsyncStatus';
+import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplicationEvents } from '../../services/api/applications';
 import type {

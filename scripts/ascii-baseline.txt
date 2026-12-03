@@ -6,19 +6,14 @@
 # baseline" when counts drop). Most remaining entries are deliberate:
 # `->` arrows in doc comments, the section sign in gate messages, the
 # copyright glyph, and unicode fixtures that test the unicode checker itself.
-apps/almost-apply/e2e/fixtures/solidesWizard.ts=4
-apps/job-tracker/src/components/ApplicationPipeline/ApplicationPipeline.tsx=1
-apps/job-tracker/src/features/applications/ApplicationCard.tsx=1
 apps/job-tracker/src/features/applications/HubActivity.tsx=1
 apps/job-tracker/src/i18n/dictionaries.spec.ts=2
-apps/job-tracker/src/mocks/data.ts=1
 apps/professional-portfolio/scripts/check-visual-baseline-drift.mjs=2
 apps/professional-portfolio/scripts/update-visual-baselines.mjs=1
 apps/professional-portfolio/src/components/Footer.spec.tsx=1
 apps/professional-portfolio/src/components/Footer.tsx=1
 apps/professional-portfolio/src/features/projects/Projects.tsx=1
 apps/professional-portfolio/src/services/portfolio/siteData.ts=2
-eslint.config.ts=1
 packages/ui/components/ResumePdfViewer/pagination.spec.ts=7
 packages/ui/components/ResumePdfViewer/pagination.ts=2
 packages/ui/theme/primitives.ts=3

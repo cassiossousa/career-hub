@@ -1,0 +1,169 @@
+import {
+  Button,
+  Chip,
+  FormControlLabel,
+  Switch,
+  TextField,
+} from '@mui/material';
+import { useTranslation } from '../../i18n/Provider';
+import { JOB_AREAS, JOB_LEVELS } from '../../services/types/job';
+import { useFilterStore } from '../../store/filterStore';
+import { ageOptions, EnumSelect, NullableNumberSelect } from './FilterSelects';
+
+export function SearchFilter() {
+  const { messages } = useTranslation();
+  const { search, setSearch } = useFilterStore();
+  return (
+    <TextField
+      size="small"
+      label={messages.dashboard.filterBar.search}
+      value={search ?? ''}
+      onChange={(e) => {
+        setSearch(e.target.value || undefined);
+      }}
+      sx={{ minWidth: 180 }}
+    />
+  );
+}
+
+export function LocationFilter() {
+  const { messages } = useTranslation();
+  const { location, setLocation } = useFilterStore();
+  return (
+    <TextField
+      size="small"
+      label={messages.dashboard.filterBar.location}
+      value={location || ''}
+      onChange={(e) => {
+        setLocation(e.target.value || undefined);
+      }}
+      sx={{ minWidth: 170 }}
+    />
+  );
+}
+
+export function LevelAreaFilters() {
+  const { messages } = useTranslation();
+  const { level, area, setLevel, setArea } = useFilterStore();
+  const filterBar = messages.dashboard.filterBar;
+  return (
+    <>
+      <EnumSelect
+        label={filterBar.level}
+        allLabel={filterBar.allOption}
+        value={level ?? ''}
+        onChange={setLevel}
+        options={JOB_LEVELS}
+        renderOption={(l) => messages.jobs.levels[l]}
+      />
+      <EnumSelect
+        label={filterBar.area}
+        allLabel={filterBar.allOption}
+        value={area ?? ''}
+        onChange={setArea}
+        options={JOB_AREAS}
+        renderOption={(a) => messages.jobs.areas[a]}
+      />
+    </>
+  );
+}
+
+export function RemoteOnlyFilter() {
+  const { messages } = useTranslation();
+  const { remoteOnly, setRemoteOnly } = useFilterStore();
+  return (
+    <FormControlLabel
+      control={
+        <Switch
+          checked={remoteOnly}
+          onChange={(e) => {
+            setRemoteOnly(e.target.checked);
+          }}
+        />
+      }
+      label={messages.dashboard.filterBar.remoteOnly}
+    />
+  );
+}
+
+export function AgeFilter() {
+  const { messages } = useTranslation();
+  const { maxAgeDays, setMaxAgeDays } = useFilterStore();
+  const filterBar = messages.dashboard.filterBar;
+  const ageLabels = {
+    oneDay: filterBar.ageOptions.oneDay,
+    sevenDays: filterBar.ageOptions.sevenDays,
+    thirtyDays: filterBar.ageOptions.thirtyDays,
+    ninetyDays: filterBar.ageOptions.ninetyDays,
+  } as const;
+  return (
+    <NullableNumberSelect
+      label={filterBar.maxAgeDays}
+      allLabel={filterBar.allOption}
+      value={maxAgeDays}
+      onChange={setMaxAgeDays}
+      minWidth={160}
+      options={ageOptions.map((opt) => ({
+        value: opt.value,
+        label: ageLabels[opt.key],
+      }))}
+    />
+  );
+}
+
+export function ProfilePresetFilter() {
+  const { messages } = useTranslation();
+  const { preset, setPreset } = useFilterStore();
+  return (
+    <FormControlLabel
+      control={
+        <Switch
+          checked={preset === 'profile'}
+          onChange={(e) => {
+            setPreset(e.target.checked ? 'profile' : null);
+          }}
+        />
+      }
+      label={messages.dashboard.filterBar.useProfileFilters}
+    />
+  );
+}
+
+export function ResetFiltersButton() {
+  const { messages } = useTranslation();
+  const { resetFilters } = useFilterStore();
+  return (
+    <Button
+      onClick={resetFilters}
+      variant="text"
+      size="small"
+      sx={{ marginInlineStart: { sm: 'auto' } }}
+    >
+      {messages.dashboard.filterBar.reset}
+    </Button>
+  );
+}
+
+export function ActiveFilterChip() {
+  const { level, location, area, remoteOnly, maxAgeDays, preset, search } =
+    useFilterStore();
+  const activeCount = [
+    level,
+    location,
+    area,
+    remoteOnly,
+    maxAgeDays !== undefined,
+    preset,
+    search,
+  ].filter(Boolean).length;
+  if (activeCount === 0) return null;
+  return (
+    <Chip
+      label={String(activeCount)}
+      size="small"
+      color="primary"
+      variant="outlined"
+      aria-label={`${activeCount} active filters`}
+    />
+  );
+}

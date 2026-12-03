@@ -10,7 +10,10 @@ import {
 } from '../types/match';
 import type { MatchRankResponse } from '../types/tailoring';
 import { apiClient } from './client';
-import { matchRankResponseSchema, matchResponseSchema } from './schemas';
+import {
+  matchRankResponseSchema,
+  matchResponseSchema,
+} from './schemas/matchSchemas';
 
 const MATCH_QUERY_KEY = 'match';
 

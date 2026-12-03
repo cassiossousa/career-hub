@@ -8,7 +8,10 @@ import {
   useDeleteOffer,
   useUpdateOffer,
 } from './offers';
-import { offerResponseSchema, offersResponseSchema } from './schemas';
+import {
+  offerResponseSchema,
+  offersResponseSchema,
+} from './schemas/offerSchemas';
 
 describe('application offers api', () => {
   it('lists offers seeded for an application', async () => {

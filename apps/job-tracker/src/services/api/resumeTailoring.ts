@@ -9,7 +9,7 @@ import { apiClient } from './client';
 import {
   tailoredResumeResponseSchema,
   tailoringSuggestionsResponseSchema,
-} from './schemas';
+} from './schemas/tailoringSchemas';
 
 const RESUME_TAILORING_QUERY_KEY = ['resumeTailoring'];
 

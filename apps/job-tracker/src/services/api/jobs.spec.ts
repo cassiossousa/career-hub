@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { seedJobs } from '../../mocks/data';
+import { seedJobs } from '../../mocks/seeds/seedJobs';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import type { Job, JobListPage, JobStats } from '../types/job';
 import {

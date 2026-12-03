@@ -115,7 +115,9 @@ describe('ApplicationHub', () => {
     );
     expect(screen.getAllByText('Status changed').length).toBeGreaterThan(0);
   });
+});
 
+describe('ApplicationHub mutations', () => {
   it('saves edited notes through the update mutation', async () => {
     const user = userEvent.setup();
     renderHub('2');
@@ -201,7 +203,9 @@ describe('ApplicationHub', () => {
       ).toBeInTheDocument();
     });
   });
+});
 
+describe('ApplicationHub contacts, cover letter, and errors', () => {
   it('creates and links contacts on the contacts tab', async () => {
     const user = userEvent.setup();
     renderHub('3', 'contacts');

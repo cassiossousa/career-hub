@@ -103,7 +103,9 @@ describe('PortfolioEditor', () => {
       await screen.findByDisplayValue('Engenheiro Frontend Sênior'),
     ).toBeInTheDocument();
   });
+});
 
+describe('PortfolioEditor locale and save states', () => {
   it('ignores an unknown ?locale= value and falls back to the UI locale', async () => {
     renderWithProviders(<PortfolioEditor />, {
       route: '/portfolio?locale=xx',

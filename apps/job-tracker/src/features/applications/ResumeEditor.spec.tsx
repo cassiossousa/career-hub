@@ -144,7 +144,9 @@ describe('ResumeEditor', () => {
     await user.click(saveButton);
     expect(await screen.findByText('Saved')).toBeInTheDocument();
   }, 60000);
+});
 
+describe('ResumeEditor locked and error states', () => {
   it('shows the locked state for a submitted application resume', async () => {
     renderEditor(routePaths.applicationDetail('1'));
     expect(

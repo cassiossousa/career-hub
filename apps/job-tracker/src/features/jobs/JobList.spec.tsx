@@ -133,7 +133,9 @@ describe('JobList', () => {
       expect(screen.getAllByText(/Match \d+%/).length).toBeGreaterThan(0);
     });
   }, 30000);
+});
 
+describe('JobList sorting and states', () => {
   it('sorts jobs by match score when the toggle is enabled', async () => {
     const user = userEvent.setup();
     const jobs = [

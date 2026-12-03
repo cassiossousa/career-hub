@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -108,11 +107,29 @@ test('falsification: no repo gate builds or runs the heavy checks', () => {
   }
 });
 
-test('regression: every job is pinned to the committed tree, not the working tree', (t) => {
-  const tree = makeTmpRoot('pretree-', {
-    'apps/job-tracker/src/app/foo.ts': 'export {};\n',
-  });
+// Fixture tree that looks like a committed checkout: every repo script a
+// gate references exists (empty is fine — existence is all the planner
+// checks), plus one changed source file for the file-scoped checks.
+function fakeCommittedTree(t, extraFiles = {}) {
+  const files = { 'apps/job-tracker/src/app/foo.ts': 'export {};\n' };
+  for (const gate of REPO_GATES) {
+    for (const arg of gate.argv.slice(1)) {
+      if (
+        path.isAbsolute(arg) &&
+        !arg.includes(`${path.sep}node_modules${path.sep}`)
+      ) {
+        files[path.relative(ROOT, arg)] = '';
+      }
+    }
+  }
+  Object.assign(files, extraFiles);
+  const tree = makeTmpRoot('pretree-', files);
   t.after(() => rmSync(tree, { recursive: true, force: true }));
+  return tree;
+}
+
+test('regression: every job is pinned to the committed tree, not the working tree', (t) => {
+  const tree = fakeCommittedTree(t);
   const jobs = planJobs(['apps/job-tracker/src/app/foo.ts'], tree);
   assert.ok(jobs.length > REPO_GATES.length);
   for (const job of jobs) {
@@ -131,9 +148,11 @@ test('regression: every job is pinned to the committed tree, not the working tre
   }
 });
 
-test('regression: repo gates re-root script paths at the given tree', () => {
-  const tree = path.join(tmpdir(), 'career-hub-fake-committed-tree');
-  for (const gate of repoGates(tree)) {
+test('regression: repo gates re-root script paths at the given tree', (t) => {
+  const tree = fakeCommittedTree(t);
+  const gates = repoGates(tree);
+  assert.equal(gates.length, REPO_GATES.length);
+  for (const gate of gates) {
     assert.equal(gate.cwd, tree);
     const scriptArg = gate.argv.find((a) => a.includes('check-'));
     if (scriptArg !== undefined) {
@@ -143,6 +162,18 @@ test('regression: repo gates re-root script paths at the given tree', () => {
       );
     }
   }
+});
+
+test('gates whose scripts are not committed are skipped, not run from the working tree', (t) => {
+  const tree = makeTmpRoot('pretree-bare-', {
+    'apps/job-tracker/src/app/foo.ts': 'export {};\n',
+  });
+  t.after(() => rmSync(tree, { recursive: true, force: true }));
+  const names = repoGates(tree).map((g) => g.name);
+  // Only gates with no repo-script dependency survive an empty tree:
+  // tsc (bare bin) and jscpd (relative dir args). Every check-*.mjs gate
+  // must be dropped because its script is not part of the committed tree.
+  assert.deepEqual(names.toSorted(), ['clones (jscpd)', 'types (tsc -b)']);
 });
 
 test('committed worktree contains HEAD content, never working-tree edits', (t) => {

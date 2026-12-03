@@ -200,7 +200,21 @@ export function repoGates(root = ROOT) {
       ],
     },
   ];
-  return gates.map((gate) => ({ ...gate, cwd: root }));
+  // A gate whose script file is absent from the checked tree references
+  // code that was never committed — skip it rather than check the working
+  // tree's copy or fail on a file the push does not contain.
+  return gates
+    .map((gate) => ({ ...gate, cwd: root }))
+    .filter((gate) =>
+      gate.argv
+        .slice(1)
+        .every(
+          (arg) =>
+            !path.isAbsolute(arg) ||
+            arg.includes(`${path.sep}node_modules${path.sep}`) ||
+            existsSync(arg),
+        ),
+    );
 }
 
 export const REPO_GATES = repoGates(ROOT);

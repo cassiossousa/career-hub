@@ -186,8 +186,8 @@ export function isTargetFile(rel, root) {
 export function workspaceSourceRoot(target) {
   if (target.startsWith('scripts/')) return 'scripts/';
   const segments = target.split('/');
-  if (segments[0] === 'apps') return segments.slice(0, 3).join('/') + '/';
-  return segments.slice(0, 2).join('/') + '/';
+  if (segments[0] === 'apps') return `${segments.slice(0, 3).join('/')}/`;
+  return `${segments.slice(0, 2).join('/')}/`;
 }
 
 function stemOf(rel) {

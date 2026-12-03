@@ -32,9 +32,7 @@ function registryViolation(name, entry) {
 }
 
 function isRegistryEntry(entry) {
-  return (
-    entry.resolved !== undefined && entry.resolved.startsWith(REGISTRY_PREFIX)
-  );
+  return entry.resolved?.startsWith(REGISTRY_PREFIX) === true;
 }
 
 // Returns null for entries that carry no tarball to audit (root project,

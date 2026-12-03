@@ -340,8 +340,7 @@ function namedTypeBase(ctx, typeNode, name) {
     return undefined;
   }
   const members = ctx.namedTypeMembers.get(typeNode.typeName.text);
-  if (members && members.has(name)) return members.get(name);
-  return undefined;
+  return members?.get(name);
 }
 
 function resolveBindingBase(ctx, typeNode, name) {

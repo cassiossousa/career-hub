@@ -20,7 +20,13 @@
 // `node <bin>` directly — no .cmd/shell quoting issues on Windows.
 
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, symlinkSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  rmdirSync,
+  symlinkSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -275,6 +281,17 @@ export function createCommittedWorktree(repoRoot = ROOT) {
 }
 
 export function removeCommittedWorktree(dir, repoRoot = ROOT) {
+  // Junctions must go before `git worktree remove`: on Windows git's
+  // recursive delete follows them and would wipe the REAL node_modules
+  // they point at. rmdir on a junction removes the link itself.
+  for (const rel of NM_DIRS) {
+    const link = path.join(dir, rel);
+    try {
+      if (lstatSync(link).isSymbolicLink()) rmdirSync(link);
+    } catch {
+      // absent or not a link — nothing to unlink
+    }
+  }
   try {
     git(['worktree', 'remove', '--force', dir], repoRoot);
   } catch {

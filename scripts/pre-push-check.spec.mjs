@@ -2,7 +2,13 @@
 // `node --test scripts/pre-push-check.spec.mjs`.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -204,6 +210,39 @@ test('committed worktree contains HEAD content, never working-tree edits', (t) =
   assert.equal(content, 'committed\n');
   assert.equal(existsSync(path.join(tree, 'b.txt')), false);
   assert.equal(git(['-C', tree, 'rev-parse', 'HEAD']), head);
+});
+
+test('regression: worktree removal never deletes through node_modules junctions', (t) => {
+  const repo = makeTmpRoot('prepush-nm-', { 'a.txt': 'committed\n' });
+  const git = (args) =>
+    execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
+  git(['init', '-q']);
+  git(['config', 'user.email', 'test@example.com']);
+  git(['config', 'user.name', 'Test']);
+  git(['add', 'a.txt']);
+  git(['commit', '-qm', 'init']);
+
+  // Stand-in for the real installed toolchain the worktree junctions in.
+  const nmDir = path.join(repo, 'node_modules');
+  mkdirSync(nmDir, { recursive: true });
+  writeFileSync(path.join(nmDir, 'keep.txt'), 'deps\n');
+
+  const tree = createCommittedWorktree(repo);
+  assert.equal(
+    existsSync(path.join(tree, 'node_modules', 'keep.txt')),
+    true,
+    'junction must expose the real node_modules inside the worktree',
+  );
+
+  removeCommittedWorktree(tree, repo);
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+
+  assert.equal(
+    existsSync(path.join(nmDir, 'keep.txt')),
+    true,
+    'git worktree remove followed the junction and deleted real node_modules',
+  );
+  assert.equal(existsSync(tree), false, 'worktree dir must be removed');
 });
 
 test('changedFiles reports the committed diff range only', () => {

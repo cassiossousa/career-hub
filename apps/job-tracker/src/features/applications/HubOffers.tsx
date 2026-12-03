@@ -200,30 +200,16 @@ function buildOfferCreate(draft: OfferDraft): OfferCreate {
   };
 }
 
-function CompensationFields({
-  draft,
-  update,
-  currencyError,
-}: {
+interface OfferDraftFieldsProps {
   draft: OfferDraft;
   update: (patch: Partial<OfferDraft>) => void;
-  currencyError: boolean;
-}) {
+}
+
+function SalaryRangeFields({ draft, update }: OfferDraftFieldsProps) {
   const { messages } = useTranslation();
   const t = messages.applicationHub.offers;
   return (
-    <FieldRow>
-      <TextField
-        size="small"
-        label={t.currency}
-        value={draft.currency}
-        onChange={(e) => {
-          update({ currency: e.target.value });
-        }}
-        error={currencyError}
-        helperText={currencyError ? t.currencyRequired : ''}
-        sx={{ width: 120 }}
-      />
+    <>
       <TextField
         size="small"
         type="number"
@@ -244,6 +230,31 @@ function CompensationFields({
         }}
         sx={{ flex: 1 }}
       />
+    </>
+  );
+}
+
+function CompensationFields({
+  draft,
+  update,
+  currencyError,
+}: OfferDraftFieldsProps & { currencyError: boolean }) {
+  const { messages } = useTranslation();
+  const t = messages.applicationHub.offers;
+  return (
+    <FieldRow>
+      <TextField
+        size="small"
+        label={t.currency}
+        value={draft.currency}
+        onChange={(e) => {
+          update({ currency: e.target.value });
+        }}
+        error={currencyError}
+        helperText={currencyError ? t.currencyRequired : ''}
+        sx={{ width: 120 }}
+      />
+      <SalaryRangeFields draft={draft} update={update} />
     </FieldRow>
   );
 }

@@ -30,5 +30,33 @@
   {
     "path": "scripts/run-stryker.mjs",
     "reason": "Pre-existing mutation runner touched only by mechanical lint/ASCII refactors in this diff; dedicated spec is follow-up work."
+  },
+  {
+    "path": "scripts/check-case-sensitivity.mjs",
+    "reason": "Pre-existing gate touched only by mechanical lint/ASCII refactors in this diff; dedicated spec is follow-up work."
+  },
+  {
+    "path": "scripts/check-env-vars.mjs",
+    "reason": "Pre-existing gate touched only by mechanical lint/ASCII refactors in this diff; dedicated spec is follow-up work."
+  },
+  {
+    "path": "scripts/check-gate-lib.mjs",
+    "reason": "Shared helper library added for the baseline gates; exercised transitively by every check-*.spec.mjs that imports it."
+  },
+  {
+    "path": "scripts/check-mutation-core.mjs",
+    "reason": "Pre-existing gate touched only by mechanical lint/ASCII refactors in this diff; dedicated spec is follow-up work."
+  },
+  {
+    "path": "scripts/check-mutation-diff.mjs",
+    "reason": "Pre-existing gate touched only by mechanical lint/ASCII refactors in this diff; dedicated spec is follow-up work."
+  },
+  {
+    "path": "scripts/analyze-bundle.mjs",
+    "reason": "Pre-existing bundle analyzer touched only by mechanical lint/ASCII refactors in this diff; dedicated spec is follow-up work."
+  },
+  {
+    "path": "scripts/audit-bundle-budget.mjs",
+    "reason": "Pre-existing bundle-budget gate touched only by mechanical lint/ASCII refactors in this diff; dedicated spec is follow-up work."
   }
 ]

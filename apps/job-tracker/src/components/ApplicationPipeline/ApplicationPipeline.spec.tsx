@@ -59,6 +59,14 @@ describe('ApplicationPipeline rendering', () => {
 });
 
 describe('ApplicationPipeline interactions', () => {
+  it('marks the clicked status tab as selected', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ApplicationPipeline />);
+    const offerTab = await screen.findByRole('tab', { name: /^Offer \(/ });
+    await user.click(offerTab);
+    expect(offerTab).toHaveAttribute('aria-selected', 'true');
+  }, 30000);
+
   it('advances an application to the next status', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ApplicationPipeline />);

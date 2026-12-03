@@ -51,4 +51,23 @@ describe('SettingsEditor', () => {
       screen.getByRole('link', { name: /open portfolio/i }),
     ).toBeInTheDocument();
   });
+
+  it('shows the empty state when the portfolio has no documents', async () => {
+    mockApiJson('get', '/api/portfolio', {
+      id: 1,
+      filters: {
+        levels: [],
+        areas: [],
+        locations: [],
+        remoteOnly: false,
+      },
+      documents: {},
+      createdAt: '2025-01-01T00:00:00.000Z',
+      updatedAt: '2025-01-01T00:00:00.000Z',
+    });
+    renderWithProviders(<SettingsEditor />);
+    expect(
+      await screen.findByText(/create your portfolio document first/i),
+    ).toBeInTheDocument();
+  });
 });

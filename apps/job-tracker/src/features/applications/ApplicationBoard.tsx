@@ -1,5 +1,5 @@
 import { Box, Card, CardContent, Stack, Typography } from '@mui/material';
-import { useState } from 'react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
 import { ApplicationStatusChip } from '../../components/ApplicationStatusChip/ApplicationStatusChip';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplicationTracker } from '../../services/api/applications';
@@ -98,6 +98,20 @@ interface BoardColumnProps {
   onDragStartCard: (id: number) => void;
 }
 
+function columnSx(isDropTarget: boolean) {
+  return {
+    flex: '1 0 180px',
+    minWidth: 160,
+    maxWidth: 260,
+    borderRadius: 1,
+    border: 1,
+    borderStyle: 'dashed',
+    borderColor: isDropTarget ? 'primary.main' : 'divider',
+    bgcolor: isDropTarget ? 'action.hover' : 'transparent',
+    p: 1,
+  } as const;
+}
+
 function BoardColumn({
   status,
   items,
@@ -120,32 +134,70 @@ function BoardColumn({
         e.preventDefault();
         onDrop();
       }}
-      sx={{
-        flex: '1 0 180px',
-        minWidth: 160,
-        maxWidth: 260,
-        borderRadius: 1,
-        border: 1,
-        borderStyle: 'dashed',
-        borderColor: isDropTarget ? 'primary.main' : 'divider',
-        bgcolor: isDropTarget ? 'action.hover' : 'transparent',
-        p: 1,
-      }}
+      sx={columnSx(isDropTarget)}
     >
       <Stack spacing={1}>
         <ColumnHeader status={status} count={items.length} />
-        {items.map((app) => (
-          <BoardCard
-            key={app.id}
-            application={app}
-            title={titleForJob(app.jobId)}
-            company={companyForJob(app.jobId)}
-            onDragStart={onDragStartCard}
-          />
-        ))}
+        <BoardColumnCards
+          items={items}
+          titleForJob={titleForJob}
+          companyForJob={companyForJob}
+          onDragStartCard={onDragStartCard}
+        />
       </Stack>
     </Box>
   );
+}
+
+function BoardColumnCards({
+  items,
+  titleForJob,
+  companyForJob,
+  onDragStartCard,
+}: Pick<
+  BoardColumnProps,
+  'items' | 'titleForJob' | 'companyForJob' | 'onDragStartCard'
+>) {
+  return (
+    <>
+      {items.map((app) => (
+        <BoardCard
+          key={app.id}
+          application={app}
+          title={titleForJob(app.jobId)}
+          company={companyForJob(app.jobId)}
+          onDragStart={onDragStartCard}
+        />
+      ))}
+    </>
+  );
+}
+
+interface BoardDragContext {
+  applications: Application[];
+  draggedId: number | null;
+  onMove: (application: Application, target: ApplicationStatus) => void;
+  setDraggedId: Dispatch<SetStateAction<number | null>>;
+  setDropTarget: Dispatch<SetStateAction<ApplicationStatus | null>>;
+}
+
+function boardDropHandlers(status: ApplicationStatus, ctx: BoardDragContext) {
+  return {
+    onDragOver: () => {
+      ctx.setDropTarget(status);
+    },
+    onDragLeave: () => {
+      ctx.setDropTarget((current) => (current === status ? null : current));
+    },
+    onDrop: () => {
+      const app = ctx.applications.find((a) => a.id === ctx.draggedId);
+      ctx.setDraggedId(null);
+      ctx.setDropTarget(null);
+      if (app !== undefined && app.status !== status) {
+        ctx.onMove(app, status);
+      }
+    },
+  };
 }
 
 export function ApplicationBoard({
@@ -159,6 +211,13 @@ export function ApplicationBoard({
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const [dropTarget, setDropTarget] = useState<ApplicationStatus | null>(null);
   const byStatus = groupByStatus(applications);
+  const dragContext: BoardDragContext = {
+    applications,
+    draggedId,
+    onMove,
+    setDraggedId,
+    setDropTarget,
+  };
 
   return (
     <Box
@@ -178,20 +237,7 @@ export function ApplicationBoard({
           isDropTarget={dropTarget === status}
           titleForJob={titleForJob}
           companyForJob={companyForJob}
-          onDragOver={() => {
-            setDropTarget(status);
-          }}
-          onDragLeave={() => {
-            setDropTarget((current) => (current === status ? null : current));
-          }}
-          onDrop={() => {
-            const app = applications.find((a) => a.id === draggedId);
-            setDraggedId(null);
-            setDropTarget(null);
-            if (app !== undefined && app.status !== status) {
-              onMove(app, status);
-            }
-          }}
+          {...boardDropHandlers(status, dragContext)}
           onDragStartCard={setDraggedId}
         />
       ))}

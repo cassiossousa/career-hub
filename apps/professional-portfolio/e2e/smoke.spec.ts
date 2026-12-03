@@ -3,6 +3,9 @@ import { expectMainLandmarks, test } from '@career-hub/ui/e2e';
 import { expect } from '@playwright/test';
 import { publicRoutePaths, routePaths } from '../src/app/routePaths';
 
+// Router navigations can lag on a loaded dev server; give URL assertions room.
+const URL_TIMEOUT = { timeout: 15_000 } as const;
+
 for (const route of publicRoutePaths) {
   test(`${route} renders and passes WCAG AA accessibility`, async ({
     page,
@@ -23,7 +26,7 @@ test('project details route renders a real project', async ({ page }) => {
   await page.goto(`${routePaths.projects}/sudoku-next`);
 
   await expect(page.locator('main')).toBeVisible();
-  await expect(page).toHaveURL(/\/projects\/sudoku-next/);
+  await expect(page).toHaveURL(/\/projects\/sudoku-next/, URL_TIMEOUT);
 });
 
 test('keyboard tab order only lands on visible focusable elements', async ({
@@ -65,6 +68,9 @@ test('keyboard tab order only lands on visible focusable elements', async ({
 
 test('projects list navigates to project details', async ({ page }) => {
   await page.goto(routePaths.projects);
+  // The list re-renders once when the API refresh resolves; wait for the
+  // network to settle so the click doesn't hit a detached node.
+  await page.waitForLoadState('networkidle');
 
   const firstProjectLink = page
     .locator(`main a[href^="${routePaths.projects}/"]`)
@@ -72,6 +78,6 @@ test('projects list navigates to project details', async ({ page }) => {
   await expect(firstProjectLink).toBeVisible();
   await firstProjectLink.click();
 
-  await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+/);
+  await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+/, URL_TIMEOUT);
   await expect(page.locator('main')).toBeVisible();
 });

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-function findStrykerCli(dir) {
+export function findStrykerCli(dir) {
   const candidate = join(
     dir,
     'node_modules',
@@ -23,7 +23,7 @@ function findStrykerCli(dir) {
   return findStrykerCli(parent);
 }
 
-function buildArgs(mutate, configFile, ignoreStatic, extraArgs) {
+export function buildArgs(mutate, configFile, ignoreStatic, extraArgs) {
   const args = [findStrykerCli(REPO_ROOT), 'run'];
   if (configFile) args.push(configFile);
   args.push('--mutate', mutate);

@@ -14,7 +14,7 @@ import {
   Typography,
 } from '@mui/material';
 import { type ReactNode, useMemo, useState } from 'react';
-import { ApplicationStatusMenuItems } from '../../components/ApplicationStatusSelect/ApplicationStatusSelect';
+import { useApplicationStatusMenuItems } from '../../components/ApplicationStatusSelect/ApplicationStatusSelect';
 import {
   EmptyState,
   QueryGate,
@@ -267,6 +267,7 @@ function StatusFilterSelect({
   onChange: (value: ApplicationStatus | '') => void;
 }) {
   const { messages } = useTranslation();
+  const statusMenuItems = useApplicationStatusMenuItems();
   return (
     <FilterSelect
       label={messages.applications.statusLabel}
@@ -274,7 +275,7 @@ function StatusFilterSelect({
       onChange={onChange}
     >
       <MenuItem value="">{messages.applications.filterAll}</MenuItem>
-      <ApplicationStatusMenuItems />
+      {statusMenuItems}
     </FilterSelect>
   );
 }

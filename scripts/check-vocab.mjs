@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { resolveRootArg } from './repo-root.mjs';
 import { walk } from './walk.mjs';
 
 // Closed string vocabularies (enums) must have exactly ONE canonical
@@ -20,7 +20,7 @@ import { walk } from './walk.mjs';
 // Clustering is per workspace (apps/<name>, packages/<name>) so legitimately
 // separate vocabularies in different packages do not collide.
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolveRootArg();
 const SCAN_ROOTS = ['apps', 'packages'];
 // Auto-generated artifacts (e.g. openapi-typescript output) are themselves
 // single-sourced from their upstream spec - not hand-maintained vocab.

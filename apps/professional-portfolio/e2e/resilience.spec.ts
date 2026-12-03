@@ -3,6 +3,9 @@ import { expect, type Page } from '@playwright/test';
 import { publicRoutePaths } from '../src/app/routePaths';
 import { LOCALE_STORAGE_KEY } from '../src/i18n/localeStorageKey';
 
+// Router navigations can lag on a loaded dev server; give URL assertions room.
+const URL_TIMEOUT = { timeout: 15_000 } as const;
+
 async function applyLocale(page: Page, locale: string | undefined) {
   if (locale === undefined) return;
   await page.addInitScript(
@@ -102,7 +105,7 @@ test.describe('resilience: storage, network, and viewport faults', () => {
     await context.setOffline(true);
     await page.getByRole('link', { name: 'Projects' }).first().click();
 
-    await expect(page).toHaveURL(/\/projects/);
+    await expect(page).toHaveURL(/\/projects/, URL_TIMEOUT);
     await expect(page.locator('main')).toBeVisible();
   });
 

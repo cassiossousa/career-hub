@@ -20,17 +20,15 @@ interface ApplicationStatusSelectProps {
   sx?: SxProps<Theme> | undefined;
 }
 
-export function ApplicationStatusMenuItems() {
+// Returns the MenuItem elements (not a component) - MUI Select inspects its
+// children directly, so items wrapped in a component would not register.
+export function useApplicationStatusMenuItems() {
   const { messages } = useTranslation();
-  return (
-    <>
-      {APPLICATION_STATUS_ORDER.map((status) => (
-        <MenuItem key={status} value={status}>
-          {messages.applications.status[status]}
-        </MenuItem>
-      ))}
-    </>
-  );
+  return APPLICATION_STATUS_ORDER.map((status) => (
+    <MenuItem key={status} value={status}>
+      {messages.applications.status[status]}
+    </MenuItem>
+  ));
 }
 
 export function ApplicationStatusSelect({
@@ -41,6 +39,7 @@ export function ApplicationStatusSelect({
 }: ApplicationStatusSelectProps) {
   const { messages } = useTranslation();
   const labelId = useId();
+  const statusMenuItems = useApplicationStatusMenuItems();
   return (
     <FormControl size="small" sx={sx ?? { minWidth: 140 }}>
       <InputLabel id={labelId}>{messages.applications.statusLabel}</InputLabel>
@@ -53,7 +52,7 @@ export function ApplicationStatusSelect({
           onChange(e.target.value);
         }}
       >
-        <ApplicationStatusMenuItems />
+        {statusMenuItems}
       </Select>
     </FormControl>
   );

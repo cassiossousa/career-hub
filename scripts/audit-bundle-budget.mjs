@@ -9,7 +9,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
+// --root=<dir> lets falsification specs audit fixture apps; CI always uses
+// the real repository root.
+const rootArg = process.argv.find((arg) => arg.startsWith('--root='));
+const ROOT = rootArg
+  ? path.resolve(rootArg.slice('--root='.length))
+  : fileURLToPath(new URL('..', import.meta.url));
 
 const args = process.argv.slice(2);
 const appDir = args.find((arg) => !arg.startsWith('--'));

@@ -113,4 +113,20 @@ describe('ApplicationList', () => {
     renderWithProviders(<ApplicationList />);
     await expectErrorWithRetry('Applications unavailable');
   });
+
+  it('offers every pipeline status in the status filter', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ApplicationList />);
+    await expandToLoaded();
+
+    // First combobox in the toolbar is the status filter.
+    const statusFilter = screen.getAllByRole('combobox')[0];
+    if (!statusFilter) throw new Error('expected status filter combobox');
+    await user.click(statusFilter);
+    const options = await screen.findAllByRole('option');
+    expect(options).toHaveLength(9);
+    expect(
+      options.filter((option) => option.textContent === 'All'),
+    ).toHaveLength(1);
+  }, 30000);
 });

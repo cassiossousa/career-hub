@@ -49,17 +49,20 @@ interface FactsDoc {
   rows: FactRowDraft[];
 }
 
-interface PersistFactChangesArgs {
-  changes: FactChanges;
-  doc: FactsDoc;
-  queryClient: QueryClient;
-  deleteFact: (key: string) => Promise<unknown>;
-  upsertFact: (vars: UpsertProfileFactVariables) => Promise<unknown>;
+interface DocumentSyncArgs {
   setDoc: (doc: FactsDoc) => void;
   setBaseline: (doc: FactsDoc) => void;
   setFeedback: (feedback: FormFeedback | null) => void;
   setIsSaving: (saving: boolean) => void;
   savedText: string;
+}
+
+interface PersistFactChangesArgs extends DocumentSyncArgs {
+  changes: FactChanges;
+  doc: FactsDoc;
+  queryClient: QueryClient;
+  deleteFact: (key: string) => Promise<unknown>;
+  upsertFact: (vars: UpsertProfileFactVariables) => Promise<unknown>;
 }
 
 async function persistFactChanges(args: PersistFactChangesArgs) {
@@ -90,15 +93,10 @@ async function persistFactChanges(args: PersistFactChangesArgs) {
   }
 }
 
-interface FactsSubmitArgs {
+interface FactsSubmitArgs extends DocumentSyncArgs {
   facts: ProfileFact[];
   doc: FactsDoc;
-  setDoc: (doc: FactsDoc) => void;
-  setBaseline: (doc: FactsDoc) => void;
-  setFeedback: (feedback: FormFeedback | null) => void;
-  setIsSaving: (saving: boolean) => void;
   rowErrorText: (error: FactRowError) => string;
-  savedText: string;
 }
 
 function useFactsSubmit({

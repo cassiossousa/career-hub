@@ -2,14 +2,7 @@ import { Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from '../../i18n/Provider';
 import type { ApplyRun } from '../../services/types/applyRun';
 
-interface ApplyRunActionsProps {
-  run: ApplyRun;
-  editable: boolean;
-  reviewable: boolean;
-  retryable: boolean;
-  dirty: boolean;
-  pending: boolean;
-  manualUrl: string | undefined;
+interface ActionCallbacks {
   onSave: () => void;
   onApprove: () => void;
   onMarkSubmitted: () => void;
@@ -17,6 +10,16 @@ interface ApplyRunActionsProps {
   onRetry: () => void;
   onRedraft: () => void;
   onFillWithExtension: () => void;
+}
+
+interface ApplyRunActionsProps extends ActionCallbacks {
+  run: ApplyRun;
+  editable: boolean;
+  reviewable: boolean;
+  retryable: boolean;
+  dirty: boolean;
+  pending: boolean;
+  manualUrl: string | undefined;
   redraftDisabled: boolean;
 }
 
@@ -47,30 +50,18 @@ function showsManualLink(run: ApplyRun, manualUrl: string | undefined) {
   return MANUAL_LINK_STATUSES.has(run.status) && manualUrl !== undefined;
 }
 
-interface ActionCallbacks {
-  onSave: () => void;
-  onApprove: () => void;
-  onMarkSubmitted: () => void;
-  onReject: () => void;
-  onRetry: () => void;
-  onRedraft: () => void;
-  onFillWithExtension: () => void;
-}
-
 function EditableButtons({
   editable,
   dirty,
   pending,
   redraftDisabled,
-  onSave,
-  onRedraft,
+  callbacks,
 }: {
   editable: boolean;
   dirty: boolean;
   pending: boolean;
   redraftDisabled: boolean;
-  onSave: () => void;
-  onRedraft: () => void;
+  callbacks: ActionCallbacks;
 }) {
   const { messages } = useTranslation();
   if (!editable) return null;
@@ -80,7 +71,7 @@ function EditableButtons({
         variant="outlined"
         size="small"
         disabled={!dirty || pending}
-        onClick={onSave}
+        onClick={callbacks.onSave}
       >
         {messages.apply.review.saveAnswers}
       </Button>
@@ -88,7 +79,7 @@ function EditableButtons({
         variant="outlined"
         size="small"
         disabled={pending || redraftDisabled}
-        onClick={onRedraft}
+        onClick={callbacks.onRedraft}
       >
         {messages.apply.review.redraft}
       </Button>
@@ -267,8 +258,7 @@ function ActionButtonRow(props: ApplyRunActionsProps) {
         dirty={props.dirty}
         pending={props.pending}
         redraftDisabled={props.redraftDisabled}
-        onSave={props.onSave}
-        onRedraft={props.onRedraft}
+        callbacks={callbacks}
       />
       <ReviewDecisionButtons
         run={props.run}

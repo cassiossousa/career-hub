@@ -20,14 +20,28 @@ const daysAgo = (days: number) =>
 const dateDaysAgo = (days: number) =>
   new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
 
+const TITLE_FRONTEND_DEVELOPER = 'Frontend Developer';
+const TITLE_SENIOR_FRONTEND_ENGINEER = 'Senior Frontend Engineer';
+const COMPANY_VETTA_BANK = 'Vetta Bank';
+const COMPANY_LUMEN_RETAIL = 'Lumen Retail';
+const COMPANY_MERIDIAN_PAY = 'Meridian Pay';
+const SKILL_REACT_NATIVE = 'React Native';
+const PERSON_NAME = 'Cassio Sousa';
+const PERSON_EMAIL = 'cassio@example.com';
+const PERSON_PHONE = '+55 71 99999-0000';
+const CONTENT_TYPE_TEXT_PLAIN = 'text/plain';
+const RESUME_SECTION_PERSONAL = 'Personal information';
+const RESUME_SECTION_PERSONAL_PT = 'Dados pessoais';
+const RESUME_SECTION_EQUAL_OPPORTUNITY = 'Equal opportunity';
+
 export const seedJobs: Job[] = [
   {
     id: 1,
     source: 'gupy',
     externalId: 'gupy-1001',
     url: 'https://jobs.example.com/gupy/1001',
-    title: 'Frontend Developer',
-    company: 'Vetta Bank',
+    title: TITLE_FRONTEND_DEVELOPER,
+    company: COMPANY_VETTA_BANK,
     location: 'Remote',
     area: 'frontend',
     level: 'mid',
@@ -139,7 +153,7 @@ export const seedJobs: Job[] = [
     externalId: 'gupy-5005',
     url: 'https://jobs.example.com/gupy/5005',
     title: 'Frontend Engineer',
-    company: 'Lumen Retail',
+    company: COMPANY_LUMEN_RETAIL,
     location: 'São Paulo',
     area: 'frontend',
     level: 'mid',
@@ -167,7 +181,7 @@ export const seedJobs: Job[] = [
     externalId: 'sol-6006',
     url: 'https://jobs.example.com/solides/6006',
     title: 'Senior Backend Engineer',
-    company: 'Meridian Pay',
+    company: COMPANY_MERIDIAN_PAY,
     location: 'Remote',
     area: 'backend',
     level: 'senior',
@@ -210,7 +224,7 @@ export const seedJobs: Job[] = [
     postedAt: daysAgo(8),
     lastSeenAt: daysAgo(3),
     requirements: [
-      { text: 'React Native', classification: 'partial', weight: 8 },
+      { text: SKILL_REACT_NATIVE, classification: 'partial', weight: 8 },
       { text: 'TypeScript', classification: 'proven', weight: 7 },
       { text: 'GraphQL', classification: 'unproven', weight: 5 },
     ],
@@ -337,7 +351,7 @@ export const seedJobs: Job[] = [
     source: 'gupy',
     externalId: 'gupy-1212',
     url: 'https://jobs.example.com/gupy/1212',
-    title: 'Frontend Developer',
+    title: TITLE_FRONTEND_DEVELOPER,
     company: 'Solaria Tech',
     location: 'Florianópolis',
     area: 'frontend',
@@ -366,7 +380,7 @@ export const seedJobs: Job[] = [
     externalId: 'sol-1313',
     url: 'https://jobs.example.com/solides/1313',
     title: 'Tech Lead Frontend',
-    company: 'Vetta Bank',
+    company: COMPANY_VETTA_BANK,
     location: 'Remote',
     area: 'frontend',
     level: 'lead',
@@ -479,7 +493,7 @@ export const seedJobs: Job[] = [
     externalId: 'gupy-1717',
     url: 'https://jobs.example.com/gupy/1717',
     title: 'Junior Web Developer',
-    company: 'Lumen Retail',
+    company: COMPANY_LUMEN_RETAIL,
     location: 'São Paulo',
     area: 'frontend',
     level: 'intern',
@@ -508,7 +522,7 @@ export const seedJobs: Job[] = [
     externalId: 'gj-1818',
     url: 'https://jobs.example.com/google/1818',
     title: 'Fullstack Engineer',
-    company: 'Meridian Pay',
+    company: COMPANY_MERIDIAN_PAY,
     location: 'Hybrid - São Paulo',
     area: 'fullstack',
     level: 'senior',
@@ -536,7 +550,7 @@ export const seedJobs: Job[] = [
     source: 'sine_bahia',
     externalId: 'sin-1919',
     url: 'https://jobs.example.com/sine/1919',
-    title: 'Frontend Developer',
+    title: TITLE_FRONTEND_DEVELOPER,
     company: 'Ostra Health',
     location: 'Remote',
     area: 'frontend',
@@ -564,8 +578,8 @@ export const seedJobs: Job[] = [
     source: 'manual',
     externalId: null,
     url: 'https://jobs.example.com/manual/2020',
-    title: 'Senior Frontend Engineer',
-    company: 'Vetta Bank',
+    title: TITLE_SENIOR_FRONTEND_ENGINEER,
+    company: COMPANY_VETTA_BANK,
     location: 'Remote',
     area: 'frontend',
     level: 'senior',
@@ -594,7 +608,7 @@ export const seedJobs: Job[] = [
     externalId: 'remote-2100',
     url: 'https://jobs.example.com/remote/2100',
     title: 'Product Engineer',
-    company: 'Lumen Retail',
+    company: COMPANY_LUMEN_RETAIL,
     location: 'Remote',
     area: 'fullstack',
     level: 'unknown',
@@ -754,8 +768,8 @@ export const seedApplications: Application[] = [
 
 const enContent: PortfolioContent = {
   basics: {
-    fullName: 'Cassio Sousa',
-    headline: 'Senior Frontend Engineer',
+    fullName: PERSON_NAME,
+    headline: TITLE_SENIOR_FRONTEND_ENGINEER,
     subtitle: 'React | TypeScript | Design systems',
     location: 'Remote',
     links: [
@@ -773,7 +787,7 @@ const enContent: PortfolioContent = {
   experience: [
     {
       company: 'Acme Corp',
-      role: 'Senior Frontend Engineer',
+      role: TITLE_SENIOR_FRONTEND_ENGINEER,
       location: 'Remote',
       start: '2021-03',
       end: null,
@@ -928,7 +942,7 @@ const SEED_SKILL_ENTRIES: readonly (readonly [string, string])[] = [
   ['JavaScript', 'frontend'],
   ['Angular', 'frontend'],
   ['Next.js', 'frontend'],
-  ['React Native', 'frontend'],
+  [SKILL_REACT_NATIVE, 'frontend'],
   ['Material UI', 'frontend'],
   ['Styled Components', 'frontend'],
   ['Svelte', 'frontend'],
@@ -970,7 +984,7 @@ const SEED_SKILL_ENTRIES: readonly (readonly [string, string])[] = [
 
 const SEED_SKILL_LABELS: Readonly<Record<number, Record<string, string>>> = {
   1: { en: 'React', 'pt-BR': 'React' },
-  6: { 'pt-BR': 'React Native' },
+  6: { 'pt-BR': SKILL_REACT_NATIVE },
   11: { 'pt-BR': 'Node.js' },
   20: { en: 'PostgreSQL', 'pt-BR': 'PostgreSQL' },
 };
@@ -1055,30 +1069,33 @@ export const seedProfileFacts: ProfileFact[] = [
   },
 ];
 
+const or = <T>(value: T | null | undefined, fallback: T): T =>
+  value ?? fallback;
+
 export function toJob(body: JobCreate, id: number): Job {
   const now = new Date().toISOString();
   return {
     id,
     source: body.source,
-    externalId: body.externalId ?? null,
+    externalId: or(body.externalId, null),
     url: body.url,
     title: body.title,
     company: body.company,
     location: body.location,
     area: body.area,
     level: body.level,
-    contractType: body.contractType ?? null,
-    description: body.description ?? '',
-    remote: body.remote ?? false,
-    salaryMin: body.salaryMin ?? null,
-    salaryMax: body.salaryMax ?? null,
-    currency: body.currency ?? 'BRL',
-    postedAt: body.postedAt ?? null,
+    contractType: or(body.contractType, null),
+    description: or(body.description, ''),
+    remote: or(body.remote, false),
+    salaryMin: or(body.salaryMin, null),
+    salaryMax: or(body.salaryMax, null),
+    currency: or(body.currency, 'BRL'),
+    postedAt: or(body.postedAt, null),
     lastSeenAt: null,
     closedAt: null,
-    tags: body.tags ?? [],
-    requirements: body.requirements ?? [],
-    filterResult: body.filterResult ?? 'unevaluated',
+    tags: or(body.tags, []),
+    requirements: or(body.requirements, []),
+    filterResult: or(body.filterResult, 'unevaluated'),
     createdAt: now,
   };
 }
@@ -1090,7 +1107,7 @@ export const seedContacts: Contact[] = [
     email: 'marina.alves@vetta.example.com',
     phone: '+55 11 90000-0001',
     linkedinUrl: 'https://linkedin.com/in/marina-alves',
-    company: 'Vetta Bank',
+    company: COMPANY_VETTA_BANK,
     role: 'Tech Recruiter',
     notes: 'Prefers async updates; fast responder.',
     createdAt: daysAgo(20),
@@ -1102,7 +1119,7 @@ export const seedContacts: Contact[] = [
     email: 'rafael.nunes@meridian.example.com',
     phone: null,
     linkedinUrl: null,
-    company: 'Meridian Pay',
+    company: COMPANY_MERIDIAN_PAY,
     role: 'Engineering Manager',
     notes: null,
     createdAt: daysAgo(12),
@@ -1114,8 +1131,8 @@ export const seedContacts: Contact[] = [
     email: 'beatriz.lima@vetta.example.com',
     phone: null,
     linkedinUrl: 'https://linkedin.com/in/beatriz-lima',
-    company: 'Vetta Bank',
-    role: 'Senior Frontend Engineer',
+    company: COMPANY_VETTA_BANK,
+    role: TITLE_SENIOR_FRONTEND_ENGINEER,
     notes: 'Referral contact - mentioned the team is hiring.',
     createdAt: daysAgo(8),
     updatedAt: daysAgo(8),
@@ -1231,54 +1248,88 @@ export const seedCoverLetters: CoverLetter[] = [
 
 // Events are per-application in the API; handlers synthesize a plausible
 // timeline from the application record and append on PATCH/POST.
+function appliedEvent(
+  application: Application,
+  baseId: number,
+): ApplicationEvent | null {
+  if (application.appliedAt === null) {
+    return null;
+  }
+  return {
+    id: baseId + 1,
+    kind: 'status_changed',
+    payload: { from: 'saved', to: 'applied' },
+    createdAt: `${application.appliedAt}T12:00:00.000Z`,
+  };
+}
+
+function pipelineEvent(
+  application: Application,
+  baseId: number,
+): ApplicationEvent | null {
+  if (application.status === 'saved' || application.status === 'applied') {
+    return null;
+  }
+  return {
+    id: baseId + 2,
+    kind: 'status_changed',
+    payload: {
+      from: application.appliedAt === null ? 'saved' : 'applied',
+      to: application.status,
+    },
+    createdAt: application.statusChangedAt,
+  };
+}
+
+function followUpEvent(
+  application: Application,
+  baseId: number,
+): ApplicationEvent | null {
+  if (application.followUpAt === null) {
+    return null;
+  }
+  return {
+    id: baseId + 3,
+    kind: 'follow_up_set',
+    payload: { at: application.followUpAt },
+    createdAt: application.statusChangedAt,
+  };
+}
+
+function noteEvent(
+  application: Application,
+  baseId: number,
+): ApplicationEvent | null {
+  if (application.notes === null) {
+    return null;
+  }
+  return {
+    id: baseId + 4,
+    kind: 'note_added',
+    payload: {},
+    createdAt: application.statusChangedAt,
+  };
+}
+
 export function eventsForApplication(
   application: Application,
   baseId: number,
 ): ApplicationEvent[] {
-  const events: ApplicationEvent[] = [
+  const events: (ApplicationEvent | null)[] = [
     {
       id: baseId,
       kind: 'created',
       payload: { status: 'saved' },
       createdAt: application.createdAt,
     },
+    appliedEvent(application, baseId),
+    pipelineEvent(application, baseId),
+    followUpEvent(application, baseId),
+    noteEvent(application, baseId),
   ];
-  if (application.appliedAt !== null) {
-    events.push({
-      id: baseId + 1,
-      kind: 'status_changed',
-      payload: { from: 'saved', to: 'applied' },
-      createdAt: `${application.appliedAt}T12:00:00.000Z`,
-    });
-  }
-  if (application.status !== 'saved' && application.status !== 'applied') {
-    events.push({
-      id: baseId + 2,
-      kind: 'status_changed',
-      payload: {
-        from: application.appliedAt === null ? 'saved' : 'applied',
-        to: application.status,
-      },
-      createdAt: application.statusChangedAt,
-    });
-  }
-  if (application.followUpAt !== null) {
-    events.push({
-      id: baseId + 3,
-      kind: 'follow_up_set',
-      payload: { at: application.followUpAt },
-      createdAt: application.statusChangedAt,
-    });
-  }
-  if (application.notes !== null) {
-    events.push({
-      id: baseId + 4,
-      kind: 'note_added',
-      payload: {},
-      createdAt: application.statusChangedAt,
-    });
-  }
-  return events.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return events
+    .filter((event): event is ApplicationEvent => event !== null)
+    .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 export const seedIngestionRuns: IngestionRun[] = [
@@ -1364,7 +1415,7 @@ export const seedApplyRuns: ApplyRun[] = [
         label: 'First name',
         options: [],
         required: true,
-        section: 'Personal information',
+        section: RESUME_SECTION_PERSONAL,
       },
       {
         key: 'last_name',
@@ -1372,7 +1423,7 @@ export const seedApplyRuns: ApplyRun[] = [
         label: 'Last name',
         options: [],
         required: true,
-        section: 'Personal information',
+        section: RESUME_SECTION_PERSONAL,
       },
       {
         key: 'email',
@@ -1380,7 +1431,7 @@ export const seedApplyRuns: ApplyRun[] = [
         label: 'Email',
         options: [],
         required: true,
-        section: 'Personal information',
+        section: RESUME_SECTION_PERSONAL,
       },
       {
         key: 'phone',
@@ -1388,7 +1439,7 @@ export const seedApplyRuns: ApplyRun[] = [
         label: 'Phone',
         options: [],
         required: false,
-        section: 'Personal information',
+        section: RESUME_SECTION_PERSONAL,
       },
       {
         key: 'work_authorization',
@@ -1442,8 +1493,8 @@ export const seedApplyRuns: ApplyRun[] = [
     proposedAnswers: {
       first_name: { value: 'Cassio', source: 'resume', confidence: 0.9 },
       last_name: { value: 'Sousa', source: 'resume', confidence: 0.9 },
-      email: { value: 'cassio@example.com', source: 'fact', confidence: 1 },
-      phone: { value: '+55 71 99999-0000', source: 'fact', confidence: 1 },
+      email: { value: PERSON_EMAIL, source: 'fact', confidence: 1 },
+      phone: { value: PERSON_PHONE, source: 'fact', confidence: 1 },
       work_authorization: { value: 'Yes', source: 'fact', confidence: 1 },
       requires_sponsorship: { value: 'No', source: 'fact', confidence: 1 },
       resume: { value: 'resume.txt', source: 'resume', confidence: 1 },
@@ -1465,8 +1516,8 @@ export const seedApplyRuns: ApplyRun[] = [
       },
     },
     artifacts: {
-      'resume.txt': { contentType: 'text/plain' },
-      'cover_letter.txt': { contentType: 'text/plain' },
+      'resume.txt': { contentType: CONTENT_TYPE_TEXT_PLAIN },
+      'cover_letter.txt': { contentType: CONTENT_TYPE_TEXT_PLAIN },
     },
     result: null,
     error: null,
@@ -1529,7 +1580,7 @@ export const seedApplyRuns: ApplyRun[] = [
         label: 'Nome completo',
         options: [],
         required: true,
-        section: 'Dados pessoais',
+        section: RESUME_SECTION_PERSONAL_PT,
       },
       {
         key: 'email',
@@ -1537,7 +1588,7 @@ export const seedApplyRuns: ApplyRun[] = [
         label: 'E-mail',
         options: [],
         required: true,
-        section: 'Dados pessoais',
+        section: RESUME_SECTION_PERSONAL_PT,
       },
       {
         key: 'phone',
@@ -1545,13 +1596,13 @@ export const seedApplyRuns: ApplyRun[] = [
         label: 'Telefone',
         options: [],
         required: false,
-        section: 'Dados pessoais',
+        section: RESUME_SECTION_PERSONAL_PT,
       },
     ],
     proposedAnswers: {
-      full_name: { value: 'Cassio Sousa', source: 'resume', confidence: 0.9 },
-      email: { value: 'cassio@example.com', source: 'fact', confidence: 1 },
-      phone: { value: '+55 71 99999-0000', source: 'fact', confidence: 1 },
+      full_name: { value: PERSON_NAME, source: 'resume', confidence: 0.9 },
+      email: { value: PERSON_EMAIL, source: 'fact', confidence: 1 },
+      phone: { value: PERSON_PHONE, source: 'fact', confidence: 1 },
     },
     artifacts: {},
     result: null,
@@ -1574,11 +1625,11 @@ export const seedApplyRuns: ApplyRun[] = [
         label: 'Email',
         options: [],
         required: true,
-        section: 'Personal information',
+        section: RESUME_SECTION_PERSONAL,
       },
     ],
     proposedAnswers: {
-      email: { value: 'cassio@example.com', source: 'fact', confidence: 1 },
+      email: { value: PERSON_EMAIL, source: 'fact', confidence: 1 },
     },
     artifacts: {},
     result: { fillReport: { done: true, pageCount: 2, filled: 8, missed: 1 } },
@@ -1605,7 +1656,7 @@ export const genericApplyTemplate: Pick<
       label: 'First name',
       options: [],
       required: false,
-      section: 'Personal information',
+      section: RESUME_SECTION_PERSONAL,
     },
     {
       key: 'last_name',
@@ -1613,7 +1664,7 @@ export const genericApplyTemplate: Pick<
       label: 'Last name',
       options: [],
       required: false,
-      section: 'Personal information',
+      section: RESUME_SECTION_PERSONAL,
     },
     {
       key: 'full_name',
@@ -1621,7 +1672,7 @@ export const genericApplyTemplate: Pick<
       label: 'Full name',
       options: [],
       required: false,
-      section: 'Personal information',
+      section: RESUME_SECTION_PERSONAL,
     },
     {
       key: 'email',
@@ -1629,7 +1680,7 @@ export const genericApplyTemplate: Pick<
       label: 'Email address',
       options: [],
       required: false,
-      section: 'Personal information',
+      section: RESUME_SECTION_PERSONAL,
     },
     {
       key: 'phone',
@@ -1637,7 +1688,7 @@ export const genericApplyTemplate: Pick<
       label: 'Phone number',
       options: [],
       required: false,
-      section: 'Personal information',
+      section: RESUME_SECTION_PERSONAL,
     },
     {
       key: 'location',
@@ -1645,7 +1696,7 @@ export const genericApplyTemplate: Pick<
       label: 'City or location',
       options: [],
       required: false,
-      section: 'Personal information',
+      section: RESUME_SECTION_PERSONAL,
     },
     {
       key: 'linkedin',
@@ -1733,7 +1784,7 @@ export const genericApplyTemplate: Pick<
       label: 'Pronouns',
       options: [],
       required: false,
-      section: 'Equal opportunity',
+      section: RESUME_SECTION_EQUAL_OPPORTUNITY,
     },
     {
       key: 'gender',
@@ -1741,7 +1792,7 @@ export const genericApplyTemplate: Pick<
       label: 'Gender',
       options: [],
       required: false,
-      section: 'Equal opportunity',
+      section: RESUME_SECTION_EQUAL_OPPORTUNITY,
     },
     {
       key: 'ethnicity',
@@ -1749,7 +1800,7 @@ export const genericApplyTemplate: Pick<
       label: 'Ethnicity or race',
       options: [],
       required: false,
-      section: 'Equal opportunity',
+      section: RESUME_SECTION_EQUAL_OPPORTUNITY,
     },
     {
       key: 'veteran_status',
@@ -1757,7 +1808,7 @@ export const genericApplyTemplate: Pick<
       label: 'Veteran status',
       options: [],
       required: false,
-      section: 'Equal opportunity',
+      section: RESUME_SECTION_EQUAL_OPPORTUNITY,
     },
     {
       key: 'disability_status',
@@ -1765,7 +1816,7 @@ export const genericApplyTemplate: Pick<
       label: 'Disability status',
       options: [],
       required: false,
-      section: 'Equal opportunity',
+      section: RESUME_SECTION_EQUAL_OPPORTUNITY,
     },
     {
       key: 'why_us',
@@ -1785,11 +1836,11 @@ export const genericApplyTemplate: Pick<
     },
   ],
   proposedAnswers: {
-    full_name: { value: 'Cassio Sousa', source: 'resume', confidence: 0.9 },
+    full_name: { value: PERSON_NAME, source: 'resume', confidence: 0.9 },
     first_name: { value: 'Cassio', source: 'resume', confidence: 0.9 },
     last_name: { value: 'Sousa', source: 'resume', confidence: 0.9 },
-    email: { value: 'cassio@example.com', source: 'fact', confidence: 0.8 },
-    phone: { value: '+55 71 99999-0000', source: 'fact', confidence: 0.8 },
+    email: { value: PERSON_EMAIL, source: 'fact', confidence: 0.8 },
+    phone: { value: PERSON_PHONE, source: 'fact', confidence: 0.8 },
     location: { value: 'Salvador, Brazil', source: 'resume', confidence: 0.9 },
     linkedin: {
       value: 'https://linkedin.com/in/cassiosousa',
@@ -1823,8 +1874,8 @@ export const genericApplyTemplate: Pick<
     },
   },
   artifacts: {
-    'resume.txt': { contentType: 'text/plain' },
-    'cover_letter.txt': { contentType: 'text/plain' },
+    'resume.txt': { contentType: CONTENT_TYPE_TEXT_PLAIN },
+    'cover_letter.txt': { contentType: CONTENT_TYPE_TEXT_PLAIN },
   },
 };
 
@@ -1834,11 +1885,11 @@ export const seedApplyArtifacts: Record<
   { contentType: string; text: string }
 > = {
   '1:resume.txt': {
-    contentType: 'text/plain',
+    contentType: CONTENT_TYPE_TEXT_PLAIN,
     text: 'Cassio Sousa\nSenior Frontend Engineer\n\nSUMMARY\n\nBuilds fast, accessible web apps.\n\nEXPERIENCE\n\nSenior Frontend Engineer - Vetta Bank\n- Led migration to React 19\n',
   },
   '1:cover_letter.txt': {
-    contentType: 'text/plain',
+    contentType: CONTENT_TYPE_TEXT_PLAIN,
     text: 'Dear Waymark team,\n\nI am excited to apply for the Junior Frontend Developer role.\n\nCassio',
   },
 };

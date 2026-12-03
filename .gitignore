@@ -57,3 +57,8 @@ dist/
 # agent context runtime state
 .agents/context/.runtime/
 .devin/config.local.json
+
+# local lint/audit scratch reports - never commit
+/eslint-*.txt
+/eslint-report.json
+/nul

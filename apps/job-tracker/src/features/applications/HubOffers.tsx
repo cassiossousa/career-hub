@@ -1,6 +1,7 @@
 import { Chip, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
+import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useApplicationOffers,
@@ -16,7 +17,6 @@ import {
 } from '../../services/types/offer';
 import {
   AddItemButton,
-  EnumSelectField,
   FieldRow,
   ItemCard,
   ItemDeleteButton,

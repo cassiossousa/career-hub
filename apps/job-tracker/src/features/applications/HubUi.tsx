@@ -144,8 +144,6 @@ export function AddItemButton({
   );
 }
 
-export { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
-
 /** Responsive row wrapper for form fields. */
 export function FieldRow({ children }: { children: ReactNode }) {
   return (

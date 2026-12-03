@@ -1,6 +1,6 @@
 import { ToggleChip } from '@career-hub/ui/components';
 import { Button, Grid, Stack, Typography } from '@mui/material';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import {
@@ -14,15 +14,117 @@ import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
 import { useRankJobs } from '../../services/api/match';
 import { hasExplicitSalaryRange } from '../../services/jobMeta';
+import type { Job } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
 import { JobDuplicates } from './JobDuplicates';
 
 /** /api/match/rank accepts at most 200 job ids per call. */
 const RANK_JOB_LIMIT = 200;
 
-export function JobList() {
-  const navigate = useNavigate();
+function useJobRanking(filteredJobs: Job[] | undefined) {
+  const [rankByMatch, setRankByMatch] = useState(false);
+  const rankIds = (filteredJobs?.map((job) => job.id) ?? []).slice(
+    0,
+    RANK_JOB_LIMIT,
+  );
+  const rankQuery = useRankJobs(rankIds, {}, { enabled: rankIds.length > 0 });
+  const scoreByJobId = useMemo(
+    () =>
+      new Map(
+        rankQuery.data?.results.map((entry) => [
+          entry.jobId,
+          entry.result.score,
+        ]) ?? [],
+      ),
+    [rankQuery.data],
+  );
+  const shownJobs = useMemo(() => {
+    if (!rankByMatch || scoreByJobId.size === 0 || filteredJobs === undefined) {
+      return filteredJobs;
+    }
+    return filteredJobs.toSorted(
+      (a, b) =>
+        (scoreByJobId.get(b.id) ?? -1) - (scoreByJobId.get(a.id) ?? -1) ||
+        a.id - b.id,
+    );
+  }, [rankByMatch, scoreByJobId, filteredJobs]);
+  return { scoreByJobId, rankByMatch, setRankByMatch, shownJobs };
+}
+
+interface JobListToolbarProps {
+  count: number;
+  trackedOnly: boolean;
+  salaryRangeOnly: boolean;
+  rankByMatch: boolean;
+  onToggleTracked: () => void;
+  onToggleSalary: () => void;
+  onToggleRank: () => void;
+}
+
+function JobListToolbar({
+  count,
+  trackedOnly,
+  salaryRangeOnly,
+  rankByMatch,
+  onToggleTracked,
+  onToggleSalary,
+  onToggleRank,
+}: JobListToolbarProps) {
   const { messages } = useTranslation();
+  return (
+    <Stack
+      direction="row"
+      sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
+    >
+      <Typography component="h2" variant="h6">
+        {messages.jobs.title} ({count})
+      </Typography>
+      <ToggleChip
+        label={messages.jobs.trackedOnly}
+        active={trackedOnly}
+        onToggle={onToggleTracked}
+      />
+      <ToggleChip
+        label={messages.jobs.salaryRangeOnly}
+        active={salaryRangeOnly}
+        onToggle={onToggleSalary}
+      />
+      <ToggleChip
+        label={messages.jobs.rankByMatch}
+        active={rankByMatch}
+        onToggle={onToggleRank}
+      />
+    </Stack>
+  );
+}
+
+function JobCardGrid({
+  jobs,
+  scoreByJobId,
+  onOpen,
+}: {
+  jobs: Job[];
+  scoreByJobId: Map<number, number>;
+  onOpen: (id: number) => void;
+}) {
+  return (
+    <Grid container spacing={2}>
+      {jobs.map((job) => (
+        <Grid size={{ xs: 12, md: 6 }} key={job.id}>
+          <JobCard
+            job={job}
+            matchScore={scoreByJobId.get(job.id)}
+            onClick={() => {
+              onOpen(job.id);
+            }}
+          />
+        </Grid>
+      ))}
+    </Grid>
+  );
+}
+
+function useJobListQuery() {
   const {
     level,
     location,
@@ -54,12 +156,26 @@ export function JobList() {
   });
 
   const visibleJobs = useVisibleJobs(jobsQuery.data?.jobs, search);
+  return {
+    jobsQuery,
+    baseJobs: visibleJobs ?? jobsQuery.data?.jobs,
+    hasActiveFilters,
+    resetFilters,
+  };
+}
+
+function useNarrowingFilters() {
   const [trackedOnly, setTrackedOnly] = useState(false);
   const [salaryRangeOnly, setSalaryRangeOnly] = useState(false);
-  const [rankByMatch, setRankByMatch] = useState(false);
+  return { trackedOnly, setTrackedOnly, salaryRangeOnly, setSalaryRangeOnly };
+}
 
-  const baseJobs = visibleJobs ?? jobsQuery.data?.jobs;
-  const filteredJobs = useMemo(
+function useFilteredJobs(
+  baseJobs: Job[] | undefined,
+  trackedOnly: boolean,
+  salaryRangeOnly: boolean,
+) {
+  return useMemo(
     () =>
       baseJobs?.filter(
         (job) =>
@@ -68,51 +184,110 @@ export function JobList() {
       ),
     [baseJobs, salaryRangeOnly, trackedOnly],
   );
-  const rankIds = (filteredJobs?.map((job) => job.id) ?? []).slice(
-    0,
-    RANK_JOB_LIMIT,
-  );
-  const rankQuery = useRankJobs(rankIds, {}, { enabled: rankIds.length > 0 });
-  const scoreByJobId = useMemo(
-    () =>
-      new Map(
-        rankQuery.data?.results.map((entry) => [
-          entry.jobId,
-          entry.result.score,
-        ]) ?? [],
-      ),
-    [rankQuery.data],
-  );
-  const shownJobs = useMemo(() => {
-    if (!rankByMatch || scoreByJobId.size === 0 || filteredJobs === undefined) {
-      return filteredJobs;
-    }
-    return filteredJobs.toSorted(
-      (a, b) =>
-        (scoreByJobId.get(b.id) ?? -1) - (scoreByJobId.get(a.id) ?? -1) ||
-        a.id - b.id,
-    );
-  }, [rankByMatch, scoreByJobId, filteredJobs]);
+}
 
-  const hasNarrowingView = trackedOnly || salaryRangeOnly;
+function useJobListJobs() {
+  const query = useJobListQuery();
+  const narrowing = useNarrowingFilters();
+  const filteredJobs = useFilteredJobs(
+    query.baseJobs,
+    narrowing.trackedOnly,
+    narrowing.salaryRangeOnly,
+  );
+  const hasNarrowingView = narrowing.trackedOnly || narrowing.salaryRangeOnly;
   const clearViewFilters = () => {
-    resetFilters();
-    setTrackedOnly(false);
-    setSalaryRangeOnly(false);
+    query.resetFilters();
+    narrowing.setTrackedOnly(false);
+    narrowing.setSalaryRangeOnly(false);
   };
-  const emptyState =
-    hasActiveFilters || hasNarrowingView ? (
-      <EmptyState
-        title={messages.jobs.noJobsMatching}
-        action={
-          <Button variant="outlined" size="small" onClick={clearViewFilters}>
-            {messages.jobs.clearFilters}
-          </Button>
-        }
+
+  return {
+    jobsQuery: query.jobsQuery,
+    filteredJobs,
+    ...narrowing,
+    hasActiveFilters: query.hasActiveFilters,
+    hasNarrowingView,
+    clearViewFilters,
+  };
+}
+
+function JobsEmptyState({
+  filtered,
+  onClear,
+}: {
+  filtered: boolean;
+  onClear: () => void;
+}) {
+  const { messages } = useTranslation();
+  if (!filtered) {
+    return <EmptyState title={messages.jobs.noJobs} />;
+  }
+  return (
+    <EmptyState
+      title={messages.jobs.noJobsMatching}
+      action={
+        <Button variant="outlined" size="small" onClick={onClear}>
+          {messages.jobs.clearFilters}
+        </Button>
+      }
+    />
+  );
+}
+
+function JobResults({
+  shown,
+  list,
+  ranking,
+  emptyState,
+  onOpen,
+}: {
+  shown: Job[];
+  list: ReturnType<typeof useJobListJobs>;
+  ranking: ReturnType<typeof useJobRanking>;
+  emptyState: ReactNode;
+  onOpen: (id: number) => void;
+}) {
+  if (shown.length === 0) {
+    return <>{emptyState}</>;
+  }
+  return (
+    <Stack spacing={2}>
+      <JobListToolbar
+        count={shown.length}
+        trackedOnly={list.trackedOnly}
+        salaryRangeOnly={list.salaryRangeOnly}
+        rankByMatch={ranking.rankByMatch}
+        onToggleTracked={() => {
+          list.setTrackedOnly((current) => !current);
+        }}
+        onToggleSalary={() => {
+          list.setSalaryRangeOnly((current) => !current);
+        }}
+        onToggleRank={() => {
+          ranking.setRankByMatch((current) => !current);
+        }}
       />
-    ) : (
-      <EmptyState title={messages.jobs.noJobs} />
-    );
+      <JobCardGrid
+        jobs={shown}
+        scoreByJobId={ranking.scoreByJobId}
+        onOpen={onOpen}
+      />
+      <JobDuplicates />
+    </Stack>
+  );
+}
+
+export function JobList() {
+  const navigate = useNavigate();
+  const { messages } = useTranslation();
+  const list = useJobListJobs();
+  const ranking = useJobRanking(list.filteredJobs);
+  const emptyState = (
+    <JobsEmptyState
+      filtered={list.hasActiveFilters || list.hasNarrowingView}
+      onClear={list.clearViewFilters}
+    />
+  );
 
   return (
     <Stack spacing={2}>
@@ -121,64 +296,23 @@ export function JobList() {
       </Typography>
       <FilterBar />
       <QueryGate
-        query={jobsQuery}
+        query={list.jobsQuery}
         subject={messages.jobs.title}
         isEmpty={(page) => page.jobs.length === 0}
         empty={emptyState}
         loading={<SkeletonGrid variant="card" count={6} />}
       >
-        {() => {
-          const shown = shownJobs ?? [];
-          return shown.length === 0 ? (
-            emptyState
-          ) : (
-            <Stack spacing={2}>
-              <Stack
-                direction="row"
-                sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
-              >
-                <Typography component="h2" variant="h6">
-                  {messages.jobs.title} ({shown.length})
-                </Typography>
-                <ToggleChip
-                  label={messages.jobs.trackedOnly}
-                  active={trackedOnly}
-                  onToggle={() => {
-                    setTrackedOnly((current) => !current);
-                  }}
-                />
-                <ToggleChip
-                  label={messages.jobs.salaryRangeOnly}
-                  active={salaryRangeOnly}
-                  onToggle={() => {
-                    setSalaryRangeOnly((current) => !current);
-                  }}
-                />
-                <ToggleChip
-                  label={messages.jobs.rankByMatch}
-                  active={rankByMatch}
-                  onToggle={() => {
-                    setRankByMatch((current) => !current);
-                  }}
-                />
-              </Stack>
-              <Grid container spacing={2}>
-                {shown.map((job) => (
-                  <Grid size={{ xs: 12, md: 6 }} key={job.id}>
-                    <JobCard
-                      job={job}
-                      matchScore={scoreByJobId.get(job.id)}
-                      onClick={() => {
-                        void navigate(routePaths.jobDetail(job.id.toString()));
-                      }}
-                    />
-                  </Grid>
-                ))}
-              </Grid>
-              <JobDuplicates />
-            </Stack>
-          );
-        }}
+        {() => (
+          <JobResults
+            shown={ranking.shownJobs ?? []}
+            list={list}
+            ranking={ranking}
+            emptyState={emptyState}
+            onOpen={(id) => {
+              void navigate(routePaths.jobDetail(id.toString()));
+            }}
+          />
+        )}
       </QueryGate>
     </Stack>
   );

@@ -44,16 +44,213 @@ function isFollowUpOverdue(application: Application): boolean {
   );
 }
 
-export function ApplicationTable({
-  applications,
-  selected,
-  titleFor,
-  summaryForJob,
+function SelectCell({
+  checked,
+  ariaLabel,
+  onToggle,
+}: {
+  checked: boolean;
+  ariaLabel: string;
+  onToggle: () => void;
+}) {
+  return (
+    <TableCell padding="checkbox">
+      <Checkbox
+        checked={checked}
+        onChange={onToggle}
+        slotProps={{ input: { 'aria-label': ariaLabel } }}
+      />
+    </TableCell>
+  );
+}
+
+function TitleCell({
+  applicationId,
+  title,
+}: {
+  applicationId: number;
+  title: string;
+}) {
+  return (
+    <TableCell>
+      <ApplicationDetailLink
+        applicationId={applicationId}
+        variant="body2"
+        sx={{ fontWeight: 500 }}
+      >
+        {title}
+      </ApplicationDetailLink>
+    </TableCell>
+  );
+}
+
+function CompanyCell({
+  jobId,
+  summary,
+}: {
+  jobId: number;
+  summary: JobSummary | null;
+}) {
+  const { messages } = useTranslation();
+  return (
+    <TableCell>
+      <JobDetailLink jobId={jobId} variant="body2">
+        {summary?.company ??
+          interpolate(messages.applications.jobFallback, {
+            id: String(jobId),
+          })}
+      </JobDetailLink>
+    </TableCell>
+  );
+}
+
+function formatDate(value: string | null, locale: string): string {
+  return value === null
+    ? EMPTY_CELL
+    : new Date(value).toLocaleDateString(locale);
+}
+
+function DateCell({
+  value,
+  locale,
+  overdue,
+}: {
+  value: string | null;
+  locale: string;
+  overdue?: boolean;
+}) {
+  return (
+    <TableCell>
+      <Typography
+        variant="body2"
+        color={overdue === true ? 'warning.main' : 'text.primary'}
+      >
+        {formatDate(value, locale)}
+      </Typography>
+    </TableCell>
+  );
+}
+
+function NotesCell({ notes }: { notes: string | null }) {
+  return (
+    <TableCell sx={{ maxWidth: 220 }}>
+      <Typography variant="body2" color="text.secondary" noWrap>
+        {notes ?? EMPTY_CELL}
+      </Typography>
+    </TableCell>
+  );
+}
+
+function MoveToCell({
+  application,
+  onRequestAdvance,
+}: {
+  application: Application;
+  onRequestAdvance: (
+    application: Application,
+    target: ApplicationStatus,
+  ) => void;
+}) {
+  return (
+    <TableCell>
+      <ApplicationStatusSelect
+        value={application.status}
+        sx={{ minWidth: 130 }}
+        onChange={(status) => {
+          onRequestAdvance(application, status);
+        }}
+      />
+    </TableCell>
+  );
+}
+
+function TableHeader({
+  allSelected,
+  someSelected,
+  onToggleAll,
+}: {
+  allSelected: boolean;
+  someSelected: boolean;
+  onToggleAll: () => void;
+}) {
+  const { messages } = useTranslation();
+  return (
+    <TableHead>
+      <TableRow>
+        <TableCell padding="checkbox">
+          <Checkbox
+            checked={allSelected}
+            indeterminate={someSelected && !allSelected}
+            onChange={onToggleAll}
+            slotProps={{
+              input: { 'aria-label': messages.applications.selectAll },
+            }}
+          />
+        </TableCell>
+        <TableCell>{messages.applications.jobColumn}</TableCell>
+        <TableCell>{messages.applications.company}</TableCell>
+        <TableCell>{messages.applications.statusLabel}</TableCell>
+        <TableCell>{messages.applications.appliedAt}</TableCell>
+        <TableCell>{messages.applications.followUp}</TableCell>
+        <TableCell>{messages.applications.statusChangedAt}</TableCell>
+        <TableCell>{messages.applications.notes}</TableCell>
+        <TableCell>{messages.applications.moveTo}</TableCell>
+      </TableRow>
+    </TableHead>
+  );
+}
+
+interface ApplicationTableRowProps {
+  application: Application;
+  title: string;
+  summary: JobSummary | null;
+  rowSelected: boolean;
+  onToggleSelect: () => void;
+  onRequestAdvance: (
+    application: Application,
+    target: ApplicationStatus,
+  ) => void;
+}
+
+function ApplicationTableRow({
+  application: app,
+  title,
+  summary,
+  rowSelected,
   onToggleSelect,
   onRequestAdvance,
-}: ApplicationTableProps) {
+}: ApplicationTableRowProps) {
   const { locale, messages } = useTranslation();
+  return (
+    <TableRow hover selected={rowSelected}>
+      <SelectCell
+        checked={rowSelected}
+        ariaLabel={interpolate(messages.applications.selectRow, { title })}
+        onToggle={onToggleSelect}
+      />
+      <TitleCell applicationId={app.id} title={title} />
+      <CompanyCell jobId={app.jobId} summary={summary} />
+      <TableCell>
+        <ApplicationStatusChip status={app.status} />
+      </TableCell>
+      <DateCell value={app.appliedAt} locale={locale} />
+      <DateCell
+        value={app.followUpAt}
+        locale={locale}
+        overdue={isFollowUpOverdue(app)}
+      />
+      <DateCell value={app.statusChangedAt} locale={locale} />
+      <NotesCell notes={app.notes} />
+      <MoveToCell application={app} onRequestAdvance={onRequestAdvance} />
+    </TableRow>
+  );
+}
 
+function tableSelection(
+  applications: Application[],
+  selected: ReadonlySet<number>,
+  onToggleSelect: (id: number) => void,
+) {
   const allSelected =
     applications.length > 0 &&
     applications.every((app) => selected.has(app.id));
@@ -66,114 +263,41 @@ export function ApplicationTable({
       }
     }
   };
+  return { allSelected, someSelected, toggleAll };
+}
+
+export function ApplicationTable({
+  applications,
+  selected,
+  titleFor,
+  summaryForJob,
+  onToggleSelect,
+  onRequestAdvance,
+}: ApplicationTableProps) {
+  const selection = tableSelection(applications, selected, onToggleSelect);
 
   return (
     <TableContainer sx={{ maxHeight: '70vh' }}>
       <Table stickyHeader size="small" sx={{ minWidth: 980 }}>
-        <TableHead>
-          <TableRow>
-            <TableCell padding="checkbox">
-              <Checkbox
-                checked={allSelected}
-                indeterminate={someSelected && !allSelected}
-                onChange={toggleAll}
-                slotProps={{
-                  input: { 'aria-label': messages.applications.selectAll },
-                }}
-              />
-            </TableCell>
-            <TableCell>{messages.applications.jobColumn}</TableCell>
-            <TableCell>{messages.applications.company}</TableCell>
-            <TableCell>{messages.applications.statusLabel}</TableCell>
-            <TableCell>{messages.applications.appliedAt}</TableCell>
-            <TableCell>{messages.applications.followUp}</TableCell>
-            <TableCell>{messages.applications.statusChangedAt}</TableCell>
-            <TableCell>{messages.applications.notes}</TableCell>
-            <TableCell>{messages.applications.moveTo}</TableCell>
-          </TableRow>
-        </TableHead>
+        <TableHeader
+          allSelected={selection.allSelected}
+          someSelected={selection.someSelected}
+          onToggleAll={selection.toggleAll}
+        />
         <TableBody>
-          {applications.map((app) => {
-            const title = titleFor(app);
-            const summary = summaryForJob(app.jobId);
-            const overdue = isFollowUpOverdue(app);
-            return (
-              <TableRow key={app.id} hover selected={selected.has(app.id)}>
-                <TableCell padding="checkbox">
-                  <Checkbox
-                    checked={selected.has(app.id)}
-                    onChange={() => {
-                      onToggleSelect(app.id);
-                    }}
-                    slotProps={{
-                      input: {
-                        'aria-label': interpolate(
-                          messages.applications.selectRow,
-                          { title },
-                        ),
-                      },
-                    }}
-                  />
-                </TableCell>
-                <TableCell>
-                  <ApplicationDetailLink
-                    applicationId={app.id}
-                    variant="body2"
-                    sx={{ fontWeight: 500 }}
-                  >
-                    {title}
-                  </ApplicationDetailLink>
-                </TableCell>
-                <TableCell>
-                  <JobDetailLink jobId={app.jobId} variant="body2">
-                    {summary?.company ??
-                      interpolate(messages.applications.jobFallback, {
-                        id: String(app.jobId),
-                      })}
-                  </JobDetailLink>
-                </TableCell>
-                <TableCell>
-                  <ApplicationStatusChip status={app.status} />
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body2">
-                    {app.appliedAt === null
-                      ? EMPTY_CELL
-                      : new Date(app.appliedAt).toLocaleDateString(locale)}
-                  </Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography
-                    variant="body2"
-                    color={overdue ? 'warning.main' : 'text.primary'}
-                  >
-                    {app.followUpAt === null
-                      ? EMPTY_CELL
-                      : new Date(app.followUpAt).toLocaleDateString(locale)}
-                  </Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body2">
-                    {new Date(app.statusChangedAt).toLocaleDateString(locale)}
-                  </Typography>
-                </TableCell>
-                <TableCell sx={{ maxWidth: 220 }}>
-                  <Typography variant="body2" color="text.secondary" noWrap>
-                    {app.notes ?? EMPTY_CELL}
-                  </Typography>
-                </TableCell>
-                <TableCell>
-                  <ApplicationStatusSelect
-                    value={app.status}
-                    sx={{ minWidth: 130 }}
-                    onChange={(status) => {
-                      onRequestAdvance(app, status);
-                    }}
-                  />
-                </TableCell>
-              </TableRow>
-            );
-          })}
+          {applications.map((app) => (
+            <ApplicationTableRow
+              key={app.id}
+              application={app}
+              title={titleFor(app)}
+              summary={summaryForJob(app.jobId)}
+              rowSelected={selected.has(app.id)}
+              onToggleSelect={() => {
+                onToggleSelect(app.id);
+              }}
+              onRequestAdvance={onRequestAdvance}
+            />
+          ))}
         </TableBody>
       </Table>
     </TableContainer>

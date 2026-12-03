@@ -10,6 +10,7 @@ import {
   InputLabel,
   MenuItem,
   Select,
+  type SelectChangeEvent,
   Stack,
   Switch,
   TextField,
@@ -22,7 +23,9 @@ import {
   JOB_AREAS,
   JOB_LEVELS,
   JOB_SOURCES,
+  type Job,
   type JobArea,
+  type JobCreate,
   type JobLevel,
   type JobSource,
 } from '../../services/types/job';
@@ -42,262 +45,413 @@ const INITIAL_FORM = {
   salaryMax: '',
 };
 
+type ManualJobFormState = typeof INITIAL_FORM;
+
 const FORM_ID = 'manual-job-form';
 
-export function ManualJobForm() {
+function jobCreatePayload(form: ManualJobFormState): JobCreate {
+  return {
+    source: form.source,
+    url: form.url,
+    title: form.title,
+    company: form.company,
+    location: form.location,
+    area: form.area,
+    level: form.level,
+    description: form.description,
+    remote: form.remote,
+    salaryMin: form.salaryMin ? parseInt(form.salaryMin, 10) : undefined,
+    salaryMax: form.salaryMax ? parseInt(form.salaryMax, 10) : undefined,
+  };
+}
+
+function hasDuplicateJob(
+  jobs: Job[] | undefined,
+  title: string,
+  company: string,
+): boolean {
+  const normalizedTitle = title.trim().toLowerCase();
+  const normalizedCompany = company.trim().toLowerCase();
+  if (normalizedTitle === '' || normalizedCompany === '') return false;
+  return (jobs ?? []).some(
+    (job) =>
+      job.title.trim().toLowerCase() === normalizedTitle &&
+      job.company.trim().toLowerCase() === normalizedCompany,
+  );
+}
+
+function salaryNumbers(form: ManualJobFormState) {
+  const min = form.salaryMin ? Number(form.salaryMin) : null;
+  const max = form.salaryMax ? Number(form.salaryMax) : null;
+  return { min, max, invalid: min !== null && max !== null && min > max };
+}
+
+function useManualJobForm() {
   const { messages } = useTranslation();
   const { isManualJobFormOpen, closeManualJobForm } = useUIStore();
   const { mutate: createJob, isPending } = useCreateJob();
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const jobsQuery = useJobs();
-  const areaLabelId = useId();
-  const levelLabelId = useId();
-  const sourceLabelId = useId();
 
-  const salaryMin = formData.salaryMin ? Number(formData.salaryMin) : null;
-  const salaryMax = formData.salaryMax ? Number(formData.salaryMax) : null;
-  const salaryInvalid =
-    salaryMin !== null && salaryMax !== null && salaryMin > salaryMax;
+  const update = (patch: Partial<ManualJobFormState>) => {
+    setFormData((prev) => ({ ...prev, ...patch }));
+  };
 
-  const normalizedTitle = formData.title.trim().toLowerCase();
-  const normalizedCompany = formData.company.trim().toLowerCase();
-  const hasDuplicate =
-    normalizedTitle !== '' &&
-    normalizedCompany !== '' &&
-    (jobsQuery.data?.jobs ?? []).some(
-      (job) =>
-        job.title.trim().toLowerCase() === normalizedTitle &&
-        job.company.trim().toLowerCase() === normalizedCompany,
-    );
+  const salary = salaryNumbers(formData);
+  const hasDuplicate = hasDuplicateJob(
+    jobsQuery.data?.jobs,
+    formData.title,
+    formData.company,
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (salaryInvalid) return;
+    if (salary.invalid) return;
     setSubmitError(null);
-    createJob(
-      {
-        source: formData.source,
-        url: formData.url,
-        title: formData.title,
-        company: formData.company,
-        location: formData.location,
-        area: formData.area,
-        level: formData.level,
-        description: formData.description,
-        remote: formData.remote,
-        salaryMin: formData.salaryMin
-          ? parseInt(formData.salaryMin, 10)
-          : undefined,
-        salaryMax: formData.salaryMax
-          ? parseInt(formData.salaryMax, 10)
-          : undefined,
+    createJob(jobCreatePayload(formData), {
+      onSuccess: () => {
+        closeManualJobForm();
+        setFormData(INITIAL_FORM);
       },
-      {
-        onSuccess: () => {
-          closeManualJobForm();
-          setFormData(INITIAL_FORM);
-        },
-        onError: (error) => {
-          setSubmitError(
-            isApiError(error) ? error.message : messages.common.error,
-          );
-        },
+      onError: (error) => {
+        setSubmitError(
+          isApiError(error) ? error.message : messages.common.error,
+        );
       },
-    );
+    });
   };
+
+  return {
+    isManualJobFormOpen,
+    closeManualJobForm,
+    isPending,
+    formData,
+    update,
+    submitError,
+    hasDuplicate,
+    salaryInvalid: salary.invalid,
+    handleSubmit,
+  };
+}
+
+interface JobTextInputProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  helperText?: string;
+  multiline?: boolean;
+  rows?: number;
+  type?: string;
+  autoComplete?: string;
+  error?: boolean;
+}
+
+function JobTextInput({
+  label,
+  value,
+  onChange,
+  required,
+  helperText,
+  multiline,
+  rows,
+  type,
+  autoComplete,
+  error,
+}: JobTextInputProps) {
+  return (
+    <TextField
+      label={label}
+      type={type}
+      autoComplete={autoComplete}
+      value={value}
+      onChange={(e) => {
+        onChange(e.target.value);
+      }}
+      required={required}
+      fullWidth
+      helperText={helperText}
+      multiline={multiline}
+      rows={rows}
+      error={error}
+    />
+  );
+}
+
+function JobSelectField<T extends string>({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  optionLabel,
+}: {
+  id: string;
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: readonly T[];
+  optionLabel: (option: T) => string;
+}) {
+  return (
+    <FormControl size="small" sx={{ minWidth: 160 }}>
+      <InputLabel id={id}>{label}</InputLabel>
+      <Select
+        labelId={id}
+        value={value}
+        label={label}
+        onChange={(e: SelectChangeEvent<T>) => {
+          onChange(e.target.value as T);
+        }}
+      >
+        {options.map((o) => (
+          <MenuItem key={o} value={o}>
+            {optionLabel(o)}
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+}
+
+interface JobFieldsProps {
+  form: ManualJobFormState;
+  update: (patch: Partial<ManualJobFormState>) => void;
+}
+
+function JobUrlTitleFields({ form, update }: JobFieldsProps) {
+  const { messages } = useTranslation();
+  const f = messages.manualJobForm;
+  return (
+    <>
+      <JobTextInput
+        label={f.url}
+        type="url"
+        autoComplete="url"
+        value={form.url}
+        onChange={(v) => {
+          update({ url: v });
+        }}
+        required
+        helperText={f.urlHint}
+      />
+      <JobTextInput
+        label={f.jobTitle}
+        autoComplete="organization-title"
+        value={form.title}
+        onChange={(v) => {
+          update({ title: v });
+        }}
+        required
+      />
+    </>
+  );
+}
+
+function JobCompanyLocationFields({ form, update }: JobFieldsProps) {
+  const { messages } = useTranslation();
+  const f = messages.manualJobForm;
+  return (
+    <>
+      <JobTextInput
+        label={f.company}
+        autoComplete="organization"
+        value={form.company}
+        onChange={(v) => {
+          update({ company: v });
+        }}
+        required
+      />
+      <JobTextInput
+        label={f.location}
+        autoComplete="address-level2"
+        value={form.location}
+        onChange={(v) => {
+          update({ location: v });
+        }}
+        required
+      />
+    </>
+  );
+}
+
+function JobSourceField({ form, update }: JobFieldsProps) {
+  const { messages } = useTranslation();
+  const sourceLabelId = useId();
+  return (
+    <JobSelectField
+      id={sourceLabelId}
+      label={messages.manualJobForm.source}
+      value={form.source}
+      onChange={(v) => {
+        update({ source: v });
+      }}
+      options={JOB_SOURCES}
+      optionLabel={(s) => messages.jobs.sources[s]}
+    />
+  );
+}
+
+function JobClassFields({ form, update }: JobFieldsProps) {
+  const { messages } = useTranslation();
+  const areaLabelId = useId();
+  const levelLabelId = useId();
+  return (
+    <>
+      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+        <JobSelectField
+          id={areaLabelId}
+          label={messages.dashboard.filterBar.area}
+          value={form.area}
+          onChange={(v) => {
+            update({ area: v });
+          }}
+          options={JOB_AREAS}
+          optionLabel={(a) => messages.jobs.areas[a]}
+        />
+        <JobSelectField
+          id={levelLabelId}
+          label={messages.dashboard.filterBar.level}
+          value={form.level}
+          onChange={(v) => {
+            update({ level: v });
+          }}
+          options={JOB_LEVELS}
+          optionLabel={(l) => messages.jobs.levels[l]}
+        />
+      </Stack>
+      <JobSourceField form={form} update={update} />
+    </>
+  );
+}
+
+function SalaryFields({
+  form,
+  update,
+  salaryInvalid,
+}: JobFieldsProps & { salaryInvalid: boolean }) {
+  const { messages } = useTranslation();
+  const f = messages.manualJobForm;
+  return (
+    <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+      <TextField
+        label={f.salaryMin}
+        type="number"
+        value={form.salaryMin}
+        onChange={(e) => {
+          update({ salaryMin: e.target.value });
+        }}
+        slotProps={{ htmlInput: { min: 0, inputMode: 'numeric' } }}
+        sx={{ minWidth: 150 }}
+      />
+      <TextField
+        label={f.salaryMax}
+        type="number"
+        value={form.salaryMax}
+        onChange={(e) => {
+          update({ salaryMax: e.target.value });
+        }}
+        error={salaryInvalid}
+        helperText={salaryInvalid ? f.salaryOrder : undefined}
+        slotProps={{ htmlInput: { min: 0, inputMode: 'numeric' } }}
+        sx={{ minWidth: 150 }}
+      />
+    </Stack>
+  );
+}
+
+function RemoteToggleField({ form, update }: JobFieldsProps) {
+  const { messages } = useTranslation();
+  return (
+    <FormControlLabel
+      control={
+        <Switch
+          checked={form.remote}
+          onChange={(e) => {
+            update({ remote: e.target.checked });
+          }}
+        />
+      }
+      label={messages.manualJobForm.remote}
+    />
+  );
+}
+
+type ManualJobFormHandle = ReturnType<typeof useManualJobForm>;
+
+function ManualJobFormFields({ form }: { form: ManualJobFormHandle }) {
+  const { messages } = useTranslation();
+  return (
+    <form id={FORM_ID} onSubmit={form.handleSubmit}>
+      <Stack spacing={2} sx={{ mt: 2 }}>
+        {form.submitError && <Alert severity="error">{form.submitError}</Alert>}
+        {form.hasDuplicate && (
+          <Alert severity="warning">
+            {messages.manualJobForm.duplicateWarning}
+          </Alert>
+        )}
+        <JobUrlTitleFields form={form.formData} update={form.update} />
+        <JobCompanyLocationFields form={form.formData} update={form.update} />
+        <JobClassFields form={form.formData} update={form.update} />
+        <JobTextInput
+          label={messages.manualJobForm.description}
+          value={form.formData.description}
+          onChange={(v) => {
+            form.update({ description: v });
+          }}
+          required
+          multiline
+          rows={4}
+        />
+        <SalaryFields
+          form={form.formData}
+          update={form.update}
+          salaryInvalid={form.salaryInvalid}
+        />
+        <RemoteToggleField form={form.formData} update={form.update} />
+      </Stack>
+    </form>
+  );
+}
+
+function ManualJobFormActions({ form }: { form: ManualJobFormHandle }) {
+  const { messages } = useTranslation();
+  return (
+    <DialogActions>
+      <Button onClick={form.closeManualJobForm}>
+        {messages.common.cancel}
+      </Button>
+      <Button
+        type="submit"
+        form={FORM_ID}
+        variant="contained"
+        disabled={form.isPending || form.salaryInvalid}
+      >
+        {form.isPending
+          ? messages.manualJobForm.submitting
+          : messages.manualJobForm.submit}
+      </Button>
+    </DialogActions>
+  );
+}
+
+export function ManualJobForm() {
+  const { messages } = useTranslation();
+  const form = useManualJobForm();
 
   return (
     <Dialog
-      open={isManualJobFormOpen}
-      onClose={closeManualJobForm}
+      open={form.isManualJobFormOpen}
+      onClose={form.closeManualJobForm}
       maxWidth="md"
       fullWidth
     >
       <DialogTitle>{messages.manualJobForm.title}</DialogTitle>
       <DialogContent>
-        <form id={FORM_ID} onSubmit={handleSubmit}>
-          <Stack spacing={2} sx={{ mt: 2 }}>
-            {submitError && <Alert severity="error">{submitError}</Alert>}
-            {hasDuplicate && (
-              <Alert severity="warning">
-                {messages.manualJobForm.duplicateWarning}
-              </Alert>
-            )}
-            <TextField
-              label={messages.manualJobForm.url}
-              type="url"
-              autoComplete="url"
-              value={formData.url}
-              onChange={(e) => {
-                setFormData({ ...formData, url: e.target.value });
-              }}
-              required
-              fullWidth
-              helperText={messages.manualJobForm.urlHint}
-            />
-            <TextField
-              label={messages.manualJobForm.jobTitle}
-              autoComplete="organization-title"
-              value={formData.title}
-              onChange={(e) => {
-                setFormData({ ...formData, title: e.target.value });
-              }}
-              required
-              fullWidth
-            />
-            <TextField
-              label={messages.manualJobForm.company}
-              autoComplete="organization"
-              value={formData.company}
-              onChange={(e) => {
-                setFormData({ ...formData, company: e.target.value });
-              }}
-              required
-              fullWidth
-            />
-            <TextField
-              label={messages.manualJobForm.location}
-              autoComplete="address-level2"
-              value={formData.location}
-              onChange={(e) => {
-                setFormData({ ...formData, location: e.target.value });
-              }}
-              required
-              fullWidth
-            />
-            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
-              <FormControl size="small" sx={{ minWidth: 160 }}>
-                <InputLabel id={areaLabelId}>
-                  {messages.dashboard.filterBar.area}
-                </InputLabel>
-                <Select
-                  labelId={areaLabelId}
-                  value={formData.area}
-                  label={messages.dashboard.filterBar.area}
-                  onChange={(e) => {
-                    setFormData({
-                      ...formData,
-                      area: e.target.value,
-                    });
-                  }}
-                >
-                  {JOB_AREAS.map((a) => (
-                    <MenuItem key={a} value={a}>
-                      {messages.jobs.areas[a]}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <FormControl size="small" sx={{ minWidth: 160 }}>
-                <InputLabel id={levelLabelId}>
-                  {messages.dashboard.filterBar.level}
-                </InputLabel>
-                <Select
-                  labelId={levelLabelId}
-                  value={formData.level}
-                  label={messages.dashboard.filterBar.level}
-                  onChange={(e) => {
-                    setFormData({
-                      ...formData,
-                      level: e.target.value,
-                    });
-                  }}
-                >
-                  {JOB_LEVELS.map((l) => (
-                    <MenuItem key={l} value={l}>
-                      {messages.jobs.levels[l]}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Stack>
-            <FormControl size="small" sx={{ minWidth: 200 }}>
-              <InputLabel id={sourceLabelId}>
-                {messages.manualJobForm.source}
-              </InputLabel>
-              <Select
-                labelId={sourceLabelId}
-                value={formData.source}
-                label={messages.manualJobForm.source}
-                onChange={(e) => {
-                  setFormData({
-                    ...formData,
-                    source: e.target.value,
-                  });
-                }}
-              >
-                {JOB_SOURCES.map((s) => (
-                  <MenuItem key={s} value={s}>
-                    {messages.jobs.sources[s]}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <TextField
-              label={messages.manualJobForm.description}
-              value={formData.description}
-              onChange={(e) => {
-                setFormData({ ...formData, description: e.target.value });
-              }}
-              required
-              fullWidth
-              multiline
-              rows={4}
-            />
-            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
-              <TextField
-                label={messages.manualJobForm.salaryMin}
-                type="number"
-                value={formData.salaryMin}
-                onChange={(e) => {
-                  setFormData({ ...formData, salaryMin: e.target.value });
-                }}
-                slotProps={{ htmlInput: { min: 0, inputMode: 'numeric' } }}
-                sx={{ minWidth: 150 }}
-              />
-              <TextField
-                label={messages.manualJobForm.salaryMax}
-                type="number"
-                value={formData.salaryMax}
-                onChange={(e) => {
-                  setFormData({ ...formData, salaryMax: e.target.value });
-                }}
-                error={salaryInvalid}
-                helperText={
-                  salaryInvalid ? messages.manualJobForm.salaryOrder : undefined
-                }
-                slotProps={{ htmlInput: { min: 0, inputMode: 'numeric' } }}
-                sx={{ minWidth: 150 }}
-              />
-            </Stack>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={formData.remote}
-                  onChange={(e) => {
-                    setFormData({ ...formData, remote: e.target.checked });
-                  }}
-                />
-              }
-              label={messages.manualJobForm.remote}
-            />
-          </Stack>
-        </form>
+        <ManualJobFormFields form={form} />
       </DialogContent>
-      <DialogActions>
-        <Button onClick={closeManualJobForm}>{messages.common.cancel}</Button>
-        <Button
-          type="submit"
-          form={FORM_ID}
-          variant="contained"
-          disabled={isPending || salaryInvalid}
-        >
-          {isPending
-            ? messages.manualJobForm.submitting
-            : messages.manualJobForm.submit}
-        </Button>
-      </DialogActions>
+      <ManualJobFormActions form={form} />
     </Dialog>
   );
 }

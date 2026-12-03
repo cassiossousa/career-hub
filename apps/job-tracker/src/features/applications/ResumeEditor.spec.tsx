@@ -69,7 +69,7 @@ describe('ResumeEditor', () => {
       within(preview).getByRole('heading', { name: 'Experience' }),
     ).toBeInTheDocument();
     expect(
-      within(preview).getByText(/React | TypeScript | Design systems/),
+      within(preview).getByText('Frontend: React, TypeScript'),
     ).toBeInTheDocument();
     expect(
       within(preview).getByText(/Led migration to React/),

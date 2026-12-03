@@ -364,6 +364,34 @@ function PortfolioTabs({
   );
 }
 
+function PortfolioPreviewTab({
+  hidden,
+  previewDocument,
+  previewLabels,
+  printLabel,
+}: {
+  hidden: boolean;
+  previewDocument: Parameters<
+    typeof PortfolioPreviewPanel
+  >[0]['previewDocument'];
+  previewLabels: Parameters<typeof PortfolioPreviewPanel>[0]['previewLabels'];
+  printLabel: string;
+}) {
+  return (
+    <TabPanel
+      hidden={hidden}
+      panelId="portfolio-tab-preview"
+      sx={{ pt: 2, width: '100%', maxWidth: 840, mx: 'auto' }}
+    >
+      <PortfolioPreviewPanel
+        previewDocument={previewDocument}
+        previewLabels={previewLabels}
+        printLabel={printLabel}
+      />
+    </TabPanel>
+  );
+}
+
 export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
   const { messages } = useTranslation();
   const draft = useDocumentDraft(initial, true, true);
@@ -399,17 +427,12 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
           isPending={isPending}
         />
       </TabPanel>
-      <TabPanel
+      <PortfolioPreviewTab
         hidden={activeTab !== 1}
-        panelId="portfolio-tab-preview"
-        sx={{ pt: 2, width: '100%', maxWidth: 840, mx: 'auto' }}
-      >
-        <PortfolioPreviewPanel
-          previewDocument={previewDocument}
-          previewLabels={previewLabels}
-          printLabel={resumeMessages.preview.downloadPdf}
-        />
-      </TabPanel>
+        previewDocument={previewDocument}
+        previewLabels={previewLabels}
+        printLabel={resumeMessages.preview.downloadPdf}
+      />
     </Box>
   );
 }

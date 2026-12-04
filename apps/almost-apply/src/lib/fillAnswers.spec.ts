@@ -4,11 +4,25 @@ import {
   type FormField,
   installDomSpecLifecycle,
   makeActiveFill,
+  testGrant,
 } from '../specHelpers';
 import type { ActiveFill } from './api';
+import type { FillPermit } from './boundary';
 import type { DomField } from './domFields';
+import * as fieldActions from './fieldActions';
 import { fillFields } from './fillAnswers';
 import type { FillFieldReport } from './types';
+
+// jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
+jest.mock('./fieldActions', () => {
+  const actual = jest.requireActual<typeof fieldActions>('./fieldActions');
+  return { ...actual, fillField: jest.fn(actual.fillField) };
+});
+// jscpd:ignore-end
+
+const fillFieldMock = fieldActions.fillField as jest.MockedFunction<
+  typeof fieldActions.fillField
+>;
 
 installDomSpecLifecycle();
 
@@ -22,10 +36,11 @@ function textField(label: string, key = ''): DomField {
 async function runFill(
   field: DomField,
   active: ActiveFill,
+  grant = testGrant(),
 ): Promise<{ filled: FillFieldReport[]; missed: FillFieldReport[] }> {
   const filled: FillFieldReport[] = [];
   const missed: FillFieldReport[] = [];
-  await fillFields([field], active, filled, missed);
+  await fillFields([field], { active, grant, filled, missed });
   return { filled, missed };
 }
 
@@ -93,5 +108,57 @@ describe('fillFields', () => {
     );
     expect((field.element as HTMLInputElement).value).toBe('Fixture Person');
     expect(missed).toEqual([]);
+  });
+
+  it('skips fields identified as the submit boundary', async () => {
+    const input = document.createElement('input');
+    input.setAttribute('aria-label', 'Submit application');
+    document.body.appendChild(input);
+    const field: DomField = {
+      element: input,
+      kind: 'text',
+      label: 'Submit application',
+      key: '',
+    };
+    const { filled, missed } = await runFill(
+      field,
+      activeFor({ slots: { email: 'a@b.c' } }),
+      testGrant({ labelPattern: 'submit' }),
+    );
+    expect(filled).toEqual([]);
+    expect(missed).toEqual([
+      {
+        key: 'Submit application',
+        label: 'Submit application',
+        reason: 'submit boundary',
+      },
+    ]);
+    expect(input.value).toBe('');
+  });
+
+  it('reports no fill authorization when the permit is forged', async () => {
+    const field = textField('E-mail');
+    const { missed } = await runFill(
+      field,
+      activeFor({ slots: { email: 'a@b.c' } }),
+      {
+        permit: { siteId: 'spec' } as FillPermit,
+        spec: { labelPattern: 'aa-none' },
+      },
+    );
+    expect((field.element as HTMLInputElement).value).toBe('');
+    expect(missed[0]?.reason).toBe('no fill authorization');
+  });
+
+  it('reports fill error when the DOM write fails', async () => {
+    const field = textField('E-mail');
+    fillFieldMock.mockResolvedValueOnce('failed');
+    const { missed } = await runFill(
+      field,
+      activeFor({ slots: { email: 'a@b.c' } }),
+    );
+    expect(missed).toEqual([
+      { key: 'E-mail', label: 'E-mail', reason: 'fill error' },
+    ]);
   });
 });

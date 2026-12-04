@@ -1,7 +1,9 @@
 /** @jest-environment jsdom */
+// jscpd:ignore-start - spec boilerplate (imports, jest.mock) must live in each spec file.
 import type { ActiveFill } from '../lib/api';
 import {
   type BrowserMock,
+  defaultSpecFor,
   driverReports,
   installCssEscape,
   makeActiveFill,
@@ -10,10 +12,12 @@ import {
   resetDriverSpecDom,
   restoreDriverSpecDom,
   type SentReport,
+  siteEntryFor,
 } from '../specHelpers';
 import { runSolidesFill } from './solides';
 
-// jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
+const CTX = { entry: siteEntryFor('solides'), spec: defaultSpecFor('solides') };
+
 jest.mock('wxt/browser', () => ({
   browser: {
     runtime: {
@@ -27,7 +31,6 @@ const sendMessage = browserMock.runtime.sendMessage;
 // jscpd:ignore-end
 
 const APPLY_URL = 'https://solides.example.com/curriculo?vacancyId=1';
-
 function fillFor(
   overrides: Partial<Parameters<typeof makeActiveFill>[0]> = {},
 ): ActiveFill {
@@ -102,7 +105,7 @@ beforeEach(() => {
 afterEach(restoreDriverSpecDom);
 
 async function drive(active: ActiveFill): Promise<void> {
-  const run = runSolidesFill(active);
+  const run = runSolidesFill(active, CTX);
   await jest.advanceTimersByTimeAsync(120_000);
   await run;
 }

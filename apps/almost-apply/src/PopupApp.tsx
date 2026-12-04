@@ -12,7 +12,7 @@ import { LoadingScreen, RunsView, SetupPrompt } from './RunViews';
 
 function useRuns() {
   const [runs, setRuns] = useState<ApplyRun[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [runError, setRunError] = useState<string | null>(null);
 
   const fetchRuns = useCallback(async () => {
     try {
@@ -20,9 +20,9 @@ function useRuns() {
       setRuns(
         data.runs.filter((run) => INTERESTING_RUN_STATUSES.has(run.status)),
       );
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setRunError(null);
+    } catch (error) {
+      setRunError(error instanceof Error ? error.message : String(error));
     }
   }, []);
 
@@ -37,7 +37,7 @@ function useRuns() {
     });
   }, [fetchRuns]);
 
-  return { runs, error, setError, refresh };
+  return { runs, error: runError, setError: setRunError, refresh };
 }
 
 function useRunActions(
@@ -60,8 +60,8 @@ function useRunActions(
         } else {
           await refresh();
         }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+      } catch (error) {
+        setError(error instanceof Error ? error.message : String(error));
       } finally {
         setBusy(null);
       }
@@ -78,7 +78,7 @@ function useRunActions(
   return { busy, act };
 }
 
-export default function App() {
+export function App() {
   const [settings, setSettings] = useState<ExtensionSettings | null>(null);
   const { runs, error, setError, refresh } = useRuns();
   const { busy, act } = useRunActions(refresh, setError);

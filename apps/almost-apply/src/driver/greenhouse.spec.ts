@@ -1,7 +1,9 @@
 /** @jest-environment jsdom */
+// jscpd:ignore-start - spec boilerplate (imports, jest.mock) must live in each spec file.
 import type { ActiveFill } from '../lib/api';
 import {
   type BrowserMock,
+  defaultSpecFor,
   driverReports,
   installCssEscape,
   makeActiveFill,
@@ -10,10 +12,15 @@ import {
   resetDriverSpecDom,
   restoreDriverSpecDom,
   type SentReport,
+  siteEntryFor,
 } from '../specHelpers';
 import { runGreenhouseFill } from './greenhouse';
 
-// jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
+const CTX = {
+  entry: siteEntryFor('greenhouse'),
+  spec: defaultSpecFor('greenhouse'),
+};
+
 jest.mock('wxt/browser', () => ({
   browser: {
     runtime: {
@@ -126,7 +133,7 @@ beforeEach(() => {
 afterEach(restoreDriverSpecDom);
 
 async function drive(active: ActiveFill): Promise<void> {
-  const run = runGreenhouseFill(active);
+  const run = runGreenhouseFill(active, CTX);
   await jest.advanceTimersByTimeAsync(5_000);
   await run;
 }

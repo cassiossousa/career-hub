@@ -10,20 +10,24 @@ jest.mock('./lib/optionsSaves', () => ({
   testConnectionFlow: jest.fn(),
 }));
 
+jest.mock('./lib/boundaryOptions', () => ({
+  listBoundaryStates: jest.fn(() => Promise.resolve([])),
+  saveBoundaryDraft: jest.fn(),
+  resetBoundaryDraft: jest.fn(),
+}));
+
 import { act } from 'react';
 import { getSettings } from './lib/api';
 import { saveSettingsFlow, testConnectionFlow } from './lib/optionsSaves';
-import App from './OptionsApp';
-import { renderIntoDom } from './specHelpers';
+import { App } from './OptionsApp';
+import { renderAndFlush } from './specHelpers';
 
 const getSettingsMock = getSettings as jest.Mock;
 const saveFlowMock = saveSettingsFlow as jest.Mock;
 const testFlowMock = testConnectionFlow as jest.Mock;
 
-async function renderApp() {
-  const rendered = renderIntoDom(<App />);
-  await act(async () => {});
-  return rendered;
+function renderApp() {
+  return renderAndFlush(<App />);
 }
 
 function buttonByText(container: HTMLElement, text: string) {

@@ -61,6 +61,7 @@ function RunActions({
           onClick={() => {
             onAction(kind);
           }}
+          data-agent-id={`run-action-${kind}`}
         >
           {ACTION_LABELS[kind]}
         </Button>
@@ -109,7 +110,11 @@ export function SetupPrompt() {
       <Alert severity="info" sx={{ mb: 2 }}>
         Connect to your job tracker API first.
       </Alert>
-      <Button variant="contained" onClick={openOptions}>
+      <Button
+        variant="contained"
+        onClick={openOptions}
+        data-agent-id="button-open-settings"
+      >
         Open settings
       </Button>
     </Box>
@@ -131,7 +136,12 @@ function RunsHeader({
       <Typography variant="h6" component="h1">
         Almost Apply
       </Typography>
-      <Button size="small" onClick={onRefresh} disabled={busy}>
+      <Button
+        size="small"
+        onClick={onRefresh}
+        disabled={busy}
+        data-agent-id="button-refresh"
+      >
         Refresh
       </Button>
     </Stack>

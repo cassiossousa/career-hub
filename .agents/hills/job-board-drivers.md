@@ -35,6 +35,12 @@ guess; record the inspected URL + DOM evidence in the loop log.
 - **Never submit.** Same invariant as Sólides: `findNextButton`/
   `SUBMIT_LIKE`/`NEXT_LIKE` exclusions apply to every board; specs must
   assert the submit control is never clicked.
+- **Boundary or nothing.** Every new board MUST ship a `SITE_REGISTRY`
+  entry in `src/lib/boundary.ts` with a `SubmitBoundarySpec` (selector
+  and/or label pattern identifying the submit-limit control, confirmed
+  against the real board DOM) and a `verify` strategy. A board without a
+  defined boundary is hard-blocked by design - that is the feature, not
+  a bug to route around.
 - Specs simulate the board with mocked DOM pages (jsdom) - real-board
   inspection informs the mock; the mock must mirror observed structure
   (field names, button labels, step order), not an idealized form.

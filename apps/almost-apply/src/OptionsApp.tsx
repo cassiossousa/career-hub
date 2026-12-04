@@ -7,6 +7,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { BoundarySettings } from './BoundarySettings';
 import {
   DEFAULT_API_BASE_URL,
   type ExtensionSettings,
@@ -41,6 +42,7 @@ function SettingsFields({
         placeholder={DEFAULT_API_BASE_URL}
         fullWidth
         margin="normal"
+        data-agent-id="input-api-base-url"
       />
       <TextField
         label="API key"
@@ -53,6 +55,7 @@ function SettingsFields({
         autoComplete="off"
         fullWidth
         margin="normal"
+        data-agent-id="input-api-key"
       />
     </>
   );
@@ -96,6 +99,29 @@ function OptionsIntro() {
   );
 }
 
+function OptionsActions({
+  onSave,
+  onTest,
+}: {
+  onSave: () => void;
+  onTest: () => void;
+}) {
+  return (
+    <>
+      <Button variant="contained" onClick={onSave} data-agent-id="button-save">
+        Save
+      </Button>
+      <Button
+        variant="outlined"
+        onClick={onTest}
+        data-agent-id="button-test-connection"
+      >
+        Test connection
+      </Button>
+    </>
+  );
+}
+
 function OptionsView({
   apiBaseUrl,
   apiKey,
@@ -127,20 +153,17 @@ function OptionsView({
       />
 
       <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
-        <Button variant="contained" onClick={onSave}>
-          Save
-        </Button>
-        <Button variant="outlined" onClick={onTest}>
-          Test connection
-        </Button>
+        <OptionsActions onSave={onSave} onTest={onTest} />
       </Stack>
 
       <StatusAlerts saved={saved} status={status} />
+
+      <BoundarySettings />
     </Box>
   );
 }
 
-export default function App() {
+export function App() {
   const [apiBaseUrl, setApiBaseUrl] = useState(DEFAULT_API_BASE_URL);
   const [apiKey, setApiKey] = useState('');
   const [saved, setSaved] = useState(false);

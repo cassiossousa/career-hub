@@ -5,11 +5,13 @@
  * listeners observe the write.
  */
 
+import type { FillPermit } from './boundary';
+import { isFillPermit } from './boundary';
 import type { DomField } from './domFields';
 import { isVisible } from './domFields';
 import { normalize } from './textNormalize';
 
-type FillOutcome = 'filled' | 'skipped' | 'failed';
+type FillOutcome = 'filled' | 'skipped' | 'failed' | 'blocked';
 
 function setNativeValue(
   element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
@@ -69,11 +71,12 @@ function fillSelect(
   const options = Array.from(el.options);
   const option =
     options.find((opt) => normalize(opt.text) === wanted) ??
-    options.find(
-      (opt) =>
-        normalize(opt.text).includes(wanted) ||
-        wanted.includes(normalize(opt.text)),
-    );
+    options.find((opt) => {
+      const optionText = normalize(opt.text);
+      const isForwardMatch = optionText.includes(wanted);
+      const isReverseMatch = wanted.includes(optionText);
+      return isForwardMatch || isReverseMatch;
+    });
   if (!option) return 'skipped';
   el.value = option.value;
   el.dispatchEvent(new Event('change', { bubbles: true }));
@@ -166,15 +169,24 @@ async function fillByKind(
     if (inputOutcome !== null) return inputOutcome;
   }
   if (el instanceof HTMLSelectElement) return fillSelect(el, value);
-  if (field.kind === 'combobox') return await fillCombobox(el, value);
+  if (field.kind === 'combobox') {
+    const outcome = await fillCombobox(el, value);
+    return outcome;
+  }
   return fillPlainText(el, value);
 }
 
-/** Fill one DOM field; returns a short outcome token for the report. */
+/**
+ * Fill one DOM field; returns a short outcome token for the report.
+ * Hard gate: without a live FillPermit (minted only after the site's
+ * submit boundary verifies) this performs zero DOM writes.
+ */
 export async function fillField(
   field: DomField,
   value: string,
+  permit: FillPermit,
 ): Promise<FillOutcome> {
+  if (!isFillPermit(permit)) return 'blocked';
   try {
     return await fillByKind(field.element, field, value);
   } catch {

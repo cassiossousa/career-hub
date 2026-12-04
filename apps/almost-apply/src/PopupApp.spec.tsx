@@ -20,16 +20,14 @@ jest.mock('./lib/api', () => ({
 import { act } from 'react';
 import { browser } from 'wxt/browser';
 import { getSettings } from './lib/api';
-import App from './PopupApp';
-import { makeApplyRun, renderIntoDom } from './specHelpers';
+import { App } from './PopupApp';
+import { makeApplyRun, renderAndFlush } from './specHelpers';
 
 const sendMessage = browser.runtime.sendMessage as jest.Mock;
 const getSettingsMock = getSettings as jest.Mock;
 
-async function renderApp() {
-  const rendered = renderIntoDom(<App />);
-  await act(async () => {});
-  return rendered;
+function renderApp() {
+  return renderAndFlush(<App />);
 }
 
 afterEach(() => {

@@ -73,10 +73,10 @@ export async function testConnectionFlow(
       severity: 'success',
       text: `Connected - ${String(result.runs.length)} recent runs.`,
     });
-  } catch (err) {
+  } catch (error) {
     setStatus({
       severity: 'error',
-      text: describeConnectionError(err, apiBaseUrl),
+      text: describeConnectionError(error, apiBaseUrl),
     });
   }
 }

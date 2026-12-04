@@ -3,6 +3,14 @@
 import { act, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ActiveFill } from './lib/api';
+import {
+  type FillGrant,
+  issueFillPermit,
+  normalizeSpec,
+  SITE_REGISTRY,
+  type SiteEntry,
+  type SubmitBoundarySpec,
+} from './lib/boundary';
 import type { ApplyRun } from './lib/types';
 
 export interface SentReport {
@@ -100,6 +108,26 @@ export function makeActiveFill(opts: {
   };
 }
 
+export function siteEntryFor(siteId: string): SiteEntry {
+  const entry = SITE_REGISTRY.find((e) => e.siteId === siteId);
+  if (!entry) throw new Error(`siteEntryFor: unknown site ${siteId}`);
+  return entry;
+}
+
+/** The site's compiled default spec, normalized; throws when undefined. */
+export function defaultSpecFor(siteId: string): SubmitBoundarySpec {
+  const spec = normalizeSpec(siteEntryFor(siteId).defaultSpec);
+  if (!spec) throw new Error(`defaultSpecFor: no spec for ${siteId}`);
+  return spec;
+}
+
+/** A live fill grant for specs that exercise the fill layer directly. */
+export function testGrant(
+  spec: SubmitBoundarySpec = { labelPattern: 'aa-spec-boundary-none' },
+): FillGrant {
+  return { permit: issueFillPermit('spec'), spec };
+}
+
 export function driverReports(
   sendMessage: BrowserMock['browser']['runtime']['sendMessage'],
 ): SentReport[] {
@@ -185,4 +213,13 @@ export function renderIntoDom(element: ReactElement): Rendered {
       container.remove();
     },
   };
+}
+
+/** Render a component and flush the mount-effect microtask tick. */
+export async function renderAndFlush(element: ReactElement): Promise<Rendered> {
+  const rendered = renderIntoDom(element);
+  await act(async () => {
+    await Promise.resolve();
+  });
+  return rendered;
 }

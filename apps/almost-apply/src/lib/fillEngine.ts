@@ -18,15 +18,23 @@ function isSubmitLike(element: HTMLElement): boolean {
 
 const BUTTON_TEXT_ATTRS = ['value'] as const;
 
-function controlText(el: HTMLElement): string {
+export function controlText(el: HTMLElement): string {
   const extras = BUTTON_TEXT_ATTRS.map(
     (attr) => el.getAttribute(attr) ?? '',
   ).join(' ');
   return `${el.textContent} ${el.getAttribute(ARIA_LABEL) ?? ''} ${extras}`;
 }
 
-function isNextCandidate(el: HTMLElement): boolean {
-  return isVisible(el) && !isSubmitLike(el) && NEXT_LIKE.test(controlText(el));
+function isNextCandidate(
+  el: HTMLElement,
+  exclude?: (el: HTMLElement) => boolean,
+): boolean {
+  return (
+    isVisible(el) &&
+    !isSubmitLike(el) &&
+    !(exclude?.(el) ?? false) &&
+    NEXT_LIKE.test(controlText(el))
+  );
 }
 
 const NAV_CANDIDATE_SELECTOR =
@@ -34,10 +42,11 @@ const NAV_CANDIDATE_SELECTOR =
 
 export function findNextButton(
   root: ParentNode = document,
+  exclude?: (el: HTMLElement) => boolean,
 ): HTMLElement | null {
   const candidates = root.querySelectorAll<HTMLElement>(NAV_CANDIDATE_SELECTOR);
   for (const el of candidates) {
-    if (isNextCandidate(el)) return el;
+    if (isNextCandidate(el, exclude)) return el;
   }
   return null;
 }

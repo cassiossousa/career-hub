@@ -12,6 +12,7 @@ import {
   reviewRun,
   setActiveFill,
 } from '../src/lib/api';
+import { assertFillAllowed } from '../src/lib/claimGuard';
 import type {
   ApplyFillPlan,
   ApplyRunStatus,
@@ -73,6 +74,9 @@ export default defineBackground(() => {
           case 'aa:fill-plan':
             return getFillPlan(settings, message.runId);
           case 'aa:claim': {
+            // Pre-flight: no defined submit boundary => no claim, no tab.
+            const preview = await getFillPlan(settings, message.runId);
+            await assertFillAllowed(preview);
             const plan: ApplyFillPlan = await claimFill(
               settings,
               message.runId,

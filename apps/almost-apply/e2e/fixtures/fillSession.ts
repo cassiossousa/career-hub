@@ -11,7 +11,7 @@ import type {
   FillReportPayload,
 } from '../../src/lib/types';
 import { makeApplyRun, makeFillPlan } from './applyRunData';
-import { seedActiveFill, seedSettings } from './extension';
+import { seedActiveFill, seedBoundaries, seedSettings } from './extension';
 import { FAKE_API_ORIGIN, FakeJobTrackerApi } from './fakeApi';
 import {
   installSolidesRoute,
@@ -30,9 +30,10 @@ export async function installFillFixtures(
   context: BrowserContext,
   serviceWorker: Worker,
   wizardHtml: WizardHtml,
+  applyUrl: string = SOLIDES_WIZARD_URL,
 ): Promise<FillFixtures> {
   const run = makeApplyRun();
-  const plan = makeFillPlan(run, SOLIDES_WIZARD_URL);
+  const plan = makeFillPlan(run, applyUrl);
   const api = new FakeJobTrackerApi(run, plan);
   await api.install(context);
   await installSolidesRoute(context, wizardHtml);
@@ -93,4 +94,40 @@ export async function seedFillSession(
   };
   await seedActiveFill(serviceWorker, activeFill);
   return activeFill;
+}
+
+/** Drive a fill that must hard-block: installs fixtures, seeds the session,
+ * opens the wizard, and asserts the blocker report left the DOM untouched. */
+export async function expectBlockedFill(args: {
+  context: BrowserContext;
+  serviceWorker: Worker;
+  wizardHtml: WizardHtml;
+  blockerText: string;
+  disableBoundary?: boolean;
+}): Promise<void> {
+  const { api, run, plan } = await installFillFixtures(
+    args.context,
+    args.serviceWorker,
+    args.wizardHtml,
+  );
+  if (args.disableBoundary) {
+    // Empty spec override = the site has no defined submit boundary.
+    await seedBoundaries(args.serviceWorker, { solides: {} });
+  }
+  await seedFillSession(args.serviceWorker, run, plan);
+
+  const page = await openWizardPage(args.context);
+  const report = await waitForLastReport(
+    api,
+    (r) => typeof r.blocker === 'string',
+  );
+  expect(report.blocker).toContain(args.blockerText);
+  expect(report.done).toBe(false);
+  expect(report.filled).toHaveLength(0);
+
+  const value = await page.evaluate(() => {
+    const el = document.getElementById('observacoes');
+    return el instanceof HTMLTextAreaElement ? el.value : 'missing';
+  });
+  expect(value).toBe('');
 }

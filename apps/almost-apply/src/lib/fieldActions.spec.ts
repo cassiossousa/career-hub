@@ -1,9 +1,16 @@
 /** @jest-environment jsdom */
 
 import { installDomSpecLifecycle } from '../specHelpers';
+import { type FillPermit, issueFillPermit } from './boundary';
 import type { DomField } from './domFields';
 import { extractFields } from './domFields';
 import { fillField } from './fieldActions';
+
+const PERMIT = issueFillPermit('spec');
+
+function fill(field: DomField, value: string) {
+  return fillField(field, value, PERMIT);
+}
 
 function fieldOf(element: HTMLElement, label = ''): DomField {
   return { element, kind: 'text', label, key: '' };
@@ -19,7 +26,7 @@ describe('fillField - text-like inputs', () => {
     input.addEventListener('input', () => seen.push('input'));
     input.addEventListener('change', () => seen.push('change'));
 
-    expect(await fillField(fieldOf(input), 'hello')).toBe('filled');
+    expect(await fill(fieldOf(input), 'hello')).toBe('filled');
     expect(input.value).toBe('hello');
     expect(seen).toEqual(['input', 'change']);
   });
@@ -28,7 +35,7 @@ describe('fillField - text-like inputs', () => {
     const input = document.createElement('input');
     input.value = 'same';
     const spy = jest.spyOn(input, 'dispatchEvent');
-    expect(await fillField(fieldOf(input), 'same')).toBe('filled');
+    expect(await fill(fieldOf(input), 'same')).toBe('filled');
     expect(spy).not.toHaveBeenCalled();
   });
 });
@@ -45,7 +52,7 @@ describe('fillField - checkbox and radio', () => {
   ])('maps checkbox value %j to checked=%s', async (value, checked) => {
     const input = document.createElement('input');
     input.type = 'checkbox';
-    expect(await fillField(fieldOf(input), value)).toBe('filled');
+    expect(await fill(fieldOf(input), value)).toBe('filled');
     expect(input.checked).toBe(checked);
   });
 
@@ -55,14 +62,14 @@ describe('fillField - checkbox and radio', () => {
     yes.value = 'Sim';
     const field = fieldOf(yes, 'Autorizado a trabalhar?');
 
-    expect(await fillField(field, 'sim')).toBe('filled');
+    expect(await fill(field, 'sim')).toBe('filled');
     expect(yes.checked).toBe(true);
 
     const other = document.createElement('input');
     other.type = 'radio';
     other.value = 'Não';
     const otherField = fieldOf(other, 'Autorizado a trabalhar?');
-    expect(await fillField(otherField, 'sim')).toBe('skipped');
+    expect(await fill(otherField, 'sim')).toBe('skipped');
     expect(other.checked).toBe(false);
   });
 });
@@ -73,36 +80,36 @@ describe('fillField - select, file and contenteditable', () => {
     select.innerHTML =
       '<option value="br">Brasil</option><option value="pt">Portugal</option>';
 
-    expect(await fillField(fieldOf(select), 'brasil')).toBe('filled');
+    expect(await fill(fieldOf(select), 'brasil')).toBe('filled');
     expect(select.value).toBe('br');
 
     const select2 = document.createElement('select');
     select2.innerHTML = '<option value="x">São Paulo</option>';
-    expect(await fillField(fieldOf(select2), 'paulo')).toBe('filled');
+    expect(await fill(fieldOf(select2), 'paulo')).toBe('filled');
     expect(select2.value).toBe('x');
   });
 
   it('skips selects with no matching option', async () => {
     const select = document.createElement('select');
     select.innerHTML = '<option value="a">Alpha</option>';
-    expect(await fillField(fieldOf(select), 'zzz')).toBe('skipped');
+    expect(await fill(fieldOf(select), 'zzz')).toBe('skipped');
     expect(select.value).toBe('a');
   });
 
   it('always skips file inputs - the human attaches those', async () => {
     const input = document.createElement('input');
     input.type = 'file';
-    expect(await fillField(fieldOf(input), 'anything')).toBe('skipped');
+    expect(await fill(fieldOf(input), 'anything')).toBe('skipped');
   });
 
   it('fills contenteditable elements and skips other nodes', async () => {
     const editable = document.createElement('div');
     editable.setAttribute('contenteditable', 'true');
-    expect(await fillField(fieldOf(editable), 'rich text')).toBe('filled');
+    expect(await fill(fieldOf(editable), 'rich text')).toBe('filled');
     expect(editable.textContent).toBe('rich text');
 
     const plain = document.createElement('div');
-    expect(await fillField(fieldOf(plain), 'x')).toBe('skipped');
+    expect(await fill(fieldOf(plain), 'x')).toBe('skipped');
   });
 });
 
@@ -131,7 +138,7 @@ describe('fillField - combobox', () => {
     if (!field) throw new Error('expected combobox field');
     expect(field.kind).toBe('combobox');
     expect(field.label).toBe('Sexo');
-    expect(await fillField(field, 'masculino')).toBe('filled');
+    expect(await fill(field, 'masculino')).toBe('filled');
     expect(picked).toEqual(['Masculino']);
   });
 
@@ -145,7 +152,17 @@ describe('fillField - combobox', () => {
     const box = document.getElementById('box') as HTMLElement;
     const field = fieldOf(box);
     field.kind = 'combobox';
-    expect(await fillField(field, 'qqq')).toBe('skipped');
+    expect(await fill(field, 'qqq')).toBe('skipped');
+  });
+});
+
+describe('fillField - permit gate', () => {
+  it('returns blocked and performs zero DOM writes without a live permit', async () => {
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    const forged = { siteId: 'spec' } as FillPermit;
+    expect(await fillField(fieldOf(input), 'x', forged)).toBe('blocked');
+    expect(input.value).toBe('');
   });
 });
 
@@ -162,7 +179,7 @@ describe('fillField - failure handling', () => {
       },
     });
     try {
-      expect(await fillField(fieldOf(input), 'x')).toBe('failed');
+      expect(await fill(fieldOf(input), 'x')).toBe('failed');
     } finally {
       Object.defineProperty(proto, 'value', original);
     }

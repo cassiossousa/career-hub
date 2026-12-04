@@ -36,6 +36,10 @@ floor (user decision - floors are gate changes).
 - The NEVER-submit invariant is the product's core safety rule:
   `findNextButton`/`SUBMIT_LIKE`/`NEXT_LIKE` exclusions must be tested,
   and no spec may suggest clicking submit-like controls.
+- The submit-boundary gate (`src/lib/boundary.ts` + `runBoundedFill` +
+  `claimGuard`) is deny-by-default: specs must cover the blocked paths
+  (no spec, empty override, unverifiable page, forged permit) as well as
+  the authorized path.
 - `browser.*` APIs are trusted-context only - specs must mock them, never
   weaken the content-script→background routing rule.
 - jsdom needed for DOM logic: jest config is `testEnvironment: 'node'` -

@@ -1,7 +1,5 @@
-import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
-import { runGreenhouseFill } from '../src/driver/greenhouse';
-import type { ActiveFill } from '../src/lib/api';
+import { runBoundedFill } from '../src/lib/runBoundedFill';
 
 export default defineContentScript({
   matches: [
@@ -10,17 +8,8 @@ export default defineContentScript({
   ],
   runAt: 'document_idle',
   main() {
-    void (async () => {
-      // Only job application pages drive a fill; board indexes are inert.
-      if (!window.location.pathname.includes('/jobs/')) return;
-      // storage.session is trusted-context only - ask the background.
-      const active = (await browser.runtime.sendMessage({
-        type: 'aa:get-active-fill',
-      })) as ActiveFill | null;
-      if (!active) return;
-      const target = new URL(active.plan.applyUrl);
-      if (window.location.host !== target.host) return;
-      await runGreenhouseFill(active);
-    })();
+    // Only /jobs/ pages resolve to the greenhouse boundary entry; board
+    // indexes stay inert.
+    void runBoundedFill();
   },
 });

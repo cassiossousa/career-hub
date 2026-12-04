@@ -1,4 +1,5 @@
 import type { ActiveFill } from './api';
+import { type FillGrant, isBoundaryControl } from './boundary';
 import type { DomField } from './domFields';
 import { fillField } from './fieldActions';
 import { matchSlot } from './slotMatching';
@@ -27,7 +28,8 @@ function slotForField(field: DomField): string | null {
 
 function slotAnswer(slot: string | null, active: ActiveFill): string | null {
   if (!slot) return null;
-  return active.plan.slots[slot] || null;
+  const answer = active.plan.slots[slot];
+  return answer ? answer : null;
 }
 
 function formFieldMatches(formField: FormField, wanted: string): boolean {
@@ -57,27 +59,39 @@ function resolveFieldValue(field: DomField, active: ActiveFill): string | null {
 }
 
 function reportKey(field: DomField): { key: string; label: string } {
-  const key = field.key || field.label.slice(0, 120);
-  return { key, label: field.label || key };
+  const key = field.key ? field.key : field.label.slice(0, 120);
+  return { key, label: field.label ? field.label : key };
 }
 
-function missedReason(outcome: 'skipped' | 'failed'): string {
-  return outcome === 'skipped' ? 'could not match control' : 'fill error';
+function missedReason(outcome: 'skipped' | 'failed' | 'blocked'): string {
+  if (outcome === 'skipped') return 'could not match control';
+  if (outcome === 'blocked') return 'no fill authorization';
+  return 'fill error';
 }
 
-async function fillOneField(
-  field: DomField,
-  active: ActiveFill,
-  filled: FillFieldReport[],
-  missed: FillFieldReport[],
-): Promise<void> {
+/** Everything a fill batch needs: the claim, the boundary grant, and the
+ * two report lists outcomes accumulate into. Bundled to keep arity low. */
+export interface FillRun {
+  active: ActiveFill;
+  grant: FillGrant;
+  filled: FillFieldReport[];
+  missed: FillFieldReport[];
+}
+
+async function fillOneField(field: DomField, run: FillRun): Promise<void> {
+  const { active, grant, filled, missed } = run;
   const { key, label } = reportKey(field);
+  // The submit-limit control itself is never a fill target.
+  if (isBoundaryControl(grant.spec, field.element)) {
+    missed.push({ key, label, reason: 'submit boundary' });
+    return;
+  }
   const value = resolveFieldValue(field, active);
   if (value === null) {
     missed.push({ key, label, reason: 'no matching answer' });
     return;
   }
-  const outcome = await fillField(field, value);
+  const outcome = await fillField(field, value, grant.permit);
   if (outcome === 'filled') {
     filled.push({ key, label });
     return;
@@ -88,11 +102,9 @@ async function fillOneField(
 /** Fill every field, accumulating per-field outcomes into the report lists. */
 export async function fillFields(
   fields: DomField[],
-  active: ActiveFill,
-  filled: FillFieldReport[],
-  missed: FillFieldReport[],
+  run: FillRun,
 ): Promise<void> {
   for (const field of fields) {
-    await fillOneField(field, active, filled, missed);
+    await fillOneField(field, run);
   }
 }

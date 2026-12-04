@@ -65,6 +65,17 @@ export async function seedSettings(
   }, settings);
 }
 
+export async function seedBoundaries(
+  serviceWorker: Worker,
+  overrides: Record<string, unknown>,
+): Promise<void> {
+  await serviceWorker.evaluate((value: Record<string, unknown>) => {
+    return self.chrome.storage.local.set({
+      'almostApply.boundaries': value,
+    });
+  }, overrides);
+}
+
 export async function seedActiveFill(
   serviceWorker: Worker,
   fill: ActiveFill,

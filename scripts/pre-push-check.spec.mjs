@@ -127,20 +127,36 @@ function fakeCommittedTree(t, extraFiles = {}) {
   return tree;
 }
 
+function isWithinTree(tree, candidate) {
+  const relative = path.relative(tree, candidate);
+  return (
+    relative === '' ||
+    (!path.isAbsolute(relative) &&
+      relative !== '..' &&
+      !relative.startsWith(`..${path.sep}`))
+  );
+}
+
 test('regression: every job is pinned to the committed tree, not the working tree', (t) => {
   const tree = fakeCommittedTree(t);
   const jobs = planJobs([FOO_TS], tree);
   assert.ok(jobs.length > REPO_GATES.length);
+  assert.ok(jobs.some((job) => job.cwd === tree));
+  assert.ok(jobs.some((job) => job.scope === 'apps/job-tracker'));
+  const outsideTree = path.join(
+    path.dirname(tree),
+    `${path.basename(tree)}-outside`,
+  );
+  assert.equal(isWithinTree(tree, outsideTree), false);
   for (const job of jobs) {
-    assert.equal(
-      job.cwd,
-      tree,
+    assert.ok(
+      isWithinTree(tree, job.cwd),
       `${job.name} must run with cwd inside the committed tree`,
     );
     for (const arg of job.argv.slice(1)) {
       if (!path.isAbsolute(arg)) continue;
       assert.ok(
-        arg === process.execPath || arg.startsWith(tree),
+        arg === process.execPath || isWithinTree(tree, arg),
         `${job.name}: ${arg} escapes the committed tree`,
       );
     }

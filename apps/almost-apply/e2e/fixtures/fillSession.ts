@@ -4,12 +4,12 @@ import {
   type Page,
   type Worker,
 } from '@playwright/test';
-import type { ActiveFill } from '../../src/lib/api';
+import type { ActiveFill } from '../../src/api/activeFill';
 import type {
   ApplyFillPlan,
   ApplyRun,
   FillReportPayload,
-} from '../../src/lib/types';
+} from '../../src/api/types';
 import { makeApplyRun, makeFillPlan } from './applyRunData';
 import { seedActiveFill, seedBoundaries, seedSettings } from './extension';
 import { FAKE_API_ORIGIN, FakeJobTrackerApi } from './fakeApi';

@@ -1,11 +1,11 @@
+import type { ApplyFillPlan, ApplyRun } from '../../src/api/types';
 import {
   fakeBirthDate,
   fakeCpf,
   fakePhone,
   randomDigits,
   randomPick,
-} from '../../src/lib/fakeIdentity';
-import type { ApplyFillPlan, ApplyRun } from '../../src/lib/types';
+} from '../../src/testkit/fakeIdentity';
 import { SOLIDES_STEPS } from './solidesWizard';
 
 type ApplyFormField = ApplyRun['formFields'][number];

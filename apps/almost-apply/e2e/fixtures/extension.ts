@@ -6,7 +6,8 @@ import {
   chromium,
   type Worker,
 } from '@playwright/test';
-import type { ActiveFill, ExtensionSettings } from '../../src/lib/api';
+import type { ActiveFill } from '../../src/api/activeFill';
+import type { ExtensionSettings } from '../../src/api/settings';
 
 const EXTENSION_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

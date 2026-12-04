@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { type ExtensionSettings, getSettings } from '../../api/client';
+import { type ExtensionSettings, getSettings } from '../../api/settings';
 import type { ApplyRun } from '../../api/types';
+import { send } from '../../messaging/client';
 import { LoadingScreen, RunsView, SetupPrompt } from './RunViews';
 import {
   closesAfter,
   INTERESTING_RUN_STATUSES,
   type RunAction,
   runActionWork,
-  send,
 } from './runActions';
 
 function useRuns() {

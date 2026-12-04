@@ -13,13 +13,13 @@ jest.mock('wxt/browser', () => ({
 
 import { browser } from 'wxt/browser';
 import type { ApplyRunStatus } from '../../api/types';
+import { send } from '../../messaging/client';
 import {
   actionsForStatus,
   closesAfter,
   INTERESTING_RUN_STATUSES,
   openOptions,
   runActionWork,
-  send,
 } from './runActions';
 
 const sendMessage = browser.runtime.sendMessage as jest.Mock;

@@ -6,7 +6,7 @@
  */
 
 import { browser } from 'wxt/browser';
-import type { ActiveFill } from '../api/client';
+import type { ActiveFill } from '../api/activeFill';
 import { reportFill } from '../messaging/report';
 import {
   resolveSiteForUrl,

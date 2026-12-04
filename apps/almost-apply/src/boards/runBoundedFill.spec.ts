@@ -3,7 +3,7 @@
  * @jest-environment-options {"url":"https://perfil.vagas.solides.com.br/curriculo?vacancyId=1"}
  */
 
-import type { ActiveFill } from '../api/client';
+import type { ActiveFill } from '../api/activeFill';
 import {
   installDomSpecLifecycle,
   makeActiveFill,

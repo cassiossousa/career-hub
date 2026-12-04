@@ -65,12 +65,13 @@ cross-origin fetches).
 | `entrypoints/background.ts` | Message router: list runs, claim, report, review actions |
 | `entrypoints/solides.content.ts` | Sólides content script entry (`*.vagas.solides.com.br`) |
 | `entrypoints/greenhouse.content.ts` | Greenhouse content script entry (`job-boards\|boards.greenhouse.io`) |
-| `entrypoints/popup/` | Shell only (`main.tsx` + `index.html`) - UI is `src/PopupApp.tsx` |
-| `entrypoints/options/` | Shell only - UI is `src/OptionsApp.tsx` |
-| `src/lib/api.ts` | Typed API client + settings/active-fill storage |
-| `src/lib/optionsFlow.ts` | Pure options-page save/test decision logic (Jest-spec'd) |
-| `src/lib/fillEngine.ts` | DOM field extraction, slot matching, safe fill actions |
-| `src/driver/solides.ts` | Wizard page walker + fill-report client |
+| `entrypoints/popup/` | Shell only (`main.tsx` + `index.html`) - UI is `src/ui/popup/` |
+| `entrypoints/options/` | Shell only - UI is `src/ui/options/` |
+| `src/api/` | Typed API client (`client.ts`), settings + active-fill storage, wire types |
+| `src/boards/` | Submit-boundary machinery + one dir per board driver (`solids/`, `greenhouse/`) |
+| `src/fill/` | DOM field extraction, slot matching (`rules.json` synced from the API), safe fill actions, wizard navigation |
+| `src/messaging/` | `send` runtime-message helper + `aa:report` sender |
+| `src/ui/` | `MountRoot.tsx` (theme + `mountRoot`) and the popup/options surfaces |
 
 ## Safety invariants
 
@@ -83,4 +84,4 @@ cross-origin fetches).
   browser - no credentials are stored.
 - Per-field outcomes are reported to the API after every page, so a crash
   mid-wizard still leaves a partial report.
-- UI uses MUI + the shared `@career-hub/ui` theme (`src/MountRoot.tsx`).
+- UI uses MUI + the shared `@career-hub/ui` theme (`src/ui/MountRoot.tsx`).

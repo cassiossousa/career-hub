@@ -8,16 +8,21 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 
 ## Stack and layout
 
-- `entrypoints/` - WXT entry shells only: `background.ts` (message router + tab opening), `solides.content.ts` + `greenhouse.content.ts` (per-board content scripts - the `.content` suffix is required for WXT to register them), `popup/` + `options/` (`main.tsx` + `index.html` + `style.css` each). Real components live in `src/` (`PopupApp.tsx`, `OptionsApp.tsx`) - keep entrypoints thin.
-- `src/lib/` - `api.ts` (settings/active-fill storage + API client), `fillEngine.ts` (pure DOM logic: field extraction, canonical-slot matching EN+pt-BR, safe fill actions), `types.ts` (wire types mirroring the backend contract), `mountRoot.ts`.
-- `src/driver/solides.ts` - the wizard driver: walks ≤15 pages, fills matched fields, reports per-field outcomes, detects login walls, **never clicks submit-like controls** (`SUBMIT_LIKE`/`NEXT_LIKE` in `fillEngine.ts`).
+- `entrypoints/` - WXT entry shells only: `background.ts` (message router + tab opening), `solides.content.ts` + `greenhouse.content.ts` (per-board content scripts - the `.content` suffix is required for WXT to register them), `popup/` + `options/` (`main.tsx` + `index.html` + `style.css` each). Real components live in `src/ui/` - keep entrypoints thin.
+- `src/api/` - wire types mirroring the backend contract (`types.ts`), the typed API client (`client.ts`), extension settings storage (`settings.ts`), active-fill session storage (`activeFill.ts`).
+- `src/boards/` - board-agnostic fill boundary (`boundary.ts`, `boundaryStore.ts`, `claimGuard.ts`, `runBoundedFill.ts`) plus one self-registering dir per board (`solids/`, `greenhouse/`) holding `driver.ts` + spec. New boards are scaffolded by `scripts/new-board.mjs`.
+- `src/fill/` - pure DOM logic shared by all drivers: field extraction (`fields.ts`), canonical-slot matching EN+pt-BR (`slots.ts` + `rules.json` synced from job-tracker-api by `scripts/sync-slot-rules.mjs`), safe fill actions (`actions.ts`), wizard navigation (`navigation.ts`), answer resolution (`answers.ts`), text normalization (`normalize.ts`).
+- `src/messaging/` - `client.ts` (`send` runtime-message helper) and `report.ts` (`aa:report` sender shared by drivers).
+- `src/testkit/` - shared spec fixtures (`specHelpers.ts`, `fakeIdentity.ts`).
+- `src/ui/` - `MountRoot.tsx` (theme + `mountRoot`) and the `popup/` + `options/` surfaces.
+- `src/boards/solids/driver.ts` - the Sólides wizard driver: walks ≤15 pages, fills matched fields, reports per-field outcomes, detects login walls, **never clicks submit-like controls** (`SUBMIT_LIKE`/`NEXT_LIKE` in `fill/navigation.ts`).
 
 ## Hard rules
 
 - **NEVER submit.** `findNextButton` excludes submit-like labels; do not add code paths that click them. `mark_submitted` stays a human action in the job-tracker UI.
-- **Submit boundary or nothing.** Every autofill action requires a `FillPermit` minted by `authorizePageFill` only after the site's `SubmitBoundarySpec` verifies on the page (`src/lib/boundary.ts`). A site with no effective spec - no compiled default and no `almostApply.boundaries` override - is hard-blocked at all three layers: `aa:claim` pre-flight (`claimGuard.ts`), the content-script gate (`runBoundedFill.ts`), and the fill primitives (`fillField` returns `'blocked'` with zero DOM writes). Never add a fill/click path that bypasses the permit, and never weaken `verifyPageBoundary` to make a failing page pass - a false block is the safe direction.
-- **NEVER fill social-profile links.** Instagram/Facebook (and lookalikes) are hard-denied in `matchSlot` (`NEVER_FILL` in `fillEngine.ts`) - the human decides whether to share them. Do not add slot patterns that could resolve them.
-- The Sólides wizard DOM is login-gated - slot matching in `fillEngine.ts` is heuristic and may need tuning against the real wizard. Keep `matchSlot` patterns data-driven (the `SLOT_PATTERNS` table) rather than hardcoding selectors.
+- **Submit boundary or nothing.** Every autofill action requires a `FillPermit` minted by `authorizePageFill` only after the site's `SubmitBoundarySpec` verifies on the page (`src/boards/boundary.ts`). A site with no effective spec - no compiled default and no `almostApply.boundaries` override - is hard-blocked at all three layers: `aa:claim` pre-flight (`claimGuard.ts`), the content-script gate (`runBoundedFill.ts`), and the fill primitives (`fillField` returns `'blocked'` with zero DOM writes). Never add a fill/click path that bypasses the permit, and never weaken `verifyPageBoundary` to make a failing page pass - a false block is the safe direction.
+- **NEVER fill social-profile links.** Instagram/Facebook (and lookalikes) are hard-denied in `matchSlot` (`NEVER_FILL` in `fill/slots.ts`) - the human decides whether to share them. Do not add slot patterns that could resolve them.
+- The Sólides wizard DOM is login-gated - slot matching in `fill/slots.ts` is heuristic and may need tuning against the real wizard. Keep `matchSlot` patterns data-driven (the `SLOT_PATTERNS` table) rather than hardcoding selectors.
 - `browser.storage.session` is trusted-context only - content scripts must route through the background (`aa:get-active-fill` message), never read it directly.
 - API config lives in extension storage, NOT `.env`/`import.meta.env` - `check:env` expects an empty `.env.example`.
 
@@ -27,7 +32,7 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 - ESLint `strictTypeChecked` + all shared rules apply to `apps/almost-apply/src` (entrypoints are outside the typed glob but still get oxlint/biome/prettier).
 - `check:clones` (jscpd) covers `apps/almost-apply/src` - UI shells in `entrypoints/` are exempt by convention (same as app `index.html` elsewhere).
 - knip entry: `entrypoints/**/*.{ts,tsx}` (see `knip.json`).
-- Jest specs exist (`src/**/*.spec.ts`, 62 tests) but there is still no coverage floor, Stryker, or bundle-budget gate; DOM specs use per-file `/** @jest-environment jsdom */` docblocks and share `src/specHelpers.ts`.
+- Jest specs exist (`src/**/*.spec.ts`, 62 tests) but there is still no coverage floor, Stryker, or bundle-budget gate; DOM specs use per-file `/** @jest-environment jsdom */` docblocks and share `src/testkit/specHelpers.ts`.
 
 ## Commands
 
@@ -40,5 +45,5 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 
 - `.wxt/` and `.output/` are generated/gitignored and eslint-ignored - do not hand-edit or commit them.
 - WXT postinstall (`wxt prepare`) regenerates `.wxt/` on `npm install`.
-- React is `^19.3.1` (nested under this workspace; siblings stay on 18.3.1) - `@career-hub/ui` peer range was widened to `^18 || ^19` to allow it. UI is MUI (`@mui/material` 9.5.0) themed via `createBrandedTheme(systemThemeMode())` in `src/MountRoot.tsx`.
-- No `@/` alias - imports are relative (`./lib/...`, `../lib/...`); entrypoints live outside `src/` so the alias wouldn't cover them anyway.
+- React is `^19.3.1` (nested under this workspace; siblings stay on 18.3.1) - `@career-hub/ui` peer range was widened to `^18 || ^19` to allow it. UI is MUI (`@mui/material` 9.5.0) themed via `createBrandedTheme(systemThemeMode())` in `src/ui/MountRoot.tsx`.
+- No `@/` alias - imports are relative (`./api/...`, `../fill/...`); entrypoints live outside `src/` so the alias wouldn't cover them anyway.

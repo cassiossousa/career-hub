@@ -8,9 +8,10 @@ last-measured: 2026-12-02 @ loop-1
 
 ## Baseline (2026-12-02)
 
-One driver: `src/driver/solides.ts` (Sólides `/curriculo?vacancyId=`).
-`solides.spec.ts` simulates a mocked 3-page wizard step-by-step. No other
-board is supported or tested.
+Two drivers: `src/boards/solids/driver.ts` (Sólides `/curriculo?vacancyId=`)
+and `src/boards/greenhouse/driver.ts` (Greenhouse job board). Driver specs
+simulate mocked wizards/boards step-by-step. Hill loop: each iteration must
+add one more validated board beyond these.
 
 ## Fitness command
 
@@ -36,7 +37,7 @@ guess; record the inspected URL + DOM evidence in the loop log.
   `SUBMIT_LIKE`/`NEXT_LIKE` exclusions apply to every board; specs must
   assert the submit control is never clicked.
 - **Boundary or nothing.** Every new board MUST ship a `SITE_REGISTRY`
-  entry in `src/lib/boundary.ts` with a `SubmitBoundarySpec` (selector
+  entry in `src/boards/boundary.ts` with a `SubmitBoundarySpec` (selector
   and/or label pattern identifying the submit-limit control, confirmed
   against the real board DOM) and a `verify` strategy. A board without a
   defined boundary is hard-blocked by design - that is the feature, not
@@ -48,8 +49,9 @@ guess; record the inspected URL + DOM evidence in the loop log.
   content-script→background routing rule.
 - One board per loop is enough - bounded change, own commit.
 - Driver selection is data-driven where possible (per-board module under
-  `src/driver/`, one `<board>.content.ts` entrypoint per board dispatched
-  by host/path via the boundary registry).
+  `src/boards/<board>/`, one `<board>.content.ts` entrypoint per board
+  dispatched by host/path via the boundary registry; scaffold with
+  `node apps/almost-apply/scripts/new-board.mjs <kebab-name>`).
 
 ## Environment
 

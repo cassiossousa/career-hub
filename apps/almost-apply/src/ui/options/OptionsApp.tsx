@@ -11,7 +11,7 @@ import {
   DEFAULT_API_BASE_URL,
   type ExtensionSettings,
   getSettings,
-} from '../../api/client';
+} from '../../api/settings';
 import { BoundarySettings } from './BoundarySettings';
 import {
   type Status,

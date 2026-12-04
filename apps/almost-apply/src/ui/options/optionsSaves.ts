@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
-import { saveSettings, testConnection } from '../../api/client';
+import { testConnection } from '../../api/client';
+import { saveSettings } from '../../api/settings';
 import {
   describeConnectionError,
   runSettingsSave,

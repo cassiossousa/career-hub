@@ -33,21 +33,17 @@ jest.mock('wxt/browser', () => ({
   },
 }));
 
+import { clearActiveFill, getActiveFill, setActiveFill } from './activeFill';
 import {
   ApiError,
   claimFill,
-  clearActiveFill,
-  DEFAULT_API_BASE_URL,
-  getActiveFill,
   getFillPlan,
-  getSettings,
   listApplyRuns,
   reportFill,
   reviewRun,
-  saveSettings,
-  setActiveFill,
   testConnection,
 } from './client';
+import { DEFAULT_API_BASE_URL, getSettings, saveSettings } from './settings';
 
 const SETTINGS_KEY = 'almostApply.settings';
 const ACTIVE_FILL_KEY = 'almostApply.activeFill';

@@ -3,7 +3,7 @@ import type {
   ApplyFillPlan,
   ApplyRun,
   FillReportPayload,
-} from '../../src/lib/types';
+} from '../../src/api/types';
 
 export const FAKE_API_ORIGIN = 'https://api.almost-apply.test';
 

@@ -1,4 +1,4 @@
-import type { ActiveFill } from '../../api/client';
+import type { ActiveFill } from '../../api/activeFill';
 import type { FillFieldReport } from '../../api/types';
 import { fillFields } from '../../fill/answers';
 import type { DomField } from '../../fill/fields';

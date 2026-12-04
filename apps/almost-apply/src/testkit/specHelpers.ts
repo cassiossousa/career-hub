@@ -2,7 +2,7 @@
 
 import { act, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { ActiveFill } from '../api/client';
+import type { ActiveFill } from '../api/activeFill';
 import type { ApplyRun } from '../api/types';
 import {
   type FillGrant,

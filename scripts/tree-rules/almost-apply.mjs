@@ -1,6 +1,7 @@
-// apps/almost-apply - CURRENT tree (pre-reorg). The board-centric target
-// tree (src/boards, src/fill, src/messaging, src/api, src/ui, src/testkit)
-// replaces this module when the reorganization lands.
+// apps/almost-apply - board-centric layout: one dir per concern under src/
+// (api = extension<->job-tracker-api client + storage, boards = per-board
+// drivers + fill orchestration, fill = DOM field logic, messaging =
+// content<->background protocol, testkit = spec scaffolding, ui = React).
 export default {
   workspace: 'apps/almost-apply',
   dirs: [
@@ -11,8 +12,16 @@ export default {
     'entrypoints/popup',
     'scripts',
     'src',
-    'src/driver',
-    'src/lib',
+    'src/api',
+    'src/boards',
+    'src/boards/greenhouse',
+    'src/boards/solids',
+    'src/fill',
+    'src/messaging',
+    'src/testkit',
+    'src/ui',
+    'src/ui/options',
+    'src/ui/popup',
   ],
   files: [
     '.*',

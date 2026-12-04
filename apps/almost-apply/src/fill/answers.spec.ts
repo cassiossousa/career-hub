@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 
-import type { ActiveFill } from '../api/client';
+import type { ActiveFill } from '../api/activeFill';
 import type { FillFieldReport } from '../api/types';
 import type { FillPermit } from '../boards/boundary';
 import {
@@ -14,8 +14,8 @@ import { fillFields } from './answers';
 import type { DomField } from './fields';
 
 // jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
-jest.mock('./fieldActions', () => {
-  const actual = jest.requireActual<typeof fieldActions>('./fieldActions');
+jest.mock('./actions', () => {
+  const actual = jest.requireActual<typeof fieldActions>('./actions');
   return { ...actual, fillField: jest.fn(actual.fillField) };
 });
 // jscpd:ignore-end

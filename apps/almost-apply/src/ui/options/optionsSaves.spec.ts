@@ -7,13 +7,17 @@ jest.mock('wxt/browser', () => ({
   },
 }));
 
-jest.mock('./api', () => ({
-  saveSettings: jest.fn(),
+jest.mock('../../api/client', () => ({
   testConnection: jest.fn(),
 }));
 
+jest.mock('../../api/settings', () => ({
+  saveSettings: jest.fn(),
+}));
+
 import { browser } from 'wxt/browser';
-import { saveSettings, testConnection } from '../../api/client';
+import { testConnection } from '../../api/client';
+import { saveSettings } from '../../api/settings';
 import {
   type Status,
   saveSettingsFlow,

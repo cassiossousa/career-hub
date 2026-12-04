@@ -2,7 +2,7 @@
  * Canonical-slot matching for form field labels.
  *
  * Slot rules come from the shared contract owned by job-tracker-api
- * (`domain/apply_slot_rules.json`, mirrored to `applySlotRules.json` by
+ * (`domain/apply_slot_rules.json`, mirrored to `rules.json` by
  * `scripts/sync-slot-rules.mjs`). The only extension-local addition is the
  * NEVER_FILL social denylist.
  */
@@ -49,14 +49,14 @@ function assertSlotRulesContract(
   value: unknown,
 ): asserts value is SlotRulesContract {
   if (typeof value !== 'object' || value === null) {
-    throw new Error('applySlotRules.json: expected an object');
+    throw new Error('rules.json: expected an object');
   }
   const contract = value as Record<string, unknown>;
   if (contract.version !== 1 || !hasValidPatterns(contract.patterns)) {
-    throw new Error('applySlotRules.json: unsupported contract shape');
+    throw new Error('rules.json: unsupported contract shape');
   }
   if (!isExclusionMap(contract.slotExclusions)) {
-    throw new Error('applySlotRules.json: bad slotExclusions');
+    throw new Error('rules.json: bad slotExclusions');
   }
 }
 

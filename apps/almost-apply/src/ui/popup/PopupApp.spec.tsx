@@ -11,7 +11,7 @@ jest.mock('wxt/browser', () => ({
   },
 }));
 
-jest.mock('./lib/api', () => ({
+jest.mock('../../api/settings', () => ({
   getSettings: jest.fn(),
 }));
 
@@ -19,7 +19,7 @@ jest.mock('./lib/api', () => ({
 
 import { act } from 'react';
 import { browser } from 'wxt/browser';
-import { getSettings } from '../../api/client';
+import { getSettings } from '../../api/settings';
 import { makeApplyRun, renderAndFlush } from '../../testkit/specHelpers';
 import { App } from './PopupApp';
 

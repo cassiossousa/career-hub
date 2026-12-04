@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import type { ActiveFill } from '../api/client';
+import type { ActiveFill } from '../api/activeFill';
 import type { FillReportPayload } from '../api/types';
 
 /** Send a fill progress/completion report to the background script. */

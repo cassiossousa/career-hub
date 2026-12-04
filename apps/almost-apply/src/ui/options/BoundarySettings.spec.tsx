@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 
 // jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
-jest.mock('./lib/boundaryOptions', () => ({
+jest.mock('./boundaryOptions', () => ({
   listBoundaryStates: jest.fn(),
   saveBoundaryDraft: jest.fn(),
   resetBoundaryDraft: jest.fn(),

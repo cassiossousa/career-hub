@@ -150,7 +150,7 @@ export const agentRules = [
       'packages/ui/theme/**',
       // Legit non-security randomness: fake-identity generator for the
       // extension, and crypto.randomUUID() for React list keys.
-      'apps/almost-apply/src/lib/fakeIdentity.ts',
+      'apps/almost-apply/src/testkit/fakeIdentity.ts',
       'apps/job-tracker/src/components/EntryEditors/entryEditorShared.ts',
       // .d.ts cannot express named-only exports (declare module '*.svg').
       '**/*.d.ts',

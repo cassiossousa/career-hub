@@ -1,23 +1,23 @@
 /** @jest-environment jsdom */
 
-jest.mock('./lib/api', () => ({
+jest.mock('../../api/settings', () => ({
   DEFAULT_API_BASE_URL: 'https://api.example.com',
   getSettings: jest.fn(),
 }));
 
-jest.mock('./lib/optionsSaves', () => ({
+jest.mock('./optionsSaves', () => ({
   saveSettingsFlow: jest.fn(),
   testConnectionFlow: jest.fn(),
 }));
 
-jest.mock('./lib/boundaryOptions', () => ({
+jest.mock('./boundaryOptions', () => ({
   listBoundaryStates: jest.fn(() => Promise.resolve([])),
   saveBoundaryDraft: jest.fn(),
   resetBoundaryDraft: jest.fn(),
 }));
 
 import { act } from 'react';
-import { getSettings } from '../../api/client';
+import { getSettings } from '../../api/settings';
 import { renderAndFlush } from '../../testkit/specHelpers';
 import { App } from './OptionsApp';
 import { saveSettingsFlow, testConnectionFlow } from './optionsSaves';

@@ -1,4 +1,4 @@
-import type { ExtensionSettings } from '../../api/client';
+import type { ExtensionSettings } from '../../api/settings';
 import {
   describeConnectionError,
   runSettingsSave,

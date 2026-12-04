@@ -5,8 +5,8 @@
  * The backend repo (`job-tracker-api`) is the single source of truth: its
  * `domain/apply_slot_rules.json` is the canonical ordered pattern -> slot
  * table (first match wins) plus per-slot exclusion terms, consumed by both
- * the API and this extension's `fillEngine.ts`. This script mirrors that
- * file byte-for-byte into `src/lib/applySlotRules.json`, which TypeScript
+ * the API and this extension's `fill/slots.ts`. This script mirrors that
+ * file byte-for-byte into `src/fill/rules.json`, which TypeScript
  * imports via `resolveJsonModule`.
  *
  * Usage:
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = join(APP_ROOT, '..', '..');
-const TARGET = join(APP_ROOT, 'src', 'lib', 'applySlotRules.json');
+const TARGET = join(APP_ROOT, 'src', 'fill', 'rules.json');
 // The contract lives in the backend domain layer - the path is part of the
 // contract, so --api-repo only swaps the checkout root, not the suffix.
 const RELATIVE_IN_API_REPO = join(
@@ -77,11 +77,11 @@ if (args.check) {
   try {
     expected = readFileSync(TARGET);
   } catch {
-    console.error(`src/lib/applySlotRules.json is missing: ${TARGET}`);
+    console.error(`src/fill/rules.json is missing: ${TARGET}`);
     process.exit(1);
   }
   if (!expected.equals(spec)) {
-    console.error(`src/lib/applySlotRules.json is stale: ${TARGET}`);
+    console.error(`src/fill/rules.json is stale: ${TARGET}`);
     console.error(
       '\nSlot-rules contract is stale. Run `npm run sync:slot-rules` ' +
         '(source: ' +
@@ -92,7 +92,7 @@ if (args.check) {
   }
   console.log('Slot-rules contract is up to date.');
 } else {
-  mkdirSync(join(APP_ROOT, 'src', 'lib'), { recursive: true });
+  mkdirSync(join(APP_ROOT, 'src', 'fill'), { recursive: true });
   writeFileSync(TARGET, spec);
   console.log(`Synced slot-rules contract from ${source}`);
 }

@@ -90,8 +90,8 @@ const eslintConfig = defineConfig([
     // rejected at save time, and matching is try/catch-guarded - a bad
     // pattern can only slow the user's own tab.
     files: [
-      'apps/almost-apply/src/lib/boundary.ts',
-      'apps/almost-apply/src/lib/boundaryOptions.ts',
+      'apps/almost-apply/src/boards/boundary.ts',
+      'apps/almost-apply/src/ui/options/boundaryOptions.ts',
     ],
     rules: { 'security/detect-non-literal-regexp': 'off' },
   },

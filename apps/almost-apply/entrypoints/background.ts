@@ -1,17 +1,19 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import {
-  ApiError,
-  claimFill,
   clearActiveFill,
   getActiveFill,
+  setActiveFill,
+} from '../src/api/activeFill';
+import {
+  ApiError,
+  claimFill,
   getFillPlan,
-  getSettings,
   listApplyRuns,
   reportFill,
   reviewRun,
-  setActiveFill,
 } from '../src/api/client';
+import { getSettings } from '../src/api/settings';
 import type {
   ApplyFillPlan,
   ApplyRunStatus,

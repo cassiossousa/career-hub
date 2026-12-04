@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 // jscpd:ignore-start - spec boilerplate (imports, jest.mock) must live in each spec file.
-import type { ActiveFill } from '../api/client';
+import type { ActiveFill } from '../api/activeFill';
 import {
   type BrowserMock,
   defaultSpecFor,

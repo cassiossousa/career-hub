@@ -2,6 +2,7 @@
 // v1->v2 committed diff plus coverage artifacts (istanbul coverage-final.json
 // or V8 JSON under coverage/v8-scripts/).
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { commitAll, git, makeTmpRoot, writeTree } from './spec-helpers.mjs';
 
 export { commitAll, git };
@@ -57,7 +58,7 @@ export function makeV8Repo() {
   });
   commitAll(root, 'v2');
   const abs = path.join(root, 'scripts', 'gate.mjs');
-  const url = `file:///${abs.replaceAll('\\', '/')}`;
+  const url = pathToFileURL(abs).href;
   writeTree(root, {
     'coverage/v8-scripts/v8.json': JSON.stringify([
       {

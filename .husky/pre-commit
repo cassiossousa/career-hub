@@ -1,1 +1,2 @@
+echo "pre-commit: lint-staged (oxlint, biome, prettier, secretlint on staged files)"
 npm run lint:staged

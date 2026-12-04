@@ -127,14 +127,20 @@ function runStep(step, cwd = ROOT) {
 }
 
 // Injectable runner so the spec can prove sequencing semantics without
-// executing the real gates. Returns { results, failed }.
+// executing the real gates. Returns { results, failed }. onStart/onDone
+// are optional progress hooks: onStart(step, index, total) fires before a
+// step spawns, onDone(result, index, total) right after it exits - the CLI
+// uses them to stream live progress instead of only the end report.
 export async function runSteps(
   steps,
-  { keepGoing = false, run = runStep } = {},
+  { keepGoing = false, run = runStep, onStart, onDone } = {},
 ) {
   const results = [];
-  for (const step of steps) {
+  for (let index = 0; index < steps.length; index++) {
+    const step = steps[index];
+    onStart?.(step, index, steps.length);
     const result = await run(step);
+    onDone?.(result, index, steps.length);
     results.push(result);
     if (shouldHalt(result, keepGoing)) break;
   }
@@ -163,7 +169,7 @@ function formatStepLine(result) {
   return lines;
 }
 
-function formatSummary(results, { keepGoing, total }) {
+export function formatSummary(results, { keepGoing = false, total } = {}) {
   const failed = countFailed(results);
   if (failed === 0) {
     return keepGoing
@@ -184,6 +190,20 @@ export function formatReport(results, options = {}) {
   return lines.join('\n');
 }
 
+// Live progress: one line when a step starts, its ok/FAIL line (with the
+// output tail on failure) the moment it exits, so a long suite is trackable
+// in real time instead of only via the end-of-run report.
+function liveProgress() {
+  return {
+    onStart: (step, index, total) => {
+      console.log(`▶ [${index + 1}/${total}] ${stepLabel(step)}`);
+    },
+    onDone: (result) => {
+      console.log(formatStepLine(result).join('\n'));
+    },
+  };
+}
+
 async function main() {
   const parsed = parseArgs(process.argv.slice(2));
   if (parsed.error) {
@@ -197,9 +217,13 @@ async function main() {
   const steps = VERIFY_SUITES[parsed.suite];
   const { results, failed } = await runSteps(steps, {
     keepGoing: parsed.keepGoing,
+    ...liveProgress(),
   });
   console.log(
-    formatReport(results, { keepGoing: parsed.keepGoing, total: steps.length }),
+    formatSummary(results, {
+      keepGoing: parsed.keepGoing,
+      total: steps.length,
+    }),
   );
   if (failed > 0) process.exitCode = 1;
 }

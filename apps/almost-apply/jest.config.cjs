@@ -11,6 +11,7 @@ module.exports = {
     ],
   },
   testMatch: ['<rootDir>/src/**/*.spec.{ts,tsx}'],
+  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts', '!src/test/**'],
   moduleNameMapper: {
     // Pin React to this workspace's nested v19 copy - the hoisted root
     // react is v18 and a second copy breaks the hooks dispatcher.

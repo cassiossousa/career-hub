@@ -24,7 +24,8 @@
 // *.css, *.html, **/services/api/generated/**.
 //
 // TEST MAPPING (a target is covered iff >=1 mapped file is in the changed
-// set AND has a real assertion):
+// set AND has a real assertion, OR any spec file with a real assertion
+// transitively imports it - see checkNewCodeImports.mjs):
 //   - src target foo/bar.ts(x): any changed *.test.* or *.spec.*.{ts,tsx}
 //     under the same workspace source root (apps/<app>/src/ or
 //     packages/<pkg>/) whose basename is `<stem>.test.<ext>` /
@@ -32,6 +33,11 @@
 //     the tree both count.
 //   - scripts/<name>.{js,mjs,cjs,ts}: scripts/<name>.spec.mjs, or any
 //     top-level scripts/*.spec.mjs whose basename contains <name>.
+//   - import coverage (any target): ANY spec file on disk (changed or not)
+//     with a real assertion that reaches the target through runtime
+//     imports - the spec must actually import the code it claims to cover.
+//     Type-only modules (interfaces/type aliases only) are exempt targets:
+//     nothing executes, so nothing can cover them.
 //
 // Allowlist: `.regression-gate-allowlist.json` at the repo root - a JSON
 // array of {"path": "<repo-relative file or prefix ending in '/' >",
@@ -44,19 +50,20 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { allowlistMatches, parseAllowlist } from './checkNewCodeAllowlist.mjs';
 import { fileHasRealAssertion } from './checkNewCodeAssertions.mjs';
+import { allSpecFiles, importCoveredFiles } from './checkNewCodeImports.mjs';
 import {
   coveringTests,
   expectedTestsFor,
   isTargetFile,
 } from './checkNewCodeTargets.mjs';
 import { resolveRootArg } from './repo-root.mjs';
+import { argValue, invokedAsScript } from './script-cli.mjs';
 
 const BASE_REFS = ['origin/main', 'origin/HEAD', 'main'];
 
-function git(args, cwd) {
+export function git(args, cwd) {
   return execFileSync('git', args, {
     cwd,
     encoding: 'utf8',
@@ -118,16 +125,21 @@ function createAssertionChecker(root) {
   };
 }
 
-function collectTargetFailures(targets, changedSet, entries, hasAssertion) {
+function collectTargetFailures(ctx) {
   const failures = [];
-  for (const target of targets) {
-    const allowEntry = entries.find((entry) =>
+  for (const target of ctx.targets) {
+    const allowEntry = ctx.entries.find((entry) =>
       allowlistMatches(target, entry.path),
     );
     if (allowEntry) continue;
-    const proving = coveringTests(target, changedSet).filter(hasAssertion);
-    if (proving.length === 0) {
-      failures.push({ target, expected: expectedTestsFor(target) });
+    const proving = coveringTests(target, ctx.changedSet).filter(
+      ctx.hasAssertion,
+    );
+    if (proving.length === 0 && !ctx.importCovered.has(target)) {
+      failures.push({
+        target,
+        expected: expectedTestsFor(target),
+      });
     }
   }
   return failures;
@@ -176,10 +188,21 @@ export function run(root, { baseRef = null, allowlist = null } = {}) {
   const targets = changed.filter((file) => isTargetFile(file, root));
   const { entries, errors } = parseAllowlist(root, allowlist);
   const hasAssertion = createAssertionChecker(root);
+  const importCovered = importCoveredFiles(
+    root,
+    allSpecFiles(root),
+    hasAssertion,
+  );
 
   const failures = [
     ...errors,
-    ...collectTargetFailures(targets, changedSet, entries, hasAssertion),
+    ...collectTargetFailures({
+      targets,
+      changedSet,
+      entries,
+      hasAssertion,
+      importCovered,
+    }),
   ];
   const staleEntries = staleAllowlistEntries(entries, targets);
   warnStaleEntries(staleEntries);
@@ -195,18 +218,7 @@ export function run(root, { baseRef = null, allowlist = null } = {}) {
   return 0;
 }
 
-function argValue(flag) {
-  const index = process.argv.indexOf(flag);
-  if (index === -1) return null;
-  const value = process.argv[index + 1];
-  return value === undefined ? null : value;
-}
-
-const invokedAsScript =
-  process.argv[1] &&
-  pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
-
-if (invokedAsScript) {
+if (invokedAsScript(import.meta.url)) {
   const allowlistArg = argValue('--allowlist');
   process.exitCode = run(resolveRootArg(), {
     baseRef: argValue('--base'),

@@ -26,9 +26,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // clean; parseSteps restores the { name, args } shape the runner uses.
 const ALL_STEP_LIST =
   'check:fast prettier:check check:types lint check:case check:env ' +
-  'check:i18n test:scripts test:cov|--|--runInBand ' +
-  'test:cov|--workspace|@career-hub/ui test:cov|--workspace|@career-hub/i18n ' +
-  'test|--workspace|almost-apply build check:bundle check:dead check:bloat ' +
+  'check:i18n test:scripts ' +
+  'test:cov|--|--runInBand test:cov|--workspace|@career-hub/ui ' +
+  'test:cov|--workspace|@career-hub/i18n test:cov|--workspace|almost-apply ' +
+  'check:diff-coverage build check:bundle check:dead check:bloat ' +
   'check:arch check:clones check:vocab check:suppressions check:or-chains ' +
   'check:data-literals check:new-code-tests check:ascii check:api-mocks ' +
   'check:mock-contract check:audit';

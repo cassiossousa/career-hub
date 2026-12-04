@@ -1,7 +1,7 @@
 // Shared scaffolding for scripts/*.spec.mjs gate tests: tmp fixture trees
 // and spawnSync invocation of the script under test.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -46,6 +46,24 @@ export function runRepoScript(scriptRelPath, args = [], options = {}) {
 // `files` and runs `scriptRelPath` against it.
 export function runGateOnTree(prefix, scriptRelPath, files) {
   return runScript(makeTmpRoot(prefix, files), scriptRelPath);
+}
+
+export function git(root, args) {
+  execFileSync('git', args, { cwd: root, stdio: 'ignore' });
+}
+
+export function commitAll(root, message) {
+  git(root, ['add', '-A']);
+  git(root, [
+    '-c',
+    'user.email=gate@example.com',
+    '-c',
+    'user.name=gate',
+    'commit',
+    '--allow-empty',
+    '-qm',
+    message,
+  ]);
 }
 
 export function expectGateOk(result, stderrPattern) {

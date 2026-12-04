@@ -1,5 +1,5 @@
 // Target classification + test-mapping helpers for check-new-code-tests.mjs.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
@@ -49,7 +49,7 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function isExemptPath(rel) {
+export function isExemptPath(rel) {
   const segments = rel.split('/');
   const base = posixBasename(rel);
   if (segments.some((seg) => EXEMPT_SEGMENTS.has(seg))) return true;
@@ -84,6 +84,33 @@ export function isPureReexportBarrel(absPath) {
   );
 }
 
+function isTypeOnlyStatement(statement) {
+  if (
+    ts.isInterfaceDeclaration(statement) ||
+    ts.isTypeAliasDeclaration(statement)
+  ) {
+    return true;
+  }
+  if (ts.isImportDeclaration(statement)) {
+    return statement.importClause?.isTypeOnly === true;
+  }
+  return ts.isExportDeclaration(statement) && statement.isTypeOnly === true;
+}
+
+// A type-only module has no runtime statements - interfaces, type aliases,
+// and import/export type declarations only. Nothing executes, so no spec
+// can cover it; consumed exclusively through `import type` edges.
+export function isPureTypeModule(absPath) {
+  const sourceFile = ts.createSourceFile(
+    absPath,
+    readFileSync(absPath, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKindFor(absPath),
+  );
+  return sourceFile.statements.every(isTypeOnlyStatement);
+}
+
 function isNonSourceName(base) {
   return base.endsWith('.d.ts') || TEST_FILE.test(base);
 }
@@ -102,11 +129,19 @@ function isPackageSourceFile(rel, base, root) {
   return !isPureReexportBarrel(path.join(root, rel));
 }
 
+// .ts/.tsx files that exist on disk and are not pure type modules.
+function isRuntimeSourceTarget(rel, base, root) {
+  if (!SRC_EXT.test(base)) return false;
+  const abs = path.join(root, rel);
+  return !(existsSync(abs) && isPureTypeModule(abs));
+}
+
 export function isTargetFile(rel, root) {
   if (isExemptPath(rel)) return false;
   const base = posixBasename(rel);
   if (isNonSourceName(base)) return false;
   if (isScriptTarget(rel, base)) return true;
+  if (!isRuntimeSourceTarget(rel, base, root)) return false;
   if (isAppSourceTarget(rel, base)) return true;
   return isPackageSourceFile(rel, base, root);
 }

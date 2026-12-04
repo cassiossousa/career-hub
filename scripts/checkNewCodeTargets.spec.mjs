@@ -7,6 +7,7 @@ import {
   coveringTests,
   expectedTestsFor,
   isPureReexportBarrel,
+  isPureTypeModule,
   isTargetFile,
   workspaceSourceRoot,
 } from './checkNewCodeTargets.mjs';
@@ -140,4 +141,16 @@ test('expectedTestsFor documents the mapping for FAIL output', () => {
   const srcExpected = expectedTestsFor('apps/x/src/a/b.ts');
   assert.equal(srcExpected.length, 2);
   assert.match(srcExpected[0], /b\.test\.ts\(x\)\/\.spec\.ts\(x\)/);
+});
+
+test('isPureTypeModule accepts import type and rejects value imports', () => {
+  const root = makeTmpRoot('nt-puretype-', {
+    'types/a.ts': 'export const a = 1;\n',
+    'types/mixed.ts':
+      "import type { A } from './a';\nexport interface B {\n  x: string;\n}\n",
+    'types/value.ts':
+      "import { a } from './a';\nexport interface B {\n  x: string;\n}\nexport const use = a;\n",
+  });
+  assert.equal(isPureTypeModule(`${root}/types/mixed.ts`), true);
+  assert.equal(isPureTypeModule(`${root}/types/value.ts`), false);
 });

@@ -39,7 +39,7 @@
     "check:data-literals": "node scripts/check-data-literals.mjs",
     "check:new-code-tests": "node scripts/check-new-code-tests.mjs",
     "check:ascii": "node scripts/check-ascii.mjs",
-    "test:scripts": "node --test \"scripts/*.spec.mjs\"",
+    "test:scripts": "node scripts/run-scripts-coverage.mjs",
     "check:i18n": "node scripts/check-i18n-usage.mjs",
     "check:env": "node scripts/check-env-vars.mjs",
     "check:api-mocks": "node apps/job-tracker/scripts/check-api-mocks.mjs",
@@ -72,7 +72,8 @@
     "test:cov": "jest --config apps/professional-portfolio/jest.config.cjs --coverage --runInBand && jest --config apps/job-tracker/jest.config.cjs --coverage --runInBand",
     "update:visual-baselines": "node apps/professional-portfolio/scripts/update-visual-baselines.mjs",
     "package:vercel": "node scripts/package-vercel.mjs",
-    "check:vercel-install": "node scripts/check-workspace-install.mjs"
+    "check:vercel-install": "node scripts/check-workspace-install.mjs",
+    "check:diff-coverage": "node scripts/check-diff-coverage.mjs"
   },
   "overrides": {
     "@stryker-mutator/core": {

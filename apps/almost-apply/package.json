@@ -19,7 +19,8 @@
     "check:slot-rules": "node scripts/sync-slot-rules.mjs --check",
     "test": "jest",
     "test:e2e": "wxt build && playwright test",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "test:cov": "jest --coverage"
   },
   "dependencies": {
     "@career-hub/ui": "0.0.1",

@@ -1,32 +1,19 @@
 // Tests for scripts/check-new-code-tests.mjs - run with
 // `node --test scripts/check-new-code-tests.spec.mjs` (or npm run test:scripts).
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import test from 'node:test';
-import { makeTmpRoot, runScript, writeTree } from './spec-helpers.mjs';
+import {
+  commitAll,
+  git,
+  makeTmpRoot,
+  runScript,
+  writeTree,
+} from './spec-helpers.mjs';
 
 const SCRIPT = 'scripts/check-new-code-tests.mjs';
 const EXPORT_X = 'export const x = 1;\n';
 const EXPORT_V1 = 'export const v1 = 1;\n';
 const EXPORT_W = 'export const w = 1;\n';
-
-function git(root, args) {
-  execFileSync('git', args, { cwd: root, stdio: 'ignore' });
-}
-
-function commitAll(root, message) {
-  git(root, ['add', '-A']);
-  git(root, [
-    '-c',
-    'user.email=gate@example.com',
-    '-c',
-    'user.name=gate',
-    'commit',
-    '--allow-empty',
-    '-qm',
-    message,
-  ]);
-}
 
 // Repo where origin/main points at v1 and HEAD holds v2, so
 // `origin/main...HEAD` sees exactly the v2 files. Extra uncommitted writes
@@ -41,18 +28,18 @@ function makeRepo(v1Files, v2Files = {}) {
   return root;
 }
 
+const SPEC_TEST_IMPORT = "import { test } from 'node:test';\n";
+const SPEC_TEST_OPEN = "test('works', () => {\n";
+
 const REAL_SPEC =
-  "import { test } from 'node:test';\n" +
+  SPEC_TEST_IMPORT +
   "import assert from 'node:assert/strict';\n" +
-  "test('works', () => {\n" +
+  SPEC_TEST_OPEN +
   '  assert.equal(1, 1);\n' +
   '});\n';
 
 const STUB_SPEC =
-  "import { test } from 'node:test';\n" +
-  "test('works', () => {\n" +
-  '  // no assertion here\n' +
-  '});\n';
+  SPEC_TEST_IMPORT + SPEC_TEST_OPEN + '  // no assertion here\n});\n';
 
 test('gate passes when a committed src change lands with its spec', () => {
   const root = makeRepo(
@@ -188,4 +175,49 @@ test('untracked files count toward the changed set', () => {
   const failing = runScript(bare, SCRIPT);
   assert.equal(failing.status, 1);
   assert.match(failing.stderr, /lonely\.ts/);
+});
+
+test('import coverage: an unchanged spec that imports the target counts', () => {
+  const importingSpec =
+    SPEC_TEST_IMPORT +
+    "import assert from 'node:assert/strict';\n" +
+    "import { x } from './impl';\n" +
+    SPEC_TEST_OPEN +
+    '  assert.equal(x, 1);\n' +
+    '});\n';
+  const root = makeRepo(
+    {
+      'apps/demo/src/lib/impl.ts': EXPORT_X,
+      'apps/demo/src/lib/impl.spec.ts': importingSpec,
+    },
+    { 'apps/demo/src/lib/impl.ts': EXPORT_W },
+  );
+  const result = runScript(root, SCRIPT);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('a same-stem spec in another dir still covers via the stem fallback', () => {
+  const root = makeRepo(
+    { 'apps/demo/src/index.ts': EXPORT_V1 },
+    {
+      'apps/demo/src/feature/widget.ts': EXPORT_W,
+      'apps/demo/src/other/widget.spec.ts': REAL_SPEC,
+    },
+  );
+  // widget.spec.ts has a real assertion and a matching stem, so the
+  // same-stem rule covers it - the import graph is additive, not a veto.
+  const result = runScript(root, SCRIPT);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('pure type modules are exempt targets', () => {
+  const root = makeRepo(
+    { 'apps/demo/src/index.ts': EXPORT_V1 },
+    {
+      'apps/demo/src/types.ts':
+        'export interface Foo {\n  a: string;\n}\nexport type Bar = Foo;\n',
+    },
+  );
+  const result = runScript(root, SCRIPT);
+  assert.equal(result.status, 0, result.stderr);
 });

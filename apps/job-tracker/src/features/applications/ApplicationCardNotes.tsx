@@ -37,15 +37,34 @@ function NotesEditForm({
         label={messages.applications.notes}
         value={notesDraft}
         onChange={setNotesDraft}
+        data-agent-id="notes-text-field-notes"
       />
-      <Stack direction="row" spacing={1}>
-        <Button size="small" variant="contained" onClick={saveNotes}>
-          {messages.common.save}
-        </Button>
-        <Button size="small" onClick={cancel}>
-          {messages.common.cancel}
-        </Button>
-      </Stack>
+      <NotesFormActions onSave={saveNotes} onCancel={cancel} />
+    </Stack>
+  );
+}
+
+function NotesFormActions({
+  onSave,
+  onCancel,
+}: {
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  const { messages } = useTranslation();
+  return (
+    <Stack direction="row" spacing={1}>
+      <Button
+        size="small"
+        variant="contained"
+        onClick={onSave}
+        data-agent-id="button-save"
+      >
+        {messages.common.save}
+      </Button>
+      <Button size="small" onClick={onCancel} data-agent-id="button-cancel">
+        {messages.common.cancel}
+      </Button>
     </Stack>
   );
 }
@@ -85,6 +104,7 @@ export function ApplicationNotes({
         onClick={() => {
           setEditingNotes(true);
         }}
+        data-agent-id="button"
       >
         {application.notes ? messages.common.edit : messages.common.add}
       </Button>

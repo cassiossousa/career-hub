@@ -113,6 +113,7 @@ function LayoutAppBar({
             onClick={onMenuToggle}
             aria-label={menuLabel}
             sx={{ marginInlineEnd: 2 }}
+            data-agent-id="icon-button-menu-label"
           >
             <MenuIcon />
           </IconButton>

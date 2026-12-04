@@ -5,12 +5,10 @@ import { jobs } from './pt-BR/jobs';
 import { resumes } from './pt-BR/resumes';
 import { tools } from './pt-BR/tools';
 
-const ptBR: Translation = {
+export const dictionary: Translation = {
   ...core,
   ...jobs,
   ...applications,
   ...resumes,
   ...tools,
 };
-
-export default ptBR;

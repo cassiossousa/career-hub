@@ -83,6 +83,7 @@ export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
           review.setDraft((prev) => ({ ...prev, [key]: value }));
         }}
         onRedraftField={flags.editable ? review.redraftField : undefined}
+        data-agent-id="apply-answers-card"
       />
       <ApplyArtifactsCard runId={run.id} artifactNames={artifactNames} />
       <TailoringCardGate run={run} />

@@ -35,6 +35,41 @@ function SelectedCountLabel({ count }: { count: number }) {
   );
 }
 
+function BulkStatusSelect({
+  value,
+  onChange,
+  'data-agent-id': agentId,
+}: {
+  value: ApplicationStatus;
+  onChange: (status: ApplicationStatus) => void;
+  'data-agent-id'?: string | undefined;
+}) {
+  const { messages } = useTranslation();
+  return (
+    <FormControl
+      size="small"
+      sx={{ minWidth: 130 }}
+      data-agent-id={agentId ?? 'form-control'}
+    >
+      <InputLabel>{messages.applications.statusLabel}</InputLabel>
+      <Select
+        label={messages.applications.statusLabel}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+        }}
+        data-agent-id="select-status-label"
+      >
+        {APPLICATION_STATUS_ORDER.map((status) => (
+          <MenuItem key={status} value={status}>
+            {messages.applications.status[status]}
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+}
+
 function BulkSelectionControls({
   apps,
   view,
@@ -52,30 +87,54 @@ function BulkSelectionControls({
   return (
     <>
       <SelectedCountLabel count={apps.length} />
-      <FormControl size="small" sx={{ minWidth: 130 }}>
-        <InputLabel>{messages.applications.statusLabel}</InputLabel>
-        <Select
-          label={messages.applications.statusLabel}
-          value={bulkTarget}
-          onChange={(e) => {
-            setBulkTarget(e.target.value);
-          }}
-        >
-          {APPLICATION_STATUS_ORDER.map((status) => (
-            <MenuItem key={status} value={status}>
-              {messages.applications.status[status]}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+      <BulkStatusSelect
+        value={bulkTarget}
+        onChange={setBulkTarget}
+        data-agent-id="bulk-status-select"
+      />
       <Button
         size="small"
         variant="contained"
         onClick={() => {
           onAdvance(apps, bulkTarget);
         }}
+        data-agent-id="button-move-selected"
       >
         {messages.applications.moveSelected}
+      </Button>
+    </>
+  );
+}
+
+function ExportButtons({
+  applications,
+  titleByJobId,
+}: {
+  applications: Application[];
+  titleByJobId: Map<number, string>;
+}) {
+  const { messages } = useTranslation();
+  return (
+    <>
+      <Button
+        size="small"
+        variant="outlined"
+        onClick={() => {
+          exportApplicationsCsv(applications, titleByJobId);
+        }}
+        data-agent-id="button-export-csv"
+      >
+        {messages.applications.exportCsv}
+      </Button>
+      <Button
+        size="small"
+        variant="outlined"
+        onClick={() => {
+          exportApplicationsJson(applications);
+        }}
+        data-agent-id="button-export-json"
+      >
+        {messages.applications.exportJson}
       </Button>
     </>
   );
@@ -101,28 +160,12 @@ function StaleExportControls({
           variant="outlined"
           color="warning"
           onClick={onMarkStale}
+          data-agent-id="button-mark-stale-no-response"
         >
           {messages.applications.markStaleNoResponse} ({staleApps.length})
         </Button>
       )}
-      <Button
-        size="small"
-        variant="outlined"
-        onClick={() => {
-          exportApplicationsCsv(applications, titleByJobId);
-        }}
-      >
-        {messages.applications.exportCsv}
-      </Button>
-      <Button
-        size="small"
-        variant="outlined"
-        onClick={() => {
-          exportApplicationsJson(applications);
-        }}
-      >
-        {messages.applications.exportJson}
-      </Button>
+      <ExportButtons applications={applications} titleByJobId={titleByJobId} />
     </>
   );
 }

@@ -95,6 +95,7 @@ function OfferRow({
           onClick={() => {
             deleteMutation.mutate(offer.id);
           }}
+          data-agent-id="item-delete-button-delete"
         />
       </ItemHeader>
       {salary !== null && <Typography variant="body2">{salary}</Typography>}

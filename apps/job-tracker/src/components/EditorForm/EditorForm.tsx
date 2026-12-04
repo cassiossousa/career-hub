@@ -18,6 +18,7 @@ interface EditorFormProps {
   blocker: NavigationBlocker;
   onSubmit: (event: React.FormEvent) => void;
   children: ReactNode;
+  'data-agent-id'?: string | undefined;
 }
 
 export function EditorForm({
@@ -30,10 +31,15 @@ export function EditorForm({
   blocker,
   onSubmit,
   children,
+  'data-agent-id': agentId,
 }: EditorFormProps) {
   const { messages } = useTranslation();
   return (
-    <FormCard onSubmit={onSubmit}>
+    <FormCard
+      onSubmit={onSubmit}
+      label={title}
+      data-agent-id={agentId ?? 'form-card-title'}
+    >
       <Stack spacing={1}>
         <Typography variant="subtitle1">{title}</Typography>
         {description && (

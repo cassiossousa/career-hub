@@ -30,6 +30,7 @@ function renderField(overrides: RenderOverrides = {}) {
       onChange={onChange}
       disabled={disabled}
       fullWidth={fullWidth}
+      data-agent-id="enum-select-field-mode"
     />,
   );
   return onChange;

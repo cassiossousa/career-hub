@@ -22,6 +22,7 @@ export function SearchFilter() {
         setSearch(e.target.value || undefined);
       }}
       sx={{ minWidth: 180 }}
+      data-agent-id="text-field-search"
     />
   );
 }
@@ -33,11 +34,12 @@ export function LocationFilter() {
     <TextField
       size="small"
       label={messages.dashboard.filterBar.location}
-      value={location || ''}
+      value={location ?? ''}
       onChange={(e) => {
         setLocation(e.target.value || undefined);
       }}
       sx={{ minWidth: 170 }}
+      data-agent-id="text-field-location"
     />
   );
 }
@@ -55,6 +57,7 @@ export function LevelAreaFilters() {
         onChange={setLevel}
         options={JOB_LEVELS}
         renderOption={(l) => messages.jobs.levels[l]}
+        data-agent-id="enum-select-level"
       />
       <EnumSelect
         label={filterBar.area}
@@ -63,6 +66,7 @@ export function LevelAreaFilters() {
         onChange={setArea}
         options={JOB_AREAS}
         renderOption={(a) => messages.jobs.areas[a]}
+        data-agent-id="enum-select-area"
       />
     </>
   );
@@ -79,6 +83,7 @@ export function RemoteOnlyFilter() {
           onChange={(e) => {
             setRemoteOnly(e.target.checked);
           }}
+          data-agent-id="switch"
         />
       }
       label={messages.dashboard.filterBar.remoteOnly}
@@ -107,6 +112,7 @@ export function AgeFilter() {
         value: opt.value,
         label: ageLabels[opt.key],
       }))}
+      data-agent-id="nullable-number-select-max-age-days"
     />
   );
 }
@@ -122,6 +128,7 @@ export function ProfilePresetFilter() {
           onChange={(e) => {
             setPreset(e.target.checked ? 'profile' : null);
           }}
+          data-agent-id="switch-2"
         />
       }
       label={messages.dashboard.filterBar.useProfileFilters}
@@ -138,6 +145,7 @@ export function ResetFiltersButton() {
       variant="text"
       size="small"
       sx={{ marginInlineStart: { sm: 'auto' } }}
+      data-agent-id="button-reset"
     >
       {messages.dashboard.filterBar.reset}
     </Button>

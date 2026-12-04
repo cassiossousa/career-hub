@@ -65,7 +65,10 @@ export function derivePortfolioSkillGroups(
   };
   return [...itemsByCategory.entries()]
     .filter(([, items]) => items.size > 0)
-    .toSorted(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+    .toSorted(([a], [b]) => {
+      const rankDiff = rank(a) - rank(b);
+      return rankDiff === 0 ? a.localeCompare(b) : rankDiff;
+    })
     .map(([category, items]) => ({
       category,
       items: [...items.values()].toSorted((a, b) =>

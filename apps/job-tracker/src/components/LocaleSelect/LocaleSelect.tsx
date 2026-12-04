@@ -16,6 +16,7 @@ interface LocaleSelectProps {
   disabled?: boolean | undefined;
   labelId?: string | undefined;
   sx?: SxProps<Theme> | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 /** Locale picker over the supported document locales. */
@@ -26,6 +27,7 @@ export function LocaleSelect({
   disabled,
   labelId,
   sx,
+  'data-agent-id': agentId,
 }: LocaleSelectProps) {
   const { messages } = useTranslation();
   return (
@@ -40,6 +42,7 @@ export function LocaleSelect({
           const next = LOCALES.find((l) => l === event.target.value);
           if (next !== undefined) onChange(next);
         }}
+        data-agent-id={agentId ?? 'select'}
       >
         {LOCALES.map((l) => (
           <MenuItem key={l} value={l}>

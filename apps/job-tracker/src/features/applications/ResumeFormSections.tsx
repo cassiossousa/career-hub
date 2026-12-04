@@ -49,6 +49,7 @@ function SummaryTextField({
         fullWidth
         disabled={locked}
         slotProps={{ htmlInput: { maxLength: 2000 } }}
+        data-agent-id="text-field-summary"
       />
     </AccordionSection>
   );
@@ -65,6 +66,7 @@ interface EditorAccordionProps<V> {
     disabled?: boolean | undefined;
   }>;
   defaultExpanded?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 function EditorAccordion<V>({
@@ -74,10 +76,16 @@ function EditorAccordion<V>({
   disabled,
   Editor,
   defaultExpanded,
+  'data-agent-id': agentId,
 }: EditorAccordionProps<V>) {
   return (
     <AccordionSection title={title} defaultExpanded={defaultExpanded}>
-      <Editor value={value} onChange={onChange} disabled={disabled} />
+      <Editor
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        data-agent-id={agentId ?? 'editor'}
+      />
     </AccordionSection>
   );
 }
@@ -111,6 +119,7 @@ function makeResumeSection<K extends keyof ResumeDocument>(
         onChange={draft.bind(key)}
         disabled={locked}
         Editor={Editor}
+        data-agent-id="editor-accordion-title"
       />
     );
   };

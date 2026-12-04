@@ -28,7 +28,7 @@ const NAV_ROW_SX = {
   justifyContent: 'space-between',
 } as const;
 
-export default function Navbar({ themeMode, onToggleTheme }: NavbarProps) {
+export function Navbar({ themeMode, onToggleTheme }: NavbarProps) {
   const { messages: t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const links: NavLink[] = navigationItems.map(({ to, label }) => ({

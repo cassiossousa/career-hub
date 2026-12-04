@@ -56,6 +56,7 @@ function HubTabsBar({
       allowScrollButtonsMobile
       aria-label={ariaLabel}
       sx={{ mb: 2 }}
+      data-agent-id="tabs-aria-label"
     >
       {HUB_TABS.map((tab) => (
         <Tab

@@ -9,18 +9,18 @@ import {
 } from '@mui/material';
 import { generatePath, Link } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
-import BulletList from '../../components/BulletList';
-import ProjectTechnologies from '../../components/ProjectTechnologies';
+import { BulletList } from '../../components/BulletList';
+import { ProjectTechnologies } from '../../components/ProjectTechnologies';
 import { useTranslation } from '../../i18n/Provider';
 import { usePortfolioSiteData } from '../../services/portfolio/siteData';
 import type { GithubProject } from '../../types/portfolioSite';
 
-export default function Projects() {
+export function Projects() {
   const { locale, messages: t } = useTranslation();
   const { projects } = usePortfolioSiteData(locale);
 
   const featuredProjects = projects.filter(
-    (project) => project.featured || project.topics.includes('resume'),
+    (project) => project.topics.includes('resume') || project.featured,
   );
 
   return (

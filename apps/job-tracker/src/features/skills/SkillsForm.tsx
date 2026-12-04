@@ -149,6 +149,7 @@ export function SkillsForm({ skills, groups, groupLabels }: SkillsFormProps) {
       isSaving={isSaving}
       blocker={blocker}
       onSubmit={handleSubmit}
+      data-agent-id="editor-form-title"
     >
       <SkillsTable
         rows={doc.rows}
@@ -156,6 +157,7 @@ export function SkillsForm({ skills, groups, groupLabels }: SkillsFormProps) {
         groups={groups}
         groupLabels={groupLabels}
         disabled={isSaving}
+        data-agent-id="skills-table"
       />
     </EditorForm>
   );

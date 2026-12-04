@@ -1,8 +1,11 @@
 import eslintReact from '@eslint-react/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import agentlint from 'eslint-plugin-agentlint';
+import aiGuard from 'eslint-plugin-ai-guard';
 import checkFile from 'eslint-plugin-check-file';
 import jest from 'eslint-plugin-jest';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import llmCore from 'eslint-plugin-llm-core';
 import newWithError from 'eslint-plugin-new-with-error';
 import noBarrelFiles from 'eslint-plugin-no-barrel-files';
 import noRelativeImportPaths from 'eslint-plugin-no-relative-import-paths';
@@ -14,11 +17,8 @@ import security from 'eslint-plugin-security';
 import sonarjs from 'eslint-plugin-sonarjs';
 import testingLibrary from 'eslint-plugin-testing-library';
 import tseslint from 'typescript-eslint';
-import {
-  APP_SOURCE_FILES,
-  BANNED_FIELD_WRAPPER_SELECTOR,
-  STORAGE_MESSAGE,
-} from './eslintShared';
+import { agentRules } from './eslintAgentRules';
+import { APP_SOURCE_FILES } from './eslintShared';
 import { specRules, specSyntaxRules } from './eslintSpecRules';
 import { toolingRules } from './eslintToolingRules';
 
@@ -36,6 +36,9 @@ const eslintConfig = defineConfig([
       'jsx-a11y': jsxA11y,
       'react-hooks': reactHooks,
       sonarjs,
+      agent: agentlint,
+      'ai-guard': aiGuard,
+      'llm-core': llmCore,
       'check-file': checkFile,
       'no-barrel-files': noBarrelFiles,
       jest,
@@ -79,6 +82,18 @@ const eslintConfig = defineConfig([
       ...security.configs.recommended.rules,
       'security/detect-object-injection': 'off',
     },
+  },
+  {
+    // User-configured boundary patterns are the feature: the options page
+    // lets the user write a label regex for their own sites. Matches run in
+    // the user's own browser against their own pages, invalid patterns are
+    // rejected at save time, and matching is try/catch-guarded - a bad
+    // pattern can only slow the user's own tab.
+    files: [
+      'apps/almost-apply/src/lib/boundary.ts',
+      'apps/almost-apply/src/lib/boundaryOptions.ts',
+    ],
+    rules: { 'security/detect-non-literal-regexp': 'off' },
   },
   {
     files: APP_SOURCE_FILES,
@@ -153,26 +168,12 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  {
-    files: APP_SOURCE_FILES,
-    ignores: ['apps/*/src/app/storage.ts'],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            "MemberExpression[object.name='localStorage'], MemberExpression[object.name='sessionStorage']",
-          message: STORAGE_MESSAGE,
-        },
-        {
-          selector:
-            "MemberExpression[property.name='localStorage'], MemberExpression[property.name='sessionStorage']",
-          message: STORAGE_MESSAGE,
-        },
-        BANNED_FIELD_WRAPPER_SELECTOR,
-      ],
-    },
-  },
+  // Agent-oriented rule blocks (core hygiene, llm-core, ai-guard, agentlint,
+  // and the consolidated no-restricted-syntax selectors) live in
+  // eslintAgentRules.ts. They must stay BEFORE specSyntaxRules: the syntax
+  // rule is replaced per file, not merged, so spec blocks re-declare their
+  // own selector lists.
+  ...agentRules,
   // specSyntaxRules must stay last among the no-restricted-syntax blocks:
   // the rule is replaced per file, not merged.
   ...specSyntaxRules,

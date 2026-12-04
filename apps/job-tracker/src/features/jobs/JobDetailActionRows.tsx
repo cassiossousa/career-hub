@@ -33,6 +33,7 @@ function NewApplicationButtons({
         variant="outlined"
         onClick={actions.saveForLater}
         disabled={pending}
+        data-agent-id="button-save-for-later"
       >
         {messages.jobs.saveForLater}
       </Button>
@@ -40,6 +41,7 @@ function NewApplicationButtons({
         variant="contained"
         onClick={actions.almostApply}
         disabled={pending}
+        data-agent-id="button"
       >
         {pending ? messages.apply.almostApplying : messages.apply.almostApply}
       </Button>
@@ -47,6 +49,7 @@ function NewApplicationButtons({
         variant="outlined"
         onClick={onRequestMarkApplied}
         disabled={pending}
+        data-agent-id="button-mark-applied"
       >
         {messages.jobs.markApplied}
       </Button>
@@ -117,12 +120,18 @@ function SavedApplicationActions({
             },
           });
         }}
+        data-agent-id="button-2"
       >
         {enqueueApply.isPending
           ? messages.apply.almostApplying
           : messages.apply.almostApply}
       </Button>
-      <Button variant="outlined" onClick={onMarkApplied} disabled={pending}>
+      <Button
+        variant="outlined"
+        onClick={onMarkApplied}
+        disabled={pending}
+        data-agent-id="button-mark-applied-2"
+      >
         {messages.jobs.markApplied}
       </Button>
     </>

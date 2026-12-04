@@ -2,7 +2,7 @@ import { Container, Stack, Typography } from '@mui/material';
 import { useTranslation } from '../../i18n/Provider';
 import { usePortfolioSiteData } from '../../services/portfolio/siteData';
 
-export default function Home() {
+export function Home() {
   const { locale } = useTranslation();
   const { document } = usePortfolioSiteData(locale);
 

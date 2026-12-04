@@ -34,6 +34,48 @@ interface LabelTableRowProps {
   disabled?: boolean | undefined;
 }
 
+function LabelLocaleCell({
+  row,
+  loc,
+  groupLabels,
+  localeNames,
+  title,
+  kindLabel,
+  onLabelChange,
+  disabled,
+}: {
+  row: LabelEntry;
+  loc: Locale;
+  groupLabels: readonly SkillGroupLabels[];
+  localeNames: Record<Locale, string>;
+  title: string;
+  kindLabel: string;
+  onLabelChange: (key: string, locale: Locale, value: string) => void;
+  disabled: boolean | undefined;
+}) {
+  return (
+    <TableCell sx={{ minWidth: 160 }}>
+      <TextField
+        size="small"
+        fullWidth
+        value={row.labels[loc] ?? ''}
+        placeholder={fallbackLabel(row, loc, groupLabels)}
+        disabled={disabled}
+        slotProps={{
+          htmlInput: {
+            'aria-label': `${kindLabel}: ${title} ${localeNames[loc]}`,
+            maxLength: LABEL_MAX_LENGTH,
+          },
+        }}
+        onChange={(e) => {
+          onLabelChange(labelEntryKey(row), loc, e.target.value);
+        }}
+        data-agent-id="text-field"
+      />
+    </TableCell>
+  );
+}
+
 function LabelTableRow({
   row,
   groupLabels,
@@ -58,24 +100,17 @@ function LabelTableRow({
         </Typography>
       </TableCell>
       {LOCALES.map((loc) => (
-        <TableCell key={loc} sx={{ minWidth: 160 }}>
-          <TextField
-            size="small"
-            fullWidth
-            value={row.labels[loc] ?? ''}
-            placeholder={fallbackLabel(row, loc, groupLabels)}
-            disabled={disabled}
-            slotProps={{
-              htmlInput: {
-                'aria-label': `${kindLabel}: ${title} ${localeNames[loc]}`,
-                maxLength: LABEL_MAX_LENGTH,
-              },
-            }}
-            onChange={(e) => {
-              onLabelChange(labelEntryKey(row), loc, e.target.value);
-            }}
-          />
-        </TableCell>
+        <LabelLocaleCell
+          key={loc}
+          row={row}
+          loc={loc}
+          groupLabels={groupLabels}
+          localeNames={localeNames}
+          title={title}
+          kindLabel={kindLabel}
+          onLabelChange={onLabelChange}
+          disabled={disabled}
+        />
       ))}
     </TableRow>
   );

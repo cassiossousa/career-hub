@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { routePaths as resumePaths } from '../../app/routePaths';
 import { TranslationProvider } from '../../i18n/Provider';
 import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
-import Resume from './Resume';
+import { Resume } from './Resume';
 
 jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
 

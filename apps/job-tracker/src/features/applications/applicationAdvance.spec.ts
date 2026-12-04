@@ -14,9 +14,11 @@ interface AdvanceState {
 }
 
 function makeDeps(seed: Partial<AdvanceState> = {}, fail = false) {
-  const mutateAsync = jest.fn(() =>
-    fail ? Promise.reject(new Error('boom')) : Promise.resolve({}),
-  ) as unknown as MutateAsync;
+  const mutateAsync: MutateAsync = jest.fn(() =>
+    fail
+      ? Promise.reject(new Error('boom'))
+      : Promise.resolve(makeApplication()),
+  );
   const advance = {
     pendingAdvance: seed.pendingAdvance ?? null,
     setPendingAdvance: jest.fn(),

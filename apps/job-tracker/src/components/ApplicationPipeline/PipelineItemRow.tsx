@@ -78,6 +78,7 @@ function AdvanceButton({
         status: messages.applications.status[nextStatus],
       })}
       sx={{ mt: 0.5, px: 0, minWidth: 0 }}
+      data-agent-id="button"
     >
       &rarr; {messages.applications.status[nextStatus]}
     </Button>

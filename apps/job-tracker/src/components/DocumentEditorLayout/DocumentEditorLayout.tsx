@@ -14,6 +14,7 @@ import { FormCard } from '../FormCard/FormCard';
 
 interface DocumentEditorLayoutProps {
   onSubmit: (event: React.FormEvent) => void;
+  label: string;
   feedback: FormFeedback | null;
   previewTitle: string;
   previewDocument: ResumePdfDocument;
@@ -21,6 +22,7 @@ interface DocumentEditorLayoutProps {
   printLabel?: string | undefined;
   previewMode: ResumePdfViewerMode;
   children: ReactNode;
+  'data-agent-id'?: string | undefined;
 }
 
 interface PreviewPaneProps {
@@ -74,6 +76,7 @@ function PreviewPane({
 
 export function DocumentEditorLayout({
   onSubmit,
+  label,
   feedback,
   previewTitle,
   previewDocument,
@@ -81,6 +84,7 @@ export function DocumentEditorLayout({
   printLabel,
   previewMode,
   children,
+  'data-agent-id': agentId,
 }: DocumentEditorLayoutProps) {
   return (
     <Box
@@ -92,7 +96,11 @@ export function DocumentEditorLayout({
       }}
     >
       <Box sx={{ flex: '1 1 55%', minWidth: 0 }}>
-        <FormCard onSubmit={onSubmit}>
+        <FormCard
+          onSubmit={onSubmit}
+          label={label}
+          data-agent-id={agentId ?? 'form-card'}
+        >
           {children}
           {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
         </FormCard>

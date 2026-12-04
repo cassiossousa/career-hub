@@ -40,6 +40,7 @@ export function LanguageEditor({
           />
         </Stack>
       )}
+      data-agent-id="entry-list"
     />
   );
 }

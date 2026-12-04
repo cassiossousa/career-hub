@@ -13,6 +13,7 @@ export interface ApplyFieldGroupsProps {
   disabled: boolean;
   onChange: (key: string, value: string) => void;
   onRedraftField: ((key: string) => void) | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 type FieldGroup = ReturnType<typeof groupFieldsBySection>[number];
@@ -27,6 +28,7 @@ interface FieldGroupCardProps {
   requiredText: string;
   onChange: (key: string, value: string) => void;
   onRedraftField: ((key: string) => void) | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 function FieldGroupCard({
@@ -39,6 +41,7 @@ function FieldGroupCard({
   requiredText,
   onChange,
   onRedraftField,
+  'data-agent-id': agentId,
 }: FieldGroupCardProps) {
   return (
     <Card variant="outlined">
@@ -56,6 +59,7 @@ function FieldGroupCard({
                 disabled={disabled}
                 onChange={onChange}
                 onRedraft={onRedraftField}
+                data-agent-id={`${agentId ?? 'apply-answer-field'}-${field.key}`}
               />
               {missing.has(field.key) && (
                 <Typography variant="caption" color="warning.main">
@@ -76,6 +80,7 @@ export function ApplyFieldGroups({
   disabled,
   onChange,
   onRedraftField,
+  'data-agent-id': agentId,
 }: ApplyFieldGroupsProps) {
   const { messages } = useTranslation();
   const missing = new Set(missingRequiredFields(run).map((f) => f.key));
@@ -103,6 +108,7 @@ export function ApplyFieldGroups({
           requiredText={messages.apply.review.required}
           onChange={onChange}
           onRedraftField={onRedraftField}
+          data-agent-id={`${agentId ?? 'field-group-card'}-${group.section ?? 'none'}`}
         />
       ))}
     </Stack>

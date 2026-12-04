@@ -37,7 +37,7 @@ let inflight: Promise<void> | null = null;
 // Committed per-locale snapshots (`{locale, document, projects}`) are the
 // fallback when the API is unreachable; `projects` is identical across
 // locales, so any file's copy serves every locale.
-const SNAPSHOT_FILES: Record<Locale, unknown> = {
+const SNAPSHOT_FILES = {
   en: snapshotEn,
   'pt-BR': snapshotPtBr,
 };
@@ -157,7 +157,7 @@ async function refreshFromApi(): Promise<void> {
   );
 }
 
-async function load(): Promise<void> {
+function load(): Promise<void> {
   if (inflight !== null) return inflight;
 
   inflight = refreshFromApi();

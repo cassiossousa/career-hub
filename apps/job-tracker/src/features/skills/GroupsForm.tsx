@@ -201,11 +201,13 @@ export function GroupsForm({ groups }: GroupsFormProps) {
       isSaving={isSaving}
       blocker={blocker}
       onSubmit={handleSubmit}
+      data-agent-id="editor-form-groups-title"
     >
       <GroupsTable
         rows={doc.rows}
         onChange={bind('rows')}
         disabled={isSaving}
+        data-agent-id="groups-table"
       />
     </EditorForm>
   );

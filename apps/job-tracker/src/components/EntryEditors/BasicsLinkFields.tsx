@@ -18,6 +18,7 @@ interface LinkKindSelectProps {
   label: string;
   disabled: boolean | undefined;
   onChange: (kind: LinkKind) => void;
+  'data-agent-id'?: string | undefined;
 }
 
 function LinkKindSelect({
@@ -25,6 +26,7 @@ function LinkKindSelect({
   label,
   disabled,
   onChange,
+  'data-agent-id': agentId,
 }: LinkKindSelectProps) {
   return (
     <FormControl size="small" sx={{ minWidth: 140 }}>
@@ -37,6 +39,7 @@ function LinkKindSelect({
           const kind = LINK_KINDS.find((k) => k === e.target.value);
           if (kind !== undefined) onChange(kind);
         }}
+        data-agent-id={agentId ?? 'select'}
       >
         {LINK_KINDS.map((kind) => (
           <MenuItem key={kind} value={kind}>
@@ -114,6 +117,7 @@ function BasicsLinkRow({
         onChange={(kind) => {
           onUpdate({ kind });
         }}
+        data-agent-id={`link-kind-select-${index}`}
       />
       <BasicsLinkFields
         link={link}
@@ -185,6 +189,11 @@ export function AddBasicsLinkButton({
   onAdd: () => void;
 }) {
   return (
-    <AddItemButton label={labels.addLink} disabled={disabled} onClick={onAdd} />
+    <AddItemButton
+      label={labels.addLink}
+      disabled={disabled}
+      onClick={onAdd}
+      data-agent-id="add-item-button-add-link"
+    />
   );
 }

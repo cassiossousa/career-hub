@@ -48,6 +48,7 @@ function NavList({
               isActivePath(pathname, item.path) ? 'page' : undefined
             }
             onClick={onClose}
+            data-agent-id="list-item-button"
           >
             <ListItemText primary={item.label} />
           </ListItemButton>
@@ -75,7 +76,11 @@ function MockDataControls({
   if (isDev) {
     return (
       <ListItem disablePadding>
-        <ListItemButton onClick={onToggle} aria-pressed={enabled}>
+        <ListItemButton
+          onClick={onToggle}
+          aria-pressed={enabled}
+          data-agent-id="list-item-button-2"
+        >
           <ListItemText
             primary={label}
             secondary={enabled ? onText : offText}
@@ -114,7 +119,7 @@ function SidebarFooter({
       <Divider />
       <List disablePadding>
         <ListItem disablePadding>
-          <ListItemButton onClick={onAddJob}>
+          <ListItemButton onClick={onAddJob} data-agent-id="list-item-button-3">
             <ListItemIcon sx={{ minWidth: 40 }}>
               <AddIcon fontSize="small" />
             </ListItemIcon>

@@ -34,6 +34,7 @@ export const toolingRules = [
             'expectNoHorizontalOverflow',
             'expectSkipLinkFocusesMain',
             'expectDashboard',
+            'expectBlockedFill',
           ],
         },
       ],

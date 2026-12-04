@@ -30,7 +30,11 @@ describe('HubUi components', () => {
     const user = userEvent.setup();
     const onClick = jest.fn();
     renderWithProviders(
-      <AddItemButton label="Add interview" onClick={onClick} />,
+      <AddItemButton
+        label="Add interview"
+        onClick={onClick}
+        data-agent-id="add-item-button-add-interview"
+      />,
     );
     await user.click(screen.getByRole('button', { name: 'Add interview' }));
     expect(onClick).toHaveBeenCalledTimes(1);

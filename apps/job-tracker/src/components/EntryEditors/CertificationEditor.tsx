@@ -87,6 +87,7 @@ export function CertificationEditor({
           t={t}
         />
       )}
+      data-agent-id="entry-list"
     />
   );
 }

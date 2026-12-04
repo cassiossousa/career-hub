@@ -5,7 +5,7 @@ import {
 import { useTranslation } from '../i18n/Provider';
 import type { Locale } from '../types/i18n';
 
-export default function LanguageSwitcher() {
+export function LanguageSwitcher() {
   const { locale, messages, onLocaleChange } = useTranslation();
 
   const options = createLanguageOptions<Locale>([

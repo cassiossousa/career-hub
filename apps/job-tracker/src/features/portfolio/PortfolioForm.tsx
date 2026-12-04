@@ -1,5 +1,4 @@
 import type { ResumePdfViewerLabels } from '@career-hub/ui/components';
-import { PagedResumePdfViewer } from '@career-hub/ui/components';
 import { Box, Tab, Tabs } from '@mui/material';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -14,6 +13,8 @@ import type { Locale } from '../../types/locale';
 import {
   type PortfolioDraft,
   PortfolioEditPanel,
+  PortfolioPreviewPanel,
+  TabPanel,
 } from './PortfolioFormSections';
 import { type SkillData, usePortfolioSkillData } from './portfolioSkillData';
 
@@ -74,24 +75,6 @@ function usePortfolioPreview(
   return { previewDocument, previewLabels };
 }
 
-function PortfolioPreviewPanel({
-  previewDocument,
-  previewLabels,
-  printLabel,
-}: {
-  previewDocument: ReturnType<typeof toPortfolioPdfDocument>;
-  previewLabels: ResumePdfViewerLabels;
-  printLabel: string;
-}) {
-  return (
-    <PagedResumePdfViewer
-      document={previewDocument}
-      labels={previewLabels}
-      printLabel={printLabel}
-    />
-  );
-}
-
 function usePortfolioSubmit(
   doc: PortfolioContent,
   derivedSkillGroups: SkillData['derivedSkillGroups'],
@@ -121,30 +104,42 @@ function usePortfolioSubmit(
   return { handleSubmit, isPending };
 }
 
-function TabPanel({
-  hidden,
-  panelId,
-  sx,
-  children,
-}: {
-  hidden: boolean;
-  panelId: string;
-  sx?: React.ComponentProps<typeof Box>['sx'];
-  children: React.ReactNode;
-}) {
-  return (
-    <Box role="tabpanel" aria-labelledby={panelId} hidden={hidden} sx={sx}>
-      {children}
-    </Box>
+function usePortfolioFormState(locale: Locale, initial: PortfolioContent) {
+  const draft = useDocumentDraft(initial, true, true);
+  const skillData = usePortfolioSkillData(draft.doc);
+  const { activeTab, handleTabChange } = usePreviewTab();
+  const { previewDocument, previewLabels } = usePortfolioPreview(
+    draft.doc,
+    skillData.derivedSkillGroups,
+    locale,
+    skillData.groupLabelsQuery.data?.groups ?? [],
   );
+  const { handleSubmit, isPending } = usePortfolioSubmit(
+    draft.doc,
+    skillData.derivedSkillGroups,
+    locale,
+    draft,
+  );
+  return {
+    draft,
+    skillData,
+    activeTab,
+    handleTabChange,
+    previewDocument,
+    previewLabels,
+    handleSubmit,
+    isPending,
+  };
 }
 
 function PortfolioTabs({
   activeTab,
   onChange,
+  'data-agent-id': agentId,
 }: {
   activeTab: number;
   onChange: (event: React.SyntheticEvent, value: number) => void;
+  'data-agent-id'?: string | undefined;
 }) {
   const { messages } = useTranslation();
   return (
@@ -152,6 +147,7 @@ function PortfolioTabs({
       value={activeTab}
       onChange={onChange}
       aria-label={messages.portfolio.title}
+      data-agent-id={agentId ?? 'tabs-title'}
     >
       <Tab id="portfolio-tab-edit" label={messages.common.edit} />
       <Tab id="portfolio-tab-preview" label={messages.resumes.preview.title} />
@@ -189,26 +185,25 @@ function PortfolioPreviewTab({
 
 export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
   const { messages } = useTranslation();
-  const draft = useDocumentDraft(initial, true, true);
-  const skillData = usePortfolioSkillData(draft.doc);
-  const { activeTab, handleTabChange } = usePreviewTab();
-  const { previewDocument, previewLabels } = usePortfolioPreview(
-    draft.doc,
-    skillData.derivedSkillGroups,
-    locale,
-    skillData.groupLabelsQuery.data?.groups ?? [],
-  );
-  const { handleSubmit, isPending } = usePortfolioSubmit(
-    draft.doc,
-    skillData.derivedSkillGroups,
-    locale,
+  const {
     draft,
-  );
+    skillData,
+    activeTab,
+    handleTabChange,
+    previewDocument,
+    previewLabels,
+    handleSubmit,
+    isPending,
+  } = usePortfolioFormState(locale, initial);
   const resumeMessages = messages.resumes;
 
   return (
     <Box>
-      <PortfolioTabs activeTab={activeTab} onChange={handleTabChange} />
+      <PortfolioTabs
+        activeTab={activeTab}
+        onChange={handleTabChange}
+        data-agent-id="portfolio-tabs"
+      />
       <TabPanel
         hidden={activeTab !== 0}
         panelId="portfolio-tab-edit"
@@ -220,6 +215,7 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
           skillData={skillData}
           onSubmit={handleSubmit}
           isPending={isPending}
+          data-agent-id="portfolio-edit-panel"
         />
       </TabPanel>
       <PortfolioPreviewTab

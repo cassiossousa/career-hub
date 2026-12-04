@@ -21,24 +21,6 @@ const EMPTY_CONTENT: PortfolioContent = {
   languages: [],
 };
 
-function PortfolioLocaleSelect({
-  value,
-  onChange,
-}: {
-  value: Locale;
-  onChange: (locale: Locale) => void;
-}) {
-  const { messages } = useTranslation();
-  return (
-    <LocaleSelect
-      value={value}
-      onChange={onChange}
-      label={messages.portfolio.locale}
-      labelId="portfolio-locale-label"
-    />
-  );
-}
-
 function PortfolioEditorHeader({
   selectedLocale,
   onLocaleChange,
@@ -60,7 +42,13 @@ function PortfolioEditorHeader({
       <Typography component="h1" variant="h5">
         {messages.portfolio.title}
       </Typography>
-      <PortfolioLocaleSelect value={selectedLocale} onChange={onLocaleChange} />
+      <LocaleSelect
+        value={selectedLocale}
+        onChange={onLocaleChange}
+        label={messages.portfolio.locale}
+        labelId="portfolio-locale-label"
+        data-agent-id="portfolio-locale-select"
+      />
     </Stack>
   );
 }

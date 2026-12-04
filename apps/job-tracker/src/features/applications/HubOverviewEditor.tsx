@@ -33,12 +33,14 @@ export function OverviewEditor({
       <FollowUpField
         value={draft.followUpDraft}
         onChange={draft.setFollowUpDraft}
+        data-agent-id="follow-up-field"
       />
       <NotesTextField
         minRows={3}
         label={t.notes}
         value={draft.notesDraft}
         onChange={draft.setNotesDraft}
+        data-agent-id="notes-text-field-notes"
       />
       <OverviewSaveRow
         dirty={draft.dirty}

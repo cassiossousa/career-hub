@@ -1,7 +1,7 @@
 import { Container, Link, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
-import ProjectTechnologies from '../../components/ProjectTechnologies';
+import { ProjectTechnologies } from '../../components/ProjectTechnologies';
 import { useTranslation } from '../../i18n/Provider';
 import { usePortfolioSiteData } from '../../services/portfolio/siteData';
 import type { GithubProject } from '../../types/portfolioSite';
@@ -93,7 +93,7 @@ function ProjectArticle({ project }: { project: GithubProject }) {
   );
 }
 
-export default function ProjectDetails() {
+export function ProjectDetails() {
   const { slug } = useParams();
   const { locale, messages: t } = useTranslation();
   const { projects } = usePortfolioSiteData(locale);

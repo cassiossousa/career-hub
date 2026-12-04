@@ -13,6 +13,7 @@
     "check:mutate:diff": "node ../../scripts/check-mutation-diff.mjs apps/job-tracker",
     "check:mutate:core": "node ../../scripts/check-mutation-core.mjs apps/job-tracker",
     "check:bundle": "node ../../scripts/audit-bundle-budget.mjs apps/job-tracker --js-limit-kb 420",
+    "check:arch": "depcruise src -c ../../config/dependency-cruiser.cjs",
     "sync:api-contract": "node scripts/sync-api-contract.mjs",
     "check:api-contract": "node scripts/sync-api-contract.mjs --check"
   },

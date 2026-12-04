@@ -14,6 +14,7 @@ function LocaleProbe() {
         onClick={() => {
           onLocaleChange('pt-BR');
         }}
+        data-agent-id="button-switch"
       >
         switch
       </button>

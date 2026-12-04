@@ -14,6 +14,7 @@ interface ExperienceEditorProps {
   value: ExperienceEntry[] | undefined;
   onChange: (entries: ExperienceEntry[]) => void;
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 interface ExperienceEntryFieldsProps {
@@ -72,6 +73,7 @@ export function ExperienceEditor({
   value,
   onChange,
   disabled,
+  'data-agent-id': agentId,
 }: ExperienceEditorProps) {
   const { messages } = useTranslation();
   const t = messages.resumes.experience;
@@ -103,6 +105,7 @@ export function ExperienceEditor({
           catalogReady={catalogReady}
         />
       )}
+      data-agent-id={agentId ?? 'entry-list'}
     />
   );
 }

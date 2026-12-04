@@ -89,3 +89,10 @@ export async function waitForQuerySuccess(isReady: () => boolean) {
     { timeout: 8000 },
   );
 }
+
+/** Awaits a rendered query hook settling into its error state. */
+export async function expectQueryError(result: {
+  current: { isError: boolean };
+}) {
+  await waitForQuerySuccess(() => result.current.isError);
+}

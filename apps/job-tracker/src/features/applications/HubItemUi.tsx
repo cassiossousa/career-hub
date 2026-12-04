@@ -35,12 +35,14 @@ interface ItemDeleteButtonProps {
   label: string;
   pending: boolean;
   onClick: () => void;
+  'data-agent-id'?: string | undefined;
 }
 
 export function ItemDeleteButton({
   label,
   pending,
   onClick,
+  'data-agent-id': agentId,
 }: ItemDeleteButtonProps) {
   return (
     <IconButton
@@ -49,6 +51,7 @@ export function ItemDeleteButton({
       sx={{ ml: 'auto' }}
       disabled={pending}
       onClick={onClick}
+      data-agent-id={agentId ?? 'icon-button'}
     >
       <DeleteOutlinedIcon fontSize="small" />
     </IconButton>
@@ -77,9 +80,11 @@ export function MetaText({ text }: { text: string }) {
 export function AddItemButton({
   label,
   onClick,
+  'data-agent-id': agentId,
 }: {
   label: string;
   onClick: () => void;
+  'data-agent-id'?: string | undefined;
 }) {
   return (
     <Button
@@ -87,6 +92,7 @@ export function AddItemButton({
       size="small"
       sx={{ alignSelf: 'flex-start' }}
       onClick={onClick}
+      data-agent-id={agentId ?? 'button'}
     >
       {label}
     </Button>
@@ -120,7 +126,11 @@ export function HubItemSection({
       {showForm ? (
         form
       ) : (
-        <AddItemButton label={addLabel} onClick={onShowForm} />
+        <AddItemButton
+          label={addLabel}
+          onClick={onShowForm}
+          data-agent-id="add-item-button-add-label"
+        />
       )}
     </Stack>
   );

@@ -13,6 +13,7 @@ interface ApplyAnswerFieldProps {
   disabled: boolean;
   onChange: (key: string, value: string) => void;
   onRedraft: ((key: string) => void) | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 interface ApplyAnswerInputProps {
@@ -21,6 +22,7 @@ interface ApplyAnswerInputProps {
   label: string;
   disabled: boolean;
   onChange: (key: string, value: string) => void;
+  'data-agent-id'?: string | undefined;
 }
 
 function FileAnswerInput({
@@ -53,6 +55,7 @@ function SelectAnswerInput({
   label,
   disabled,
   onChange,
+  'data-agent-id': agentId,
 }: ApplyAnswerInputProps) {
   const { messages } = useTranslation();
   return (
@@ -65,6 +68,7 @@ function SelectAnswerInput({
       onChange={(e) => {
         onChange(field.key, e.target.value);
       }}
+      data-agent-id={agentId ?? 'text-field'}
     >
       <MenuItem value="">
         <em>{messages.apply.sources.none}</em>
@@ -96,6 +100,7 @@ function TextAnswerInput({
       onChange={(e) => {
         onChange(field.key, e.target.value);
       }}
+      data-agent-id="text-field-2"
     />
   );
 }
@@ -118,6 +123,7 @@ function ApplyAnswerInput({
         label={label}
         disabled={disabled}
         onChange={onChange}
+        data-agent-id="select-answer-input"
       />
     );
   }
@@ -128,7 +134,19 @@ function ApplyAnswerInput({
       label={label}
       disabled={disabled}
       onChange={onChange}
+      data-agent-id="text-answer-input"
     />
+  );
+}
+
+function hasAnswerActions(
+  field: ApplyFormField,
+  value: string,
+  proposed: ProposedAnswer | undefined,
+): boolean {
+  return (
+    (proposed !== undefined && proposed.source !== 'manual') ||
+    (field.kind !== 'file' && value.trim() !== '')
   );
 }
 
@@ -139,12 +157,11 @@ export function ApplyAnswerField({
   disabled,
   onChange,
   onRedraft,
+  'data-agent-id': agentId,
 }: ApplyAnswerFieldProps) {
   const { messages } = useTranslation();
   const label = `${field.label}${field.required ? ` (${messages.apply.review.required})` : ` (${messages.apply.review.optional})`}`;
-  const showActions =
-    (proposed !== undefined && proposed.source !== 'manual') ||
-    (field.kind !== 'file' && value.trim() !== '');
+  const showActions = hasAnswerActions(field, value, proposed);
 
   return (
     <Stack spacing={0.5}>
@@ -154,6 +171,7 @@ export function ApplyAnswerField({
         label={label}
         disabled={disabled}
         onChange={onChange}
+        data-agent-id={agentId ?? 'apply-answer-input'}
       />
       {showActions && (
         <ApplyAnswerActions

@@ -33,6 +33,7 @@ export function AccordionSection({
         setExpanded(isExpanded);
       }}
       slotProps={{ transition: { unmountOnExit: true } }}
+      data-agent-id="accordion"
     >
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>
@@ -52,6 +53,7 @@ export function AccordionSection({
             onClick={() => {
               setExpanded(false);
             }}
+            data-agent-id="button-collapse"
           >
             {messages.common.collapse}
           </Button>

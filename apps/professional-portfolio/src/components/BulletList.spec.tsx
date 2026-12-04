@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import BulletList from './BulletList';
+import { BulletList } from './BulletList';
 
 describe('BulletList', () => {
   it('renders unordered list semantics for bullet items', () => {

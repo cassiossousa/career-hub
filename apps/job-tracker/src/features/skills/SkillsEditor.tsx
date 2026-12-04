@@ -95,6 +95,7 @@ function SkillsTabs({
         onTabChange(value);
       }}
       aria-label={messages.skills.title}
+      data-agent-id="tabs-title"
     >
       <Tab id="skills-tab-skills" label={messages.skills.title} />
       <Tab id="skills-tab-groups" label={messages.skills.tabGroups} />

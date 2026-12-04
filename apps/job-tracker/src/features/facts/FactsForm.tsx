@@ -177,8 +177,14 @@ export function FactsForm({ facts }: FactsFormProps) {
       isSaving={isSaving}
       blocker={blocker}
       onSubmit={handleSubmit}
+      data-agent-id="editor-form-title"
     >
-      <FactsTable rows={doc.rows} onChange={bind('rows')} disabled={isSaving} />
+      <FactsTable
+        rows={doc.rows}
+        onChange={bind('rows')}
+        disabled={isSaving}
+        data-agent-id="facts-table"
+      />
     </EditorForm>
   );
 }

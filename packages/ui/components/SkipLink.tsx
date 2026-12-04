@@ -44,6 +44,7 @@ export function SkipLink({ href, label }: SkipLinkProps) {
           transform: 'translateY(0)',
         },
       })}
+      data-agent-id="box"
     >
       {label}
     </Box>

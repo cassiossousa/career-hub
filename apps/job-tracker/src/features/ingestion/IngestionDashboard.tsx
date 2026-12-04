@@ -39,7 +39,12 @@ function DashboardHeader({
           {title}
         </Typography>
       </Stack>
-      <Button variant="contained" disabled={pending} onClick={onRun}>
+      <Button
+        variant="contained"
+        disabled={pending}
+        onClick={onRun}
+        data-agent-id="button-button-label"
+      >
         {buttonLabel}
       </Button>
     </Stack>

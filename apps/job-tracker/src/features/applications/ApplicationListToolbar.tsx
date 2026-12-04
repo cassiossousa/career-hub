@@ -16,17 +16,22 @@ import type { useListFilters, ViewMode } from './applicationListState';
 
 type ListFilters = ReturnType<typeof useListFilters>;
 
+interface AgentIdProp {
+  'data-agent-id'?: string | undefined;
+}
+
 function FilterSelect<T extends string>({
   label,
   value,
   onChange,
   children,
+  'data-agent-id': agentId,
 }: {
   label: string;
   value: T;
   onChange: (value: T) => void;
   children: ReactNode;
-}) {
+} & AgentIdProp) {
   return (
     <FormControl size="small" sx={{ minWidth: 140 }}>
       <InputLabel>{label}</InputLabel>
@@ -36,6 +41,7 @@ function FilterSelect<T extends string>({
         onChange={(e) => {
           onChange(e.target.value as T);
         }}
+        data-agent-id={agentId ?? 'select'}
       >
         {children}
       </Select>
@@ -46,10 +52,11 @@ function FilterSelect<T extends string>({
 function StatusFilterSelect({
   value,
   onChange,
+  'data-agent-id': agentId,
 }: {
   value: ApplicationStatus | '';
   onChange: (value: ApplicationStatus | '') => void;
-}) {
+} & AgentIdProp) {
   const { messages } = useTranslation();
   const statusMenuItems = useApplicationStatusMenuItems();
   return (
@@ -57,6 +64,7 @@ function StatusFilterSelect({
       label={messages.applications.statusLabel}
       value={value}
       onChange={onChange}
+      data-agent-id={agentId ?? 'filter-select-status-label'}
     >
       <MenuItem value="">{messages.applications.filterAll}</MenuItem>
       {statusMenuItems}
@@ -67,16 +75,18 @@ function StatusFilterSelect({
 function FollowUpFilterSelect({
   value,
   onChange,
+  'data-agent-id': agentId,
 }: {
   value: '' | 'due' | 'upcoming';
   onChange: (value: '' | 'due' | 'upcoming') => void;
-}) {
+} & AgentIdProp) {
   const { messages } = useTranslation();
   return (
     <FilterSelect
       label={messages.applications.followUp}
       value={value}
       onChange={onChange}
+      data-agent-id={agentId ?? 'filter-select-follow-up'}
     >
       <MenuItem value="">{messages.applications.filterAll}</MenuItem>
       <MenuItem value="due">{messages.applications.followUpDue}</MenuItem>
@@ -90,10 +100,11 @@ function FollowUpFilterSelect({
 function ViewToggle({
   view,
   onChange,
+  'data-agent-id': agentId,
 }: {
   view: ViewMode;
   onChange: (view: ViewMode) => void;
-}) {
+} & AgentIdProp) {
   const { messages } = useTranslation();
   return (
     <ToggleButtonGroup
@@ -103,6 +114,7 @@ function ViewToggle({
       onChange={(_, next: ViewMode | null) => {
         if (next !== null) onChange(next);
       }}
+      data-agent-id={agentId ?? 'toggle-button-group'}
     >
       <ToggleButton value="table">
         {messages.applications.viewTable}
@@ -132,12 +144,18 @@ function ListToolbar({ filters }: { filters: ListFilters }) {
       <StatusFilterSelect
         value={filters.statusFilter}
         onChange={filters.setStatusFilter}
+        data-agent-id="status-filter-select"
       />
       <FollowUpFilterSelect
         value={filters.followUpFilter}
         onChange={filters.setFollowUpFilter}
+        data-agent-id="follow-up-filter-select"
       />
-      <ViewToggle view={filters.view} onChange={filters.setView} />
+      <ViewToggle
+        view={filters.view}
+        onChange={filters.setView}
+        data-agent-id="view-toggle"
+      />
     </ToolbarRow>
   );
 }

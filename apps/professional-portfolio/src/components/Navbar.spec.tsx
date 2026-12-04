@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { routePaths } from '../app/routePaths';
 import { TranslationProvider } from '../i18n/Provider';
-import Navbar from './Navbar';
+import { Navbar } from './Navbar';
 
 const ARIA_EXPANDED = 'aria-expanded';
 

@@ -103,6 +103,7 @@ export function makeHarness<T>(
           calls.push(next);
           setValue(next);
         }}
+        data-agent-id="editor"
       />
     );
   }

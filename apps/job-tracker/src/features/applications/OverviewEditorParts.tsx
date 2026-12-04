@@ -119,6 +119,7 @@ export function OverviewSaveRow({
         size="small"
         disabled={!dirty || pending}
         onClick={onSave}
+        data-agent-id="button-save-label"
       >
         {saveLabel}
       </Button>
@@ -134,9 +135,11 @@ export function OverviewSaveRow({
 export function FollowUpField({
   value,
   onChange,
+  'data-agent-id': agentId,
 }: {
   value: string;
   onChange: (value: string) => void;
+  'data-agent-id'?: string | undefined;
 }) {
   const { messages } = useTranslation();
   const t = messages.applicationHub.overview;
@@ -151,6 +154,7 @@ export function FollowUpField({
         onChange(e.target.value);
       }}
       slotProps={{ inputLabel: { shrink: true } }}
+      data-agent-id={agentId ?? 'text-field-follow-up'}
     />
   );
 }

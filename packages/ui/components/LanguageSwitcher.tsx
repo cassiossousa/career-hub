@@ -77,6 +77,7 @@ function LocaleOptionButton<T extends string>({
         borderColor: selected ? 'primary.main' : 'transparent',
         borderRadius: 1,
       }}
+      data-agent-id="icon-button-aria-label"
     >
       {option.flag === undefined ? (
         <LocaleLabel label={option.label} selected={selected} />

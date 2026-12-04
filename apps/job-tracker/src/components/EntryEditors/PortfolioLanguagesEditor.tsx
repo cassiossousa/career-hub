@@ -46,6 +46,7 @@ interface PortfolioLanguagesEditorProps {
   onChange: (entries: PortfolioLanguage[]) => void;
   locale: Locale;
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 type PortfolioLanguageMessages = Translation['portfolio']['languages'];
@@ -74,6 +75,7 @@ function LanguageSelectRow({
           onChange={(e) => {
             update('language', e.target.value);
           }}
+          data-agent-id="select-language"
         >
           {LANGUAGE_NAMES.map((name) => (
             <MenuItem key={name} value={name}>
@@ -162,6 +164,7 @@ export function PortfolioLanguagesEditor({
   onChange,
   locale,
   disabled,
+  'data-agent-id': agentId,
 }: PortfolioLanguagesEditorProps) {
   const { messages } = useTranslation();
   const t = messages.portfolio.languages;
@@ -188,6 +191,7 @@ export function PortfolioLanguagesEditor({
           localeName={localeName}
         />
       )}
+      data-agent-id={agentId ?? 'entry-list'}
     />
   );
 }

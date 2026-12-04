@@ -11,6 +11,7 @@ export function ApplyAnswersCard({
   disabled,
   onChange,
   onRedraftField,
+  'data-agent-id': agentId,
 }: ApplyFieldGroupsProps) {
   const { messages } = useTranslation();
   return (
@@ -21,6 +22,7 @@ export function ApplyAnswersCard({
         disabled={disabled}
         onChange={onChange}
         onRedraftField={onRedraftField}
+        data-agent-id={agentId ?? 'apply-field-groups'}
       />
     </ApplyReviewCard>
   );

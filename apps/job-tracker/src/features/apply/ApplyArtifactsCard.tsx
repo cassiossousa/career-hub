@@ -30,6 +30,7 @@ export function ApplyArtifactsCard({
               onClick={() => {
                 setPreviewArtifact(name);
               }}
+              data-agent-id={`button-${name}`}
             >
               {name}
             </Button>

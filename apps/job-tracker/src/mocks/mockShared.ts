@@ -45,8 +45,10 @@ export function pageOf<T>(
   items: T[],
   params: URLSearchParams,
 ): { items: T[]; total: number } {
-  const limit = Math.min(Math.max(Number(params.get('limit')) || 50, 1), 200);
-  const offset = Math.max(Number(params.get('offset')) || 0, 0);
+  const limitParam = Number(params.get('limit'));
+  const offsetParam = Number(params.get('offset'));
+  const limit = Math.min(Math.max(limitParam ? limitParam : 50, 1), 200);
+  const offset = Math.max(offsetParam ? offsetParam : 0, 0);
   return { items: items.slice(offset, offset + limit), total: items.length };
 }
 

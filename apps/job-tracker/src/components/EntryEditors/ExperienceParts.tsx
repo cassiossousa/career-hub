@@ -47,6 +47,7 @@ function PresentCheckbox({
                 : { present: false },
             );
           }}
+          data-agent-id="checkbox"
         />
       }
       label={label}
@@ -131,6 +132,7 @@ function ExperienceBulletFields({
         }}
         suggestions={catalogNames}
         restrictToSuggestions={catalogReady}
+        data-agent-id="string-list-editor-skills"
       />
     </>
   );
@@ -172,6 +174,7 @@ export function ExperienceBullets({
             catalogReady={catalogReady}
           />
         )}
+        data-agent-id="entry-list"
       />
     </>
   );

@@ -112,6 +112,7 @@ export function EducationEditor({
           t={t}
         />
       )}
+      data-agent-id="entry-list"
     />
   );
 }

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { TranslationProvider } from '../i18n/Provider';
-import Footer from './Footer';
+import { Footer } from './Footer';
 
 describe('Footer', () => {
   it('renders identity, social links, and the copyright year', () => {

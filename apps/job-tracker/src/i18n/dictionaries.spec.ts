@@ -3,8 +3,8 @@ import {
   flattenLeaves,
 } from '@career-hub/i18n/testkit';
 import { getDictionary } from './dictionaries';
-import en from './locales/en';
-import ptBR from './locales/pt-BR';
+import { dictionary as en } from './locales/en';
+import { dictionary as ptBR } from './locales/pt-BR';
 
 describeLocaleContract(en, ptBR);
 

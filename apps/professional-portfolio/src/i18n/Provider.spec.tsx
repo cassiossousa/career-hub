@@ -17,6 +17,7 @@ function Consumer() {
         onClick={() => {
           onLocaleChange('pt-BR');
         }}
+        data-agent-id="button-switch"
       >
         switch
       </button>

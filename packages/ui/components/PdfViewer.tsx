@@ -49,6 +49,7 @@ function PrintButton({ label }: { label: string }) {
         onClick={() => {
           window.print();
         }}
+        data-agent-id="button"
       >
         {label}
       </Button>

@@ -1,6 +1,11 @@
 import type { FormEvent } from 'react';
 import type { FormFeedback } from '../../app/useDocumentDraft';
 import { errorMessage } from '../../components/AsyncStatus/AsyncStatus';
+import type { GroupChanges } from '../../services/skillGroups';
+import type { LabelChanges } from '../../services/skillLabels';
+import type { SkillChanges } from '../../services/skillRows';
+
+type RowChanges = SkillChanges | GroupChanges | LabelChanges;
 
 interface SaveContext {
   setIsSaving: (saving: boolean) => void;
@@ -15,7 +20,7 @@ export function beginSubmit(
   setFeedback(null);
 }
 
-function hasRowChanges(changes: object): boolean {
+function hasRowChanges(changes: RowChanges): boolean {
   return Object.values(changes).some(
     (list) => Array.isArray(list) && list.length > 0,
   );
@@ -23,7 +28,7 @@ function hasRowChanges(changes: object): boolean {
 
 /** Shows the saved confirmation and returns true when there is nothing to save. */
 export function savedIfUnchanged(
-  changes: object,
+  changes: RowChanges,
   setFeedback: (feedback: FormFeedback | null) => void,
   savedText: string,
 ): boolean {

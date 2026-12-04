@@ -16,6 +16,7 @@ interface EnumSelectFieldProps<T extends string> {
   disabled?: boolean | undefined;
   fullWidth?: boolean | undefined;
   sx?: SxProps<Theme> | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 /** Small labelled select over a fixed string enum. */
@@ -28,6 +29,7 @@ export function EnumSelectField<T extends string>({
   disabled,
   fullWidth,
   sx,
+  'data-agent-id': agentId,
 }: EnumSelectFieldProps<T>) {
   return (
     <FormControl size="small" fullWidth={fullWidth} sx={sx ?? { flex: 1 }}>
@@ -40,6 +42,7 @@ export function EnumSelectField<T extends string>({
           const next = options.find((option) => option === event.target.value);
           if (next !== undefined) onChange(next);
         }}
+        data-agent-id={agentId ?? 'select'}
       >
         {options.map((option) => (
           <MenuItem key={option} value={option}>

@@ -60,7 +60,9 @@ describe('JobCard', () => {
   it('is keyboard-activatable when clickable', async () => {
     const onClick = jest.fn();
     const user = userEvent.setup();
-    renderWithProviders(<JobCard job={seedJob(0)} onClick={onClick} />);
+    renderWithProviders(
+      <JobCard job={seedJob(0)} onClick={onClick} data-agent-id="job-card" />,
+    );
     const action = document.querySelector('.MuiCardActionArea-root');
     if (!(action instanceof HTMLElement)) {
       throw new Error('expected card action area');

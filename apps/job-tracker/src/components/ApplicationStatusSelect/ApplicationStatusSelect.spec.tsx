@@ -6,7 +6,11 @@ import { ApplicationStatusSelect } from './ApplicationStatusSelect';
 
 function renderSelect(onChange = jest.fn()) {
   renderWithProviders(
-    <ApplicationStatusSelect value="applied" onChange={onChange} />,
+    <ApplicationStatusSelect
+      value="applied"
+      onChange={onChange}
+      data-agent-id="application-status-select"
+    />,
   );
   return onChange;
 }

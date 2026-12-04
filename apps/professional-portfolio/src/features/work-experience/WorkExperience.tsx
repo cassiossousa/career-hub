@@ -6,7 +6,7 @@ import {
 } from '../../services/portfolio/siteMappers';
 import { WorkExperienceList } from './WorkExperienceList';
 
-export default function WorkExperience() {
+export function WorkExperience() {
   const { locale, messages } = useTranslation();
   const { document } = usePortfolioSiteData(locale);
 

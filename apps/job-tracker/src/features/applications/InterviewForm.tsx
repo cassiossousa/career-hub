@@ -116,6 +116,7 @@ function ModeOutcomeFields({
         options={INTERVIEW_MODES}
         optionLabel={(option) => t.modes[option]}
         onChange={form.setMode}
+        data-agent-id="enum-select-field-mode"
       />
       <EnumSelectField
         label={t.outcome}
@@ -123,6 +124,7 @@ function ModeOutcomeFields({
         options={INTERVIEW_OUTCOMES}
         optionLabel={(option) => t.outcomes[option]}
         onChange={form.setOutcome}
+        data-agent-id="enum-select-field-outcome"
       />
     </FieldRow>
   );
@@ -148,6 +150,7 @@ function ScheduleFields({
           }}
           slotProps={{ inputLabel: { shrink: true } }}
           sx={{ flex: 1 }}
+          data-agent-id="text-field-scheduled-at"
         />
         <TextField
           size="small"
@@ -158,6 +161,7 @@ function ScheduleFields({
             form.setDuration(e.target.value);
           }}
           sx={{ width: 160 }}
+          data-agent-id="text-field"
         />
       </FieldRow>
       <ModeOutcomeFields form={form} t={t} />
@@ -183,6 +187,7 @@ function DetailFields({
             form.setRoundLabel(e.target.value);
           }}
           sx={{ flex: 1 }}
+          data-agent-id="text-field-round-label"
         />
         <TextField
           size="small"
@@ -192,12 +197,14 @@ function DetailFields({
             form.setLocation(e.target.value);
           }}
           sx={{ flex: 1 }}
+          data-agent-id="text-field-location"
         />
       </FieldRow>
       <NotesTextField
         label={t.notes}
         value={form.notes}
         onChange={form.setNotes}
+        data-agent-id="notes-text-field-notes"
       />
     </>
   );
@@ -218,6 +225,7 @@ export function InterviewForm({ createMutation, onDone }: InterviewFormProps) {
         disabled={!form.valid}
         onSubmit={form.submit}
         onCancel={onDone}
+        data-agent-id="mutation-form-actions"
       />
     </Stack>
   );

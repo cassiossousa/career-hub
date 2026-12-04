@@ -40,6 +40,7 @@ function SalaryRangeFields({ draft, update }: OfferDraftFieldsProps) {
           update({ salaryMin: e.target.value });
         }}
         sx={{ flex: 1 }}
+        data-agent-id="text-field-salary-min"
       />
       <TextField
         size="small"
@@ -50,6 +51,7 @@ function SalaryRangeFields({ draft, update }: OfferDraftFieldsProps) {
           update({ salaryMax: e.target.value });
         }}
         sx={{ flex: 1 }}
+        data-agent-id="text-field-salary-max"
       />
     </>
   );
@@ -73,6 +75,7 @@ function CompensationFields({
         error={currencyError}
         helperText={currencyError ? t.currencyRequired : ''}
         sx={{ width: 120 }}
+        data-agent-id="text-field-currency"
       />
       <SalaryRangeFields draft={draft} update={update} />
     </FieldRow>
@@ -91,6 +94,7 @@ function StatusDateFields({ draft, update }: OfferDraftFieldsProps) {
         onChange={(status) => {
           update({ status });
         }}
+        data-agent-id="enum-select-field-status"
       />
       <TextField
         size="small"
@@ -102,6 +106,7 @@ function StatusDateFields({ draft, update }: OfferDraftFieldsProps) {
         }}
         slotProps={{ inputLabel: { shrink: true } }}
         sx={{ flex: 1 }}
+        data-agent-id="text-field-decided-at"
       />
     </FieldRow>
   );
@@ -118,6 +123,7 @@ function OfferNotesFields({ draft, update }: OfferDraftFieldsProps) {
         onChange={(e) => {
           update({ equity: e.target.value });
         }}
+        data-agent-id="text-field-equity"
       />
       <TextField
         size="small"
@@ -126,6 +132,7 @@ function OfferNotesFields({ draft, update }: OfferDraftFieldsProps) {
         onChange={(e) => {
           update({ benefits: e.target.value });
         }}
+        data-agent-id="text-field-benefits"
       />
       <NotesTextField
         label={t.notes}
@@ -133,6 +140,7 @@ function OfferNotesFields({ draft, update }: OfferDraftFieldsProps) {
         onChange={(notes) => {
           update({ notes });
         }}
+        data-agent-id="notes-text-field-notes"
       />
     </>
   );
@@ -170,6 +178,7 @@ export function OfferForm({ createMutation, onDone }: OfferFormProps) {
         submitLabel={t.add}
         onSubmit={submit}
         onCancel={onDone}
+        data-agent-id="mutation-form-actions"
       />
     </Stack>
   );

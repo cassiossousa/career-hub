@@ -14,6 +14,7 @@ interface StringListInputsEditorProps {
   addLabel: string;
   reorderLabel: string;
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 interface StringListItemRowProps {
@@ -54,6 +55,7 @@ function StringListItemRow({
         slotProps={{
           htmlInput: { 'aria-label': `${label} ${index + 1}` },
         }}
+        data-agent-id={`text-field-${index}`}
       />
     </ReorderableRow>
   );
@@ -100,6 +102,28 @@ function StringListRows({
   );
 }
 
+function moveListItem<T>(list: T[], from: number, to: number): T[] | null {
+  const item = list[from];
+  if (item === undefined || from === to) return null;
+  const next = [...list];
+  next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
+function useStringListReorder(
+  list: string[],
+  onChange: (items: string[]) => void,
+  reorderLabel: string,
+  disabled: boolean | undefined,
+) {
+  const moveItem = (from: number, to: number) => {
+    const next = moveListItem(list, from, to);
+    if (next !== null) onChange(next);
+  };
+  return useReorderControls(list.length, moveItem, reorderLabel, disabled);
+}
+
 export function StringListInputsEditor({
   label,
   items,
@@ -107,19 +131,11 @@ export function StringListInputsEditor({
   addLabel,
   reorderLabel,
   disabled,
+  'data-agent-id': agentId,
 }: StringListInputsEditorProps) {
   const list = items ?? [];
   const keys = useListKeys(list.length);
-
-  const move = (from: number, to: number) => {
-    const item = list[from];
-    if (item === undefined || from === to) return;
-    const next = [...list];
-    next.splice(from, 1);
-    next.splice(to, 0, item);
-    onChange(next);
-  };
-  const reorder = useReorderControls(list.length, move, reorderLabel, disabled);
+  const reorder = useStringListReorder(list, onChange, reorderLabel, disabled);
 
   return (
     <Stack spacing={1}>
@@ -143,6 +159,7 @@ export function StringListInputsEditor({
         onClick={() => {
           onChange([...list, '']);
         }}
+        data-agent-id={agentId ?? 'add-item-button-add-label'}
       />
     </Stack>
   );

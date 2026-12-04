@@ -21,6 +21,7 @@ export interface StringListEditorProps {
   /** When true and suggestions are provided, entries that match no catalog
    * name are dropped instead of committed as free text. */
   restrictToSuggestions?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 export function canonicalizeListItems(
@@ -73,10 +74,9 @@ interface DraftKeyDownProps {
 
 function draftKeyDown({ onCommitDraft }: DraftKeyDownProps) {
   return (e: ReactKeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      onCommitDraft();
-    }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    onCommitDraft();
   };
 }
 
@@ -111,9 +111,31 @@ function DraftInput({
         }}
         onKeyDown={handleKeyDown}
         sx={{ flex: 1 }}
+        data-agent-id="text-field-add-label"
       />
     );
   }
+  return (
+    <DraftAutocompleteBranch
+      options={options}
+      draft={draft}
+      addLabel={addLabel}
+      onDraftChange={onDraftChange}
+      onPick={onPick}
+      onCommitDraft={onCommitDraft}
+    />
+  );
+}
+
+function DraftAutocompleteBranch({
+  options,
+  draft,
+  addLabel,
+  onDraftChange,
+  onPick,
+  onCommitDraft,
+}: Omit<DraftInputProps, 'suggestions'>) {
+  const handleKeyDown = draftKeyDown({ onCommitDraft });
   return (
     <Autocomplete
       freeSolo
@@ -127,9 +149,15 @@ function DraftInput({
         onPick(value ?? '');
       }}
       renderInput={(params) => (
-        <TextField {...params} label={addLabel} onKeyDown={handleKeyDown} />
+        <TextField
+          {...params}
+          label={addLabel}
+          onKeyDown={handleKeyDown}
+          data-agent-id="text-field-add-label-2"
+        />
       )}
       sx={{ flex: 1 }}
+      data-agent-id="autocomplete"
     />
   );
 }
@@ -168,6 +196,7 @@ export function StringListAddControls({
         onClick={onCommitDraft}
         disabled={draft.trim().length === 0}
         size="small"
+        data-agent-id="icon-button-add"
       >
         <AddIcon fontSize="small" />
       </IconButton>

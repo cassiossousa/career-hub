@@ -86,7 +86,12 @@ function NoRunsForSource({
     <EmptyState
       title={title}
       action={
-        <Button variant="outlined" size="small" onClick={onClear}>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={onClear}
+          data-agent-id="button-action-label"
+        >
           {actionLabel}
         </Button>
       }

@@ -19,24 +19,6 @@ interface CoverLetterFormProps {
   deleteMutation: ReturnType<typeof useDeleteCoverLetter>;
 }
 
-function CoverLetterLocaleSelect({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (locale: string) => void;
-}) {
-  const { messages } = useTranslation();
-  return (
-    <LocaleSelect
-      value={value}
-      onChange={onChange}
-      label={messages.applicationHub.coverLetter.locale}
-      sx={{ maxWidth: 200 }}
-    />
-  );
-}
-
 function CoverLetterActionRow({
   hasInitial,
   upsertPending,
@@ -59,6 +41,7 @@ function CoverLetterActionRow({
         size="small"
         disabled={upsertPending}
         onClick={onSave}
+        data-agent-id="button-save"
       >
         {t.save}
       </Button>
@@ -69,6 +52,7 @@ function CoverLetterActionRow({
           size="small"
           disabled={deletePending}
           onClick={onDelete}
+          data-agent-id="button-delete"
         >
           {t.delete}
         </Button>
@@ -131,6 +115,7 @@ function CoverLetterFields({
         onChange={(e) => {
           onSubject(e.target.value);
         }}
+        data-agent-id="text-field-subject"
       />
       <TextField
         multiline
@@ -142,6 +127,7 @@ function CoverLetterFields({
         }}
         error={bodyError}
         helperText={bodyError ? t.bodyRequired : ''}
+        data-agent-id="text-field-body"
       />
     </>
   );
@@ -161,9 +147,12 @@ export function CoverLetterForm({
   return (
     <Stack spacing={2} sx={{ maxWidth: 720 }}>
       <CoverLetterEmptyHint show={initial === null} />
-      <CoverLetterLocaleSelect
+      <LocaleSelect
         value={drafts.localeDraft}
         onChange={drafts.setLocaleDraft}
+        label={t.locale}
+        sx={{ maxWidth: 200 }}
+        data-agent-id="cover-letter-locale-select"
       />
       <CoverLetterFields
         subject={drafts.subjectDraft}

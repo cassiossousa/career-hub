@@ -1,21 +1,10 @@
+import baseConfig from '../../config/stryker.base.mjs';
+
 export default {
-  testRunner: 'jest',
-  jest: {
-    projectType: 'custom',
-    configFile: 'jest.config.cjs',
-  },
-  mutate: ['src/**/*.{ts,tsx}', '!src/**/*.{test,spec}.{ts,tsx}'],
-  reporters: ['clear-text', 'progress'],
+  ...baseConfig,
   ignorePatterns: [
-    'e2e/**',
-    'test-results/**',
-    'playwright-report/**',
+    ...baseConfig.ignorePatterns,
     '.lighthouseci/**',
     '.memlab/**',
-    'coverage/**',
-    '**/dist/**',
   ],
-  coverageAnalysis: 'perTest',
-  thresholds: { high: 80, low: 60, break: 60 },
-  tsconfigFile: 'tsconfig.json',
 };

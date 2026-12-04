@@ -12,6 +12,7 @@ export interface OptionGroupProps<T extends string> {
   selected: T[];
   optionLabel: (option: T) => string;
   onChange: (next: T[]) => void;
+  'data-agent-id'?: string | undefined;
 }
 
 export function OptionGroup<T extends string>({
@@ -20,6 +21,7 @@ export function OptionGroup<T extends string>({
   selected,
   optionLabel,
   onChange,
+  'data-agent-id': agentId,
 }: OptionGroupProps<T>) {
   const toggle = (option: T) => {
     onChange(
@@ -45,6 +47,7 @@ export function OptionGroup<T extends string>({
                 onChange={() => {
                   toggle(option);
                 }}
+                data-agent-id={agentId ?? 'checkbox'}
               />
             }
             label={optionLabel(option)}

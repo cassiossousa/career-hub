@@ -113,6 +113,7 @@ function TailorControls({
         disabled={pending}
         onClick={onTailor}
         sx={{ alignSelf: 'flex-start' }}
+        data-agent-id="button"
       >
         {pending ? loadingLabel : buttonLabel}
       </Button>

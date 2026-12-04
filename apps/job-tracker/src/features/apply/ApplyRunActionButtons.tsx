@@ -12,31 +12,12 @@ export interface ActionCallbacks {
   onFillWithExtension: () => void;
 }
 
-const MANUAL_LINK_STATUSES = new Set<ApplyRun['status']>([
-  'ready_for_review',
-  'needs_human',
-  'approved',
-  'awaiting_fill',
-  'filling',
-  'filled',
-]);
-
-const FILL_STATUSES = new Set<ApplyRun['status']>([
-  'awaiting_fill',
-  'filling',
-  'filled',
-]);
-
 function canMarkSubmitted(run: ApplyRun): boolean {
   return run.status === 'approved' || run.status === 'filled';
 }
 
 function canReject(run: ApplyRun, reviewable: boolean): boolean {
   return reviewable || run.status === 'needs_human';
-}
-
-function showsManualLink(run: ApplyRun, manualUrl: string | undefined) {
-  return MANUAL_LINK_STATUSES.has(run.status) && manualUrl !== undefined;
 }
 
 export function EditableButtons({
@@ -61,6 +42,7 @@ export function EditableButtons({
         size="small"
         disabled={!dirty || pending}
         onClick={callbacks.onSave}
+        data-agent-id="button-save-answers"
       >
         {messages.apply.review.saveAnswers}
       </Button>
@@ -69,6 +51,7 @@ export function EditableButtons({
         size="small"
         disabled={pending || redraftDisabled}
         onClick={callbacks.onRedraft}
+        data-agent-id="button-redraft"
       >
         {messages.apply.review.redraft}
       </Button>
@@ -97,6 +80,7 @@ export function ReviewDecisionButtons({
           size="small"
           disabled={pending}
           onClick={callbacks.onApprove}
+          data-agent-id="button-approve"
         >
           {r.approve}
         </Button>
@@ -107,6 +91,7 @@ export function ReviewDecisionButtons({
           size="small"
           disabled={pending}
           onClick={callbacks.onFillWithExtension}
+          data-agent-id="button-fill-with-extension"
         >
           {r.fillWithExtension}
         </Button>
@@ -121,12 +106,14 @@ function RunActionButton({
   pending,
   color,
   variant = 'outlined',
+  'data-agent-id': agentId,
 }: {
   label: string;
   onClick: () => void;
   pending: boolean;
   color?: 'error';
   variant?: 'contained' | 'outlined';
+  'data-agent-id'?: string | undefined;
 }) {
   return (
     <Button
@@ -135,9 +122,47 @@ function RunActionButton({
       size="small"
       disabled={pending}
       onClick={onClick}
+      data-agent-id={agentId ?? 'button'}
     >
       {label}
     </Button>
+  );
+}
+
+function RunDecisionButtons({
+  run,
+  reviewable,
+  pending,
+  callbacks,
+}: {
+  run: ApplyRun;
+  reviewable: boolean;
+  pending: boolean;
+  callbacks: ActionCallbacks;
+}) {
+  const { messages } = useTranslation();
+  const r = messages.apply.review;
+  return (
+    <>
+      {canMarkSubmitted(run) && (
+        <RunActionButton
+          label={r.markSubmitted}
+          variant="contained"
+          pending={pending}
+          onClick={callbacks.onMarkSubmitted}
+          data-agent-id="run-action-button-mark-submitted"
+        />
+      )}
+      {canReject(run, reviewable) && (
+        <RunActionButton
+          label={r.reject}
+          color="error"
+          pending={pending}
+          onClick={callbacks.onReject}
+          data-agent-id="run-action-button-reject"
+        />
+      )}
+    </>
   );
 }
 
@@ -158,54 +183,20 @@ export function RunStatusButtons({
   const r = messages.apply.review;
   return (
     <>
-      {canMarkSubmitted(run) && (
-        <RunActionButton
-          label={r.markSubmitted}
-          variant="contained"
-          pending={pending}
-          onClick={callbacks.onMarkSubmitted}
-        />
-      )}
-      {canReject(run, reviewable) && (
-        <RunActionButton
-          label={r.reject}
-          color="error"
-          pending={pending}
-          onClick={callbacks.onReject}
-        />
-      )}
+      <RunDecisionButtons
+        run={run}
+        reviewable={reviewable}
+        pending={pending}
+        callbacks={callbacks}
+      />
       {retryable && (
         <RunActionButton
           label={r.retry}
           pending={pending}
           onClick={callbacks.onRetry}
+          data-agent-id="run-action-button-retry"
         />
       )}
     </>
-  );
-}
-
-export function ManualApplyLink({
-  run,
-  manualUrl,
-}: {
-  run: ApplyRun;
-  manualUrl: string | undefined;
-}) {
-  const { messages } = useTranslation();
-  if (!showsManualLink(run, manualUrl) || manualUrl === undefined) {
-    return null;
-  }
-  const r = messages.apply.review;
-  return (
-    <Button
-      variant="outlined"
-      size="small"
-      href={manualUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {FILL_STATUSES.has(run.status) ? r.openApplication : r.fillManually}
-    </Button>
   );
 }

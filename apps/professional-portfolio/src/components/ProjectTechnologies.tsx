@@ -1,11 +1,7 @@
 import { Chip, Grid } from '@mui/material';
 import type { GithubProject } from '../types/portfolioSite';
 
-export default function ProjectTechnologies({
-  project,
-}: {
-  project: GithubProject;
-}) {
+export function ProjectTechnologies({ project }: { project: GithubProject }) {
   if (project.technologies.length === 0) return null;
 
   return (

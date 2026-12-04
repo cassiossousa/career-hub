@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { TranslationProvider } from '../../i18n/Provider';
 import type { WorkRole } from '../../services/portfolio/siteMappers';
 import type { GithubProject, SiteDocument } from '../../types/portfolioSite';
-import ResumeDocument from './ResumeDocument';
+import { ResumeDocument } from './ResumeDocument';
 
 const document: SiteDocument = {
   basics: {

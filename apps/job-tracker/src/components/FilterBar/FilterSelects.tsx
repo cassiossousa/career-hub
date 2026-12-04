@@ -15,6 +15,7 @@ interface EnumSelectProps<T extends string> {
   onChange: (value: T | undefined) => void;
   options: readonly T[];
   renderOption: (option: T) => string;
+  'data-agent-id'?: string | undefined;
 }
 
 export function EnumSelect<T extends string>({
@@ -24,6 +25,7 @@ export function EnumSelect<T extends string>({
   onChange,
   options,
   renderOption,
+  'data-agent-id': agentId,
 }: EnumSelectProps<T>) {
   const labelId = useId();
 
@@ -37,6 +39,7 @@ export function EnumSelect<T extends string>({
         onChange={(e) => {
           onChange(e.target.value === '' ? undefined : (e.target.value as T));
         }}
+        data-agent-id={agentId ?? 'select'}
       >
         <MenuItem value="">{allLabel}</MenuItem>
         {options.map((option) => (
@@ -56,6 +59,7 @@ interface NullableNumberSelectProps {
   onChange: (value: number | undefined) => void;
   options: readonly { value: number; label: string }[];
   minWidth: number;
+  'data-agent-id'?: string | undefined;
 }
 
 export function NullableNumberSelect({
@@ -65,6 +69,7 @@ export function NullableNumberSelect({
   onChange,
   options,
   minWidth,
+  'data-agent-id': agentId,
 }: NullableNumberSelectProps) {
   const labelId = useId();
 
@@ -78,6 +83,7 @@ export function NullableNumberSelect({
         onChange={(e) => {
           onChange(e.target.value === '' ? undefined : Number(e.target.value));
         }}
+        data-agent-id={agentId ?? 'select-2'}
       >
         <MenuItem value="">{allLabel}</MenuItem>
         {options.map((option) => (

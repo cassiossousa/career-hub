@@ -39,11 +39,14 @@ export function ConfirmDialog({
         {children}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onCancel}>{cancelLabel}</Button>
+        <Button onClick={onCancel} data-agent-id="button-cancel-label">
+          {cancelLabel}
+        </Button>
         <Button
           onClick={onConfirm}
           variant="contained"
           color={danger ? 'error' : 'primary'}
+          data-agent-id="button-confirm-label"
         >
           {confirmLabel}
         </Button>

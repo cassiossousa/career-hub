@@ -125,6 +125,7 @@ function InterviewRow({
           onClick={() => {
             deleteMutation.mutate(interview.id);
           }}
+          data-agent-id="item-delete-button-delete"
         />
       </ItemHeader>
       <MetaText

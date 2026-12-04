@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { TranslationProvider } from '../../i18n/Provider';
 import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
-import Home from './Home';
+import { Home } from './Home';
 
 jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
 

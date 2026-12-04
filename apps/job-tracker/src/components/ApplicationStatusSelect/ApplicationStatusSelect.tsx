@@ -18,6 +18,7 @@ interface ApplicationStatusSelectProps {
   onChange: (status: ApplicationStatus) => void;
   disabled?: boolean | undefined;
   sx?: SxProps<Theme> | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 // Returns the MenuItem elements (not a component) - MUI Select inspects its
@@ -36,6 +37,7 @@ export function ApplicationStatusSelect({
   onChange,
   disabled,
   sx,
+  'data-agent-id': agentId,
 }: ApplicationStatusSelectProps) {
   const { messages } = useTranslation();
   const labelId = useId();
@@ -51,6 +53,7 @@ export function ApplicationStatusSelect({
         onChange={(e) => {
           onChange(e.target.value);
         }}
+        data-agent-id={agentId ?? 'application-status-select'}
       >
         {statusMenuItems}
       </Select>

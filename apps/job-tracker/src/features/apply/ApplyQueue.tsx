@@ -40,12 +40,14 @@ function StatusFilterSelect({
   allLabel,
   statusLabels,
   ariaLabel,
+  'data-agent-id': agentId,
 }: {
   value: StatusFilter;
   onChange: (value: StatusFilter) => void;
   allLabel: string;
   statusLabels: Record<ApplyRunStatus, string>;
   ariaLabel: string;
+  'data-agent-id'?: string | undefined;
 }) {
   return (
     <Select
@@ -59,6 +61,7 @@ function StatusFilterSelect({
       }}
       sx={{ minWidth: 200 }}
       aria-label={ariaLabel}
+      data-agent-id={agentId ?? 'select-aria-label'}
     >
       <MenuItem value={ALL_STATUSES}>{allLabel}</MenuItem>
       {APPLY_RUN_STATUSES.map((s) => (
@@ -144,6 +147,34 @@ function ApplyRunsTable({
   );
 }
 
+function ApplyQueueHeader({
+  statusFilter,
+  onStatusFilterChange,
+}: {
+  statusFilter: StatusFilter;
+  onStatusFilterChange: (value: StatusFilter) => void;
+}) {
+  const { messages } = useTranslation();
+  return (
+    <Stack
+      direction="row"
+      sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+    >
+      <Typography component="h1" variant="h5">
+        {messages.apply.title}
+      </Typography>
+      <StatusFilterSelect
+        value={statusFilter}
+        onChange={onStatusFilterChange}
+        allLabel={messages.apply.allStatuses}
+        statusLabels={messages.apply.status}
+        ariaLabel={messages.apply.columns.status}
+        data-agent-id="status-filter-select"
+      />
+    </Stack>
+  );
+}
+
 export function ApplyQueue() {
   const { locale, messages } = useTranslation();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
@@ -157,21 +188,10 @@ export function ApplyQueue() {
 
   return (
     <Stack spacing={2}>
-      <Stack
-        direction="row"
-        sx={{ justifyContent: 'space-between', alignItems: 'center' }}
-      >
-        <Typography component="h1" variant="h5">
-          {messages.apply.title}
-        </Typography>
-        <StatusFilterSelect
-          value={statusFilter}
-          onChange={setStatusFilter}
-          allLabel={messages.apply.allStatuses}
-          statusLabels={messages.apply.status}
-          ariaLabel={messages.apply.columns.status}
-        />
-      </Stack>
+      <ApplyQueueHeader
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+      />
       <QueryGate
         query={runsQuery}
         subject={messages.apply.title}

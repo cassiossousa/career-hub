@@ -2,5 +2,17 @@
   {
     "path": "apps/job-tracker/src/test/setup.ts",
     "reason": "Jest setupFilesAfterEach harness - executed by the jest runtime before every spec, not importable from spec files, so no import graph can reach it."
+  },
+  {
+    "path": "apps/job-tracker/src/main.tsx",
+    "reason": "SPA entry point - bootstraps createRoot/providers; not importable from specs (side-effecting module). Covered indirectly by every rendered spec via App."
+  },
+  {
+    "path": "apps/professional-portfolio/src/main.tsx",
+    "reason": "SPA entry point - bootstraps createRoot/router; not importable from specs (side-effecting module). Covered indirectly by every rendered spec via the routed tree."
+  },
+  {
+    "path": "apps/job-tracker/src/test/polyfills.ts",
+    "reason": "Jest setup polyfill loaded via setupFiles - executes at harness init, not importable from spec files."
   }
 ]

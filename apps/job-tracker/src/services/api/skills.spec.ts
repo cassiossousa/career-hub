@@ -3,6 +3,7 @@ import { seedSkills } from '../../mocks/seeds/seedSkills';
 import { expectApiErrorCode } from '../../test/apiError';
 import {
   ApiTestWrapper,
+  expectQueryError,
   mockApiJson,
   waitForQuerySuccess,
 } from '../../test/TestUtils';
@@ -113,7 +114,7 @@ describe('skills api', () => {
     const { result } = renderHook(() => useSkills(), {
       wrapper: ApiTestWrapper,
     });
-    await waitForQuerySuccess(() => result.current.isError);
+    await expectQueryError(result);
   });
 
   it('surfaces not_found and conflict on missing or clashing skills', async () => {

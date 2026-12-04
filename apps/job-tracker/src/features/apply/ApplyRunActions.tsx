@@ -1,13 +1,56 @@
-import { Stack, Typography } from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from '../../i18n/Provider';
 import type { ApplyRun } from '../../services/types/applyRun';
 import {
   type ActionCallbacks,
   EditableButtons,
-  ManualApplyLink,
   ReviewDecisionButtons,
   RunStatusButtons,
 } from './ApplyRunActionButtons';
+
+const MANUAL_LINK_STATUSES = new Set<ApplyRun['status']>([
+  'ready_for_review',
+  'needs_human',
+  'approved',
+  'awaiting_fill',
+  'filling',
+  'filled',
+]);
+
+const FILL_STATUSES = new Set<ApplyRun['status']>([
+  'awaiting_fill',
+  'filling',
+  'filled',
+]);
+
+function showsManualLink(run: ApplyRun, manualUrl: string | undefined) {
+  return MANUAL_LINK_STATUSES.has(run.status) && manualUrl !== undefined;
+}
+
+function ManualApplyLink({
+  run,
+  manualUrl,
+}: {
+  run: ApplyRun;
+  manualUrl: string | undefined;
+}) {
+  const { messages } = useTranslation();
+  if (!showsManualLink(run, manualUrl) || manualUrl === undefined) {
+    return null;
+  }
+  const r = messages.apply.review;
+  return (
+    <Button
+      variant="outlined"
+      size="small"
+      href={manualUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {FILL_STATUSES.has(run.status) ? r.openApplication : r.fillManually}
+    </Button>
+  );
+}
 
 interface ApplyRunActionsProps extends ActionCallbacks {
   run: ApplyRun;

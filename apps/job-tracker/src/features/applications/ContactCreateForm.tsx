@@ -43,6 +43,7 @@ interface NewContactFieldsProps {
   draft: ContactDraft;
   nameError: boolean;
   onChange: (patch: Partial<ContactDraft>) => void;
+  'data-agent-id'?: string | undefined;
 }
 
 function ContactTextField({
@@ -51,12 +52,14 @@ function ContactTextField({
   onChange,
   error,
   helperText,
+  'data-agent-id': agentId,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   error?: boolean;
   helperText?: string;
+  'data-agent-id'?: string | undefined;
 }) {
   return (
     <TextField
@@ -69,6 +72,7 @@ function ContactTextField({
       error={error}
       helperText={helperText}
       sx={{ flex: 1 }}
+      data-agent-id={agentId ?? 'text-field'}
     />
   );
 }
@@ -86,6 +90,7 @@ function NameRoleFields({ draft, nameError, onChange }: NewContactFieldsProps) {
         }}
         error={nameError}
         helperText={nameError ? t.nameRequired : ''}
+        data-agent-id={`contact-text-field-${draft.name}`}
       />
       <ContactTextField
         label={t.role}
@@ -93,6 +98,7 @@ function NameRoleFields({ draft, nameError, onChange }: NewContactFieldsProps) {
         onChange={(role) => {
           onChange({ role });
         }}
+        data-agent-id="contact-text-field-role"
       />
     </FieldRow>
   );
@@ -112,6 +118,7 @@ function ContactDetailFields({
         onChange={(email) => {
           onChange({ email });
         }}
+        data-agent-id="contact-text-field-email"
       />
       <ContactTextField
         label={t.company}
@@ -119,17 +126,21 @@ function ContactDetailFields({
         onChange={(company) => {
           onChange({ company });
         }}
+        data-agent-id="contact-text-field-company"
       />
     </FieldRow>
   );
 }
 
-function NewContactFields(props: NewContactFieldsProps) {
+function NewContactFields({
+  'data-agent-id': agentId,
+  ...props
+}: NewContactFieldsProps) {
   return (
-    <>
+    <div data-agent-id={agentId}>
       <NameRoleFields {...props} />
       <ContactDetailFields {...props} />
-    </>
+    </div>
   );
 }
 
@@ -202,6 +213,7 @@ export function NewContactForm({
         draft={draft}
         nameError={nameError}
         onChange={updateDraft}
+        data-agent-id="new-contact-fields"
       />
       <FormActions
         submitLabel={t.save}
@@ -209,6 +221,7 @@ export function NewContactForm({
         onSubmit={submit}
         onCancel={onDone}
         error={createMutation.isError || attachMutation.isError}
+        data-agent-id="form-actions"
       />
     </Stack>
   );

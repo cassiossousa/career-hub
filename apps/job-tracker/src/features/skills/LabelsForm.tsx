@@ -199,6 +199,7 @@ export function LabelsForm({ skills, groups, groupLabels }: LabelsFormProps) {
       isSaving={isSaving}
       blocker={blocker}
       onSubmit={handleSubmit}
+      data-agent-id="editor-form-labels-title"
     >
       <LabelsTable
         rows={rows}

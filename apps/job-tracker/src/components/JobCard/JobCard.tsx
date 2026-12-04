@@ -15,13 +15,13 @@ interface JobCardProps {
   job: Job;
   onClick?: () => void;
   matchScore?: number | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
-export function JobCard({ job, onClick, matchScore }: JobCardProps) {
+function JobCardDetails({ job }: { job: Job }) {
   const salary = formatJobSalary(job);
   const meta = [salary, job.contractType].filter(Boolean).join(' | ');
-
-  const details = (
+  return (
     <CardContent>
       <Stack spacing={1}>
         <Box
@@ -47,13 +47,25 @@ export function JobCard({ job, onClick, matchScore }: JobCardProps) {
       </Stack>
     </CardContent>
   );
+}
 
+export function JobCard({
+  job,
+  onClick,
+  matchScore,
+  'data-agent-id': agentId,
+}: JobCardProps) {
   return (
     <Card>
       {onClick ? (
-        <CardActionArea onClick={onClick}>{details}</CardActionArea>
+        <CardActionArea
+          onClick={onClick}
+          data-agent-id={agentId ?? 'card-action-area-details'}
+        >
+          <JobCardDetails job={job} />
+        </CardActionArea>
       ) : (
-        details
+        <JobCardDetails job={job} />
       )}
       <JobChips job={job} matchScore={matchScore} />
     </Card>

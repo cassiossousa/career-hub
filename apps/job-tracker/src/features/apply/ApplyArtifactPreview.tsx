@@ -88,7 +88,9 @@ export function ApplyArtifactPreview({
         <ArtifactContent query={artifactQuery} />
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>{messages.common.close}</Button>
+        <Button onClick={onClose} data-agent-id="button-close">
+          {messages.common.close}
+        </Button>
         <Button
           disabled={artifactQuery.data === undefined}
           onClick={() => {
@@ -96,6 +98,7 @@ export function ApplyArtifactPreview({
               copy(artifactQuery.data.text);
             }
           }}
+          data-agent-id="button"
         >
           {copied ? messages.apply.review.copied : messages.apply.review.copy}
         </Button>

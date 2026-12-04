@@ -69,6 +69,7 @@ export function StatusAdvanceControl({
         value={application.status}
         sx={{ maxWidth: 240 }}
         onChange={requestStatus}
+        data-agent-id="application-status-select"
       />
       <AdvanceTargetDialog
         pendingTarget={pendingTarget}

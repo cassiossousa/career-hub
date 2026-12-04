@@ -6,9 +6,9 @@ import {
   mapSiteExperienceToRoles,
   sortRolesByStart,
 } from '../../services/portfolio/siteMappers';
-import ResumeDocument from './ResumeDocument';
+import { ResumeDocument } from './ResumeDocument';
 
-export default function Resume() {
+export function Resume() {
   const { locale, messages: t } = useTranslation();
   const { document, projects } = usePortfolioSiteData(locale);
 

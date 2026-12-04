@@ -33,6 +33,7 @@ interface EditableRowsTableProps<T extends object> {
     index: number,
     controls: EditableRowControls<T>,
   ) => ReactNode;
+  'data-agent-id'?: string | undefined;
 }
 
 /**
@@ -101,6 +102,7 @@ function AddRowButton({ disabled, addLabel, onAdd }: AddRowButtonProps) {
       disabled={disabled}
       onClick={onAdd}
       sx={{ alignSelf: 'flex-start' }}
+      data-agent-id="button-add-label"
     >
       {addLabel}
     </Button>
@@ -136,6 +138,7 @@ export function EditableRowsTable<T extends object>({
   createRow,
   headerCells,
   renderRow,
+  'data-agent-id': agentId,
 }: EditableRowsTableProps<T>) {
   const keys = useListKeys(rows.length);
 
@@ -152,7 +155,7 @@ export function EditableRowsTable<T extends object>({
   };
 
   return (
-    <Stack spacing={1.5}>
+    <Stack spacing={1.5} data-agent-id={agentId}>
       <RowsContent
         rows={rows}
         keys={keys}

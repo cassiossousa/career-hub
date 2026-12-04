@@ -50,6 +50,7 @@ export function EntryField({
       onChange={(e) => {
         onValue(e.target.value);
       }}
+      data-agent-id="text-field"
     />
   );
 }
@@ -153,9 +154,14 @@ export function BoundFields<T extends object>({
 interface RemoveButtonProps {
   disabled?: boolean | undefined;
   onClick: () => void;
+  'data-agent-id'?: string | undefined;
 }
 
-export function RemoveButton({ disabled, onClick }: RemoveButtonProps) {
+export function RemoveButton({
+  disabled,
+  onClick,
+  'data-agent-id': agentId,
+}: RemoveButtonProps) {
   const { messages } = useTranslation();
   return (
     <IconButton
@@ -163,6 +169,7 @@ export function RemoveButton({ disabled, onClick }: RemoveButtonProps) {
       disabled={disabled}
       onClick={onClick}
       size="small"
+      data-agent-id={agentId ?? 'remove-button'}
     >
       <DeleteIcon fontSize="small" />
     </IconButton>
@@ -172,13 +179,19 @@ export function RemoveButton({ disabled, onClick }: RemoveButtonProps) {
 export function EntryRow({
   disabled,
   onRemove,
+  'data-agent-id': agentId,
 }: {
   disabled?: boolean | undefined;
   onRemove: () => void;
+  'data-agent-id'?: string | undefined;
 }) {
   return (
     <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
-      <RemoveButton disabled={disabled} onClick={onRemove} />
+      <RemoveButton
+        disabled={disabled}
+        onClick={onRemove}
+        data-agent-id={agentId}
+      />
     </Stack>
   );
 }

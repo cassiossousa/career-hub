@@ -9,9 +9,15 @@ interface BasicsEditorProps {
   value: PortfolioBasics;
   onChange: (basics: PortfolioBasics) => void;
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
-export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
+export function BasicsEditor({
+  value,
+  onChange,
+  disabled,
+  'data-agent-id': agentId,
+}: BasicsEditorProps) {
   const { messages } = useTranslation();
   const basics = messages.resumes.basics;
 
@@ -27,7 +33,7 @@ export function BasicsEditor({ value, onChange, disabled }: BasicsEditorProps) {
   ];
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} data-agent-id={agentId}>
       <BoundFields
         entry={value}
         update={updateBasics}

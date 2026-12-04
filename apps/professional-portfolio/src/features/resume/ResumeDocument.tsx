@@ -16,7 +16,7 @@ interface ResumeDocumentProps {
   printLabel?: string | undefined;
 }
 
-export default function ResumeDocument({
+export function ResumeDocument({
   document,
   roles,
   projects,

@@ -9,6 +9,7 @@ interface DeleteRowButtonProps {
   disabled?: boolean | undefined;
   title?: string | undefined;
   onClick: () => void;
+  'data-agent-id'?: string | undefined;
 }
 
 export function DeleteRowButton({
@@ -17,6 +18,7 @@ export function DeleteRowButton({
   disabled,
   title,
   onClick,
+  'data-agent-id': agentId,
 }: DeleteRowButtonProps) {
   const { messages } = useTranslation();
   const trimmed = item.trim();
@@ -29,6 +31,7 @@ export function DeleteRowButton({
       title={title}
       onClick={onClick}
       size="small"
+      data-agent-id={agentId ?? 'delete-row-button'}
     >
       <DeleteIcon fontSize="small" />
     </IconButton>

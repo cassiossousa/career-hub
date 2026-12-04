@@ -159,7 +159,8 @@ export const jobCollectionHandlers = [
 
   http.get('/api/jobs/duplicates', ({ request }) => {
     const params = new URL(request.url).searchParams;
-    const limit = Math.min(Math.max(Number(params.get('limit')) || 50, 1), 200);
+    const limitParam = Number(params.get('limit'));
+    const limit = Math.min(Math.max(limitParam ? limitParam : 50, 1), 200);
     const byKey = new Map<string, number[]>();
     for (const job of mockDb.jobs) {
       const key = `${job.company.trim().toLowerCase()}|${job.title

@@ -48,7 +48,7 @@ function createAppRouter() {
   ]);
 }
 
-export default function App() {
+export function App() {
   const themeMode = useUIStore((state) => state.themeMode);
   const [router] = useState(createAppRouter);
 

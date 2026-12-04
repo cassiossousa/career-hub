@@ -7,12 +7,14 @@ interface AddItemButtonProps {
   label: string;
   disabled?: boolean | undefined;
   onClick: () => void;
+  'data-agent-id'?: string | undefined;
 }
 
 export function AddItemButton({
   label,
   disabled,
   onClick,
+  'data-agent-id': agentId,
 }: AddItemButtonProps) {
   return (
     <Button
@@ -22,6 +24,7 @@ export function AddItemButton({
       disabled={disabled}
       onClick={onClick}
       sx={{ alignSelf: 'flex-start' }}
+      data-agent-id={agentId ?? 'add-item-button'}
     >
       {label}
     </Button>

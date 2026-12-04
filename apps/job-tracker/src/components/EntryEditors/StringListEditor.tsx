@@ -15,6 +15,7 @@ export function StringListEditor({
   onChange,
   suggestions,
   restrictToSuggestions,
+  'data-agent-id': agentId,
 }: StringListEditorProps) {
   const [draft, setDraft] = useState('');
 
@@ -44,7 +45,7 @@ export function StringListEditor({
   };
 
   return (
-    <Stack spacing={1}>
+    <Stack spacing={1} data-agent-id={agentId}>
       <Typography variant="subtitle2">{label}</Typography>
       <StringListChips items={items} onRemove={remove} />
       <StringListAddControls

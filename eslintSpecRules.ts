@@ -71,6 +71,7 @@ export const specRules = [
             'expectErrorWithRetry',
             'expectJobTitlesRendered',
             'expectApiErrorCode',
+            'expectQueryError',
             'expectContentViolation',
             'expectNoA11yViolations',
             'waitForQuerySuccess',
@@ -108,6 +109,14 @@ export const specSyntaxRules = [
             "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
         },
         BANNED_FIELD_WRAPPER_SELECTOR,
+        {
+          // Default exports are banned repo-wide (named-export-only style);
+          // spec/e2e files re-declare the selector because no-restricted-syntax
+          // is replaced, not merged, for files matched by multiple blocks.
+          selector: 'ExportDefaultDeclaration',
+          message:
+            'Default exports are banned - use a named export so imports are greppable and refactor-safe.',
+        },
       ],
     },
   },
@@ -140,6 +149,11 @@ export const specSyntaxRules = [
             "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
         },
         BANNED_FIELD_WRAPPER_SELECTOR,
+        {
+          selector: 'ExportDefaultDeclaration',
+          message:
+            'Default exports are banned - use a named export so imports are greppable and refactor-safe.',
+        },
       ],
     },
   },

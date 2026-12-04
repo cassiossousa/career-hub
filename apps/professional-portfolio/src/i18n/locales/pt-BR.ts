@@ -64,4 +64,4 @@ const pt: Translation = {
   },
 };
 
-export default defineMessages(pt);
+export const dictionary = defineMessages(pt);

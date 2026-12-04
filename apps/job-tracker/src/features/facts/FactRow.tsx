@@ -27,6 +27,7 @@ interface FactRowProps {
   disabled?: boolean | undefined;
   onChange: (patch: Partial<FactRowDraft>) => void;
   onRemove: () => void;
+  'data-agent-id'?: string | undefined;
 }
 
 interface FactCellContext {
@@ -62,6 +63,7 @@ function FactKeyCell({ ctx }: { ctx: FactCellContext }) {
       onChange={(e) => {
         ctx.onChange({ key: e.target.value });
       }}
+      data-agent-id={`text-field-key-${ctx.index}`}
     />
   );
 }
@@ -84,6 +86,7 @@ function FactValueCell({ ctx }: { ctx: FactCellContext }) {
       onChange={(e) => {
         ctx.onChange({ value: e.target.value });
       }}
+      data-agent-id={`text-field-value-${ctx.index}`}
     />
   );
 }
@@ -102,6 +105,7 @@ function FactCategoryCell({ ctx }: { ctx: FactCellContext }) {
       onChange={(category) => {
         ctx.onChange({ category });
       }}
+      data-agent-id={`enum-select-field-category-${ctx.index}`}
     />
   );
 }
@@ -120,6 +124,7 @@ function FactSensitivityCell({ ctx }: { ctx: FactCellContext }) {
       onChange={(sensitivity) => {
         ctx.onChange({ sensitivity });
       }}
+      data-agent-id={`enum-select-field-sensitivity-${ctx.index}`}
     />
   );
 }
@@ -139,6 +144,7 @@ function FactDeleteCell({
       disabled={disabled}
       onClick={onRemove}
       size="small"
+      data-agent-id={`icon-button-delete-${index}`}
     >
       <DeleteIcon fontSize="small" />
     </IconButton>
@@ -151,10 +157,11 @@ export function FactRow({
   disabled,
   onChange,
   onRemove,
+  'data-agent-id': agentId,
 }: FactRowProps) {
   const ctx: FactCellContext = { row, index, disabled, onChange };
   return (
-    <TableRow>
+    <TableRow data-agent-id={agentId}>
       <TableCell sx={{ minWidth: 160 }}>
         <FactKeyCell ctx={ctx} />
       </TableCell>

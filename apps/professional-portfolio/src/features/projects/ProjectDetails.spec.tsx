@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { TranslationProvider } from '../../i18n/Provider';
 import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
-import ProjectDetails from './ProjectDetails';
+import { ProjectDetails } from './ProjectDetails';
 
 jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
 

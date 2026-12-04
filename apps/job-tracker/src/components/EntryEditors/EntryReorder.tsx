@@ -162,7 +162,11 @@ export function ReorderableRow({
         <DragIndicatorIcon fontSize="small" />
       </IconButton>
       {children}
-      <RemoveButton disabled={disabled} onClick={onRemove} />
+      <RemoveButton
+        disabled={disabled}
+        onClick={onRemove}
+        data-agent-id={`remove-button-${index}`}
+      />
     </Stack>
   );
 }

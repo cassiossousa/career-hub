@@ -16,6 +16,7 @@ export function ToggleChip({ label, active, onToggle }: ToggleChipProps) {
       clickable
       aria-pressed={active}
       onClick={onToggle}
+      data-agent-id="chip"
     />
   );
 }

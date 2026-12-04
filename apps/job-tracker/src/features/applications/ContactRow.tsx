@@ -41,6 +41,7 @@ function ContactRow({
           onClick={() => {
             onDetach(contact.id);
           }}
+          data-agent-id="item-delete-button-detach"
         />
       </Stack>
       <MetaText text={joinedMeta([contact.role, contact.company])} />
@@ -96,6 +97,7 @@ function LinkContactSelect({
           const value = e.target.value;
           onSelect(value === '' ? null : Number(value));
         }}
+        data-agent-id="select"
       >
         {contacts.map((contact) => (
           <MenuItem key={contact.id} value={String(contact.id)}>
@@ -136,10 +138,11 @@ export function LinkExistingForm({
             );
           }
         }}
+        data-agent-id="button-attach"
       >
         {t.attach}
       </Button>
-      <Button size="small" onClick={onDone}>
+      <Button size="small" onClick={onDone} data-agent-id="button-cancel">
         {messages.common.cancel}
       </Button>
       {attachMutation.isError && (

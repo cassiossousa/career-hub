@@ -41,6 +41,7 @@ function PipelineTabs({
       scrollButtons="auto"
       allowScrollButtonsMobile
       aria-label={messages.dashboard.pipeline.title}
+      data-agent-id="tabs-title"
     >
       {STATUSES.map((status, index) => (
         <Tab

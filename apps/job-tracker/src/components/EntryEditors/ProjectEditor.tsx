@@ -13,6 +13,7 @@ interface ProjectEditorProps {
   value: ProjectEntry[] | undefined;
   onChange: (entries: ProjectEntry[]) => void;
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 type ProjectMessages = Translation['resumes']['projects'];
@@ -91,6 +92,7 @@ function ProjectEntryFields(props: ProjectFieldsProps) {
         addLabel={t.addHighlight}
         reorderLabel={t.reorderHighlight}
         disabled={disabled}
+        data-agent-id="string-list-inputs-editor-highlights"
       />
       <ProjectUrlFields {...props} />
       <StringListEditor
@@ -99,6 +101,7 @@ function ProjectEntryFields(props: ProjectFieldsProps) {
         onChange={(technologies) => {
           update('technologies', technologies);
         }}
+        data-agent-id="string-list-editor-technologies"
       />
     </>
   );
@@ -108,6 +111,7 @@ export function ProjectEditor({
   value,
   onChange,
   disabled,
+  'data-agent-id': agentId,
 }: ProjectEditorProps) {
   const { messages } = useTranslation();
   const t = messages.resumes.projects;
@@ -138,6 +142,7 @@ export function ProjectEditor({
           t={t}
         />
       )}
+      data-agent-id={agentId ?? 'entry-list'}
     />
   );
 }

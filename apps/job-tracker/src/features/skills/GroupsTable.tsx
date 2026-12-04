@@ -1,8 +1,9 @@
-import { TableCell, TableRow, TextField } from '@mui/material';
+import { TableCell, TableRow } from '@mui/material';
 import { EditableRowsTable } from '../../components/EditableRowsTable/EditableRowsTable';
 import { useTranslation } from '../../i18n/Provider';
 import type { GroupRowDraft } from '../../services/skillGroups';
 import { DeleteRowButton } from './DeleteRowButton';
+import { NameFieldCell } from './NameFieldCell';
 
 interface GroupRowProps {
   row: GroupRowDraft;
@@ -26,22 +27,16 @@ function GroupRow({
   const inUse = row.skillCount > 0;
   return (
     <TableRow>
-      <TableCell sx={{ minWidth: 220 }}>
-        <TextField
-          size="small"
-          fullWidth
-          value={row.name}
-          disabled={disabled}
-          slotProps={{
-            htmlInput: {
-              'aria-label': `${groupNameColumn} ${index + 1}`,
-            },
-          }}
-          onChange={(e) => {
-            update({ name: e.target.value });
-          }}
-        />
-      </TableCell>
+      <NameFieldCell
+        name={row.name}
+        index={index}
+        disabled={disabled}
+        ariaLabel={groupNameColumn}
+        minWidth={220}
+        onName={(name) => {
+          update({ name });
+        }}
+      />
       <TableCell sx={{ minWidth: 100 }}>{row.skillCount}</TableCell>
       <TableCell align="right">
         <DeleteRowButton
@@ -50,6 +45,7 @@ function GroupRow({
           disabled={disabled === true || inUse}
           title={inUse ? groupInUseHint : undefined}
           onClick={remove}
+          data-agent-id={`delete-row-button-${row.name}`}
         />
       </TableCell>
     </TableRow>
@@ -60,9 +56,15 @@ interface GroupsTableProps {
   rows: GroupRowDraft[];
   onChange: (rows: GroupRowDraft[]) => void;
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
-export function GroupsTable({ rows, onChange, disabled }: GroupsTableProps) {
+export function GroupsTable({
+  rows,
+  onChange,
+  disabled,
+  'data-agent-id': agentId,
+}: GroupsTableProps) {
   const { messages } = useTranslation();
   const t = messages.skills;
 
@@ -93,6 +95,7 @@ export function GroupsTable({ rows, onChange, disabled }: GroupsTableProps) {
           remove={remove}
         />
       )}
+      data-agent-id={agentId ?? 'editable-rows-table'}
     />
   );
 }

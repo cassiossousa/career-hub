@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import type { ReactNode } from 'react';
 
-export default function BulletList({
+export function BulletList({
   children,
   paddingInlineStart = 4,
 }: {

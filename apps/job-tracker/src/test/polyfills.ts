@@ -79,7 +79,7 @@ class PolyfillResponse extends PolyfillBody {
           });
   }
 
-  text(): Promise<string> {
+  override text(): Promise<string> {
     this.bodyUsed = true;
     return super.text();
   }

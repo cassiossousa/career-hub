@@ -42,6 +42,7 @@ function RecommendationsBody({
             onClick={() => {
               onJobClick(job);
             }}
+            data-agent-id={`job-card-${job.id}`}
           />
         ))}
       </Stack>

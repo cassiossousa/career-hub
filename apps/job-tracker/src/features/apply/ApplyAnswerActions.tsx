@@ -53,6 +53,7 @@ function CopyFieldButton({
         copy(value);
       }}
       sx={{ p: 0.25 }}
+      data-agent-id="icon-button-copy-label"
     >
       {copied ? (
         <CheckIcon sx={{ fontSize: 14 }} />
@@ -89,6 +90,7 @@ function RedraftFieldButton({
         onRedraft(field.key);
       }}
       sx={{ p: 0.25 }}
+      data-agent-id="icon-button-redraft-label"
     >
       <RefreshIcon sx={{ fontSize: 14 }} />
     </IconButton>

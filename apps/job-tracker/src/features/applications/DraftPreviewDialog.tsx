@@ -58,6 +58,37 @@ function useDraftPreview(draft: TailoredResume | null) {
   return { messages, labels, previewDocument };
 }
 
+function DraftDialogActions({
+  draft,
+  onUseDraft,
+  onClose,
+}: {
+  draft: TailoredResume | null;
+  onUseDraft: (document: ResumeDocument) => void;
+  onClose: () => void;
+}) {
+  const { messages } = useTranslation();
+  const t = messages.resumes.tailoring;
+  return (
+    <DialogActions>
+      <Button onClick={onClose} data-agent-id="button-discard-draft">
+        {t.discardDraft}
+      </Button>
+      <Button
+        variant="contained"
+        disabled={draft === null}
+        onClick={() => {
+          if (draft !== null) onUseDraft(draft.document);
+          onClose();
+        }}
+        data-agent-id="button-use-draft"
+      >
+        {t.useDraft}
+      </Button>
+    </DialogActions>
+  );
+}
+
 export function DraftPreviewDialog({
   draft,
   open,
@@ -88,19 +119,11 @@ export function DraftPreviewDialog({
           )}
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>{t.discardDraft}</Button>
-        <Button
-          variant="contained"
-          disabled={draft === null}
-          onClick={() => {
-            if (draft !== null) onUseDraft(draft.document);
-            onClose();
-          }}
-        >
-          {t.useDraft}
-        </Button>
-      </DialogActions>
+      <DraftDialogActions
+        draft={draft}
+        onUseDraft={onUseDraft}
+        onClose={onClose}
+      />
     </Dialog>
   );
 }

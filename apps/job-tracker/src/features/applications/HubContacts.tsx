@@ -129,6 +129,7 @@ function ContactsIdleButtons({
         onClick={() => {
           onModeChange('link');
         }}
+        data-agent-id="button-link-existing"
       >
         {t.linkExisting}
       </Button>
@@ -139,6 +140,7 @@ function ContactsIdleButtons({
         onClick={() => {
           onModeChange('create');
         }}
+        data-agent-id="button-create-new"
       >
         {t.createNew}
       </Button>

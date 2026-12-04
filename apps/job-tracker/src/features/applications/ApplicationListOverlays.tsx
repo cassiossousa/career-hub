@@ -111,7 +111,12 @@ function UndoSnackbar({
       onClose={onClose}
       message={messages.common.saved}
       action={
-        <Button color="inherit" size="small" onClick={onUndo}>
+        <Button
+          color="inherit"
+          size="small"
+          onClick={onUndo}
+          data-agent-id="button-undo"
+        >
           {messages.common.undo}
         </Button>
       }

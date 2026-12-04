@@ -113,6 +113,7 @@ function JobCardGrid({
             onClick={() => {
               onOpen(job.id);
             }}
+            data-agent-id="job-card"
           />
         </Grid>
       ))}
@@ -135,7 +136,12 @@ export function JobsEmptyState({
     <EmptyState
       title={messages.jobs.noJobsMatching}
       action={
-        <Button variant="outlined" size="small" onClick={onClear}>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={onClear}
+          data-agent-id="button-clear-filters"
+        >
           {messages.jobs.clearFilters}
         </Button>
       }

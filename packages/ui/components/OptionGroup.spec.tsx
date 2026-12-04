@@ -28,6 +28,7 @@ function Harness({ initial = [] as Option[] }: { initial?: Option[] }) {
       selected={selected}
       optionLabel={(option) => `Label ${option}`}
       onChange={setSelected}
+      data-agent-id="option-group-pick-options"
     />
   );
 }

@@ -124,6 +124,7 @@ function ResumeLocaleSelect({
       label={messages.resumes.locale}
       disabled={locked}
       sx={{ minWidth: 160 }}
+      data-agent-id="locale-select-locale"
     />
   );
 }
@@ -154,6 +155,7 @@ function ResumeActionsRow({
           onClick={() => {
             void navigate(routePaths.applications);
           }}
+          data-agent-id="button-back"
         >
           {messages.common.back}
         </Button>
@@ -179,12 +181,14 @@ export function ResumeForm({
   return (
     <DocumentEditorLayout
       onSubmit={submit.handleSubmit}
+      label={messages.resumes.title}
       feedback={draft.feedback}
       previewTitle={messages.resumes.preview.title}
       previewDocument={preview.document}
       previewLabels={preview.labels}
       printLabel={messages.resumes.preview.downloadPdf}
       previewMode="multi-page"
+      data-agent-id="document-editor-layout-title"
     >
       <ResumeDocAlerts
         seededFromPortfolio={seededFromPortfolio}

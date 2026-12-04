@@ -82,7 +82,7 @@ function FooterMeta({ contentUpdatedAt }: { contentUpdatedAt: string | null }) {
   );
 }
 
-export default function Footer({ contentUpdatedAt = null }: FooterProps) {
+export function Footer({ contentUpdatedAt = null }: FooterProps) {
   return (
     <Box
       component="footer"

@@ -41,6 +41,7 @@ function JobDetailContent({
         onClick={() => {
           void navigate(routePaths.jobs);
         }}
+        data-agent-id="button-back"
       >
         {messages.common.back}
       </Button>

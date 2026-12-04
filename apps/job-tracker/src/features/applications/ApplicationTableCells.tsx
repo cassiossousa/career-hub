@@ -44,6 +44,7 @@ function SelectCell({
         checked={checked}
         onChange={onToggle}
         slotProps={{ input: { 'aria-label': ariaLabel } }}
+        data-agent-id="checkbox"
       />
     </TableCell>
   );
@@ -144,6 +145,7 @@ function MoveToCell({
         onChange={(status) => {
           onRequestAdvance(application, status);
         }}
+        data-agent-id="application-status-select"
       />
     </TableCell>
   );
@@ -170,6 +172,7 @@ export function TableHeader({
             slotProps={{
               input: { 'aria-label': messages.applications.selectAll },
             }}
+            data-agent-id="checkbox-2"
           />
         </TableCell>
         <TableCell>{messages.applications.jobColumn}</TableCell>

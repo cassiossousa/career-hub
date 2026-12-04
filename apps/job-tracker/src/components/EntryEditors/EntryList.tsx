@@ -16,6 +16,7 @@ interface EntryListProps<T> {
   ) => ReactNode;
   addLabel: string;
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 interface UpdateEntryAtArgs<T extends object> {
@@ -63,6 +64,8 @@ function removeEntryAt<T extends object>(
 
 interface EntryListItemProps<T extends object> {
   item: T;
+  index: number;
+  agentId: string | undefined;
   disabled: boolean | undefined;
   renderItem: EntryListProps<T>['renderItem'];
   onUpdate: (key: keyof T & string, value: T[keyof T] | ListScalar) => void;
@@ -72,6 +75,8 @@ interface EntryListItemProps<T extends object> {
 
 function EntryListItem<T extends object>({
   item,
+  index,
+  agentId,
   disabled,
   renderItem,
   onUpdate,
@@ -88,7 +93,13 @@ function EntryListItem<T extends object>({
       }}
     >
       <Stack spacing={1.5}>
-        <EntryRow disabled={disabled} onRemove={onRemove} />
+        <EntryRow
+          disabled={disabled}
+          onRemove={onRemove}
+          data-agent-id={
+            agentId === undefined ? undefined : `${agentId}-remove-${index}`
+          }
+        />
         {renderItem(item, onUpdate, onUpdateMany)}
       </Stack>
     </Box>
@@ -102,16 +113,19 @@ export function EntryList<T extends object>({
   renderItem,
   addLabel,
   disabled,
+  'data-agent-id': agentId,
 }: EntryListProps<T>) {
   const list = items ?? [];
   const keys = useListKeys(list.length);
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} data-agent-id={agentId}>
       {list.map((item, index) => (
         <EntryListItem
           key={keys[index]}
           item={item}
+          index={index}
+          agentId={agentId}
           disabled={disabled}
           renderItem={renderItem}
           onUpdate={(key, value) => {
@@ -130,6 +144,7 @@ export function EntryList<T extends object>({
         onClick={() => {
           onChange([...list, createItem()]);
         }}
+        data-agent-id={agentId === undefined ? undefined : `${agentId}-add`}
       />
     </Stack>
   );

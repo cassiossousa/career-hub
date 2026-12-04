@@ -5,6 +5,7 @@ interface NotesTextFieldProps {
   value: string;
   onChange: (value: string) => void;
   minRows?: number | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 /** Multiline notes input shared by application cards, overview, and hub forms. */
@@ -13,6 +14,7 @@ export function NotesTextField({
   value,
   onChange,
   minRows = 2,
+  'data-agent-id': agentId,
 }: NotesTextFieldProps) {
   return (
     <TextField
@@ -25,6 +27,7 @@ export function NotesTextField({
         onChange(event.target.value);
       }}
       slotProps={{ htmlInput: { maxLength: 2000 } }}
+      data-agent-id={agentId ?? 'text-field'}
     />
   );
 }

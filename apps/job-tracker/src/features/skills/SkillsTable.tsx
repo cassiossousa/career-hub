@@ -5,7 +5,6 @@ import {
   Select,
   TableCell,
   TableRow,
-  TextField,
 } from '@mui/material';
 import { EditableRowsTable } from '../../components/EditableRowsTable/EditableRowsTable';
 import { useTranslation } from '../../i18n/Provider';
@@ -16,6 +15,7 @@ import type {
   SkillGroupLabels,
 } from '../../services/types/skills';
 import { DeleteRowButton } from './DeleteRowButton';
+import { NameFieldCell } from './NameFieldCell';
 
 interface SkillsTableProps {
   rows: SkillRowDraft[];
@@ -23,6 +23,7 @@ interface SkillsTableProps {
   groups: readonly SkillGroupDefinition[];
   groupLabels: readonly SkillGroupLabels[];
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 interface SkillTableRowProps {
@@ -43,6 +44,7 @@ interface GroupSelectCellProps {
   disabled: boolean | undefined;
   groupLabels: readonly SkillGroupLabels[];
   onChange: (group: string) => void;
+  'data-agent-id'?: string | undefined;
 }
 
 function GroupSelectCell({
@@ -52,6 +54,7 @@ function GroupSelectCell({
   disabled,
   groupLabels,
   onChange,
+  'data-agent-id': agentId,
 }: GroupSelectCellProps) {
   const { messages, locale } = useTranslation();
   const t = messages.skills;
@@ -67,6 +70,7 @@ function GroupSelectCell({
         onChange={(e) => {
           onChange(e.target.value);
         }}
+        data-agent-id={agentId ?? 'select-group-column'}
       >
         {optionNames.map((name) => (
           <MenuItem key={name} value={name}>
@@ -87,22 +91,15 @@ function SkillNameCell({
   const { messages } = useTranslation();
   const t = messages.skills;
   return (
-    <TableCell sx={{ minWidth: 200 }}>
-      <TextField
-        size="small"
-        fullWidth
-        value={row.name}
-        disabled={disabled}
-        slotProps={{
-          htmlInput: {
-            'aria-label': `${t.skillColumn} ${index + 1}`,
-          },
-        }}
-        onChange={(e) => {
-          update({ name: e.target.value });
-        }}
-      />
-    </TableCell>
+    <NameFieldCell
+      name={row.name}
+      index={index}
+      disabled={disabled}
+      ariaLabel={t.skillColumn}
+      onName={(name) => {
+        update({ name });
+      }}
+    />
   );
 }
 
@@ -134,6 +131,7 @@ function SkillTableRow({
           onChange={(group) => {
             update({ group });
           }}
+          data-agent-id={`group-select-cell-${index}`}
         />
       </TableCell>
       <TableCell align="right">
@@ -142,10 +140,15 @@ function SkillTableRow({
           index={index}
           disabled={disabled}
           onClick={remove}
+          data-agent-id={`delete-row-button-${row.name}`}
         />
       </TableCell>
     </TableRow>
   );
+}
+
+function emptySkillRow(groups: readonly SkillGroupDefinition[]): SkillRowDraft {
+  return { id: null, name: '', group: groups[0]?.name ?? '' };
 }
 
 // Keep a select option for legacy rows whose group left the catalog.
@@ -168,6 +171,7 @@ export function SkillsTable({
   groups,
   groupLabels,
   disabled,
+  'data-agent-id': agentId,
 }: SkillsTableProps) {
   const { messages } = useTranslation();
   const t = messages.skills;
@@ -181,11 +185,7 @@ export function SkillsTable({
       minWidth={560}
       emptyText={t.empty}
       addLabel={t.addSkill}
-      createRow={() => ({
-        id: null,
-        name: '',
-        group: groups[0]?.name ?? '',
-      })}
+      createRow={() => emptySkillRow(groups)}
       headerCells={
         <>
           <TableCell>{t.skillColumn}</TableCell>
@@ -205,6 +205,7 @@ export function SkillsTable({
           groupLabels={groupLabels}
         />
       )}
+      data-agent-id={agentId ?? 'editable-rows-table'}
     />
   );
 }

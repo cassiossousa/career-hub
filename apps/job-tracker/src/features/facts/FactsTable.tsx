@@ -8,9 +8,23 @@ interface FactsTableProps {
   rows: FactRowDraft[];
   onChange: (rows: FactRowDraft[]) => void;
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
-export function FactsTable({ rows, onChange, disabled }: FactsTableProps) {
+const createFactRow = (): FactRowDraft => ({
+  key: '',
+  category: 'identity',
+  value: '',
+  sensitivity: 'normal',
+  isNew: true,
+});
+
+export function FactsTable({
+  rows,
+  onChange,
+  disabled,
+  'data-agent-id': agentId,
+}: FactsTableProps) {
   const { messages } = useTranslation();
   const t = messages.facts;
 
@@ -22,13 +36,7 @@ export function FactsTable({ rows, onChange, disabled }: FactsTableProps) {
       minWidth={720}
       emptyText={t.empty}
       addLabel={t.addFact}
-      createRow={() => ({
-        key: '',
-        category: 'identity',
-        value: '',
-        sensitivity: 'normal',
-        isNew: true,
-      })}
+      createRow={createFactRow}
       headerCells={
         <>
           <TableCell>{t.keyColumn}</TableCell>
@@ -45,8 +53,10 @@ export function FactsTable({ rows, onChange, disabled }: FactsTableProps) {
           disabled={rowDisabled}
           onChange={update}
           onRemove={remove}
+          data-agent-id={`fact-row-${index}`}
         />
       )}
+      data-agent-id={agentId ?? 'editable-rows-table'}
     />
   );
 }

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { storageRemoveItem, storageSetItem } from '../app/storage';
 import { LOCALE_STORAGE_KEY } from '../i18n/localeStorageKey';
 import { TranslationProvider } from '../i18n/Provider';
-import LanguageSwitcher from './LanguageSwitcher';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 const ARIA_PRESSED = 'aria-pressed';
 

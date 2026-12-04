@@ -54,7 +54,12 @@ export function ErrorState({
       severity="error"
       action={
         onRetry ? (
-          <Button color="inherit" size="small" onClick={onRetry}>
+          <Button
+            color="inherit"
+            size="small"
+            onClick={onRetry}
+            data-agent-id="button-retry-label"
+          >
             {retryLabel}
           </Button>
         ) : undefined

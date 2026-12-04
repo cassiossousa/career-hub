@@ -19,6 +19,7 @@ export function ThemeModeToggle({
       aria-label={ariaLabel}
       aria-pressed={mode === 'dark'}
       size="small"
+      data-agent-id="icon-button-aria-label"
     >
       <Box
         component="svg"

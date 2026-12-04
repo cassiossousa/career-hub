@@ -38,6 +38,7 @@ function SalaryFields({
         }}
         slotProps={{ htmlInput: { min: 0, inputMode: 'numeric' } }}
         sx={{ minWidth: 150 }}
+        data-agent-id="text-field-salary-min"
       />
       <TextField
         label={f.salaryMax}
@@ -50,6 +51,7 @@ function SalaryFields({
         helperText={salaryInvalid ? f.salaryOrder : undefined}
         slotProps={{ htmlInput: { min: 0, inputMode: 'numeric' } }}
         sx={{ minWidth: 150 }}
+        data-agent-id="text-field-salary-max"
       />
     </Stack>
   );
@@ -65,6 +67,7 @@ function RemoteToggleField({ form, update }: JobFieldsProps) {
           onChange={(e) => {
             update({ remote: e.target.checked });
           }}
+          data-agent-id="switch"
         />
       }
       label={messages.manualJobForm.remote}
@@ -77,7 +80,11 @@ type ManualJobFormHandle = ReturnType<typeof useManualJobForm>;
 function ManualJobFormFields({ form }: { form: ManualJobFormHandle }) {
   const { messages } = useTranslation();
   return (
-    <form id={FORM_ID} onSubmit={form.handleSubmit}>
+    <form
+      id={FORM_ID}
+      aria-label={messages.manualJobForm.title}
+      onSubmit={form.handleSubmit}
+    >
       <Stack spacing={2} sx={{ mt: 2 }}>
         {form.submitError && <Alert severity="error">{form.submitError}</Alert>}
         {form.hasDuplicate && (
@@ -97,6 +104,7 @@ function ManualJobFormFields({ form }: { form: ManualJobFormHandle }) {
           required
           multiline
           rows={4}
+          data-agent-id="job-text-input-description"
         />
         <SalaryFields
           form={form.formData}
@@ -113,7 +121,7 @@ function ManualJobFormActions({ form }: { form: ManualJobFormHandle }) {
   const { messages } = useTranslation();
   return (
     <DialogActions>
-      <Button onClick={form.closeManualJobForm}>
+      <Button onClick={form.closeManualJobForm} data-agent-id="button-cancel">
         {messages.common.cancel}
       </Button>
       <Button

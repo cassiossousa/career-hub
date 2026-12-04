@@ -28,8 +28,27 @@ function NextStatusButton({
       onClick={() => {
         onRequestAdvance(application, nextStatus);
       }}
+      data-agent-id="button"
     >
       &rarr; {messages.applications.status[nextStatus]}
+    </Button>
+  );
+}
+
+function ViewApplicationButton({ application }: { application: Application }) {
+  const { messages } = useTranslation();
+  const navigate = useNavigate();
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      sx={{ marginInlineStart: 'auto' }}
+      onClick={() => {
+        void navigate(applicationDetailPath(application.id));
+      }}
+      data-agent-id="button-view-application"
+    >
+      {messages.applications.viewApplication}
     </Button>
   );
 }
@@ -46,8 +65,6 @@ export function ApplicationCardActions({
     target: ApplicationStatus,
   ) => void;
 }) {
-  const { messages } = useTranslation();
-  const navigate = useNavigate();
   return (
     <Stack
       direction="row"
@@ -58,6 +75,7 @@ export function ApplicationCardActions({
         onChange={(status) => {
           onRequestAdvance(application, status);
         }}
+        data-agent-id="application-status-select"
       />
       {nextStatus !== undefined && (
         <NextStatusButton
@@ -66,16 +84,7 @@ export function ApplicationCardActions({
           onRequestAdvance={onRequestAdvance}
         />
       )}
-      <Button
-        size="small"
-        variant="outlined"
-        sx={{ marginInlineStart: 'auto' }}
-        onClick={() => {
-          void navigate(applicationDetailPath(application.id));
-        }}
-      >
-        {messages.applications.viewApplication}
-      </Button>
+      <ViewApplicationButton application={application} />
     </Stack>
   );
 }

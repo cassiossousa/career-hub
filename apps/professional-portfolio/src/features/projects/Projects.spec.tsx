@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { TranslationProvider } from '../../i18n/Provider';
 import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
-import Projects from './Projects';
+import { Projects } from './Projects';
 
 jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
 

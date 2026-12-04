@@ -1,4 +1,6 @@
-import { Alert, Button, Stack, TextField } from '@mui/material';
+import type { ResumePdfViewerLabels } from '@career-hub/ui/components';
+import { PagedResumePdfViewer } from '@career-hub/ui/components';
+import { Alert, Box, Button, Stack, TextField } from '@mui/material';
 import type { useDocumentDraft } from '../../app/useDocumentDraft';
 import { AccordionSection } from '../../components/AccordionSection/AccordionSection';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
@@ -10,6 +12,7 @@ import { StringListEditor } from '../../components/EntryEditors/StringListEditor
 import { FormCard } from '../../components/FormCard/FormCard';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';
 import { useTranslation } from '../../i18n/Provider';
+import type { toPortfolioPdfDocument } from '../../services/resumePreview';
 import type { PortfolioContent } from '../../services/types/portfolio';
 import type { Locale } from '../../types/locale';
 import type { SkillData } from './portfolioSkillData';
@@ -47,6 +50,7 @@ function SummarySection({
           rows={4}
           fullWidth
           slotProps={{ htmlInput: { maxLength: 2000 } }}
+          data-agent-id="text-field-summary"
         />
         <StringListEditor
           label={messages.skills.title}
@@ -54,6 +58,7 @@ function SummarySection({
           onChange={draft.bind('summarySkills')}
           suggestions={skillNames}
           restrictToSuggestions={skillCatalogReady}
+          data-agent-id="string-list-editor-title"
         />
       </Stack>
     </AccordionSection>
@@ -75,16 +80,22 @@ function PortfolioListSections({
         <ExperienceEditor
           value={doc.experience}
           onChange={draft.bind('experience')}
+          data-agent-id="experience-editor"
         />
       </AccordionSection>
       <AccordionSection title={t.projects} count={entryCount(doc.projects)}>
-        <ProjectEditor value={doc.projects} onChange={draft.bind('projects')} />
+        <ProjectEditor
+          value={doc.projects}
+          onChange={draft.bind('projects')}
+          data-agent-id="project-editor"
+        />
       </AccordionSection>
       <AccordionSection title={t.languages} count={entryCount(doc.languages)}>
         <PortfolioLanguagesEditor
           value={doc.languages}
           onChange={draft.bind('languages')}
           locale={locale}
+          data-agent-id="portfolio-languages-editor"
         />
       </AccordionSection>
     </>
@@ -103,7 +114,11 @@ function PortfolioSections({
   return (
     <>
       <AccordionSection title={t.basics} defaultExpanded>
-        <BasicsEditor value={doc.basics} onChange={draft.bind('basics')} />
+        <BasicsEditor
+          value={doc.basics}
+          onChange={draft.bind('basics')}
+          data-agent-id="basics-editor"
+        />
       </AccordionSection>
       <SummarySection
         doc={doc}
@@ -145,6 +160,7 @@ interface PortfolioEditPanelProps {
   skillData: SkillData;
   onSubmit: (e: React.FormEvent) => void;
   isPending: boolean;
+  'data-agent-id'?: string | undefined;
 }
 
 export function PortfolioEditPanel({
@@ -153,12 +169,17 @@ export function PortfolioEditPanel({
   skillData,
   onSubmit,
   isPending,
+  'data-agent-id': agentId,
 }: PortfolioEditPanelProps) {
   const { messages } = useTranslation();
   const { skillsQuery, groupsQuery, skillNames, derivedSkillGroups } =
     skillData;
   return (
-    <FormCard onSubmit={onSubmit}>
+    <FormCard
+      onSubmit={onSubmit}
+      label={messages.portfolio.title}
+      data-agent-id={agentId ?? 'form-card-title'}
+    >
       <SkillQueriesAlert skillsQuery={skillsQuery} groupsQuery={groupsQuery} />
       <PortfolioSections
         doc={draft.doc}
@@ -179,5 +200,41 @@ export function PortfolioEditPanel({
       )}
       <UnsavedChangesDialog blocker={draft.blocker} />
     </FormCard>
+  );
+}
+
+export function TabPanel({
+  hidden,
+  panelId,
+  sx,
+  children,
+}: {
+  hidden: boolean;
+  panelId: string;
+  sx?: React.ComponentProps<typeof Box>['sx'];
+  children: React.ReactNode;
+}) {
+  return (
+    <Box role="tabpanel" aria-labelledby={panelId} hidden={hidden} sx={sx}>
+      {children}
+    </Box>
+  );
+}
+
+export function PortfolioPreviewPanel({
+  previewDocument,
+  previewLabels,
+  printLabel,
+}: {
+  previewDocument: ReturnType<typeof toPortfolioPdfDocument>;
+  previewLabels: ResumePdfViewerLabels;
+  printLabel: string;
+}) {
+  return (
+    <PagedResumePdfViewer
+      document={previewDocument}
+      labels={previewLabels}
+      printLabel={printLabel}
+    />
   );
 }

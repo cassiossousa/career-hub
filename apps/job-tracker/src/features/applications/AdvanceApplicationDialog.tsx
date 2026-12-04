@@ -12,9 +12,15 @@ interface ReasonFieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  'data-agent-id'?: string | undefined;
 }
 
-function ReasonField({ label, value, onChange }: ReasonFieldProps) {
+function ReasonField({
+  label,
+  value,
+  onChange,
+  'data-agent-id': agentId,
+}: ReasonFieldProps) {
   return (
     <TextField
       fullWidth
@@ -26,6 +32,7 @@ function ReasonField({ label, value, onChange }: ReasonFieldProps) {
       }}
       sx={{ mt: 2 }}
       slotProps={{ htmlInput: { maxLength: 500 } }}
+      data-agent-id={agentId ?? 'text-field'}
     />
   );
 }
@@ -75,6 +82,7 @@ export function AdvanceApplicationDialog({
           label={messages.applications.reasonLabel}
           value={reason}
           onChange={setReason}
+          data-agent-id="reason-field-reason-label"
         />
       )}
     </ConfirmDialog>

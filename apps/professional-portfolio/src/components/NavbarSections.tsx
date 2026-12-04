@@ -13,7 +13,7 @@ import {
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../app/routePaths';
 import { useTranslation } from '../i18n/Provider';
-import LanguageSwitcher from './LanguageSwitcher';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 export interface NavLink {
   to: string;
@@ -44,6 +44,7 @@ function MobileNavHeader({
         aria-label={toggleLabel}
         aria-expanded={open}
         sx={{ ml: -1 }}
+        data-agent-id="icon-button-toggle-label"
       >
         {open ? <CloseIcon /> : <MenuIcon />}
       </IconButton>
@@ -159,6 +160,7 @@ export function MobileNavMenu({
               underline="hover"
               onClick={onNavigate}
               sx={{ color: 'text.primary' }}
+              data-agent-id={`mui-link-${link.to}`}
             >
               {link.label}
             </MuiLink>

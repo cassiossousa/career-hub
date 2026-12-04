@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import en from '../../i18n/locales/en';
+import { dictionary as en } from '../../i18n/locales/en';
 import type { WorkRole } from '../../services/portfolio/siteMappers';
 import { WorkExperienceList } from './WorkExperienceList';
 

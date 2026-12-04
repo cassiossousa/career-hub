@@ -23,6 +23,7 @@ interface JobTextInputProps {
   type?: string;
   autoComplete?: string;
   error?: boolean;
+  'data-agent-id'?: string | undefined;
 }
 
 export function JobTextInput({
@@ -36,6 +37,7 @@ export function JobTextInput({
   type,
   autoComplete,
   error,
+  'data-agent-id': agentId,
 }: JobTextInputProps) {
   return (
     <TextField
@@ -52,6 +54,7 @@ export function JobTextInput({
       multiline={multiline}
       rows={rows}
       error={error}
+      data-agent-id={agentId ?? 'text-field'}
     />
   );
 }
@@ -81,6 +84,7 @@ function JobSelectField<T extends string>({
         onChange={(e: SelectChangeEvent<T>) => {
           onChange(e.target.value as T);
         }}
+        data-agent-id={`select-${id}`}
       >
         {options.map((o) => (
           <MenuItem key={o} value={o}>
@@ -112,6 +116,7 @@ export function JobUrlTitleFields({ form, update }: JobFieldsProps) {
         }}
         required
         helperText={f.urlHint}
+        data-agent-id="job-text-input-url"
       />
       <JobTextInput
         label={f.jobTitle}
@@ -121,6 +126,7 @@ export function JobUrlTitleFields({ form, update }: JobFieldsProps) {
           update({ title: v });
         }}
         required
+        data-agent-id="job-text-input-job-title"
       />
     </>
   );
@@ -139,6 +145,7 @@ export function JobCompanyLocationFields({ form, update }: JobFieldsProps) {
           update({ company: v });
         }}
         required
+        data-agent-id="job-text-input-company"
       />
       <JobTextInput
         label={f.location}
@@ -148,6 +155,7 @@ export function JobCompanyLocationFields({ form, update }: JobFieldsProps) {
           update({ location: v });
         }}
         required
+        data-agent-id="job-text-input-location"
       />
     </>
   );

@@ -113,6 +113,7 @@ export function ApplicationCardHeading({
           input: { 'aria-label': `Select ${title}` },
         }}
         sx={{ p: 0, mt: -0.5 }}
+        data-agent-id="checkbox"
       />
       <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
         <CardJobTitle

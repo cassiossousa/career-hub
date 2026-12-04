@@ -1,4 +1,4 @@
-import en from '../../i18n/locales/en';
+import { dictionary as en } from '../../i18n/locales/en';
 import type {
   SiteDocument,
   SiteExperienceEntry,

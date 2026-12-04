@@ -69,6 +69,7 @@ interface FormActionsProps {
   onSubmit: () => void;
   onCancel: () => void;
   error?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 export function FormActions({
@@ -78,20 +79,22 @@ export function FormActions({
   onSubmit,
   onCancel,
   error = false,
+  'data-agent-id': agentId,
 }: FormActionsProps) {
   const { messages } = useTranslation();
   return (
-    <Stack spacing={1}>
+    <Stack spacing={1} data-agent-id={agentId}>
       <Stack direction="row" sx={{ gap: 1 }}>
         <Button
           variant="contained"
           size="small"
           disabled={disabled || pending}
           onClick={onSubmit}
+          data-agent-id="button-submit-label"
         >
           {submitLabel}
         </Button>
-        <Button size="small" onClick={onCancel}>
+        <Button size="small" onClick={onCancel} data-agent-id="button-cancel">
           {messages.common.cancel}
         </Button>
       </Stack>
@@ -106,6 +109,7 @@ interface MutationFormActionsProps {
   onSubmit: () => void;
   onCancel: () => void;
   disabled?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
 }
 
 /** `FormActions` pre-wired to a react-query mutation's pending/error state. */
@@ -115,6 +119,7 @@ export function MutationFormActions({
   onSubmit,
   onCancel,
   disabled,
+  'data-agent-id': agentId,
 }: MutationFormActionsProps) {
   return (
     <FormActions
@@ -124,6 +129,7 @@ export function MutationFormActions({
       onSubmit={onSubmit}
       onCancel={onCancel}
       error={mutation.isError}
+      data-agent-id={agentId ?? 'form-actions'}
     />
   );
 }

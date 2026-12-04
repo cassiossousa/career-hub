@@ -38,8 +38,7 @@ const REAL_SPEC =
   '  assert.equal(1, 1);\n' +
   '});\n';
 
-const STUB_SPEC =
-  SPEC_TEST_IMPORT + SPEC_TEST_OPEN + '  // no assertion here\n});\n';
+const STUB_SPEC = `${SPEC_TEST_IMPORT}${SPEC_TEST_OPEN}  // no assertion here\n});\n`;
 
 test('gate passes when a committed src change lands with its spec', () => {
   const root = makeRepo(

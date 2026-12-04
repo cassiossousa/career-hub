@@ -23,7 +23,7 @@ function locLine(node) {
 }
 
 function statementLineSpan(loc) {
-  if (!loc || !loc.start || !loc.end) return null;
+  if (!loc?.start || !loc.end) return null;
   const start = locLine(loc.start);
   const end = locLine(loc.end);
   if (start === null || end === null) return null;

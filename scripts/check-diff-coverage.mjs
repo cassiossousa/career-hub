@@ -54,7 +54,7 @@ function addHunkLines(changed, current, header) {
   changed.set(current, lines);
 }
 
-function trackFileHeader(changed, line) {
+function trackFileHeader(line) {
   if (!line.startsWith('+++ ')) return null;
   const target = line.slice(4).trim();
   return target === '/dev/null' ? null : target.replace(/^b\//, '');
@@ -65,7 +65,7 @@ export function parseDiffLines(diffText) {
   const changed = new Map();
   let current = null;
   for (const line of diffText.split('\n')) {
-    const headerTarget = trackFileHeader(changed, line);
+    const headerTarget = trackFileHeader(line);
     if (headerTarget !== null || line.startsWith('+++ ')) {
       current = headerTarget;
       continue;

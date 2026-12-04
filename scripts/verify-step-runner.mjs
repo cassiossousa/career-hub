@@ -1,0 +1,102 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  LONG_RUNNING_JOB_TIMEOUT_MS,
+  runJob,
+  runPlan,
+} from './script-orchestrator.mjs';
+import { stepLabel } from './verify-suites.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const NESTED_PARALLEL_SCRIPTS = new Set([
+  'check:fast',
+  'build',
+  'check:arch',
+  'check:bundle',
+  'check:mutate:diff',
+  'check:mutate:core',
+  'test',
+  'test:cov',
+  'test:e2e',
+]);
+const LONG_RUNNING_SCRIPTS = new Set(['test:scripts', 'test:cov']);
+
+export function forwardedScriptFlags(
+  step,
+  { keepGoing = false, parallel = false } = {},
+) {
+  if (
+    !NESTED_PARALLEL_SCRIPTS.has(step.name) ||
+    step.args.includes('--workspace')
+  ) {
+    return [];
+  }
+  const flags = [];
+  if (keepGoing) flags.push('--keep-going');
+  if (parallel) flags.push('--parallel');
+  return flags;
+}
+
+export function npmScriptArgs(step, options = {}) {
+  const args = ['run', step.name, ...step.args];
+  const flags = forwardedScriptFlags(step, options);
+  if (flags.length === 0) return args;
+  if (args.includes('--')) args.push(...flags);
+  else args.push('--', ...flags);
+  return args;
+}
+
+export function npmInvocation(args, cli = process.env.npm_execpath) {
+  if (cli) return { argv: [process.execPath, cli, ...args] };
+  const windows = process.platform === 'win32';
+  return {
+    argv: [windows ? 'npm.cmd' : 'npm', ...args],
+    shell: windows,
+  };
+}
+
+export function timeoutForStep(step) {
+  return LONG_RUNNING_SCRIPTS.has(step.name)
+    ? LONG_RUNNING_JOB_TIMEOUT_MS
+    : undefined;
+}
+
+export async function runStep(step, options = {}) {
+  const invocation = npmInvocation(npmScriptArgs(step, options));
+  const result = await runJob({
+    name: stepLabel(step),
+    scope: 'repo-wide',
+    ...invocation,
+    cwd: ROOT,
+    timeoutMs: timeoutForStep(step),
+    streamOutput: true,
+  });
+  return { step, code: result.code, ms: result.ms, tail: result.tail };
+}
+
+export async function runSteps(
+  steps,
+  { keepGoing = false, parallel = false, run, onStart, onDone } = {},
+) {
+  const execute = run ?? ((step) => runStep(step, { keepGoing, parallel }));
+  const wrappedRun = async (step) => {
+    const result = await execute(step);
+    return {
+      ...result,
+      job: result.job ?? step,
+      step: result.step ?? step,
+    };
+  };
+  const plan = steps.map((step, index) => ({
+    ...step,
+    id: step.id ?? `${step.name}|${step.args.join('|')}|${index}`,
+    dependsOn: step.dependsOn ?? [],
+  }));
+  return runPlan(plan, {
+    parallel,
+    keepGoing,
+    run: wrappedRun,
+    onStart,
+    onDone,
+  });
+}

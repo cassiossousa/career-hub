@@ -7,9 +7,10 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
-  formatReport,
+  forwardedScriptFlags,
+  liveProgress,
+  npmScriptArgs,
   parseArgs,
-  runSteps,
   stepLabel,
   VERIFY_ALL_STEPS,
   VERIFY_PUSH_STEPS,
@@ -64,6 +65,44 @@ test('parseArgs rejects unknown arguments and suites', () => {
   assert.match(parseArgs(['--suite']).error, /unknown suite/);
 });
 
+test('parallel flags cascade only to scripts that implement nested fan-out', () => {
+  assert.deepEqual(
+    npmScriptArgs(
+      { name: 'check:fast', args: [] },
+      { keepGoing: true, parallel: true },
+    ),
+    ['run', 'check:fast', '--', '--keep-going', '--parallel'],
+  );
+  assert.deepEqual(
+    npmScriptArgs(
+      { name: 'test:cov', args: ['--workspace', '@career-hub/ui'] },
+      { keepGoing: true, parallel: true },
+    ),
+    ['run', 'test:cov', '--workspace', '@career-hub/ui'],
+  );
+  assert.deepEqual(
+    forwardedScriptFlags(
+      { name: 'check:fast', args: [] },
+      { keepGoing: true, parallel: true },
+    ),
+    ['--keep-going', '--parallel'],
+  );
+  assert.deepEqual(
+    forwardedScriptFlags(
+      { name: 'test:cov', args: ['--workspace', '@career-hub/ui'] },
+      { keepGoing: true, parallel: true },
+    ),
+    [],
+  );
+  assert.deepEqual(
+    forwardedScriptFlags(
+      { name: 'lint', args: [] },
+      { keepGoing: true, parallel: true },
+    ),
+    [],
+  );
+});
+
 test('push suite is the verify:push step set', () => {
   assert.equal(VERIFY_SUITES.push, VERIFY_PUSH_STEPS);
   assert.ok(VERIFY_PUSH_STEPS.length < VERIFY_ALL_STEPS.length);
@@ -74,6 +113,19 @@ test('push suite is the verify:push step set', () => {
   );
 });
 
+test('parallel suite marks output-consuming steps with prerequisites', () => {
+  const build = VERIFY_ALL_STEPS.find((step) => step.name === 'build');
+  const bundle = VERIFY_ALL_STEPS.find((step) => step.name === 'check:bundle');
+  const coverage = VERIFY_ALL_STEPS.find(
+    (step) => step.name === 'check:diff-coverage',
+  );
+  assert.deepEqual(bundle.dependsOn, [build.id]);
+  const coverageInputs = VERIFY_ALL_STEPS.filter(
+    (step) => step.name === 'test:scripts' || step.name === 'test:cov',
+  ).map((step) => step.id);
+  assert.deepEqual(coverage.dependsOn, coverageInputs);
+});
+
 test('stepLabel renders the npm invocation', () => {
   assert.equal(stepLabel({ name: 'lint', args: [] }), 'npm run lint');
   assert.equal(
@@ -82,86 +134,19 @@ test('stepLabel renders the npm invocation', () => {
   );
 });
 
-const fakeSteps = [
-  { name: 'a', args: [] },
-  { name: 'b', args: [] },
-  { name: 'c', args: [] },
-];
-
-function fakeRun(codes) {
-  const calls = [];
-  const run = async (step) => {
-    calls.push(step.name);
-    const index = fakeSteps.findIndex((s) => s.name === step.name);
-    return {
-      step,
-      code: codes[index] ?? 0,
+test('liveProgress renders completed steps as they finish', () => {
+  const output = [];
+  const originalLog = console.log;
+  console.log = (line) => output.push(line);
+  try {
+    liveProgress().onDone({
+      step: { name: 'lint', args: [] },
+      code: 0,
       ms: 1,
-      tail: codes[index] ? 'boom output' : '',
-    };
-  };
-  return { run, calls };
-}
-
-test('fail-fast stops at the first failing step', async () => {
-  const { run, calls } = fakeRun([0, 1, 0]);
-  const { results, failed } = await runSteps(fakeSteps, { run });
-  assert.deepEqual(calls, ['a', 'b']);
-  assert.equal(results.length, 2);
-  assert.equal(failed, 1);
-});
-
-test('keep-going runs every step and counts all failures', async () => {
-  const { run, calls } = fakeRun([0, 1, 1]);
-  const { results, failed } = await runSteps(fakeSteps, {
-    keepGoing: true,
-    run,
-  });
-  assert.deepEqual(calls, ['a', 'b', 'c']);
-  assert.equal(results.length, 3);
-  assert.equal(failed, 2);
-});
-
-test('parallel keep-going runs every step concurrently', async () => {
-  let active = 0;
-  let maxActive = 0;
-  const calls = [];
-  const run = async (step) => {
-    calls.push(step.name);
-    active += 1;
-    maxActive = Math.max(maxActive, active);
-    await new Promise((resolve) => setTimeout(resolve, 5));
-    active -= 1;
-    const index = fakeSteps.findIndex(
-      (candidate) => candidate.name === step.name,
-    );
-    return { step, code: index === 1 ? 1 : 0, ms: 5, tail: '' };
-  };
-  const { results, failed } = await runSteps(fakeSteps, {
-    keepGoing: true,
-    parallel: true,
-    run,
-  });
-  assert.equal(results.length, 3);
-  assert.equal(failed, 1);
-  assert.equal(maxActive, 3);
-  assert.deepEqual(calls.toSorted(), ['a', 'b', 'c']);
-});
-
-test('formatReport marks failures, shows output tail, and counts skips', () => {
-  const results = [
-    { step: fakeSteps[0], code: 0, ms: 5, tail: '' },
-    { step: fakeSteps[1], code: 1, ms: 7, tail: 'line1\nboom output' },
-  ];
-  const report = formatReport(results, { keepGoing: false, total: 3 });
-  assert.match(report, /ok +npm run a \(5ms\)/);
-  assert.match(report, /FAIL npm run b \(7ms\)/);
-  assert.match(report, /boom output/);
-  assert.match(report, /1 step\(s\) failed \(1 step\(s\) not run\)/);
-});
-
-test('formatReport keep-going reports all steps passed', () => {
-  const results = [{ step: fakeSteps[0], code: 0, ms: 1, tail: '' }];
-  const report = formatReport(results, { keepGoing: true, total: 1 });
-  assert.match(report, /all 1 step\(s\) passed/);
+      tail: '',
+    });
+  } finally {
+    console.log = originalLog;
+  }
+  assert.match(output.join('\n'), /ok +npm run lint \(1ms\)/);
 });

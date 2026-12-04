@@ -32,7 +32,7 @@ jobs:
         run: npm run verify:all -- --keep-going --parallel
       - name: Run incremental mutation tests
         if: github.event_name == 'pull_request'
-        run: npm run check:mutate:diff
+        run: npm run check:mutate:diff -- --parallel
       - name: Check visual baseline drift
         if: github.event_name == 'pull_request'
         run: npm run check:visual-baseline
@@ -73,5 +73,5 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --parallel
       - run: npm run check:lighthouse

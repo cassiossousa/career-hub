@@ -16,26 +16,31 @@ import test from 'node:test';
 import { runWorkspaceInstallCheck } from './check-workspace-install.mjs';
 import { runRepoScript } from './spec-helpers.mjs';
 
+const SAMPLE_APP_PATH = path.join('apps', 'sample-app');
+const UI_PACKAGE_PATH = path.join('packages', 'ui');
+const PACKAGE_MANIFEST = 'package.json';
+const PACKAGE_LOCK = 'package-lock.json';
+
 function createWorkspaceFiles(root) {
-  const app = path.join(root, 'apps', 'sample-app');
-  writeFileSync(path.join(root, 'package.json'), '{}');
-  writeFileSync(path.join(root, 'package-lock.json'), '{}');
+  const app = path.join(root, SAMPLE_APP_PATH);
+  writeFileSync(path.join(root, PACKAGE_MANIFEST), '{}');
+  writeFileSync(path.join(root, PACKAGE_LOCK), '{}');
   mkdirSync(app, { recursive: true });
-  writeFileSync(path.join(app, 'package.json'), '{}');
+  writeFileSync(path.join(app, PACKAGE_MANIFEST), '{}');
   mkdirSync(path.join(app, 'node_modules', 'dep'), { recursive: true });
   mkdirSync(path.join(app, 'dist'), { recursive: true });
   mkdirSync(path.join(app, '.vercel', 'output'), { recursive: true });
   writeFileSync(path.join(app, 'node_modules', 'dep', 'index.js'), '');
   writeFileSync(path.join(app, 'dist', 'bundle.js'), '');
   writeFileSync(path.join(app, '.vercel', 'output', 'config.json'), '{}');
-  mkdirSync(path.join(root, 'packages', 'ui', 'dist'), { recursive: true });
-  mkdirSync(path.join(root, 'packages', 'ui', 'node_modules', 'dep'), {
+  mkdirSync(path.join(root, UI_PACKAGE_PATH, 'dist'), { recursive: true });
+  mkdirSync(path.join(root, UI_PACKAGE_PATH, 'node_modules', 'dep'), {
     recursive: true,
   });
-  writeFileSync(path.join(root, 'packages', 'ui', 'package.json'), '{}');
-  writeFileSync(path.join(root, 'packages', 'ui', 'dist', 'index.js'), '');
+  writeFileSync(path.join(root, UI_PACKAGE_PATH, PACKAGE_MANIFEST), '{}');
+  writeFileSync(path.join(root, UI_PACKAGE_PATH, 'dist', 'index.js'), '');
   writeFileSync(
-    path.join(root, 'packages', 'ui', 'node_modules', 'dep', 'index.js'),
+    path.join(root, UI_PACKAGE_PATH, 'node_modules', 'dep', 'index.js'),
     '',
   );
   mkdirSync(path.join(root, 'content'), { recursive: true });
@@ -44,23 +49,17 @@ function createWorkspaceFiles(root) {
 
 function inspectWorkspaceCopy(tmp) {
   return {
-    package: existsSync(path.join(tmp, 'package.json')),
-    lock: existsSync(path.join(tmp, 'package-lock.json')),
-    app: existsSync(path.join(tmp, 'apps', 'sample-app', 'package.json')),
-    appModules: existsSync(
-      path.join(tmp, 'apps', 'sample-app', 'node_modules'),
-    ),
-    appBuild: existsSync(
-      path.join(tmp, 'apps', 'sample-app', 'dist', 'bundle.js'),
-    ),
+    package: existsSync(path.join(tmp, PACKAGE_MANIFEST)),
+    lock: existsSync(path.join(tmp, PACKAGE_LOCK)),
+    app: existsSync(path.join(tmp, SAMPLE_APP_PATH, PACKAGE_MANIFEST)),
+    appModules: existsSync(path.join(tmp, SAMPLE_APP_PATH, 'node_modules')),
+    appBuild: existsSync(path.join(tmp, SAMPLE_APP_PATH, 'dist', 'bundle.js')),
     vercelOutput: existsSync(
-      path.join(tmp, 'apps', 'sample-app', '.vercel', 'output', 'config.json'),
+      path.join(tmp, SAMPLE_APP_PATH, '.vercel', 'output', 'config.json'),
     ),
-    packageModules: existsSync(
-      path.join(tmp, 'packages', 'ui', 'node_modules'),
-    ),
+    packageModules: existsSync(path.join(tmp, UI_PACKAGE_PATH, 'node_modules')),
     packageBuild: existsSync(
-      path.join(tmp, 'packages', 'ui', 'dist', 'index.js'),
+      path.join(tmp, UI_PACKAGE_PATH, 'dist', 'index.js'),
     ),
     content: existsSync(path.join(tmp, 'content', 'page.mdx')),
   };

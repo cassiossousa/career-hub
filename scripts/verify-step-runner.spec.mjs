@@ -21,6 +21,8 @@ const BUNDLE_STEP = 'check:bundle';
 const DIFF_COVERAGE_STEP = 'check:diff-coverage';
 const SCRIPT_TEST = 'test:scripts';
 const COVERAGE_TEST = 'test:cov';
+const LINT_STEP = 'lint';
+const PRETTIER_CHECK_STEP = 'prettier:check';
 const UI_WORKSPACE = '@career-hub/ui';
 const WORKSPACE_FLAG = '--workspace';
 
@@ -41,6 +43,14 @@ test('npmInvocation supports npm-cli and Windows shell fallbacks', () => {
 test('long-running verification steps receive the extended timeout', () => {
   assert.equal(
     timeoutForStep({ name: SCRIPT_TEST }),
+    LONG_RUNNING_JOB_TIMEOUT_MS,
+  );
+  assert.equal(
+    timeoutForStep({ name: LINT_STEP }),
+    LONG_RUNNING_JOB_TIMEOUT_MS,
+  );
+  assert.equal(
+    timeoutForStep({ name: PRETTIER_CHECK_STEP }),
     LONG_RUNNING_JOB_TIMEOUT_MS,
   );
   assert.equal(timeoutForStep({ name: 'check:fast' }), undefined);

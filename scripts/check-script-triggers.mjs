@@ -25,6 +25,40 @@ function verifyStepKeys(steps) {
   );
 }
 
+function hasRootOrWorkspaceCommand(commands, check) {
+  return (
+    commands.has(`${check.workspace}:${check.name}`) ||
+    commands.has(`root:${check.name}`)
+  );
+}
+
+function isTriggeredInCiSuite(check, verifyKeys, verifyAllRunsInCi) {
+  if (!verifyAllRunsInCi) return false;
+  return (
+    verifyKeys.has(`${check.workspace}:${check.name}`) ||
+    verifyKeys.has(`root:${check.name}`)
+  );
+}
+
+function isTriggeredByPrePush(check, prePushPaths) {
+  return Boolean(
+    check.scriptPath && prePushPaths.has(normalizeScriptPath(check.scriptPath)),
+  );
+}
+
+function isUntriggeredCheck(check, context) {
+  return (
+    !hasRootOrWorkspaceCommand(context.ciCommands, check) &&
+    !hasRootOrWorkspaceCommand(context.preCommitCommands, check) &&
+    !isTriggeredInCiSuite(
+      check,
+      context.verifyKeys,
+      context.verifyAllRunsInCi,
+    ) &&
+    !isTriggeredByPrePush(check, context.prePushPaths)
+  );
+}
+
 export function findUntriggeredChecks(
   checks,
   {
@@ -40,23 +74,15 @@ export function findUntriggeredChecks(
     [...prePushPaths].map(normalizeScriptPath),
   );
 
+  const context = {
+    ciCommands: ciCommandSet,
+    preCommitCommands: preCommitCommandSet,
+    verifyKeys,
+    verifyAllRunsInCi,
+    prePushPaths: normalizedPrePushPaths,
+  };
   return checks
-    .filter((check) => {
-      const workspaceKey = `${check.workspace}:${check.name}`;
-      const rootKey = `root:${check.name}`;
-      const directInCi =
-        ciCommandSet.has(workspaceKey) || ciCommandSet.has(rootKey);
-      const directInPreCommit =
-        preCommitCommandSet.has(workspaceKey) ||
-        preCommitCommandSet.has(rootKey);
-      const inCiSuite =
-        verifyAllRunsInCi &&
-        (verifyKeys.has(workspaceKey) || verifyKeys.has(rootKey));
-      const inPrePush =
-        check.scriptPath &&
-        normalizedPrePushPaths.has(normalizeScriptPath(check.scriptPath));
-      return !directInCi && !directInPreCommit && !inCiSuite && !inPrePush;
-    })
+    .filter((check) => isUntriggeredCheck(check, context))
     .map((check) => `${check.workspace}:${check.name}`)
     .toSorted();
 }

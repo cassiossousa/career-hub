@@ -62,25 +62,25 @@ function scriptDirectories(root) {
   ].filter(existsSync);
 }
 
+function directProcessViolation(file, root, targets) {
+  const relative = path.relative(root, file).replaceAll('\\', '/');
+  if (!targets.has(relative) || SINGLE_PROCESS_GATES.has(relative)) return null;
+  const source = readFileSync(file, 'utf8');
+  const directProcessCall =
+    /(?<!\.)\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync)\s*\(/.test(
+      source,
+    );
+  return directProcessCall
+    ? `${relative}: use the shared script orchestrator`
+    : null;
+}
+
 function findDirectProcessViolations(root) {
   const targets = gatedScriptTargets(root);
-  const violations = [];
-  for (const directory of scriptDirectories(root)) {
-    for (const file of scriptFiles(directory)) {
-      const relative = path.relative(root, file).replaceAll('\\', '/');
-      if (!targets.has(relative) || SINGLE_PROCESS_GATES.has(relative))
-        continue;
-      const source = readFileSync(file, 'utf8');
-      if (
-        /(?<!\.)\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync)\s*\(/.test(
-          source,
-        )
-      ) {
-        violations.push(`${relative}: use the shared script orchestrator`);
-      }
-    }
-  }
-  return violations;
+  return scriptDirectories(root)
+    .flatMap((directory) => scriptFiles(directory))
+    .map((file) => directProcessViolation(file, root, targets))
+    .filter((violation) => violation !== null);
 }
 
 function findShellChainViolations(root) {

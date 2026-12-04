@@ -13,6 +13,9 @@ import {
 } from './check-script-triggers.mjs';
 import { runRepoScript } from './spec-helpers.mjs';
 
+const JOB_TRACKER_WORKSPACE = 'job-tracker';
+const UI_PACKAGE_WORKSPACE = 'packages-ui';
+
 function check(name, workspace = 'career-hub', scriptPath = '') {
   return { name, workspace, scriptPath };
 }
@@ -43,8 +46,8 @@ test('verification steps are triggers only when CI runs verify:all', () => {
 
 test('workspace checks require a matching workspace step or root aggregate', () => {
   const checks = [
-    check('check:app-only', 'job-tracker'),
-    check('check:shared', 'packages-ui'),
+    check('check:app-only', JOB_TRACKER_WORKSPACE),
+    check('check:shared', UI_PACKAGE_WORKSPACE),
   ];
 
   assert.deepEqual(
@@ -54,7 +57,7 @@ test('workspace checks require a matching workspace step or root aggregate', () 
       verifySteps: [
         {
           name: 'check:app-only',
-          args: ['--workspace', 'job-tracker'],
+          args: ['--workspace', JOB_TRACKER_WORKSPACE],
         },
         { name: 'check:shared', args: [] },
       ],
@@ -84,8 +87,8 @@ test('direct CI and pre-push script invocations trigger checks', () => {
 test('untriggered scripts are reported in stable workspace/name order', () => {
   const checks = [
     check('check:z'),
-    check('check:b', 'packages-ui'),
-    check('check:a', 'job-tracker'),
+    check('check:b', UI_PACKAGE_WORKSPACE),
+    check('check:a', JOB_TRACKER_WORKSPACE),
   ];
 
   assert.deepEqual(

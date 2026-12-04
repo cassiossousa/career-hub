@@ -20,7 +20,12 @@ const NESTED_PARALLEL_SCRIPTS = new Set([
   'test:scripts',
   'test:e2e',
 ]);
-const LONG_RUNNING_SCRIPTS = new Set(['test:scripts', 'test:cov']);
+const LONG_RUNNING_SCRIPTS = new Set([
+  'lint',
+  'prettier:check',
+  'test:scripts',
+  'test:cov',
+]);
 
 function supportsNestedFanOut(step) {
   return (

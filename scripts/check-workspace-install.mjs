@@ -78,17 +78,34 @@ function copyWorkspaceTree(root, tmp) {
   }
 }
 
-export async function runWorkspaceInstallCheck({
+function resolveWorkspaceInstallOptions({
   root = ROOT,
   app = process.argv[2] ?? 'job-tracker',
   tempDirectory = tmpdir(),
   executePipeline = runPipeline,
-} = {}) {
-  const appDir = path.join(root, 'apps', app);
-  if (!existsSync(appDir)) {
+}) {
+  return { root, app, tempDirectory, executePipeline };
+}
+
+export async function runWorkspaceInstallCheck(options = {}) {
+  const { root, app, tempDirectory, executePipeline } =
+    resolveWorkspaceInstallOptions(options);
+  assertAppDirectoryExists(root, app);
+  await runWorkspaceInstallInCopy(root, app, tempDirectory, executePipeline);
+}
+
+function assertAppDirectoryExists(root, app) {
+  if (!existsSync(path.join(root, 'apps', app))) {
     throw new Error(`Unknown app workspace: ${app}`);
   }
+}
 
+async function runWorkspaceInstallInCopy(
+  root,
+  app,
+  tempDirectory,
+  executePipeline,
+) {
   const tmp = mkdtempSync(path.join(tempDirectory, 'career-hub-vercel-'));
   console.log(`Clean-copy install check for "${app}" in ${tmp}`);
   try {

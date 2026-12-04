@@ -1,7 +1,7 @@
 ---
 area: almost-apply-app
 paths: apps/almost-apply/
-last-reviewed: e9f8565ecdab1f164c1bcbc2aea3b16bc43efbe6
+last-reviewed: 7ac48defa582b61ddbb03611389b1f0ecf49a2ad
 ---
 
 # apps/almost-apply
@@ -29,7 +29,7 @@ Browser extension (WXT + React + TS, MV3 - Chrome AND Firefox build targets via 
 
 ## Gates
 
-- `tsc -b` root reference; ESLint `strictTypeChecked` on `src/`; jscpd covers `src/` only (entrypoint shells exempt, same convention as app `index.html`); knip entry `entrypoints/**`; Jest (added in `da12b93`) runs via `npm test --workspace almost-apply`, wired into root `test` and `verify:all` (committed in `a205530`). Specs live at `src/**/*.spec.ts`, `testEnvironment: 'node'`, ts-jest transform covers `.ts` only (no `.tsx` specs - test the flow libs, not React components). DOM specs (`fillEngine.spec.ts`, `solides.spec.ts`) opt into jsdom per-file via `/** @jest-environment jsdom */` docblock and share `src/specHelpers.ts` (`installCssEscape`, `mockVisibleRects`) - jscpd covers `src/`, so never duplicate that setup inline. `solides.spec.ts` mocks `wxt/browser` and drives `runSolidesFill` through a mocked multi-page wizard asserting per-page `aa:report` + `done:true`; `greenhouse.spec.ts` covers the single-page fill + login-wall blocker via the shared `specHelpers` fixtures (`makeActiveFill`, `makeFormField`, `driverReports`, `resetDriverSpecDom`); `api.spec.ts` covers settings/active-fill storage and all endpoint client methods with mocked storage+fetch. No coverage floor, Stryker, or bundle-budget gate yet. The `job-board-drivers` hill (`.agents/hills/`) requires each loop to add one more validated board driver beyond Sólides with an e2e fill/advance spec - real-board DOM inspection mandatory, never-submit invariant applies to every board.
+- `tsc -b` root reference; ESLint `strictTypeChecked` on `src/`; jscpd covers `src/` only (entrypoint shells exempt, same convention as app `index.html`); knip entry `entrypoints/**`; Jest (added in `da12b93`) runs via `npm test --workspace almost-apply` and `test:cov` (`jest --coverage`, `collectCoverageFrom: src/**`) inside `verify:all` (committed in `a205530`, coverage wiring in `89975e8`) - no numeric floor yet; `check:diff-coverage` enforces 100% patch coverage on changed lines instead. Specs live at `src/**/*.spec.ts`, `testEnvironment: 'node'`, ts-jest transform covers `.ts` only (no `.tsx` specs - test the flow libs, not React components). DOM specs (`fillEngine.spec.ts`, `solides.spec.ts`) opt into jsdom per-file via `/** @jest-environment jsdom */` docblock and share `src/specHelpers.ts` (`installCssEscape`, `mockVisibleRects`) - jscpd covers `src/`, so never duplicate that setup inline. `solides.spec.ts` mocks `wxt/browser` and drives `runSolidesFill` through a mocked multi-page wizard asserting per-page `aa:report` + `done:true`; `greenhouse.spec.ts` covers the single-page fill + login-wall blocker via the shared `specHelpers` fixtures (`makeActiveFill`, `makeFormField`, `driverReports`, `resetDriverSpecDom`); `api.spec.ts` covers settings/active-fill storage and all endpoint client methods with mocked storage+fetch. No Stryker or bundle-budget gate yet. The `job-board-drivers` hill (`.agents/hills/`) requires each loop to add one more validated board driver beyond Sólides with an e2e fill/advance spec - real-board DOM inspection mandatory, never-submit invariant applies to every board.
 - prettier+biome disagree on broken-union style - use the `// prettier-ignore` + `// biome-ignore format:` pair (see `facts.ts` precedent).
 
 ## Pitfalls

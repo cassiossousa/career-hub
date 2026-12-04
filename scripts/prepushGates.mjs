@@ -75,6 +75,10 @@ function scriptCheckGates(script) {
         script('scripts', 'check-script-orchestration.mjs'),
       ],
     },
+    {
+      name: 'script-triggers',
+      argv: [process.execPath, script('scripts', 'check-script-triggers.mjs')],
+    },
   ];
 }
 

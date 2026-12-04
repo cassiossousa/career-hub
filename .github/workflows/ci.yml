@@ -33,6 +33,9 @@ jobs:
       - name: Run incremental mutation tests
         if: github.event_name == 'pull_request'
         run: npm run check:mutate:diff -- --parallel
+      - name: Run core mutation tests
+        if: github.event_name == 'pull_request'
+        run: npm run check:mutate:core -- --parallel
       - name: Check visual baseline drift
         if: github.event_name == 'pull_request'
         run: npm run check:visual-baseline
@@ -55,6 +58,24 @@ jobs:
           path: apps/job-tracker/.vercel/output/
           retention-days: 1
           if-no-files-found: error
+
+  workspace-install:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        workspace: [professional-portfolio, job-tracker, almost-apply]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - name: Check Vercel workspace install
+        run: npm run check:vercel-install -- ${{ matrix.workspace }}
 
   e2e:
     runs-on: ubuntu-latest

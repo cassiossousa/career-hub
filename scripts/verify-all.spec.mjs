@@ -32,6 +32,18 @@ const pkgScripts = JSON.parse(
   readFileSync(path.join(ROOT, 'package.json'), 'utf8'),
 ).scripts;
 
+function captureLogs(action) {
+  const output = [];
+  const originalLog = console.log;
+  console.log = (line) => output.push(line);
+  try {
+    action();
+  } finally {
+    console.log = originalLog;
+  }
+  return output.join('\n');
+}
+
 test('every suite step names a real package.json script', () => {
   // Drift falsification: if a step is renamed/removed in package.json this
   // fails - the runner would otherwise spawn `npm run <missing>` forever.
@@ -154,35 +166,25 @@ test('stepLabel renders the npm invocation', () => {
 });
 
 test('liveProgress renders completed steps as they finish', () => {
-  const output = [];
-  const originalLog = console.log;
-  console.log = (line) => output.push(line);
-  try {
+  const output = captureLogs(() => {
     liveProgress().onDone({
       step: { name: 'lint', args: [] },
       code: 0,
       ms: 1,
       tail: '',
     });
-  } finally {
-    console.log = originalLog;
-  }
-  assert.match(output.join('\n'), /ok +npm run lint \(1ms\)/);
+  });
+  assert.match(output, /ok +npm run lint \(1ms\)/);
 });
 
 test('liveProgress renders blocked jobs from the scheduler result', () => {
-  const output = [];
-  const originalLog = console.log;
-  console.log = (line) => output.push(line);
-  try {
+  const output = captureLogs(() => {
     liveProgress().onDone({
       job: { name: 'check:types', args: [] },
       code: 1,
       ms: 0,
       tail: 'not run because prerequisite(s) failed: build',
     });
-  } finally {
-    console.log = originalLog;
-  }
-  assert.match(output.join('\n'), /FAIL npm run check:types \(0ms\)/);
+  });
+  assert.match(output, /FAIL npm run check:types \(0ms\)/);
 });

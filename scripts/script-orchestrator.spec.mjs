@@ -16,13 +16,18 @@ test('resolveConcurrency applies a hard cap', () => {
   assert.equal(resolveConcurrency({ concurrency: 3 }), 3);
 });
 
-test('runSequential fail-fast stops after the first failure', async () => {
+function makeSequentialFailureProbe() {
   const calls = [];
   const jobs = ['a', 'b', 'c'].map((name) => ({ name }));
   const run = async (job) => {
     calls.push(job.name);
     return { job, code: job.name === 'b' ? 1 : 0, ms: 1, tail: '' };
   };
+  return { calls, jobs, run };
+}
+
+test('runSequential fail-fast stops after the first failure', async () => {
+  const { calls, jobs, run } = makeSequentialFailureProbe();
   const result = await runSequential(jobs, { run });
   assert.deepEqual(calls, ['a', 'b']);
   assert.equal(result.failed, 1);
@@ -30,12 +35,7 @@ test('runSequential fail-fast stops after the first failure', async () => {
 });
 
 test('runSequential keep-going executes every job', async () => {
-  const calls = [];
-  const jobs = ['a', 'b', 'c'].map((name) => ({ name }));
-  const run = async (job) => {
-    calls.push(job.name);
-    return { job, code: job.name === 'b' ? 1 : 0, ms: 1, tail: '' };
-  };
+  const { calls, jobs, run } = makeSequentialFailureProbe();
   const result = await runSequential(jobs, { keepGoing: true, run });
   assert.deepEqual(calls, ['a', 'b', 'c']);
   assert.equal(result.failed, 1);

@@ -46,6 +46,16 @@ test('parseArgs defaults to fail-fast, suite all, and accepts flags', () => {
     keepGoing: true,
     suite: 'push',
   });
+  assert.deepEqual(parseArgs(['--keep-going', '--parallel']), {
+    keepGoing: true,
+    suite: 'all',
+    parallel: true,
+  });
+  assert.deepEqual(parseArgs(['--parallel']), {
+    keepGoing: false,
+    suite: 'all',
+    parallel: true,
+  });
 });
 
 test('parseArgs rejects unknown arguments and suites', () => {
@@ -110,6 +120,32 @@ test('keep-going runs every step and counts all failures', async () => {
   assert.deepEqual(calls, ['a', 'b', 'c']);
   assert.equal(results.length, 3);
   assert.equal(failed, 2);
+});
+
+test('parallel keep-going runs every step concurrently', async () => {
+  let active = 0;
+  let maxActive = 0;
+  const calls = [];
+  const run = async (step) => {
+    calls.push(step.name);
+    active += 1;
+    maxActive = Math.max(maxActive, active);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    active -= 1;
+    const index = fakeSteps.findIndex(
+      (candidate) => candidate.name === step.name,
+    );
+    return { step, code: index === 1 ? 1 : 0, ms: 5, tail: '' };
+  };
+  const { results, failed } = await runSteps(fakeSteps, {
+    keepGoing: true,
+    parallel: true,
+    run,
+  });
+  assert.equal(results.length, 3);
+  assert.equal(failed, 1);
+  assert.equal(maxActive, 3);
+  assert.deepEqual(calls.toSorted(), ['a', 'b', 'c']);
 });
 
 test('formatReport marks failures, shows output tail, and counts skips', () => {

@@ -2,7 +2,7 @@
 // verify:all orchestrator - runs the same ordered steps as the historical
 // `npm run a && npm run b && ...` chain, but as a real runner:
 //
-//   node scripts/verify-all.mjs [--suite all|push] [--keep-going]
+//   node scripts/verify-all.mjs [--suite all|push] [--keep-going] [--parallel]
 //
 // Suites mirror the historical `npm run a && npm run b && ...` chains:
 //   all  - the full Definition-of-Done gate (default)
@@ -15,7 +15,7 @@
 
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { runJob, runSequential } from './script-orchestrator.mjs';
+import { runJob, runParallel, runSequential } from './script-orchestrator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -71,6 +71,7 @@ export function stepLabel(step) {
 
 export function parseArgs(argv) {
   const keepGoing = argv.includes('--keep-going');
+  const parallel = argv.includes('--parallel');
   const suiteIndex = argv.indexOf('--suite');
   let suite = 'all';
   const rest = [...argv];
@@ -79,6 +80,8 @@ export function parseArgs(argv) {
   }
   const keepIndex = rest.indexOf('--keep-going');
   if (keepIndex !== -1) rest.splice(keepIndex, 1);
+  const parallelIndex = rest.indexOf('--parallel');
+  if (parallelIndex !== -1) rest.splice(parallelIndex, 1);
   if (rest.length > 0) {
     return { error: `unknown argument(s): ${rest.join(', ')}` };
   }
@@ -87,7 +90,7 @@ export function parseArgs(argv) {
       error: `unknown suite "${suite}" (expected: ${Object.keys(VERIFY_SUITES).join(', ')})`,
     };
   }
-  return { keepGoing, suite };
+  return parallel ? { keepGoing, parallel, suite } : { keepGoing, suite };
 }
 
 function npmArgv(argv) {
@@ -126,13 +129,14 @@ async function runStep(step, cwd = ROOT) {
 // uses them to stream live progress instead of only the end report.
 export async function runSteps(
   steps,
-  { keepGoing = false, run = runStep, onStart, onDone } = {},
+  { keepGoing = false, parallel = false, run = runStep, onStart, onDone } = {},
 ) {
   const wrappedRun = async (step) => {
     const result = await run(step);
     return result.step ? result : { ...result, step };
   };
-  const { results, failed } = await runSequential(steps, {
+  const runner = parallel ? runParallel : runSequential;
+  const { results, failed } = await runner(steps, {
     keepGoing,
     run: wrappedRun,
     onStart,
@@ -199,7 +203,7 @@ async function main() {
   if (parsed.error) {
     console.error(`verify-all: ${parsed.error}`);
     console.error(
-      `usage: node scripts/verify-all.mjs [--suite ${Object.keys(VERIFY_SUITES).join('|')}] [--keep-going]`,
+      `usage: node scripts/verify-all.mjs [--suite ${Object.keys(VERIFY_SUITES).join('|')}] [--keep-going] [--parallel]`,
     );
     process.exitCode = 2;
     return;
@@ -207,6 +211,7 @@ async function main() {
   const steps = VERIFY_SUITES[parsed.suite];
   const { results, failed } = await runSteps(steps, {
     keepGoing: parsed.keepGoing,
+    parallel: parsed.parallel,
     ...liveProgress(),
   });
   console.log(

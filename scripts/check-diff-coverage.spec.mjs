@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { evaluate, parseDiffLines } from './check-diff-coverage.mjs';
 import {
   istanbulCoverage,
@@ -202,7 +203,7 @@ test('v8CoverageIndex keeps per-process entries separate', () => {
     JSON.stringify({
       result: [
         {
-          url: `file:///${abs.replaceAll('\\', '/')}`,
+          url: pathToFileURL(abs).href,
           functions: [{ ranges: [{ startOffset: 0, endOffset: 50, count }] }],
         },
       ],

@@ -20,6 +20,18 @@ function canReject(run: ApplyRun, reviewable: boolean): boolean {
   return reviewable || run.status === 'needs_human';
 }
 
+interface DecisionButtonsProps {
+  run: ApplyRun;
+  reviewable: boolean;
+  pending: boolean;
+  callbacks: ActionCallbacks;
+}
+
+function useReviewLabels() {
+  const { messages } = useTranslation();
+  return messages.apply.review;
+}
+
 export function EditableButtons({
   editable,
   dirty,
@@ -64,14 +76,8 @@ export function ReviewDecisionButtons({
   reviewable,
   pending,
   callbacks,
-}: {
-  run: ApplyRun;
-  reviewable: boolean;
-  pending: boolean;
-  callbacks: ActionCallbacks;
-}) {
-  const { messages } = useTranslation();
-  const r = messages.apply.review;
+}: DecisionButtonsProps) {
+  const r = useReviewLabels();
   return (
     <>
       {reviewable && (
@@ -134,14 +140,8 @@ function RunDecisionButtons({
   reviewable,
   pending,
   callbacks,
-}: {
-  run: ApplyRun;
-  reviewable: boolean;
-  pending: boolean;
-  callbacks: ActionCallbacks;
-}) {
-  const { messages } = useTranslation();
-  const r = messages.apply.review;
+}: DecisionButtonsProps) {
+  const r = useReviewLabels();
   return (
     <>
       {canMarkSubmitted(run) && (
@@ -179,8 +179,7 @@ export function RunStatusButtons({
   pending: boolean;
   callbacks: ActionCallbacks;
 }) {
-  const { messages } = useTranslation();
-  const r = messages.apply.review;
+  const r = useReviewLabels();
   return (
     <>
       <RunDecisionButtons

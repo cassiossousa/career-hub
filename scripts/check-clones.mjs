@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { resolveRootArg } from './repo-root.mjs';
+import { resolveRootArg, workspaceDirs } from './repo-root.mjs';
 
 // Clone gate: jscpd over the same source dirs as the historical
 // `check:clones` npm script, PLUS workspace config files (playwright /
@@ -28,28 +28,18 @@ const SCAN_DIRS = [
   'config',
 ];
 
-const WORKSPACE_GROUPS = ['apps', 'packages'];
+// tsconfig.json excluded: app tsconfigs are thin `extends` wiring whose
+// include/exclude/paths tails are identical by convention, and JSON has no
+// composition mechanism to dedupe them further (shared strictness already
+// lives in tsconfig.base.json).
 const CONFIG_FILE_NAMES = [
   'playwright.config.ts',
   'jest.config.cjs',
   'stryker.config.mjs',
   'stryker.core.config.mjs',
   'vite.config.ts',
-  'tsconfig.json',
   '.dependency-cruiser.cjs',
 ];
-
-function workspaceDirs(root) {
-  const dirs = [];
-  for (const group of WORKSPACE_GROUPS) {
-    const base = path.join(root, group);
-    if (!existsSync(base)) continue;
-    for (const entry of readdirSync(base, { withFileTypes: true })) {
-      if (entry.isDirectory()) dirs.push(path.join(group, entry.name));
-    }
-  }
-  return dirs;
-}
 
 // Config files sitting at workspace roots - the clone-prone set that lives
 // outside the scanned src/e2e/scripts dirs.

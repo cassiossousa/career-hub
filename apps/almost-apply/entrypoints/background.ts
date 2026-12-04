@@ -11,13 +11,13 @@ import {
   reportFill,
   reviewRun,
   setActiveFill,
-} from '../src/lib/api';
-import { assertFillAllowed } from '../src/lib/claimGuard';
+} from '../src/api/client';
 import type {
   ApplyFillPlan,
   ApplyRunStatus,
   FillReportPayload,
-} from '../src/lib/types';
+} from '../src/api/types';
+import { assertFillAllowed } from '../src/boards/claimGuard';
 
 interface ListRunsMessage {
   type: 'aa:list-runs';

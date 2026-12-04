@@ -1,5 +1,5 @@
 import { defineContentScript } from 'wxt/utils/define-content-script';
-import { runBoundedFill } from '../src/lib/runBoundedFill';
+import { runBoundedFill } from '../src/boards/runBoundedFill';
 
 export default defineContentScript({
   matches: [

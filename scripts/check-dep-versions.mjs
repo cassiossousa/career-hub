@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { resolveRootArg } from './repo-root.mjs';
+import { resolveRootArg, workspaceDirs } from './repo-root.mjs';
 
 // Gate: a dependency declared by two or more workspaces ("shared") must
 // resolve to exactly one version in package-lock.json. A second resolved
@@ -35,20 +35,8 @@ const ALLOWLIST = new Map([
   ],
 ]);
 
-function workspaceDirs(root) {
-  const dirs = [''];
-  for (const group of ['apps', 'packages']) {
-    const base = path.join(root, group);
-    if (!existsSync(base)) continue;
-    for (const entry of readdirSync(base, { withFileTypes: true })) {
-      if (entry.isDirectory()) dirs.push(path.join(group, entry.name));
-    }
-  }
-  return dirs;
-}
-
 function workspacePackageJsons(root) {
-  return workspaceDirs(root)
+  return ['', ...workspaceDirs(root)]
     .map((dir) => path.join(root, dir, 'package.json'))
     .filter((manifest) => existsSync(manifest));
 }

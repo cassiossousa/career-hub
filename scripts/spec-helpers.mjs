@@ -2,7 +2,7 @@
 // and spawnSync invocation of the script under test.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ROOT } from './repo-root.mjs';
@@ -50,6 +50,26 @@ export function runGateOnTree(prefix, scriptRelPath, files) {
 
 export function git(root, args) {
   execFileSync('git', args, { cwd: root, stdio: 'ignore' });
+}
+
+// Tmp dir + `git init` + written files + `git add -A`, for specs whose gate
+// shells out to git (ls-files / diff) and only sees tracked paths.
+export function makeGitRepo(prefix, files) {
+  const dir = mkdtempSync(path.join(tmpdir(), prefix));
+  git(dir, ['init', '-q']);
+  writeTree(dir, files);
+  git(dir, ['add', '-A']);
+  return dir;
+}
+
+// makeGitRepo + guaranteed cleanup; `fn` receives the repo dir.
+export function withGitRepo(prefix, files, fn) {
+  const dir = makeGitRepo(prefix, files);
+  try {
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 export function commitAll(root, message) {

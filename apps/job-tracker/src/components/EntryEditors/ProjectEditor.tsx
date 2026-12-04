@@ -142,7 +142,7 @@ export function ProjectEditor({
           t={t}
         />
       )}
-      data-agent-id={agentId ?? 'entry-list'}
+      data-agent-id={agentId}
     />
   );
 }

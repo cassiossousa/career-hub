@@ -15,7 +15,7 @@ import type { PortfolioFilters } from '../../services/types/portfolio';
 
 export type SetDraft = React.Dispatch<React.SetStateAction<PortfolioFilters>>;
 
-export function FilterOptionGroups({
+function FilterOptionGroups({
   draft,
   setDraft,
 }: {
@@ -49,7 +49,7 @@ export function FilterOptionGroups({
   );
 }
 
-export function LocationsRemoteFields({
+function LocationsRemoteFields({
   draft,
   setDraft,
   locationsText,

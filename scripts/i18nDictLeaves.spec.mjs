@@ -1,6 +1,7 @@
 // Tests for scripts/i18nDictLeaves.mjs - run with
 // `node --test scripts/i18nDictLeaves.spec.mjs`.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
@@ -12,6 +13,7 @@ import {
   propName,
   unwrap,
 } from './i18nDictLeaves.mjs';
+import { ROOT } from './repo-root.mjs';
 import { makeTmpRoot } from './spec-helpers.mjs';
 
 function sourceOf(code) {
@@ -106,4 +108,45 @@ export const dictionary = { ...core, local: { only: 'x' } };
     'local.only',
     'nav.home',
   ]);
+});
+
+test('dictionaryLeaves skips spreads whose import resolves to no file', () => {
+  const root = makeTmpRoot('i18n-nofile-', {
+    'locales/en.ts': `import { ghost } from './ghost';
+export const dictionary = { ...ghost, ok: 'x' };
+`,
+  });
+  const sf = parse(path.join(root, 'locales', 'en.ts'));
+  assert.deepEqual([...dictionaryLeaves(sf)], ['ok']);
+});
+
+test('dictionaryLeaves skips spreads whose module path is a directory', () => {
+  const root = makeTmpRoot('i18n-dirmod-', {
+    'locales/en.ts': `import { ghost } from './en/ghost';
+export const dictionary = { ...ghost, ok: 'x' };
+`,
+    'locales/en/ghost.ts/inner.txt': 'a directory, not a module\n',
+  });
+  const sf = parse(path.join(root, 'locales', 'en.ts'));
+  assert.deepEqual([...dictionaryLeaves(sf)], ['ok']);
+});
+
+// dictionaryLeaves calls process.exit(2) on a missing dictionary export;
+// run it in a child so the spec process survives and V8 coverage still
+// attributes the exit path.
+test('dictionaryLeaves exits 2 when no dictionary export exists', () => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `import ts from 'typescript';
+import { dictionaryLeaves } from './scripts/i18nDictLeaves.mjs';
+const sf = ts.createSourceFile('x.ts', 'export const x = 1;', ts.ScriptTarget.Latest, true);
+dictionaryLeaves(sf);`,
+    ],
+    { cwd: ROOT, encoding: 'utf8' },
+  );
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /could not locate dictionary export/);
 });

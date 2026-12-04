@@ -38,6 +38,12 @@ export interface SiteEntry {
   verify: BoundaryVerify;
 }
 
+/** What the dispatcher hands every board driver. */
+export interface DriverContext {
+  entry: SiteEntry;
+  spec: SubmitBoundarySpec;
+}
+
 export const SITE_REGISTRY: readonly SiteEntry[] = [
   {
     siteId: 'solides',

@@ -72,7 +72,7 @@ function ContactTextField({
       error={error}
       helperText={helperText}
       sx={{ flex: 1 }}
-      data-agent-id={agentId ?? 'text-field'}
+      data-agent-id={agentId}
     />
   );
 }

@@ -31,7 +31,7 @@ export function DeleteRowButton({
       title={title}
       onClick={onClick}
       size="small"
-      data-agent-id={agentId ?? 'delete-row-button'}
+      data-agent-id={agentId}
     >
       <DeleteIcon fontSize="small" />
     </IconButton>

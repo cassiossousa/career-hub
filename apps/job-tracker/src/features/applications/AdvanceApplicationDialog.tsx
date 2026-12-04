@@ -32,7 +32,7 @@ function ReasonField({
       }}
       sx={{ mt: 2 }}
       slotProps={{ htmlInput: { maxLength: 500 } }}
-      data-agent-id={agentId ?? 'text-field'}
+      data-agent-id={agentId}
     />
   );
 }

@@ -147,7 +147,7 @@ function PortfolioTabs({
       value={activeTab}
       onChange={onChange}
       aria-label={messages.portfolio.title}
-      data-agent-id={agentId ?? 'tabs-title'}
+      data-agent-id={agentId}
     >
       <Tab id="portfolio-tab-edit" label={messages.common.edit} />
       <Tab id="portfolio-tab-preview" label={messages.resumes.preview.title} />

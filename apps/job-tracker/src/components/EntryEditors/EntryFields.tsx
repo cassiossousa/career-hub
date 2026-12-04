@@ -169,7 +169,7 @@ export function RemoveButton({
       disabled={disabled}
       onClick={onClick}
       size="small"
-      data-agent-id={agentId ?? 'remove-button'}
+      data-agent-id={agentId}
     >
       <DeleteIcon fontSize="small" />
     </IconButton>

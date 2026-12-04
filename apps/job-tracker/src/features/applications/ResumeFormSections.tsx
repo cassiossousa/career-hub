@@ -84,7 +84,7 @@ function EditorAccordion<V>({
         value={value}
         onChange={onChange}
         disabled={disabled}
-        data-agent-id={agentId ?? 'editor'}
+        data-agent-id={agentId}
       />
     </AccordionSection>
   );

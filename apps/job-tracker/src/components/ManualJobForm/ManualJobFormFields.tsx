@@ -54,7 +54,7 @@ export function JobTextInput({
       multiline={multiline}
       rows={rows}
       error={error}
-      data-agent-id={agentId ?? 'text-field'}
+      data-agent-id={agentId}
     />
   );
 }

@@ -95,7 +95,7 @@ export function GroupsTable({
           remove={remove}
         />
       )}
-      data-agent-id={agentId ?? 'editable-rows-table'}
+      data-agent-id={agentId}
     />
   );
 }

@@ -196,7 +196,7 @@ export function formatReport(results, options = {}) {
 function liveProgress() {
   return {
     onStart: (step, index, total) => {
-      console.log(`▶ [${index + 1}/${total}] ${stepLabel(step)}`);
+      console.log(`> [${index + 1}/${total}] ${stepLabel(step)}`);
     },
     onDone: (result) => {
       console.log(formatStepLine(result).join('\n'));

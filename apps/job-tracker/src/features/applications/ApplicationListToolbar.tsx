@@ -41,7 +41,7 @@ function FilterSelect<T extends string>({
         onChange={(e) => {
           onChange(e.target.value as T);
         }}
-        data-agent-id={agentId ?? 'select'}
+        data-agent-id={agentId}
       >
         {children}
       </Select>
@@ -64,7 +64,7 @@ function StatusFilterSelect({
       label={messages.applications.statusLabel}
       value={value}
       onChange={onChange}
-      data-agent-id={agentId ?? 'filter-select-status-label'}
+      data-agent-id={agentId}
     >
       <MenuItem value="">{messages.applications.filterAll}</MenuItem>
       {statusMenuItems}
@@ -86,7 +86,7 @@ function FollowUpFilterSelect({
       label={messages.applications.followUp}
       value={value}
       onChange={onChange}
-      data-agent-id={agentId ?? 'filter-select-follow-up'}
+      data-agent-id={agentId}
     >
       <MenuItem value="">{messages.applications.filterAll}</MenuItem>
       <MenuItem value="due">{messages.applications.followUpDue}</MenuItem>
@@ -114,7 +114,7 @@ function ViewToggle({
       onChange={(_, next: ViewMode | null) => {
         if (next !== null) onChange(next);
       }}
-      data-agent-id={agentId ?? 'toggle-button-group'}
+      data-agent-id={agentId}
     >
       <ToggleButton value="table">
         {messages.applications.viewTable}

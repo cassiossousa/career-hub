@@ -6,7 +6,13 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { checkWorkspace, matchGlob, partitionFiles } from './check-tree.mjs';
+import {
+  checkWorkspace,
+  matchGlob,
+  partitionFiles,
+  runTreeCheck,
+} from './check-tree.mjs';
+import { ROOT } from './repo-root.mjs';
 import { runRepoScript, withGitRepo } from './spec-helpers.mjs';
 
 const SRC_TS_GLOB = 'src/**/*.ts';
@@ -89,6 +95,17 @@ test('checkWorkspace flags unlisted dirs, files, and forbidden names', () => {
   assert.ok(kinds.includes('file:data.json'));
 });
 
+test('checkWorkspace flags forbidden file basenames before glob checks', () => {
+  const banning = {
+    ...rule,
+    forbid: { dirs: [], files: ['banned.txt'] },
+  };
+  const violations = checkWorkspace(banning, ['src/banned.txt']);
+  assert.deepEqual(violations, [
+    { kind: 'forbid-file', path: 'src/banned.txt' },
+  ]);
+});
+
 test('partitionFiles: workspace prefixes claim, $root takes the rest', () => {
   const rules = [
     { workspace: 'apps/a' },
@@ -164,4 +181,13 @@ test('pass: untracked files are invisible to the gate', () => {
     const result = runGate(dir);
     assert.equal(result.status, 0, result.stderr);
   });
+});
+
+// Loads every scripts/tree-rules/*.mjs module and runs the engine against
+// the real repo - proves the shipped rules parse and the tree stays clean.
+test('real tree: all rule modules load and the repo passes', async () => {
+  const { rules, violations, fileCount } = await runTreeCheck(ROOT);
+  assert.ok(rules.length >= 6);
+  assert.deepEqual(violations, []);
+  assert.ok(fileCount > 0);
 });

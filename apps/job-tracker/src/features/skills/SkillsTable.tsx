@@ -70,7 +70,7 @@ function GroupSelectCell({
         onChange={(e) => {
           onChange(e.target.value);
         }}
-        data-agent-id={agentId ?? 'select-group-column'}
+        data-agent-id={agentId}
       >
         {optionNames.map((name) => (
           <MenuItem key={name} value={name}>
@@ -205,7 +205,7 @@ export function SkillsTable({
           groupLabels={groupLabels}
         />
       )}
-      data-agent-id={agentId ?? 'editable-rows-table'}
+      data-agent-id={agentId}
     />
   );
 }

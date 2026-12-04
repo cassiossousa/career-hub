@@ -46,11 +46,7 @@ function BulkStatusSelect({
 }) {
   const { messages } = useTranslation();
   return (
-    <FormControl
-      size="small"
-      sx={{ minWidth: 130 }}
-      data-agent-id={agentId ?? 'form-control'}
-    >
+    <FormControl size="small" sx={{ minWidth: 130 }} data-agent-id={agentId}>
       <InputLabel>{messages.applications.statusLabel}</InputLabel>
       <Select
         label={messages.applications.statusLabel}

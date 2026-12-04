@@ -12,8 +12,9 @@ import {
   restoreDriverSpecDom,
   siteEntryFor,
 } from '../testkit/specHelpers';
+import type { DriverContext } from './boundary';
 import { runGreenhouseFill } from './greenhouse/driver';
-import { type DriverContext, runSolidesFill } from './solids/driver';
+import { runSolidesFill } from './solids/driver';
 
 const SOLIDES_CTX: DriverContext = {
   entry: siteEntryFor('solides'),

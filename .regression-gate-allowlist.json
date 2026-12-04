@@ -16,7 +16,11 @@
     "reason": "Jest setup polyfill loaded via setupFiles - executes at harness init, not importable from spec files."
   },
   {
+    "path": "apps/job-tracker/src/test/TestUtils.tsx",
+    "reason": "Jest render helper under src/test/** - excluded from collectCoverageFrom, so no coverage artifact can contain it; exercised by every spec that renders components."
+  },
+  {
     "path": "scripts/tree-rules/",
-    "reason": "Declarative tree-rule data modules consumed by check-tree.mjs - proven by check-tree.spec.mjs (schema + CLI falsification) and by check:tree itself running against the real tree in verify:all; not unit-test import targets."
+    "reason": "Declarative tree-rule data modules consumed by check-tree.mjs - loaded by the real-tree case in check-tree.spec.mjs and by check:tree itself running against the real tree in verify:all."
   }
 ]

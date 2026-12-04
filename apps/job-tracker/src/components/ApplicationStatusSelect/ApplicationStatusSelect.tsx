@@ -53,7 +53,7 @@ export function ApplicationStatusSelect({
         onChange={(e) => {
           onChange(e.target.value);
         }}
-        data-agent-id={agentId ?? 'application-status-select'}
+        data-agent-id={agentId}
       >
         {statusMenuItems}
       </Select>

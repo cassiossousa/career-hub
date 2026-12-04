@@ -13,7 +13,7 @@ export interface ApplyFieldGroupsProps {
   disabled: boolean;
   onChange: (key: string, value: string) => void;
   onRedraftField: ((key: string) => void) | undefined;
-  'data-agent-id'?: string | undefined;
+  'data-agent-id': string;
 }
 
 type FieldGroup = ReturnType<typeof groupFieldsBySection>[number];
@@ -28,7 +28,7 @@ interface FieldGroupCardProps {
   requiredText: string;
   onChange: (key: string, value: string) => void;
   onRedraftField: ((key: string) => void) | undefined;
-  'data-agent-id'?: string | undefined;
+  'data-agent-id': string;
 }
 
 function FieldGroupCard({
@@ -59,7 +59,7 @@ function FieldGroupCard({
                 disabled={disabled}
                 onChange={onChange}
                 onRedraft={onRedraftField}
-                data-agent-id={`${agentId ?? 'apply-answer-field'}-${field.key}`}
+                data-agent-id={`${agentId}-${field.key}`}
               />
               {missing.has(field.key) && (
                 <Typography variant="caption" color="warning.main">
@@ -108,7 +108,7 @@ export function ApplyFieldGroups({
           requiredText={messages.apply.review.required}
           onChange={onChange}
           onRedraftField={onRedraftField}
-          data-agent-id={`${agentId ?? 'field-group-card'}-${group.section ?? 'none'}`}
+          data-agent-id={`${agentId}-${group.section ?? 'none'}`}
         />
       ))}
     </Stack>

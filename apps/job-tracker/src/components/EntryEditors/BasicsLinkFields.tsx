@@ -39,7 +39,7 @@ function LinkKindSelect({
           const kind = LINK_KINDS.find((k) => k === e.target.value);
           if (kind !== undefined) onChange(kind);
         }}
-        data-agent-id={agentId ?? 'select'}
+        data-agent-id={agentId}
       >
         {LINK_KINDS.map((kind) => (
           <MenuItem key={kind} value={kind}>

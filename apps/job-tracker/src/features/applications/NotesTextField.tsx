@@ -27,7 +27,7 @@ export function NotesTextField({
         onChange(event.target.value);
       }}
       slotProps={{ htmlInput: { maxLength: 2000 } }}
-      data-agent-id={agentId ?? 'text-field'}
+      data-agent-id={agentId}
     />
   );
 }

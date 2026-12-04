@@ -129,7 +129,7 @@ export function MutationFormActions({
       onSubmit={onSubmit}
       onCancel={onCancel}
       error={mutation.isError}
-      data-agent-id={agentId ?? 'form-actions'}
+      data-agent-id={agentId}
     />
   );
 }

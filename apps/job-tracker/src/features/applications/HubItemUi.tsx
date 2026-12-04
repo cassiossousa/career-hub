@@ -51,7 +51,7 @@ export function ItemDeleteButton({
       sx={{ ml: 'auto' }}
       disabled={pending}
       onClick={onClick}
-      data-agent-id={agentId ?? 'icon-button'}
+      data-agent-id={agentId}
     >
       <DeleteOutlinedIcon fontSize="small" />
     </IconButton>
@@ -92,7 +92,7 @@ export function AddItemButton({
       size="small"
       sx={{ alignSelf: 'flex-start' }}
       onClick={onClick}
-      data-agent-id={agentId ?? 'button'}
+      data-agent-id={agentId}
     >
       {label}
     </Button>

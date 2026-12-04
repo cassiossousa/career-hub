@@ -4,8 +4,7 @@ import { fillFields } from '../../fill/answers';
 import { extractFields } from '../../fill/fields';
 import { hasLoginWall } from '../../fill/navigation';
 import { reportFill } from '../../messaging/report';
-import { authorizePageFill } from '../boundary';
-import type { DriverContext } from '../solids/driver';
+import { authorizePageFill, type DriverContext } from '../boundary';
 
 const SETTLE_MS = 900;
 

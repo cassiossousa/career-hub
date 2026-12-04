@@ -159,7 +159,7 @@ export function StringListInputsEditor({
         onClick={() => {
           onChange([...list, '']);
         }}
-        data-agent-id={agentId ?? 'add-item-button-add-label'}
+        data-agent-id={agentId}
       />
     </Stack>
   );

@@ -146,7 +146,7 @@ function runJob(job) {
     const start = performance.now();
     // Announce before spawn so parallel jobs are all visible up front; the
     // elapsed ms lands in the sorted report when each one exits.
-    console.log(`▶ ${job.name}`);
+    console.log(`> ${job.name}`);
     const child = spawn(job.argv[0], job.argv.slice(1), {
       cwd: job.cwd,
       windowsHide: true,

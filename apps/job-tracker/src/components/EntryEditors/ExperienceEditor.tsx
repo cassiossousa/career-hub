@@ -105,7 +105,7 @@ export function ExperienceEditor({
           catalogReady={catalogReady}
         />
       )}
-      data-agent-id={agentId ?? 'entry-list'}
+      data-agent-id={agentId}
     />
   );
 }

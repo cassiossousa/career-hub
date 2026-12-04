@@ -154,7 +154,7 @@ export function FollowUpField({
         onChange(e.target.value);
       }}
       slotProps={{ inputLabel: { shrink: true } }}
-      data-agent-id={agentId ?? 'text-field-follow-up'}
+      data-agent-id={agentId}
     />
   );
 }

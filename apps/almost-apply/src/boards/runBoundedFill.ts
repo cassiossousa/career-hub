@@ -9,13 +9,13 @@ import { browser } from 'wxt/browser';
 import type { ActiveFill } from '../api/activeFill';
 import { reportFill } from '../messaging/report';
 import {
+  type DriverContext,
   resolveSiteForUrl,
   type SiteDriverId,
   type SubmitBoundarySpec,
 } from './boundary';
 import { effectiveSpec, getBoundaryOverrides } from './boundaryStore';
 import { runGreenhouseFill } from './greenhouse/driver';
-import type { DriverContext } from './solids/driver';
 import { runSolidesFill } from './solids/driver';
 
 const DRIVERS: Record<

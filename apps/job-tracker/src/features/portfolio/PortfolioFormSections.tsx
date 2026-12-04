@@ -178,7 +178,7 @@ export function PortfolioEditPanel({
     <FormCard
       onSubmit={onSubmit}
       label={messages.portfolio.title}
-      data-agent-id={agentId ?? 'form-card-title'}
+      data-agent-id={agentId}
     >
       <SkillQueriesAlert skillsQuery={skillsQuery} groupsQuery={groupsQuery} />
       <PortfolioSections

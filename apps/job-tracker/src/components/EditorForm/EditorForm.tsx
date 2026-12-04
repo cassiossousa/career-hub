@@ -35,11 +35,7 @@ export function EditorForm({
 }: EditorFormProps) {
   const { messages } = useTranslation();
   return (
-    <FormCard
-      onSubmit={onSubmit}
-      label={title}
-      data-agent-id={agentId ?? 'form-card-title'}
-    >
+    <FormCard onSubmit={onSubmit} label={title} data-agent-id={agentId}>
       <Stack spacing={1}>
         <Typography variant="subtitle1">{title}</Typography>
         {description && (

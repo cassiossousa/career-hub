@@ -47,7 +47,7 @@ export function OptionGroup<T extends string>({
                 onChange={() => {
                   toggle(option);
                 }}
-                data-agent-id={agentId ?? 'checkbox'}
+                data-agent-id={agentId}
               />
             }
             label={optionLabel(option)}

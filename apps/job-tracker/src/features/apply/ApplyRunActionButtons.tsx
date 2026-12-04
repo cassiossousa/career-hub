@@ -128,7 +128,7 @@ function RunActionButton({
       size="small"
       disabled={pending}
       onClick={onClick}
-      data-agent-id={agentId ?? 'button'}
+      data-agent-id={agentId}
     >
       {label}
     </Button>

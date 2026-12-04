@@ -24,7 +24,7 @@ export function AddItemButton({
       disabled={disabled}
       onClick={onClick}
       sx={{ alignSelf: 'flex-start' }}
-      data-agent-id={agentId ?? 'add-item-button'}
+      data-agent-id={agentId}
     >
       {label}
     </Button>

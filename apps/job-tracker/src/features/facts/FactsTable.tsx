@@ -56,7 +56,7 @@ export function FactsTable({
           data-agent-id={`fact-row-${index}`}
         />
       )}
-      data-agent-id={agentId ?? 'editable-rows-table'}
+      data-agent-id={agentId}
     />
   );
 }

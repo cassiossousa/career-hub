@@ -42,7 +42,7 @@ export function LocaleSelect({
           const next = LOCALES.find((l) => l === event.target.value);
           if (next !== undefined) onChange(next);
         }}
-        data-agent-id={agentId ?? 'select'}
+        data-agent-id={agentId}
       >
         {LOCALES.map((l) => (
           <MenuItem key={l} value={l}>

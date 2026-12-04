@@ -191,7 +191,7 @@ export function PortfolioLanguagesEditor({
           localeName={localeName}
         />
       )}
-      data-agent-id={agentId ?? 'entry-list'}
+      data-agent-id={agentId}
     />
   );
 }

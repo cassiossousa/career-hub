@@ -39,7 +39,7 @@ export function EnumSelect<T extends string>({
         onChange={(e) => {
           onChange(e.target.value === '' ? undefined : (e.target.value as T));
         }}
-        data-agent-id={agentId ?? 'select'}
+        data-agent-id={agentId}
       >
         <MenuItem value="">{allLabel}</MenuItem>
         {options.map((option) => (
@@ -72,6 +72,9 @@ export function NullableNumberSelect({
   'data-agent-id': agentId,
 }: NullableNumberSelectProps) {
   const labelId = useId();
+  const handleChange = (e: { target: { value: unknown } }) => {
+    onChange(e.target.value === '' ? undefined : Number(e.target.value));
+  };
 
   return (
     <FormControl size="small" sx={{ minWidth }}>
@@ -80,10 +83,8 @@ export function NullableNumberSelect({
         labelId={labelId}
         value={value ?? ''}
         label={label}
-        onChange={(e) => {
-          onChange(e.target.value === '' ? undefined : Number(e.target.value));
-        }}
-        data-agent-id={agentId ?? 'select-2'}
+        onChange={handleChange}
+        data-agent-id={agentId}
       >
         <MenuItem value="">{allLabel}</MenuItem>
         {options.map((option) => (

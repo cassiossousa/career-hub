@@ -96,11 +96,7 @@ export function DocumentEditorLayout({
       }}
     >
       <Box sx={{ flex: '1 1 55%', minWidth: 0 }}>
-        <FormCard
-          onSubmit={onSubmit}
-          label={label}
-          data-agent-id={agentId ?? 'form-card'}
-        >
+        <FormCard onSubmit={onSubmit} label={label} data-agent-id={agentId}>
           {children}
           {feedback && <Alert severity={feedback.type}>{feedback.text}</Alert>}
         </FormCard>

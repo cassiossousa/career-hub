@@ -42,7 +42,7 @@ export function EnumSelectField<T extends string>({
           const next = options.find((option) => option === event.target.value);
           if (next !== undefined) onChange(next);
         }}
-        data-agent-id={agentId ?? 'select'}
+        data-agent-id={agentId}
       >
         {options.map((option) => (
           <MenuItem key={option} value={option}>

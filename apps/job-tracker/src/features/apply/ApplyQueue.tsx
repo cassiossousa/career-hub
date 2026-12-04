@@ -61,7 +61,7 @@ function StatusFilterSelect({
       }}
       sx={{ minWidth: 200 }}
       aria-label={ariaLabel}
-      data-agent-id={agentId ?? 'select-aria-label'}
+      data-agent-id={agentId}
     >
       <MenuItem value={ALL_STATUSES}>{allLabel}</MenuItem>
       {APPLY_RUN_STATUSES.map((s) => (

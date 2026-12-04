@@ -22,7 +22,7 @@ export function ApplyAnswersCard({
         disabled={disabled}
         onChange={onChange}
         onRedraftField={onRedraftField}
-        data-agent-id={agentId ?? 'apply-field-groups'}
+        data-agent-id={agentId}
       />
     </ApplyReviewCard>
   );

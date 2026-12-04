@@ -7,19 +7,13 @@ import { findNextButton, hasLoginWall } from '../../fill/navigation';
 import { reportFill } from '../../messaging/report';
 import {
   authorizePageFill,
+  type DriverContext,
   isBoundaryControl,
-  type SiteEntry,
-  type SubmitBoundarySpec,
 } from '../boundary';
 
 const MAX_PAGES = 15;
 const PAGE_SETTLE_MS = 900;
 const MAX_SETTLE_TRIES = 10;
-
-export interface DriverContext {
-  entry: SiteEntry;
-  spec: SubmitBoundarySpec;
-}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

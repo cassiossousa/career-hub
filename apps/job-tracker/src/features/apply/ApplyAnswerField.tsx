@@ -68,7 +68,7 @@ function SelectAnswerInput({
       onChange={(e) => {
         onChange(field.key, e.target.value);
       }}
-      data-agent-id={agentId ?? 'text-field'}
+      data-agent-id={agentId}
     >
       <MenuItem value="">
         <em>{messages.apply.sources.none}</em>
@@ -171,7 +171,7 @@ export function ApplyAnswerField({
         label={label}
         disabled={disabled}
         onChange={onChange}
-        data-agent-id={agentId ?? 'apply-answer-input'}
+        data-agent-id={agentId}
       />
       {showActions && (
         <ApplyAnswerActions

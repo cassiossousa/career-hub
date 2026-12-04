@@ -17,11 +17,7 @@ export function FormCard({
   return (
     <Card>
       <CardContent>
-        <form
-          aria-label={label}
-          onSubmit={onSubmit}
-          data-agent-id={agentId ?? 'form'}
-        >
+        <form aria-label={label} onSubmit={onSubmit} data-agent-id={agentId}>
           <Stack spacing={2}>{children}</Stack>
         </form>
       </CardContent>

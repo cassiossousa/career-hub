@@ -58,10 +58,7 @@ export function JobCard({
   return (
     <Card>
       {onClick ? (
-        <CardActionArea
-          onClick={onClick}
-          data-agent-id={agentId ?? 'card-action-area-details'}
-        >
+        <CardActionArea onClick={onClick} data-agent-id={agentId}>
           <JobCardDetails job={job} />
         </CardActionArea>
       ) : (

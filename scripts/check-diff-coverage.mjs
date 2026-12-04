@@ -17,6 +17,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { git, resolveBase } from './check-new-code-tests.mjs';
+import { allowlistMatches, parseAllowlist } from './checkNewCodeAllowlist.mjs';
 import { isTargetFile } from './checkNewCodeTargets.mjs';
 import {
   istanbulCoverage,
@@ -182,6 +183,15 @@ function report(result, minPct) {
   return 0;
 }
 
+// `.regression-gate-allowlist.json` excuses changed targets that no coverage
+// artifact can ever contain (SPA entry points, Jest harness files). It only
+// filters the noData list - uncovered executable lines still fail.
+export function allowlistedNoData(noData, entries) {
+  return noData.filter((rel) =>
+    entries.some((entry) => allowlistMatches(rel, entry.path)),
+  );
+}
+
 function collectArtifacts(root) {
   return {
     istanbul: istanbulCoverage(root),
@@ -208,7 +218,20 @@ export function run(root, { baseRef = null, minPct = 100 } = {}) {
     return 0;
   }
   const changed = changedLineMap(root, base);
-  return report(evaluate({ changed, root, ...artifacts }), minPct);
+  const { entries, errors } = parseAllowlist(root);
+  if (errors.length > 0) {
+    for (const error of errors) console.error(error);
+    return 1;
+  }
+  const result = evaluate({ changed, root, ...artifacts });
+  const allowed = new Set(allowlistedNoData(result.noData, entries));
+  for (const rel of allowed) {
+    console.log(`  allowlisted no-data ${rel}`);
+  }
+  return report(
+    { ...result, noData: result.noData.filter((rel) => !allowed.has(rel)) },
+    minPct,
+  );
 }
 
 if (invokedAsScript(import.meta.url)) {

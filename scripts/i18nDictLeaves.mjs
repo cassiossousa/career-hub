@@ -1,37 +1,20 @@
-import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import {
+  findDictionaryLiteral,
+  spreadResolver,
+  unwrap,
+} from './i18nDictResolve.mjs';
 
 // Shared AST helpers + locale-dictionary leaf extraction for
-// check-i18n-usage.mjs. Split out so each module stays under the
-// repo-wide 240-line cap; the gate script remains the entry point.
+// check-i18n-usage.mjs. Dictionary-literal resolution (export shapes,
+// sibling-section spreads) lives in i18nDictResolve.mjs; this module
+// collects the leaf paths. Re-exports keep the historical import surface.
 
-export function parse(file) {
-  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  return ts.createSourceFile(
-    file,
-    readFileSync(file, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-    kind,
-  );
-}
+export { parse, unwrap } from './i18nDictResolve.mjs';
 
 export function propName(node) {
   if (ts.isIdentifier(node) || ts.isStringLiteral(node)) return node.text;
   return null;
-}
-
-export function unwrap(node) {
-  let current = node;
-  while (
-    ts.isParenthesizedExpression(current) ||
-    ts.isAsExpression(current) ||
-    ts.isSatisfiesExpression(current) ||
-    ts.isNonNullExpression(current)
-  ) {
-    current = current.expression;
-  }
-  return current;
 }
 
 export function isUseTranslationCall(node) {
@@ -52,89 +35,51 @@ export function isGetDictionaryCall(node) {
   );
 }
 
-function defineMessagesArg(expr) {
-  if (
-    !ts.isCallExpression(expr) ||
-    !ts.isIdentifier(expr.expression) ||
-    expr.expression.text !== 'defineMessages' ||
-    expr.arguments.length !== 1 ||
-    !ts.isIdentifier(expr.arguments[0])
-  ) {
-    return null;
+function collectEntries(obj, prefix, owner, ctx) {
+  for (const prop of obj.properties) {
+    if (ts.isSpreadAssignment(prop)) {
+      collectSpread(prop, prefix, owner, ctx);
+      continue;
+    }
+    collectPropLeaves(prop, prefix, owner, ctx);
   }
-  return expr.arguments[0];
 }
 
-// `export default en` or `export default defineMessages(en)`.
-function exportedDictName(expression) {
-  const inner = unwrap(expression);
-  const target = defineMessagesArg(inner) ?? inner;
-  return ts.isIdentifier(target) ? target.text : null;
-}
-
-function findDictName(sourceFile) {
-  let dictName = null;
-  const visit = (node) => {
-    if (ts.isExportAssignment(node) && !node.isExportEquals) {
-      dictName = exportedDictName(node.expression) ?? dictName;
-    }
-    ts.forEachChild(node, visit);
-  };
-  ts.forEachChild(sourceFile, visit);
-  return dictName;
-}
-
-function isDictLiteralDeclaration(node, dictName) {
-  return (
-    ts.isVariableDeclaration(node) &&
-    ts.isIdentifier(node.name) &&
-    node.name.text === dictName &&
-    node.initializer !== undefined &&
-    ts.isObjectLiteralExpression(node.initializer)
-  );
-}
-
-function findDictLiteral(sourceFile, dictName) {
-  let literal = null;
-  const visit = (node) => {
-    if (isDictLiteralDeclaration(node, dictName) && node.initializer) {
-      literal = node.initializer;
-    }
-    ts.forEachChild(node, visit);
-  };
-  ts.forEachChild(sourceFile, visit);
-  return literal;
-}
-
-function collectPropLeaves(prop, prefix, leaves, collect) {
+function collectPropLeaves(prop, prefix, owner, ctx) {
   if (!ts.isPropertyAssignment(prop)) return;
   const name = propName(prop.name);
   if (name === null) return;
   const key = prefix ? `${prefix}.${name}` : name;
   if (ts.isObjectLiteralExpression(prop.initializer)) {
-    collect(prop.initializer, key);
+    collectEntries(prop.initializer, key, owner, ctx);
   } else {
-    leaves.add(key);
+    ctx.leaves.add(key);
+  }
+}
+
+function collectSpread(prop, prefix, owner, ctx) {
+  const inner = unwrap(prop.expression);
+  if (!ts.isIdentifier(inner)) return;
+  const key = `${owner.fileName}#${inner.text}`;
+  if (ctx.seen.has(key)) return;
+  ctx.seen.add(key);
+  const resolved = ctx.resolveSpread(inner, owner);
+  if (resolved !== null) {
+    collectEntries(resolved.literal, prefix, resolved.sourceFile, ctx);
   }
 }
 
 export function dictionaryLeaves(sourceFile) {
-  const dictName = findDictName(sourceFile);
-  if (dictName === null) {
+  const literal = findDictionaryLiteral(sourceFile);
+  if (literal === null) {
     console.error('check-i18n-usage: could not locate dictionary export');
     process.exit(2);
   }
-  const literal = findDictLiteral(sourceFile, dictName);
-  if (literal === null) {
-    console.error('check-i18n-usage: dictionary object literal not found');
-    process.exit(2);
-  }
-  const leaves = new Set();
-  const collect = (obj, prefix) => {
-    for (const prop of obj.properties) {
-      collectPropLeaves(prop, prefix, leaves, collect);
-    }
+  const ctx = {
+    leaves: new Set(),
+    seen: new Set(),
+    resolveSpread: spreadResolver(),
   };
-  collect(literal, '');
-  return leaves;
+  collectEntries(literal, '', sourceFile, ctx);
+  return ctx.leaves;
 }

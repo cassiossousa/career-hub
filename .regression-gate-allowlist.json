@@ -14,5 +14,9 @@
   {
     "path": "apps/job-tracker/src/test/polyfills.ts",
     "reason": "Jest setup polyfill loaded via setupFiles - executes at harness init, not importable from spec files."
+  },
+  {
+    "path": "scripts/tree-rules/",
+    "reason": "Declarative tree-rule data modules consumed by check-tree.mjs - proven by check-tree.spec.mjs (schema + CLI falsification) and by check:tree itself running against the real tree in verify:all; not unit-test import targets."
   }
 ]

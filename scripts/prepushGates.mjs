@@ -15,6 +15,10 @@ function toolchainGates(nm, script) {
       argv: [process.execPath, script('scripts', 'check-case-sensitivity.mjs')],
     },
     {
+      name: 'tree-structure',
+      argv: [process.execPath, script('scripts', 'check-tree.mjs')],
+    },
+    {
       name: 'env-vars',
       argv: [process.execPath, script('scripts', 'check-env-vars.mjs')],
     },

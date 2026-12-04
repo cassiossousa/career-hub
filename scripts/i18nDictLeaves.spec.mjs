@@ -1,15 +1,18 @@
 // Tests for scripts/i18nDictLeaves.mjs - run with
 // `node --test scripts/i18nDictLeaves.spec.mjs`.
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
 import {
   dictionaryLeaves,
   isGetDictionaryCall,
   isUseTranslationCall,
+  parse,
   propName,
   unwrap,
 } from './i18nDictLeaves.mjs';
+import { makeTmpRoot } from './spec-helpers.mjs';
 
 function sourceOf(code) {
   return ts.createSourceFile('fixture.ts', code, ts.ScriptTarget.Latest, true);
@@ -74,4 +77,33 @@ test('dictionaryLeaves unwraps defineMessages exports', () => {
     export default defineMessages(ptBR);
   `);
   assert.deepEqual([...dictionaryLeaves(sf)], ['a.b']);
+});
+
+test('dictionaryLeaves resolves named dictionary exports', () => {
+  const sf = sourceOf(`
+    export const dictionary = { nav: { home: 'Home' } };
+  `);
+  assert.deepEqual([...dictionaryLeaves(sf)], ['nav.home']);
+});
+
+test('dictionaryLeaves resolves named defineMessages exports', () => {
+  const sf = sourceOf(`
+    const ptBR = { a: { b: 'B' } };
+    export const dictionary = defineMessages(ptBR);
+  `);
+  assert.deepEqual([...dictionaryLeaves(sf)], ['a.b']);
+});
+
+test('dictionaryLeaves follows ...section spreads into sibling files', () => {
+  const root = makeTmpRoot('i18n-spread-', {
+    'locales/en.ts': `import { core } from './en/core';
+export const dictionary = { ...core, local: { only: 'x' } };
+`,
+    'locales/en/core.ts': `export const core = { nav: { home: 'Home' } };`,
+  });
+  const sf = parse(path.join(root, 'locales', 'en.ts'));
+  assert.deepEqual([...dictionaryLeaves(sf)].toSorted(), [
+    'local.only',
+    'nav.home',
+  ]);
 });

@@ -25,7 +25,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Kept as strings (not object literals) so the data-literals gate stays
 // clean; parseSteps restores the { name, args } shape the runner uses.
 const ALL_STEP_LIST =
-  'check:fast prettier:check check:types lint check:case check:env ' +
+  'check:fast prettier:check check:types lint check:case check:tree check:env ' +
   'check:i18n test:scripts ' +
   'test:cov|--|--runInBand test:cov|--workspace|@career-hub/ui ' +
   'test:cov|--workspace|@career-hub/i18n test:cov|--workspace|almost-apply ' +
@@ -37,7 +37,7 @@ const ALL_STEP_LIST =
 // verify:push chain - same steps as `all` minus the Jest/coverage suites,
 // reordered cheapest-first. Keep in sync with the old && chain.
 const PUSH_STEP_LIST =
-  'check:fast prettier:check check:types lint check:case check:env ' +
+  'check:fast prettier:check check:types lint check:case check:tree check:env ' +
   'check:i18n check:api-mocks check:mock-contract check:dead check:bloat ' +
   'check:arch check:clones check:dep-versions check:vocab check:suppressions check:or-chains ' +
   'check:data-literals check:new-code-tests check:ascii test:scripts ' +

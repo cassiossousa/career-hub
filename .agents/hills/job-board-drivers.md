@@ -48,7 +48,8 @@ guess; record the inspected URL + DOM evidence in the loop log.
   content-script→background routing rule.
 - One board per loop is enough - bounded change, own commit.
 - Driver selection is data-driven where possible (per-board module under
-  `src/driver/`, dispatched by host/path in `content.ts`).
+  `src/driver/`, one `<board>.content.ts` entrypoint per board dispatched
+  by host/path via the boundary registry).
 
 ## Environment
 

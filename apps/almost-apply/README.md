@@ -63,7 +63,8 @@ cross-origin fetches).
 | Path | Purpose |
 | --- | --- |
 | `entrypoints/background.ts` | Message router: list runs, claim, report, review actions |
-| `entrypoints/content.ts` | Sólides content script entry (`*.vagas.solides.com.br`) |
+| `entrypoints/solides.content.ts` | Sólides content script entry (`*.vagas.solides.com.br`) |
+| `entrypoints/greenhouse.content.ts` | Greenhouse content script entry (`job-boards\|boards.greenhouse.io`) |
 | `entrypoints/popup/` | Shell only (`main.tsx` + `index.html`) - UI is `src/PopupApp.tsx` |
 | `entrypoints/options/` | Shell only - UI is `src/OptionsApp.tsx` |
 | `src/lib/api.ts` | Typed API client + settings/active-fill storage |

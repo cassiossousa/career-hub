@@ -8,7 +8,7 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 
 ## Stack and layout
 
-- `entrypoints/` - WXT entry shells only: `background.ts` (message router + tab opening), `content.ts` (Sólides content script), `popup/` + `options/` (`main.tsx` + `index.html` + `style.css` each). Real components live in `src/` (`PopupApp.tsx`, `OptionsApp.tsx`) - keep entrypoints thin.
+- `entrypoints/` - WXT entry shells only: `background.ts` (message router + tab opening), `solides.content.ts` + `greenhouse.content.ts` (per-board content scripts - the `.content` suffix is required for WXT to register them), `popup/` + `options/` (`main.tsx` + `index.html` + `style.css` each). Real components live in `src/` (`PopupApp.tsx`, `OptionsApp.tsx`) - keep entrypoints thin.
 - `src/lib/` - `api.ts` (settings/active-fill storage + API client), `fillEngine.ts` (pure DOM logic: field extraction, canonical-slot matching EN+pt-BR, safe fill actions), `types.ts` (wire types mirroring the backend contract), `mountRoot.ts`.
 - `src/driver/solides.ts` - the wizard driver: walks ≤15 pages, fills matched fields, reports per-field outcomes, detects login walls, **never clicks submit-like controls** (`SUBMIT_LIKE`/`NEXT_LIKE` in `fillEngine.ts`).
 

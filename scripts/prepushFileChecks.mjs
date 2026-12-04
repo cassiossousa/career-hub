@@ -51,26 +51,58 @@ export function classifyFile(file) {
   return new Set();
 }
 
-function jobsForTool(tool, toolFiles, tools, root) {
+function workspaceScope(file) {
+  const normalized = file.replaceAll('\\', '/');
+  for (const prefix of [
+    'apps/professional-portfolio',
+    'apps/job-tracker',
+    'apps/almost-apply',
+    'packages/ui',
+    'packages/i18n',
+  ]) {
+    if (normalized === prefix || normalized.startsWith(`${prefix}/`)) {
+      return prefix;
+    }
+  }
+  return 'repo-wide';
+}
+
+function jobsForTool(tool, toolFiles, tools, root, scope) {
   const { bin, checkArgs } = tools[tool];
-  return chunkFiles(toolFiles).map((chunk) => ({
-    name: `${tool} (${chunk.length} file${chunk.length === 1 ? '' : 's'})`,
-    argv: [process.execPath, bin, ...checkArgs, ...chunk],
-    cwd: root,
-  }));
+  const cwd = scope === 'repo-wide' ? root : path.join(root, scope);
+  return chunkFiles(toolFiles).map((chunk) => {
+    const args =
+      scope === 'repo-wide'
+        ? chunk
+        : chunk.map((file) =>
+            path
+              .relative(path.join(root, scope), path.join(root, file))
+              .replaceAll('\\', '/'),
+          );
+    return {
+      name: tool,
+      scope,
+      fileCount: chunk.length,
+      argv: [process.execPath, bin, ...checkArgs, ...args],
+      cwd,
+    };
+  });
 }
 
 export function planFileChecks(files, root = ROOT) {
   const tools = fileTools(root);
-  const byTool = new Map();
+  const grouped = new Map();
   for (const file of files) {
+    const scope = workspaceScope(file);
     for (const tool of classifyFile(file)) {
-      const list = byTool.get(tool) ?? [];
+      const key = `${scope}\0${tool}`;
+      const list = grouped.get(key) ?? [];
       list.push(file);
-      byTool.set(tool, list);
+      grouped.set(key, list);
     }
   }
-  return [...byTool].flatMap(([tool, toolFiles]) =>
-    jobsForTool(tool, toolFiles, tools, root),
-  );
+  return [...grouped].flatMap(([key, toolFiles]) => {
+    const [scope, tool] = key.split('\0');
+    return jobsForTool(tool, toolFiles, tools, root, scope);
+  });
 }

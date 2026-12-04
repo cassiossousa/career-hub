@@ -68,6 +68,13 @@ function scriptCheckGates(script) {
       name: 'ascii',
       argv: [process.execPath, script('scripts', 'check-ascii.mjs')],
     },
+    {
+      name: 'orchestration',
+      argv: [
+        process.execPath,
+        script('scripts', 'check-script-orchestration.mjs'),
+      ],
+    },
   ];
 }
 
@@ -131,7 +138,7 @@ export function repoGates(root) {
   // code that was never committed - skip it rather than check the working
   // tree's copy or fail on a file the push does not contain.
   return gates
-    .map((gate) => ({ ...gate, cwd: root }))
+    .map((gate) => ({ ...gate, cwd: root, scope: 'repo-wide' }))
     .filter((gate) =>
       gate.argv
         .slice(1)

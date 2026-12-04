@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ docs/ .agents/ .devin/
-last-reviewed: 7ac48defa582b61ddbb03611389b1f0ecf49a2ad
+last-reviewed: da4ce3aea5a64ab9c347d36c070f8e1d52cd2e0d
 ---
 
 # Monorepo root
@@ -9,6 +9,8 @@ last-reviewed: 7ac48defa582b61ddbb03611389b1f0ecf49a2ad
 ## What this is
 
 npm workspaces (`apps/*`, `packages/*` - five workspaces: three apps incl. the `apps/almost-apply` browser extension added in `3f56e08`, plus `packages/ui` and `packages/i18n`, the latter extracted from ui in the working tree), Node >= 22.12 (`.nvmrc` = 24), npm 11.x (`packageManager` field). Root `package.json` scripts orchestrate every gate; each workspace declares only the deps its own build/tests touch. The sibling repo `job-tracker-api` is the backend - the frontends consume its committed `openapi.json` via codegen (job-tracker) or hand-typed fetches (portfolio).
+
+Root script orchestration uses `scripts/script-orchestrator.mjs`: sequential suites preserve fail-fast/keep-going semantics, while independent jobs use bounded parallel workers with a hard concurrency cap. Pre-push file checks are grouped by repository/app/package scope and report timing and scope per partial; repo-wide gates run under the same parallel runner. `check:orchestration` rejects unapproved direct script-process orchestration and shell-chained `verify:*` package scripts.
 
 ## Gate tiers (order matters)
 

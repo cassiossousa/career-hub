@@ -19,7 +19,7 @@
 // All tool bins are Node-launchable JS entries, so we spawn
 // `node <bin>` directly - no .cmd/shell quoting issues on Windows.
 
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import {
   existsSync,
   lstatSync,
@@ -33,6 +33,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { planFileChecks } from './prepushFileChecks.mjs';
 import { repoGates } from './prepushGates.mjs';
+import {
+  formatJobLabel,
+  formatJobResult,
+  runParallel,
+} from './script-orchestrator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -139,50 +144,15 @@ export function removeCommittedWorktree(dir, repoRoot = ROOT) {
   removeWorktreeEntry(dir, repoRoot);
 }
 
-const JOB_TIMEOUT_MS = 120_000;
-
-function runJob(job) {
-  return new Promise((resolve) => {
-    const start = performance.now();
-    // Announce before spawn so parallel jobs are all visible up front; the
-    // elapsed ms lands in the sorted report when each one exits.
-    console.log(`> ${job.name}`);
-    const child = spawn(job.argv[0], job.argv.slice(1), {
-      cwd: job.cwd,
-      windowsHide: true,
-    });
-    let out = '';
-    child.stdout.on('data', (d) => {
-      out += d;
-    });
-    child.stderr.on('data', (d) => {
-      out += d;
-    });
-    const timer = setTimeout(() => child.kill(), JOB_TIMEOUT_MS);
-    const done = (code) => {
-      clearTimeout(timer);
-      resolve({
-        job,
-        code,
-        ms: Math.round(performance.now() - start),
-        out: out.slice(-4000),
-      });
-    };
-    child.on('error', () => done(1));
-    child.on('close', (code) => done(code ?? 1));
-  });
-}
-
 // Prints one job result; returns true when the job failed.
 function reportJobResult(r) {
-  if (r.code === 0) {
-    console.log(`ok    ${r.job.name} (${r.ms}ms)`);
-    return false;
+  console.log(formatJobResult(r));
+  if (r.code !== 0) {
+    const tail = r.tail.trim().split('\n').slice(-15).join('\n');
+    if (tail) console.log(tail);
+    return true;
   }
-  console.log(`FAIL  ${r.job.name} (${r.ms}ms)`);
-  const tail = r.out.trim().split('\n').slice(-15).join('\n');
-  if (tail) console.log(tail);
-  return true;
+  return false;
 }
 
 async function main() {
@@ -195,11 +165,17 @@ async function main() {
         `against committed tree ${tree} ` +
         `(heavy gates deferred to CI verify:all)`,
     );
-    const results = await Promise.all(jobs.map(runJob));
-    results.sort((a, b) => a.job.name.localeCompare(b.job.name));
-    const failed = results.filter(reportJobResult).length;
-    if (failed > 0) {
-      console.log(`${failed} check(s) failed - fix before pushing`);
+    const { results, failed } = await runParallel(jobs, {
+      keepGoing: true,
+      onStart: (job) => console.log(`> ${formatJobLabel(job)}`),
+    });
+    results.sort((a, b) =>
+      formatJobLabel(a.job).localeCompare(formatJobLabel(b.job)),
+    );
+    const failedReported = results.filter(reportJobResult).length;
+    const failureCount = failedReported > 0 ? failedReported : failed;
+    if (failureCount > 0) {
+      console.log(`${failureCount} check(s) failed - fix before pushing`);
       process.exitCode = 1;
     } else {
       console.log('all pre-push checks passed');

@@ -13,9 +13,9 @@
 // data (VERIFY_*_STEPS) so the spec can prove the lists still match
 // package.json and that keep-going/fail-fast semantics hold.
 
-import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runJob, runSequential } from './script-orchestrator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,7 +32,7 @@ const ALL_STEP_LIST =
   'check:diff-coverage build check:bundle check:dead check:bloat ' +
   'check:arch check:clones check:dep-versions check:vocab check:suppressions check:or-chains ' +
   'check:data-literals check:new-code-tests check:ascii check:api-mocks ' +
-  'check:mock-contract check:audit';
+  'check:mock-contract check:orchestration check:audit';
 
 // verify:push chain - same steps as `all` minus the Jest/coverage suites,
 // reordered cheapest-first. Keep in sync with the old && chain.
@@ -41,7 +41,9 @@ const PUSH_STEP_LIST =
   'check:i18n check:api-mocks check:mock-contract check:dead check:bloat ' +
   'check:arch check:clones check:dep-versions check:vocab check:suppressions check:or-chains ' +
   'check:data-literals check:new-code-tests check:ascii test:scripts ' +
-  'build check:bundle';
+  'build check:bundle check:orchestration';
+
+const AGENT_STEP_LIST = 'check:fast check:tree check:types';
 
 function parseSteps(list) {
   return list.split(' ').map((token) => {
@@ -53,10 +55,12 @@ function parseSteps(list) {
 // Ordered exactly like the previous verify:all && chain.
 export const VERIFY_ALL_STEPS = parseSteps(ALL_STEP_LIST);
 export const VERIFY_PUSH_STEPS = parseSteps(PUSH_STEP_LIST);
+export const VERIFY_AGENT_STEPS = parseSteps(AGENT_STEP_LIST);
 
 export const VERIFY_SUITES = {
   all: VERIFY_ALL_STEPS,
   push: VERIFY_PUSH_STEPS,
+  agent: VERIFY_AGENT_STEPS,
 };
 
 export function stepLabel(step) {
@@ -86,44 +90,33 @@ export function parseArgs(argv) {
   return { keepGoing, suite };
 }
 
-function npmSpawn(argv, cwd) {
+function npmArgv(argv) {
   // When invoked via `npm run verify:*`, npm_execpath points at npm-cli.js -
-  // spawn node on it directly (no shell, no .cmd resolution issues). The
-  // shell fallback covers direct `node scripts/verify-all.mjs` invocation.
+  // invoke node on it directly (no shell, no .cmd resolution issues).
   const cli = process.env.npm_execpath;
   if (cli) {
-    return spawn(process.execPath, [cli, ...argv], { cwd, windowsHide: true });
+    return [process.execPath, cli, ...argv];
   }
-  return spawn('npm', argv, {
-    cwd,
-    shell: true,
-    windowsHide: true,
-  });
+  return ['npm', ...argv];
 }
 
 // Streams child output through to the parent while retaining a tail for the
 // failure report. Resolves with the exit code (1 on spawn error).
-function runStep(step, cwd = ROOT) {
-  return new Promise((resolve) => {
-    const start = performance.now();
-    const child = npmSpawn(['run', step.name, ...step.args], cwd);
-    let tail = '';
-    const capture = (chunk) => {
-      process.stdout.write(chunk);
-      tail = (tail + chunk).slice(-8000);
-    };
-    child.stdout.on('data', capture);
-    child.stderr.on('data', capture);
-    child.on('error', () => resolve({ step, code: 1, ms: 0, tail: '' }));
-    child.on('close', (code) =>
-      resolve({
-        step,
-        code: code ?? 1,
-        ms: Math.round(performance.now() - start),
-        tail,
-      }),
-    );
-  });
+async function runStep(step, cwd = ROOT) {
+  const job = {
+    name: stepLabel(step),
+    scope: 'repo-wide',
+    argv: npmArgv(['run', step.name, ...step.args]),
+    cwd,
+    streamOutput: true,
+  };
+  const result = await runJob(job);
+  return {
+    step,
+    code: result.code,
+    ms: result.ms,
+    tail: result.tail,
+  };
 }
 
 // Injectable runner so the spec can prove sequencing semantics without
@@ -135,16 +128,17 @@ export async function runSteps(
   steps,
   { keepGoing = false, run = runStep, onStart, onDone } = {},
 ) {
-  const results = [];
-  for (let index = 0; index < steps.length; index++) {
-    const step = steps[index];
-    onStart?.(step, index, steps.length);
+  const wrappedRun = async (step) => {
     const result = await run(step);
-    onDone?.(result, index, steps.length);
-    results.push(result);
-    if (shouldHalt(result, keepGoing)) break;
-  }
-  return { results, failed: countFailed(results) };
+    return result.step ? result : { ...result, step };
+  };
+  const { results, failed } = await runSequential(steps, {
+    keepGoing,
+    run: wrappedRun,
+    onStart,
+    onDone,
+  });
+  return { results, failed };
 }
 
 function isFailure(result) {
@@ -153,10 +147,6 @@ function isFailure(result) {
 
 function countFailed(results) {
   return results.filter(isFailure).length;
-}
-
-function shouldHalt(result, keepGoing) {
-  return isFailure(result) && !keepGoing;
 }
 
 function formatStepLine(result) {

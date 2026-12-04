@@ -31,6 +31,7 @@ test('repoGates returns every expected gate on the real tree', () => {
     'data-literals',
     'new-code-tests',
     'ascii',
+    'orchestration',
     'clones (jscpd)',
     'bloat (depcruise)',
   ]) {

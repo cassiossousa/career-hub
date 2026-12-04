@@ -42,9 +42,10 @@ test('planFileChecks groups files per tool into chunked jobs', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'prepush-'));
   try {
     const jobs = planFileChecks(['src/a.ts', 'src/b.ts'], root);
-    const byTool = new Map(jobs.map((j) => [j.name.split(' ')[0], j]));
+    const byTool = new Map(jobs.map((j) => [j.name, j]));
     assert.equal(jobs.length, 4);
-    assert.equal(byTool.get('prettier').name, 'prettier (2 files)');
+    assert.equal(byTool.get('prettier').fileCount, 2);
+    assert.equal(byTool.get('prettier').scope, 'repo-wide');
     assert.ok(byTool.get('oxlint').argv.includes('--deny-warnings'));
     assert.ok(byTool.get('biome').argv.includes('check'));
     assert.deepEqual(byTool.get('secretlint').argv.slice(2), [
@@ -64,6 +65,28 @@ test('planFileChecks emits no jobs for unclassified files', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'prepush-'));
   try {
     assert.deepEqual(planFileChecks(['assets/logo.png'], root), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('planFileChecks scopes jobs to each workspace and uses workspace-relative paths', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'prepush-'));
+  try {
+    const jobs = planFileChecks(
+      ['apps/job-tracker/src/a.ts', 'packages/ui/components/Button.tsx'],
+      root,
+    );
+    const jobTracker = jobs.find(
+      (job) => job.scope === 'apps/job-tracker' && job.name === 'prettier',
+    );
+    const ui = jobs.find(
+      (job) => job.scope === 'packages/ui' && job.name === 'prettier',
+    );
+    assert.equal(jobTracker?.cwd, path.join(root, 'apps/job-tracker'));
+    assert.ok(jobTracker?.argv.includes('src/a.ts'));
+    assert.equal(ui?.cwd, path.join(root, 'packages/ui'));
+    assert.ok(ui?.argv.includes('components/Button.tsx'));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -51,6 +51,7 @@ function runChild(job, resolve) {
   const start = performance.now();
   const child = spawn(job.argv[0], job.argv.slice(1), {
     cwd: job.cwd,
+    env: job.env,
     shell: job.shell ?? false,
     windowsHide: true,
   });
@@ -116,6 +117,19 @@ export async function runSequential(
     results,
     failed: results.filter((result) => result.code !== 0).length,
   };
+}
+
+export async function runPipeline(jobs, options = {}) {
+  const result = await runSequential(jobs, { ...options, keepGoing: false });
+  if (result.failed === 0) return result;
+
+  const failure = result.results.find((item) => item.code !== 0);
+  if (!failure) throw new Error('Pipeline failed without a result.');
+  const detail = failure.tail.trim();
+  throw new Error(
+    `${failure.job.name} failed with exit code ${failure.code}` +
+      (detail ? `\n${detail}` : ''),
+  );
 }
 
 export async function runParallel(

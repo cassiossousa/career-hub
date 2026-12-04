@@ -129,7 +129,37 @@ function bloatGate(script) {
   };
 }
 
-export function repoGates(root) {
+function contractGates(root, apiRepoRoot) {
+  const script = (...parts) => path.join(root, ...parts);
+  const node = process.execPath;
+  return [
+    {
+      name: 'api-contract-source',
+      argv: [
+        node,
+        script('apps', 'job-tracker', 'scripts', 'sync-api-contract.mjs'),
+        '--check',
+        '--api-repo',
+        apiRepoRoot,
+      ],
+    },
+    {
+      name: 'slot-rules-source',
+      argv: [
+        node,
+        script('apps', 'almost-apply', 'scripts', 'sync-slot-rules.mjs'),
+        '--check',
+        '--api-repo',
+        apiRepoRoot,
+      ],
+    },
+  ];
+}
+
+export function repoGates(
+  root,
+  apiRepoRoot = path.resolve(root, '..', 'job-tracker-api'),
+) {
   const nm = (...parts) => path.join(root, 'node_modules', ...parts);
   const script = (...parts) => path.join(root, ...parts);
   const gates = [
@@ -137,20 +167,17 @@ export function repoGates(root) {
     ...scriptCheckGates(script),
     jscpdGate(nm),
     bloatGate(script),
+    ...contractGates(root, apiRepoRoot),
   ];
   // A gate whose script file is absent from the checked tree references
   // code that was never committed - skip it rather than check the working
   // tree's copy or fail on a file the push does not contain.
   return gates
     .map((gate) => ({ ...gate, cwd: root, scope: 'repo-wide' }))
-    .filter((gate) =>
-      gate.argv
-        .slice(1)
-        .every(
-          (arg) =>
-            !path.isAbsolute(arg) ||
-            arg.includes(`${path.sep}node_modules${path.sep}`) ||
-            existsSync(arg),
-        ),
+    .filter(
+      (gate) =>
+        !path.isAbsolute(gate.argv[1]) ||
+        gate.argv[1].includes(`${path.sep}node_modules${path.sep}`) ||
+        existsSync(gate.argv[1]),
     );
 }

@@ -2806,12 +2806,12 @@ export interface operations {
   list_applications_api_applications_get: {
     parameters: {
       query?: {
+        limit?: number;
+        offset?: number;
         status?: components['schemas']['ApplicationStatus'] | null;
         jobId?: number | null;
         tag?: string | null;
         followUp?: components['schemas']['ApplicationFollowUpFilter'] | null;
-        limit?: number;
-        offset?: number;
       };
       header?: never;
       path?: never;
@@ -4310,10 +4310,10 @@ export interface operations {
   list_apply_runs_api_apply_runs_get: {
     parameters: {
       query?: {
-        status?: components['schemas']['ApplyRunStatus'] | null;
-        application_id?: number | null;
         limit?: number;
         offset?: number;
+        status?: components['schemas']['ApplyRunStatus'] | null;
+        application_id?: number | null;
       };
       header?: never;
       path?: never;
@@ -6380,6 +6380,7 @@ export interface operations {
       query?: {
         limit?: number;
         offset?: number;
+        preset?: 'profile' | null;
         source?: components['schemas']['JobSource'] | null;
         level?: components['schemas']['JobLevel'] | null;
         area?: components['schemas']['JobArea'] | null;
@@ -6387,7 +6388,6 @@ export interface operations {
         remoteOnly?: boolean | null;
         maxAgeDays?: number | null;
         sort?: components['schemas']['JobSortOrder'];
-        preset?: 'profile' | null;
         tag?: string | null;
       };
       header?: never;

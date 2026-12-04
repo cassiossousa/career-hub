@@ -40,6 +40,7 @@ import {
 } from './script-orchestrator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const API_REPO_ROOT = path.resolve(ROOT, '..', 'job-tracker-api');
 
 // node_modules dirs that must exist inside the committed worktree for the
 // gates to resolve their toolchain. Junctioned/symlinked to the real ones -
@@ -53,11 +54,11 @@ const NM_DIRS = [
   'packages/i18n/node_modules',
 ];
 
-export const REPO_GATES = repoGates(ROOT);
+export const REPO_GATES = repoGates(ROOT, API_REPO_ROOT);
 
 export function planJobs(files, root = ROOT) {
   const existing = files.filter((f) => existsSync(path.join(root, f)));
-  return [...repoGates(root), ...planFileChecks(existing, root)];
+  return [...repoGates(root, API_REPO_ROOT), ...planFileChecks(existing, root)];
 }
 
 export { classifyFile, planFileChecks } from './prepushFileChecks.mjs';

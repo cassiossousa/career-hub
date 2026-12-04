@@ -16,7 +16,6 @@
  *   node scripts/sync-api-contract.mjs --api-repo <path-to-job-tracker-api>
  *   node scripts/sync-api-contract.mjs --check         # verify committed artifacts are fresh
  */
-import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
@@ -27,6 +26,12 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  formatJobResult,
+  isMainModule,
+  LONG_RUNNING_JOB_TIMEOUT_MS,
+  runPipeline,
+} from '../../../scripts/script-orchestrator.mjs';
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = join(APP_ROOT, '..', '..');
@@ -88,8 +93,7 @@ async function loadSpec(source) {
   return readFileSync(source);
 }
 
-// Invoke the package CLIs through node directly - .cmd shims can't be
-// execFile'd on Windows without a shell.
+// Invoke package CLIs through Node so Windows .cmd shims aren't needed.
 const OPENAPI_TS_CLI = join(
   REPO_ROOT,
   'node_modules',
@@ -105,32 +109,49 @@ const PRETTIER_CLI = join(
   'prettier.cjs',
 );
 
-function runPrettier(file) {
-  execFileSync(
-    process.execPath,
-    // --config pins resolution: in --check mode the output lives in a temp
-    // dir outside the repo, where prettier would find no config.
-    [PRETTIER_CLI, '--write', '--config', join(REPO_ROOT, '.prettierrc'), file],
-    { cwd: REPO_ROOT, stdio: 'inherit' },
-  );
+export function createTypeGenerationJobs(specPath, outPath) {
+  const common = {
+    cwd: REPO_ROOT,
+    scope: 'apps/job-tracker',
+    streamOutput: true,
+    timeoutMs: LONG_RUNNING_JOB_TIMEOUT_MS,
+  };
+  return [
+    {
+      ...common,
+      name: 'generate OpenAPI types',
+      argv: [
+        process.execPath,
+        OPENAPI_TS_CLI,
+        specPath,
+        '-o',
+        outPath,
+        // Keep server-defaulted request fields optional in generated types.
+        '--default-non-nullable',
+        'false',
+      ],
+    },
+    {
+      ...common,
+      name: 'format generated types',
+      // Pin config: --check generates into a temp directory outside the repo.
+      argv: [
+        process.execPath,
+        PRETTIER_CLI,
+        '--write',
+        '--config',
+        join(REPO_ROOT, '.prettierrc'),
+        outPath,
+      ],
+    },
+  ];
 }
 
-function generateTypes(specPath, outPath) {
-  execFileSync(
-    process.execPath,
-    // --default-non-nullable=false keeps fields with server-side defaults
-    // optional in request bodies (Pydantic applies the default when omitted).
-    [
-      OPENAPI_TS_CLI,
-      specPath,
-      '-o',
-      outPath,
-      '--default-non-nullable',
-      'false',
-    ],
-    { cwd: REPO_ROOT, stdio: 'inherit' },
-  );
-  runPrettier(outPath);
+async function generateTypes(specPath, outPath) {
+  await runPipeline(createTypeGenerationJobs(specPath, outPath), {
+    onStart: (job) => console.log(`> ${job.scope} | ${job.name}`),
+    onDone: (result) => console.log(formatJobResult(result)),
+  });
 }
 
 function diffBytes(label, expectedPath, actual) {
@@ -148,43 +169,47 @@ function diffBytes(label, expectedPath, actual) {
   return true;
 }
 
-const args = parseArgs(process.argv.slice(2));
-const source = resolveSpecPath(args);
-const spec = await loadSpec(source);
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const source = resolveSpecPath(args);
+  const spec = await loadSpec(source);
 
-if (args.check) {
-  const tmp = mkdtempSync(join(tmpdir(), 'api-contract-'));
-  try {
-    const tmpSpec = join(tmp, 'openapi.json');
-    const tmpTypes = join(tmp, 'openapi.ts');
-    writeFileSync(tmpSpec, spec);
-    generateTypes(tmpSpec, tmpTypes);
-    let ok = diffBytes('contract/openapi.json', SPEC_TARGET, spec);
-    ok =
-      diffBytes(
-        'src/services/api/generated/openapi.ts',
-        TYPES_TARGET,
-        readFileSync(tmpTypes),
-      ) && ok;
-    if (!ok) {
-      console.error(
-        '\nContract artifacts are stale. Run `npm run sync:api-contract` ' +
-          '(source: ' +
-          source +
-          ') and commit the result.',
-      );
-      process.exit(1);
+  if (args.check) {
+    const tmp = mkdtempSync(join(tmpdir(), 'api-contract-'));
+    try {
+      const tmpSpec = join(tmp, 'openapi.json');
+      const tmpTypes = join(tmp, 'openapi.ts');
+      writeFileSync(tmpSpec, spec);
+      await generateTypes(tmpSpec, tmpTypes);
+      let ok = diffBytes('contract/openapi.json', SPEC_TARGET, spec);
+      ok =
+        diffBytes(
+          'src/services/api/generated/openapi.ts',
+          TYPES_TARGET,
+          readFileSync(tmpTypes),
+        ) && ok;
+      if (!ok) {
+        console.error(
+          '\nContract artifacts are stale. Run `npm run sync:api-contract` ' +
+            '(source: ' +
+            source +
+            ') and commit the result.',
+        );
+        process.exit(1);
+      }
+      console.log('API contract artifacts are up to date.');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
     }
-    console.log('API contract artifacts are up to date.');
-  } finally {
-    rmSync(tmp, { recursive: true, force: true });
+  } else {
+    mkdirSync(join(APP_ROOT, 'contract'), { recursive: true });
+    mkdirSync(join(APP_ROOT, 'src', 'services', 'api', 'generated'), {
+      recursive: true,
+    });
+    writeFileSync(SPEC_TARGET, spec);
+    await generateTypes(SPEC_TARGET, TYPES_TARGET);
+    console.log(`Synced API contract from ${source}`);
   }
-} else {
-  mkdirSync(join(APP_ROOT, 'contract'), { recursive: true });
-  mkdirSync(join(APP_ROOT, 'src', 'services', 'api', 'generated'), {
-    recursive: true,
-  });
-  writeFileSync(SPEC_TARGET, spec);
-  generateTypes(SPEC_TARGET, TYPES_TARGET);
-  console.log(`Synced API contract from ${source}`);
 }
+
+if (isMainModule(import.meta.url)) await main();

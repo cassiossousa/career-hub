@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { packageManifestPaths } from './package-manifest-paths.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ALLOWED = new Set([
-  'scripts/script-orchestrator.mjs',
+const SINGLE_PROCESS_GATES = new Set([
+  'scripts/check-case-sensitivity.mjs',
   'scripts/check-clones.mjs',
+  'scripts/check-mutation-diff.mjs',
   'scripts/check-new-code-tests.mjs',
-  'scripts/run-scripts-coverage.mjs',
-  'scripts/run-stryker.mjs',
-  'scripts/spec-helpers.mjs',
-  'scripts/test-changed.mjs',
+  'scripts/check-tree.mjs',
+  'apps/professional-portfolio/scripts/check-visual-baseline-drift.mjs',
 ]);
 
 function scriptFiles(directory) {
@@ -23,38 +23,80 @@ function scriptFiles(directory) {
   });
 }
 
-function findDirectSpawnViolations(root, scriptsDirectory) {
+function packageScripts(root) {
+  return packageManifestPaths(root).flatMap((manifestPath) => {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    return Object.entries(manifest.scripts ?? {}).map(([name, command]) => [
+      manifestPath,
+      name,
+      command,
+    ]);
+  });
+}
+
+function gatedScriptTargets(root) {
+  return new Set(
+    packageScripts(root)
+      .filter(([, name]) => name.startsWith('check:'))
+      .map(([manifestPath, , command]) => {
+        const match = command.match(/^node(?:\.exe)?\s+["']?([^"'`\s]+)/);
+        return match
+          ? path
+              .relative(
+                root,
+                path.resolve(path.dirname(manifestPath), match[1]),
+              )
+              .replaceAll('\\', '/')
+          : null;
+      })
+      .filter((relative) => relative !== null),
+  );
+}
+
+function scriptDirectories(root) {
+  return [
+    path.join(root, 'scripts'),
+    ...packageManifestPaths(root)
+      .slice(1)
+      .map((manifestPath) => path.join(path.dirname(manifestPath), 'scripts')),
+  ].filter(existsSync);
+}
+
+function findDirectProcessViolations(root) {
+  const targets = gatedScriptTargets(root);
   const violations = [];
-  for (const file of scriptFiles(scriptsDirectory)) {
-    const relative = path.relative(root, file).replaceAll('\\', '/');
-    if (ALLOWED.has(relative)) continue;
-    if (relative.endsWith('.spec.mjs') || relative.endsWith('Fixture.mjs'))
-      continue;
-    const source = readFileSync(file, 'utf8');
-    if (/(?<!\.)\b(?:spawn|spawnSync|exec|execSync)\s*\(/.test(source)) {
-      violations.push(`${relative}: direct child process orchestration`);
+  for (const directory of scriptDirectories(root)) {
+    for (const file of scriptFiles(directory)) {
+      const relative = path.relative(root, file).replaceAll('\\', '/');
+      if (!targets.has(relative) || SINGLE_PROCESS_GATES.has(relative))
+        continue;
+      const source = readFileSync(file, 'utf8');
+      if (
+        /(?<!\.)\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync)\s*\(/.test(
+          source,
+        )
+      ) {
+        violations.push(`${relative}: use the shared script orchestrator`);
+      }
     }
   }
   return violations;
 }
 
 function findShellChainViolations(root) {
-  const packageJson = JSON.parse(
-    readFileSync(path.join(root, 'package.json'), 'utf8'),
-  );
   const violations = [];
-  for (const [name, command] of Object.entries(packageJson.scripts ?? {})) {
-    if (/^(?:verify):/.test(name) && command.includes('&&')) {
-      violations.push(`package.json:${name}: shell-chained verify script`);
+  for (const [manifestPath, name, command] of packageScripts(root)) {
+    if (/^(?:check|verify):/.test(name) && command.includes('&&')) {
+      const relative = path.relative(root, manifestPath).replaceAll('\\', '/');
+      violations.push(`${relative}:${name}: shell-chained verification script`);
     }
   }
   return violations;
 }
 
 export function findOrchestrationViolations(root = ROOT) {
-  const scriptsDirectory = path.join(root, 'scripts');
   return [
-    ...findDirectSpawnViolations(root, scriptsDirectory),
+    ...findDirectProcessViolations(root),
     ...findShellChainViolations(root),
   ].toSorted();
 }

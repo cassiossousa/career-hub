@@ -7,6 +7,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { repoGates } from './prepushGates.mjs';
+import { VERIFY_ALL_STEPS, VERIFY_PUSH_STEPS } from './verify-suites.mjs';
 
 const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -35,6 +36,8 @@ test('repoGates returns every expected gate on the real tree', () => {
     'script-triggers',
     'clones (jscpd)',
     'bloat (depcruise)',
+    'api-contract-source',
+    'slot-rules-source',
   ]) {
     assert.ok(names.includes(expected), `missing gate: ${expected}`);
   }
@@ -45,6 +48,15 @@ test('every gate carries an argv and the root as cwd', () => {
     assert.ok(Array.isArray(gate.argv) && gate.argv.length > 1);
     assert.equal(gate.cwd, REPO_ROOT);
   }
+});
+
+test('script-trigger discovery runs before push, not in verification suites', () => {
+  assert.ok(gateNames(repoGates(REPO_ROOT)).includes('script-triggers'));
+  assert.ok(
+    ![...VERIFY_ALL_STEPS, ...VERIFY_PUSH_STEPS].some(
+      (step) => step.name === 'check:script-triggers',
+    ),
+  );
 });
 
 test('gates referencing absent scripts are skipped on a foreign tree', () => {

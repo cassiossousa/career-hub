@@ -8,7 +8,8 @@ const ALL_STEP_LIST =
   'check:diff-coverage build check:bundle check:dead check:bloat ' +
   'check:arch check:clones check:dep-versions check:vocab check:suppressions check:or-chains ' +
   'check:data-literals check:new-code-tests check:ascii check:api-mocks ' +
-  'check:mock-contract check:orchestration check:audit';
+  'check:mock-contract check:secrets check:supply-chain ' +
+  'check:orchestration check:audit';
 
 const PUSH_STEP_LIST =
   'check:fast prettier:check check:types lint check:case check:tree check:env ' +

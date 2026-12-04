@@ -4,18 +4,18 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "dev": "vite",
     "build": "tsc -b && vite build",
+    "check:api-contract": "node scripts/sync-api-contract.mjs --check",
+    "check:arch": "depcruise src -c ../../config/dependency-cruiser.cjs",
+    "check:bundle": "node ../../scripts/audit-bundle-budget.mjs apps/job-tracker --js-limit-kb 420",
+    "check:mutate:core": "node ../../scripts/check-mutation-core.mjs apps/job-tracker",
+    "check:mutate:diff": "node ../../scripts/check-mutation-diff.mjs apps/job-tracker",
+    "dev": "vite",
     "preview": "vite preview",
+    "sync:api-contract": "node scripts/sync-api-contract.mjs",
     "test": "jest",
     "test:cov": "jest --coverage",
-    "test:e2e": "playwright test",
-    "check:mutate:diff": "node ../../scripts/check-mutation-diff.mjs apps/job-tracker",
-    "check:mutate:core": "node ../../scripts/check-mutation-core.mjs apps/job-tracker",
-    "check:bundle": "node ../../scripts/audit-bundle-budget.mjs apps/job-tracker --js-limit-kb 420",
-    "check:arch": "depcruise src -c ../../config/dependency-cruiser.cjs",
-    "sync:api-contract": "node scripts/sync-api-contract.mjs",
-    "check:api-contract": "node scripts/sync-api-contract.mjs --check"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@career-hub/i18n": "0.0.1",

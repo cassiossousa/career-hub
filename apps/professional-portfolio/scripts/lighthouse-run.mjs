@@ -1,18 +1,51 @@
-import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {
+  formatJobResult,
+  isMainModule,
+  LONG_RUNNING_JOB_TIMEOUT_MS,
+  runPipeline,
+} from '../../../scripts/script-orchestrator.mjs';
 import { resolvePlaywrightChromium } from './playwright-chromium.mjs';
 
 const WEB_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-function run(command, env) {
-  execSync(command, { stdio: 'inherit', shell: true, env, cwd: WEB_ROOT });
+export function createLighthouseJobs(env, skipBuild) {
+  const common = {
+    cwd: WEB_ROOT,
+    env,
+    scope: 'apps/professional-portfolio',
+    shell: true,
+    streamOutput: true,
+    timeoutMs: LONG_RUNNING_JOB_TIMEOUT_MS,
+  };
+  const jobs = [];
+  if (!skipBuild) {
+    jobs.push({
+      ...common,
+      name: 'production build',
+      argv: ['npm', 'run', 'build'],
+    });
+  }
+  jobs.push({
+    ...common,
+    name: 'Lighthouse CI',
+    argv: ['npx', 'lhci', 'autorun'],
+  });
+  return jobs;
 }
 
-const chromePath = resolvePlaywrightChromium();
-const env = { ...process.env };
-if (chromePath) env.CHROME_PATH = chromePath;
+async function main() {
+  const chromePath = resolvePlaywrightChromium();
+  const env = { ...process.env };
+  if (chromePath) env.CHROME_PATH = chromePath;
 
-if (!process.argv.includes('--skip-build')) {
-  run('npm run build', env);
+  await runPipeline(
+    createLighthouseJobs(env, process.argv.includes('--skip-build')),
+    {
+      onStart: (job) => console.log(`> ${job.scope} | ${job.name}`),
+      onDone: (result) => console.log(formatJobResult(result)),
+    },
+  );
 }
-run('npx lhci autorun', env);
+
+if (isMainModule(import.meta.url)) await main();

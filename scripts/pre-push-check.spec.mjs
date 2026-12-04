@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { chunkFiles, MAX_COMMAND_CHARS } from './chunk-files.mjs';
 import {
+  API_REPO_ROOT,
   classifyFile,
   planFileChecks,
   planJobs,
@@ -83,7 +84,11 @@ function gateArgIsRepoPath(arg) {
 }
 
 function assertGatePathsExist(gate) {
-  for (const arg of gate.argv.slice(1)) {
+  for (const [index, arg] of gate.argv.slice(1).entries()) {
+    if (gate.argv[index] === '--api-repo') {
+      assert.equal(arg, API_REPO_ROOT);
+      continue;
+    }
     if (!gateArgIsRepoPath(arg)) continue;
     const resolved = path.isAbsolute(arg) ? arg : path.join(ROOT, arg);
     assert.ok(existsSync(resolved), `${gate.name}: missing ${arg}`);
@@ -112,8 +117,9 @@ test('falsification: no repo gate builds or runs the heavy checks', () => {
 function fakeCommittedTree(t, extraFiles = {}) {
   const files = { [FOO_TS]: 'export {};\n' };
   for (const gate of REPO_GATES) {
-    for (const arg of gate.argv.slice(1)) {
+    for (const [index, arg] of gate.argv.slice(1).entries()) {
       if (
+        gate.argv[index] !== '--api-repo' &&
         path.isAbsolute(arg) &&
         !arg.includes(`${path.sep}node_modules${path.sep}`)
       ) {
@@ -155,6 +161,7 @@ test('regression: every job is pinned to the committed tree, not the working tre
     );
     for (const arg of job.argv.slice(1)) {
       if (!path.isAbsolute(arg)) continue;
+      if (arg === API_REPO_ROOT) continue;
       assert.ok(
         arg === process.execPath || isWithinTree(tree, arg),
         `${job.name}: ${arg} escapes the committed tree`,

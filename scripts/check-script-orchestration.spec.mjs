@@ -8,54 +8,100 @@ import test from 'node:test';
 
 import { findOrchestrationViolations } from './check-script-orchestration.mjs';
 
-function fixturePackage(root, script) {
+function fixturePackage(root, script, name = 'check:test') {
   writeFileSync(
     path.join(root, 'package.json'),
     JSON.stringify({
-      scripts: { 'verify:test': script },
+      scripts: { [name]: script },
     }),
   );
   mkdirSync(path.join(root, 'scripts'));
 }
 
-test('passes a shared-orchestrator-only fixture', () => {
-  const root = mkdtempSync(path.join(tmpdir(), 'orchestration-pass-'));
+function withTempRoot(prefix, run) {
+  const root = mkdtempSync(path.join(tmpdir(), prefix));
   try {
+    run(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function assertGatedScriptDetected(root, scriptPath, source) {
+  fixturePackage(root, `node ${scriptPath}`);
+  writeFileSync(path.join(root, scriptPath), source);
+  assert.ok(findOrchestrationViolations(root).length > 0);
+}
+
+test('passes a shared-orchestrator-only fixture', () => {
+  withTempRoot('orchestration-pass-', (root) => {
     fixturePackage(root, 'node scripts/verify-test.mjs');
     writeFileSync(
       path.join(root, 'scripts', 'verify-test.mjs'),
       "import './script-orchestrator.mjs';\n",
     );
     assert.deepEqual(findOrchestrationViolations(root), []);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+  });
 });
 
 test('falsifies direct child_process orchestration', () => {
-  const root = mkdtempSync(path.join(tmpdir(), 'orchestration-fail-'));
-  try {
-    fixturePackage(root, 'node scripts/verify-test.mjs');
-    writeFileSync(
-      path.join(root, 'scripts', 'verify-test.mjs'),
+  withTempRoot('orchestration-fail-', (root) => {
+    assertGatedScriptDetected(
+      root,
+      'scripts/verify-test.mjs',
       "import { spawn } from 'node:child_process';\nspawn('npm');\n",
     );
-    assert.ok(findOrchestrationViolations(root).length > 0);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+  });
+});
+
+test('falsifies execFileSync in a gated script', () => {
+  withTempRoot('orchestration-execfile-', (root) => {
+    assertGatedScriptDetected(
+      root,
+      'scripts/check-test.mjs',
+      "import { execFileSync } from 'node:child_process';\nexecFileSync('npm');\n",
+    );
+  });
+});
+
+test('falsifies direct process orchestration in app and package gates', () => {
+  withTempRoot('orchestration-workspaces-', (root) => {
+    fixturePackage(root, 'node scripts/root-check.mjs');
+    for (const workspace of ['apps/sample-app', 'packages/sample-package']) {
+      const directory = path.join(root, workspace);
+      mkdirSync(path.join(directory, 'scripts'), { recursive: true });
+      writeFileSync(
+        path.join(directory, 'package.json'),
+        JSON.stringify({
+          name: workspace.replaceAll('/', '-'),
+          scripts: { 'check:workspace': 'node scripts/check-workspace.mjs' },
+        }),
+      );
+      writeFileSync(
+        path.join(directory, 'scripts', 'check-workspace.mjs'),
+        "import { spawn } from 'node:child_process';\nspawn('npm');\n",
+      );
+    }
+
+    const violations = findOrchestrationViolations(root);
+    assert.ok(violations.some((entry) => entry.includes('apps/sample-app')));
+    assert.ok(
+      violations.some((entry) => entry.includes('packages/sample-package')),
+    );
+  });
 });
 
 test('falsifies a shell-chained verify package script', () => {
-  const root = mkdtempSync(path.join(tmpdir(), 'orchestration-chain-'));
-  try {
-    fixturePackage(root, 'node scripts/a.mjs && node scripts/b.mjs');
+  withTempRoot('orchestration-chain-', (root) => {
+    fixturePackage(
+      root,
+      'node scripts/a.mjs && node scripts/b.mjs',
+      'verify:test',
+    );
     assert.ok(
       findOrchestrationViolations(root).some((entry) =>
-        entry.includes('shell-chained verify script'),
+        entry.includes('shell-chained verification script'),
       ),
     );
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+  });
 });

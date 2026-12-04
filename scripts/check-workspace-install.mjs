@@ -2,66 +2,102 @@
 // temp copy of the repo (no node_modules, no dist, no .git). Catches missing
 // workspace deps like @career-hub/ui before they hit a deploy.
 // Usage: node scripts/check-workspace-install.mjs [app-name]
-import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const APP = process.argv[2] ?? 'job-tracker';
-const APP_DIR = path.join(ROOT, 'apps', APP);
+import {
+  formatJobResult,
+  isMainModule,
+  LONG_RUNNING_JOB_TIMEOUT_MS,
+  runPipeline,
+} from './script-orchestrator.mjs';
 
-if (!existsSync(APP_DIR)) {
-  console.error(`Unknown app workspace: ${APP}`);
-  process.exit(1);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+export function createWorkspaceInstallJobs(tmp, app) {
+  const common = {
+    cwd: tmp,
+    scope: `apps/${app}`,
+    shell: true,
+    streamOutput: true,
+    timeoutMs: LONG_RUNNING_JOB_TIMEOUT_MS,
+  };
+  return [
+    {
+      ...common,
+      name: 'workspace install',
+      argv: [
+        'npm',
+        'install',
+        '--workspace',
+        app,
+        '--include-workspace-root=false',
+        '--no-audit',
+        '--no-fund',
+      ],
+    },
+    {
+      ...common,
+      name: 'workspace build',
+      argv: ['npm', 'run', 'build', '--workspace', app],
+    },
+  ];
 }
 
-const tmp = mkdtempSync(path.join(tmpdir(), 'career-hub-vercel-'));
-console.log(`Clean-copy install check for "${APP}" in ${tmp}`);
+async function runWorkspaceInstall(tmp, app, executePipeline) {
+  await executePipeline(createWorkspaceInstallJobs(tmp, app), {
+    onStart: (job) => console.log(`> ${job.scope} | ${job.name}`),
+    onDone: (result) => console.log(formatJobResult(result)),
+  });
+}
 
-try {
-  // Mirror what Vercel sees: manifests, lockfile, and the workspace sources.
-  cpSync(path.join(ROOT, 'package.json'), path.join(tmp, 'package.json'));
+function copyWorkspaceTree(root, tmp) {
+  cpSync(path.join(root, 'package.json'), path.join(tmp, 'package.json'));
   cpSync(
-    path.join(ROOT, 'package-lock.json'),
+    path.join(root, 'package-lock.json'),
     path.join(tmp, 'package-lock.json'),
   );
-  // The lockfile references every workspace, so mirror all of apps/ -
-  // Vercel checks out the full repo too.
-  cpSync(path.join(ROOT, 'apps'), path.join(tmp, 'apps'), {
+  cpSync(path.join(root, 'apps'), path.join(tmp, 'apps'), {
     recursive: true,
     filter: (src) =>
       !src.includes('node_modules') &&
       !src.includes(`${path.sep}dist${path.sep}`) &&
       !src.includes(`${path.sep}.vercel${path.sep}`),
   });
-  cpSync(path.join(ROOT, 'packages'), path.join(tmp, 'packages'), {
+  cpSync(path.join(root, 'packages'), path.join(tmp, 'packages'), {
     recursive: true,
     filter: (src) =>
       !src.includes('node_modules') &&
       !src.includes(`${path.sep}dist${path.sep}`),
   });
-  // professional-portfolio's vite config reads MDX content from the repo-root
-  // content/ dir at build time - Vercel checks out the full repo, so mirror it.
-  const contentDir = path.join(ROOT, 'content');
+  const contentDir = path.join(root, 'content');
   if (existsSync(contentDir)) {
     cpSync(contentDir, path.join(tmp, 'content'), { recursive: true });
   }
-
-  const npm = (args) =>
-    execFileSync('npm', args, { cwd: tmp, stdio: 'inherit', shell: true });
-
-  npm([
-    'install',
-    '--workspace',
-    APP,
-    '--include-workspace-root=false',
-    '--no-audit',
-    '--no-fund',
-  ]);
-  npm(['run', 'build', '--workspace', APP]);
-  console.log(`Workspace-scoped install + build OK for ${APP}`);
-} finally {
-  rmSync(tmp, { recursive: true, force: true });
 }
+
+export async function runWorkspaceInstallCheck({
+  root = ROOT,
+  app = process.argv[2] ?? 'job-tracker',
+  tempDirectory = tmpdir(),
+  executePipeline = runPipeline,
+} = {}) {
+  const appDir = path.join(root, 'apps', app);
+  if (!existsSync(appDir)) {
+    throw new Error(`Unknown app workspace: ${app}`);
+  }
+
+  const tmp = mkdtempSync(path.join(tempDirectory, 'career-hub-vercel-'));
+  console.log(`Clean-copy install check for "${app}" in ${tmp}`);
+  try {
+    copyWorkspaceTree(root, tmp);
+    await runWorkspaceInstall(tmp, app, executePipeline);
+    console.log(`Workspace-scoped install + build OK for ${app}`);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+if (isMainModule(import.meta.url)) await runWorkspaceInstallCheck();

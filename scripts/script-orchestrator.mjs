@@ -4,8 +4,9 @@ import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { runPlan as schedulePlan } from './script-plan-scheduler.mjs';
 
-export const HARD_CONCURRENT_LIMIT = 8;
+const HARD_CONCURRENT_LIMIT = 8;
 export const DEFAULT_JOB_TIMEOUT_MS = 120_000;
 export const LONG_RUNNING_JOB_TIMEOUT_MS = 600_000;
 
@@ -41,46 +42,63 @@ export function formatJobResult(result) {
   return `${status} ${formatJobLabel(result.job)} (${result.ms}ms)`;
 }
 
-export function runJob(job) {
-  return new Promise((resolve) => {
-    const start = performance.now();
-    if (!Array.isArray(job.argv) || job.argv.length === 0) {
-      resolve({
-        job,
-        code: 1,
-        ms: 0,
-        tail: 'invalid job: argv is required',
-      });
-      return;
-    }
-    const child = spawn(job.argv[0], job.argv.slice(1), {
-      cwd: job.cwd,
-      shell: job.shell ?? false,
-      windowsHide: true,
-    });
-    let tail = '';
-    const capture = (chunk) => {
-      tail = (tail + chunk).slice(-8000);
-      if (job.streamOutput) process.stdout.write(chunk);
-    };
-    child.stdout?.on('data', capture);
-    child.stderr?.on('data', capture);
-    const timeout = setTimeout(
-      () => child.kill(),
-      job.timeoutMs ?? DEFAULT_JOB_TIMEOUT_MS,
-    );
-    const done = (code) => {
-      clearTimeout(timeout);
-      resolve({
-        job,
-        code: code ?? 1,
-        ms: Math.round(performance.now() - start),
-        tail,
-      });
-    };
-    child.on('error', () => done(1));
-    child.on('close', done);
+function captureOutput(chunk, job, output) {
+  output.tail = (output.tail + chunk).slice(-8000);
+  if (job.streamOutput) process.stdout.write(chunk);
+}
+
+function runChild(job, resolve) {
+  const start = performance.now();
+  const child = spawn(job.argv[0], job.argv.slice(1), {
+    cwd: job.cwd,
+    shell: job.shell ?? false,
+    windowsHide: true,
   });
+  const output = { tail: '' };
+  const capture = (chunk) => captureOutput(chunk, job, output);
+  child.stdout?.on('data', capture);
+  child.stderr?.on('data', capture);
+  const timeout = setTimeout(
+    () => child.kill(),
+    job.timeoutMs ?? DEFAULT_JOB_TIMEOUT_MS,
+  );
+  const done = (code) => {
+    clearTimeout(timeout);
+    resolve({
+      job,
+      code: code ?? 1,
+      ms: Math.round(performance.now() - start),
+      tail: output.tail,
+    });
+  };
+  child.on('error', () => done(1));
+  child.on('close', done);
+}
+
+export function runJob(job) {
+  if (!Array.isArray(job.argv) || job.argv.length === 0) {
+    return Promise.resolve({
+      job,
+      code: 1,
+      ms: 0,
+      tail: 'invalid job: argv is required',
+    });
+  }
+  return new Promise((resolve) => {
+    runChild(job, resolve);
+  });
+}
+
+async function executeSequentialJob(job, index, total, options) {
+  const { run, onStart, onDone } = options;
+  onStart?.(job, index, total);
+  const result = await run(job);
+  onDone?.(result, index, total);
+  return result;
+}
+
+function shouldStop(result, keepGoing) {
+  return result.code !== 0 && !keepGoing;
 }
 
 export async function runSequential(
@@ -88,13 +106,11 @@ export async function runSequential(
   { keepGoing = false, run = runJob, onStart, onDone } = {},
 ) {
   const results = [];
-  for (let index = 0; index < jobs.length; index++) {
-    const job = jobs[index];
-    onStart?.(job, index, jobs.length);
-    const result = await run(job);
-    onDone?.(result, index, jobs.length);
+  const options = { run, onStart, onDone };
+  for (const [index, job] of jobs.entries()) {
+    const result = await executeSequentialJob(job, index, jobs.length, options);
     results.push(result);
-    if (result.code !== 0 && !keepGoing) break;
+    if (shouldStop(result, keepGoing)) break;
   }
   return {
     results,
@@ -132,109 +148,10 @@ export async function runParallel(
   };
 }
 
-function validatePlan(jobs) {
-  const indexes = new Map();
-  for (const [index, job] of jobs.entries()) {
-    if (typeof job.id !== 'string' || job.id.length === 0) {
-      throw new Error('Every planned job requires a non-empty id');
-    }
-    if (indexes.has(job.id))
-      throw new Error(`Duplicate planned job id: ${job.id}`);
-    indexes.set(job.id, index);
-  }
-  for (const job of jobs) {
-    for (const dependency of job.dependsOn ?? []) {
-      if (!indexes.has(dependency)) {
-        throw new Error(`Unknown prerequisite "${dependency}" for "${job.id}"`);
-      }
-    }
-  }
-
-  const resolved = new Set();
-  while (resolved.size < jobs.length) {
-    const ready = jobs.filter(
-      (job) =>
-        !resolved.has(job.id) &&
-        (job.dependsOn ?? []).every((dependency) => resolved.has(dependency)),
-    );
-    if (ready.length === 0) {
-      throw new Error('Script plan contains a prerequisite cycle');
-    }
-    for (const job of ready) resolved.add(job.id);
-  }
-  return indexes;
-}
-
-export async function runPlan(
-  jobs,
-  {
-    parallel = false,
-    keepGoing = false,
-    concurrency,
-    run = runJob,
-    onStart,
-    onDone,
-  } = {},
-) {
-  const indexes = validatePlan(jobs);
-  const resultsById = new Map();
-  const pending = new Set(jobs.map((job) => job.id));
-  const active = new Map();
-  const limit = parallel ? resolveConcurrency({ concurrency }) : 1;
-  let stopLaunching = false;
-  while (pending.size > 0 || active.size > 0) {
-    for (const job of jobs) {
-      if (!pending.has(job.id)) continue;
-      const dependencies = job.dependsOn ?? [];
-      if (!dependencies.every((dependency) => resultsById.has(dependency))) {
-        continue;
-      }
-      const failedDependencies = dependencies.filter(
-        (dependency) => resultsById.get(dependency).code !== 0,
-      );
-      if (failedDependencies.length === 0) continue;
-      const result = {
-        job,
-        code: 1,
-        ms: 0,
-        tail: `not run because prerequisite(s) failed: ${failedDependencies.join(', ')}`,
-      };
-      resultsById.set(job.id, result);
-      pending.delete(job.id);
-      onDone?.(result, indexes.get(job.id), jobs.length);
-    }
-
-    while (active.size < limit) {
-      if (stopLaunching) break;
-      const ready = jobs.find(
-        (job) =>
-          pending.has(job.id) &&
-          (job.dependsOn ?? []).every((dependency) =>
-            resultsById.has(dependency),
-          ),
-      );
-      if (!ready) break;
-      pending.delete(ready.id);
-      onStart?.(ready, indexes.get(ready.id), jobs.length);
-      const task = run(ready).then((result) => ({ job: ready, result }));
-      active.set(ready.id, task);
-    }
-
-    if (active.size === 0) break;
-    const settled = await Promise.race(active.values());
-    active.delete(settled.job.id);
-    const result = settled.result.job
-      ? settled.result
-      : { ...settled.result, job: settled.job };
-    resultsById.set(settled.job.id, result);
-    onDone?.(result, indexes.get(settled.job.id), jobs.length);
-    if (result.code !== 0 && !keepGoing) stopLaunching = true;
-  }
-  const results = jobs
-    .map((job) => resultsById.get(job.id))
-    .filter((result) => result !== undefined);
-  return {
-    results,
-    failed: results.filter((result) => result.code !== 0).length,
-  };
+export function runPlan(jobs, options = {}) {
+  return schedulePlan(jobs, {
+    ...options,
+    runJob,
+    resolveConcurrency,
+  });
 }

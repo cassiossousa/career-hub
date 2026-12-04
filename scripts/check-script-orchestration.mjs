@@ -23,9 +23,8 @@ function scriptFiles(directory) {
   });
 }
 
-export function findOrchestrationViolations(root = ROOT) {
+function findDirectSpawnViolations(root, scriptsDirectory) {
   const violations = [];
-  const scriptsDirectory = path.join(root, 'scripts');
   for (const file of scriptFiles(scriptsDirectory)) {
     const relative = path.relative(root, file).replaceAll('\\', '/');
     if (ALLOWED.has(relative)) continue;
@@ -36,15 +35,28 @@ export function findOrchestrationViolations(root = ROOT) {
       violations.push(`${relative}: direct child process orchestration`);
     }
   }
+  return violations;
+}
+
+function findShellChainViolations(root) {
   const packageJson = JSON.parse(
     readFileSync(path.join(root, 'package.json'), 'utf8'),
   );
+  const violations = [];
   for (const [name, command] of Object.entries(packageJson.scripts ?? {})) {
     if (/^(?:verify):/.test(name) && command.includes('&&')) {
       violations.push(`package.json:${name}: shell-chained verify script`);
     }
   }
-  return violations.toSorted();
+  return violations;
+}
+
+export function findOrchestrationViolations(root = ROOT) {
+  const scriptsDirectory = path.join(root, 'scripts');
+  return [
+    ...findDirectSpawnViolations(root, scriptsDirectory),
+    ...findShellChainViolations(root),
+  ].toSorted();
 }
 
 export function assertNoOrchestrationViolations(root = ROOT) {

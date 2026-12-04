@@ -13,6 +13,12 @@ import {
 
 const TARGET = 'scripts/foo.mjs';
 const ALLOWLIST_FILE = '.regression-gate-allowlist.json';
+const FILE_X = 'scripts/x.mjs';
+const FILE_Y = 'scripts/y.mjs';
+const INVALID_JSON_ERROR = `${ALLOWLIST_FILE}: invalid JSON`;
+const NON_ARRAY_ERROR = `${ALLOWLIST_FILE}: must be a JSON array`;
+const DIFF_COVERAGE_SCOPE = 'diff-coverage';
+const TEST_MAPPING_SCOPE = 'test-mapping';
 
 function withRoot(fn) {
   const root = mkdtempSync(path.join(tmpdir(), 'allowlist-'));
@@ -41,22 +47,22 @@ test('parseAllowlist reads and trims valid entries', () => {
     writeFileSync(
       path.join(root, ALLOWLIST_FILE),
       JSON.stringify([
-        { path: ' scripts/x.mjs ', reason: ' because ' },
+        { path: ` ${FILE_X} `, reason: ' because ' },
         {
-          path: 'scripts/y.mjs',
-          reason: 'coverage is unavailable',
-          scope: 'diff-coverage',
+          path: FILE_Y,
+          reason: 'coverage unavailable',
+          scope: DIFF_COVERAGE_SCOPE,
         },
       ]),
     );
     const { entries, errors } = parseAllowlist(root);
     assert.deepEqual(errors, []);
     assert.deepEqual(entries, [
-      { path: 'scripts/x.mjs', reason: 'because' },
+      { path: FILE_X, reason: 'because' },
       {
-        path: 'scripts/y.mjs',
-        reason: 'coverage is unavailable',
-        scope: 'diff-coverage',
+        path: FILE_Y,
+        reason: 'coverage unavailable',
+        scope: DIFF_COVERAGE_SCOPE,
       },
     ]);
   });
@@ -66,21 +72,30 @@ test('scoped entries apply only to their gate while unscoped entries stay shared
   const diffCoverage = {
     path: TARGET,
     reason: 'no coverage artifact',
-    scope: 'diff-coverage',
+    scope: DIFF_COVERAGE_SCOPE,
   };
   const testMapping = {
     path: TARGET,
     reason: 'no mapped spec',
-    scope: 'test-mapping',
+    scope: TEST_MAPPING_SCOPE,
   };
   const unscoped = { path: TARGET, reason: 'shared exception' };
 
-  assert.equal(allowlistEntryAppliesTo(diffCoverage, 'diff-coverage'), true);
-  assert.equal(allowlistEntryAppliesTo(diffCoverage, 'test-mapping'), false);
-  assert.equal(allowlistEntryAppliesTo(testMapping, 'diff-coverage'), false);
-  assert.equal(allowlistEntryAppliesTo(testMapping, 'test-mapping'), true);
-  assert.equal(allowlistEntryAppliesTo(unscoped, 'diff-coverage'), true);
-  assert.equal(allowlistEntryAppliesTo(unscoped, 'test-mapping'), true);
+  assert.equal(
+    allowlistEntryAppliesTo(diffCoverage, DIFF_COVERAGE_SCOPE),
+    true,
+  );
+  assert.equal(
+    allowlistEntryAppliesTo(diffCoverage, TEST_MAPPING_SCOPE),
+    false,
+  );
+  assert.equal(
+    allowlistEntryAppliesTo(testMapping, DIFF_COVERAGE_SCOPE),
+    false,
+  );
+  assert.equal(allowlistEntryAppliesTo(testMapping, TEST_MAPPING_SCOPE), true);
+  assert.equal(allowlistEntryAppliesTo(unscoped, DIFF_COVERAGE_SCOPE), true);
+  assert.equal(allowlistEntryAppliesTo(unscoped, TEST_MAPPING_SCOPE), true);
 });
 
 test('parseAllowlist rejects malformed scopes', () => {
@@ -102,13 +117,9 @@ test('parseAllowlist rejects invalid JSON and non-array roots', () => {
   withRoot((root) => {
     const file = path.join(root, ALLOWLIST_FILE);
     writeFileSync(file, '{not json');
-    assert.deepEqual(parseAllowlist(root).errors, [
-      '.regression-gate-allowlist.json: invalid JSON',
-    ]);
+    assert.deepEqual(parseAllowlist(root).errors, [INVALID_JSON_ERROR]);
     writeFileSync(file, '{"a":1}');
-    assert.deepEqual(parseAllowlist(root).errors, [
-      '.regression-gate-allowlist.json: must be a JSON array',
-    ]);
+    assert.deepEqual(parseAllowlist(root).errors, [NON_ARRAY_ERROR]);
   });
 });
 

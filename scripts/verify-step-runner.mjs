@@ -21,20 +21,22 @@ const NESTED_PARALLEL_SCRIPTS = new Set([
 ]);
 const LONG_RUNNING_SCRIPTS = new Set(['test:scripts', 'test:cov']);
 
-export function forwardedScriptFlags(
-  step,
-  { keepGoing = false, parallel = false } = {},
-) {
-  if (
-    !NESTED_PARALLEL_SCRIPTS.has(step.name) ||
-    step.args.includes('--workspace')
-  ) {
-    return [];
-  }
+function supportsNestedFanOut(step) {
+  return (
+    NESTED_PARALLEL_SCRIPTS.has(step.name) && !step.args.includes('--workspace')
+  );
+}
+
+function selectedFlags({ keepGoing = false, parallel = false } = {}) {
   const flags = [];
   if (keepGoing) flags.push('--keep-going');
   if (parallel) flags.push('--parallel');
   return flags;
+}
+
+export function forwardedScriptFlags(step, options = {}) {
+  if (!supportsNestedFanOut(step)) return [];
+  return selectedFlags(options);
 }
 
 export function npmScriptArgs(step, options = {}) {

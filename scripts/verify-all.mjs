@@ -25,25 +25,32 @@ export {
   VERIFY_SUITES,
 };
 
+function removeOption(rest, option, count = 1) {
+  const index = rest.indexOf(option);
+  return index === -1 ? [] : rest.splice(index, count);
+}
+
+function argumentError(rest, suite) {
+  if (rest.length > 0) {
+    return `unknown argument(s): ${rest.join(', ')}`;
+  }
+  if (!(suite in VERIFY_SUITES)) {
+    return `unknown suite "${suite}" (expected: ${Object.keys(VERIFY_SUITES).join(', ')})`;
+  }
+  return null;
+}
+
 export function parseArgs(argv) {
   const keepGoing = argv.includes('--keep-going');
   const parallel = argv.includes('--parallel');
-  const suiteIndex = argv.indexOf('--suite');
-  let suite = 'all';
   const rest = [...argv];
-  if (suiteIndex !== -1) suite = rest.splice(suiteIndex, 2)[1] ?? '';
+  const suiteOption = removeOption(rest, '--suite', 2);
+  const suite = suiteOption.length === 0 ? 'all' : (suiteOption[1] ?? '');
   for (const flag of ['--keep-going', '--parallel']) {
-    const index = rest.indexOf(flag);
-    if (index !== -1) rest.splice(index, 1);
+    removeOption(rest, flag);
   }
-  if (rest.length > 0) {
-    return { error: `unknown argument(s): ${rest.join(', ')}` };
-  }
-  if (!(suite in VERIFY_SUITES)) {
-    return {
-      error: `unknown suite "${suite}" (expected: ${Object.keys(VERIFY_SUITES).join(', ')})`,
-    };
-  }
+  const error = argumentError(rest, suite);
+  if (error !== null) return { error };
   return parallel ? { keepGoing, parallel, suite } : { keepGoing, suite };
 }
 
@@ -57,7 +64,9 @@ function countFailed(results) {
 
 function formatStepLine(result) {
   const status = isFailure(result) ? 'FAIL' : 'ok  ';
-  const lines = [`${status} ${stepLabel(result.step)} (${result.ms}ms)`];
+  const lines = [
+    `${status} ${stepLabel(result.step ?? result.job)} (${result.ms}ms)`,
+  ];
   if (isFailure(result)) {
     const tail = result.tail.trim().split('\n').slice(-15).join('\n');
     if (tail) lines.push(tail);
@@ -67,14 +76,20 @@ function formatStepLine(result) {
 
 export function formatSummary(results, { keepGoing = false, total } = {}) {
   const failed = countFailed(results);
-  if (failed === 0) {
-    return keepGoing
-      ? `all ${results.length} step(s) passed`
-      : 'verify:all passed';
-  }
+  if (failed === 0) return successSummary(results, keepGoing);
   const skipped = keepGoing
     ? 0
     : Math.max(0, (total ?? results.length) - results.length);
+  return failureSummary(failed, skipped);
+}
+
+function successSummary(results, keepGoing) {
+  return keepGoing
+    ? `all ${results.length} step(s) passed`
+    : 'verify:all passed';
+}
+
+function failureSummary(failed, skipped) {
   const suffix = skipped > 0 ? ` (${skipped} step(s) not run)` : '';
   return `${failed} step(s) failed${suffix}`;
 }

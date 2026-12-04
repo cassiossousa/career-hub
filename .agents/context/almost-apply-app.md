@@ -1,7 +1,7 @@
 ---
 area: almost-apply-app
 paths: apps/almost-apply/
-last-reviewed: 7ac48defa582b61ddbb03611389b1f0ecf49a2ad
+last-reviewed: 3cecf3f791283e708716e5f11ccdf568f125afda
 ---
 
 # apps/almost-apply
@@ -19,6 +19,11 @@ Browser extension (WXT + React + TS, MV3 - Chrome AND Firefox build targets via 
 - `src/fill/` - pure DOM shared by drivers: `fields.ts` extraction, `slots.ts` EN+pt-BR canonical-slot matching (`rules.json` = byte-mirrored `domain/apply_slot_rules.json` via `scripts/sync-slot-rules.mjs`), `actions.ts` safe fill actions, `navigation.ts` wizard walker (`findNextButton`), `answers.ts` `fillFields` per-field resolve+fill+report, `normalize.ts`.
 - `src/messaging/` - `client.ts` (`send` runtime-message helper), `report.ts` (`reportFill` `aa:report` sender shared by drivers).
 - `src/testkit/` - `specHelpers.ts` + `fakeIdentity.ts` shared fixtures.
+
+## Board scaffolder
+
+- `npm run new-board -- <kebab-name> [--root <appDir>] [--dry-run]` invokes `scripts/new-board.mjs`. It plans/writes an inert driver, spec, and content-script entrypoint, and edits the boundary registry and dispatcher. Anchors are checked so source-shape drift fails instead of silently patching the wrong code.
+- The scaffold intentionally starts with no allowed hosts, an empty path pattern, and no submit-boundary spec; its entrypoint host and DOM spec are placeholders. Inspect the real board DOM and configure host/path/boundary/mocks before enabling the driver. This keeps a generated board from filling anything by default.
 
 ## Invariants
 

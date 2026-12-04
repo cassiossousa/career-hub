@@ -9,6 +9,8 @@ import test from 'node:test';
 import { makeTmpRoot, runRepoScript, runScript } from './spec-helpers.mjs';
 
 const SCRIPT = 'apps/almost-apply/scripts/new-board.mjs';
+const BOARD_NAME = 'acme-board';
+const BOARD_DRIVER = 'runAcmeBoardFill';
 
 // Minimal mirrors of the real splice targets: the generator fails loudly
 // when an anchor is missing, so fixtures must carry the exact strings.
@@ -59,24 +61,24 @@ function expectNewBoardFailure(root, args, stderrPattern) {
 
 test('scaffolds driver, spec, entrypoint and wires boundary + dispatcher', () => {
   withFixture(fixtureApp(), (root) => {
-    const result = runNewBoard(root, ['acme-board']);
+    const result = runNewBoard(root, [BOARD_NAME]);
     assert.equal(result.status, 0, result.stderr);
 
-    const driverPath = path.join(root, 'src/boards/acme-board/driver.ts');
-    const specPath = path.join(root, 'src/boards/acme-board/driver.spec.ts');
-    const entryPath = path.join(root, 'entrypoints/acme-board.content.ts');
+    const driverPath = path.join(root, `src/boards/${BOARD_NAME}/driver.ts`);
+    const specPath = path.join(root, `src/boards/${BOARD_NAME}/driver.spec.ts`);
+    const entryPath = path.join(root, `entrypoints/${BOARD_NAME}.content.ts`);
     for (const p of [driverPath, specPath, entryPath]) {
       assert.ok(existsSync(p), `missing ${p}`);
     }
 
     const driver = readFileSync(driverPath, 'utf8');
-    assert.match(driver, /export async function runAcmeBoardFill\(/);
+    assert.ok(driver.includes(`export async function ${BOARD_DRIVER}(`));
     assert.match(driver, /authorizePageFill/);
     assert.match(driver, /NEVER click submit-like controls/);
 
     const spec = readFileSync(specPath, 'utf8');
-    assert.match(spec, /runAcmeBoardFill/);
-    assert.match(spec, /siteEntryFor\('acme-board'\)/);
+    assert.ok(spec.includes(BOARD_DRIVER));
+    assert.ok(spec.includes(`siteEntryFor('${BOARD_NAME}')`));
 
     const entry = readFileSync(entryPath, 'utf8');
     assert.match(entry, /defineContentScript/);
@@ -90,8 +92,8 @@ test('scaffolds driver, spec, entrypoint and wires boundary + dispatcher', () =>
       boundary,
       /SiteDriverId = 'solides' \| 'greenhouse' \| 'acme-board'/,
     );
-    assert.match(boundary, /siteId: 'acme-board'/);
-    assert.match(boundary, /driver: 'acme-board'/);
+    assert.ok(boundary.includes(`siteId: '${BOARD_NAME}'`));
+    assert.ok(boundary.includes(`driver: '${BOARD_NAME}'`));
     // Inert until real inspection: no hosts, null spec.
     assert.match(boundary, /hosts: \[\]/);
     assert.match(boundary, /defaultSpec: null/);
@@ -100,12 +102,13 @@ test('scaffolds driver, spec, entrypoint and wires boundary + dispatcher', () =>
       path.join(root, 'src/boards/runBoundedFill.ts'),
       'utf8',
     );
-    assert.match(
-      dispatcher,
-      /import \{ runAcmeBoardFill \} from '\.\/acme-board\/driver';/,
+    assert.ok(
+      dispatcher.includes(
+        `import { ${BOARD_DRIVER} } from './${BOARD_NAME}/driver';`,
+      ),
     );
     // Kebab siteIds must be quoted - bare `acme-board:` is a syntax error.
-    assert.match(dispatcher, /'acme-board': runAcmeBoardFill,/);
+    assert.ok(dispatcher.includes(`'${BOARD_NAME}': ${BOARD_DRIVER},`));
   });
 });
 
@@ -133,9 +136,11 @@ test('rejects non-kebab names', () => {
 
 test('fails when the board dir or entrypoint already exists', () => {
   withFixture(
-    fixtureApp({ 'src/boards/acme-board/driver.ts': 'existing\n' }),
+    fixtureApp({
+      [`src/boards/${BOARD_NAME}/driver.ts`]: 'existing\n',
+    }),
     (root) => {
-      expectNewBoardFailure(root, ['acme-board'], /already exists/);
+      expectNewBoardFailure(root, [BOARD_NAME], /already exists/);
     },
   );
 });
@@ -145,11 +150,11 @@ test('fails when the siteId is already registered', () => {
     fixtureApp({
       'src/boards/boundary.ts': BOUNDARY_FIXTURE.replace(
         "'solides' | 'greenhouse'",
-        "'solides' | 'greenhouse' | 'acme-board'",
+        `'solides' | 'greenhouse' | '${BOARD_NAME}'`,
       ),
     }),
     (root) => {
-      expectNewBoardFailure(root, ['acme-board'], /already registered/);
+      expectNewBoardFailure(root, [BOARD_NAME], /already registered/);
     },
   );
 });
@@ -163,7 +168,7 @@ test('fails loudly when a splice anchor is missing', () => {
       // spliceDriverImport throws before the record splice is reached.
       expectNewBoardFailure(
         root,
-        ['acme-board'],
+        [BOARD_NAME],
         /no driver import block|anchor not found/,
       );
     },
@@ -182,12 +187,12 @@ const anotherDrivers = {
     (root) => {
       expectNewBoardFailure(
         root,
-        ['acme-board'],
+        [BOARD_NAME],
         /ambiguous anchor for DRIVERS record/,
       );
-      assert.ok(!existsSync(path.join(root, 'src/boards/acme-board')));
+      assert.ok(!existsSync(path.join(root, `src/boards/${BOARD_NAME}`)));
       assert.ok(
-        !existsSync(path.join(root, 'entrypoints/acme-board.content.ts')),
+        !existsSync(path.join(root, `entrypoints/${BOARD_NAME}.content.ts`)),
       );
     },
   );
@@ -195,12 +200,12 @@ const anotherDrivers = {
 
 test('--dry-run reports writes without touching the tree', () => {
   withFixture(fixtureApp(), (root) => {
-    const result = runNewBoard(root, ['acme-board', '--dry-run']);
+    const result = runNewBoard(root, [BOARD_NAME, '--dry-run']);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /would write/);
     assert.match(result.stdout, /would edit/);
     assert.ok(
-      !existsSync(path.join(root, 'src/boards/acme-board')),
+      !existsSync(path.join(root, `src/boards/${BOARD_NAME}`)),
       'dry-run must not create files',
     );
   });
@@ -222,7 +227,8 @@ test('driver import lands in sorted position among ./<board>/driver imports', ()
 });
 
 test('dry-run against the real app root resolves anchors', () => {
-  const result = runRepoScript(SCRIPT, ['acme-board', '--dry-run']);
+  const result = runRepoScript(SCRIPT, [BOARD_NAME, '--dry-run']);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /would write .*acme-board/);
+  const output = result.stdout.replaceAll('\\', '/');
+  assert.ok(output.includes(`/src/boards/${BOARD_NAME}/driver.ts`));
 });

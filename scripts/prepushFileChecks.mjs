@@ -67,7 +67,7 @@ function workspaceScope(file) {
   return 'repo-wide';
 }
 
-function jobsForTool(tool, toolFiles, tools, root, scope) {
+function jobsForTool({ tool, toolFiles, tools, root, scope }) {
   const { bin, checkArgs } = tools[tool];
   const cwd = scope === 'repo-wide' ? root : path.join(root, scope);
   return chunkFiles(toolFiles).map((chunk) => {
@@ -103,6 +103,6 @@ export function planFileChecks(files, root = ROOT) {
   }
   return [...grouped].flatMap(([key, toolFiles]) => {
     const [scope, tool] = key.split('\0');
-    return jobsForTool(tool, toolFiles, tools, root, scope);
+    return jobsForTool({ tool, toolFiles, tools, root, scope });
   });
 }

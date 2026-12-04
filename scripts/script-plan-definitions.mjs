@@ -5,6 +5,27 @@ import { LONG_RUNNING_JOB_TIMEOUT_MS } from './script-orchestrator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NODE = process.execPath;
+const PORTFOLIO_SCOPE = 'apps/professional-portfolio';
+const PORTFOLIO_WORKSPACE = PORTFOLIO_SCOPE.slice('apps/'.length);
+const JOB_TRACKER_SCOPE = 'apps/job-tracker';
+const JOB_TRACKER_WORKSPACE = JOB_TRACKER_SCOPE.slice('apps/'.length);
+const UI_SCOPE = 'packages/ui';
+const UI_WORKSPACE = '@career-hub/ui';
+const I18N_SCOPE = 'packages/i18n';
+const I18N_WORKSPACE = '@career-hub/i18n';
+const ALMOST_APPLY_SCOPE = 'apps/almost-apply';
+const BUILD_SCRIPT = 'build';
+const ARCH_SCRIPT = 'check:arch';
+const TEST_SCRIPT = 'test';
+const COVERAGE_SCRIPT = 'test:cov';
+const E2E_SCRIPT = 'test:e2e';
+const COVERAGE_JOB = 'coverage tests';
+const MUTATION_DIFF_NAME = 'mutation diff';
+const MUTATION_CORE_NAME = 'mutation core';
+const MUTATION_DIFF_SCRIPT = 'scripts/check-mutation-diff.mjs';
+const MUTATION_CORE_SCRIPT = 'scripts/check-mutation-core.mjs';
+const PLAYWRIGHT_CLI = ['@playwright', 'test', 'cli.js'];
+const BUNDLE_BUDGET_SCRIPT = 'scripts/audit-bundle-budget.mjs';
 
 export function npmJob(
   name,
@@ -72,101 +93,71 @@ export const SCRIPT_PLANS = {
     ),
   ],
   build: [
-    npmJob('build', 'apps/professional-portfolio', 'professional-portfolio'),
-    npmJob('build', 'apps/job-tracker', 'job-tracker'),
+    npmJob(BUILD_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE),
+    npmJob(BUILD_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),
   ],
   'check:arch': [
-    npmJob(
-      'check:arch',
-      'apps/professional-portfolio',
-      'professional-portfolio',
-    ),
-    npmJob('check:arch', 'apps/job-tracker', 'job-tracker'),
+    npmJob(ARCH_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE),
+    npmJob(ARCH_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),
   ],
   'check:bundle': [
-    nodeJob(
-      'bundle budget',
-      'apps/professional-portfolio',
-      'scripts/audit-bundle-budget.mjs',
-      ['apps/professional-portfolio'],
-    ),
-    nodeJob(
-      'bundle budget',
-      'apps/job-tracker',
-      'scripts/audit-bundle-budget.mjs',
-      ['apps/job-tracker', '--js-limit-kb', '450'],
-    ),
+    nodeJob('bundle budget', PORTFOLIO_SCOPE, BUNDLE_BUDGET_SCRIPT, [
+      PORTFOLIO_SCOPE,
+    ]),
+    nodeJob('bundle budget', JOB_TRACKER_SCOPE, BUNDLE_BUDGET_SCRIPT, [
+      JOB_TRACKER_SCOPE,
+      '--js-limit-kb',
+      '450',
+    ]),
   ],
   'check:mutate:diff': [
     longRunningJob(
-      nodeJob(
-        'mutation diff',
-        'apps/professional-portfolio',
-        'scripts/check-mutation-diff.mjs',
-        ['apps/professional-portfolio'],
-      ),
+      nodeJob(MUTATION_DIFF_NAME, PORTFOLIO_SCOPE, MUTATION_DIFF_SCRIPT, [
+        PORTFOLIO_SCOPE,
+      ]),
     ),
     longRunningJob(
-      nodeJob(
-        'mutation diff',
-        'apps/job-tracker',
-        'scripts/check-mutation-diff.mjs',
-        ['apps/job-tracker'],
-      ),
+      nodeJob(MUTATION_DIFF_NAME, JOB_TRACKER_SCOPE, MUTATION_DIFF_SCRIPT, [
+        JOB_TRACKER_SCOPE,
+      ]),
     ),
     longRunningJob(
-      nodeJob(
-        'mutation diff',
-        'packages/ui',
-        'scripts/check-mutation-diff.mjs',
-        ['packages/ui'],
-      ),
+      nodeJob(MUTATION_DIFF_NAME, UI_SCOPE, MUTATION_DIFF_SCRIPT, [UI_SCOPE]),
     ),
   ],
   'check:mutate:core': [
     longRunningJob(
-      nodeJob(
-        'mutation core',
-        'apps/professional-portfolio',
-        'scripts/check-mutation-core.mjs',
-        ['apps/professional-portfolio'],
-      ),
+      nodeJob(MUTATION_CORE_NAME, PORTFOLIO_SCOPE, MUTATION_CORE_SCRIPT, [
+        PORTFOLIO_SCOPE,
+      ]),
     ),
     longRunningJob(
-      nodeJob(
-        'mutation core',
-        'apps/job-tracker',
-        'scripts/check-mutation-core.mjs',
-        ['apps/job-tracker'],
-      ),
+      nodeJob(MUTATION_CORE_NAME, JOB_TRACKER_SCOPE, MUTATION_CORE_SCRIPT, [
+        JOB_TRACKER_SCOPE,
+      ]),
     ),
     longRunningJob(
-      nodeJob(
-        'mutation core',
-        'packages/ui',
-        'scripts/check-mutation-core.mjs',
-        ['packages/ui'],
-      ),
+      nodeJob(MUTATION_CORE_NAME, UI_SCOPE, MUTATION_CORE_SCRIPT, [UI_SCOPE]),
     ),
   ],
   test: [
+    longRunningJob(npmJob(TEST_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE)),
     longRunningJob(
-      npmJob('test', 'apps/professional-portfolio', 'professional-portfolio'),
+      npmJob(TEST_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),
     ),
-    longRunningJob(npmJob('test', 'apps/job-tracker', 'job-tracker')),
-    longRunningJob(npmJob('test', 'packages/ui', '@career-hub/ui')),
-    longRunningJob(npmJob('test', 'packages/i18n', '@career-hub/i18n')),
-    longRunningJob(npmJob('test', 'apps/almost-apply', 'almost-apply')),
+    longRunningJob(npmJob(TEST_SCRIPT, UI_SCOPE, UI_WORKSPACE)),
+    longRunningJob(npmJob(TEST_SCRIPT, I18N_SCOPE, I18N_WORKSPACE)),
+    longRunningJob(npmJob(TEST_SCRIPT, ALMOST_APPLY_SCOPE, 'almost-apply')),
   ],
-  'test:cov': [
+  [COVERAGE_SCRIPT]: [
     longRunningJob(
       toolJob(
-        'coverage tests',
-        'apps/professional-portfolio',
+        COVERAGE_JOB,
+        PORTFOLIO_SCOPE,
         ['jest', 'bin', 'jest.js'],
         [
           '--config',
-          'apps/professional-portfolio/jest.config.cjs',
+          `${PORTFOLIO_SCOPE}/jest.config.cjs`,
           '--coverage',
           '--runInBand',
         ],
@@ -174,48 +165,41 @@ export const SCRIPT_PLANS = {
     ),
     longRunningJob(
       toolJob(
-        'coverage tests',
-        'apps/job-tracker',
+        COVERAGE_JOB,
+        JOB_TRACKER_SCOPE,
         ['jest', 'bin', 'jest.js'],
         [
           '--config',
-          'apps/job-tracker/jest.config.cjs',
+          `${JOB_TRACKER_SCOPE}/jest.config.cjs`,
           '--coverage',
           '--runInBand',
         ],
       ),
     ),
   ],
-  'test:e2e': [
-    npmJob('build', 'apps/almost-apply', 'almost-apply'),
+  [E2E_SCRIPT]: [
+    npmJob(BUILD_SCRIPT, ALMOST_APPLY_SCOPE, 'almost-apply'),
     longRunningJob(
-      toolJob(
-        'e2e portfolio',
-        'apps/professional-portfolio',
-        ['@playwright', 'test', 'cli.js'],
-        [
-          'test',
-          '--config',
-          'apps/professional-portfolio/playwright.config.ts',
-        ],
-      ),
+      toolJob('e2e portfolio', PORTFOLIO_SCOPE, PLAYWRIGHT_CLI, [
+        'test',
+        '--config',
+        'apps/professional-portfolio/playwright.config.ts',
+      ]),
     ),
     longRunningJob(
-      toolJob(
-        'e2e job-tracker',
-        'apps/job-tracker',
-        ['@playwright', 'test', 'cli.js'],
-        ['test', '--config', 'apps/job-tracker/playwright.config.ts'],
-      ),
+      toolJob('e2e job-tracker', JOB_TRACKER_SCOPE, PLAYWRIGHT_CLI, [
+        'test',
+        '--config',
+        'apps/job-tracker/playwright.config.ts',
+      ]),
     ),
     {
       ...longRunningJob(
-        toolJob(
-          'e2e almost-apply',
-          'apps/almost-apply',
-          ['@playwright', 'test', 'cli.js'],
-          ['test', '--config', 'apps/almost-apply/playwright.config.ts'],
-        ),
+        toolJob('e2e almost-apply', ALMOST_APPLY_SCOPE, PLAYWRIGHT_CLI, [
+          'test',
+          '--config',
+          'apps/almost-apply/playwright.config.ts',
+        ]),
       ),
       dependsOn: ['apps/almost-apply:build'],
     },

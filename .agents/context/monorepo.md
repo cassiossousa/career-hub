@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ docs/ .agents/ .devin/
-last-reviewed: 181c410094c3558faf49c660ffdd8d87148a9f30
+last-reviewed: 3cecf3f791283e708716e5f11ccdf568f125afda
 ---
 
 # Monorepo root
@@ -10,7 +10,7 @@ last-reviewed: 181c410094c3558faf49c660ffdd8d87148a9f30
 
 npm workspaces (`apps/*`, `packages/*` - five workspaces: three apps incl. the `apps/almost-apply` browser extension added in `3f56e08`, plus `packages/ui` and `packages/i18n`, the latter extracted from ui in the working tree), Node >= 22.12 (`.nvmrc` = 24), npm 11.x (`packageManager` field). Root `package.json` scripts orchestrate every gate; each workspace declares only the deps its own build/tests touch. The sibling repo `job-tracker-api` is the backend - the frontends consume its committed `openapi.json` via codegen (job-tracker) or hand-typed fetches (portfolio).
 
-Root script orchestration uses `scripts/script-orchestrator.mjs`: suites remain sequential by default, while `--parallel` opts into bounded dynamic scheduling with a hard concurrency cap. Plans declare prerequisites, so dependent work waits for its inputs without blocking unrelated jobs; bundle checks wait for builds, diff-coverage waits for coverage jobs, and Almost Apply E2E waits only for its build. `scripts/verify-step-runner.mjs` cascades parallel and keep-going flags only to approved nested fan-outs, and CI opts into parallel mode for verification, mutation checks, and E2E. Jobs time out after two minutes by default; `test:scripts` and `test:cov` receive ten minutes. Pre-push file checks are grouped by repository/app/package scope and report timing and scope per partial; repo-wide gates run under the same parallel runner. `check:orchestration` rejects unapproved direct script-process orchestration and shell-chained `verify:*` package scripts.
+Root script orchestration is split across `scripts/script-plan-definitions.mjs` (job plans), `scripts/script-orchestrator.mjs` (child-process runner and concurrency limits), and `scripts/script-plan-scheduler.mjs` (dependency validation and scheduling). Suites remain sequential by default; `--parallel` opts into bounded scheduling with a hard concurrency cap. Plans declare prerequisites, so dependent work waits for its inputs without blocking unrelated jobs; bundle checks wait for builds, diff-coverage waits for coverage jobs, and Almost Apply E2E waits only for its build. `scripts/verify-step-runner.mjs` cascades parallel and keep-going flags only to approved nested fan-outs, and CI opts into parallel mode for verification, mutation checks, and E2E. Jobs time out after two minutes by default; `test:scripts` and `test:cov` receive ten minutes. Pre-push file checks are grouped by repository/app/package scope and report timing and scope per partial; repo-wide gates run under the same parallel runner. `check:orchestration` rejects unapproved direct script-process orchestration and shell-chained `verify:*` package scripts.
 
 ## Gate tiers (order matters)
 

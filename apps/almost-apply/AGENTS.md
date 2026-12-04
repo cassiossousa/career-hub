@@ -36,6 +36,7 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 
 ## Commands
 
+- `npm run new-board --workspace almost-apply -- <kebab-name> [--dry-run]` - scaffold an inert board slice.
 - `npm run dev:firefox --workspace almost-apply` - WXT dev.
 - `npm run build:firefox --workspace almost-apply` - production build to `.output/firefox-mv3` (gitignored, with `.wxt/`).
 - `npm run compile --workspace almost-apply` - `tsc --noEmit`.

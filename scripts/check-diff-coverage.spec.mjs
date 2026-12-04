@@ -20,6 +20,7 @@ import { makeTmpRoot, writeTree } from './spec-helpers.mjs';
 
 const A_TS = 'apps/demo/src/a.ts';
 const GATE_MJS = 'scripts/gate.mjs';
+const TEST_UTILS_PATH = 'apps/job-tracker/src/test/TestUtils.tsx';
 
 const hitSets = (exec, covered) => ({
   exec: new Set(exec),
@@ -82,19 +83,17 @@ test('evaluate skips files that are not targets', () => {
 
 test('allowlist identifies only the exact matching no-data path', () => {
   const noData = [
-    'apps/job-tracker/src/test/TestUtils.tsx',
+    TEST_UTILS_PATH,
     'apps/job-tracker/src/test/OtherTestHelper.tsx',
   ];
   const entries = [
     {
-      path: 'apps/job-tracker/src/test/TestUtils.tsx',
+      path: TEST_UTILS_PATH,
       reason: 'Jest excludes src/test from coverage collection.',
       scope: 'diff-coverage',
     },
   ];
-  assert.deepEqual(allowlistedNoData(noData, entries), [
-    'apps/job-tracker/src/test/TestUtils.tsx',
-  ]);
+  assert.deepEqual(allowlistedNoData(noData, entries), [TEST_UTILS_PATH]);
 });
 
 test('v8FileHits marks lines inside ran ranges covered', () => {

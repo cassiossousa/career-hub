@@ -15,9 +15,7 @@ const EXPORT_X = 'export const x = 1;\n';
 const EXPORT_V1 = 'export const v1 = 1;\n';
 const EXPORT_W = 'export const w = 1;\n';
 
-// Repo where origin/main points at v1 and HEAD holds v2, so
-// `origin/main...HEAD` sees exactly the v2 files. Extra uncommitted writes
-// afterwards exercise the working-tree half of the changed set.
+// origin/main is v1 and HEAD is v2; later writes test the working-tree diff.
 function makeRepo(v1Files, v2Files = {}) {
   const root = makeTmpRoot('new-code-tests-', v1Files);
   git(root, ['init', '-qb', 'main']);
@@ -224,8 +222,7 @@ test('a same-stem spec in another dir still covers via the stem fallback', () =>
       'apps/demo/src/other/widget.spec.ts': REAL_SPEC,
     },
   );
-  // widget.spec.ts has a real assertion and a matching stem, so the
-  // same-stem rule covers it - the import graph is additive, not a veto.
+  // A real same-stem spec is a valid fallback without an import.
   const result = runScript(root, SCRIPT);
   assert.equal(result.status, 0, result.stderr);
 });

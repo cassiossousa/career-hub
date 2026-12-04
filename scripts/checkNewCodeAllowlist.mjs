@@ -50,20 +50,25 @@ function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim() !== '';
 }
 
+function isRecord(item) {
+  return item !== null && typeof item === 'object';
+}
+
+function scopeError(scope, index) {
+  if (scope === undefined || ALLOWLIST_SCOPES.includes(scope)) return null;
+  return `${ALLOWLIST_NAME}: entry ${index} has invalid "scope" (expected "diff-coverage" or "test-mapping")`;
+}
+
 function allowlistEntry(item, index) {
-  if (item === null || typeof item !== 'object') {
+  if (!isRecord(item)) return { error: allowlistEntryError(index) };
+  if (!isNonEmptyString(item.path) || !isNonEmptyString(item.reason)) {
     return { error: allowlistEntryError(index) };
   }
+  const invalidScope = scopeError(item.scope, index);
+  if (invalidScope !== null) return { error: invalidScope };
+
   const entryPath = item.path;
   const reason = item.reason;
-  if (!isNonEmptyString(entryPath) || !isNonEmptyString(reason)) {
-    return { error: allowlistEntryError(index) };
-  }
-  if (item.scope !== undefined && !ALLOWLIST_SCOPES.includes(item.scope)) {
-    return {
-      error: `${ALLOWLIST_NAME}: entry ${index} has invalid "scope" (expected "diff-coverage" or "test-mapping")`,
-    };
-  }
   const entry = { path: entryPath.trim(), reason: reason.trim() };
   if (item.scope !== undefined) entry.scope = item.scope;
   return { entry };

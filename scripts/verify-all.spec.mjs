@@ -18,6 +18,15 @@ import {
 } from './verify-all.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const VERIFY_RUNNER = 'verify-all.mjs';
+const SUITE_FLAG = '--suite';
+const PUSH_SUITE = 'push';
+const KEEP_GOING_FLAG = '--keep-going';
+const PARALLEL_FLAG = '--parallel';
+const FAST_CHECK = 'check:fast';
+const COVERAGE_TEST = 'test:cov';
+const WORKSPACE_FLAG = '--workspace';
+const UI_WORKSPACE = '@career-hub/ui';
 
 const pkgScripts = JSON.parse(
   readFileSync(path.join(ROOT, 'package.json'), 'utf8'),
@@ -33,26 +42,30 @@ test('every suite step names a real package.json script', () => {
 });
 
 test('verify:* npm scripts delegate to the runner', () => {
-  assert.match(pkgScripts['verify:all'], /verify-all\.mjs/);
-  assert.match(pkgScripts['verify:push'], /verify-all\.mjs --suite push/);
+  assert.ok(pkgScripts['verify:all'].includes(VERIFY_RUNNER));
+  assert.ok(
+    pkgScripts['verify:push'].includes(
+      `${VERIFY_RUNNER} --suite ${PUSH_SUITE}`,
+    ),
+  );
 });
 
 test('parseArgs defaults to fail-fast, suite all, and accepts flags', () => {
   assert.deepEqual(parseArgs([]), { keepGoing: false, suite: 'all' });
-  assert.deepEqual(parseArgs(['--keep-going']), {
+  assert.deepEqual(parseArgs([KEEP_GOING_FLAG]), {
     keepGoing: true,
     suite: 'all',
   });
-  assert.deepEqual(parseArgs(['--suite', 'push', '--keep-going']), {
+  assert.deepEqual(parseArgs([SUITE_FLAG, PUSH_SUITE, KEEP_GOING_FLAG]), {
     keepGoing: true,
     suite: 'push',
   });
-  assert.deepEqual(parseArgs(['--keep-going', '--parallel']), {
+  assert.deepEqual(parseArgs([KEEP_GOING_FLAG, PARALLEL_FLAG]), {
     keepGoing: true,
     suite: 'all',
     parallel: true,
   });
-  assert.deepEqual(parseArgs(['--parallel']), {
+  assert.deepEqual(parseArgs([PARALLEL_FLAG]), {
     keepGoing: false,
     suite: 'all',
     parallel: true,
@@ -61,35 +74,41 @@ test('parseArgs defaults to fail-fast, suite all, and accepts flags', () => {
 
 test('parseArgs rejects unknown arguments and suites', () => {
   assert.match(parseArgs(['--bogus']).error, /unknown argument/);
-  assert.match(parseArgs(['--suite', 'bogus']).error, /unknown suite/);
-  assert.match(parseArgs(['--suite']).error, /unknown suite/);
+  assert.match(parseArgs([SUITE_FLAG, 'bogus']).error, /unknown suite/);
+  assert.match(parseArgs([SUITE_FLAG]).error, /unknown suite/);
 });
 
 test('parallel flags cascade only to scripts that implement nested fan-out', () => {
   assert.deepEqual(
     npmScriptArgs(
-      { name: 'check:fast', args: [] },
+      { name: FAST_CHECK, args: [] },
       { keepGoing: true, parallel: true },
     ),
-    ['run', 'check:fast', '--', '--keep-going', '--parallel'],
+    ['run', FAST_CHECK, '--', KEEP_GOING_FLAG, PARALLEL_FLAG],
   );
   assert.deepEqual(
     npmScriptArgs(
-      { name: 'test:cov', args: ['--workspace', '@career-hub/ui'] },
+      {
+        name: COVERAGE_TEST,
+        args: [WORKSPACE_FLAG, UI_WORKSPACE],
+      },
       { keepGoing: true, parallel: true },
     ),
-    ['run', 'test:cov', '--workspace', '@career-hub/ui'],
+    ['run', COVERAGE_TEST, WORKSPACE_FLAG, UI_WORKSPACE],
   );
   assert.deepEqual(
     forwardedScriptFlags(
-      { name: 'check:fast', args: [] },
+      { name: FAST_CHECK, args: [] },
       { keepGoing: true, parallel: true },
     ),
-    ['--keep-going', '--parallel'],
+    [KEEP_GOING_FLAG, PARALLEL_FLAG],
   );
   assert.deepEqual(
     forwardedScriptFlags(
-      { name: 'test:cov', args: ['--workspace', '@career-hub/ui'] },
+      {
+        name: COVERAGE_TEST,
+        args: [WORKSPACE_FLAG, UI_WORKSPACE],
+      },
       { keepGoing: true, parallel: true },
     ),
     [],
@@ -149,4 +168,21 @@ test('liveProgress renders completed steps as they finish', () => {
     console.log = originalLog;
   }
   assert.match(output.join('\n'), /ok +npm run lint \(1ms\)/);
+});
+
+test('liveProgress renders blocked jobs from the scheduler result', () => {
+  const output = [];
+  const originalLog = console.log;
+  console.log = (line) => output.push(line);
+  try {
+    liveProgress().onDone({
+      job: { name: 'check:types', args: [] },
+      code: 1,
+      ms: 0,
+      tail: 'not run because prerequisite(s) failed: build',
+    });
+  } finally {
+    console.log = originalLog;
+  }
+  assert.match(output.join('\n'), /FAIL npm run check:types \(0ms\)/);
 });

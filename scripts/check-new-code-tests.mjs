@@ -41,8 +41,9 @@
 //
 // Allowlist: `.regression-gate-allowlist.json` at the repo root - a JSON
 // array of {"path": "<repo-relative file or prefix ending in '/' >",
-// "reason": "<non-empty>"}. Entries matching no target in this diff are
-// warn-only; malformed entries (missing path/reason) fail the gate.
+// "reason": "<non-empty>", "scope": "test-mapping" | "diff-coverage"}.
+// Scope is optional and unscoped entries apply to both gates. Entries
+// matching no target in this diff are warn-only; malformed entries fail.
 //
 // Deterministic: git + filesystem + TS AST only, sorted output, arg-array
 // spawn (no shell), explicit exit codes. node builtins + `typescript`
@@ -50,7 +51,11 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { allowlistMatches, parseAllowlist } from './checkNewCodeAllowlist.mjs';
+import {
+  allowlistEntryAppliesTo,
+  allowlistMatches,
+  parseAllowlist,
+} from './checkNewCodeAllowlist.mjs';
 import { fileHasRealAssertion } from './checkNewCodeAssertions.mjs';
 import { allSpecFiles, importCoveredFiles } from './checkNewCodeImports.mjs';
 import {
@@ -128,8 +133,10 @@ function createAssertionChecker(root) {
 function collectTargetFailures(ctx) {
   const failures = [];
   for (const target of ctx.targets) {
-    const allowEntry = ctx.entries.find((entry) =>
-      allowlistMatches(target, entry.path),
+    const allowEntry = ctx.entries.find(
+      (entry) =>
+        allowlistEntryAppliesTo(entry, 'test-mapping') &&
+        allowlistMatches(target, entry.path),
     );
     if (allowEntry) continue;
     const proving = coveringTests(target, ctx.changedSet).filter(
@@ -147,7 +154,9 @@ function collectTargetFailures(ctx) {
 
 function staleAllowlistEntries(entries, targets) {
   return entries.filter(
-    (entry) => !targets.some((target) => allowlistMatches(target, entry.path)),
+    (entry) =>
+      allowlistEntryAppliesTo(entry, 'test-mapping') &&
+      !targets.some((target) => allowlistMatches(target, entry.path)),
   );
 }
 

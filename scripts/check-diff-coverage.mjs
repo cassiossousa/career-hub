@@ -17,7 +17,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { git, resolveBase } from './check-new-code-tests.mjs';
-import { allowlistMatches, parseAllowlist } from './checkNewCodeAllowlist.mjs';
+import {
+  allowlistEntryAppliesTo,
+  allowlistMatches,
+  parseAllowlist,
+} from './checkNewCodeAllowlist.mjs';
 import { isTargetFile } from './checkNewCodeTargets.mjs';
 import {
   istanbulCoverage,
@@ -188,7 +192,11 @@ function report(result, minPct) {
 // filters the noData list - uncovered executable lines still fail.
 export function allowlistedNoData(noData, entries) {
   return noData.filter((rel) =>
-    entries.some((entry) => allowlistMatches(rel, entry.path)),
+    entries.some(
+      (entry) =>
+        allowlistEntryAppliesTo(entry, 'diff-coverage') &&
+        allowlistMatches(rel, entry.path),
+    ),
   );
 }
 

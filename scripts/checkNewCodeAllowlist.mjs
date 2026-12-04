@@ -3,12 +3,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ALLOWLIST_NAME = '.regression-gate-allowlist.json';
+const ALLOWLIST_SCOPES = ['diff-coverage', 'test-mapping'];
 
 export function allowlistMatches(target, entryPath) {
   return (
     entryPath === target ||
     (entryPath.endsWith('/') && target.startsWith(entryPath))
   );
+}
+
+export function allowlistEntryAppliesTo(entry, scope) {
+  return entry.scope === undefined || entry.scope === scope;
 }
 
 // Returns { entries, errors }; errors are human-readable gate failures.
@@ -54,5 +59,12 @@ function allowlistEntry(item, index) {
   if (!isNonEmptyString(entryPath) || !isNonEmptyString(reason)) {
     return { error: allowlistEntryError(index) };
   }
-  return { entry: { path: entryPath.trim(), reason: reason.trim() } };
+  if (item.scope !== undefined && !ALLOWLIST_SCOPES.includes(item.scope)) {
+    return {
+      error: `${ALLOWLIST_NAME}: entry ${index} has invalid "scope" (expected "diff-coverage" or "test-mapping")`,
+    };
+  }
+  const entry = { path: entryPath.trim(), reason: reason.trim() };
+  if (item.scope !== undefined) entry.scope = item.scope;
+  return { entry };
 }

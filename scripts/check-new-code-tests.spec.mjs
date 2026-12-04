@@ -134,6 +134,27 @@ test('allowlist accepts a justified entry and fails on empty reason', () => {
   assert.match(bad.stderr, /non-empty "path" and "reason"/);
 });
 
+test('diff-coverage-scoped entry does not exempt test-mapping', () => {
+  const target = 'apps/demo/src/test/TestUtils.tsx';
+  const root = makeRepo(
+    { 'apps/demo/src/index.ts': EXPORT_V1 },
+    { [target]: EXPORT_W },
+  );
+  writeTree(root, {
+    '.regression-gate-allowlist.json': JSON.stringify([
+      {
+        path: target,
+        reason: 'no diff-coverage artifact can include this helper',
+        scope: 'diff-coverage',
+      },
+    ]),
+  });
+
+  const result = runScript(root, SCRIPT);
+  assert.equal(result.status, 1);
+  assert.ok(result.stderr.includes(`FAIL: ${target} has no covering test`));
+});
+
 test('stale allowlist entries warn but do not fail', () => {
   const root = makeRepo(
     { 'apps/demo/src/index.ts': EXPORT_V1 },

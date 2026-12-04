@@ -17,7 +17,8 @@
   },
   {
     "path": "apps/job-tracker/src/test/TestUtils.tsx",
-    "reason": "Jest render helper under src/test/** - excluded from collectCoverageFrom, so no coverage artifact can contain it; exercised by every spec that renders components."
+    "reason": "The expectQueryError helper is exercised by the changed applyRuns, facts, and skills query specs; job-tracker excludes src/test/** from collectCoverageFrom, so diff-coverage cannot emit data for this path.",
+    "scope": "diff-coverage"
   },
   {
     "path": "scripts/tree-rules/",

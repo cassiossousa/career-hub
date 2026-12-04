@@ -4,7 +4,11 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { evaluate, parseDiffLines } from './check-diff-coverage.mjs';
+import {
+  allowlistedNoData,
+  evaluate,
+  parseDiffLines,
+} from './check-diff-coverage.mjs';
 import {
   istanbulCoverage,
   v8CoverageIndex,
@@ -74,6 +78,23 @@ test('evaluate skips files that are not targets', () => {
   });
   assert.equal(result.total, 0);
   assert.equal(result.noData.length, 0);
+});
+
+test('allowlist identifies only the exact matching no-data path', () => {
+  const noData = [
+    'apps/job-tracker/src/test/TestUtils.tsx',
+    'apps/job-tracker/src/test/OtherTestHelper.tsx',
+  ];
+  const entries = [
+    {
+      path: 'apps/job-tracker/src/test/TestUtils.tsx',
+      reason: 'Jest excludes src/test from coverage collection.',
+      scope: 'diff-coverage',
+    },
+  ];
+  assert.deepEqual(allowlistedNoData(noData, entries), [
+    'apps/job-tracker/src/test/TestUtils.tsx',
+  ]);
 });
 
 test('v8FileHits marks lines inside ran ranges covered', () => {

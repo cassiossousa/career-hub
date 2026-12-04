@@ -170,6 +170,29 @@ test('fails loudly when a splice anchor is missing', () => {
   );
 });
 
+test('fails when a splice anchor is ambiguous', () => {
+  withFixture(
+    fixtureApp({
+      'src/boards/runBoundedFill.ts': `${DISPATCHER_FIXTURE}
+const anotherDrivers = {
+  greenhouse: runGreenhouseFill,
+};
+`,
+    }),
+    (root) => {
+      expectNewBoardFailure(
+        root,
+        ['acme-board'],
+        /ambiguous anchor for DRIVERS record/,
+      );
+      assert.ok(!existsSync(path.join(root, 'src/boards/acme-board')));
+      assert.ok(
+        !existsSync(path.join(root, 'entrypoints/acme-board.content.ts')),
+      );
+    },
+  );
+});
+
 test('--dry-run reports writes without touching the tree', () => {
   withFixture(fixtureApp(), (root) => {
     const result = runNewBoard(root, ['acme-board', '--dry-run']);

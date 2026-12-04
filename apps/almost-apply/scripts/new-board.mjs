@@ -249,6 +249,12 @@ function spliceOnce(source, anchor, replacement, what) {
         'wire the board manually or update ANCHORS in scripts/new-board.mjs',
     );
   }
+  if (source.indexOf(anchor, idx + anchor.length) !== -1) {
+    throw new Error(
+      `new-board: ambiguous anchor for ${what} - found more than one match; ` +
+        'wire the board manually or update ANCHORS',
+    );
+  }
   return source.slice(0, idx) + replacement + source.slice(idx + anchor.length);
 }
 
@@ -340,15 +346,11 @@ function planWrites(root, name) {
   if (boundary.includes(`'${name}'`)) {
     throw new Error(`new-board: siteId '${name}' is already registered`);
   }
-  if (!boundary.includes(ANCHORS.union)) {
-    throw new Error(
-      'new-board: anchor not found for SiteDriverId union - the target ' +
-        'file changed shape; wire the board manually or update ANCHORS',
-    );
-  }
-  boundary = boundary.replace(
+  boundary = spliceOnce(
+    boundary,
     ANCHORS.union,
     `export type SiteDriverId = 'solides' | 'greenhouse' | '${name}';`,
+    'SiteDriverId union',
   );
   boundary = spliceRegistryEntry(boundary, name, pascal);
 

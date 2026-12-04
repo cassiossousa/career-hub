@@ -17,6 +17,7 @@ const NESTED_PARALLEL_SCRIPTS = new Set([
   'check:mutate:core',
   'test',
   'test:cov',
+  'test:scripts',
   'test:e2e',
 ]);
 const LONG_RUNNING_SCRIPTS = new Set(['test:scripts', 'test:cov']);

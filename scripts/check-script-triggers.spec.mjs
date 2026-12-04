@@ -147,6 +147,7 @@ test('repository trigger check reports an untriggered script', () => {
       path.join(root, '.github', 'workflows', 'manual.yml'),
       'name: manual\non:\n  workflow_dispatch:\n',
     );
+    writeFileSync(path.join(root, '.github', 'workflows', 'notes.txt'), '');
     writeFileSync(path.join(root, '.husky', 'pre-commit'), '#!/bin/sh\n');
 
     const result = inspectScriptTriggers(root);

@@ -2,6 +2,7 @@
 // `node --test scripts/run-script-plan.spec.mjs`.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +21,7 @@ const E2E_PLAN = 'test:e2e';
 const ALMOST_APPLY_E2E = 'e2e almost-apply';
 const FAST_CHECK_PLAN = 'check:fast';
 const COVERAGE_PLAN = 'test:cov';
+const SCRIPT_TESTS_PLAN = 'test:scripts';
 const KEEP_GOING_FLAG = '--keep-going';
 const PARALLEL_FLAG = '--parallel';
 
@@ -41,6 +43,7 @@ test('parallel-capable plans declare identified jobs and dependencies', () => {
     'check:mutate:core',
     'test',
     COVERAGE_PLAN,
+    SCRIPT_TESTS_PLAN,
     E2E_PLAN,
   ]) {
     assert.ok(SCRIPT_PLANS[name], `missing plan for ${name}`);
@@ -126,6 +129,36 @@ test('coverage plans allow enough time for full parallel workspace suites', asyn
 
   assert.equal(jobs.length, 2);
   assert.ok(jobs.every((job) => job.timeoutMs > DEFAULT_JOB_TIMEOUT_MS));
+});
+
+test('test:scripts runs through the orchestrator with its long timeout', async () => {
+  const packageJson = JSON.parse(
+    readFileSync(path.join(ROOT, 'package.json'), 'utf8'),
+  );
+  assert.equal(
+    packageJson.scripts[SCRIPT_TESTS_PLAN],
+    `node scripts/run-script-plan.mjs ${SCRIPT_TESTS_PLAN}`,
+  );
+  assert.deepEqual(
+    parsePlanArgs([SCRIPT_TESTS_PLAN, KEEP_GOING_FLAG, PARALLEL_FLAG]),
+    { name: SCRIPT_TESTS_PLAN, parallel: true, keepGoing: true },
+  );
+
+  const jobs = [];
+  await runScriptPlan(SCRIPT_TESTS_PLAN, {
+    run: async (job) => {
+      jobs.push(job);
+      return { job, code: 0, ms: 1, tail: '' };
+    },
+  });
+
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].scope, 'repo-wide');
+  assert.deepEqual(jobs[0].argv, [
+    process.execPath,
+    path.join(ROOT, 'scripts/run-scripts-coverage.mjs'),
+  ]);
+  assert.ok(jobs[0].timeoutMs > DEFAULT_JOB_TIMEOUT_MS);
 });
 
 test('CLI reports invalid plans and executes the requested fan-out', () => {

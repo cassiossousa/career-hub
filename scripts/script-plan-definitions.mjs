@@ -18,8 +18,10 @@ const BUILD_SCRIPT = 'build';
 const ARCH_SCRIPT = 'check:arch';
 const TEST_SCRIPT = 'test';
 const COVERAGE_SCRIPT = 'test:cov';
+const SCRIPTS_TEST_SCRIPT = 'test:scripts';
 const E2E_SCRIPT = 'test:e2e';
 const COVERAGE_JOB = 'coverage tests';
+const SCRIPTS_COVERAGE_JOB = 'scripts coverage';
 const MUTATION_DIFF_NAME = 'mutation diff';
 const MUTATION_CORE_NAME = 'mutation core';
 const MUTATION_DIFF_SCRIPT = 'scripts/check-mutation-diff.mjs';
@@ -174,6 +176,15 @@ export const SCRIPT_PLANS = {
           '--coverage',
           '--runInBand',
         ],
+      ),
+    ),
+  ],
+  [SCRIPTS_TEST_SCRIPT]: [
+    longRunningJob(
+      nodeJob(
+        SCRIPTS_COVERAGE_JOB,
+        'repo-wide',
+        'scripts/run-scripts-coverage.mjs',
       ),
     ),
   ],

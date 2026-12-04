@@ -73,7 +73,7 @@
     "test:changed": "node scripts/test-changed.mjs",
     "test:cov": "node scripts/run-script-plan.mjs test:cov",
     "test:e2e": "node scripts/run-script-plan.mjs test:e2e",
-    "test:scripts": "node scripts/run-scripts-coverage.mjs",
+    "test:scripts": "node scripts/run-script-plan.mjs test:scripts",
     "update:visual-baselines": "node apps/professional-portfolio/scripts/update-visual-baselines.mjs",
     "verify:agent": "node scripts/verify-all.mjs --suite agent",
     "verify:all": "node scripts/verify-all.mjs",

@@ -4,6 +4,7 @@ import { LONG_RUNNING_JOB_TIMEOUT_MS } from './script-orchestrator.mjs';
 import { formatReport } from './verify-all.mjs';
 import {
   npmInvocation,
+  npmScriptArgs,
   runStep,
   runSteps,
   timeoutForStep,
@@ -43,6 +44,16 @@ test('long-running verification steps receive the extended timeout', () => {
     LONG_RUNNING_JOB_TIMEOUT_MS,
   );
   assert.equal(timeoutForStep({ name: 'check:fast' }), undefined);
+});
+
+test('test:scripts receives parallel and keep-going options', () => {
+  assert.deepEqual(
+    npmScriptArgs(
+      { name: SCRIPT_TEST, args: [] },
+      { keepGoing: true, parallel: true },
+    ),
+    ['run', SCRIPT_TEST, '--', '--keep-going', '--parallel'],
+  );
 });
 
 test('runStep executes a real quick script and captures its result', async () => {

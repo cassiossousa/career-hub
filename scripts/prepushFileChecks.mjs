@@ -16,7 +16,11 @@ function fileTools(root) {
   return {
     prettier: {
       bin: nm('prettier', 'bin', 'prettier.cjs'),
-      checkArgs: ['--check'],
+      checkArgs: [
+        '--check',
+        '--ignore-path',
+        path.join(root, '.prettierignore'),
+      ],
     },
     oxlint: {
       bin: nm('oxlint', 'bin', 'oxlint'),

@@ -84,6 +84,11 @@ test('planFileChecks scopes jobs to each workspace and uses workspace-relative p
       (job) => job.scope === 'packages/ui' && job.name === 'prettier',
     );
     assert.equal(jobTracker?.cwd, path.join(root, 'apps/job-tracker'));
+    assert.deepEqual(jobTracker?.argv.slice(2, 5), [
+      '--check',
+      '--ignore-path',
+      path.join(root, '.prettierignore'),
+    ]);
     assert.ok(jobTracker?.argv.includes('src/a.ts'));
     assert.equal(ui?.cwd, path.join(root, 'packages/ui'));
     assert.ok(ui?.argv.includes('components/Button.tsx'));

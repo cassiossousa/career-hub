@@ -25,6 +25,17 @@ const SCRIPT_TESTS_PLAN = 'test:scripts';
 const KEEP_GOING_FLAG = '--keep-going';
 const PARALLEL_FLAG = '--parallel';
 
+async function collectPlanJobs(name) {
+  const jobs = [];
+  await runScriptPlan(name, {
+    run: async (job) => {
+      jobs.push(job);
+      return { job, code: 0, ms: 1, tail: '' };
+    },
+  });
+  return jobs;
+}
+
 function runCli(args) {
   return spawnSync(
     process.execPath,
@@ -119,14 +130,7 @@ test('runScriptPlan keeps prerequisites while running independent E2E jobs', asy
 });
 
 test('coverage plans allow enough time for full parallel workspace suites', async () => {
-  const jobs = [];
-  await runScriptPlan('test:cov', {
-    run: async (job) => {
-      jobs.push(job);
-      return { job, code: 0, ms: 1, tail: '' };
-    },
-  });
-
+  const jobs = await collectPlanJobs(COVERAGE_PLAN);
   assert.equal(jobs.length, 2);
   assert.ok(jobs.every((job) => job.timeoutMs > DEFAULT_JOB_TIMEOUT_MS));
 });
@@ -144,14 +148,7 @@ test('test:scripts runs through the orchestrator with its long timeout', async (
     { name: SCRIPT_TESTS_PLAN, parallel: true, keepGoing: true },
   );
 
-  const jobs = [];
-  await runScriptPlan(SCRIPT_TESTS_PLAN, {
-    run: async (job) => {
-      jobs.push(job);
-      return { job, code: 0, ms: 1, tail: '' };
-    },
-  });
-
+  const jobs = await collectPlanJobs(SCRIPT_TESTS_PLAN);
   assert.equal(jobs.length, 1);
   assert.equal(jobs[0].scope, 'repo-wide');
   assert.deepEqual(jobs[0].argv, [

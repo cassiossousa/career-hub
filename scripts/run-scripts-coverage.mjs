@@ -11,8 +11,6 @@ import { resolveRootArg } from './repo-root.mjs';
 import { invokedAsScript } from './script-cli.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const V8_DIR = path.join(ROOT, 'coverage', 'v8-scripts');
-
 export function runScriptsCoverage(root = ROOT) {
   const out = path.join(root, 'coverage', 'v8-scripts');
   mkdirSync(out, { recursive: true });

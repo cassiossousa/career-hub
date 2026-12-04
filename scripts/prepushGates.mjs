@@ -4,6 +4,8 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
+const JOB_TRACKER_APP = 'job-tracker';
+
 function toolchainGates(nm, script) {
   return [
     {
@@ -26,14 +28,14 @@ function toolchainGates(nm, script) {
       name: 'api-mocks',
       argv: [
         process.execPath,
-        script('apps', 'job-tracker', 'scripts', 'check-api-mocks.mjs'),
+        script('apps', JOB_TRACKER_APP, 'scripts', 'check-api-mocks.mjs'),
       ],
     },
     {
       name: 'mock-contract',
       argv: [
         process.execPath,
-        script('apps', 'job-tracker', 'scripts', 'check-mock-contract.mjs'),
+        script('apps', JOB_TRACKER_APP, 'scripts', 'check-mock-contract.mjs'),
       ],
     },
   ];
@@ -137,7 +139,7 @@ function contractGates(root, apiRepoRoot) {
       name: 'api-contract-source',
       argv: [
         node,
-        script('apps', 'job-tracker', 'scripts', 'sync-api-contract.mjs'),
+        script('apps', JOB_TRACKER_APP, 'scripts', 'sync-api-contract.mjs'),
         '--check',
         '--api-repo',
         apiRepoRoot,

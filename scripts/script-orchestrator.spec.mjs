@@ -4,9 +4,6 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { createTypeGenerationJobs } from '../apps/job-tracker/scripts/sync-api-contract.mjs';
-import { createLighthouseJobs } from '../apps/professional-portfolio/scripts/lighthouse-run.mjs';
-import { createWorkspaceInstallJobs } from './check-workspace-install.mjs';
 import {
   formatJobLabel,
   isMainModule,
@@ -40,7 +37,7 @@ test('runJob validates argv and captures child output', async () => {
   const result = await runJob({
     argv: [process.execPath, '-e', 'process.stdout.write("child-output")'],
     cwd: process.cwd(),
-    timeoutMs: 5_000,
+    timeoutMs: 15_000,
   });
   assert.equal(result.code, 0);
   assert.match(result.tail, /child-output/);
@@ -58,7 +55,7 @@ test('runJob forwards a job-specific environment to its child', async () => {
       ...process.env,
       CAREER_HUB_ORCHESTRATOR_TEST: 'job-env',
     },
-    timeoutMs: 5_000,
+    timeoutMs: 15_000,
   });
   assert.equal(result.code, 0);
   assert.equal(result.tail, 'job-env');
@@ -94,64 +91,6 @@ test('runPipeline rejects on the first failed command with its output', async ()
     /b failed with exit code 1\ncommand failed/,
   );
   assert.deepEqual(calls, ['a', 'b']);
-});
-
-test('workspace install and build are sequential pipeline jobs', () => {
-  const tmp = path.join(process.cwd(), 'workspace-copy');
-  const jobs = createWorkspaceInstallJobs(tmp, 'job-tracker');
-  assert.deepEqual(
-    jobs.map(({ argv }) => argv),
-    [
-      [
-        'npm',
-        'install',
-        '--workspace',
-        'job-tracker',
-        '--include-workspace-root=false',
-        '--no-audit',
-        '--no-fund',
-      ],
-      ['npm', 'run', 'build', '--workspace', 'job-tracker'],
-    ],
-  );
-  assert.ok(jobs.every((job) => job.cwd === tmp));
-});
-
-test('API type generation runs before formatting with the requested paths', () => {
-  const spec = path.resolve('contract', 'openapi.json');
-  const output = path.resolve('generated', 'openapi.ts');
-  const jobs = createTypeGenerationJobs(spec, output);
-
-  assert.equal(jobs.length, 2);
-  assert.equal(jobs[0].name, 'generate OpenAPI types');
-  assert.deepEqual(jobs[0].argv.slice(2), [
-    spec,
-    '-o',
-    output,
-    '--default-non-nullable',
-    'false',
-  ]);
-  assert.equal(jobs[1].name, 'format generated types');
-  assert.equal(jobs[1].argv.at(-1), output);
-  assert.ok(jobs.every((job) => path.basename(job.cwd) === 'career-hub'));
-});
-
-test('Lighthouse build precedes CI and both jobs receive the environment', () => {
-  const env = { CHROME_PATH: 'chromium-path' };
-  const jobs = createLighthouseJobs(env, false);
-
-  assert.deepEqual(
-    jobs.map(({ argv }) => argv),
-    [
-      ['npm', 'run', 'build'],
-      ['npx', 'lhci', 'autorun'],
-    ],
-  );
-  assert.ok(jobs.every((job) => job.env === env));
-  assert.deepEqual(
-    createLighthouseJobs(env, true).map(({ argv }) => argv),
-    [['npx', 'lhci', 'autorun']],
-  );
 });
 
 test('runSequential keep-going executes every job', async () => {

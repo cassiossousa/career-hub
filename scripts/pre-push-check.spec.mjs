@@ -115,22 +115,31 @@ test('falsification: no repo gate builds or runs the heavy checks', () => {
 // gate references exists (empty is fine - existence is all the planner
 // checks), plus one changed source file for the file-scoped checks.
 function fakeCommittedTree(t, extraFiles = {}) {
-  const files = { [FOO_TS]: 'export {};\n' };
-  for (const gate of REPO_GATES) {
-    for (const [index, arg] of gate.argv.slice(1).entries()) {
-      if (
-        gate.argv[index] !== '--api-repo' &&
-        path.isAbsolute(arg) &&
-        !arg.includes(`${path.sep}node_modules${path.sep}`)
-      ) {
-        files[path.relative(ROOT, arg)] = '';
-      }
-    }
-  }
-  Object.assign(files, extraFiles);
+  const files = {
+    [FOO_TS]: 'export {};\n',
+    ...committedGateFiles(),
+    ...extraFiles,
+  };
   const tree = makeTmpRoot('pretree-', files);
   t.after(() => rmSync(tree, { recursive: true, force: true }));
   return tree;
+}
+
+function committedGateFiles() {
+  return Object.fromEntries(
+    REPO_GATES.flatMap((gate) =>
+      gate.argv.slice(1).flatMap((arg, index) => {
+        const isApiRepoPath = gate.argv[index] === '--api-repo';
+        const isExternalDependency = arg.includes(
+          `${path.sep}node_modules${path.sep}`,
+        );
+        if (isApiRepoPath || !path.isAbsolute(arg) || isExternalDependency) {
+          return [];
+        }
+        return [[path.relative(ROOT, arg), '']];
+      }),
+    ),
+  );
 }
 
 function isWithinTree(tree, candidate) {
@@ -154,21 +163,22 @@ test('regression: every job is pinned to the committed tree, not the working tre
     `${path.basename(tree)}-outside`,
   );
   assert.equal(isWithinTree(tree, outsideTree), false);
-  for (const job of jobs) {
-    assert.ok(
-      isWithinTree(tree, job.cwd),
-      `${job.name} must run with cwd inside the committed tree`,
-    );
-    for (const arg of job.argv.slice(1)) {
-      if (!path.isAbsolute(arg)) continue;
-      if (arg === API_REPO_ROOT) continue;
-      assert.ok(
-        arg === process.execPath || isWithinTree(tree, arg),
-        `${job.name}: ${arg} escapes the committed tree`,
-      );
-    }
-  }
+  for (const job of jobs) assertJobPathsStayInTree(job, tree);
 });
+
+function assertJobPathsStayInTree(job, tree) {
+  assert.ok(
+    isWithinTree(tree, job.cwd),
+    `${job.name} must run with cwd inside the committed tree`,
+  );
+  for (const arg of job.argv.slice(1).filter(path.isAbsolute)) {
+    if (arg === API_REPO_ROOT) continue;
+    assert.ok(
+      arg === process.execPath || isWithinTree(tree, arg),
+      `${job.name}: ${arg} escapes the committed tree`,
+    );
+  }
+}
 
 test('regression: repo gates re-root script paths at the given tree', (t) => {
   const tree = fakeCommittedTree(t);

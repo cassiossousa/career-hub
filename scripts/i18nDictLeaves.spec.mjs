@@ -110,25 +110,27 @@ export const dictionary = { ...core, local: { only: 'x' } };
   ]);
 });
 
-test('dictionaryLeaves skips spreads whose import resolves to no file', () => {
-  const root = makeTmpRoot('i18n-nofile-', {
-    'locales/en.ts': `import { ghost } from './ghost';
+test('dictionaryLeaves skips spreads without a resolvable module file', () => {
+  const cases = [
+    { prefix: 'i18n-nofile-', importPath: './ghost', extraFiles: {} },
+    {
+      prefix: 'i18n-dirmod-',
+      importPath: './en/ghost',
+      extraFiles: {
+        'locales/en/ghost.ts/inner.txt': 'a directory, not a module\n',
+      },
+    },
+  ];
+  for (const { prefix, importPath, extraFiles } of cases) {
+    const root = makeTmpRoot(prefix, {
+      'locales/en.ts': `import { ghost } from '${importPath}';
 export const dictionary = { ...ghost, ok: 'x' };
 `,
-  });
-  const sf = parse(path.join(root, 'locales', 'en.ts'));
-  assert.deepEqual([...dictionaryLeaves(sf)], ['ok']);
-});
-
-test('dictionaryLeaves skips spreads whose module path is a directory', () => {
-  const root = makeTmpRoot('i18n-dirmod-', {
-    'locales/en.ts': `import { ghost } from './en/ghost';
-export const dictionary = { ...ghost, ok: 'x' };
-`,
-    'locales/en/ghost.ts/inner.txt': 'a directory, not a module\n',
-  });
-  const sf = parse(path.join(root, 'locales', 'en.ts'));
-  assert.deepEqual([...dictionaryLeaves(sf)], ['ok']);
+      ...extraFiles,
+    });
+    const sf = parse(path.join(root, 'locales', 'en.ts'));
+    assert.deepEqual([...dictionaryLeaves(sf)], ['ok']);
+  }
 });
 
 // dictionaryLeaves calls process.exit(2) on a missing dictionary export;

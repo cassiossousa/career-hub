@@ -51,6 +51,12 @@ function runNewBoard(root, args) {
   return runScript(root, SCRIPT, args);
 }
 
+function expectNewBoardFailure(root, args, stderrPattern) {
+  const result = runNewBoard(root, args);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, stderrPattern);
+}
+
 test('scaffolds driver, spec, entrypoint and wires boundary + dispatcher', () => {
   withFixture(fixtureApp(), (root) => {
     const result = runNewBoard(root, ['acme-board']);
@@ -129,9 +135,7 @@ test('fails when the board dir or entrypoint already exists', () => {
   withFixture(
     fixtureApp({ 'src/boards/acme-board/driver.ts': 'existing\n' }),
     (root) => {
-      const result = runNewBoard(root, ['acme-board']);
-      assert.equal(result.status, 1);
-      assert.match(result.stderr, /already exists/);
+      expectNewBoardFailure(root, ['acme-board'], /already exists/);
     },
   );
 });
@@ -145,9 +149,7 @@ test('fails when the siteId is already registered', () => {
       ),
     }),
     (root) => {
-      const result = runNewBoard(root, ['acme-board']);
-      assert.equal(result.status, 1);
-      assert.match(result.stderr, /already registered/);
+      expectNewBoardFailure(root, ['acme-board'], /already registered/);
     },
   );
 });
@@ -158,10 +160,12 @@ test('fails loudly when a splice anchor is missing', () => {
       'src/boards/runBoundedFill.ts': 'const DRIVERS = {};\n',
     }),
     (root) => {
-      const result = runNewBoard(root, ['acme-board']);
-      assert.equal(result.status, 1);
       // spliceDriverImport throws before the record splice is reached.
-      assert.match(result.stderr, /no driver import block|anchor not found/);
+      expectNewBoardFailure(
+        root,
+        ['acme-board'],
+        /no driver import block|anchor not found/,
+      );
     },
   );
 });

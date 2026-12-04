@@ -1,7 +1,7 @@
-// apps/almost-apply - board-centric layout: one dir per concern under src/
-// (api = extension<->job-tracker-api client + storage, boards = per-board
-// drivers + fill orchestration, fill = DOM field logic, messaging =
-// content<->background protocol, testkit = spec scaffolding, ui = React).
+// apps/almost-apply - board-centric vertical slices. `src/boards/*` is
+// self-registering: a new board dir (driver.ts + spec) needs no rule edit
+// (scaffolded by scripts/new-board.mjs). `src/ui/*` likewise groups the
+// popup/options surfaces.
 export default {
   workspace: 'apps/almost-apply',
   dirs: [
@@ -14,14 +14,12 @@ export default {
     'src',
     'src/api',
     'src/boards',
-    'src/boards/greenhouse',
-    'src/boards/solids',
+    'src/boards/*',
     'src/fill',
     'src/messaging',
     'src/testkit',
     'src/ui',
-    'src/ui/options',
-    'src/ui/popup',
+    'src/ui/*',
   ],
   files: [
     '.*',

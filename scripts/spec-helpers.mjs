@@ -54,7 +54,7 @@ export function git(root, args) {
 
 // Tmp dir + `git init` + written files + `git add -A`, for specs whose gate
 // shells out to git (ls-files / diff) and only sees tracked paths.
-export function makeGitRepo(prefix, files) {
+function makeGitRepo(prefix, files) {
   const dir = mkdtempSync(path.join(tmpdir(), prefix));
   git(dir, ['init', '-q']);
   writeTree(dir, files);

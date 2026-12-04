@@ -14,7 +14,7 @@ type ApplyFormField = ApplyRun['formFields'][number];
  * Every value below is synthetic and randomized per call - e2e fixtures must
  * never carry real PII (names, CPF, birth date, contacts, demographics), and
  * real data lives only in the job-tracker-api database via the API.
- * Generators live in `src/lib/fakeIdentity.ts` (unit-tested there).
+ * Generators live in `src/testkit/fakeIdentity.ts` (unit-tested there).
  */
 
 const pick = randomPick;

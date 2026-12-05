@@ -44,7 +44,7 @@ function toolchainGates(nm, script) {
   ];
 }
 
-function scriptCheckGates(script) {
+function scriptCheckGatesFirst(script) {
   return [
     {
       name: 'vocab',
@@ -68,6 +68,11 @@ function scriptCheckGates(script) {
       name: 'data-literals',
       argv: [process.execPath, script('scripts', 'check-data-literals.mjs')],
     },
+  ];
+}
+
+function scriptCheckGatesSecond(script) {
+  return [
     {
       name: 'new-code-tests',
       argv: [
@@ -91,6 +96,10 @@ function scriptCheckGates(script) {
       argv: [process.execPath, script('scripts', 'check-script-triggers.mjs')],
     },
   ];
+}
+
+function scriptCheckGates(script) {
+  return [...scriptCheckGatesFirst(script), ...scriptCheckGatesSecond(script)];
 }
 
 function jscpdGate(nm) {

@@ -18,13 +18,14 @@ import {
 } from './verify-all.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const VERIFY_RUNNER = 'verify-all.mjs';
+const VERIFY_ALL_SCRIPT = 'verify-all.mjs';
+const VERIFY_RUNNER = VERIFY_ALL_SCRIPT;
 const SUITE_FLAG = '--suite';
 const PUSH_SUITE = 'push';
 const KEEP_GOING_FLAG = '--keep-going';
 const PARALLEL_FLAG = '--parallel';
 const FAST_CHECK = 'check-fast';
-const COVERAGE_TEST = 'test-coverage';
+const TEST_COVERAGE = 'test-coverage';
 const WORKSPACE_FLAG = '--workspace';
 const UI_WORKSPACE = '@career-hub/ui';
 
@@ -101,12 +102,12 @@ test('parallel flags cascade only to scripts that implement nested fan-out', () 
   assert.deepEqual(
     npmScriptArgs(
       {
-        name: COVERAGE_TEST,
+        name: TEST_COVERAGE,
         args: [WORKSPACE_FLAG, UI_WORKSPACE],
       },
       { keepGoing: true, parallel: true },
     ),
-    ['run', COVERAGE_TEST, WORKSPACE_FLAG, UI_WORKSPACE],
+    ['run', TEST_COVERAGE, WORKSPACE_FLAG, UI_WORKSPACE],
   );
   assert.deepEqual(
     forwardedScriptFlags(
@@ -118,7 +119,7 @@ test('parallel flags cascade only to scripts that implement nested fan-out', () 
   assert.deepEqual(
     forwardedScriptFlags(
       {
-        name: COVERAGE_TEST,
+        name: TEST_COVERAGE,
         args: [WORKSPACE_FLAG, UI_WORKSPACE],
       },
       { keepGoing: true, parallel: true },
@@ -154,7 +155,7 @@ test('parallel suite marks output-consuming steps with prerequisites', () => {
   );
   assert.deepEqual(bundle.dependsOn, [build.id]);
   const coverageInputs = VERIFY_ALL_STEPS.filter(
-    (step) => step.name === 'test-scripts' || step.name === 'test-coverage',
+    (step) => step.name === 'test-scripts' || step.name === TEST_COVERAGE,
   ).map((step) => step.id);
   assert.deepEqual(coverage.dependsOn, coverageInputs);
 });
@@ -163,7 +164,7 @@ test('stepLabel renders the npm invocation', () => {
   assert.equal(stepLabel({ name: 'lint', args: [] }), 'npm run lint');
   assert.equal(
     stepLabel({
-      name: 'test-coverage',
+      name: TEST_COVERAGE,
       args: ['--workspace', '@career-hub/ui'],
     }),
     'npm run test-coverage --workspace @career-hub/ui',

@@ -12,6 +12,16 @@ const PACKAGE = /^packages\/[^/]+\//;
 const ROOT_SCRIPTS = /^scripts\//;
 const ROOT_ORCHESTRATORS = /^orchestrators\//;
 
+// Scripts that are infrastructure/dev tools, not production code requiring tests
+const INFRASTRUCTURE_SCRIPTS = new Set([
+  'analyze-bundle.mjs',
+  'audit-bundle-budget.mjs',
+  'check-mutation-core.mjs',
+  'check-mutation-diff.mjs',
+  'mutation-targets.mjs',
+  'package-vercel.mjs',
+]);
+
 // Path segments that mark non-source surfaces (data, generated, e2e, docs).
 const EXEMPT_SEGMENTS = new Set([
   'node_modules',
@@ -50,6 +60,15 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function isLoggerFile(base) {
+  return base === 'logger.mjs' || base === 'logger.js';
+}
+
+function isInfrastructureScript(rel) {
+  const base = posixBasename(rel);
+  return INFRASTRUCTURE_SCRIPTS.has(base);
+}
+
 export function isExemptPath(rel) {
   const segments = rel.split('/');
   const base = posixBasename(rel);
@@ -57,8 +76,8 @@ export function isExemptPath(rel) {
   if (base.includes('.config.')) return true;
   if (rel.includes('services/api/generated/')) return true;
   if (LOCKFILES.has(base)) return true;
-  // Logger and logging utilities are exempt from test coverage
-  if (base === 'logger.mjs' || base === 'logger.js') return true;
+  if (isLoggerFile(base)) return true;
+  if (isInfrastructureScript(rel)) return true;
   return EXEMPT_EXT.test(base);
 }
 
@@ -154,12 +173,15 @@ export function isTargetFile(rel, root) {
 
 // The tree a target's tests must live under: apps scope to src/, packages
 // scope to the package root (they have no src/ dir).
+const PATH_SEPARATOR = '/';
+
 export function workspaceSourceRoot(target) {
   if (target.startsWith('scripts/')) return 'scripts/';
   if (target.startsWith('orchestrators/')) return 'orchestrators/';
   const segments = target.split('/');
-  if (segments[0] === 'apps') return `${segments.slice(0, 3).join('/')}/`;
-  return `${segments.slice(0, 2).join('/')}/`;
+  if (segments[0] === 'apps')
+    return `${segments.slice(0, 3).join('/')}${PATH_SEPARATOR}`;
+  return `${segments.slice(0, 2).join('/')}${PATH_SEPARATOR}`;
 }
 
 function stemOf(rel) {

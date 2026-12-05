@@ -11,9 +11,11 @@ import {
   orchestratorExecutionViolation,
 } from './check-script-orchestration.mjs';
 
+const PACKAGE_JSON = 'package.json';
+
 function fixturePackage(root, script, name = 'check-test') {
   writeFileSync(
-    path.join(root, 'package.json'),
+    path.join(root, PACKAGE_JSON),
     JSON.stringify({
       scripts: { [name]: script },
     }),

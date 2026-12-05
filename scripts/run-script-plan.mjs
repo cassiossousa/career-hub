@@ -11,19 +11,31 @@ export { SCRIPT_PLANS };
 
 const ACCEPTED_FLAGS = new Set(['--parallel', '--keep-going', '--runInBand']);
 
+function buildPlanConfig(options) {
+  const {
+    keepGoing = false,
+    parallel = false,
+    run = runJob,
+    onStart,
+    onDone,
+  } = options;
+  return {
+    keepGoing,
+    parallel,
+    run: run ?? runJob,
+    onStart,
+    onDone,
+  };
+}
+
 export async function runScriptPlan(
   name,
   { keepGoing = false, parallel = false, run = runJob, onStart, onDone } = {},
 ) {
   const jobs = SCRIPT_PLANS[name];
   if (!jobs) throw new Error(`Unknown script plan: ${name}`);
-  return runPlan(jobs, {
-    keepGoing,
-    parallel,
-    run: run ?? runJob,
-    onStart,
-    onDone,
-  });
+  const config = buildPlanConfig({ keepGoing, parallel, run, onStart, onDone });
+  return runPlan(jobs, config);
 }
 
 export function parsePlanArgs(argv) {

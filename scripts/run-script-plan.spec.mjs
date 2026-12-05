@@ -53,6 +53,8 @@ test('parallel-capable plans declare identified jobs and dependencies', () => {
     COVERAGE_PLAN,
     SCRIPT_TESTS_PLAN,
     E2E_PLAN,
+    'lint',
+    'lint-fix',
   ]) {
     assert.ok(SCRIPT_PLANS[name], `missing plan for ${name}`);
     assert.ok(SCRIPT_PLANS[name].length > 0);

@@ -10,6 +10,8 @@ import { stepLabel } from './verify-suites.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NESTED_PARALLEL_SCRIPTS = new Set([
   'check-fast',
+  'lint',
+  'lint-fix',
   'build',
   'check-architecture',
   'check-bundle-budget',

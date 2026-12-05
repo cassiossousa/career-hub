@@ -34,6 +34,15 @@ export function runLintStaged(spawn = spawnLintStaged, failedLog = FAILED_LOG) {
   }
 }
 
+function reportFailure(result, logPath) {
+  // Save failed jobs for next run
+  const failedJobs =
+    result.failedJobs.length > 0 ? result.failedJobs : ['lint-staged'];
+  saveFailedJobs(logPath, failedJobs);
+  log.error(`pre-commit checks failed: ${failedJobs.join(', ')}`);
+  return 1;
+}
+
 export function main({ spawn = spawnLintStaged, logPath = FAILED_LOG } = {}) {
   // Check for previously failed jobs
   const previousFailures = extractFailedJobs(logPath);
@@ -50,12 +59,7 @@ export function main({ spawn = spawnLintStaged, logPath = FAILED_LOG } = {}) {
     log.info('pre-commit checks passed');
     return 0;
   }
-  // Save failed jobs for next run
-  const failedJobs =
-    result.failedJobs.length > 0 ? result.failedJobs : ['lint-staged'];
-  saveFailedJobs(logPath, failedJobs);
-  log.error(`pre-commit checks failed: ${failedJobs.join(', ')}`);
-  return 1;
+  return reportFailure(result, logPath);
 }
 
 if (isMainModule(import.meta.url)) {

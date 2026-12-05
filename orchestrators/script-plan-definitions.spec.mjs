@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
-import { npmJob, toolJob } from './script-plan-definitions.mjs';
+import { fileURLToPath } from 'node:url';
+import { DEFAULT_JOB_TIMEOUT_MS } from './script-orchestrator.mjs';
+import { npmJob, SCRIPT_PLANS, toolJob } from './script-plan-definitions.mjs';
+import { TOOLING_LINT_TARGETS } from './script-plan-jobs.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('npmJob supports direct invocation without npm_execpath', () => {
   const job = npmJob('check', 'repo', 'career-hub', '');
@@ -22,4 +29,54 @@ test('toolJob reports a missing node_modules entrypoint', () => {
       toolJob('missing tool', 'repo', ['missing-package', 'missing-bin'], []),
     /Missing tool entrypoint for missing tool/,
   );
+});
+
+test('lint plans fan eslint out per workspace scope plus repo tooling', () => {
+  for (const name of ['lint', 'lint-fix']) {
+    const jobs = SCRIPT_PLANS[name];
+    assert.ok(jobs, `missing plan for ${name}`);
+    const scopes = jobs.map((job) => job.scope).toSorted();
+    assert.deepEqual(scopes, [
+      'apps/almost-apply',
+      'apps/job-tracker',
+      'apps/professional-portfolio',
+      'packages/i18n',
+      'packages/ui',
+      'repo-tooling',
+    ]);
+    for (const job of jobs) {
+      assert.ok(
+        job.argv.some((arg) => arg.endsWith('eslint.js')),
+        `${name}: ${job.id}`,
+      );
+      assert.ok(
+        job.timeoutMs > DEFAULT_JOB_TIMEOUT_MS,
+        `${name}: ${job.id} timeout`,
+      );
+    }
+    if (name === 'lint-fix') {
+      assert.ok(jobs.every((job) => job.argv.includes('--fix')));
+    }
+  }
+});
+
+test('lint plan scopes cover every workspace directory on disk', () => {
+  const scopes = new Set(SCRIPT_PLANS.lint.map((job) => job.scope));
+  for (const group of ['apps', 'packages']) {
+    for (const entry of readdirSync(path.join(ROOT, group), {
+      withFileTypes: true,
+    })) {
+      if (!entry.isDirectory()) continue;
+      assert.ok(
+        scopes.has(`${group}/${entry.name}`),
+        `no lint job for workspace ${group}/${entry.name}`,
+      );
+    }
+  }
+  for (const target of TOOLING_LINT_TARGETS) {
+    assert.ok(
+      existsSync(path.join(ROOT, target)),
+      `tooling lint target missing: ${target}`,
+    );
+  }
 });

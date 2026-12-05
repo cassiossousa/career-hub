@@ -1,19 +1,22 @@
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { LONG_RUNNING_JOB_TIMEOUT_MS } from './script-orchestrator.mjs';
+import {
+  ALMOST_APPLY_SCOPE,
+  I18N_SCOPE,
+  I18N_WORKSPACE,
+  JOB_TRACKER_SCOPE,
+  JOB_TRACKER_WORKSPACE,
+  longRunningJob,
+  nodeJob,
+  npmJob,
+  PORTFOLIO_SCOPE,
+  PORTFOLIO_WORKSPACE,
+  toolJob,
+  UI_SCOPE,
+  UI_WORKSPACE,
+} from './script-plan-jobs.mjs';
+import { LINT_PLANS } from './script-plan-lint.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const NODE = process.execPath;
-const PORTFOLIO_SCOPE = 'apps/professional-portfolio';
-const PORTFOLIO_WORKSPACE = PORTFOLIO_SCOPE.slice('apps/'.length);
-const JOB_TRACKER_SCOPE = 'apps/job-tracker';
-const JOB_TRACKER_WORKSPACE = JOB_TRACKER_SCOPE.slice('apps/'.length);
-const UI_SCOPE = 'packages/ui';
-const UI_WORKSPACE = '@career-hub/ui';
-const I18N_SCOPE = 'packages/i18n';
-const I18N_WORKSPACE = '@career-hub/i18n';
-const ALMOST_APPLY_SCOPE = 'apps/almost-apply';
+export { npmJob, toolJob };
+
 const BUILD_SCRIPT = 'build';
 const ARCH_SCRIPT = 'check-architecture';
 const TEST_SCRIPT = 'test';
@@ -29,57 +32,8 @@ const MUTATION_CORE_SCRIPT = 'scripts/check-mutation-core.mjs';
 const PLAYWRIGHT_CLI = ['@playwright', 'test', 'cli.js'];
 const BUNDLE_BUDGET_SCRIPT = 'scripts/audit-bundle-budget.mjs';
 
-export function npmJob(
-  name,
-  scope,
-  workspace,
-  npmExecPath = process.env.npm_execpath,
-) {
-  const command = ['run', name, '--workspace', workspace];
-  return {
-    id: `${scope}:${name}`,
-    name,
-    scope,
-    argv: npmExecPath
-      ? [NODE, npmExecPath, ...command]
-      : [process.platform === 'win32' ? 'npm.cmd' : 'npm', ...command],
-    cwd: ROOT,
-    shell: !npmExecPath && process.platform === 'win32',
-    streamOutput: true,
-  };
-}
-
-function nodeJob(name, scope, script, args = []) {
-  return {
-    id: `${scope}:${name}`,
-    name,
-    scope,
-    argv: [NODE, path.join(ROOT, script), ...args],
-    cwd: ROOT,
-    streamOutput: true,
-  };
-}
-
-export function toolJob(name, scope, bin, args) {
-  const executable = path.join(ROOT, 'node_modules', ...bin);
-  if (!existsSync(executable)) {
-    throw new Error(`Missing tool entrypoint for ${name}: ${executable}`);
-  }
-  return {
-    id: `${scope}:${name}`,
-    name,
-    scope,
-    argv: [NODE, executable, ...args],
-    cwd: ROOT,
-    streamOutput: true,
-  };
-}
-
-function longRunningJob(job) {
-  return { ...job, timeoutMs: LONG_RUNNING_JOB_TIMEOUT_MS };
-}
-
 export const SCRIPT_PLANS = {
+  ...LINT_PLANS,
   'check-fast': [
     toolJob(
       'oxlint',

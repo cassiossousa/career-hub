@@ -8,7 +8,7 @@ import {
   tsSource,
 } from './scriptGate';
 
-const SCRIPT = repoScript('check-env-vars.mjs');
+const SCRIPT = repoScript('check-environment-variables.mjs');
 
 /** Builds an index.ts that reads the given `name = import.meta.env.X` decls. */
 function envIndexSource(...decls: string[]): string {

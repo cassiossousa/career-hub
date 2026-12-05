@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const APP_ROOT = path.resolve(__dirname, '../..');
 const REPO_ROOT = path.resolve(APP_ROOT, '../..');
-const SCRIPT = path.join(REPO_ROOT, 'scripts', 'check-vocab.mjs');
+const SCRIPT = path.join(REPO_ROOT, 'scripts', 'check-vocabulary.mjs');
 const FIXTURE = path.join(APP_ROOT, 'src', '__vocabGateFixture.ts');
 
 function runVocabCheck() {
@@ -14,7 +14,7 @@ function runVocabCheck() {
   });
 }
 
-describe('check:vocab gate', () => {
+describe('check-vocabulary gate', () => {
   afterEach(() => {
     rmSync(FIXTURE, { force: true });
   });

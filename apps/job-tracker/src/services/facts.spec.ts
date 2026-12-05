@@ -18,6 +18,14 @@ const fact = (key: string, value = 'yes'): ProfileFact => ({
   updatedAt: '2024-01-01T00:00:00Z',
 });
 
+const buildRow = (key: string, value: string, isNew: boolean) => ({
+  key,
+  category: 'preferences' as const,
+  value,
+  sensitivity: 'normal' as const,
+  isNew,
+});
+
 describe('normalizeFactKey / isValidFactKey', () => {
   it('trims and lowercases keys', () => {
     expect(normalizeFactKey('  Work_Auth ')).toBe('work_auth');
@@ -163,22 +171,7 @@ describe('diffFactRows', () => {
 
   it('ignores rows with blank key and blank value', () => {
     const facts = [fact('email', 'a@b.c')];
-    const rows = [
-      {
-        key: 'email',
-        category: 'preferences' as const,
-        value: 'a@b.c',
-        sensitivity: 'normal' as const,
-        isNew: false,
-      },
-      {
-        key: '',
-        category: 'preferences' as const,
-        value: '',
-        sensitivity: 'normal' as const,
-        isNew: true,
-      },
-    ];
+    const rows = [buildRow('email', 'a@b.c', false), buildRow('', '', true)];
     const changes = diffFactRows(facts, rows);
     expect(changes.deletes).toEqual([]);
     expect(changes.upserts).toEqual([]);
@@ -186,15 +179,7 @@ describe('diffFactRows', () => {
 
   it('deletes original fact when row has blank key with value', () => {
     const facts = [fact('email', 'a@b.c')];
-    const rows = [
-      {
-        key: '',
-        category: 'preferences' as const,
-        value: 'some value',
-        sensitivity: 'normal' as const,
-        isNew: true,
-      },
-    ];
+    const rows = [buildRow('', 'some value', true)];
     const changes = diffFactRows(facts, rows);
     // The blank key row is ignored, but the original email is deleted since it's not in rows
     expect(changes.deletes).toEqual(['email']);

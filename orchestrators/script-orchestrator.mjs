@@ -34,18 +34,7 @@ function shouldStop(result, keepGoing) {
   return result.code !== 0 && !keepGoing;
 }
 
-export async function runSequential(
-  jobs,
-  { keepGoing = false, run, onStart, onDone } = {},
-) {
-  requireRunner(run);
-  const results = [];
-  const options = { run, onStart, onDone };
-  for (const [index, job] of jobs.entries()) {
-    const result = await executeSequentialJob(job, index, jobs.length, options);
-    results.push(result);
-    if (shouldStop(result, keepGoing)) break;
-  }
+function computeJobResults(results) {
   const failed = results.filter((result) => result.code !== 0);
   const notExecuted = results.filter((result) =>
     result.tail?.includes('not run because'),
@@ -59,6 +48,21 @@ export async function runSequential(
       (r) => r.job?.id ?? r.step?.id ?? 'unknown',
     ),
   };
+}
+
+export async function runSequential(
+  jobs,
+  { keepGoing = false, run, onStart, onDone } = {},
+) {
+  requireRunner(run);
+  const results = [];
+  const options = { run, onStart, onDone };
+  for (const [index, job] of jobs.entries()) {
+    const result = await executeSequentialJob(job, index, jobs.length, options);
+    results.push(result);
+    if (shouldStop(result, keepGoing)) break;
+  }
+  return computeJobResults(results);
 }
 
 export async function runParallel(
@@ -86,19 +90,7 @@ export async function runParallel(
   );
   await Promise.all(workers);
   const completed = results.filter((result) => result !== undefined);
-  const failed = completed.filter((result) => result.code !== 0);
-  const notExecuted = completed.filter((result) =>
-    result.tail?.includes('not run because'),
-  );
-  return {
-    results: completed,
-    failed: failed.length,
-    notExecuted: notExecuted.length,
-    failedJobs: failed.map((r) => r.job?.id ?? r.step?.id ?? 'unknown'),
-    notExecutedJobs: notExecuted.map(
-      (r) => r.job?.id ?? r.step?.id ?? 'unknown',
-    ),
-  };
+  return computeJobResults(completed);
 }
 
 export function runPlan(jobs, options = {}) {

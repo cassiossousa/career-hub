@@ -12,6 +12,22 @@ function indexJobs(jobs) {
   return indexes;
 }
 
+function computeJobResults(results) {
+  const failed = results.filter((result) => result.code !== 0);
+  const notExecuted = results.filter((result) =>
+    result.tail?.includes('not run because'),
+  );
+  return {
+    results,
+    failed: failed.length,
+    notExecuted: notExecuted.length,
+    failedJobs: failed.map((r) => r.job?.id ?? r.step?.id ?? 'unknown'),
+    notExecutedJobs: notExecuted.map(
+      (r) => r.job?.id ?? r.step?.id ?? 'unknown',
+    ),
+  };
+}
+
 function assertDependenciesExist(jobs, indexes) {
   for (const job of jobs) {
     for (const dependency of job.dependsOn ?? []) {
@@ -120,19 +136,7 @@ function summarize(jobs, resultsById) {
   const results = jobs
     .map((job) => resultsById.get(job.id))
     .filter((result) => result !== undefined);
-  const failed = results.filter((result) => result.code !== 0);
-  const notExecuted = results.filter((result) =>
-    result.tail?.includes('not run because'),
-  );
-  return {
-    results,
-    failed: failed.length,
-    notExecuted: notExecuted.length,
-    failedJobs: failed.map((r) => r.job?.id ?? r.step?.id ?? 'unknown'),
-    notExecutedJobs: notExecuted.map(
-      (r) => r.job?.id ?? r.step?.id ?? 'unknown',
-    ),
-  };
+  return computeJobResults(results);
 }
 
 async function drivePlan(state, { run, keepGoing, indexes, onDone }) {

@@ -101,21 +101,24 @@ function jobsForTool({ tool, toolFiles, tools, root, scope }) {
   });
 }
 
-export function planFileChecks(files, root = ROOT) {
-  const tools = fileTools(root);
+function groupToolFiles(files) {
   const grouped = new Map();
   for (const file of files) {
     const scope = workspaceScope(file);
     for (const tool of classifyFile(file)) {
-      const ignoredPaths = TOOL_IGNORED_PATHS[tool];
-      if (ignoredPaths?.some((p) => file.includes(p))) continue;
+      if (TOOL_IGNORED_PATHS[tool]?.some((p) => file.includes(p))) continue;
       const key = `${scope}\0${tool}`;
       const list = grouped.get(key) ?? [];
       list.push(file);
       grouped.set(key, list);
     }
   }
-  return [...grouped].flatMap(([key, toolFiles]) => {
+  return grouped;
+}
+
+export function planFileChecks(files, root = ROOT) {
+  const tools = fileTools(root);
+  return [...groupToolFiles(files)].flatMap(([key, toolFiles]) => {
     const [scope, tool] = key.split('\0');
     return jobsForTool({ tool, toolFiles, tools, root, scope });
   });

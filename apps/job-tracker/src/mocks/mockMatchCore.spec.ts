@@ -4,7 +4,7 @@ import { computeMatch } from './mockMatchCore';
 
 const mockJob: Job = {
   id: 1,
-  source: 'linkedin',
+  source: 'other',
   externalId: '123',
   url: 'https://example.com/job',
   title: 'Senior Frontend Engineer',
@@ -15,8 +15,8 @@ const mockJob: Job = {
   postedAt: '2024-01-01T00:00:00Z',
   description: 'Build frontend apps',
   requirements: [
-    { text: 'React experience', weight: 5 },
-    { text: 'TypeScript', weight: 3 },
+    { classification: 'proven', text: 'React experience', weight: 5 },
+    { classification: 'proven', text: 'TypeScript', weight: 3 },
   ],
   tags: [],
   createdAt: '2024-01-01T00:00:00Z',
@@ -81,11 +81,11 @@ describe('mockMatchCore', () => {
         headline: null,
         subtitle: null,
         location: null,
-        links: null,
+        links: undefined,
       },
-      experience: null,
-      skillGroups: null,
-      projects: null,
+      experience: undefined,
+      skillGroups: undefined,
+      projects: undefined,
       schemaVersion: 1,
     };
     const result = computeMatch(mockJob, minimalResume, 'hybrid', {
@@ -170,7 +170,7 @@ describe('mockMatchCore', () => {
           location: 'Remote',
           start: '2020-01',
           end: null,
-          bullets: [{ text: 'Built apps', skills: null }],
+          bullets: [{ text: 'Built apps', skills: undefined }],
         },
       ],
     };
@@ -188,7 +188,7 @@ describe('mockMatchCore', () => {
       skillGroups: [
         {
           category: 'frontend',
-          items: null,
+          items: undefined,
         },
       ],
     };
@@ -208,7 +208,7 @@ describe('mockMatchCore', () => {
           slug: 'project',
           title: 'Project',
           summary: 'A project',
-          technologies: null,
+          technologies: undefined,
         },
       ],
     };

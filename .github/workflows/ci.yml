@@ -29,7 +29,7 @@ jobs:
 
       - run: npm ci
       - name: Run full verification
-        run: npm run verify-all -- --keep-going --parallel
+        run: npm run verify-all
       - name: Run incremental mutation tests
         if: github.event_name == 'pull_request'
         run: npm run check-mutation-diff -- --parallel

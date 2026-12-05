@@ -154,5 +154,3 @@ class Logger {
 export function createLogger(component, level = 'INFO') {
   return new Logger(component, LEVELS[level]);
 }
-
-export { LEVELS };

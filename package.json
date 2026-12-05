@@ -76,7 +76,7 @@
     "typecheck": "tsc -b",
     "update-visual-baselines": "node apps/professional-portfolio/scripts/update-visual-baselines.mjs",
     "verify-agent": "node scripts/verify-all.mjs --suite agent",
-    "verify-all": "node scripts/verify-all.mjs",
+    "verify-all": "node scripts/verify-all.mjs --parallel --keep-going",
     "verify-pre-push": "node scripts/pre-push-check.mjs",
     "verify-push": "node scripts/verify-all.mjs --suite push"
   },

@@ -1,5 +1,8 @@
 import os from 'node:os';
-import { runPlan as schedulePlan } from './script-plan-scheduler.mjs';
+import {
+  computeJobResults,
+  runPlan as schedulePlan,
+} from './script-plan-scheduler.mjs';
 
 const HARD_CONCURRENT_LIMIT = 8;
 export const DEFAULT_JOB_TIMEOUT_MS = 120_000;
@@ -32,22 +35,6 @@ async function executeSequentialJob(job, index, total, options) {
 
 function shouldStop(result, keepGoing) {
   return result.code !== 0 && !keepGoing;
-}
-
-function computeJobResults(results) {
-  const failed = results.filter((result) => result.code !== 0);
-  const notExecuted = results.filter((result) =>
-    result.tail?.includes('not run because'),
-  );
-  return {
-    results,
-    failed: failed.length,
-    notExecuted: notExecuted.length,
-    failedJobs: failed.map((r) => r.job?.id ?? r.step?.id ?? 'unknown'),
-    notExecutedJobs: notExecuted.map(
-      (r) => r.job?.id ?? r.step?.id ?? 'unknown',
-    ),
-  };
 }
 
 export async function runSequential(

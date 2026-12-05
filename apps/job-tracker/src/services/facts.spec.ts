@@ -165,16 +165,14 @@ describe('diffFactRows', () => {
       },
     ];
     const changes = diffFactRows(facts, rows);
-    expect(changes.deletes).toEqual([]);
-    expect(changes.upserts).toEqual([]);
+    expect(changes).toEqual({ deletes: [], upserts: [] });
   });
 
   it('ignores rows with blank key and blank value', () => {
     const facts = [fact('email', 'a@b.c')];
     const rows = [buildRow('email', 'a@b.c', false), buildRow('', '', true)];
     const changes = diffFactRows(facts, rows);
-    expect(changes.deletes).toEqual([]);
-    expect(changes.upserts).toEqual([]);
+    expect(changes).toEqual({ deletes: [], upserts: [] });
   });
 
   it('deletes original fact when row has blank key with value', () => {

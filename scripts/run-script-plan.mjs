@@ -2,6 +2,7 @@
 
 import { runPlan } from '../orchestrators/script-orchestrator.mjs';
 import { SCRIPT_PLANS } from '../orchestrators/script-plan-definitions.mjs';
+import { prioritizeJobs } from '../orchestrators/script-plan-scheduler.mjs';
 import { createLogger } from './logger.mjs';
 import { isMainModule, runJob } from './script-runner.mjs';
 
@@ -9,7 +10,12 @@ const log = createLogger('run-script-plan');
 
 export { SCRIPT_PLANS };
 
-const ACCEPTED_FLAGS = new Set(['--parallel', '--keep-going', '--runInBand']);
+const ACCEPTED_FLAGS = new Set([
+  '--parallel',
+  '--keep-going',
+  '--runInBand',
+  '--prioritize',
+]);
 
 function buildPlanConfig(options) {
   const {
@@ -28,19 +34,40 @@ function buildPlanConfig(options) {
   };
 }
 
-export async function runScriptPlan(
-  name,
-  { keepGoing = false, parallel = false, run = runJob, onStart, onDone } = {},
-) {
+export async function runScriptPlan(name, options = {}) {
   const jobs = SCRIPT_PLANS[name];
   if (!jobs) throw new Error(`Unknown script plan: ${name}`);
-  const config = buildPlanConfig({ keepGoing, parallel, run, onStart, onDone });
-  return runPlan(jobs, config);
+  const { prioritized = [], ...config } = options;
+  const prioritizedJobs = prioritizeJobs(jobs, prioritized);
+  return runPlan(prioritizedJobs, buildPlanConfig(config));
+}
+
+function parsePrioritizeFlag(flags) {
+  const index = flags.indexOf('--prioritize');
+  if (index === -1) return { prioritized: [], flags };
+  const value = flags[index + 1];
+  if (!value || value.startsWith('--')) {
+    return {
+      error: '--prioritize requires a comma-separated list of job ids or names',
+    };
+  }
+  const prioritized = value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const remaining = flags.filter((_, i) => i !== index && i !== index + 1);
+  return { prioritized, flags: remaining };
 }
 
 export function parsePlanArgs(argv) {
   const [name, ...flags] = argv;
-  const unknown = flags.filter((flag) => !ACCEPTED_FLAGS.has(flag));
+  const {
+    prioritized,
+    flags: remainingFlags,
+    error,
+  } = parsePrioritizeFlag(flags);
+  if (error) return { error };
+  const unknown = remainingFlags.filter((flag) => !ACCEPTED_FLAGS.has(flag));
   if (!name || !SCRIPT_PLANS[name]) {
     return { error: `unknown script plan "${name ?? ''}"` };
   }
@@ -49,8 +76,9 @@ export function parsePlanArgs(argv) {
   }
   return {
     name,
-    parallel: flags.includes('--parallel'),
-    keepGoing: flags.includes('--keep-going'),
+    parallel: remainingFlags.includes('--parallel'),
+    keepGoing: remainingFlags.includes('--keep-going'),
+    prioritized,
   };
 }
 
@@ -62,11 +90,15 @@ async function main() {
     return;
   }
   log.info(`Running script plan: ${parsed.name}`);
+  if (parsed.prioritized.length > 0) {
+    log.info(`Prioritized jobs: ${parsed.prioritized.join(', ')}`);
+  }
   const { results, failed, failedJobs, notExecutedJobs } = await runScriptPlan(
     parsed.name,
     {
       keepGoing: parsed.keepGoing,
       parallel: parsed.parallel,
+      prioritized: parsed.prioritized,
       onStart: (job) => log.jobStart(job.name, job.scope),
       onDone: reportJob,
     },

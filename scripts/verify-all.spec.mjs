@@ -67,24 +67,32 @@ test('verify:* npm scripts delegate to the runner', () => {
 });
 
 test('parseArgs defaults to fail-fast, suite all, and accepts flags', () => {
-  assert.deepEqual(parseArgs([]), { keepGoing: false, suite: 'all' });
+  assert.deepEqual(parseArgs([]), {
+    keepGoing: false,
+    suite: 'all',
+    prioritized: [],
+  });
   assert.deepEqual(parseArgs([KEEP_GOING_FLAG]), {
     keepGoing: true,
     suite: 'all',
+    prioritized: [],
   });
   assert.deepEqual(parseArgs([SUITE_FLAG, PUSH_SUITE, KEEP_GOING_FLAG]), {
     keepGoing: true,
     suite: 'push',
+    prioritized: [],
   });
   assert.deepEqual(parseArgs([KEEP_GOING_FLAG, PARALLEL_FLAG]), {
     keepGoing: true,
     suite: 'all',
     parallel: true,
+    prioritized: [],
   });
   assert.deepEqual(parseArgs([PARALLEL_FLAG]), {
     keepGoing: false,
     suite: 'all',
     parallel: true,
+    prioritized: [],
   });
 });
 

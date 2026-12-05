@@ -12,7 +12,7 @@ function indexJobs(jobs) {
   return indexes;
 }
 
-function computeJobResults(results) {
+export function computeJobResults(results) {
   const failed = results.filter((result) => result.code !== 0);
   const notExecuted = results.filter((result) =>
     result.tail?.includes('not run because'),
@@ -26,6 +26,50 @@ function computeJobResults(results) {
       (r) => r.job?.id ?? r.step?.id ?? 'unknown',
     ),
   };
+}
+
+function addDependencies(job, toPrioritize, queue) {
+  for (const dep of job.dependsOn ?? []) {
+    if (!toPrioritize.has(dep)) {
+      toPrioritize.add(dep);
+      queue.push(dep);
+    }
+  }
+}
+
+function findJob(current, jobsById, jobsByName) {
+  return jobsById.get(current) || jobsByName.get(current);
+}
+
+function collectDependencies(jobs, prioritizedIds) {
+  const toPrioritize = new Set(prioritizedIds);
+  const jobsById = new Map(jobs.map((job) => [job.id, job]));
+  const jobsByName = new Map(jobs.map((job) => [job.name, job]));
+  const queue = [...prioritizedIds];
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+    const job = findJob(current, jobsById, jobsByName);
+    if (job) {
+      addDependencies(job, toPrioritize, queue);
+    }
+  }
+  return toPrioritize;
+}
+
+export function prioritizeJobs(jobs, prioritizedIds) {
+  if (prioritizedIds.length === 0) return jobs;
+  const toPrioritize = collectDependencies(jobs, prioritizedIds);
+  const prioritized = [];
+  const remaining = [];
+  for (const job of jobs) {
+    if (toPrioritize.has(job.id) || toPrioritize.has(job.name)) {
+      prioritized.push(job);
+    } else {
+      remaining.push(job);
+    }
+  }
+  return [...prioritized, ...remaining];
 }
 
 function assertDependenciesExist(jobs, indexes) {

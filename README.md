@@ -9,14 +9,14 @@ technologies:
 
 - React
 - TypeScript
-- Tailwind
+- Material UI
 - Vite
 - Jest
-  summary:
+summary:
 - Developer portfolio built with React, TypeScript, and Vite
 - Automatically generates a resume filled with highlighted GitHub projects' metadata
 - Browser-based resume printing and PDF export
-  highlights:
+highlights:
 - Automated resume generation
 - Accessible, responsive UI
 - GitHub-driven project metadata
@@ -25,7 +25,7 @@ technologies:
 
 # Professional Portfolio
 
-Developer portfolio built with React, TypeScript, and Vite. Project and work experience data is bundled from MDX content at build time.
+Developer portfolio built with React, TypeScript, Vite, and Material UI. Content is served by the job-tracker API, with committed per-locale snapshots as the offline fallback.
 
 ## Project Summary
 
@@ -40,7 +40,7 @@ Developer portfolio built with React, TypeScript, and Vite. Project and work exp
 - Vite
 - TypeScript
 - React
-- TailwindCSS
+- Material UI
 
 ### Testing
 
@@ -61,8 +61,9 @@ Developer portfolio built with React, TypeScript, and Vite. Project and work exp
 
 - `apps/professional-portfolio` contains the React/Vite portfolio website.
 - `apps/job-tracker` contains the React/Vite job tracker app (work in progress).
-- `content` contains the MDX data bundled into the portfolio at build time.
-- `scripts` contains repository maintenance tools such as GitHub project sync.
+- `apps/professional-portfolio/src/data` holds the committed per-locale
+  content snapshots used as the offline fallback.
+- `scripts` contains repository maintenance and gate tooling.
 - `apps/*` and `packages/*` are npm workspace boundaries for future API,
   background-worker, and shared packages.
 

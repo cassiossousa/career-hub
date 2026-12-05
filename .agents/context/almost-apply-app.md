@@ -1,7 +1,7 @@
 ---
 area: almost-apply-app
 paths: apps/almost-apply/
-last-reviewed: 3cecf3f791283e708716e5f11ccdf568f125afda
+last-reviewed: 825cc3bd9f46bf521dce7d3de1c123511fd0cbd3
 ---
 
 # apps/almost-apply
@@ -22,7 +22,7 @@ Browser extension (WXT + React + TS, MV3 - Chrome AND Firefox build targets via 
 
 ## Board scaffolder
 
-- `npm run new-board -- <kebab-name> [--root <appDir>] [--dry-run]` invokes `scripts/new-board.mjs`. It plans/writes an inert driver, spec, and content-script entrypoint, and edits the boundary registry and dispatcher. Anchors are checked so source-shape drift fails instead of silently patching the wrong code.
+- `npm run new-board -- <kebab-name> [--root <appDir>] [--dry-run]` invokes `scripts/scaffold-board.mjs` (renamed from `new-board.mjs`). It plans/writes an inert driver, spec, and content-script entrypoint, and edits the boundary registry and dispatcher. Anchors are checked so source-shape drift fails instead of silently patching the wrong code.
 - The scaffold intentionally starts with no allowed hosts, an empty path pattern, and no submit-boundary spec; its entrypoint host and DOM spec are placeholders. Inspect the real board DOM and configure host/path/boundary/mocks before enabling the driver. This keeps a generated board from filling anything by default.
 
 ## Invariants

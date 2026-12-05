@@ -24,6 +24,10 @@ const COVERAGE_SCRIPT = 'check-coverage';
 const SCRIPTS_TEST_SCRIPT = 'check-scripts';
 const E2E_SCRIPT = 'check-e2e';
 const COVERAGE_JOB = 'coverage tests';
+// Jest --runInBand coverage is deliberately serial (Windows flake
+// avoidance); the job-tracker suite alone needs well over the default
+// long-running budget on Windows.
+const COVERAGE_TIMEOUT_MS = 3_600_000;
 const SCRIPTS_COVERAGE_JOB = 'scripts coverage';
 const MUTATION_DIFF_NAME = 'mutation diff';
 const MUTATION_CORE_NAME = 'mutation core';
@@ -106,32 +110,38 @@ export const SCRIPT_PLANS = {
     longRunningJob(npmJob(TEST_SCRIPT, ALMOST_APPLY_SCOPE, 'almost-apply')),
   ],
   [COVERAGE_SCRIPT]: [
-    longRunningJob(
-      toolJob(
-        COVERAGE_JOB,
-        PORTFOLIO_SCOPE,
-        ['jest', 'bin', 'jest.js'],
-        [
-          '--config',
-          `${PORTFOLIO_SCOPE}/jest.config.cjs`,
-          '--coverage',
-          '--runInBand',
-        ],
+    {
+      ...longRunningJob(
+        toolJob(
+          COVERAGE_JOB,
+          PORTFOLIO_SCOPE,
+          ['jest', 'bin', 'jest.js'],
+          [
+            '--config',
+            `${PORTFOLIO_SCOPE}/jest.config.cjs`,
+            '--coverage',
+            '--runInBand',
+          ],
+        ),
       ),
-    ),
-    longRunningJob(
-      toolJob(
-        COVERAGE_JOB,
-        JOB_TRACKER_SCOPE,
-        ['jest', 'bin', 'jest.js'],
-        [
-          '--config',
-          `${JOB_TRACKER_SCOPE}/jest.config.cjs`,
-          '--coverage',
-          '--runInBand',
-        ],
+      timeoutMs: COVERAGE_TIMEOUT_MS,
+    },
+    {
+      ...longRunningJob(
+        toolJob(
+          COVERAGE_JOB,
+          JOB_TRACKER_SCOPE,
+          ['jest', 'bin', 'jest.js'],
+          [
+            '--config',
+            `${JOB_TRACKER_SCOPE}/jest.config.cjs`,
+            '--coverage',
+            '--runInBand',
+          ],
+        ),
       ),
-    ),
+      timeoutMs: COVERAGE_TIMEOUT_MS,
+    },
   ],
   [SCRIPTS_TEST_SCRIPT]: [
     longRunningJob(

@@ -36,11 +36,14 @@ const pkgScripts = JSON.parse(
 function captureLogs(action) {
   const output = [];
   const originalLog = console.log;
+  const originalError = console.error;
   console.log = (line) => output.push(line);
+  console.error = (line) => output.push(line);
   try {
     action();
   } finally {
     console.log = originalLog;
+    console.error = originalError;
   }
   return output.join('\n');
 }
@@ -187,10 +190,11 @@ test('liveProgress renders blocked jobs from the scheduler result', () => {
   const output = captureLogs(() => {
     liveProgress().onDone({
       job: { name: 'typecheck', args: [] },
-      code: 1,
+      code: 0,
       ms: 0,
       tail: 'not run because prerequisite(s) failed: build',
     });
   });
-  assert.match(output, /FAIL repo-wide \|| typecheck \(0ms\)/);
+  assert.match(output, /NOT RUN npm run typecheck \(0ms\)/);
+  assert.match(output, /not run because prerequisite\(s\) failed: build/);
 });

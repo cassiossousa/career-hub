@@ -93,7 +93,8 @@ test('plans schedule dependencies and block failed dependents', async () => {
     },
   });
   assert.deepEqual(calls, ['setup', 'unrelated']);
-  assert.equal(result.failed, 2);
+  assert.equal(result.failed, 1);
+  assert.equal(result.notExecuted, 1);
   assert.match(result.results[2].tail, /prerequisite.*setup/);
 });
 

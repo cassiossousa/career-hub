@@ -66,7 +66,10 @@ function countFailed(results) {
 }
 
 function formatStepLine(result) {
-  const status = isFailure(result) ? 'FAIL' : 'ok  ';
+  let status = isFailure(result) ? 'FAIL' : 'ok  ';
+  if (result.tail?.includes('not run because')) {
+    status = 'NOT RUN';
+  }
   const lines = [
     `${status} ${stepLabel(result.step ?? result.job)} (${result.ms}ms)`,
   ];
@@ -74,16 +77,22 @@ function formatStepLine(result) {
     const tail = result.tail.trim().split('\n').slice(-15).join('\n');
     if (tail) lines.push(tail);
   }
+  if (result.tail?.includes('not run because')) {
+    lines.push(result.tail.trim());
+  }
   return lines;
 }
 
-export function formatSummary(results, { keepGoing = false, total } = {}) {
+export function formatSummary(
+  results,
+  { keepGoing = false, total, failedJobs = [], notExecutedJobs = [] } = {},
+) {
   const failed = countFailed(results);
   if (failed === 0) return successSummary(results, keepGoing);
   const skipped = keepGoing
     ? 0
     : Math.max(0, (total ?? results.length) - results.length);
-  return failureSummary(failed, skipped);
+  return failureSummary(failed, skipped, failedJobs, notExecutedJobs);
 }
 
 function successSummary(results, keepGoing) {
@@ -92,15 +101,24 @@ function successSummary(results, keepGoing) {
     : 'verify-all passed';
 }
 
-function failureSummary(failed, skipped) {
-  const suffix = skipped > 0 ? ` (${skipped} step(s) not run)` : '';
-  return `${failed} step(s) failed${suffix}`;
+function failureSummary(failed, skipped, failedJobs, notExecutedJobs) {
+  const lines = [
+    `${failed} step(s) failed${skipped > 0 ? ` (${skipped} step(s) not run)` : ''}`,
+  ];
+  if (failedJobs.length > 0) {
+    lines.push(`Failed steps: ${failedJobs.join(', ')}`);
+  }
+  if (notExecutedJobs.length > 0) {
+    lines.push(`Not executed: ${notExecutedJobs.join(', ')}`);
+  }
+  return lines.join('\n');
 }
 
 export function formatReport(results, options = {}) {
   const { keepGoing = false, total = results.length } = options;
   const lines = results.flatMap(formatStepLine);
-  lines.push(formatSummary(results, { keepGoing, total }));
+  const summary = formatSummary(results, { keepGoing, total, ...options });
+  lines.push(...summary.split('\n'));
   return lines.join('\n');
 }
 
@@ -113,6 +131,9 @@ export function liveProgress() {
       const lines = formatStepLine(result);
       if (isFailure(result)) {
         log.error(lines[0]);
+        if (lines.length > 1) log.error(lines.slice(1).join('\n'));
+      } else if (result.tail?.includes('not run because')) {
+        log.info(lines[0]);
         if (lines.length > 1) log.error(lines.slice(1).join('\n'));
       } else {
         log.info(lines[0]);
@@ -133,14 +154,19 @@ async function main() {
   }
   const steps = VERIFY_SUITES[parsed.suite];
   log.info(`Running suite: ${parsed.suite} (${steps.length} steps)`);
-  const { results, failed } = await runSteps(steps, {
-    keepGoing: parsed.keepGoing,
-    parallel: parsed.parallel,
-    ...liveProgress(),
-  });
+  const { results, failed, failedJobs, notExecutedJobs } = await runSteps(
+    steps,
+    {
+      keepGoing: parsed.keepGoing,
+      parallel: parsed.parallel,
+      ...liveProgress(),
+    },
+  );
   const summary = formatSummary(results, {
     keepGoing: parsed.keepGoing,
     total: steps.length,
+    failedJobs,
+    notExecutedJobs,
   });
   if (failed > 0) {
     log.error(summary);

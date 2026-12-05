@@ -46,9 +46,18 @@ export async function runSequential(
     results.push(result);
     if (shouldStop(result, keepGoing)) break;
   }
+  const failed = results.filter((result) => result.code !== 0);
+  const notExecuted = results.filter((result) =>
+    result.tail?.includes('not run because'),
+  );
   return {
     results,
-    failed: results.filter((result) => result.code !== 0).length,
+    failed: failed.length,
+    notExecuted: notExecuted.length,
+    failedJobs: failed.map((r) => r.job?.id ?? r.step?.id ?? 'unknown'),
+    notExecutedJobs: notExecuted.map(
+      (r) => r.job?.id ?? r.step?.id ?? 'unknown',
+    ),
   };
 }
 
@@ -77,9 +86,18 @@ export async function runParallel(
   );
   await Promise.all(workers);
   const completed = results.filter((result) => result !== undefined);
+  const failed = completed.filter((result) => result.code !== 0);
+  const notExecuted = completed.filter((result) =>
+    result.tail?.includes('not run because'),
+  );
   return {
     results: completed,
-    failed: completed.filter((result) => result.code !== 0).length,
+    failed: failed.length,
+    notExecuted: notExecuted.length,
+    failedJobs: failed.map((r) => r.job?.id ?? r.step?.id ?? 'unknown'),
+    notExecutedJobs: notExecuted.map(
+      (r) => r.job?.id ?? r.step?.id ?? 'unknown',
+    ),
   };
 }
 

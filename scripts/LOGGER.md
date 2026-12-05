@@ -34,6 +34,14 @@ log.step(1, 5, 'Processing file'); // [1/5] Processing file
 // Job tracking
 log.jobStart('lint', 'repo-wide'); // Starting: repo-wide | lint
 log.jobEnd('lint', 'repo-wide', 0, 1234); // ok repo-wide | lint (1234ms)
+log.jobEnd('lint', 'repo-wide', 1, 1234); // FAIL repo-wide | lint (1234ms)
+log.jobEnd(
+  'lint',
+  'repo-wide',
+  0,
+  0,
+  'not run because prerequisite(s) failed: build',
+); // NOT RUN repo-wide | lint (0ms)
 ```
 
 ## Log Levels

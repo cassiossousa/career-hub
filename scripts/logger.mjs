@@ -116,8 +116,11 @@ class Logger {
     this.info(`Starting: ${scope} | ${name}`);
   }
 
-  jobEnd(name, scope, code, ms) {
-    const status = code === 0 ? 'ok' : 'FAIL';
+  jobEnd(name, scope, code, ms, tail = '') {
+    let status = code === 0 ? 'ok' : 'FAIL';
+    if (tail?.includes('not run because')) {
+      status = 'NOT RUN';
+    }
     this.info(`${status} ${scope} | ${name} (${ms}ms)`);
   }
 }

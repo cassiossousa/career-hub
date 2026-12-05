@@ -53,7 +53,7 @@ function failedDependencies(job, resultsById) {
 function makeBlockedResult(job, failed) {
   return {
     job,
-    code: 1,
+    code: 0,
     ms: 0,
     tail: `not run because prerequisite(s) failed: ${failed.join(', ')}`,
   };
@@ -120,9 +120,18 @@ function summarize(jobs, resultsById) {
   const results = jobs
     .map((job) => resultsById.get(job.id))
     .filter((result) => result !== undefined);
+  const failed = results.filter((result) => result.code !== 0);
+  const notExecuted = results.filter((result) =>
+    result.tail?.includes('not run because'),
+  );
   return {
     results,
-    failed: results.filter((result) => result.code !== 0).length,
+    failed: failed.length,
+    notExecuted: notExecuted.length,
+    failedJobs: failed.map((r) => r.job?.id ?? r.step?.id ?? 'unknown'),
+    notExecutedJobs: notExecuted.map(
+      (r) => r.job?.id ?? r.step?.id ?? 'unknown',
+    ),
   };
 }
 

@@ -62,14 +62,23 @@ async function main() {
     return;
   }
   log.info(`Running script plan: ${parsed.name}`);
-  const { results, failed } = await runScriptPlan(parsed.name, {
-    keepGoing: parsed.keepGoing,
-    parallel: parsed.parallel,
-    onStart: (job) => log.jobStart(job.name, job.scope),
-    onDone: reportJob,
-  });
+  const { results, failed, failedJobs, notExecutedJobs } = await runScriptPlan(
+    parsed.name,
+    {
+      keepGoing: parsed.keepGoing,
+      parallel: parsed.parallel,
+      onStart: (job) => log.jobStart(job.name, job.scope),
+      onDone: reportJob,
+    },
+  );
   if (failed > 0 || results.length === 0) {
     log.error(`Script plan failed: ${failed} job(s) failed`);
+    if (failedJobs.length > 0) {
+      log.error(`Failed jobs: ${failedJobs.join(', ')}`);
+    }
+    if (notExecutedJobs.length > 0) {
+      log.error(`Not executed: ${notExecutedJobs.join(', ')}`);
+    }
     process.exitCode = 1;
   } else {
     log.info(`Script plan completed: ${results.length} job(s)`);
@@ -77,9 +86,18 @@ async function main() {
 }
 
 export function reportJob(result) {
-  log.jobEnd(result.job.name, result.job.scope, result.code, result.ms);
+  log.jobEnd(
+    result.job.name,
+    result.job.scope,
+    result.code,
+    result.ms,
+    result.tail,
+  );
   if (result.code !== 0 && result.tail.trim()) {
     log.error(result.tail.trim().split('\n').slice(-15).join('\n'));
+  }
+  if (result.tail?.includes('not run because')) {
+    log.error(result.tail.trim());
   }
 }
 

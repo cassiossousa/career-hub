@@ -1,6 +1,7 @@
 // Target classification + test-mapping helpers for check-new-code-tests.mjs.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 import { isPureReexportBarrel, isPureTypeModule } from './ts-ast-helpers.mjs';
 
 const SRC_EXT = /\.(?:ts|tsx)$/;
@@ -95,6 +96,17 @@ export function isExemptPath(rel) {
   if (isLoggerFile(base)) return true;
   if (isInfrastructureScript(rel)) return true;
   return EXEMPT_EXT.test(base);
+}
+
+// TypeScript ScriptKind for a file based on its extension.
+export function scriptKindFor(rel) {
+  if (rel.endsWith('.ts')) return ts.ScriptKind.TS;
+  if (rel.endsWith('.tsx')) return ts.ScriptKind.TSX;
+  if (rel.endsWith('.js')) return ts.ScriptKind.JS;
+  if (rel.endsWith('.jsx')) return ts.ScriptKind.JSX;
+  if (rel.endsWith('.mjs')) return ts.ScriptKind.JS;
+  if (rel.endsWith('.cjs')) return ts.ScriptKind.JS;
+  return ts.ScriptKind.Unknown;
 }
 
 function isNonSourceName(base) {

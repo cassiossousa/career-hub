@@ -100,11 +100,22 @@ export async function runSteps(
     id: step.id ?? `${step.name}|${step.args.join('|')}|${index}`,
     dependsOn: step.dependsOn ?? [],
   }));
-  return runPlan(plan, {
+  const planResult = await runPlan(plan, {
     parallel,
     keepGoing,
     run: wrappedRun,
     onStart,
     onDone,
   });
+  const failed = planResult.results.filter((result) => result.code !== 0);
+  const notExecuted = planResult.results.filter((result) =>
+    result.tail?.includes('not run because'),
+  );
+  return {
+    ...planResult,
+    failedJobs: failed.map((r) => r.step?.id ?? r.job?.id ?? 'unknown'),
+    notExecutedJobs: notExecuted.map(
+      (r) => r.step?.id ?? r.job?.id ?? 'unknown',
+    ),
+  };
 }

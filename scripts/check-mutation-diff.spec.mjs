@@ -3,13 +3,23 @@
 // --dry-run resolves targets without spawning Stryker; the git diff runs in
 // the spawned cwd, so a non-repo cwd exercises the failure path.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { runRepoScript } from './spec-helpers.mjs';
 
 const SCRIPT = 'scripts/check-mutation-diff.mjs';
+const PACKAGE_JSON = JSON.parse(
+  readFileSync(path.resolve('package.json'), 'utf8'),
+);
+
+test('npm command routes through the named verification plan', () => {
+  assert.equal(
+    PACKAGE_JSON.scripts['check-mutation-diff'],
+    'node scripts/run-script-plan.mjs check-mutation-diff',
+  );
+});
 
 function runDiff(args, cwd) {
   return runRepoScript(SCRIPT, args, cwd === undefined ? {} : { cwd });

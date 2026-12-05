@@ -21,6 +21,8 @@ export default {
     'orchestrators',
     'packages',
     'scripts',
+    'scripts/i18n',
+    'scripts/new-code',
     'scripts/tree-rules',
   ],
   files: [
@@ -40,6 +42,8 @@ export default {
     'docs/*',
     'scripts/*.mjs',
     'scripts/*.txt',
+    'scripts/i18n/*.mjs',
+    'scripts/new-code/*.mjs',
     'scripts/tree-rules/*.mjs',
     'orchestrators/*.mjs',
   ],

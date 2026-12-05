@@ -1,12 +1,12 @@
-// Tests for scripts/pre-commit-check.mjs - run with
-// `node --test scripts/pre-commit-check.spec.mjs`.
+// Tests for scripts/verify-pre-commit.mjs - run with
+// `node --test scripts/verify-pre-commit.spec.mjs`.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { extractFailedJobs } from '../orchestrators/auto-prioritize.mjs';
-import { main, runLintStaged } from './pre-commit-check.mjs';
+import { main, runLintStaged } from './verify-pre-commit.mjs';
 
 function tempLog(content = '') {
   const dir = mkdtempSync(path.join(tmpdir(), 'pre-commit-check-'));

@@ -12,6 +12,15 @@ const log = createLogger('check-script-triggers');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK_NAME = /^check-/;
 
+// Scripts that are intentionally manual/on-demand and don't need automatic triggers
+const MANUAL_SCRIPTS = new Set([
+  'check-analyze-bundle',
+  'check-audit-runtime',
+  'check-export-snapshot',
+  'check-test-changed',
+  'check-test', // manual test runner, not part of verify-all
+]);
+
 function normalizeScriptPath(scriptPath) {
   return path.normalize(scriptPath).replaceAll('\\', '/');
 }
@@ -42,6 +51,22 @@ function isTriggeredInCiSuite(check, verifyKeys, verifyAllRunsInCi) {
   );
 }
 
+// Workspace check-test scripts are triggered by the root check-test plan
+// which fans out to all workspaces via the orchestrator
+function isTriggeredByPlan(check, verifyKeys, verifyAllRunsInCi) {
+  // If root check-test is in verify-all and this is a workspace check-test,
+  // it's triggered by the orchestrator plan
+  if (
+    check.name === 'check-test' &&
+    check.workspace !== 'career-hub' &&
+    verifyAllRunsInCi &&
+    verifyKeys.has('root:check-test')
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function isTriggeredByPrePush(check, prePushPaths) {
   return Boolean(
     check.scriptPath && prePushPaths.has(normalizeScriptPath(check.scriptPath)),
@@ -49,6 +74,9 @@ function isTriggeredByPrePush(check, prePushPaths) {
 }
 
 function isUntriggeredCheck(check, context) {
+  // Skip manual/on-demand scripts that are intentionally not auto-triggered
+  if (MANUAL_SCRIPTS.has(check.name)) return false;
+
   return (
     !hasRootOrWorkspaceCommand(context.ciCommands, check) &&
     !hasRootOrWorkspaceCommand(context.preCommitCommands, check) &&
@@ -57,7 +85,8 @@ function isUntriggeredCheck(check, context) {
       context.verifyKeys,
       context.verifyAllRunsInCi,
     ) &&
-    !isTriggeredByPrePush(check, context.prePushPaths)
+    !isTriggeredByPrePush(check, context.prePushPaths) &&
+    !isTriggeredByPlan(check, context.verifyKeys, context.verifyAllRunsInCi)
   );
 }
 

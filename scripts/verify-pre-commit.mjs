@@ -16,7 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FAILED_LOG = path.join(ROOT, '.pre-commit-failed.log');
 
 function spawnLintStaged() {
-  execFileSync('npm', ['run', 'check-staged'], {
+  execFileSync('npm', ['run', 'lint-staged'], {
     cwd: ROOT,
     stdio: 'inherit',
     shell: process.platform === 'win32',
@@ -37,7 +37,7 @@ export function runLintStaged(spawn = spawnLintStaged, failedLog = FAILED_LOG) {
 function reportFailure(result, logPath) {
   // Save failed jobs for next run
   const failedJobs =
-    result.failedJobs.length > 0 ? result.failedJobs : ['check-staged'];
+    result.failedJobs.length > 0 ? result.failedJobs : ['lint-staged'];
   saveFailedJobs(logPath, failedJobs);
   log.error(`pre-commit checks failed: ${failedJobs.join(', ')}`);
   return 1;

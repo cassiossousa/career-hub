@@ -17,7 +17,7 @@ yet - the extension has no Jest coverage gate.
 ## Fitness command
 
 ```bash
-npm run test --workspace almost-apply
+npm run check-test --workspace almost-apply
 # jest.config.cjs: testEnvironment 'node', testMatch src/**/*.spec.ts
 ```
 

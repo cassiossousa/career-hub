@@ -20,7 +20,7 @@ Like `packages/ui`, this package ships no build output - it is `private`, unpubl
 
 - `tsc -b` project reference from the root solution tsconfig.
 - ESLint `strictTypeChecked` + shared rules apply (covered by the `packages/*` globs in `eslint.config.ts`).
-- Jest via `npm run test --workspace @career-hub/i18n`; coverage via `npm run test-coverage --workspace @career-hub/i18n`. Coverage floor is package-wide `global` in `jest.config.cjs` - raise it as coverage improves, never lower it to pass.
+- Jest via `npm run check-test --workspace @career-hub/i18n`; coverage via `npm run check-coverage --workspace @career-hub/i18n`. Coverage floor is package-wide `global` in `jest.config.cjs` - raise it as coverage improves, never lower it to pass.
 - jscpd clone scanning covers `packages/i18n` (root `check:clones`); knip dead-code analysis covers the workspace.
 - No Stryker/mutation coverage yet (same posture as `apps/almost-apply`) - extend `scripts/mutation-targets.mjs` when that changes.
 

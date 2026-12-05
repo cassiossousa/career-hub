@@ -5,10 +5,10 @@
   "type": "module",
   "main": "./theme/index.ts",
   "scripts": {
+    "check-coverage": "jest --coverage",
     "check-mutation-core": "node ../../scripts/check-mutation-core.mjs packages/ui",
     "check-mutation-diff": "node ../../scripts/check-mutation-diff.mjs packages/ui",
-    "test": "jest",
-    "test-coverage": "jest --coverage"
+    "check-test": "jest"
   },
   "exports": {
     "./theme": "./theme/index.ts",

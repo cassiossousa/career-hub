@@ -19,10 +19,10 @@ export { npmJob, toolJob };
 
 const BUILD_SCRIPT = 'build';
 const ARCH_SCRIPT = 'check-architecture';
-const TEST_SCRIPT = 'test';
-const COVERAGE_SCRIPT = 'test-coverage';
-const SCRIPTS_TEST_SCRIPT = 'test-scripts';
-const E2E_SCRIPT = 'test-end-to-end';
+const TEST_SCRIPT = 'check-test';
+const COVERAGE_SCRIPT = 'check-coverage';
+const SCRIPTS_TEST_SCRIPT = 'check-scripts';
+const E2E_SCRIPT = 'check-e2e';
 const COVERAGE_JOB = 'coverage tests';
 const SCRIPTS_COVERAGE_JOB = 'scripts coverage';
 const MUTATION_DIFF_NAME = 'mutation diff';
@@ -96,7 +96,7 @@ export const SCRIPT_PLANS = {
       nodeJob(MUTATION_CORE_NAME, UI_SCOPE, MUTATION_CORE_SCRIPT, [UI_SCOPE]),
     ),
   ],
-  test: [
+  'check-test': [
     longRunningJob(npmJob(TEST_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE)),
     longRunningJob(
       npmJob(TEST_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),

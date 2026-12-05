@@ -1,10 +1,10 @@
 // Step lists use `name` or `name|arg|arg...`; a literal `--` forwards flags
 // to the package script using npm's normal argument convention.
 const ALL_STEP_LIST =
-  'check-fast prettier-check typecheck lint check-case-sensitivity check-tree check-environment-variables ' +
-  'check-translation-usage test-scripts ' +
-  'test-coverage|--|--runInBand test-coverage|--workspace|@career-hub/ui ' +
-  'test-coverage|--workspace|@career-hub/i18n test-coverage|--workspace|almost-apply ' +
+  'check-fast check-prettier check-types check-lint check-case-sensitivity check-tree check-environment-variables ' +
+  'check-translation-usage check-scripts ' +
+  'check-coverage|--|--runInBand check-coverage|--workspace|@career-hub/ui ' +
+  'check-coverage|--workspace|@career-hub/i18n check-coverage|--workspace|almost-apply ' +
   'check-diff-coverage build check-bundle-budget check-dead-code check-react-bundle-size ' +
   'check-architecture check-duplicate-code check-dependency-versions check-vocabulary check-lint-suppressions check-logical-or-chains ' +
   'check-data-literals check-new-code-tests check-ascii check-api-mocks ' +
@@ -12,10 +12,10 @@ const ALL_STEP_LIST =
   'check-script-orchestration check-production-dependencies';
 
 const PUSH_STEP_LIST =
-  'check-fast prettier-check typecheck lint check-case-sensitivity check-tree check-environment-variables ' +
+  'check-fast check-prettier check-types check-lint check-case-sensitivity check-tree check-environment-variables ' +
   'check-translation-usage check-api-mocks check-mock-contract check-dead-code check-react-bundle-size ' +
   'check-architecture check-duplicate-code check-dependency-versions check-vocabulary check-lint-suppressions check-logical-or-chains ' +
-  'check-data-literals check-new-code-tests check-ascii test-scripts ' +
+  'check-data-literals check-new-code-tests check-ascii check-scripts ' +
   'build check-bundle-budget check-script-orchestration';
 
 function parseSteps(list) {
@@ -26,7 +26,7 @@ function parseSteps(list) {
   const buildId = steps.find((step) => step.name === 'build')?.id;
   const coverageIds = steps
     .filter(
-      (step) => step.name === 'test-scripts' || step.name === 'test-coverage',
+      (step) => step.name === 'check-scripts' || step.name === 'check-coverage',
     )
     .map((step) => step.id);
   return steps.map((step) => {
@@ -42,7 +42,9 @@ function parseSteps(list) {
 
 export const VERIFY_ALL_STEPS = parseSteps(ALL_STEP_LIST);
 export const VERIFY_PUSH_STEPS = parseSteps(PUSH_STEP_LIST);
-export const VERIFY_AGENT_STEPS = parseSteps('check-fast check-tree typecheck');
+export const VERIFY_AGENT_STEPS = parseSteps(
+  'check-fast check-tree check-types',
+);
 
 export const VERIFY_SUITES = {
   all: VERIFY_ALL_STEPS,

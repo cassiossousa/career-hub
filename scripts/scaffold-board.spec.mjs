@@ -1,5 +1,5 @@
 // Tests for apps/almost-apply/scripts/scaffold-board.mjs - run with
-// `node --test scripts/scaffold-board.spec.mjs` (or npm run test-scripts).
+// `node --test scripts/scaffold-board.spec.mjs` (or npm run check-scripts).
 // Each case builds a throwaway app-root fixture containing the splice
 // anchors the generator edits, then runs the real script via --root.
 import assert from 'node:assert/strict';

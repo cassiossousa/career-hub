@@ -21,7 +21,7 @@ are only caught reactively.
 # (manual/agent-driven - there is no automated checker)
 grep -rn "outline: 'none'\|outline:none\|tabIndex={-1}\|aria-hidden" \
   apps/*/src packages/ui --include='*.tsx' | head -50
-npm run test --workspace professional-portfolio   # component specs incl. expectNoA11yViolations
+npm run check-test --workspace professional-portfolio   # component specs incl. expectNoA11yViolations
 ```
 
 ## Target

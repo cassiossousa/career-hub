@@ -30,13 +30,13 @@ Do not add a bundler, `dist/` publish pipeline, or changesets. `index.ts` barrel
 
 - `tsc -b` project reference from root solution tsconfig (emits declarations for type-checking; consumers still use source).
 - ESLint `strictTypeChecked` + a11y/jsx rules, same as `apps/*/src`.
-- Own Jest project (`jest.config.cjs`, jsdom) via `npm run test[:cov] --workspace @career-hub/ui` and inside `verify-all`; single package-wide `global` coverage floor over `components/` + `pdf/` (the spec'd dirs - `theme/`/`testkit/` stay excluded until they gain specs; re-include a directory when it does).
+- Own Jest project (`jest.config.cjs`, jsdom) via `npm run check-test[:cov] --workspace @career-hub/ui` and inside `verify-all`; single package-wide `global` coverage floor over `components/` + `pdf/` (the spec'd dirs - `theme/`/`testkit/` stay excluded until they gain specs; re-include a directory when it does).
 - jscpd clone scanning, knip dead-code, same lint-staged/prettier/oxlint/biome fast gates.
 - Stryker scope is `components/` + `pdf/`, via root `scripts/mutation-targets.mjs` registry (`srcPrefixes` array - `check-mutation-diff.mjs` matches changed files against any prefix); extend registry globs when other dirs gain tests.
 
 ## Pitfalls
 
-- Because consumers compile the TS source directly, a type error here breaks BOTH apps' builds - `npm run typecheck` (root `tsc -b`) is the real gate.
+- Because consumers compile the TS source directly, a type error here breaks BOTH apps' builds - `npm run check-types` (root `tsc -b`) is the real gate.
 - New components need specs in `components/` (or `pdf/` for schema work) or they ship uncovered and outside the mutation scope.
 - `pdf/schema.ts` is the shared contract for resume-document JSON: keep it permissive-but-typed (optional fields, defaults) since backend documents predate versioning; unknown keys are stripped, not rejected.
 - `testkit/` exports must stay test-only - production app code importing it is an architectural violation.

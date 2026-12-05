@@ -3,20 +3,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "audit-deep-runtime": "node scripts/run-runtime-audit.mjs",
     "build": "tsc -b && vite build",
     "check-architecture": "depcruise src -c ../../config/dependency-cruiser.cjs",
+    "check-audit-runtime": "node scripts/run-runtime-audit.mjs",
     "check-bundle-budget": "node ../../scripts/audit-bundle-budget.mjs apps/professional-portfolio",
     "check-bundle-size": "node scripts/check-react-bundle-size.mjs",
+    "check-coverage": "jest --coverage",
+    "check-e2e": "playwright test",
     "check-lighthouse": "node scripts/run-lighthouse-audit.mjs",
     "check-mutation-core": "node ../../scripts/check-mutation-core.mjs apps/professional-portfolio",
     "check-mutation-diff": "node ../../scripts/check-mutation-diff.mjs apps/professional-portfolio",
+    "check-test": "jest",
     "check-visual-baseline": "node scripts/check-visual-baseline-drift.mjs",
     "dev": "vite",
-    "start": "vite preview",
-    "test": "jest",
-    "test-coverage": "jest --coverage",
-    "test-end-to-end": "playwright test"
+    "start": "vite preview"
   },
   "dependencies": {
     "@career-hub/i18n": "0.0.1",

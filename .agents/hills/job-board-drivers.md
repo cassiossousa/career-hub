@@ -16,7 +16,7 @@ add one more validated board beyond these.
 ## Fitness command
 
 ```bash
-npm run test --workspace almost-apply
+npm run check-test --workspace almost-apply
 # plus manual/real-board validation notes recorded in the loop log
 ```
 

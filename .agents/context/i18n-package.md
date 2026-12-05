@@ -26,7 +26,7 @@ Private unpublished package (`0.0.1`, pinned exactly). No bundler/publish pipeli
 
 ## Gates
 
-- `tsc -b` project reference from root tsconfig; ESLint via `packages/*` globs; own Jest project (`jest.config.cjs`, jsdom, `*.spec.{ts,tsx}`) run via `npm run test[:cov] --workspace @career-hub/i18n` inside `verify-all` - global floor branches 80 / functions|lines|statements 90, with `testkit.ts` and `index.ts` excluded from coverage collection.
+- `tsc -b` project reference from root tsconfig; ESLint via `packages/*` globs; own Jest project (`jest.config.cjs`, jsdom, `*.spec.{ts,tsx}`) run via `npm run check-test[:cov] --workspace @career-hub/i18n` inside `verify-all` - global floor branches 80 / functions|lines|statements 90, with `testkit.ts` and `index.ts` excluded from coverage collection.
 - jscpd scans `packages/i18n` (root `check-duplicate-code` args) and `test-changed.mjs` maps the prefix to its jest config. `knip.json` `workspaces` has no `packages/i18n` entry - confirm `check-dead-code` actually covers it before relying on it.
 - No Stryker/mutation coverage yet (same posture as almost-apply) - extend `scripts/mutation-targets.mjs` + root `check:mutate:*` scripts when that changes.
 

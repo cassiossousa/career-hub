@@ -14,11 +14,11 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD_PLAN = 'build',
-  E2E_PLAN = 'test-end-to-end',
+  E2E_PLAN = 'check-e2e',
   ALMOST_APPLY_E2E = 'e2e almost-apply';
 const FAST_CHECK_PLAN = 'check-fast',
-  COVERAGE_PLAN = 'test-coverage',
-  SCRIPT_TESTS_PLAN = 'test-scripts';
+  COVERAGE_PLAN = 'check-coverage',
+  SCRIPT_TESTS_PLAN = 'check-scripts';
 const KEEP_GOING_FLAG = '--keep-going',
   PARALLEL_FLAG = '--parallel';
 
@@ -49,11 +49,11 @@ test('parallel-capable plans declare identified jobs and dependencies', () => {
     'check-bundle-budget',
     'check-mutation-diff',
     'check-mutation-core',
-    'test',
+    'check-test',
     COVERAGE_PLAN,
     SCRIPT_TESTS_PLAN,
     E2E_PLAN,
-    'lint',
+    'check-lint',
     'lint-fix',
   ]) {
     assert.ok(SCRIPT_PLANS[name], `missing plan for ${name}`);

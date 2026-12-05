@@ -6,16 +6,16 @@
   "scripts": {
     "build": "tsc -b && vite build",
     "check-api-contract": "node scripts/sync-api-contract.mjs --check",
+    "check-api-sync": "node scripts/sync-api-contract.mjs",
     "check-architecture": "depcruise src -c ../../config/dependency-cruiser.cjs",
     "check-bundle-budget": "node ../../scripts/audit-bundle-budget.mjs apps/job-tracker --js-limit-kb 420",
+    "check-coverage": "jest --coverage",
+    "check-e2e": "playwright test",
     "check-mutation-core": "node ../../scripts/check-mutation-core.mjs apps/job-tracker",
     "check-mutation-diff": "node ../../scripts/check-mutation-diff.mjs apps/job-tracker",
+    "check-test": "jest",
     "dev": "vite",
-    "preview": "vite preview",
-    "sync-api-contract": "node scripts/sync-api-contract.mjs",
-    "test": "jest",
-    "test-coverage": "jest --coverage",
-    "test-end-to-end": "playwright test"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@career-hub/i18n": "0.0.1",

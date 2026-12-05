@@ -10,7 +10,7 @@ App-specific rules for the public portfolio. Every rule in the root `AGENTS.md` 
 - `src/services/`, `src/i18n/` (dictionaries; `locales/*.ts` exempt from filename convention), `src/types/` - shared infrastructure features may consume.
 - `src/test/` - shared test helpers.
 - `e2e/` - Playwright specs: `smoke.spec.ts` (routes + WCAG 2.1 AA + keyboard tab order), `resilience.spec.ts` (disabled/invalid `localStorage`, offline navigation, 360px overflow in en + pt-BR), `visual.spec.ts` (pixel regression). Excluded from Jest via `testPathIgnorePatterns`.
-- Content comes from job-tracker-api: `GET /api/portfolio/site` (per-locale documents) + `GET /api/github/projects` (GitHub-sourced projects). `src/data/portfolio.snapshot.<locale>.json` (one per maintained locale) is the committed fallback rendered when the API is unreachable - regenerate with `npm run export:portfolio-snapshot` (env `API_URL`, default `http://localhost:8000`; `--check` diffs for drift).
+- Content comes from job-tracker-api: `GET /api/portfolio/site` (per-locale documents) + `GET /api/github/projects` (GitHub-sourced projects). `src/data/portfolio.snapshot.<locale>.json` (one per maintained locale) is the committed fallback rendered when the API is unreachable - regenerate with `npm run check-export-snapshot` (env `API_URL`, default `http://localhost:8000`; `--check` diffs for drift).
 
 ## Gates that matter here
 
@@ -26,15 +26,15 @@ App-specific rules for the public portfolio. Every rule in the root `AGENTS.md` 
 Baselines are platform-suffixed (`*-win32.png`, `*-linux.png`) because font rasterization differs per OS, and are only valid in the environment that produced them (Playwright docs, Argos CI, and kanabun all enforce this). Rules:
 
 - **Canonical environments:** win32 baselines are generated locally; linux baselines are generated inside `mcr.microsoft.com/playwright:v1.65.1-noble` - the same image the CI `e2e` job runs in. Never commit baselines from any other environment.
-- **Regenerate:** `npm run update-visual-baselines` runs the full ritual - host-platform `--update-snapshots` plus linux regeneration inside the container (`scripts/update-visual-baselines.mjs`; `--local-only` skips the container step). Manually: `npx playwright test visual --update-snapshots` locally for win32; for linux, copy the repo (excluding `node_modules`/`dist`/`.git`) into the container, `npm ci --ignore-scripts`, run `npx playwright test visual --update-snapshots`, and copy `e2e/visual.spec.ts-snapshots/*.png` back.
+- **Regenerate:** `npm run fix-visual-baselines` runs the full ritual - host-platform `--update-snapshots` plus linux regeneration inside the container (`scripts/update-visual-baselines.mjs`; `--local-only` skips the container step). Manually: `npx playwright test visual --update-snapshots` locally for win32; for linux, copy the repo (excluding `node_modules`/`dist`/`.git`) into the container, `npm ci --ignore-scripts`, run `npx playwright test visual --update-snapshots`, and copy `e2e/visual.spec.ts-snapshots/*.png` back.
 - **Update ritual:** baseline changes must land in the same PR as the visual change they approve - review the diff images, don't blanket-update. If a PR touches render-affecting files but the regenerated linux baselines come out byte-identical (pixel-neutral refactor), add a `no-visual-change` token to a commit message instead - `check-visual-baseline` accepts it as explicit sign-off.
 - **Scope:** `/projects` is excluded on purpose (GitHub-synced content churns upstream). macOS has no committed baseline and the suite self-skips there.
 
 Prerequisite (one-time per machine): `npx playwright install chromium`. The MemLab and Lighthouse steps reuse the Playwright Chromium binary when present (`scripts/playwright-chromium.mjs`).
 
-## `audit-deep-runtime` - runtime gate
+## `check-audit-runtime` - runtime gate
 
-`npm run audit-deep-runtime --workspace professional-portfolio` (runs `scripts/run-runtime-audit.mjs`) layers checks `verify-all` intentionally excludes (they need a browser and a built bundle), aborting on first failure:
+`npm run check-audit-runtime --workspace professional-portfolio` (runs `scripts/run-runtime-audit.mjs`) layers checks `verify-all` intentionally excludes (they need a browser and a built bundle), aborting on first failure:
 
 1. `npm run check-architecture --workspace professional-portfolio` - dependency-cruiser boundary/cycle check.
 2. `npx jest apps/professional-portfolio/src/architecture.spec.ts` - feature-isolation and shared-component purity guardrails.

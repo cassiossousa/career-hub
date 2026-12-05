@@ -81,7 +81,7 @@ function printNextSteps(name) {
       '     in src/boards/boundary.ts and matches in entrypoints/' +
       `${name}.content.ts\n` +
       '  2. Replace the BOARD_FORM mock in driver.spec.ts with the observed DOM\n' +
-      '  3. Run: npm run test --workspace almost-apply && npm run typecheck --workspace almost-apply',
+      '  3. Run: npm run check-test --workspace almost-apply && npm run check-types --workspace almost-apply',
   );
 }
 

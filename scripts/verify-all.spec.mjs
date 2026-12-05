@@ -19,13 +19,13 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERIFY_ALL_SCRIPT = 'verify-all.mjs';
-const VERIFY_RUNNER = VERIFY_ALL_SCRIPT;
 const SUITE_FLAG = '--suite';
 const PUSH_SUITE = 'push';
 const KEEP_GOING_FLAG = '--keep-going';
 const PARALLEL_FLAG = '--parallel';
-const FAST_CHECK = 'check-fast';
-const TEST_COVERAGE = 'test-coverage';
+const CHECK_FAST = 'check-fast';
+const CHECK_COVERAGE = 'check-coverage';
+const CHECK_LINT = 'check-lint';
 const WORKSPACE_FLAG = '--workspace';
 const UI_WORKSPACE = '@career-hub/ui';
 
@@ -58,10 +58,10 @@ test('every suite step names a real package.json script', () => {
 });
 
 test('verify:* npm scripts delegate to the runner', () => {
-  assert.ok(pkgScripts['verify-all'].includes(VERIFY_RUNNER));
+  assert.ok(pkgScripts['verify-all'].includes(VERIFY_ALL_SCRIPT));
   assert.ok(
     pkgScripts['verify-push'].includes(
-      `${VERIFY_RUNNER} --suite ${PUSH_SUITE}`,
+      `${VERIFY_ALL_SCRIPT} --suite ${PUSH_SUITE}`,
     ),
   );
 });
@@ -100,24 +100,24 @@ test('parseArgs rejects unknown arguments and suites', () => {
 test('parallel flags cascade only to scripts that implement nested fan-out', () => {
   assert.deepEqual(
     npmScriptArgs(
-      { name: FAST_CHECK, args: [] },
+      { name: CHECK_FAST, args: [] },
       { keepGoing: true, parallel: true },
     ),
-    ['run', FAST_CHECK, '--', KEEP_GOING_FLAG, PARALLEL_FLAG],
+    ['run', CHECK_FAST, '--', KEEP_GOING_FLAG, PARALLEL_FLAG],
   );
   assert.deepEqual(
     npmScriptArgs(
       {
-        name: TEST_COVERAGE,
+        name: CHECK_COVERAGE,
         args: [WORKSPACE_FLAG, UI_WORKSPACE],
       },
       { keepGoing: true, parallel: true },
     ),
-    ['run', TEST_COVERAGE, WORKSPACE_FLAG, UI_WORKSPACE],
+    ['run', CHECK_COVERAGE, WORKSPACE_FLAG, UI_WORKSPACE],
   );
   assert.deepEqual(
     forwardedScriptFlags(
-      { name: FAST_CHECK, args: [] },
+      { name: CHECK_FAST, args: [] },
       { keepGoing: true, parallel: true },
     ),
     [KEEP_GOING_FLAG, PARALLEL_FLAG],
@@ -125,7 +125,7 @@ test('parallel flags cascade only to scripts that implement nested fan-out', () 
   assert.deepEqual(
     forwardedScriptFlags(
       {
-        name: TEST_COVERAGE,
+        name: CHECK_COVERAGE,
         args: [WORKSPACE_FLAG, UI_WORKSPACE],
       },
       { keepGoing: true, parallel: true },
@@ -134,10 +134,10 @@ test('parallel flags cascade only to scripts that implement nested fan-out', () 
   );
   assert.deepEqual(
     forwardedScriptFlags(
-      { name: 'lint', args: [] },
+      { name: CHECK_LINT, args: [] },
       { keepGoing: true, parallel: true },
     ),
-    [],
+    [KEEP_GOING_FLAG, PARALLEL_FLAG],
   );
 });
 
@@ -161,43 +161,46 @@ test('parallel suite marks output-consuming steps with prerequisites', () => {
   );
   assert.deepEqual(bundle.dependsOn, [build.id]);
   const coverageInputs = VERIFY_ALL_STEPS.filter(
-    (step) => step.name === 'test-scripts' || step.name === TEST_COVERAGE,
+    (step) => step.name === 'check-scripts' || step.name === CHECK_COVERAGE,
   ).map((step) => step.id);
   assert.deepEqual(coverage.dependsOn, coverageInputs);
 });
 
 test('stepLabel renders the npm invocation', () => {
-  assert.equal(stepLabel({ name: 'lint', args: [] }), 'npm run lint');
+  assert.equal(
+    stepLabel({ name: CHECK_LINT, args: [] }),
+    `npm run ${CHECK_LINT}`,
+  );
   assert.equal(
     stepLabel({
-      name: TEST_COVERAGE,
+      name: CHECK_COVERAGE,
       args: ['--workspace', '@career-hub/ui'],
     }),
-    'npm run test-coverage --workspace @career-hub/ui',
+    `npm run ${CHECK_COVERAGE} --workspace ${UI_WORKSPACE}`,
   );
 });
 
 test('liveProgress renders completed steps as they finish', () => {
   const output = captureLogs(() => {
     liveProgress().onDone({
-      step: { name: 'lint', args: [] },
+      step: { name: CHECK_LINT, args: [] },
       code: 0,
       ms: 1,
       tail: '',
     });
   });
-  assert.match(output, /ok +npm run lint \(1ms\)/);
+  assert.match(output, new RegExp(`ok +npm run ${CHECK_LINT} \\(1ms\\)`));
 });
 
 test('liveProgress renders blocked jobs from the scheduler result', () => {
   const output = captureLogs(() => {
     liveProgress().onDone({
-      job: { name: 'typecheck', args: [] },
+      job: { name: 'check-types', args: [] },
       code: 0,
       ms: 0,
       tail: 'not run because prerequisite(s) failed: build',
     });
   });
-  assert.match(output, /NOT RUN npm run typecheck \(0ms\)/);
+  assert.match(output, /NOT RUN npm run check-types \(0ms\)/);
   assert.match(output, /not run because prerequisite\(s\) failed: build/);
 });

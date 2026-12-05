@@ -190,7 +190,7 @@ async function main() {
         ) && ok;
       if (!ok) {
         console.error(
-          '\nContract artifacts are stale. Run `npm run sync-api-contract` ' +
+          '\nContract artifacts are stale. Run `npm run check-api-sync` ' +
             '(source: ' +
             source +
             ') and commit the result.',

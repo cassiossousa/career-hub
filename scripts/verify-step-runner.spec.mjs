@@ -19,10 +19,10 @@ const CHECK_COMMAND = 'check';
 const BUILD_STEP = 'build';
 const BUNDLE_STEP = 'check-bundle-budget';
 const DIFF_COVERAGE_STEP = 'check-diff-coverage';
-const SCRIPT_TEST = 'test-scripts';
-const COVERAGE_TEST = 'test-coverage';
-const LINT_STEP = 'lint';
-const PRETTIER_CHECK_STEP = 'prettier-check';
+const CHECK_SCRIPTS = 'check-scripts';
+const CHECK_COVERAGE = 'check-coverage';
+const LINT_STEP = 'check-lint';
+const CHECK_PRETTIER = 'check-prettier';
 const UI_WORKSPACE = '@career-hub/ui';
 const WORKSPACE_FLAG = '--workspace';
 
@@ -42,7 +42,7 @@ test('npmInvocation supports npm-cli and Windows shell fallbacks', () => {
 
 test('long-running verification steps receive the extended timeout', () => {
   assert.equal(
-    timeoutForStep({ name: SCRIPT_TEST }),
+    timeoutForStep({ name: CHECK_SCRIPTS }),
     LONG_RUNNING_JOB_TIMEOUT_MS,
   );
   assert.equal(
@@ -50,7 +50,7 @@ test('long-running verification steps receive the extended timeout', () => {
     LONG_RUNNING_JOB_TIMEOUT_MS,
   );
   assert.equal(
-    timeoutForStep({ name: PRETTIER_CHECK_STEP }),
+    timeoutForStep({ name: CHECK_PRETTIER }),
     LONG_RUNNING_JOB_TIMEOUT_MS,
   );
   assert.equal(timeoutForStep({ name: 'check-fast' }), undefined);
@@ -59,10 +59,10 @@ test('long-running verification steps receive the extended timeout', () => {
 test('test-scripts receives parallel and keep-going options', () => {
   assert.deepEqual(
     npmScriptArgs(
-      { name: SCRIPT_TEST, args: [] },
+      { name: CHECK_SCRIPTS, args: [] },
       { keepGoing: true, parallel: true },
     ),
-    ['run', SCRIPT_TEST, '--', '--keep-going', '--parallel'],
+    ['run', CHECK_SCRIPTS, '--', '--keep-going', '--parallel'],
   );
 });
 
@@ -110,7 +110,7 @@ test('sequential keep-going skips steps whose prerequisites failed', async () =>
   const calls = [];
   const steps = [
     { id: BUILD_STEP, name: BUILD_STEP, args: [] },
-    { id: 'lint', name: 'lint', args: [] },
+    { id: LINT_STEP, name: LINT_STEP, args: [] },
     {
       id: 'bundle',
       name: BUNDLE_STEP,
@@ -123,7 +123,7 @@ test('sequential keep-going skips steps whose prerequisites failed', async () =>
     return { step, code: step.id === BUILD_STEP ? 1 : 0, ms: 1, tail: '' };
   };
   const result = await runSteps(steps, { keepGoing: true, run });
-  assert.deepEqual(calls, ['build', 'lint']);
+  assert.deepEqual(calls, [BUILD_STEP, LINT_STEP]);
   assert.equal(result.results.length, steps.length);
 });
 test('parallel keep-going runs every step concurrently', async () => {
@@ -155,10 +155,10 @@ test('parallel verification waits for build and coverage prerequisites', async (
   const completed = new Set();
   const steps = [
     { id: BUILD_STEP, name: BUILD_STEP, args: [] },
-    { id: 'scripts', name: SCRIPT_TEST, args: [] },
+    { id: 'scripts', name: CHECK_SCRIPTS, args: [] },
     {
       id: 'coverage',
-      name: COVERAGE_TEST,
+      name: CHECK_COVERAGE,
       args: [WORKSPACE_FLAG, UI_WORKSPACE],
     },
     {
@@ -177,8 +177,8 @@ test('parallel verification waits for build and coverage prerequisites', async (
   const run = async (step) => {
     if (step.name === BUNDLE_STEP) assert.ok(completed.has(BUILD_STEP));
     if (step.name === DIFF_COVERAGE_STEP) {
-      assert.ok(completed.has(SCRIPT_TEST));
-      assert.ok(completed.has(COVERAGE_TEST));
+      assert.ok(completed.has(CHECK_SCRIPTS));
+      assert.ok(completed.has(CHECK_COVERAGE));
     }
     await new Promise((resolve) => setTimeout(resolve, 2));
     completed.add(step.name);
@@ -211,30 +211,30 @@ test('formatReport keep-going reports all steps passed', () => {
 test('failedJobs and notExecutedJobs use stepLabel instead of raw IDs', async () => {
   const steps = [
     {
-      id: 'test-coverage|--|--workspace|@career-hub/ui',
-      name: 'test-coverage',
-      args: ['--', '--workspace', '@career-hub/ui'],
+      id: `${CHECK_COVERAGE}|--|--workspace|${UI_WORKSPACE}`,
+      name: CHECK_COVERAGE,
+      args: ['--', '--workspace', UI_WORKSPACE],
     },
-    { id: 'lint|', name: 'lint', args: [] },
+    { id: `${LINT_STEP}|`, name: LINT_STEP, args: [] },
     {
       id: 'check-dead-code|',
       name: 'check-dead-code',
       args: [],
-      dependsOn: ['lint|'],
+      dependsOn: ['check-lint|'],
     },
   ];
   const calls = [];
   const run = async (step) => {
     calls.push(step.id);
-    const shouldFail = step.name === 'lint';
+    const shouldFail = step.name === LINT_STEP;
     return {
       step,
       code: shouldFail ? 1 : 0,
       ms: 1,
-      tail: shouldFail ? 'lint failed' : '',
+      tail: shouldFail ? 'check-lint failed' : '',
     };
   };
   const result = await runSteps(steps, { keepGoing: true, run });
-  assert.deepEqual(result.failedJobs, ['npm run lint']);
+  assert.deepEqual(result.failedJobs, ['npm run check-lint']);
   assert.deepEqual(result.notExecutedJobs, ['npm run check-dead-code']);
 });

@@ -10,23 +10,23 @@ import { stepLabel } from './verify-suites.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NESTED_PARALLEL_SCRIPTS = new Set([
   'check-fast',
-  'lint',
+  'check-lint',
   'lint-fix',
   'build',
   'check-architecture',
   'check-bundle-budget',
   'check-mutation-diff',
   'check-mutation-core',
-  'test',
-  'test-coverage',
-  'test-scripts',
-  'test-end-to-end',
+  'check-test',
+  'check-coverage',
+  'check-scripts',
+  'check-e2e',
 ]);
 const LONG_RUNNING_SCRIPTS = new Set([
-  'lint',
-  'prettier-check',
-  'test-scripts',
-  'test-coverage',
+  'check-lint',
+  'check-prettier',
+  'check-scripts',
+  'check-coverage',
 ]);
 
 function supportsNestedFanOut(step) {

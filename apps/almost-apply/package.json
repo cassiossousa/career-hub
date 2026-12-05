@@ -3,12 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Browser extension that fills employer application wizards (S\u00c3\u00b3lides first) up to \u00e2\u20ac\u201d never including \u00e2\u20ac\u201d the submit button.",
+  "description": "Browser extension that fills employer application wizards (SÃ³lides first) up to â€” never including â€” the submit button.",
   "scripts": {
     "build": "wxt build",
     "build-chrome": "wxt build -b chrome",
     "build-firefox": "wxt build -b firefox",
+    "check-coverage": "jest --coverage",
+    "check-e2e": "playwright test",
     "check-slot-rules": "node scripts/sync-slot-rules.mjs --check",
+    "check-test": "jest",
+    "check-types": "tsc --noEmit",
     "dev": "wxt",
     "dev-chrome": "wxt -b chrome",
     "dev-firefox": "wxt -b firefox",
@@ -17,11 +21,7 @@
     "package-extension-firefox": "wxt zip -b firefox",
     "postinstall": "wxt prepare",
     "scaffold-board": "node scripts/scaffold-board.mjs",
-    "sync-slot-rules": "node scripts/sync-slot-rules.mjs",
-    "test": "jest",
-    "test-coverage": "jest --coverage",
-    "test-end-to-end": "wxt build && playwright test",
-    "typecheck": "tsc --noEmit"
+    "sync-slot-rules": "node scripts/sync-slot-rules.mjs"
   },
   "dependencies": {
     "@career-hub/ui": "0.0.1",

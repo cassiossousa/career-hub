@@ -15,6 +15,10 @@ const SINGLE_PROCESS_GATES = new Set([
   'scripts/new-code/check-new-code-tests.mjs',
   'scripts/check-tree.mjs',
   'apps/professional-portfolio/scripts/check-visual-baseline-drift.mjs',
+  // Manual/on-demand tools - not gates, exempt from orchestrator requirement
+  'scripts/analyze-bundle.mjs',
+  'scripts/test-changed.mjs',
+  'apps/professional-portfolio/scripts/run-runtime-audit.mjs',
 ]);
 
 function scriptFiles(directory) {

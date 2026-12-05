@@ -113,7 +113,7 @@ npm run dev-job-tracker
 Portfolio content (documents + GitHub-sourced projects) is fetched from the
 job-tracker-api at runtime, with committed per-locale snapshots under
 `apps/professional-portfolio/src/data/` as the offline fallback. To refresh
-the snapshots, run `npm run export-portfolio-snapshot` (needs the API
+the snapshots, run `npm run check-export-snapshot` (needs the API
 reachable; `--check` verifies freshness).
 
 The Vite dev server proxies `/api` to `http://localhost:8000` by default;

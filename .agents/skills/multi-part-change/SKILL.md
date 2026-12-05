@@ -68,7 +68,7 @@ AGENTS.md and skills - this skill adds nothing there.
      `check:api-mocks` coverage whenever API calls change.
    - Portfolio app: same typecheck plus focused Jest specs; e2e/visual
      baselines only when rendered output changes (see its AGENTS.md ritual).
-   - `packages/ui`: `npm run test --workspace @career-hub/ui` plus root
+   - `packages/ui`: `npm run check-test --workspace @career-hub/ui` plus root
      `npm run check:types`.
    - Orchestrator final: `npx lint-staged` over all touched files;
      `npm run verify:push` when the change is broad enough to warrant it.

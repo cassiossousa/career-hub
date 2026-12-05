@@ -28,7 +28,7 @@ job-tracker diff break ≥ 60 (last 83.15%), ui core break ≥ 50 (last 53.80%).
 ```bash
 npx jest --config apps/professional-portfolio/jest.config.cjs --coverage --runInBand
 # parse the "All files" row; also run per-workspace variants for the others
-npm run test:cov -- --runInBand   # portfolio + job-tracker (the gate)
+npm run check-test:cov -- --runInBand   # portfolio + job-tracker (the gate)
 ```
 
 ## Target

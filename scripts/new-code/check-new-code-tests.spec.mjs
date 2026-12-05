@@ -1,4 +1,4 @@
-// Tests for scripts/new-code/check-new-code-tests.mjs - run with `node --test scripts/new-code/check-new-code-tests.spec.mjs` (or npm run test-scripts).
+// Tests for scripts/new-code/check-new-code-tests.mjs - run with `node --test scripts/new-code/check-new-code-tests.spec.mjs` (or npm run check-scripts).
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {

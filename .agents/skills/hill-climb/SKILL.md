@@ -53,7 +53,7 @@ For each hill:
    type guards, i18n dictionaries, feature isolation). One commit per
    hill, conventional-commit format.
 4. **Verify** - re-run the fitness command plus the narrowest relevant
-   gate (`npm run test:changed`, `check:fast`, workspace tests). An
+   gate (`npm run check-test:changed`, `check:fast`, workspace tests). An
    attempt that fails its gates gets reverted and logged
    `attempt-failed` with the reason - never forced through.
 5. **Record** - append a Loop log entry to the hill file (date, HEAD SHA,

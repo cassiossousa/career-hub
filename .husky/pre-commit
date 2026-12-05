@@ -1,2 +1,2 @@
-echo "pre-commit: lint-staged with auto-prioritization (oxlint, biome, prettier, secretlint on staged files)"
-node scripts/pre-commit-check.mjs
+echo "pre-commit: verify-pre-commit with auto-prioritization (oxlint, biome, prettier, secretlint on staged files)"
+npm run verify-pre-commit

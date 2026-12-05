@@ -32,7 +32,7 @@ test('toolJob reports a missing node_modules entrypoint', () => {
 });
 
 test('lint plans fan eslint out per workspace scope plus repo tooling', () => {
-  for (const name of ['lint', 'lint-fix']) {
+  for (const name of ['check-lint', 'lint-fix']) {
     const jobs = SCRIPT_PLANS[name];
     assert.ok(jobs, `missing plan for ${name}`);
     const scopes = jobs.map((job) => job.scope).toSorted();
@@ -61,7 +61,7 @@ test('lint plans fan eslint out per workspace scope plus repo tooling', () => {
 });
 
 test('lint plan scopes cover every workspace directory on disk', () => {
-  const scopes = new Set(SCRIPT_PLANS.lint.map((job) => job.scope));
+  const scopes = new Set(SCRIPT_PLANS['check-lint'].map((job) => job.scope));
   for (const group of ['apps', 'packages']) {
     for (const entry of readdirSync(path.join(ROOT, group), {
       withFileTypes: true,

@@ -5,8 +5,8 @@
   "type": "module",
   "main": "./index.ts",
   "scripts": {
-    "test": "jest",
-    "test-coverage": "jest --coverage"
+    "check-coverage": "jest --coverage",
+    "check-test": "jest"
   },
   "exports": {
     ".": "./index.ts",

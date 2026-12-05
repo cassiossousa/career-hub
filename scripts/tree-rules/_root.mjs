@@ -41,6 +41,7 @@ export default {
     'config/*',
     'docs/*',
     'scripts/*.mjs',
+    'scripts/*.md',
     'scripts/*.txt',
     'scripts/i18n/*.mjs',
     'scripts/new-code/*.mjs',

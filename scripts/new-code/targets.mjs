@@ -1,7 +1,7 @@
 // Target classification + test-mapping helpers for check-new-code-tests.mjs.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
-import ts from 'typescript';
+import { isPureReexportBarrel, isPureTypeModule } from './ts-ast-helpers.mjs';
 
 const SRC_EXT = /\.(?:ts|tsx)$/;
 const SCRIPT_EXT = /\.(?:[cm]?js|ts)$/;
@@ -69,68 +69,32 @@ function isInfrastructureScript(rel) {
   return INFRASTRUCTURE_SCRIPTS.has(base);
 }
 
+function hasExemptSegment(segments) {
+  return segments.some((seg) => EXEMPT_SEGMENTS.has(seg));
+}
+
+function hasConfigFile(base) {
+  return base.includes('.config.');
+}
+
+function hasGeneratedApi(rel) {
+  return rel.includes('services/api/generated/');
+}
+
+function isLockfile(base) {
+  return LOCKFILES.has(base);
+}
+
 export function isExemptPath(rel) {
   const segments = rel.split('/');
   const base = posixBasename(rel);
-  if (segments.some((seg) => EXEMPT_SEGMENTS.has(seg))) return true;
-  if (base.includes('.config.')) return true;
-  if (rel.includes('services/api/generated/')) return true;
-  if (LOCKFILES.has(base)) return true;
+  if (hasExemptSegment(segments)) return true;
+  if (hasConfigFile(base)) return true;
+  if (hasGeneratedApi(rel)) return true;
+  if (isLockfile(base)) return true;
   if (isLoggerFile(base)) return true;
   if (isInfrastructureScript(rel)) return true;
   return EXEMPT_EXT.test(base);
-}
-
-export function scriptKindFor(file) {
-  if (file.endsWith('.tsx') || file.endsWith('.jsx')) {
-    return ts.ScriptKind.TSX;
-  }
-  if (file.endsWith('.ts')) return ts.ScriptKind.TS;
-  return ts.ScriptKind.JS;
-}
-
-// A barrel is a module whose every top-level statement is an import or an
-// export declaration - no runtime code of its own to test.
-export function isPureReexportBarrel(absPath) {
-  const sourceFile = ts.createSourceFile(
-    absPath,
-    readFileSync(absPath, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindFor(absPath),
-  );
-  if (sourceFile.statements.length === 0) return false;
-  return sourceFile.statements.every(
-    (statement) =>
-      ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement),
-  );
-}
-
-function isTypeOnlyStatement(statement) {
-  if (
-    ts.isInterfaceDeclaration(statement) ||
-    ts.isTypeAliasDeclaration(statement)
-  ) {
-    return true;
-  }
-  if (ts.isImportDeclaration(statement)) {
-    return statement.importClause?.isTypeOnly === true;
-  }
-  return ts.isExportDeclaration(statement) && statement.isTypeOnly === true;
-}
-
-// A type-only module has no runtime statements - interfaces, type aliases,
-// and import/export type declarations only. Nothing executes, so no spec
-// can cover it; consumed exclusively through `import type` edges.
-export function isPureTypeModule(absPath) {
-  const sourceFile = ts.createSourceFile(
-    absPath,
-    readFileSync(absPath, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindFor(absPath),
-  );
-  return sourceFile.statements.every(isTypeOnlyStatement);
 }
 
 function isNonSourceName(base) {

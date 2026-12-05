@@ -71,8 +71,11 @@ async function main() {
       onDone: reportJob,
     },
   );
+  const hasNotExecuted = notExecutedJobs.length > 0;
+  const tail = hasNotExecuted ? 'not run because prerequisite(s) failed' : '';
+  const tag = log.statusTag(failed > 0 ? 1 : 0, tail);
   if (failed > 0 || results.length === 0) {
-    log.error(`Script plan failed: ${failed} job(s) failed`);
+    log.error(`Script plan failed: ${failed} job(s) failed ${tag}`);
     if (failedJobs.length > 0) {
       log.error(`Failed jobs: ${failedJobs.join(', ')}`);
     }
@@ -81,7 +84,7 @@ async function main() {
     }
     process.exitCode = 1;
   } else {
-    log.info(`Script plan completed: ${results.length} job(s)`);
+    log.info(`Script plan completed: ${results.length} job(s) ${tag}`);
   }
 }
 

@@ -162,6 +162,9 @@ async function main() {
       ...liveProgress(),
     },
   );
+  const hasNotExecuted = notExecutedJobs.length > 0;
+  const tail = hasNotExecuted ? 'not run because prerequisite(s) failed' : '';
+  const tag = log.statusTag(failed > 0 ? 1 : 0, tail);
   const summary = formatSummary(results, {
     keepGoing: parsed.keepGoing,
     total: steps.length,
@@ -169,10 +172,10 @@ async function main() {
     notExecutedJobs,
   });
   if (failed > 0) {
-    log.error(summary);
+    log.error(`${summary} ${tag}`);
     process.exitCode = 1;
   } else {
-    log.info(summary);
+    log.info(`${summary} ${tag}`);
   }
 }
 

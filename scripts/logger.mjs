@@ -32,6 +32,7 @@ const COLORS = {
   blue: '\x1b[34m',
   yellow: '\x1b[33m',
   red: '\x1b[31m',
+  green: '\x1b[32m',
 };
 
 const LEVEL_COLORS = {
@@ -122,6 +123,18 @@ class Logger {
       status = 'NOT RUN';
     }
     this.info(`${status} ${scope} | ${name} (${ms}ms)`);
+  }
+
+  // Colorized status tag for orchestrator results
+  statusTag(code, tail = '') {
+    let status = code === 0 ? '[OK]' : '[FAIL]';
+    let color = code === 0 ? COLORS.green : COLORS.red;
+    if (tail?.includes('not run because')) {
+      status = '[SKIP]';
+      color = COLORS.yellow;
+    }
+    if (!isTty()) return status;
+    return `${color}${status}${COLORS.reset}`;
   }
 }
 

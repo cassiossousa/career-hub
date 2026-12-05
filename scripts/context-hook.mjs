@@ -1,10 +1,7 @@
 #!/usr/bin/env node
 // .agents/context lifecycle hook - career-hub implementation.
-// Wired for SessionStart, PostCompaction, PostToolUse, Stop, and SessionEnd:
-// PostToolUse only writes the unsurveyed-edits flag (silent), and the Stop
-// nudge fires solely once the tree is clean and fully pushed - the very end
-// of the work, never mid-task. UserPromptSubmit stays retired. Always exits
-// 0; any internal failure is silent so hooks never break a session.
+// Wired for SessionStart, PostCompaction, PostToolUse, Stop, SessionEnd.
+// Always exits 0; any internal failure is silent so hooks never break a session.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -14,7 +11,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 
 const WRITE_TOOLS = new Set(['write', 'edit', 'apply_patch', 'notebook_edit']);
 
@@ -45,18 +42,14 @@ function git(args) {
   }
 }
 
-// When the global dispatcher (%APPDATA%/devin/config.json) already routes to
-// this script, the per-repo .devin/hooks.v1.json copy must stay silent or the
-// context would be injected twice. DEVIN_CONTEXT_HOOK=global marks dispatch.
-// Candidate global-dispatcher config paths: %APPDATA%/devin (Windows) and
-// ~/.config/devin (POSIX) under each of USERPROFILE/HOME when set.
+// When the global dispatcher already routes to this script, the per-repo
+// .devin/hooks.v1.json copy must stay silent or context injects twice.
+// Candidates: %APPDATA%/devin (Windows) and ~/.config/devin (POSIX).
 function configCandidates() {
-  const bases = [
-    process.env.APPDATA,
-    process.env.USERPROFILE && join(process.env.USERPROFILE, '.config'),
-    process.env.HOME && join(process.env.HOME, '.config'),
-  ].filter(Boolean);
-  return bases.map((base) => join(base, 'devin', 'config.json'));
+  const bases = [process.env.APPDATA, process.env.USERPROFILE, process.env.HOME]
+    .filter(Boolean)
+    .map((v) => (v === process.env.APPDATA ? v : join(v, '.config')));
+  return bases.map((b) => join(b, 'devin', 'config.json'));
 }
 
 function configMentionsHook(file) {
@@ -113,11 +106,8 @@ function staleness() {
     }
     const behind = commitsBehind(sha);
     if (behind !== null) maxBehind = Math.max(maxBehind, behind);
-    rows.push(
-      `- \`${f}\` - reviewed at \`${sha.slice(0, 8)}\`${
-        behind === null ? '' : `, ${behind} commit(s) behind HEAD`
-      }`,
-    );
+    const suffix = behind === null ? '' : `, ${behind} commit(s) behind HEAD`;
+    rows.push(`- \`${f}\` - reviewed at \`${sha.slice(0, 8)}\`${suffix}`);
   }
   return { head, maxBehind, rows };
 }
@@ -150,9 +140,28 @@ function editedFilePath(payload) {
   return String(input.file_path ?? input.path ?? '').replace(/\\/g, '/');
 }
 
+function normalizePath(p) {
+  return p.replace(/\\/g, '/').replace(/\/+$/, '');
+}
+
+// Only edits inside THIS project arm its scout flag - sibling-repo work
+// must not nudge a scout that has nothing to review.
+function insideProject(filePath) {
+  if (!filePath) return true; // unknown path - assume local, flag anyway
+  const file = normalizePath(filePath);
+  if (!isAbsolute(file)) return true; // relative path - assume local
+  const root = normalizePath(projectDir);
+  if (process.platform === 'win32') {
+    return file.toLowerCase().startsWith(`${root.toLowerCase()}/`);
+  }
+  return file.startsWith(`${root}/`);
+}
+
 function handlePostToolUse(payload) {
   if (!WRITE_TOOLS.has(payload.tool_name || '')) return;
-  if (editedFilePath(payload).includes('/.agents/context/')) return;
+  const filePath = editedFilePath(payload);
+  if (filePath.includes('/.agents/context/')) return;
+  if (!insideProject(filePath)) return;
   try {
     mkdirSync(runtimeDir, { recursive: true });
     writeFileSync(flagFile, '1\n');
@@ -161,9 +170,8 @@ function handlePostToolUse(payload) {
   }
 }
 
-// The Stop nudge only fires once the work is truly finished: clean working
-// tree AND no unpushed commits (@{u}..HEAD == 0). Mid-task stops stay silent
-// and do not consume the once-per-prompt marker.
+// The Stop nudge fires only once work is finished: clean tree AND no
+// unpushed commits (@{u}..HEAD == 0); mid-task stops stay silent.
 function cleanAndPushed() {
   const status = git(['status', '--porcelain']);
   if (status === null || status !== '') return false;
@@ -201,14 +209,8 @@ function handleSessionEnd() {
 }
 
 function readPayload() {
-  let raw = '';
   try {
-    raw = readFileSync(0, 'utf8');
-  } catch {
-    return null;
-  }
-  try {
-    return JSON.parse(raw);
+    return JSON.parse(readFileSync(0, 'utf8'));
   } catch {
     return null;
   }

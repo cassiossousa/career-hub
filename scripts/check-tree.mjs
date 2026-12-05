@@ -29,9 +29,11 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createLogger } from './logger.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { invokedAsScript } from './script-cli.mjs';
 
+const log = createLogger('check-tree');
 const RULES_DIR = path.join('scripts', 'tree-rules');
 const MAX_HINT_PATTERNS = 12;
 
@@ -166,12 +168,12 @@ function printViolations(rules, violations) {
   }
   for (const [workspace, list] of byWorkspace) {
     const rule = rules.find((r) => r.workspace === workspace);
-    console.error(`${workspace}:`);
+    log.error(`${workspace}:`);
     for (const v of list) {
-      console.error(`  ${v.path} (${v.kind})`);
+      log.error(`  ${v.path} (${v.kind})`);
     }
-    console.error(`  allowed dirs:  ${hintGlobs(rule.dirs)}`);
-    console.error(`  allowed files: ${hintGlobs(rule.files)}`);
+    log.error(`  allowed dirs:  ${hintGlobs(rule.dirs)}`);
+    log.error(`  allowed files: ${hintGlobs(rule.files)}`);
   }
 }
 
@@ -195,16 +197,14 @@ async function main() {
   const { rules, violations, fileCount } = await runTreeCheck(root);
   if (violations.length > 0) {
     printViolations(rules, violations);
-    console.error(
-      `\n${violations.length} tree violation(s). Rules live in ` +
+    log.error(
+      `${violations.length} tree violation(s). Rules live in ` +
         `${RULES_DIR}/<workspace>.mjs - update the rule module (or move the ` +
         `file) rather than bypassing the gate.`,
     );
     process.exit(1);
   }
-  console.log(
-    `Tree check OK (${fileCount} files, ${rules.length} workspaces).`,
-  );
+  log.info(`Tree check OK (${fileCount} files, ${rules.length} workspaces).`);
 }
 
 const SCRIPT_URL = new URL(import.meta.url).href;

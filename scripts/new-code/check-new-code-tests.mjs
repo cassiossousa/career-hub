@@ -51,6 +51,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { createLogger } from '../logger.mjs';
 import { resolveRootArg } from '../repo-root.mjs';
 import { argValue, invokedAsScript } from '../script-cli.mjs';
 import {
@@ -61,6 +62,8 @@ import {
 import { fileHasRealAssertion } from './assertions.mjs';
 import { allSpecFiles, importCoveredFiles } from './imports.mjs';
 import { coveringTests, expectedTestsFor, isTargetFile } from './targets.mjs';
+
+const log = createLogger('check-new-code-tests');
 
 const BASE_REFS = ['origin/main', 'origin/HEAD', 'main'];
 
@@ -158,8 +161,8 @@ function staleAllowlistEntries(entries, targets) {
 
 function warnStaleEntries(staleEntries) {
   for (const entry of staleEntries) {
-    console.warn(
-      `check-new-code-tests: allowlist entry "${entry.path}" matches no target in this diff (reason: ${entry.reason}) - warn-only.`,
+    log.warn(
+      `allowlist entry "${entry.path}" matches no target in this diff (reason: ${entry.reason}) - warn-only.`,
     );
   }
 }
@@ -167,15 +170,15 @@ function warnStaleEntries(staleEntries) {
 function reportFailures(failures) {
   for (const failure of failures) {
     if (typeof failure === 'string') {
-      console.error(`FAIL: ${failure}`);
+      log.error(failure);
       continue;
     }
-    console.error(`FAIL: ${failure.target} has no covering test in this diff`);
+    log.error(`${failure.target} has no covering test in this diff`);
     for (const expected of failure.expected) {
-      console.error(`  expected: ${expected}`);
+      log.error(`  expected: ${expected}`);
     }
   }
-  console.error(
+  log.error(
     'Add the test in the same change, or record a justified .regression-gate-allowlist.json entry.',
   );
 }
@@ -183,7 +186,7 @@ function reportFailures(failures) {
 export function run(root, { baseRef = null, allowlist = null } = {}) {
   const base = resolveBase(root, baseRef);
   if (!base) {
-    console.log(
+    log.info(
       'check-new-code-tests: no base ref (origin/main, origin/HEAD, main) - skipping.',
     );
     return 0;
@@ -217,8 +220,8 @@ export function run(root, { baseRef = null, allowlist = null } = {}) {
     return 1;
   }
 
-  console.log(
-    `check-new-code-tests: ${targets.length} target file(s) covered, ${staleEntries.length} stale allowlist warn(s) (${changed.length} changed file(s) vs ${base.slice(0, 12)})`,
+  log.info(
+    `${targets.length} target file(s) covered, ${staleEntries.length} stale allowlist warn(s) (${changed.length} changed file(s) vs ${base.slice(0, 12)})`,
   );
   return 0;
 }

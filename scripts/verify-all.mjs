@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { createLogger } from './logger.mjs';
 import { isMainModule } from './script-runner.mjs';
 import {
   forwardedScriptFlags,
@@ -13,6 +14,8 @@ import {
   VERIFY_PUSH_STEPS,
   VERIFY_SUITES,
 } from './verify-suites.mjs';
+
+const log = createLogger('verify-all');
 
 export {
   forwardedScriptFlags,
@@ -104,35 +107,47 @@ export function formatReport(results, options = {}) {
 export function liveProgress() {
   return {
     onStart: (step, index, total) => {
-      console.log(`> [${index + 1}/${total}] ${stepLabel(step)}`);
+      log.step(index + 1, total, stepLabel(step));
     },
-    onDone: (result) => console.log(formatStepLine(result).join('\n')),
+    onDone: (result) => {
+      const lines = formatStepLine(result);
+      if (isFailure(result)) {
+        log.error(lines[0]);
+        if (lines.length > 1) log.error(lines.slice(1).join('\n'));
+      } else {
+        log.info(lines[0]);
+      }
+    },
   };
 }
 
 async function main() {
   const parsed = parseArgs(process.argv.slice(2));
   if (parsed.error) {
-    console.error(`verify-all: ${parsed.error}`);
-    console.error(
+    log.error(`verify-all: ${parsed.error}`);
+    log.error(
       `usage: node scripts/verify-all.mjs [--suite ${Object.keys(VERIFY_SUITES).join('|')}] [--keep-going] [--parallel]`,
     );
     process.exitCode = 2;
     return;
   }
   const steps = VERIFY_SUITES[parsed.suite];
+  log.info(`Running suite: ${parsed.suite} (${steps.length} steps)`);
   const { results, failed } = await runSteps(steps, {
     keepGoing: parsed.keepGoing,
     parallel: parsed.parallel,
     ...liveProgress(),
   });
-  console.log(
-    formatSummary(results, {
-      keepGoing: parsed.keepGoing,
-      total: steps.length,
-    }),
-  );
-  if (failed > 0) process.exitCode = 1;
+  const summary = formatSummary(results, {
+    keepGoing: parsed.keepGoing,
+    total: steps.length,
+  });
+  if (failed > 0) {
+    log.error(summary);
+    process.exitCode = 1;
+  } else {
+    log.info(summary);
+  }
 }
 
 if (isMainModule(import.meta.url)) await main();

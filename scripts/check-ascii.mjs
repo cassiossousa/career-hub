@@ -9,6 +9,9 @@ import {
   scanEntries,
   toRelPath,
 } from './check-gate-lib.mjs';
+import { createLogger } from './logger.mjs';
+
+const log = createLogger('check-ascii');
 
 // Gate: source files must use common characters - printable ASCII for
 // punctuation and symbols. Non-ASCII *letters* stay allowed because pt-BR
@@ -101,16 +104,16 @@ for (const entry of readdirSync(ROOT, { withFileTypes: true })) {
 const { failures, shrinkNotes } = loadBaselineDiff(ROOT, BASELINE_PATH, actual);
 
 if (failures.length > 0) {
-  console.error('Non-ASCII punctuation/symbols above the baseline found:');
+  log.error('Non-ASCII punctuation/symbols above the baseline found:');
   for (const { rel, count, allowed } of failures) {
-    console.error(`  ${rel} count=${count} (baseline ${allowed})`);
+    log.error(`  ${rel} count=${count} (baseline ${allowed})`);
     for (const spot of (spots.get(rel) ?? []).slice(0, MAX_REPORTED_SPOTS)) {
-      console.error(
+      log.error(
         `    ${rel}:${spot.line}:${spot.col} U+${spot.cp} ${JSON.stringify(spot.char)}`,
       );
     }
   }
-  console.error(
+  log.error(
     'Replace typographic characters with ASCII equivalents - do not raise the baseline.',
   );
 }
@@ -119,4 +122,5 @@ finishRatchetGate({
   failures,
   shrinkNotes,
   cleanMessage: `check-ascii: clean (${actual.size} file(s) at/under baseline)`,
+  logger: log,
 });

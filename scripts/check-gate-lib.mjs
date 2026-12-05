@@ -135,22 +135,30 @@ export function loadBaselineDiff(root, baselinePath, actual) {
   return diffBaseline(actual, parseBaseline(root, baselinePath));
 }
 
-export function printCountRows(rows) {
+export function printCountRows(rows, logger = null) {
+  const log = logger || { error: console.error, info: console.log };
   for (const { rel, count, allowed } of rows) {
-    console.error(`  ${rel} count=${count} (baseline ${allowed})`);
+    log.error(`  ${rel} count=${count} (baseline ${allowed})`);
   }
 }
 
-function printShrinkNotes(shrinkNotes) {
+function printShrinkNotes(shrinkNotes, logger = null) {
   if (shrinkNotes.length === 0) return;
-  console.error('shrink the baseline - counts dropped below it:');
-  printCountRows(shrinkNotes);
+  const log = logger || { error: console.error, info: console.log };
+  log.error('shrink the baseline - counts dropped below it:');
+  printCountRows(shrinkNotes, logger);
 }
 
 // Shared epilogue for the ratchet gates: shrink notes, exit 1 on failures,
 // otherwise print the gate's clean summary.
-export function finishRatchetGate({ failures, shrinkNotes, cleanMessage }) {
-  printShrinkNotes(shrinkNotes);
+export function finishRatchetGate({
+  failures,
+  shrinkNotes,
+  cleanMessage,
+  logger = null,
+}) {
+  printShrinkNotes(shrinkNotes, logger);
   if (failures.length > 0) process.exit(1);
-  console.log(cleanMessage);
+  const log = logger || { error: console.error, info: console.log };
+  log.info(cleanMessage);
 }

@@ -2,7 +2,10 @@
 
 import { runPlan } from '../orchestrators/script-orchestrator.mjs';
 import { SCRIPT_PLANS } from '../orchestrators/script-plan-definitions.mjs';
+import { createLogger } from './logger.mjs';
 import { isMainModule, runJob } from './script-runner.mjs';
+
+const log = createLogger('run-script-plan');
 
 export { SCRIPT_PLANS };
 
@@ -42,26 +45,29 @@ export function parsePlanArgs(argv) {
 async function main() {
   const parsed = parsePlanArgs(process.argv.slice(2));
   if (parsed.error) {
-    console.error(`run-script-plan: ${parsed.error}`);
+    log.error(`run-script-plan: ${parsed.error}`);
     process.exitCode = 2;
     return;
   }
+  log.info(`Running script plan: ${parsed.name}`);
   const { results, failed } = await runScriptPlan(parsed.name, {
     keepGoing: parsed.keepGoing,
     parallel: parsed.parallel,
-    onStart: (job) => console.log(`> ${job.scope} | ${job.name}`),
+    onStart: (job) => log.jobStart(job.name, job.scope),
     onDone: reportJob,
   });
-  if (failed > 0 || results.length === 0) process.exitCode = 1;
+  if (failed > 0 || results.length === 0) {
+    log.error(`Script plan failed: ${failed} job(s) failed`);
+    process.exitCode = 1;
+  } else {
+    log.info(`Script plan completed: ${results.length} job(s)`);
+  }
 }
 
 export function reportJob(result) {
-  const state = result.code === 0 ? 'ok  ' : 'FAIL';
-  console.log(
-    `${state} ${result.job.scope} | ${result.job.name} (${result.ms}ms)`,
-  );
+  log.jobEnd(result.job.name, result.job.scope, result.code, result.ms);
   if (result.code !== 0 && result.tail.trim()) {
-    console.error(result.tail.trim().split('\n').slice(-15).join('\n'));
+    log.error(result.tail.trim().split('\n').slice(-15).join('\n'));
   }
 }
 

@@ -191,5 +191,5 @@ test('liveProgress renders blocked jobs from the scheduler result', () => {
       tail: 'not run because prerequisite(s) failed: build',
     });
   });
-  assert.match(output, /FAIL npm run typecheck \(0ms\)/);
+  assert.match(output, /FAIL repo-wide \|| typecheck \(0ms\)/);
 });

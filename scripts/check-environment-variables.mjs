@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { createLogger } from './logger.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { walk } from './walk.mjs';
 
@@ -9,6 +10,7 @@ import { walk } from './walk.mjs';
 // docs rot into misinformation. Scans import.meta.env/process.env/fileEnv
 // member access plus viteEnv.d.ts declarations, per app workspace.
 
+const log = createLogger('check-environment-variables');
 const ROOT = resolveRootArg();
 const APPS_DIR = path.join(ROOT, 'apps');
 
@@ -106,17 +108,17 @@ function checkApp(appName) {
     .toSorted();
 
   if (undocumented.length === 0 && stale.length === 0) {
-    console.log(`Env check OK: ${appName}`);
+    log.info(`Env check OK: ${appName}`);
     return true;
   }
 
   for (const name of undocumented) {
-    console.error(
+    log.error(
       `${appName}: ${name} is read by code but missing from .env.example`,
     );
   }
   for (const name of stale) {
-    console.error(
+    log.error(
       `${appName}: ${name} is documented in .env.example but never referenced`,
     );
   }
@@ -133,6 +135,6 @@ for (const app of apps.toSorted()) {
 }
 
 if (!ok) {
-  console.error('Env var documentation check failed.');
+  log.error('Env var documentation check failed.');
   process.exit(1);
 }

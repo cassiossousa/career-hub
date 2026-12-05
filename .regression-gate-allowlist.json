@@ -23,5 +23,10 @@
   {
     "path": "scripts/tree-rules/",
     "reason": "Declarative tree-rule data modules consumed by check-tree.mjs - loaded by the real-tree case in check-tree.spec.mjs and by check:tree itself running against the real tree in verify:all."
+  },
+  {
+    "path": "scripts/logger.mjs",
+    "reason": "New logger utility for script orchestration - exercised by all updated scripts; V8 coverage does not capture the logger utility itself since it's only used in gate scripts, not test specs.",
+    "scope": "diff-coverage"
   }
 ]

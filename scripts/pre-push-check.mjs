@@ -31,10 +31,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runParallel } from '../orchestrators/script-orchestrator.mjs';
+import { createLogger } from './logger.mjs';
 import { planFileChecks } from './pre-push-file-checks.mjs';
 import { repoGates } from './pre-push-gates.mjs';
 import { formatJobLabel, formatJobResult, runJob } from './script-runner.mjs';
 
+const log = createLogger('pre-push-check');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const API_REPO_ROOT = path.resolve(ROOT, '..', 'job-tracker-api');
 
@@ -143,10 +145,10 @@ export function removeCommittedWorktree(dir, repoRoot = ROOT) {
 
 // Prints one job result; returns true when the job failed.
 function reportJobResult(r) {
-  console.log(formatJobResult(r));
+  log.info(formatJobResult(r));
   if (r.code !== 0) {
     const tail = r.tail.trim().split('\n').slice(-15).join('\n');
-    if (tail) console.log(tail);
+    if (tail) log.error(tail);
     return true;
   }
   return false;
@@ -157,15 +159,15 @@ async function main() {
   const tree = createCommittedWorktree();
   try {
     const jobs = planJobs(files, tree);
-    console.log(
-      `pre-push: ${files.length} changed file(s), ${jobs.length} check(s) ` +
+    log.info(
+      `${files.length} changed file(s), ${jobs.length} check(s) ` +
         `against committed tree ${tree} ` +
         `(heavy gates deferred to CI verify-all)`,
     );
     const { results, failed } = await runParallel(jobs, {
       keepGoing: true,
       run: runJob,
-      onStart: (job) => console.log(`> ${formatJobLabel(job)}`),
+      onStart: (job) => log.info(`> ${formatJobLabel(job)}`),
     });
     results.sort((a, b) =>
       formatJobLabel(a.job).localeCompare(formatJobLabel(b.job)),
@@ -173,10 +175,10 @@ async function main() {
     const failedReported = results.filter(reportJobResult).length;
     const failureCount = failedReported > 0 ? failedReported : failed;
     if (failureCount > 0) {
-      console.log(`${failureCount} check(s) failed - fix before pushing`);
+      log.error(`${failureCount} check(s) failed - fix before pushing`);
       process.exitCode = 1;
     } else {
-      console.log('all pre-push checks passed');
+      log.info('all pre-push checks passed');
     }
   } finally {
     removeCommittedWorktree(tree);

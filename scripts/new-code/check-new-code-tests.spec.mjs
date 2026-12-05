@@ -58,7 +58,10 @@ test('gate fails when a committed src change has no test', () => {
   );
   const result = runScript(root, SCRIPT);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /FAIL: apps\/demo\/src\/feature\/widget\.ts/);
+  assert.match(
+    result.stderr,
+    /apps\/demo\/src\/feature\/widget\.ts has no covering test/,
+  );
   assert.match(result.stderr, /expected:/);
 });
 
@@ -150,7 +153,7 @@ test('diff-coverage-scoped entry does not exempt test-mapping', () => {
 
   const result = runScript(root, SCRIPT);
   assert.equal(result.status, 1);
-  assert.ok(result.stderr.includes(`FAIL: ${target} has no covering test`));
+  assert.ok(result.stderr.includes(`${target} has no covering test`));
 });
 
 test('stale allowlist entries warn but do not fail', () => {

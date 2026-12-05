@@ -22,6 +22,7 @@ import {
   v8FileHits,
 } from './diff-coverage-data.mjs';
 import { changedLineMap, parseDiffLines } from './diff-coverage-diff.mjs';
+import { createLogger } from './logger.mjs';
 import {
   allowlistEntryAppliesTo,
   allowlistMatches,
@@ -31,6 +32,8 @@ import { resolveBase } from './new-code/check-new-code-tests.mjs';
 import { isTargetFile } from './new-code/targets.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { argValue, invokedAsScript } from './script-cli.mjs';
+
+const log = createLogger('check-diff-coverage');
 
 export { changedLineMap, parseDiffLines };
 
@@ -96,19 +99,19 @@ function patchPct(covered, total) {
 function report(result, minPct) {
   const { covered, total, uncovered, noData } = result;
   if (total === 0 && noData.length === 0) {
-    console.log('Diff coverage: no executable changed lines in targets.');
+    log.info('Diff coverage: no executable changed lines in targets.');
     return 0;
   }
   const pct = patchPct(covered, total);
-  console.log(
+  log.info(
     `Diff coverage: ${covered}/${total} changed executable lines covered ` +
       `(${pct.toFixed(1)}%, floor ${minPct}%)`,
   );
   for (const line of formatUncovered(uncovered, noData)) {
-    console.log(line);
+    log.warn(line);
   }
   if (pct < minPct || noData.length > 0) {
-    console.log(
+    log.error(
       `FAIL: patch coverage ${pct.toFixed(1)}% below floor ${minPct}% ` +
         'or changed targets lack coverage data. Cover the changed lines.',
     );
@@ -150,7 +153,7 @@ function readAllowlist(root) {
 
 function logAllowedNoData(noData, entries) {
   const allowed = new Set(allowlistedNoData(noData, entries));
-  for (const rel of allowed) console.log(`  allowlisted no-data ${rel}`);
+  for (const rel of allowed) log.info(`  allowlisted no-data ${rel}`);
   return allowed;
 }
 
@@ -169,12 +172,12 @@ function reportChangedCoverage(root, base, artifacts, minPct) {
 export function run(root, { baseRef = null, minPct = 100 } = {}) {
   const base = resolveBase(root, baseRef);
   if (!base) {
-    console.log('check-diff-coverage: no base ref - skipping.');
+    log.info('check-diff-coverage: no base ref - skipping.');
     return 0;
   }
   const artifacts = collectArtifacts(root);
   if (!hasAnyArtifact(artifacts)) {
-    console.log(
+    log.info(
       'check-diff-coverage: no coverage artifacts - run the coverage ' +
         'suites first. Skipping.',
     );

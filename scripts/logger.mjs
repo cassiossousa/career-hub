@@ -118,23 +118,36 @@ class Logger {
   }
 
   jobEnd(name, scope, code, ms, tail = '') {
-    let status = code === 0 ? 'ok' : 'FAIL';
-    if (tail?.includes('not run because')) {
-      status = 'NOT RUN';
-    }
+    const status = this.jobStatus(code, tail);
     this.info(`${status} ${scope} | ${name} (${ms}ms)`);
+  }
+
+  jobStatus(code, tail = '') {
+    return this.isSkipped(tail) ? 'NOT RUN' : code === 0 ? 'ok' : 'FAIL';
   }
 
   // Colorized status tag for orchestrator results
   statusTag(code, tail = '') {
-    let status = code === 0 ? '[OK]' : '[FAIL]';
-    let color = code === 0 ? COLORS.green : COLORS.red;
-    if (tail?.includes('not run because')) {
-      status = '[SKIP]';
-      color = COLORS.yellow;
-    }
+    const status = this.tagStatus(code, tail);
+    const color = this.tagColor(code, tail);
     if (!isTty()) return status;
     return `${color}${status}${COLORS.reset}`;
+  }
+
+  tagStatus(code, tail = '') {
+    return this.isSkipped(tail) ? '[SKIP]' : code === 0 ? '[OK]' : '[FAIL]';
+  }
+
+  tagColor(code, tail = '') {
+    return this.isSkipped(tail)
+      ? COLORS.yellow
+      : code === 0
+        ? COLORS.green
+        : COLORS.red;
+  }
+
+  isSkipped(tail = '') {
+    return tail?.includes('not run because');
   }
 }
 

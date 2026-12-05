@@ -12,6 +12,12 @@ import {
 } from './check-script-orchestration.mjs';
 
 const PACKAGE_JSON = 'package.json';
+const SCRIPT_PATH = 'scripts/verify-test.mjs';
+const INVALID_ORCHESTRATOR =
+  "import { runJob } from '../scripts/script-runner.mjs';\n";
+const CHILD_PROCESS_IMPORT =
+  "import { spawn } from 'node:child_process';\nspawn('npm');\n";
+const INVALID_ORCHESTRATOR_PATH = 'orchestrators/invalid.mjs';
 
 function fixturePackage(root, script, name = 'check-test') {
   writeFileSync(
@@ -40,9 +46,9 @@ function assertGatedScriptDetected(root, scriptPath, source) {
 
 test('passes a shared-orchestrator-only fixture', () => {
   withTempRoot('orchestration-pass-', (root) => {
-    fixturePackage(root, 'node scripts/verify-test.mjs');
+    fixturePackage(root, `node ${SCRIPT_PATH}`);
     writeFileSync(
-      path.join(root, 'scripts', 'verify-test.mjs'),
+      path.join(root, SCRIPT_PATH),
       "import '../orchestrators/script-orchestrator.mjs';\n",
     );
     assert.deepEqual(findOrchestrationViolations(root), []);
@@ -53,16 +59,16 @@ test('repository scan rejects process execution and runner imports in orchestrat
   withTempRoot('orchestrator-boundary-', (root) => {
     mkdirSync(path.join(root, 'orchestrators'), { recursive: true });
     writeFileSync(
-      path.join(root, 'package.json'),
+      path.join(root, PACKAGE_JSON),
       JSON.stringify({ scripts: {} }),
     );
     writeFileSync(
-      path.join(root, 'orchestrators', 'invalid.mjs'),
-      "import { runJob } from '../scripts/script-runner.mjs';\n",
+      path.join(root, INVALID_ORCHESTRATOR_PATH),
+      INVALID_ORCHESTRATOR,
     );
     assert.ok(
       findOrchestrationViolations(root).some((entry) =>
-        entry.includes('orchestrators/invalid.mjs'),
+        entry.includes(INVALID_ORCHESTRATOR_PATH),
       ),
     );
   });
@@ -70,25 +76,21 @@ test('repository scan rejects process execution and runner imports in orchestrat
 
 test('falsifies direct child_process orchestration', () => {
   withTempRoot('orchestration-fail-', (root) => {
-    assertGatedScriptDetected(
-      root,
-      'scripts/verify-test.mjs',
-      "import { spawn } from 'node:child_process';\nspawn('npm');\n",
-    );
+    assertGatedScriptDetected(root, SCRIPT_PATH, CHILD_PROCESS_IMPORT);
   });
 });
 
 test('falsifies process execution and runner imports in orchestrators', () => {
   assert.match(
     orchestratorExecutionViolation(
-      'orchestrators/invalid.mjs',
-      "import { spawn } from 'node:child_process';\nspawn('npm');\n",
+      INVALID_ORCHESTRATOR_PATH,
+      CHILD_PROCESS_IMPORT,
     ),
-    /orchestrators\/invalid\.mjs/,
+    new RegExp(INVALID_ORCHESTRATOR_PATH.replace(/\./g, '\\.')),
   );
   assert.match(
     orchestratorExecutionViolation(
-      'orchestrators/invalid.mjs',
+      INVALID_ORCHESTRATOR_PATH,
       "import { runPipeline } from '../scripts/script-runner.mjs';\n",
     ),
     /script-runner/,
@@ -98,10 +100,10 @@ test('falsifies process execution and runner imports in orchestrators', () => {
 test('falsifies an orchestrator that imports a runner through a relative path', () => {
   assert.match(
     orchestratorExecutionViolation(
-      'orchestrators/invalid.mjs',
-      "import { runJob } from '../scripts/script-runner.mjs';\n",
+      INVALID_ORCHESTRATOR_PATH,
+      INVALID_ORCHESTRATOR,
     ),
-    /orchestrators\/invalid\.mjs/,
+    new RegExp(INVALID_ORCHESTRATOR_PATH.replace(/\./g, '\\.')),
   );
 });
 
@@ -122,7 +124,7 @@ test('falsifies direct process orchestration in app and package gates', () => {
       const directory = path.join(root, workspace);
       mkdirSync(path.join(directory, 'scripts'), { recursive: true });
       writeFileSync(
-        path.join(directory, 'package.json'),
+        path.join(directory, PACKAGE_JSON),
         JSON.stringify({
           name: workspace.replaceAll('/', '-'),
           scripts: { 'check-workspace': 'node scripts/check-workspace.mjs' },
@@ -130,7 +132,7 @@ test('falsifies direct process orchestration in app and package gates', () => {
       );
       writeFileSync(
         path.join(directory, 'scripts', 'check-workspace.mjs'),
-        "import { spawn } from 'node:child_process';\nspawn('npm');\n",
+        CHILD_PROCESS_IMPORT,
       );
     }
 

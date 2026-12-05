@@ -30,9 +30,7 @@ describe('mockSkillGroups', () => {
     it('returns error response for unknown group', () => {
       const result = applySkillGroupChange(mockSkill, 'unknown_group');
       expect(result).not.toBeNull();
-      if (result !== null) {
-        expect(result.status).toBe(422);
-      }
+      expect(result?.status).toBe(422);
     });
 
     it('updates skill group when group exists', () => {

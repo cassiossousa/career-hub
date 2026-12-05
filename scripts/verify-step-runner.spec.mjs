@@ -216,3 +216,30 @@ test('formatReport keep-going reports all steps passed', () => {
   const report = formatReport(results, { keepGoing: true, total: 1 });
   assert.match(report, /all 1 step\(s\) passed/);
 });
+
+test('failedJobs and notExecutedJobs use stepLabel instead of raw IDs', async () => {
+  const steps = [
+    {
+      id: 'test-coverage|--|--workspace|@career-hub/ui',
+      name: 'test-coverage',
+      args: ['--', '--workspace', '@career-hub/ui'],
+    },
+    { id: 'lint|', name: 'lint', args: [] },
+    { id: 'check-dead-code|', name: 'check-dead-code', args: [] },
+  ];
+  const calls = [];
+  const run = async (step) => {
+    calls.push(step.id);
+    const shouldFail = step.name === 'lint';
+    return {
+      step,
+      code: shouldFail ? 1 : 0,
+      ms: 1,
+      tail: shouldFail ? 'lint failed' : '',
+    };
+  };
+  const result = await runSteps(steps, { keepGoing: true, run });
+
+  assert.deepEqual(result.failedJobs, ['npm run lint']);
+  assert.deepEqual(result.notExecutedJobs, ['npm run check-dead-code']);
+});

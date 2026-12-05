@@ -43,65 +43,69 @@ const mockResume: ResumeDocument = {
 };
 
 describe('mockMatchCore', () => {
-  it('computes match with all optional fields present', () => {
-    const result = computeMatch(mockJob, mockResume, 'hybrid', {
-      kind: 'resume',
-      applicationId: 1,
-      locale: 'en',
+  describe('basic match computation', () => {
+    it('computes match with all optional fields present', () => {
+      const result = computeMatch(mockJob, mockResume, 'hybrid', {
+        kind: 'resume',
+        applicationId: 1,
+        locale: 'en',
+      });
+      expect(result).toBeDefined();
+      expect(result.score).toBeGreaterThanOrEqual(0);
+      expect(result.score).toBeLessThanOrEqual(100);
     });
-    expect(result).toBeDefined();
-    expect(result.score).toBeGreaterThanOrEqual(0);
-    expect(result.score).toBeLessThanOrEqual(100);
-  });
 
-  it('computes match with minimal resume (all optional fields null/undefined)', () => {
-    const minimalResume: ResumeDocument = {
-      locale: 'en',
-      summary: '',
-      basics: {
-        fullName: 'John Doe',
-        headline: null,
-        subtitle: null,
-        location: null,
-        links: undefined,
-      },
-      experience: undefined,
-      skillGroups: undefined,
-      projects: undefined,
-      schemaVersion: 1,
-    };
-    const result = computeMatch(mockJob, minimalResume, 'hybrid', {
-      kind: 'resume',
-      applicationId: 1,
-      locale: 'en',
+    it('computes match with minimal resume (all optional fields null/undefined)', () => {
+      const minimalResume: ResumeDocument = {
+        locale: 'en',
+        summary: '',
+        basics: {
+          fullName: 'John Doe',
+          headline: null,
+          subtitle: null,
+          location: null,
+          links: undefined,
+        },
+        experience: undefined,
+        skillGroups: undefined,
+        projects: undefined,
+        schemaVersion: 1,
+      };
+      const result = computeMatch(mockJob, minimalResume, 'hybrid', {
+        kind: 'resume',
+        applicationId: 1,
+        locale: 'en',
+      });
+      expect(result).toBeDefined();
     });
-    expect(result).toBeDefined();
-  });
 
-  it('computes match with empty arrays', () => {
-    const emptyResume: ResumeDocument = {
-      locale: 'en',
-      summary: '',
-      basics: {
-        fullName: 'John Doe',
-        headline: '',
-        subtitle: '',
-        location: '',
-        links: [],
-      },
-      experience: [],
-      skillGroups: [],
-      projects: [],
-      schemaVersion: 1,
-    };
-    const result = computeMatch(mockJob, emptyResume, 'hybrid', {
-      kind: 'resume',
-      applicationId: 1,
-      locale: 'en',
+    it('computes match with empty arrays', () => {
+      const emptyResume: ResumeDocument = {
+        locale: 'en',
+        summary: '',
+        basics: {
+          fullName: 'John Doe',
+          headline: '',
+          subtitle: '',
+          location: '',
+          links: [],
+        },
+        experience: [],
+        skillGroups: [],
+        projects: [],
+        schemaVersion: 1,
+      };
+      const result = computeMatch(mockJob, emptyResume, 'hybrid', {
+        kind: 'resume',
+        applicationId: 1,
+        locale: 'en',
+      });
+      expect(result).toBeDefined();
     });
-    expect(result).toBeDefined();
   });
+});
 
+describe('mockMatchCore algorithm resolution', () => {
   it('resolves unknown algorithm to hybrid', () => {
     const result = computeMatch(mockJob, mockResume, 'unknown', {
       kind: 'resume',
@@ -119,7 +123,9 @@ describe('mockMatchCore', () => {
     });
     expect(result.algorithm).toBe('keyword');
   });
+});
 
+describe('mockMatchCore null handling', () => {
   it('handles experience with null location', () => {
     const resumeWithNullLocation: ResumeDocument = {
       ...mockResume,

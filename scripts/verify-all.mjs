@@ -66,21 +66,30 @@ function countFailed(results) {
 }
 
 function formatStepLine(result) {
-  let status = isFailure(result) ? 'FAIL' : 'ok  ';
-  if (result.tail?.includes('not run because')) {
-    status = 'NOT RUN';
-  }
+  const isSkipped = result.tail?.includes('not run because');
+  const status = stepStatus(result, isSkipped);
   const lines = [
     `${status} ${stepLabel(result.step ?? result.job)} (${result.ms}ms)`,
   ];
-  if (isFailure(result)) {
-    const tail = result.tail.trim().split('\n').slice(-15).join('\n');
-    if (tail) lines.push(tail);
-  }
-  if (result.tail?.includes('not run because')) {
-    lines.push(result.tail.trim());
-  }
+  appendFailureTail(lines, result, isSkipped);
+  appendSkipTail(lines, result, isSkipped);
   return lines;
+}
+
+function stepStatus(result, isSkipped) {
+  if (isSkipped) return 'NOT RUN';
+  return isFailure(result) ? 'FAIL' : 'ok  ';
+}
+
+function appendFailureTail(lines, result, isSkipped) {
+  if (!isFailure(result) || isSkipped) return;
+  const tail = result.tail.trim().split('\n').slice(-15).join('\n');
+  if (tail) lines.push(tail);
+}
+
+function appendSkipTail(lines, result, isSkipped) {
+  if (!isSkipped) return;
+  lines.push(result.tail.trim());
 }
 
 export function formatSummary(
@@ -89,10 +98,13 @@ export function formatSummary(
 ) {
   const failed = countFailed(results);
   if (failed === 0) return successSummary(results, keepGoing);
-  const skipped = keepGoing
-    ? 0
-    : Math.max(0, (total ?? results.length) - results.length);
+  const skipped = computeSkipped(results, total, keepGoing);
   return failureSummary(failed, skipped, failedJobs, notExecutedJobs);
+}
+
+function computeSkipped(results, total, keepGoing) {
+  if (keepGoing) return 0;
+  return Math.max(0, (total ?? results.length) - results.length);
 }
 
 function successSummary(results, keepGoing) {

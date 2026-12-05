@@ -71,21 +71,34 @@ async function main() {
       onDone: reportJob,
     },
   );
-  const hasNotExecuted = notExecutedJobs.length > 0;
-  const tail = hasNotExecuted ? 'not run because prerequisite(s) failed' : '';
+  reportPlanResult(results, failed, failedJobs, notExecutedJobs);
+}
+
+function reportPlanResult(results, failed, failedJobs, notExecutedJobs) {
+  const tail = buildNotExecutedTail(notExecutedJobs);
   const tag = log.statusTag(failed > 0 ? 1 : 0, tail);
   if (failed > 0 || results.length === 0) {
-    log.error(`Script plan failed: ${failed} job(s) failed ${tag}`);
-    if (failedJobs.length > 0) {
-      log.error(`Failed jobs: ${failedJobs.join(', ')}`);
-    }
-    if (notExecutedJobs.length > 0) {
-      log.error(`Not executed: ${notExecutedJobs.join(', ')}`);
-    }
-    process.exitCode = 1;
+    reportFailure(failed, failedJobs, notExecutedJobs, tag);
   } else {
     log.info(`Script plan completed: ${results.length} job(s) ${tag}`);
   }
+}
+
+function buildNotExecutedTail(notExecutedJobs) {
+  return notExecutedJobs.length > 0
+    ? 'not run because prerequisite(s) failed'
+    : '';
+}
+
+function reportFailure(failed, failedJobs, notExecutedJobs, tag) {
+  log.error(`Script plan failed: ${failed} job(s) failed ${tag}`);
+  if (failedJobs.length > 0) {
+    log.error(`Failed jobs: ${failedJobs.join(', ')}`);
+  }
+  if (notExecutedJobs.length > 0) {
+    log.error(`Not executed: ${notExecutedJobs.join(', ')}`);
+  }
+  process.exitCode = 1;
 }
 
 export function reportJob(result) {

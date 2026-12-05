@@ -89,24 +89,31 @@ function isLockfile(base) {
 export function isExemptPath(rel) {
   const segments = rel.split('/');
   const base = posixBasename(rel);
-  if (hasExemptSegment(segments)) return true;
-  if (hasConfigFile(base)) return true;
-  if (hasGeneratedApi(rel)) return true;
-  if (isLockfile(base)) return true;
-  if (isLoggerFile(base)) return true;
-  if (isInfrastructureScript(rel)) return true;
-  return EXEMPT_EXT.test(base);
+  const exemptByBase =
+    EXEMPT_EXT.test(base) ||
+    hasConfigFile(base) ||
+    isLockfile(base) ||
+    isLoggerFile(base);
+  if (exemptByBase) return true;
+  const exemptByStructure =
+    hasExemptSegment(segments) ||
+    hasGeneratedApi(rel) ||
+    isInfrastructureScript(rel);
+  return exemptByStructure;
 }
 
 // TypeScript ScriptKind for a file based on its extension.
 export function scriptKindFor(rel) {
-  if (rel.endsWith('.ts')) return ts.ScriptKind.TS;
-  if (rel.endsWith('.tsx')) return ts.ScriptKind.TSX;
-  if (rel.endsWith('.js')) return ts.ScriptKind.JS;
-  if (rel.endsWith('.jsx')) return ts.ScriptKind.JSX;
-  if (rel.endsWith('.mjs')) return ts.ScriptKind.JS;
-  if (rel.endsWith('.cjs')) return ts.ScriptKind.JS;
-  return ts.ScriptKind.Unknown;
+  const ext = rel.slice(rel.lastIndexOf('.'));
+  const kindMap = {
+    '.ts': ts.ScriptKind.TS,
+    '.tsx': ts.ScriptKind.TSX,
+    '.js': ts.ScriptKind.JS,
+    '.jsx': ts.ScriptKind.JSX,
+    '.mjs': ts.ScriptKind.JS,
+    '.cjs': ts.ScriptKind.JS,
+  };
+  return kindMap[ext] ?? ts.ScriptKind.Unknown;
 }
 
 function isNonSourceName(base) {
@@ -150,14 +157,16 @@ export function isTargetFile(rel, root) {
 // The tree a target's tests must live under: apps scope to src/, packages
 // scope to the package root (they have no src/ dir).
 const PATH_SEPARATOR = '/';
+const SCRIPTS_PREFIX = 'scripts/';
+const ORCHESTRATORS_PREFIX = 'orchestrators/';
 
 export function workspaceSourceRoot(target) {
-  if (target.startsWith('scripts/')) return 'scripts/';
-  if (target.startsWith('orchestrators/')) return 'orchestrators/';
-  const segments = target.split('/');
+  if (target.startsWith(SCRIPTS_PREFIX)) return SCRIPTS_PREFIX;
+  if (target.startsWith(ORCHESTRATORS_PREFIX)) return ORCHESTRATORS_PREFIX;
+  const segments = target.split(PATH_SEPARATOR);
   if (segments[0] === 'apps')
-    return `${segments.slice(0, 3).join('/')}${PATH_SEPARATOR}`;
-  return `${segments.slice(0, 2).join('/')}${PATH_SEPARATOR}`;
+    return `${segments.slice(0, 3).join(PATH_SEPARATOR)}${PATH_SEPARATOR}`;
+  return `${segments.slice(0, 2).join(PATH_SEPARATOR)}${PATH_SEPARATOR}`;
 }
 
 function stemOf(rel) {

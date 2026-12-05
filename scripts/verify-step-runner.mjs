@@ -113,9 +113,7 @@ export async function runSteps(
   );
   return {
     ...planResult,
-    failedJobs: failed.map((r) => r.step?.id ?? r.job?.id ?? 'unknown'),
-    notExecutedJobs: notExecuted.map(
-      (r) => r.step?.id ?? r.job?.id ?? 'unknown',
-    ),
+    failedJobs: failed.map((r) => stepLabel(r.step ?? r.job)),
+    notExecutedJobs: notExecuted.map((r) => stepLabel(r.step ?? r.job)),
   };
 }

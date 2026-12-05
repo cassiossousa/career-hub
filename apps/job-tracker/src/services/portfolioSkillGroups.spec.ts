@@ -5,15 +5,15 @@ import type { ExperienceEntry, ProjectEntry } from './types/portfolio';
 
 const DATA_GROUP = 'data-engineering';
 
-describe('derivePortfolioSkillGroups', () => {
-  const GROUP_ORDER = SEED_SKILL_GROUP_NAMES;
-  const catalog = [
-    makeSkill({ id: 1, name: 'React', group: 'frontend' }),
-    makeSkill({ id: 2, name: 'TypeScript', group: 'frontend' }),
-    makeSkill({ id: 3, name: 'Node.js', group: 'backend' }),
-    makeSkill({ id: 4, name: 'PostgreSQL', group: 'databases' }),
-  ];
+const GROUP_ORDER = SEED_SKILL_GROUP_NAMES;
+const catalog = [
+  makeSkill({ id: 1, name: 'React', group: 'frontend' }),
+  makeSkill({ id: 2, name: 'TypeScript', group: 'frontend' }),
+  makeSkill({ id: 3, name: 'Node.js', group: 'backend' }),
+  makeSkill({ id: 4, name: 'PostgreSQL', group: 'databases' }),
+];
 
+describe('derivePortfolioSkillGroups grouping behavior', () => {
   it('groups cataloged bullet and project tags by category', () => {
     const experience: ExperienceEntry[] = [
       {
@@ -94,7 +94,9 @@ describe('derivePortfolioSkillGroups', () => {
       DATA_GROUP,
     ]);
   });
+});
 
+describe('derivePortfolioSkillGroups edge cases', () => {
   it('returns no groups for empty content or unmatched tags', () => {
     expect(derivePortfolioSkillGroups({}, [], [])).toEqual([]);
     expect(
@@ -121,7 +123,7 @@ describe('derivePortfolioSkillGroups', () => {
         summarySkills: undefined,
         experience: undefined,
         projects: undefined,
-      } as never,
+      },
       catalog,
       GROUP_ORDER,
     );

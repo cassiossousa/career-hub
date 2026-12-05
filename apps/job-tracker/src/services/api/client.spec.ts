@@ -58,7 +58,9 @@ describe('apiClient', () => {
     );
     expectNotFoundError(error);
   });
+});
 
+describe('apiClient error handling', () => {
   it('rejects with the raw error when there is no API envelope', async () => {
     server.use(http.get('/api/jobs', () => HttpResponse.error()));
     const error: unknown = await captureError(apiClient.get('/api/jobs'));
@@ -93,7 +95,9 @@ describe('apiClient', () => {
     expect(error.code).toBe('rate_limited');
     expect(error.message).toBe('Slow down');
   });
+});
 
+describe('apiClient response handling', () => {
   it('resolves null data for malformed JSON success bodies', async () => {
     server.use(
       http.get(
@@ -135,7 +139,9 @@ describe('apiClient', () => {
     const response = await apiClient.delete('/api/interviews/1');
     expect(response.data).toBeNull();
   });
+});
 
+describe('apiClient type guards', () => {
   it('isApiError returns false for plain errors', () => {
     expect(isApiError(new Error('nope'))).toBe(false);
     expect(isApiError('string')).toBe(false);
@@ -147,11 +153,13 @@ describe('apiClient', () => {
     expect(isUnreachableError('string')).toBe(false);
     expect(isUnreachableError(undefined)).toBe(false);
   });
+});
 
+describe('apiClient auth headers', () => {
   it('sends Authorization header when API_KEY is set', async () => {
     let authHeader: string | null = null;
     server.use(
-      http.post('/api/jobs', async ({ request }) => {
+      http.post('/api/jobs', ({ request }) => {
         authHeader = request.headers.get('Authorization');
         return HttpResponse.json({ id: 1 });
       }),

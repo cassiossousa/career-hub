@@ -4,14 +4,16 @@
  * only covers changed files, so pre-existing weak spots would never
  * surface. Core globs live in scripts/mutation-targets.mjs.
  */
+import { createLogger } from './logger.mjs';
 import { resolveMutationWorkspace } from './mutation-targets.mjs';
 import { runStryker } from './run-stryker.mjs';
 
+const log = createLogger('check-mutation-core');
 const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs } =
   resolveMutationWorkspace('check-mutation-core.mjs');
 
 if (dryRun) {
-  console.log(`Mutation targets (${workspaceDir}): ${workspace.coreGlobs}`);
+  log.info(`Mutation targets (${workspaceDir}): ${workspace.coreGlobs}`);
   process.exit(0);
 }
 

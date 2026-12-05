@@ -89,7 +89,7 @@ for (const app of APPS) {
   for (const { ast, file } of sourceFiles) {
     const fileUsages = collectFileUsages(ast, namedTypeMembers);
     if (process.env.I18N_DEBUG && fileUsages.has('common')) {
-      console.log(`DEBUG 'common' usage from ${file}`);
+      log.debug(`DEBUG 'common' usage from ${file}`);
     }
     for (const usage of fileUsages) {
       used.add(usage);

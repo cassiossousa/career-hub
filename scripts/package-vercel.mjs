@@ -12,14 +12,16 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { createLogger } from './logger.mjs';
 import { resolveRootArg, scriptArgs } from './repo-root.mjs';
 
 const ROOT = resolveRootArg();
+const log = createLogger('package-vercel');
 
 const DEFAULT_APPS = ['professional-portfolio', 'job-tracker'];
 
 function fail(message) {
-  console.error(message);
+  log.error(message);
   process.exit(1);
 }
 

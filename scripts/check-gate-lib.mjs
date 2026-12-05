@@ -1,12 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { createLogger } from './logger.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { walk } from './walk.mjs';
 
 // Shared scaffolding for the scripts/check-*.mjs gates: scan roots, skip
 // segments, TS script-kind detection, and the count-baseline ratchet.
 
+const log = createLogger('check-gate-lib');
 export const ROOT = resolveRootArg();
 const SCAN_DIRS = ['apps', 'packages', 'scripts', 'orchestrators'];
 export const SOURCE_EXT = /\.(?:[cm]?[jt]sx?)$/;
@@ -136,16 +138,16 @@ export function loadBaselineDiff(root, baselinePath, actual) {
 }
 
 export function printCountRows(rows, logger = null) {
-  const log = logger || { error: console.error, info: console.log };
+  const target = logger || log;
   for (const { rel, count, allowed } of rows) {
-    log.error(`  ${rel} count=${count} (baseline ${allowed})`);
+    target.error(`  ${rel} count=${count} (baseline ${allowed})`);
   }
 }
 
 function printShrinkNotes(shrinkNotes, logger = null) {
   if (shrinkNotes.length === 0) return;
-  const log = logger || { error: console.error, info: console.log };
-  log.error('shrink the baseline - counts dropped below it:');
+  const target = logger || log;
+  target.error('shrink the baseline - counts dropped below it:');
   printCountRows(shrinkNotes, logger);
 }
 
@@ -159,6 +161,6 @@ export function finishRatchetGate({
 }) {
   printShrinkNotes(shrinkNotes, logger);
   if (failures.length > 0) process.exit(1);
-  const log = logger || { error: console.error, info: console.log };
-  log.info(cleanMessage);
+  const target = logger || log;
+  target.info(cleanMessage);
 }

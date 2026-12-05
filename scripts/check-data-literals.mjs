@@ -102,11 +102,9 @@ for (const { rel, file } of scanEntries(ROOT, isExempt)) {
 const { failures, shrinkNotes } = loadBaselineDiff(ROOT, BASELINE_PATH, actual);
 
 if (failures.length > 0) {
-  console.error(
-    'Module-level literals over 15 elements above the baseline found:',
-  );
+  log.error('Module-level literals over 15 elements above the baseline found:');
   printCountRows(failures);
-  console.error(
+  log.error(
     'Move the data to a data file/fixture or reduce it - do not raise the baseline.',
   );
 }

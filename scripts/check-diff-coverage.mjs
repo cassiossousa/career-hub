@@ -147,7 +147,7 @@ function hasAnyArtifact({ istanbul, v8Index }) {
 function readAllowlist(root) {
   const { entries, errors } = parseAllowlist(root);
   if (errors.length === 0) return entries;
-  for (const error of errors) console.error(error);
+  for (const error of errors) log.error(error);
   return null;
 }
 

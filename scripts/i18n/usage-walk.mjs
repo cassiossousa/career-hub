@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { createLogger } from '../logger.mjs';
 import { accessPath, rootBase } from './access-paths.mjs';
 import { unwrap } from './dictionary-leaves.mjs';
 import { sweepAliases, visitBindings } from './usage-bindings.mjs';
@@ -6,6 +7,7 @@ import { sweepAliases, visitBindings } from './usage-bindings.mjs';
 // Usage recording for check-translation-usage.mjs: walks a source file's AST and
 // collects every dictionary access path into ctx.usages.
 
+const log = createLogger('usage-walk');
 const BINDING_NAME_CHECKS = [
   (parent, node) => ts.isVariableDeclaration(parent) && parent.name === node,
   (parent, node) => ts.isParameter(parent) && parent.name === node,
@@ -149,7 +151,7 @@ export function debugCoverage(used, leaves, isUsed) {
     if (!isUsed(leaf)) continue;
     const covering = [...used].filter((u) => covers(u, leaf));
     if (covering.length > 1 || covering[0] !== leaf) {
-      console.log(`DEBUG ${leaf} <- ${covering.join(', ')}`);
+      log.debug(`DEBUG ${leaf} <- ${covering.join(', ')}`);
     }
   }
 }

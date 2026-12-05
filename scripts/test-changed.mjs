@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createLogger } from './logger.mjs';
 
 // Dev accelerator, NOT a gate: runs only the Jest specs related to the
 // working-tree changes via --findRelatedTests, instead of the full suite.
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 // Deterministic: git + jest module graph only, sorted output, arg-array
 // spawn (no shell), explicit exit codes.
 
+const log = createLogger('test-changed');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 // Above this many changed files per workspace the change is broad enough
@@ -53,7 +55,7 @@ function changedFiles() {
   if (baseIndex !== -1) {
     const ref = process.argv[baseIndex + 1];
     if (!ref) {
-      console.error('test-changed: --base requires a git ref');
+      log.error('test-changed: --base requires a git ref');
       process.exit(2);
     }
     for (const file of gitNameOnly(['diff', '--name-only', `${ref}...HEAD`])) {
@@ -109,12 +111,12 @@ function findJestBin() {
 function runWorkspace(jestBin, { config, targets, fullSuite }) {
   const args = [jestBin, '--config', join(ROOT, config)];
   if (fullSuite) {
-    console.log(
+    log.info(
       `test-changed: ${targets.length} files changed in ${config} - running its full Jest suite.`,
     );
   } else {
     args.push('--findRelatedTests', ...targets);
-    console.log(
+    log.info(
       `test-changed: ${config} - ${targets.length} changed file(s), running related specs.`,
     );
   }
@@ -130,18 +132,18 @@ function runWorkspace(jestBin, { config, targets, fullSuite }) {
 function main() {
   const files = changedFiles();
   if (files.length === 0) {
-    console.log('test-changed: no changed files - nothing to run.');
+    log.info('test-changed: no changed files - nothing to run.');
     return 0;
   }
 
   const { runs, unowned } = planRuns(files);
   if (unowned.length > 0) {
-    console.log(
+    log.info(
       `test-changed: ${unowned.length} changed file(s) outside Jest workspaces ignored.`,
     );
   }
   if (runs.length === 0) {
-    console.log('test-changed: no changed files belong to a Jest workspace.');
+    log.info('test-changed: no changed files belong to a Jest workspace.');
     return 0;
   }
 

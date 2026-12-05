@@ -8,9 +8,11 @@
  * mutate targets and exits without spawning Stryker.
  */
 import { execFileSync } from 'node:child_process';
+import { createLogger } from './logger.mjs';
 import { resolveMutationWorkspace } from './mutation-targets.mjs';
 import { runStryker } from './run-stryker.mjs';
 
+const log = createLogger('check-mutation-diff');
 const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs } =
   resolveMutationWorkspace('check-mutation-diff.mjs');
 
@@ -32,14 +34,14 @@ const changedFiles = execFileSync(
   .map((file) => file.slice(`${workspaceDir}/`.length));
 
 if (changedFiles.length === 0) {
-  console.log(
+  log.info(
     `No changed TypeScript source files to mutation-test (${workspaceDir}).`,
   );
   process.exit(0);
 }
 
 if (dryRun) {
-  console.log(`Mutation targets (${workspaceDir}): ${changedFiles.join(',')}`);
+  log.info(`Mutation targets (${workspaceDir}): ${changedFiles.join(',')}`);
   process.exit(0);
 }
 

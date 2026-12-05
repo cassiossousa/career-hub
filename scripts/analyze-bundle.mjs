@@ -8,12 +8,14 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createLogger } from './logger.mjs';
 import { ROOT } from './repo-root.mjs';
 
+const log = createLogger('analyze-bundle');
 const appDir = process.argv[2];
 
 if (!appDir) {
-  console.error(
+  log.error(
     'Usage: node scripts/analyze-bundle.mjs <appDir> ' +
       '(e.g. apps/job-tracker, apps/professional-portfolio)',
   );
@@ -25,7 +27,7 @@ const DIST_ASSETS = path.join(APP_ROOT, 'dist', 'assets');
 const OUT_DIR = path.join(APP_ROOT, '.bundle-analysis');
 
 if (!existsSync(APP_ROOT) || !existsSync(path.join(APP_ROOT, 'package.json'))) {
-  console.error(`${appDir}: not an app workspace.`);
+  log.error(`${appDir}: not an app workspace.`);
   process.exit(1);
 }
 
@@ -36,14 +38,14 @@ if (!existsSync(APP_ROOT) || !existsSync(path.join(APP_ROOT, 'package.json'))) {
 const NPM = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const NPX = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
-console.log(`[analyze-bundle] building ${appDir} with sourcemaps...`);
+log.info(`[analyze-bundle] building ${appDir} with sourcemaps...`);
 execFileSync(NPM, ['run', 'build', '--', '--sourcemap'], {
   cwd: APP_ROOT,
   stdio: 'inherit',
 });
 
 if (!statSync(DIST_ASSETS, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error(`${appDir}: dist/assets not found after build.`);
+  log.error(`${appDir}: dist/assets not found after build.`);
   process.exit(1);
 }
 
@@ -52,7 +54,7 @@ const bundles = readdirSync(DIST_ASSETS)
   .map((name) => path.join(DIST_ASSETS, name));
 
 if (bundles.length === 0) {
-  console.error(`${appDir}: no JS assets in dist/assets.`);
+  log.error(`${appDir}: no JS assets in dist/assets.`);
   process.exit(1);
 }
 
@@ -60,7 +62,7 @@ mkdirSync(OUT_DIR, { recursive: true });
 const htmlReport = path.join(OUT_DIR, 'report.html');
 const jsonReport = path.join(OUT_DIR, 'report.json');
 
-console.log(
+log.info(
   `[analyze-bundle] rendering treemap for ${bundles.length} asset(s)...`,
 );
 // --html and --json are mutually exclusive - run explorer twice.

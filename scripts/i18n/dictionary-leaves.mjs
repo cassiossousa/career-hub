@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { createLogger } from '../logger.mjs';
 import {
   findDictionaryLiteral,
   spreadResolver,
@@ -9,6 +10,8 @@ import {
 // check-translation-usage.mjs. Dictionary-literal resolution (export shapes,
 // sibling-section spreads) lives in dictionary-resolve.mjs; this module
 // collects the leaf paths. Re-exports keep the historical import surface.
+
+const log = createLogger('dictionary-leaves');
 
 export { parse, unwrap } from './dictionary-resolve.mjs';
 
@@ -72,9 +75,7 @@ function collectSpread(prop, prefix, owner, ctx) {
 export function dictionaryLeaves(sourceFile) {
   const literal = findDictionaryLiteral(sourceFile);
   if (literal === null) {
-    console.error(
-      'check-translation-usage: could not locate dictionary export',
-    );
+    log.error('check-translation-usage: could not locate dictionary export');
     process.exit(2);
   }
   const ctx = {

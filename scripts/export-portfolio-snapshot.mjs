@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createLogger } from './logger.mjs';
 
 const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -18,6 +19,7 @@ const API_BASE = (process.env.API_URL ?? 'http://localhost:8000').replace(
   '',
 );
 const CHECK = process.argv.includes('--check');
+const log = createLogger('export-portfolio-snapshot');
 
 async function fetchJson(route) {
   const response = await fetch(`${API_BASE}${route}`);
@@ -143,7 +145,7 @@ async function checkSnapshots(snapshots, locales) {
   for (const { path: file, data } of snapshots) {
     const existing = await readSnapshot(file);
     if (snapshotContentDiffers(existing, data)) {
-      console.error(
+      log.error(
         `${path.relative(REPO_ROOT, file)} is stale - run ` +
           '`npm run export-portfolio-snapshot`',
       );
@@ -151,7 +153,7 @@ async function checkSnapshots(snapshots, locales) {
     }
   }
   if (stale) process.exit(1);
-  console.log(`portfolio snapshots up to date (${locales.join(', ')})`);
+  log.info(`portfolio snapshots up to date (${locales.join(', ')})`);
 }
 
 async function writeSnapshots(snapshots, projectCount) {
@@ -162,7 +164,7 @@ async function writeSnapshots(snapshots, projectCount) {
   const written = snapshots
     .map(({ path: file }) => path.relative(REPO_ROOT, file))
     .join(', ');
-  console.log(`wrote ${written} (${projectCount} projects)`);
+  log.info(`wrote ${written} (${projectCount} projects)`);
 }
 
 async function main() {
@@ -189,7 +191,7 @@ if (
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
   main().catch((error) => {
-    console.error(error instanceof Error ? error.message : error);
+    log.error(error instanceof Error ? error.message : error);
     process.exit(1);
   });
 }

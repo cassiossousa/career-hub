@@ -7,8 +7,10 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createLogger } from './logger.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const log = createLogger('mutation-targets');
 
 const MUTATION_WORKSPACES = {
   'apps/job-tracker': {
@@ -73,7 +75,7 @@ export function resolveMutationWorkspace(scriptName, argv = process.argv) {
   const workspace = MUTATION_WORKSPACES[workspaceDir];
 
   if (!workspaceDir || workspaceDir.startsWith('--') || !workspace) {
-    console.error(
+    log.error(
       `Usage: node scripts/${scriptName} <workspaceDir> [--dry-run]\n` +
         `Known workspaces: ${Object.keys(MUTATION_WORKSPACES).join(', ')}`,
     );
@@ -82,7 +84,7 @@ export function resolveMutationWorkspace(scriptName, argv = process.argv) {
 
   const workspaceRoot = path.join(ROOT, workspaceDir);
   if (!existsSync(workspaceRoot)) {
-    console.error(`Unknown workspace dir: ${workspaceDir}`);
+    log.error(`Unknown workspace dir: ${workspaceDir}`);
     process.exit(1);
   }
 

@@ -139,4 +139,14 @@ describe('useApplicationTracker job resolution', () => {
       expect(result.current.summaryForJob(app.jobId)).not.toBeNull();
     });
   });
+
+  it('falls back to interpolated title when job summary is missing', async () => {
+    const { result } = renderHook(() => useApplicationTracker('Job #{id}'), {
+      wrapper: ApiTestWrapper,
+    });
+    await waitForQuerySuccess(() => result.current.applicationsQuery.isSuccess);
+
+    const title = result.current.titleForJob(99999);
+    expect(title).toBe('Job #99999');
+  });
 });

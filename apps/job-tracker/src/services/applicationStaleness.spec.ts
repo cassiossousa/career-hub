@@ -77,4 +77,9 @@ describe('daysInCurrentStatus', () => {
     const app = makeApp({ statusChangedAt: daysAgoIso(10.9) });
     expect(daysInCurrentStatus(app, NOW)).toBe(10);
   });
+
+  it('handles applications with no status change (edge case)', () => {
+    const app = makeApp({ statusChangedAt: daysAgoIso(0) });
+    expect(daysInCurrentStatus(app, NOW)).toBe(0);
+  });
 });

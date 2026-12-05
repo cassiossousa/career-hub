@@ -160,4 +160,44 @@ describe('diffFactRows', () => {
     expect(changes.deletes).toEqual([]);
     expect(changes.upserts).toEqual([]);
   });
+
+  it('ignores rows with blank key and blank value', () => {
+    const facts = [fact('email', 'a@b.c')];
+    const rows = [
+      {
+        key: 'email',
+        category: 'preferences' as const,
+        value: 'a@b.c',
+        sensitivity: 'normal' as const,
+        isNew: false,
+      },
+      {
+        key: '',
+        category: 'preferences' as const,
+        value: '',
+        sensitivity: 'normal' as const,
+        isNew: true,
+      },
+    ];
+    const changes = diffFactRows(facts, rows);
+    expect(changes.deletes).toEqual([]);
+    expect(changes.upserts).toEqual([]);
+  });
+
+  it('deletes original fact when row has blank key with value', () => {
+    const facts = [fact('email', 'a@b.c')];
+    const rows = [
+      {
+        key: '',
+        category: 'preferences' as const,
+        value: 'some value',
+        sensitivity: 'normal' as const,
+        isNew: true,
+      },
+    ];
+    const changes = diffFactRows(facts, rows);
+    // The blank key row is ignored, but the original email is deleted since it's not in rows
+    expect(changes.deletes).toEqual(['email']);
+    expect(changes.upserts).toEqual([]);
+  });
 });

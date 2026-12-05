@@ -114,4 +114,69 @@ describe('derivePortfolioSkillGroups', () => {
       ),
     ).toEqual([]);
   });
+
+  it('handles null and undefined arrays in content', () => {
+    const result = derivePortfolioSkillGroups(
+      {
+        summarySkills: null,
+        experience: null,
+        projects: null,
+      },
+      catalog,
+      GROUP_ORDER,
+    );
+    expect(result).toEqual([]);
+  });
+
+  it('handles null items in experience bullets', () => {
+    const result = derivePortfolioSkillGroups(
+      {
+        experience: [
+          {
+            company: 'Acme',
+            role: 'Engineer',
+            start: '2020-01',
+            bullets: [{ text: 'Built the app', skills: null }],
+          },
+        ],
+      },
+      catalog,
+      GROUP_ORDER,
+    );
+    expect(result).toEqual([]);
+  });
+
+  it('handles null technologies in projects', () => {
+    const result = derivePortfolioSkillGroups(
+      {
+        projects: [
+          {
+            slug: 'api',
+            title: 'API',
+            summary: 'Backend service',
+            technologies: null,
+          },
+        ],
+      },
+      catalog,
+      GROUP_ORDER,
+    );
+    expect(result).toEqual([]);
+  });
+
+  it('handles null items in skill groups', () => {
+    const result = derivePortfolioSkillGroups(
+      {
+        skillGroups: [
+          {
+            category: 'frontend',
+            items: null,
+          },
+        ],
+      },
+      catalog,
+      GROUP_ORDER,
+    );
+    expect(result).toEqual([]);
+  });
 });

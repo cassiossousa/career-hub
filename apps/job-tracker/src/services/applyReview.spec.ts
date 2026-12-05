@@ -136,4 +136,10 @@ describe('isGenericFormRun', () => {
       false,
     );
   });
+
+  it('handles result that is not an object', () => {
+    expect(isGenericFormRun(run({ result: 'string' }))).toBe(false);
+    expect(isGenericFormRun(run({ result: 123 }))).toBe(false);
+    expect(isGenericFormRun(run({ result: [] }))).toBe(false);
+  });
 });

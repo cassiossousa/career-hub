@@ -14,4 +14,12 @@ describe('useUIStore', () => {
     useUIStore.getState().closeManualJobForm();
     expect(useUIStore.getState().isManualJobFormOpen).toBe(false);
   });
+
+  it('toggles theme mode between light and dark', () => {
+    const initial = useUIStore.getState().themeMode;
+    useUIStore.getState().toggleThemeMode();
+    expect(useUIStore.getState().themeMode).not.toBe(initial);
+    useUIStore.getState().toggleThemeMode();
+    expect(useUIStore.getState().themeMode).toBe(initial);
+  });
 });

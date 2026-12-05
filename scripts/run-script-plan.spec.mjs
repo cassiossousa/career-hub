@@ -8,8 +8,11 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_JOB_TIMEOUT_MS } from '../orchestrators/script-orchestrator.mjs';
 import {
+  buildNotExecutedTail,
   parsePlanArgs,
+  reportFailure,
   reportJob,
+  reportPlanResult,
   runScriptPlan,
   SCRIPT_PLANS,
 } from './run-script-plan.mjs';
@@ -188,4 +191,73 @@ test('reportJob writes failed job details to stderr', () => {
   }
   assert.match(output.join('\n'), /FAIL repo-wide \| check \(3ms\)/);
   assert.match(errors.join('\n'), /failure detail/);
+});
+
+test('buildNotExecutedTail returns reason when jobs were not executed', () => {
+  assert.equal(
+    buildNotExecutedTail(['job1', 'job2']),
+    'not run because prerequisite(s) failed',
+  );
+  assert.equal(buildNotExecutedTail([]), '');
+});
+
+test('reportFailure logs failed and not executed jobs', () => {
+  const output = [];
+  const errors = [];
+  const originalLog = console.log;
+  const originalError = console.error;
+  const originalExitCode = process.exitCode;
+  console.log = (line) => output.push(line);
+  console.error = (line) => errors.push(line);
+  try {
+    reportFailure(2, ['job1', 'job2'], ['job3'], '[FAIL]');
+    assert.match(errors.join('\n'), /Script plan failed: 2 job\(s\) failed/);
+    assert.match(errors.join('\n'), /Failed jobs: job1, job2/);
+    assert.match(errors.join('\n'), /Not executed: job3/);
+    assert.equal(process.exitCode, 1);
+  } finally {
+    console.log = originalLog;
+    console.error = originalError;
+    process.exitCode = originalExitCode;
+  }
+});
+
+test('reportPlanResult reports success when all jobs pass', () => {
+  const output = [];
+  const errors = [];
+  const originalLog = console.log;
+  const originalError = console.error;
+  console.log = (line) => output.push(line);
+  console.error = (line) => errors.push(line);
+  try {
+    reportPlanResult([{ step: { name: 'job1' } }], 0, [], []);
+    assert.match(output.join('\n'), /Script plan completed: 1 job\(s\) \[OK\]/);
+  } finally {
+    console.log = originalLog;
+    console.error = originalError;
+  }
+});
+
+test('reportPlanResult reports failure when jobs fail', () => {
+  const output = [];
+  const errors = [];
+  const originalLog = console.log;
+  const originalError = console.error;
+  const originalExitCode = process.exitCode;
+  console.log = (line) => output.push(line);
+  console.error = (line) => errors.push(line);
+  try {
+    reportPlanResult(
+      [{ step: { name: 'job1' } }, { step: { name: 'job2' } }],
+      1,
+      ['job1'],
+      ['job2'],
+    );
+    assert.match(errors.join('\n'), /Script plan failed: 1 job\(s\) failed/);
+    assert.equal(process.exitCode, 1);
+  } finally {
+    console.log = originalLog;
+    console.error = originalError;
+    process.exitCode = originalExitCode;
+  }
 });

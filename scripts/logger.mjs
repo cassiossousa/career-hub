@@ -117,9 +117,9 @@ class Logger {
     this.info(`Starting: ${scope} | ${name}`);
   }
 
-  jobEnd(name, scope, code, ms, tail = '') {
-    const status = this.jobStatus(code, tail);
-    this.info(`${status} ${scope} | ${name} (${ms}ms)`);
+  jobEnd(name, scope, result) {
+    const status = this.jobStatus(result.code, result.tail);
+    this.info(`${status} ${scope} | ${name} (${result.ms}ms)`);
   }
 
   jobStatus(code, tail = '') {

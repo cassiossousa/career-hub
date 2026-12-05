@@ -69,7 +69,6 @@ test('test-scripts receives parallel and keep-going options', () => {
 test('runStep executes a real quick script and captures its result', async () => {
   const step = { name: 'check-script-orchestration', args: [] };
   const result = await runStep(step);
-
   assert.equal(result.step, step);
   assert.equal(result.code, 0);
   assert.match(result.tail, /script orchestration: passed/);
@@ -97,7 +96,6 @@ test('fail-fast stops at the first failing step', async () => {
   assert.equal(results.length, 2);
   assert.equal(failed, 1);
 });
-
 test('keep-going runs every step and counts all failures', async () => {
   const { run, calls } = fakeRun([0, 1, 1]);
   const { results, failed } = await runSteps(fakeSteps, {
@@ -108,7 +106,6 @@ test('keep-going runs every step and counts all failures', async () => {
   assert.equal(results.length, 3);
   assert.equal(failed, 2);
 });
-
 test('sequential keep-going skips steps whose prerequisites failed', async () => {
   const calls = [];
   const steps = [
@@ -126,11 +123,9 @@ test('sequential keep-going skips steps whose prerequisites failed', async () =>
     return { step, code: step.id === BUILD_STEP ? 1 : 0, ms: 1, tail: '' };
   };
   const result = await runSteps(steps, { keepGoing: true, run });
-
   assert.deepEqual(calls, ['build', 'lint']);
   assert.equal(result.results.length, steps.length);
 });
-
 test('parallel keep-going runs every step concurrently', async () => {
   let active = 0;
   let maxActive = 0;
@@ -156,7 +151,6 @@ test('parallel keep-going runs every step concurrently', async () => {
   assert.equal(maxActive, 3);
   assert.deepEqual(calls.toSorted(), ['a', 'b', 'c']);
 });
-
 test('parallel verification waits for build and coverage prerequisites', async () => {
   const completed = new Set();
   const steps = [
@@ -198,7 +192,6 @@ test('parallel verification waits for build and coverage prerequisites', async (
   assert.equal(result.failed, 0);
   assert.equal(result.results.length, steps.length);
 });
-
 test('formatReport marks failures, shows output tail, and counts skips', () => {
   const results = [
     { step: fakeSteps[0], code: 0, ms: 5, tail: '' },
@@ -210,13 +203,11 @@ test('formatReport marks failures, shows output tail, and counts skips', () => {
   assert.match(report, /boom output/);
   assert.match(report, /1 step\(s\) failed \(1 step\(s\) not run\)/);
 });
-
 test('formatReport keep-going reports all steps passed', () => {
   const results = [{ step: fakeSteps[0], code: 0, ms: 1, tail: '' }];
   const report = formatReport(results, { keepGoing: true, total: 1 });
   assert.match(report, /all 1 step\(s\) passed/);
 });
-
 test('failedJobs and notExecutedJobs use stepLabel instead of raw IDs', async () => {
   const steps = [
     {
@@ -225,7 +216,12 @@ test('failedJobs and notExecutedJobs use stepLabel instead of raw IDs', async ()
       args: ['--', '--workspace', '@career-hub/ui'],
     },
     { id: 'lint|', name: 'lint', args: [] },
-    { id: 'check-dead-code|', name: 'check-dead-code', args: [] },
+    {
+      id: 'check-dead-code|',
+      name: 'check-dead-code',
+      args: [],
+      dependsOn: ['lint|'],
+    },
   ];
   const calls = [];
   const run = async (step) => {
@@ -239,7 +235,6 @@ test('failedJobs and notExecutedJobs use stepLabel instead of raw IDs', async ()
     };
   };
   const result = await runSteps(steps, { keepGoing: true, run });
-
   assert.deepEqual(result.failedJobs, ['npm run lint']);
   assert.deepEqual(result.notExecutedJobs, ['npm run check-dead-code']);
 });

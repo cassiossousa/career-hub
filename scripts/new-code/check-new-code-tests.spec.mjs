@@ -228,7 +228,6 @@ test('a same-stem spec in another dir still covers via the stem fallback', () =>
   const result = runScript(root, SCRIPT);
   assert.equal(result.status, 0, result.stderr);
 });
-
 test('pure type modules are exempt targets', () => {
   const root = makeRepo(
     { 'apps/demo/src/index.ts': EXPORT_V1 },
@@ -237,6 +236,5 @@ test('pure type modules are exempt targets', () => {
         'export interface Foo {\n  a: string;\n}\nexport type Bar = Foo;\n',
     },
   );
-  const result = runScript(root, SCRIPT);
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(runScript(root, SCRIPT).status, 0);
 });

@@ -4,6 +4,8 @@ import path from 'node:path';
 import ts from 'typescript';
 import { isPureReexportBarrel, isPureTypeModule } from './ts-ast-helpers.mjs';
 
+export { isPureReexportBarrel, isPureTypeModule };
+
 const SRC_EXT = /\.(?:ts|tsx)$/;
 const SCRIPT_EXT = /\.(?:[cm]?js|ts)$/;
 const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
@@ -86,22 +88,29 @@ function isLockfile(base) {
   return LOCKFILES.has(base);
 }
 
-export function isExemptPath(rel) {
-  const segments = rel.split('/');
-  const base = posixBasename(rel);
-  const exemptByBase =
+function exemptByBase(base) {
+  return (
     EXEMPT_EXT.test(base) ||
     hasConfigFile(base) ||
     isLockfile(base) ||
-    isLoggerFile(base);
-  if (exemptByBase) return true;
-  const exemptByStructure =
-    hasExemptSegment(segments) ||
-    hasGeneratedApi(rel) ||
-    isInfrastructureScript(rel);
-  return exemptByStructure;
+    isLoggerFile(base)
+  );
 }
 
+function exemptByStructure(rel, segments) {
+  return (
+    hasExemptSegment(segments) ||
+    hasGeneratedApi(rel) ||
+    isInfrastructureScript(rel)
+  );
+}
+
+export function isExemptPath(rel) {
+  const segments = rel.split('/');
+  const base = posixBasename(rel);
+  if (exemptByBase(base)) return true;
+  return exemptByStructure(rel, segments);
+}
 // TypeScript ScriptKind for a file based on its extension.
 export function scriptKindFor(rel) {
   const ext = rel.slice(rel.lastIndexOf('.'));

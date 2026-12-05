@@ -74,7 +74,7 @@ async function main() {
   reportPlanResult(results, failed, failedJobs, notExecutedJobs);
 }
 
-function reportPlanResult(results, failed, failedJobs, notExecutedJobs) {
+export function reportPlanResult(results, failed, failedJobs, notExecutedJobs) {
   const tail = buildNotExecutedTail(notExecutedJobs);
   const tag = log.statusTag(failed > 0 ? 1 : 0, tail);
   if (failed > 0 || results.length === 0) {
@@ -84,13 +84,13 @@ function reportPlanResult(results, failed, failedJobs, notExecutedJobs) {
   }
 }
 
-function buildNotExecutedTail(notExecutedJobs) {
+export function buildNotExecutedTail(notExecutedJobs) {
   return notExecutedJobs.length > 0
     ? 'not run because prerequisite(s) failed'
     : '';
 }
 
-function reportFailure(failed, failedJobs, notExecutedJobs, tag) {
+export function reportFailure(failed, failedJobs, notExecutedJobs, tag) {
   log.error(`Script plan failed: ${failed} job(s) failed ${tag}`);
   if (failedJobs.length > 0) {
     log.error(`Failed jobs: ${failedJobs.join(', ')}`);
@@ -102,13 +102,11 @@ function reportFailure(failed, failedJobs, notExecutedJobs, tag) {
 }
 
 export function reportJob(result) {
-  log.jobEnd(
-    result.job.name,
-    result.job.scope,
-    result.code,
-    result.ms,
-    result.tail,
-  );
+  log.jobEnd(result.job.name, result.job.scope, {
+    code: result.code,
+    ms: result.ms,
+    tail: result.tail,
+  });
   if (result.code !== 0 && result.tail.trim()) {
     log.error(result.tail.trim().split('\n').slice(-15).join('\n'));
   }

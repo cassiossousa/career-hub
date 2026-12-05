@@ -20,11 +20,15 @@ const SAMPLE_APP_PATH = path.join('apps', 'sample-app');
 const UI_PACKAGE_PATH = path.join('packages', 'ui');
 const PACKAGE_MANIFEST = 'package.json';
 const PACKAGE_LOCK = 'package-lock.json';
+const TSCONFIG_BASE = 'tsconfig.base.json';
+const TSCONFIG = 'tsconfig.json';
 
 function createWorkspaceFiles(root) {
   const app = path.join(root, SAMPLE_APP_PATH);
   writeFileSync(path.join(root, PACKAGE_MANIFEST), '{}');
   writeFileSync(path.join(root, PACKAGE_LOCK), '{}');
+  writeFileSync(path.join(root, TSCONFIG_BASE), '{}');
+  writeFileSync(path.join(root, TSCONFIG), '{}');
   mkdirSync(app, { recursive: true });
   writeFileSync(path.join(app, PACKAGE_MANIFEST), '{}');
   mkdirSync(path.join(app, 'node_modules', 'dep'), { recursive: true });
@@ -51,6 +55,8 @@ function inspectWorkspaceCopy(tmp) {
   return {
     package: existsSync(path.join(tmp, PACKAGE_MANIFEST)),
     lock: existsSync(path.join(tmp, PACKAGE_LOCK)),
+    tsconfigBase: existsSync(path.join(tmp, TSCONFIG_BASE)),
+    tsconfig: existsSync(path.join(tmp, TSCONFIG)),
     app: existsSync(path.join(tmp, SAMPLE_APP_PATH, PACKAGE_MANIFEST)),
     appModules: existsSync(path.join(tmp, SAMPLE_APP_PATH, 'node_modules')),
     appBuild: existsSync(path.join(tmp, SAMPLE_APP_PATH, 'dist', 'bundle.js')),
@@ -95,6 +101,8 @@ test('copies workspace sources and excludes generated install outputs', async ()
     assert.deepEqual(copiedFiles, {
       package: true,
       lock: true,
+      tsconfigBase: true,
+      tsconfig: true,
       app: true,
       appModules: false,
       appBuild: false,

@@ -28,15 +28,5 @@
     "path": "scripts/logger.mjs",
     "reason": "New logger utility for script orchestration - exercised by all updated scripts; V8 coverage does not capture the logger utility itself since it's only used in gate scripts, not test specs.",
     "scope": "diff-coverage"
-  },
-  {
-    "path": "scripts/check-ascii.mjs",
-    "reason": "Logger refactoring only - existing test file check-ascii.spec.mjs already covers the gate's logic; only console.log calls were replaced with logger calls.",
-    "scope": "test-mapping"
-  },
-  {
-    "path": "scripts/check-environment-variables.mjs",
-    "reason": "Logger refactoring only - existing test file check-environment-variables.spec.mjs already covers the gate's logic; only console.log calls were replaced with logger calls.",
-    "scope": "test-mapping"
   }
 ]

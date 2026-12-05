@@ -58,6 +58,11 @@ function copyWorkspaceTree(root, tmp) {
     path.join(root, 'package-lock.json'),
     path.join(tmp, 'package-lock.json'),
   );
+  cpSync(
+    path.join(root, 'tsconfig.base.json'),
+    path.join(tmp, 'tsconfig.base.json'),
+  );
+  cpSync(path.join(root, 'tsconfig.json'), path.join(tmp, 'tsconfig.json'));
   cpSync(path.join(root, 'apps'), path.join(tmp, 'apps'), {
     recursive: true,
     filter: (src) =>

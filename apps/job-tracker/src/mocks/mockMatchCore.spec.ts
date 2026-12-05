@@ -62,7 +62,11 @@ const mockResume: ResumeDocument = {
 
 describe('mockMatchCore', () => {
   it('computes match with all optional fields present', () => {
-    const result = computeMatch(mockJob, mockResume, 'hybrid', 'resume');
+    const result = computeMatch(mockJob, mockResume, 'hybrid', {
+      kind: 'resume',
+      applicationId: 1,
+      locale: 'en',
+    });
     expect(result).toBeDefined();
     expect(result.score).toBeGreaterThanOrEqual(0);
     expect(result.score).toBeLessThanOrEqual(100);
@@ -84,7 +88,11 @@ describe('mockMatchCore', () => {
       projects: null,
       schemaVersion: 1,
     };
-    const result = computeMatch(mockJob, minimalResume, 'hybrid', 'resume');
+    const result = computeMatch(mockJob, minimalResume, 'hybrid', {
+      kind: 'resume',
+      applicationId: 1,
+      locale: 'en',
+    });
     expect(result).toBeDefined();
   });
 
@@ -104,17 +112,29 @@ describe('mockMatchCore', () => {
       projects: [],
       schemaVersion: 1,
     };
-    const result = computeMatch(mockJob, emptyResume, 'hybrid', 'resume');
+    const result = computeMatch(mockJob, emptyResume, 'hybrid', {
+      kind: 'resume',
+      applicationId: 1,
+      locale: 'en',
+    });
     expect(result).toBeDefined();
   });
 
   it('resolves unknown algorithm to hybrid', () => {
-    const result = computeMatch(mockJob, mockResume, 'unknown', 'resume');
+    const result = computeMatch(mockJob, mockResume, 'unknown', {
+      kind: 'resume',
+      applicationId: 1,
+      locale: 'en',
+    });
     expect(result.algorithm).toBe('hybrid');
   });
 
   it('resolves valid algorithm as-is', () => {
-    const result = computeMatch(mockJob, mockResume, 'keyword', 'resume');
+    const result = computeMatch(mockJob, mockResume, 'keyword', {
+      kind: 'resume',
+      applicationId: 1,
+      locale: 'en',
+    });
     expect(result.algorithm).toBe('keyword');
   });
 
@@ -132,12 +152,11 @@ describe('mockMatchCore', () => {
         },
       ],
     };
-    const result = computeMatch(
-      mockJob,
-      resumeWithNullLocation,
-      'hybrid',
-      'resume',
-    );
+    const result = computeMatch(mockJob, resumeWithNullLocation, 'hybrid', {
+      kind: 'resume',
+      applicationId: 1,
+      locale: 'en',
+    });
     expect(result).toBeDefined();
   });
 
@@ -155,12 +174,11 @@ describe('mockMatchCore', () => {
         },
       ],
     };
-    const result = computeMatch(
-      mockJob,
-      resumeWithNullSkills,
-      'hybrid',
-      'resume',
-    );
+    const result = computeMatch(mockJob, resumeWithNullSkills, 'hybrid', {
+      kind: 'resume',
+      applicationId: 1,
+      locale: 'en',
+    });
     expect(result).toBeDefined();
   });
 
@@ -174,12 +192,11 @@ describe('mockMatchCore', () => {
         },
       ],
     };
-    const result = computeMatch(
-      mockJob,
-      resumeWithNullItems,
-      'hybrid',
-      'resume',
-    );
+    const result = computeMatch(mockJob, resumeWithNullItems, 'hybrid', {
+      kind: 'resume',
+      applicationId: 1,
+      locale: 'en',
+    });
     expect(result).toBeDefined();
   });
 
@@ -195,12 +212,11 @@ describe('mockMatchCore', () => {
         },
       ],
     };
-    const result = computeMatch(
-      mockJob,
-      resumeWithNullTech,
-      'hybrid',
-      'resume',
-    );
+    const result = computeMatch(mockJob, resumeWithNullTech, 'hybrid', {
+      kind: 'resume',
+      applicationId: 1,
+      locale: 'en',
+    });
     expect(result).toBeDefined();
   });
 });

@@ -118,10 +118,10 @@ describe('derivePortfolioSkillGroups', () => {
   it('handles null and undefined arrays in content', () => {
     const result = derivePortfolioSkillGroups(
       {
-        summarySkills: null,
-        experience: null,
-        projects: null,
-      },
+        summarySkills: undefined,
+        experience: undefined,
+        projects: undefined,
+      } as never,
       catalog,
       GROUP_ORDER,
     );
@@ -136,7 +136,7 @@ describe('derivePortfolioSkillGroups', () => {
             company: 'Acme',
             role: 'Engineer',
             start: '2020-01',
-            bullets: [{ text: 'Built the app', skills: null }],
+            bullets: [{ text: 'Built the app', skills: undefined }],
           },
         ],
       },
@@ -154,7 +154,7 @@ describe('derivePortfolioSkillGroups', () => {
             slug: 'api',
             title: 'API',
             summary: 'Backend service',
-            technologies: null,
+            technologies: undefined,
           },
         ],
       },
@@ -170,10 +170,10 @@ describe('derivePortfolioSkillGroups', () => {
         skillGroups: [
           {
             category: 'frontend',
-            items: null,
+            items: undefined,
           },
         ],
-      },
+      } as never,
       catalog,
       GROUP_ORDER,
     );

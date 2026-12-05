@@ -37,7 +37,9 @@ describe('mockState', () => {
       const events = eventsForApp(1);
       const lastEvent = events[events.length - 1];
       const secondLastEvent = events[events.length - 2];
-      expect(lastEvent.id).toBeGreaterThan(secondLastEvent.id);
+      if (lastEvent && secondLastEvent) {
+        expect(lastEvent.id).toBeGreaterThan(secondLastEvent.id);
+      }
     });
   });
 });

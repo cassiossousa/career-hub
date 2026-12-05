@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../orchestrators/script-orchestrator.mjs';
+import { createLogger } from './logger.mjs';
 import {
   formatJobResult,
   isMainModule,
@@ -14,6 +15,7 @@ import {
 } from './script-runner.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const log = createLogger('check-workspace-install');
 
 export function createWorkspaceInstallJobs(tmp, app) {
   const common = {
@@ -47,22 +49,31 @@ export function createWorkspaceInstallJobs(tmp, app) {
 
 async function runWorkspaceInstall(tmp, app, executePipeline) {
   await executePipeline(createWorkspaceInstallJobs(tmp, app), {
-    onStart: (job) => console.log(`> ${job.scope} | ${job.name}`),
-    onDone: (result) => console.log(formatJobResult(result)),
+    onStart: (job) => log.info(`Starting: ${job.scope} | ${job.name}`),
+    onDone: (result) => log.info(formatJobResult(result)),
   });
 }
 
 function copyWorkspaceTree(root, tmp) {
+  log.info('Copying workspace files', { target: tmp });
   cpSync(path.join(root, 'package.json'), path.join(tmp, 'package.json'));
+  log.debug('Copied package.json');
   cpSync(
     path.join(root, 'package-lock.json'),
     path.join(tmp, 'package-lock.json'),
   );
+  log.debug('Copied package-lock.json');
   cpSync(
     path.join(root, 'tsconfig.base.json'),
     path.join(tmp, 'tsconfig.base.json'),
   );
+  log.debug('Copied tsconfig.base.json');
   cpSync(path.join(root, 'tsconfig.json'), path.join(tmp, 'tsconfig.json'));
+  log.debug('Copied tsconfig.json');
+  cpSync(path.join(root, 'config'), path.join(tmp, 'config'), {
+    recursive: true,
+  });
+  log.debug('Copied config/');
   cpSync(path.join(root, 'apps'), path.join(tmp, 'apps'), {
     recursive: true,
     filter: (src) =>
@@ -70,16 +81,20 @@ function copyWorkspaceTree(root, tmp) {
       !src.includes(`${path.sep}dist${path.sep}`) &&
       !src.includes(`${path.sep}.vercel${path.sep}`),
   });
+  log.debug('Copied apps/');
   cpSync(path.join(root, 'packages'), path.join(tmp, 'packages'), {
     recursive: true,
     filter: (src) =>
       !src.includes('node_modules') &&
       !src.includes(`${path.sep}dist${path.sep}`),
   });
+  log.debug('Copied packages/');
   const contentDir = path.join(root, 'content');
   if (existsSync(contentDir)) {
     cpSync(contentDir, path.join(tmp, 'content'), { recursive: true });
+    log.debug('Copied content/');
   }
+  log.info('Workspace tree copy complete');
 }
 
 function resolveWorkspaceInstallOptions({
@@ -111,11 +126,11 @@ async function runWorkspaceInstallInCopy(
   executePipeline,
 ) {
   const tmp = mkdtempSync(path.join(tempDirectory, 'career-hub-vercel-'));
-  console.log(`Clean-copy install check for "${app}" in ${tmp}`);
+  log.info(`Clean-copy install check for "${app}"`, { target: tmp });
   try {
     copyWorkspaceTree(root, tmp);
     await runWorkspaceInstall(tmp, app, executePipeline);
-    console.log(`Workspace-scoped install + build OK for ${app}`);
+    log.info(`Workspace-scoped install + build OK for ${app}`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

@@ -7,8 +7,10 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createLogger } from './logger.mjs';
 import { resolveRootArg, scriptArgs } from './repo-root.mjs';
 
+const log = createLogger('audit-bundle-budget');
 const ROOT = resolveRootArg();
 
 const args = scriptArgs();
@@ -19,7 +21,7 @@ const flagValue = (name, fallback) => {
 };
 
 if (!appDir) {
-  console.error(
+  log.error(
     'Usage: node scripts/audit-bundle-budget.mjs <appDir> ' +
       '[--js-limit-kb N] [--css-limit-kb N] [--update-baseline]',
   );
@@ -52,7 +54,7 @@ const BUDGETS = [
 const DELTA_LIMIT_BYTES = 5 * 1024;
 
 if (!statSync(DIST_ASSETS, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error(`${appDir}: dist/assets not found - run build first.`);
+  log.error(`${appDir}: dist/assets not found - run build first.`);
   process.exit(1);
 }
 
@@ -84,7 +86,7 @@ if (UPDATE_BASELINE) {
       2,
     )}\n`,
   );
-  console.log(`Bundle baseline updated: ${BASELINE_FILE}`);
+  log.info(`Bundle baseline updated: ${BASELINE_FILE}`);
   process.exit(0);
 }
 
@@ -98,16 +100,16 @@ for (const budget of BUDGETS) {
 
   if (totalBytes > budget.limitBytes) {
     failed = true;
-    console.error(
+    log.error(
       `BUDGET EXCEEDED: ${appDir} ${budget.label} bundle is ${totalKb} kB ` +
         `gzipped (limit ${limitKb} kB).`,
     );
     for (const name of matched) {
       const gz = gzipSync(readFileSync(path.join(DIST_ASSETS, name))).length;
-      console.error(`  ${name}: ${(gz / 1024).toFixed(1)} kB gzipped`);
+      log.error(`  ${name}: ${(gz / 1024).toFixed(1)} kB gzipped`);
     }
   } else {
-    console.log(
+    log.info(
       `${appDir} ${budget.label} bundle: ${totalKb} kB gzipped ` +
         `(limit ${limitKb} kB) - OK`,
     );
@@ -121,7 +123,7 @@ if (existsSync(BASELINE_FILE)) {
     const delta = totals[budget.key] - baselineBytes(budget.key);
     if (delta > DELTA_LIMIT_BYTES) {
       failed = true;
-      console.error(
+      log.error(
         `BUNDLE GREW: ${appDir} ${budget.label} gzip increased by ` +
           `${(delta / 1024).toFixed(1)} kB over the recorded baseline ` +
           `(limit ${DELTA_LIMIT_BYTES / 1024} kB). If intentional, run ` +
@@ -129,14 +131,14 @@ if (existsSync(BASELINE_FILE)) {
           'and commit .bundle-baseline.json.',
       );
     } else if (delta > 0) {
-      console.log(
+      log.info(
         `${appDir} ${budget.label} bundle grew ` +
           `${(delta / 1024).toFixed(1)} kB vs baseline - within tolerance.`,
       );
     }
   }
 } else {
-  console.log(
+  log.info(
     `${appDir}: no .bundle-baseline.json - record one with ` +
       `--update-baseline.`,
   );

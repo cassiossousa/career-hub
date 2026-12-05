@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { createLogger } from './logger.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import {
   clusterKey,
@@ -25,6 +26,7 @@ import { walk } from './walk.mjs';
 // Clustering is per workspace (apps/<name>, packages/<name>) so legitimately
 // separate vocabularies in different packages do not collide.
 
+const log = createLogger('check-vocabulary');
 const ROOT = resolveRootArg();
 const SCAN_ROOTS = ['apps', 'packages'];
 // Auto-generated artifacts (e.g. openapi-typescript output) are themselves
@@ -81,13 +83,11 @@ const warns = [];
 if (violations.length > 0) {
   for (const cluster of violations) {
     const display = [...new Set(cluster.values)].toSorted().join(', ');
-    console.log(
+    log.info(
       `\nVocabulary declared ${cluster.sites.length}x (${cluster.ws}): ${display}`,
     );
     for (const site of cluster.sites) {
-      console.log(
-        `  ${site.relPath}:${site.line}  [${site.form}] ${site.name}`,
-      );
+      log.info(`  ${site.relPath}:${site.line}  [${site.form}] ${site.name}`);
     }
   }
 }
@@ -116,14 +116,14 @@ for (const { relPath, sets } of allKeyMaps) {
 }
 
 if (warns.length > 0) {
-  console.log(
+  log.info(
     '\nWARN: key-maps mirroring a declared vocabulary (prefer Record<Enum, string>):',
   );
-  for (const w of warns) console.log(`  ${w}`);
+  for (const w of warns) log.info(`  ${w}`);
 }
 
 if (violations.length > 0) {
-  console.error(
+  log.error(
     `\n${violations.length} vocabulary cluster(s) declared more than once. ` +
       'Keep ONE `as const` array in the domain types module and derive ' +
       'types (typeof X[number]), zod (z.enum(X)), and i18n maps (Record<X, string>) from it.',
@@ -131,6 +131,6 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log(
+log.info(
   `Vocab check OK (${allSites.length} declarations, ${clusters.size} vocabularies).`,
 );

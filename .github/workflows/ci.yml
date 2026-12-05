@@ -74,7 +74,7 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - name: Check Vercel workspace install
+      - name: Check workspace install
         run: npm run check-workspace-install -- ${{ matrix.workspace }}
 
   e2e:

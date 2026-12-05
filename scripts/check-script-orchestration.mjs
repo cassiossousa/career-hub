@@ -3,8 +3,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createLogger } from './logger.mjs';
 import { packageManifestPaths } from './package-manifest-paths.mjs';
 
+const log = createLogger('check-script-orchestration');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SINGLE_PROCESS_GATES = new Set([
   'scripts/check-case-sensitivity.mjs',
@@ -150,9 +152,9 @@ if (
 ) {
   try {
     assertNoOrchestrationViolations();
-    console.log('script orchestration: passed');
+    log.info('script orchestration: passed');
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    log.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   }
 }

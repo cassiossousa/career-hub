@@ -10,6 +10,7 @@ import {
   scanEntries,
   tsSourceFile,
 } from './check-gate-lib.mjs';
+import { createLogger } from './logger.mjs';
 
 // Gate: giant module-level array/object literals are data that wants to
 // live in a data file, a generated artifact, or a typed fixture - not
@@ -23,6 +24,7 @@ import {
 // Baseline format (scripts/data-literals-baseline.txt):
 //   relpath=count   one per line, `#` comments allowed.
 
+const log = createLogger('check-data-literals');
 const MAX_ELEMENTS = 15;
 const BASELINE_PATH = path.join('scripts', 'data-literals-baseline.txt');
 
@@ -113,4 +115,5 @@ finishRatchetGate({
   failures,
   shrinkNotes,
   cleanMessage: `check-data-literals: clean (${actual.size} file(s) at/under baseline)`,
+  logger: log,
 });

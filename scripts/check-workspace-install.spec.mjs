@@ -18,6 +18,7 @@ import { runRepoScript } from './spec-helpers.mjs';
 
 const SAMPLE_APP_PATH = path.join('apps', 'sample-app');
 const UI_PACKAGE_PATH = path.join('packages', 'ui');
+const CONFIG_DIR = 'config';
 const PACKAGE_MANIFEST = 'package.json';
 const PACKAGE_LOCK = 'package-lock.json';
 const TSCONFIG_BASE = 'tsconfig.base.json';
@@ -29,6 +30,8 @@ function createWorkspaceFiles(root) {
   writeFileSync(path.join(root, PACKAGE_LOCK), '{}');
   writeFileSync(path.join(root, TSCONFIG_BASE), '{}');
   writeFileSync(path.join(root, TSCONFIG), '{}');
+  mkdirSync(path.join(root, CONFIG_DIR), { recursive: true });
+  writeFileSync(path.join(root, CONFIG_DIR, 'playwright.base.ts'), '');
   mkdirSync(app, { recursive: true });
   writeFileSync(path.join(app, PACKAGE_MANIFEST), '{}');
   mkdirSync(path.join(app, 'node_modules', 'dep'), { recursive: true });
@@ -57,6 +60,7 @@ function inspectWorkspaceCopy(tmp) {
     lock: existsSync(path.join(tmp, PACKAGE_LOCK)),
     tsconfigBase: existsSync(path.join(tmp, TSCONFIG_BASE)),
     tsconfig: existsSync(path.join(tmp, TSCONFIG)),
+    config: existsSync(path.join(tmp, CONFIG_DIR, 'playwright.base.ts')),
     app: existsSync(path.join(tmp, SAMPLE_APP_PATH, PACKAGE_MANIFEST)),
     appModules: existsSync(path.join(tmp, SAMPLE_APP_PATH, 'node_modules')),
     appBuild: existsSync(path.join(tmp, SAMPLE_APP_PATH, 'dist', 'bundle.js')),
@@ -103,6 +107,7 @@ test('copies workspace sources and excludes generated install outputs', async ()
       lock: true,
       tsconfigBase: true,
       tsconfig: true,
+      config: true,
       app: true,
       appModules: false,
       appBuild: false,

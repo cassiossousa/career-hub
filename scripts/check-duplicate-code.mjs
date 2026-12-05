@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createLogger } from './logger.mjs';
 import { resolveRootArg, workspaceDirs } from './repo-root.mjs';
 
 // Clone gate: jscpd over the same source dirs as the historical
@@ -12,6 +13,7 @@ import { resolveRootArg, workspaceDirs } from './repo-root.mjs';
 // this script enumerates them; npm-script glob expansion is not portable
 // to Windows cmd.
 
+const log = createLogger('check-duplicate-code');
 const ROOT = resolveRootArg();
 
 const SCAN_DIRS = [
@@ -86,7 +88,7 @@ function main() {
     { cwd: ROOT, stdio: 'inherit' },
   );
   if (result.error) {
-    console.error(
+    log.error(
       `check-duplicate-code: failed to run jscpd - ${result.error.message}`,
     );
     process.exit(1);

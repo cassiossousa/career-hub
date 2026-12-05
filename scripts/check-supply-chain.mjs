@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { createLogger } from './logger.mjs';
 import { ROOT } from './repo-root.mjs';
 
 // On-demand supply-chain audit of package-lock.json: every resolved tarball
@@ -9,6 +10,7 @@ import { ROOT } from './repo-root.mjs';
 // them). NOT wired into verify:* - run manually or in a dedicated security
 // job. Usage: node scripts/check-supply-chain.mjs [--lockfile <path>]
 
+const log = createLogger('check-supply-chain');
 const lockfileArgIndex = process.argv.indexOf('--lockfile');
 const LOCKFILE =
   lockfileArgIndex === -1
@@ -71,19 +73,17 @@ function audit(lockfilePath) {
 const { violations, installScripts } = audit(LOCKFILE);
 
 for (const name of installScripts) {
-  console.log(`install-script: ${name} (review manually)`);
+  log.info(`install-script: ${name} (review manually)`);
 }
 
 if (violations.length > 0) {
   for (const violation of violations) {
-    console.error(`Supply-chain check FAILED: ${violation}`);
+    log.error(`Supply-chain check FAILED: ${violation}`);
   }
-  console.error(
-    `Supply-chain check failed with ${violations.length} issue(s).`,
-  );
+  log.error(`Supply-chain check failed with ${violations.length} issue(s).`);
   process.exit(1);
 }
 
-console.log(
+log.info(
   `Supply-chain check OK: ${installScripts.length} install-script package(s) noted.`,
 );

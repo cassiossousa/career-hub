@@ -5,6 +5,7 @@ import {
   sourceFiles,
   toRelPath,
 } from './check-gate-lib.mjs';
+import { createLogger } from './logger.mjs';
 
 // Gate: lint/type suppressions are forbidden (AGENTS.md "NO Linter/Type
 // Suppressions"). Any eslint-disable / oxlint-disable / biome-ignore /
@@ -15,6 +16,7 @@ import {
 const ALLOWLIST = new Set(['apps/job-tracker/public/mockServiceWorker.js']);
 
 // This checker and its spec necessarily contain the pattern strings.
+const log = createLogger('check-lint-suppressions');
 const SELF = new Set([
   'scripts/check-lint-suppressions.mjs',
   'scripts/check-lint-suppressions.spec.mjs',
@@ -37,13 +39,13 @@ for (const file of sourceFiles(ROOT)) {
 }
 
 if (hits.length === 0) {
-  console.log('check-lint-suppressions: clean');
+  log.info('check-lint-suppressions: clean');
 } else {
-  console.error(
+  log.error(
     'Lint/type suppressions found - fix the code, do not silence rules:',
   );
   for (const hit of hits) {
-    console.error(`  ${hit.file}:${hit.line}  ${hit.text}`);
+    log.error(`  ${hit.file}:${hit.line}  ${hit.text}`);
   }
   process.exit(1);
 }

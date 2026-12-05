@@ -3,10 +3,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createLogger } from './logger.mjs';
 import { packageManifestPaths } from './package-manifest-paths.mjs';
 import { repoGates } from './pre-push-gates.mjs';
 import { VERIFY_ALL_STEPS } from './verify-suites.mjs';
 
+const log = createLogger('check-script-triggers');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK_NAME = /^check-/;
 
@@ -197,6 +199,6 @@ if (
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
   const result = inspectScriptTriggers();
-  (result.passed ? console.log : console.error)(result.message);
+  (result.passed ? log.info : log.error)(result.message);
   if (!result.passed) process.exitCode = 1;
 }

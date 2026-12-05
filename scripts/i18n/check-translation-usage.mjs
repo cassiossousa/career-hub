@@ -1,5 +1,6 @@
 import path from 'node:path';
 import ts from 'typescript';
+import { createLogger } from '../logger.mjs';
 import { resolveRootArg } from '../repo-root.mjs';
 import { walk } from '../walk.mjs';
 import { memberBases } from './access-paths.mjs';
@@ -23,6 +24,7 @@ import { collectFileUsages, covers, debugCoverage } from './usage-walk.mjs';
 // Implementation lives in i18nDictLeaves / i18nAccessPaths /
 // i18nUsageBindings / i18nUsageWalk (240-line module cap).
 
+const log = createLogger('check-translation-usage');
 const ROOT = resolveRootArg();
 const APPS = [
   {
@@ -100,15 +102,15 @@ for (const app of APPS) {
   const unused = [...leaves].filter((leaf) => !isUsed(leaf)).toSorted();
   if (unused.length > 0) {
     failures += unused.length;
-    console.error(`\n${app.name}: ${unused.length} unused i18n key(s)`);
-    for (const key of unused) console.error(`  ${key}`);
+    log.error(`\n${app.name}: ${unused.length} unused i18n key(s)`);
+    for (const key of unused) log.error(`  ${key}`);
   } else {
-    console.log(`${app.name}: all ${leaves.size} keys used`);
+    log.info(`${app.name}: all ${leaves.size} keys used`);
   }
 }
 
 if (failures > 0) {
-  console.error(
+  log.error(
     `\ncheck-translation-usage: ${failures} unused i18n key(s) - remove them from both locales and the Translation interface.`,
   );
   process.exit(1);

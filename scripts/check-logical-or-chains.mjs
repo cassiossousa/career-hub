@@ -6,6 +6,7 @@ import {
   scanEntries,
   tsSourceFile,
 } from './check-gate-lib.mjs';
+import { createLogger } from './logger.mjs';
 
 // Gate: `||` fallback chains longer than 5 operands are a readability
 // hazard - long truthy/falsy cascades hide the real precedence and invite
@@ -15,6 +16,8 @@ import {
 // `??` counts independently, and parens are flattened into the chain.
 
 const MAX_OPERANDS = 5;
+
+const log = createLogger('check-logical-or-chains');
 
 // This checker and its spec necessarily contain the pattern strings.
 const SELF = new Set([
@@ -86,11 +89,11 @@ for (const { rel, file } of scanEntries(ROOT, isExempt)) {
 hits.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
 
 if (hits.length === 0) {
-  console.log('check-logical-or-chains: clean');
+  log.info('check-logical-or-chains: clean');
 } else {
-  console.error('`||` chains longer than 5 operands found:');
+  log.error('`||` chains longer than 5 operands found:');
   for (const hit of hits) {
-    console.error(
+    log.error(
       `  ${hit.file}:${hit.line} operands=${hit.operands} (max ${MAX_OPERANDS})`,
     );
   }

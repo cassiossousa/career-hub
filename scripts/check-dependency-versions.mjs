@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { createLogger } from './logger.mjs';
 import { resolveRootArg, workspaceDirs } from './repo-root.mjs';
 
 // Gate: a dependency declared by two or more workspaces ("shared") must
@@ -10,6 +11,7 @@ import { resolveRootArg, workspaceDirs } from './repo-root.mjs';
 // checked. Sanctioned exceptions live in ALLOWLIST with a reason - delete
 // the entry when the exception goes away.
 
+const log = createLogger('check-dependency-versions');
 const ROOT = resolveRootArg();
 const DEP_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies'];
 
@@ -126,21 +128,21 @@ const unused = [...staleAllowlist].filter(
 );
 
 if (violations.length > 0) {
-  console.error(
+  log.error(
     'Shared dependencies resolve to multiple versions in package-lock.json:',
   );
-  for (const violation of violations) console.error(`  ${violation}`);
-  console.error(
+  for (const violation of violations) log.error(`  ${violation}`);
+  log.error(
     'Align the declared ranges or remove the nested copy (npm dedupe), ' +
       'or document the exception in scripts/check-dependency-versions.mjs.',
   );
 }
 if (unused.length > 0) {
-  console.error(
+  log.error(
     `Stale ALLOWLIST entries (no longer duplicated - remove them): ${unused.join(', ')}`,
   );
 }
 if (violations.length > 0 || unused.length > 0) process.exit(1);
-console.log(
+log.info(
   `check-dependency-versions: clean (${shared.size} shared deps checked)`,
 );

@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-02T18:26:39.433Z",
+  "generatedAt": "2026-12-05T07:44:22.605Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -294,32 +294,24 @@
   "projects": [
     {
       "slug": "career-hub",
-      "title": "career-hub",
-      "description": "Developer portfolio built with React, TypeScript, and Vite. Project and work experience data is bundled from MDX content at build time.",
+      "title": "professional-portfolio",
+      "description": "Developer portfolio built with React, TypeScript, Vite, and Material UI. Content is served by the job-tracker API, with committed per-locale snapshots as the offline fallback.",
       "repoUrl": "https://github.com/cassiossousa/career-hub",
       "demoUrl": "https://professional-portfolio-mu-gray.vercel.app",
       "stars": null,
-      "technologies": [
-        "Vite",
-        "TypeScript",
-        "React",
-        "TailwindCSS",
-        "Jest",
-        "ESLint",
-        "Prettier"
-      ],
+      "technologies": ["React", "TypeScript", "Material UI", "Vite", "Jest"],
       "summary": [
-        "Built a developer portfolio with React, TypeScript, and Vite.",
-        "Implemented automatic resume generation from project metadata stored in repositories.",
-        "Added a browser-printable resume that can be saved as PDF."
+        "Developer portfolio built with React, TypeScript, and Vite",
+        "Automatically generates a resume filled with highlighted GitHub projects' metadata",
+        "Browser-based resume printing and PDF export"
       ],
       "highlights": [
-        "GitHub repositories act as the single source of truth for project metadata.",
-        "Resume pages are dynamically generated from structured project data.",
-        "Resume content is generated from bundled project and work experience metadata."
+        "Automated resume generation",
+        "Accessible, responsive UI",
+        "GitHub-driven project metadata"
       ],
       "topics": ["career-hub", "featured", "monorepo", "resume"],
-      "category": null,
+      "category": "fullstack",
       "featured": true
     },
     {

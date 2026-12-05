@@ -3,6 +3,7 @@
 // anything that builds - heavy gates stay in verify-all/CI.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../orchestrators/script-orchestrator.mjs';
 
 const JOB_TRACKER_APP = 'job-tracker';
 
@@ -11,6 +12,9 @@ function toolchainGates(nm, script) {
     {
       name: 'types (tsc -b)',
       argv: [process.execPath, nm('typescript', 'bin', 'tsc'), '-b'],
+      // The committed worktree has no tsbuildinfo, so this is always a cold
+      // full build - under parallel gate load it exceeds the 2min default.
+      timeoutMs: LONG_RUNNING_JOB_TIMEOUT_MS,
     },
     {
       name: 'case-sensitivity',

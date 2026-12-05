@@ -70,6 +70,23 @@ test('planFileChecks emits no jobs for unclassified files', () => {
   }
 });
 
+test('planFileChecks skips oxlint/biome for tool-ignored generated files', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'prepush-'));
+  try {
+    const jobs = planFileChecks(
+      ['apps/job-tracker/src/services/api/generated/openapi.ts'],
+      root,
+    );
+    const keys = jobs.map((job) => `${job.scope}:${job.name}`);
+    assert.ok(!keys.includes('apps/job-tracker:oxlint'));
+    assert.ok(!keys.includes('apps/job-tracker:biome'));
+    assert.ok(keys.includes('apps/job-tracker:prettier'));
+    assert.ok(keys.includes('apps/job-tracker:secretlint'));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('planFileChecks scopes jobs to each workspace and uses workspace-relative paths', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'prepush-'));
   try {

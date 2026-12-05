@@ -11,6 +11,14 @@ const CODE_EXTS = new Set(['js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs']);
 const STYLE_EXTS = new Set(['css']);
 const DOC_EXTS = new Set(['json', 'jsonc', 'html', 'md', 'mdx', 'yml', 'yaml']);
 
+// Mirrors .oxlintrc.json ignorePatterns / biome.json includes: those tools
+// exit nonzero ("no files found") when every file handed to them is ignored,
+// so generated contract artifacts must not be routed to them at all.
+const TOOL_IGNORED_PATHS = {
+  oxlint: ['src/services/api/generated/'],
+  biome: ['src/services/api/generated/'],
+};
+
 function fileTools(root) {
   const nm = (...parts) => path.join(root, 'node_modules', ...parts);
   return {
@@ -99,6 +107,8 @@ export function planFileChecks(files, root = ROOT) {
   for (const file of files) {
     const scope = workspaceScope(file);
     for (const tool of classifyFile(file)) {
+      const ignoredPaths = TOOL_IGNORED_PATHS[tool];
+      if (ignoredPaths?.some((p) => file.includes(p))) continue;
       const key = `${scope}\0${tool}`;
       const list = grouped.get(key) ?? [];
       list.push(file);

@@ -143,7 +143,7 @@ export const SCRIPT_PLANS = {
     ),
   ],
   [E2E_SCRIPT]: [
-    npmJob(BUILD_SCRIPT, ALMOST_APPLY_SCOPE, 'almost-apply'),
+    longRunningJob(npmJob(BUILD_SCRIPT, ALMOST_APPLY_SCOPE, 'almost-apply')),
     longRunningJob(
       toolJob('e2e portfolio', PORTFOLIO_SCOPE, PLAYWRIGHT_CLI, [
         'test',

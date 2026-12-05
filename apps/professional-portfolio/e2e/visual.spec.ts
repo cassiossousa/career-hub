@@ -20,6 +20,10 @@ test.describe('visual regression', () => {
   // every Jan 1.
   test.beforeEach(async ({ page }) => {
     await page.clock.install({ time: new Date('2026-06-01T00:00:00Z') });
+    // Baselines are captured against the committed snapshot fallback: a live
+    // API hides the footer "content updated" line (asOf is null), which
+    // changes page height and flakes the comparison.
+    await page.route('**/api/**', (route) => route.abort());
   });
 
   // Baselines are only generated for win32 (local) and linux (CI container).

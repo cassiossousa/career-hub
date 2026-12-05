@@ -6,6 +6,12 @@ import { publicRoutePaths, routePaths } from '../src/app/routePaths';
 // Router navigations can lag on a loaded dev server; give URL assertions room.
 const URL_TIMEOUT = { timeout: 15_000 } as const;
 
+// Smoke runs against the committed snapshot fallback so results never depend
+// on the live API or GitHub upstream being reachable.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/**', (route) => route.abort());
+});
+
 for (const route of publicRoutePaths) {
   test(`${route} renders and passes WCAG AA accessibility`, async ({
     page,

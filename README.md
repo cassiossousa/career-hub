@@ -1,6 +1,6 @@
 ---
 
-title: professional-portfolio
+title: career-hub
 repo: https://github.com/cassiossousa/career-hub
 demo: https://professional-portfolio-mu-gray.vercel.app
 featured: true

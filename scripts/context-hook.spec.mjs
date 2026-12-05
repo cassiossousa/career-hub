@@ -100,6 +100,29 @@ test('PostToolUse flags writes outside .agents/context only', () => {
   }
 });
 
+test('PostToolUse ignores writes outside the project root', () => {
+  const dir = makeProject();
+  try {
+    // Multi-root sessions fire PostToolUse for every workspace; a sibling
+    // repo's edits must not arm THIS project's scout flag.
+    const sibling = runHook(dir, {
+      hook_event_name: 'PostToolUse',
+      tool_name: 'edit',
+      tool_input: {
+        file_path: join(dir, '..', 'sibling-repo', 'scripts', 'verify.py'),
+      },
+    });
+    assert.equal(sibling.status, 0);
+    assert.equal(existsSync(unsurveyedFlagPath(dir)), false);
+
+    // Sanity: a real in-project write still arms the flag afterwards.
+    editSourceFile(dir);
+    assert.equal(existsSync(unsurveyedFlagPath(dir)), true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('UserPromptSubmit is retired - always silent', () => {
   const dir = makeProject();
   try {

@@ -145,7 +145,7 @@ describe('skillNameKey (property)', () => {
   describe('changedPatch logic', () => {
     it('returns null patch when no fields changed', () => {
       const existing = makeSkill({ id: 1, name: 'React', group: 'frontend' });
-      const patch = {};
+      const patch: Record<string, unknown> = {};
       if (existing.name !== 'React') patch.name = 'React';
       if (existing.group !== 'frontend') patch.group = 'frontend';
       expect(patch.name === undefined && patch.group === undefined).toBe(true);
@@ -153,7 +153,7 @@ describe('skillNameKey (property)', () => {
 
     it('returns patch with name when name changed', () => {
       const existing = makeSkill({ id: 1, name: 'React', group: 'frontend' });
-      const patch = {};
+      const patch: Record<string, unknown> = {};
       if (existing.name !== 'Preact') patch.name = 'Preact';
       if (existing.group !== 'frontend') patch.group = 'frontend';
       expect(patch.name).toBe('Preact');
@@ -162,7 +162,7 @@ describe('skillNameKey (property)', () => {
 
     it('returns patch with group when group changed', () => {
       const existing = makeSkill({ id: 1, name: 'React', group: 'frontend' });
-      const patch = {};
+      const patch: Record<string, unknown> = {};
       if (existing.name !== 'React') patch.name = 'React';
       if (existing.group !== 'backend') patch.group = 'backend';
       expect(patch.name).toBeUndefined();
@@ -171,7 +171,7 @@ describe('skillNameKey (property)', () => {
 
     it('returns patch with both when both changed', () => {
       const existing = makeSkill({ id: 1, name: 'React', group: 'frontend' });
-      const patch = {};
+      const patch: Record<string, unknown> = {};
       if (existing.name !== 'Preact') patch.name = 'Preact';
       if (existing.group !== 'backend') patch.group = 'backend';
       expect(patch.name).toBe('Preact');

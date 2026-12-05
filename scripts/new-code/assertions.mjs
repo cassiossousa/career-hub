@@ -1,7 +1,7 @@
 // AST helpers that prove a spec file contains a real assertion.
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-import { scriptKindFor } from './targets.mjs';
+import { scriptKindFor } from './ts-ast-helpers.mjs';
 
 // Callees that prove a test asserts something: jest/vitest `expect`,
 // node:assert default/strict object, and the named assert/strict imports

@@ -7,7 +7,7 @@
 // Overlap policy: one rule per defect class. Rules duplicating existing gates
 // are deliberately absent - max-*/complexity (core pack), floating promises +
 // unsafe-* (strictTypeChecked), inline disables (check-lint-suppressions),
-// secrets (secretlint + check-env-vars), clones (jscpd), dead code (knip),
+// secrets (secretlint + check-environment-variables), clones (jscpd), dead code (knip),
 // unresolved imports (tsc), a11y (jsx-a11y + axe), React Compiler rules
 // (react-hooks recommended-latest).
 import {

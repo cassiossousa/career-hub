@@ -8,9 +8,9 @@ import { packageManifestPaths } from './package-manifest-paths.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SINGLE_PROCESS_GATES = new Set([
   'scripts/check-case-sensitivity.mjs',
-  'scripts/check-clones.mjs',
+  'scripts/check-duplicate-code.mjs',
   'scripts/check-mutation-diff.mjs',
-  'scripts/check-new-code-tests.mjs',
+  'scripts/new-code/check-new-code-tests.mjs',
   'scripts/check-tree.mjs',
   'apps/professional-portfolio/scripts/check-visual-baseline-drift.mjs',
 ]);
@@ -37,7 +37,7 @@ function packageScripts(root) {
 function gatedScriptTargets(root) {
   return new Set(
     packageScripts(root)
-      .filter(([, name]) => name.startsWith('check:'))
+      .filter(([, name]) => name.startsWith('check-'))
       .map(([manifestPath, , command]) => {
         const match = command.match(/^node(?:\.exe)?\s+["']?([^"'`\s]+)/);
         return match
@@ -60,6 +60,42 @@ function scriptDirectories(root) {
       .slice(1)
       .map((manifestPath) => path.join(path.dirname(manifestPath), 'scripts')),
   ].filter(existsSync);
+}
+
+export function orchestratorExecutionViolation(relative, source) {
+  const childProcessImport =
+    /(?:from\s*|import\s*\()\s*['"]node:child_process['"]/.test(source);
+  const processRunnerImport =
+    /(?:from\s*|import\s*\()\s*['"][^'"]*scripts[/\\]script-runner\.mjs['"]/.test(
+      source,
+    );
+  const processExecution =
+    /\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync)\s*\(/.test(
+      source,
+    );
+  const npmInvocation =
+    /\b(?:npm|npm\.cmd)\s+(?:run|exec|install|ci|exec)\b/i.test(source);
+  if (processRunnerImport) {
+    return `${relative}: orchestrators must not import script-runner`;
+  }
+  if (childProcessImport || processExecution || npmInvocation) {
+    return `${relative}: orchestrators may only define plans and scheduling`;
+  }
+  return null;
+}
+
+function findOrchestratorExecutionViolations(root) {
+  const directory = path.join(root, 'orchestrators');
+  if (!existsSync(directory)) return [];
+  return scriptFiles(directory)
+    .map((file) => {
+      const relative = path.relative(root, file).replaceAll('\\', '/');
+      return orchestratorExecutionViolation(
+        relative,
+        readFileSync(file, 'utf8'),
+      );
+    })
+    .filter((violation) => violation !== null);
 }
 
 function directProcessViolation(file, root, targets) {
@@ -86,7 +122,7 @@ function findDirectProcessViolations(root) {
 function findShellChainViolations(root) {
   const violations = [];
   for (const [manifestPath, name, command] of packageScripts(root)) {
-    if (/^(?:check|verify):/.test(name) && command.includes('&&')) {
+    if (/^(?:check|verify)-/.test(name) && command.includes('&&')) {
       const relative = path.relative(root, manifestPath).replaceAll('\\', '/');
       violations.push(`${relative}:${name}: shell-chained verification script`);
     }
@@ -98,6 +134,7 @@ export function findOrchestrationViolations(root = ROOT) {
   return [
     ...findDirectProcessViolations(root),
     ...findShellChainViolations(root),
+    ...findOrchestratorExecutionViolations(root),
   ].toSorted();
 }
 

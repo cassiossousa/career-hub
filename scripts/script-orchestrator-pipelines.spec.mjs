@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 import { createTypeGenerationJobs } from '../apps/job-tracker/scripts/sync-api-contract.mjs';
-import { createLighthouseJobs } from '../apps/professional-portfolio/scripts/lighthouse-run.mjs';
+import { createLighthouseJobs } from '../apps/professional-portfolio/scripts/run-lighthouse-audit.mjs';
 import { createWorkspaceInstallJobs } from './check-workspace-install.mjs';
 
 const JOB_TRACKER_WORKSPACE = 'job-tracker';

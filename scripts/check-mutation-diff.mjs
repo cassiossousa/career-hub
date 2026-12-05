@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Mutation-tests the sources a workspace changed vs origin/main. The diff
- * gate only covers changed files - run via `check:mutate:diff`.
+ * gate only covers changed files - run via `check-mutation-diff`.
  *
  * `git diff` runs in the current working directory, so invoke from inside
  * the repo (or a fixture repo, for tests). `--dry-run` prints the resolved

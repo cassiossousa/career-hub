@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
-import { isMainModule, runJob, runPlan } from './script-orchestrator.mjs';
-import { SCRIPT_PLANS } from './script-plan-definitions.mjs';
+import { runPlan } from '../orchestrators/script-orchestrator.mjs';
+import { SCRIPT_PLANS } from '../orchestrators/script-plan-definitions.mjs';
+import { isMainModule, runJob } from './script-runner.mjs';
 
 export { SCRIPT_PLANS };
 
@@ -13,7 +14,13 @@ export async function runScriptPlan(
 ) {
   const jobs = SCRIPT_PLANS[name];
   if (!jobs) throw new Error(`Unknown script plan: ${name}`);
-  return runPlan(jobs, { keepGoing, parallel, run, onStart, onDone });
+  return runPlan(jobs, {
+    keepGoing,
+    parallel,
+    run: run ?? runJob,
+    onStart,
+    onDone,
+  });
 }
 
 export function parsePlanArgs(argv) {

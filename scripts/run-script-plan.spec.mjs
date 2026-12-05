@@ -6,22 +6,21 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-
+import { DEFAULT_JOB_TIMEOUT_MS } from '../orchestrators/script-orchestrator.mjs';
 import {
   parsePlanArgs,
   reportJob,
   runScriptPlan,
   SCRIPT_PLANS,
 } from './run-script-plan.mjs';
-import { DEFAULT_JOB_TIMEOUT_MS } from './script-orchestrator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD_PLAN = 'build';
-const E2E_PLAN = 'test:e2e';
+const E2E_PLAN = 'test-end-to-end';
 const ALMOST_APPLY_E2E = 'e2e almost-apply';
-const FAST_CHECK_PLAN = 'check:fast';
-const COVERAGE_PLAN = 'test:cov';
-const SCRIPT_TESTS_PLAN = 'test:scripts';
+const FAST_CHECK_PLAN = 'check-fast';
+const COVERAGE_PLAN = 'test-coverage';
+const SCRIPT_TESTS_PLAN = 'test-scripts';
 const KEEP_GOING_FLAG = '--keep-going';
 const PARALLEL_FLAG = '--parallel';
 
@@ -48,10 +47,10 @@ test('parallel-capable plans declare identified jobs and dependencies', () => {
   for (const name of [
     FAST_CHECK_PLAN,
     BUILD_PLAN,
-    'check:arch',
-    'check:bundle',
-    'check:mutate:diff',
-    'check:mutate:core',
+    'check-architecture',
+    'check-bundle-budget',
+    'check-mutation-diff',
+    'check-mutation-core',
     'test',
     COVERAGE_PLAN,
     SCRIPT_TESTS_PLAN,
@@ -135,7 +134,7 @@ test('coverage plans allow enough time for full parallel workspace suites', asyn
   assert.ok(jobs.every((job) => job.timeoutMs > DEFAULT_JOB_TIMEOUT_MS));
 });
 
-test('test:scripts runs through the orchestrator with its long timeout', async () => {
+test('test-scripts runs through the orchestrator with its long timeout', async () => {
   const packageJson = JSON.parse(
     readFileSync(path.join(ROOT, 'package.json'), 'utf8'),
   );

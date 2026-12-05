@@ -20,13 +20,13 @@ function check(name, workspace = 'career-hub', scriptPath = '') {
   return { name, workspace, scriptPath };
 }
 
-test('verification steps are triggers only when CI runs verify:all', () => {
+test('verification steps are triggers only when CI runs verify-all', () => {
   const checks = [check('check:in-suite')];
   const verifySteps = [{ name: 'check:in-suite', args: [] }];
 
   assert.deepEqual(
     findUntriggeredChecks(checks, {
-      ciCommands: new Set(['root:verify:all']),
+      ciCommands: new Set(['root:verify-all']),
       preCommitCommands: new Set(),
       verifySteps,
       prePushScriptPaths: new Set(),
@@ -52,7 +52,7 @@ test('workspace checks require a matching workspace step or root aggregate', () 
 
   assert.deepEqual(
     findUntriggeredChecks(checks, {
-      ciCommands: new Set(['root:verify:all']),
+      ciCommands: new Set(['root:verify-all']),
       preCommitCommands: new Set(),
       verifySteps: [
         {
@@ -143,7 +143,7 @@ test('repository trigger check reports an untriggered script', () => {
       path.join(root, 'package.json'),
       JSON.stringify({
         name: 'fixture-root',
-        scripts: { 'check:orphan': 'node scripts/orphan.mjs' },
+        scripts: { 'check-orphan': 'node scripts/orphan.mjs' },
       }),
     );
     writeFileSync(
@@ -155,7 +155,7 @@ test('repository trigger check reports an untriggered script', () => {
 
     const result = inspectScriptTriggers(root);
     assert.equal(result.passed, false);
-    assert.match(result.message, /fixture-root:check:orphan/);
+    assert.match(result.message, /fixture-root:check-orphan/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

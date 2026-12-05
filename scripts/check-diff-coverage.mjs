@@ -16,19 +16,19 @@
 //   node scripts/check-diff-coverage.mjs [--min-patch-coverage 100]
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { resolveBase } from './check-new-code-tests.mjs';
-import {
-  allowlistEntryAppliesTo,
-  allowlistMatches,
-  parseAllowlist,
-} from './checkNewCodeAllowlist.mjs';
-import { isTargetFile } from './checkNewCodeTargets.mjs';
 import {
   istanbulCoverage,
   v8CoverageIndex,
   v8FileHits,
-} from './diffCoverageData.mjs';
-import { changedLineMap, parseDiffLines } from './diffCoverageDiff.mjs';
+} from './diff-coverage-data.mjs';
+import { changedLineMap, parseDiffLines } from './diff-coverage-diff.mjs';
+import {
+  allowlistEntryAppliesTo,
+  allowlistMatches,
+  parseAllowlist,
+} from './new-code/allowlist.mjs';
+import { resolveBase } from './new-code/check-new-code-tests.mjs';
+import { isTargetFile } from './new-code/targets.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { argValue, invokedAsScript } from './script-cli.mjs';
 
@@ -37,7 +37,9 @@ export { changedLineMap, parseDiffLines };
 function hitsFor(rel, root, istanbul, v8Index) {
   const istanbulHits = istanbul.get(rel);
   if (istanbulHits) return istanbulHits;
-  if (!rel.startsWith('scripts/')) return null;
+  if (!rel.startsWith('scripts/') && !rel.startsWith('orchestrators/')) {
+    return null;
+  }
   const abs = path.join(root, rel);
   const ranges = v8Index.get(abs);
   if (!ranges || !existsSync(abs)) return null;

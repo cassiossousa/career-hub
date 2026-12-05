@@ -6,13 +6,12 @@ import { cpSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-
+import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../orchestrators/script-orchestrator.mjs';
 import {
   formatJobResult,
   isMainModule,
-  LONG_RUNNING_JOB_TIMEOUT_MS,
   runPipeline,
-} from './script-orchestrator.mjs';
+} from './script-runner.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -12,7 +12,7 @@ import {
   makeEmptyExecRepo,
   makeNoDataRepo,
   makeV8Repo,
-} from './diffCoverageFixtures.mjs';
+} from './diff-coverage-fixtures.mjs';
 import { ROOT } from './repo-root.mjs';
 import { makeTmpRoot, writeTree } from './spec-helpers.mjs';
 

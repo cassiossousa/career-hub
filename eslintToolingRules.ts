@@ -8,7 +8,7 @@ export const toolingRules = [
     // gate scripts rot silently without them. sonarjs is registered
     // globally; core rules need no plugins. .spec.mjs files are included
     // on purpose.
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'orchestrators/**/*.mjs'],
     rules: {
       'sonarjs/cognitive-complexity': ['error', 8],
       'sonarjs/no-duplicate-string': ['error', { threshold: 3 }],

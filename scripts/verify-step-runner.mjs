@@ -2,29 +2,29 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   LONG_RUNNING_JOB_TIMEOUT_MS,
-  runJob,
   runPlan,
-} from './script-orchestrator.mjs';
+} from '../orchestrators/script-orchestrator.mjs';
+import { runJob } from './script-runner.mjs';
 import { stepLabel } from './verify-suites.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NESTED_PARALLEL_SCRIPTS = new Set([
-  'check:fast',
+  'check-fast',
   'build',
-  'check:arch',
-  'check:bundle',
-  'check:mutate:diff',
-  'check:mutate:core',
+  'check-architecture',
+  'check-bundle-budget',
+  'check-mutation-diff',
+  'check-mutation-core',
   'test',
-  'test:cov',
-  'test:scripts',
-  'test:e2e',
+  'test-coverage',
+  'test-scripts',
+  'test-end-to-end',
 ]);
 const LONG_RUNNING_SCRIPTS = new Set([
   'lint',
-  'prettier:check',
-  'test:scripts',
-  'test:cov',
+  'prettier-check',
+  'test-scripts',
+  'test-coverage',
 ]);
 
 function supportsNestedFanOut(step) {

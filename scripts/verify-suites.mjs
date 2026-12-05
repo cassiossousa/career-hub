@@ -1,22 +1,22 @@
 // Step lists use `name` or `name|arg|arg...`; a literal `--` forwards flags
 // to the package script using npm's normal argument convention.
 const ALL_STEP_LIST =
-  'check:fast prettier:check check:types lint check:case check:tree check:env ' +
-  'check:i18n test:scripts ' +
-  'test:cov|--|--runInBand test:cov|--workspace|@career-hub/ui ' +
-  'test:cov|--workspace|@career-hub/i18n test:cov|--workspace|almost-apply ' +
-  'check:diff-coverage build check:bundle check:dead check:bloat ' +
-  'check:arch check:clones check:dep-versions check:vocab check:suppressions check:or-chains ' +
-  'check:data-literals check:new-code-tests check:ascii check:api-mocks ' +
-  'check:mock-contract check:secrets check:supply-chain ' +
-  'check:orchestration check:audit';
+  'check-fast prettier-check typecheck lint check-case-sensitivity check-tree check-environment-variables ' +
+  'check-translation-usage test-scripts ' +
+  'test-coverage|--|--runInBand test-coverage|--workspace|@career-hub/ui ' +
+  'test-coverage|--workspace|@career-hub/i18n test-coverage|--workspace|almost-apply ' +
+  'check-diff-coverage build check-bundle-budget check-dead-code check-react-bundle-size ' +
+  'check-architecture check-duplicate-code check-dependency-versions check-vocabulary check-lint-suppressions check-logical-or-chains ' +
+  'check-data-literals check-new-code-tests check-ascii check-api-mocks ' +
+  'check-mock-contract check-secrets check-supply-chain ' +
+  'check-script-orchestration check-production-dependencies';
 
 const PUSH_STEP_LIST =
-  'check:fast prettier:check check:types lint check:case check:tree check:env ' +
-  'check:i18n check:api-mocks check:mock-contract check:dead check:bloat ' +
-  'check:arch check:clones check:dep-versions check:vocab check:suppressions check:or-chains ' +
-  'check:data-literals check:new-code-tests check:ascii test:scripts ' +
-  'build check:bundle check:orchestration';
+  'check-fast prettier-check typecheck lint check-case-sensitivity check-tree check-environment-variables ' +
+  'check-translation-usage check-api-mocks check-mock-contract check-dead-code check-react-bundle-size ' +
+  'check-architecture check-duplicate-code check-dependency-versions check-vocabulary check-lint-suppressions check-logical-or-chains ' +
+  'check-data-literals check-new-code-tests check-ascii test-scripts ' +
+  'build check-bundle-budget check-script-orchestration';
 
 function parseSteps(list) {
   const steps = list.split(' ').map((token) => {
@@ -25,13 +25,15 @@ function parseSteps(list) {
   });
   const buildId = steps.find((step) => step.name === 'build')?.id;
   const coverageIds = steps
-    .filter((step) => step.name === 'test:scripts' || step.name === 'test:cov')
+    .filter(
+      (step) => step.name === 'test-scripts' || step.name === 'test-coverage',
+    )
     .map((step) => step.id);
   return steps.map((step) => {
     const dependsOn =
-      step.name === 'check:bundle' && buildId
+      step.name === 'check-bundle-budget' && buildId
         ? [buildId]
-        : step.name === 'check:diff-coverage'
+        : step.name === 'check-diff-coverage'
           ? coverageIds
           : [];
     return dependsOn.length > 0 ? { ...step, dependsOn } : step;
@@ -40,9 +42,7 @@ function parseSteps(list) {
 
 export const VERIFY_ALL_STEPS = parseSteps(ALL_STEP_LIST);
 export const VERIFY_PUSH_STEPS = parseSteps(PUSH_STEP_LIST);
-export const VERIFY_AGENT_STEPS = parseSteps(
-  'check:fast check:tree check:types',
-);
+export const VERIFY_AGENT_STEPS = parseSteps('check-fast check-tree typecheck');
 
 export const VERIFY_SUITES = {
   all: VERIFY_ALL_STEPS,

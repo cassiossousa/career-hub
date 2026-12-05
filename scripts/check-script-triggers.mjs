@@ -4,11 +4,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { packageManifestPaths } from './package-manifest-paths.mjs';
-import { repoGates } from './prepushGates.mjs';
+import { repoGates } from './pre-push-gates.mjs';
 import { VERIFY_ALL_STEPS } from './verify-suites.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CHECK_NAME = /^check:/;
+const CHECK_NAME = /^check-/;
 
 function normalizeScriptPath(scriptPath) {
   return path.normalize(scriptPath).replaceAll('\\', '/');
@@ -69,7 +69,7 @@ export function findUntriggeredChecks(
   },
 ) {
   const verifyKeys = verifyStepKeys(verifySteps);
-  const verifyAllRunsInCi = ciCommandSet.has('root:verify:all');
+  const verifyAllRunsInCi = ciCommandSet.has('root:verify-all');
   const normalizedPrePushPaths = new Set(
     [...prePushPaths].map(normalizeScriptPath),
   );

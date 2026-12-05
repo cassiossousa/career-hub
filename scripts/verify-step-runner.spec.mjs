@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LONG_RUNNING_JOB_TIMEOUT_MS } from './script-orchestrator.mjs';
+import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../orchestrators/script-orchestrator.mjs';
 import { formatReport } from './verify-all.mjs';
 import {
   npmInvocation,
@@ -17,12 +17,12 @@ const fakeSteps = [
 ];
 const CHECK_COMMAND = 'check';
 const BUILD_STEP = 'build';
-const BUNDLE_STEP = 'check:bundle';
-const DIFF_COVERAGE_STEP = 'check:diff-coverage';
-const SCRIPT_TEST = 'test:scripts';
-const COVERAGE_TEST = 'test:cov';
+const BUNDLE_STEP = 'check-bundle-budget';
+const DIFF_COVERAGE_STEP = 'check-diff-coverage';
+const SCRIPT_TEST = 'test-scripts';
+const COVERAGE_TEST = 'test-coverage';
 const LINT_STEP = 'lint';
-const PRETTIER_CHECK_STEP = 'prettier:check';
+const PRETTIER_CHECK_STEP = 'prettier-check';
 const UI_WORKSPACE = '@career-hub/ui';
 const WORKSPACE_FLAG = '--workspace';
 
@@ -53,10 +53,10 @@ test('long-running verification steps receive the extended timeout', () => {
     timeoutForStep({ name: PRETTIER_CHECK_STEP }),
     LONG_RUNNING_JOB_TIMEOUT_MS,
   );
-  assert.equal(timeoutForStep({ name: 'check:fast' }), undefined);
+  assert.equal(timeoutForStep({ name: 'check-fast' }), undefined);
 });
 
-test('test:scripts receives parallel and keep-going options', () => {
+test('test-scripts receives parallel and keep-going options', () => {
   assert.deepEqual(
     npmScriptArgs(
       { name: SCRIPT_TEST, args: [] },
@@ -67,7 +67,7 @@ test('test:scripts receives parallel and keep-going options', () => {
 });
 
 test('runStep executes a real quick script and captures its result', async () => {
-  const step = { name: 'check:orchestration', args: [] };
+  const step = { name: 'check-script-orchestration', args: [] };
   const result = await runStep(step);
 
   assert.equal(result.step, step);
@@ -175,7 +175,7 @@ test('parallel verification waits for build and coverage prerequisites', async (
     },
     {
       id: 'diff-coverage',
-      name: 'check:diff-coverage',
+      name: 'check-diff-coverage',
       args: [],
       dependsOn: ['scripts', 'coverage'],
     },

@@ -8,7 +8,7 @@ import { walk } from './walk.mjs';
 // segments, TS script-kind detection, and the count-baseline ratchet.
 
 export const ROOT = resolveRootArg();
-const SCAN_DIRS = ['apps', 'packages', 'scripts'];
+const SCAN_DIRS = ['apps', 'packages', 'scripts', 'orchestrators'];
 export const SOURCE_EXT = /\.(?:[cm]?[jt]sx?)$/;
 
 const SKIP_SEGMENTS = new Set([

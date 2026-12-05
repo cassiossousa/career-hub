@@ -18,6 +18,7 @@ export default {
     'apps',
     'config',
     'docs',
+    'orchestrators',
     'packages',
     'scripts',
     'scripts/tree-rules',
@@ -40,6 +41,7 @@ export default {
     'scripts/*.mjs',
     'scripts/*.txt',
     'scripts/tree-rules/*.mjs',
+    'orchestrators/*.mjs',
   ],
   forbid: { dirs: ['utils', 'helpers', 'common', 'misc'], files: [] },
 };

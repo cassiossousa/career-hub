@@ -20,7 +20,7 @@ import {
   runHook,
   SCRIPT,
   unsurveyedFlagPath,
-} from './contextHookFixture.mjs';
+} from './context-hook-fixture.mjs';
 
 test('no-ops silently outside a context project', () => {
   const dir = makeProject({ withContext: false });

@@ -14,7 +14,7 @@
 //  2. Repo-wide invariant gates spawned in parallel, bypassing `npm run`
 //     startup overhead. Everything expensive (typed ESLint, knip,
 //     depcruise arch, Jest, builds, npm audit, full-repo prettier/oxlint)
-//     stays in `verify:all`/CI, which is authoritative on every push.
+//     stays in `verify-all`/CI, which is authoritative on every push.
 //
 // All tool bins are Node-launchable JS entries, so we spawn
 // `node <bin>` directly - no .cmd/shell quoting issues on Windows.
@@ -30,14 +30,10 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-
-import { planFileChecks } from './prepushFileChecks.mjs';
-import { repoGates } from './prepushGates.mjs';
-import {
-  formatJobLabel,
-  formatJobResult,
-  runParallel,
-} from './script-orchestrator.mjs';
+import { runParallel } from '../orchestrators/script-orchestrator.mjs';
+import { planFileChecks } from './pre-push-file-checks.mjs';
+import { repoGates } from './pre-push-gates.mjs';
+import { formatJobLabel, formatJobResult, runJob } from './script-runner.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const API_REPO_ROOT = path.resolve(ROOT, '..', 'job-tracker-api');
@@ -61,8 +57,8 @@ export function planJobs(files, root = ROOT) {
   return [...repoGates(root, API_REPO_ROOT), ...planFileChecks(existing, root)];
 }
 
-export { classifyFile, planFileChecks } from './prepushFileChecks.mjs';
-export { repoGates } from './prepushGates.mjs';
+export { classifyFile, planFileChecks } from './pre-push-file-checks.mjs';
+export { repoGates } from './pre-push-gates.mjs';
 
 function git(args, cwd = ROOT) {
   return execFileSync('git', args, {
@@ -164,10 +160,11 @@ async function main() {
     console.log(
       `pre-push: ${files.length} changed file(s), ${jobs.length} check(s) ` +
         `against committed tree ${tree} ` +
-        `(heavy gates deferred to CI verify:all)`,
+        `(heavy gates deferred to CI verify-all)`,
     );
     const { results, failed } = await runParallel(jobs, {
       keepGoing: true,
+      run: runJob,
       onStart: (job) => console.log(`> ${formatJobLabel(job)}`),
     });
     results.sort((a, b) =>

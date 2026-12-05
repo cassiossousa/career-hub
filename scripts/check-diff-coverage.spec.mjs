@@ -13,7 +13,7 @@ import {
   istanbulCoverage,
   v8CoverageIndex,
   v8FileHits,
-} from './diffCoverageData.mjs';
+} from './diff-coverage-data.mjs';
 import { ROOT } from './repo-root.mjs';
 import { runScriptsCoverage } from './run-scripts-coverage.mjs';
 import { makeTmpRoot, writeTree } from './spec-helpers.mjs';

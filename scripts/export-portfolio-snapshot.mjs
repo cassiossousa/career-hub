@@ -145,7 +145,7 @@ async function checkSnapshots(snapshots, locales) {
     if (snapshotContentDiffers(existing, data)) {
       console.error(
         `${path.relative(REPO_ROOT, file)} is stale - run ` +
-          '`npm run export:portfolio-snapshot`',
+          '`npm run export-portfolio-snapshot`',
       );
       stale = true;
     }

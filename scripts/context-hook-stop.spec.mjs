@@ -11,7 +11,7 @@ import {
   makeGitProject,
   parseStdout,
   runHook,
-} from './contextHookFixture.mjs';
+} from './context-hook-fixture.mjs';
 
 test('Stop blocks once per prompt when flag is set and work is pushed', () => {
   const { dir, originParent } = makeGitProject();

@@ -21,9 +21,9 @@ Shared component library consumed by both apps. Every rule in the root `AGENTS.m
 
 - `tsc -b` project reference from the root solution tsconfig (emits declarations to `dist/` for type-checking; consumers still use source).
 - ESLint `strictTypeChecked` + a11y/jsx rules, same as `apps/*/src`.
-- **Coverage:** own Jest project (`jest.config.cjs`, jsdom) run via `npm run test[:cov] --workspace @career-hub/ui` and inside `verify:all`. Coverage is collected over the directories `testMatch` discovers specs in (`components/`, `pdf/`); `theme/` and `testkit/` (no specs yet) plus `index.ts` barrels are excluded - re-include a directory when it gains specs. The threshold is a single package-wide `global` floor (same shape as the apps' job-tracker config), not per-file floors. Raise the floor as coverage improves - never lower it to pass.
+- **Coverage:** own Jest project (`jest.config.cjs`, jsdom) run via `npm run test-coverage --workspace @career-hub/ui` and inside `verify:all`. Coverage is collected over the directories `testMatch` discovers specs in (`components/`, `pdf/`); `theme/` and `testkit/` (no specs yet) plus `index.ts` barrels are excluded - re-include a directory when it gains specs. The threshold is a single package-wide `global` floor (same shape as the apps' job-tracker config), not per-file floors. Raise the floor as coverage improves - never lower it to pass.
 - jscpd clone scanning, knip dead-code analysis, same lint-staged/prettier/oxlint/biome fast gates.
-- **Mutation:** `stryker.config.mjs` + `stryker.core.config.mjs`; `check:mutate:diff`/`check:mutate:core` delegate to the root `scripts/check-mutation-*.mjs` via the `scripts/mutation-targets.mjs` registry. Scope is `components/` only - the sole directory with Jest specs; extend the registry globs when `theme/`/`testkit/` gain tests.
+- **Mutation:** `stryker.config.mjs` + `stryker.core.config.mjs`; `check-mutation-diff`/`check-mutation-core` delegate to the root `scripts/check-mutation-*.mjs` via the `scripts/mutation-targets.mjs` registry. Scope is `components/` only - the sole directory with Jest specs; extend the registry globs when `theme/`/`testkit/` gain tests.
 - App imports go through the `exports` subpaths above - never deep-import internal files (`@career-hub/ui/components/Foo`).
 
 ## Bug & regression fixes

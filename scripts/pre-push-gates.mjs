@@ -1,0 +1,195 @@
+// Repo-wide gate definitions for pre-push-check.mjs. All measured <5s each
+// on Windows; run in parallel. Deliberately excludes anything >~5s or
+// anything that builds - heavy gates stay in verify-all/CI.
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+const JOB_TRACKER_APP = 'job-tracker';
+
+function toolchainGates(nm, script) {
+  return [
+    {
+      name: 'types (tsc -b)',
+      argv: [process.execPath, nm('typescript', 'bin', 'tsc'), '-b'],
+    },
+    {
+      name: 'case-sensitivity',
+      argv: [process.execPath, script('scripts', 'check-case-sensitivity.mjs')],
+    },
+    {
+      name: 'tree-structure',
+      argv: [process.execPath, script('scripts', 'check-tree.mjs')],
+    },
+    {
+      name: 'env-vars',
+      argv: [
+        process.execPath,
+        script('scripts', 'check-environment-variables.mjs'),
+      ],
+    },
+    {
+      name: 'api-mocks',
+      argv: [
+        process.execPath,
+        script('apps', JOB_TRACKER_APP, 'scripts', 'check-api-mocks.mjs'),
+      ],
+    },
+    {
+      name: 'mock-contract',
+      argv: [
+        process.execPath,
+        script('apps', JOB_TRACKER_APP, 'scripts', 'check-mock-contract.mjs'),
+      ],
+    },
+  ];
+}
+
+function scriptCheckGates(script) {
+  return [
+    {
+      name: 'vocab',
+      argv: [process.execPath, script('scripts', 'check-vocabulary.mjs')],
+    },
+    {
+      name: 'suppressions',
+      argv: [
+        process.execPath,
+        script('scripts', 'check-lint-suppressions.mjs'),
+      ],
+    },
+    {
+      name: 'or-chains',
+      argv: [
+        process.execPath,
+        script('scripts', 'check-logical-or-chains.mjs'),
+      ],
+    },
+    {
+      name: 'data-literals',
+      argv: [process.execPath, script('scripts', 'check-data-literals.mjs')],
+    },
+    {
+      name: 'new-code-tests',
+      argv: [
+        process.execPath,
+        script('scripts', 'new-code', 'check-new-code-tests.mjs'),
+      ],
+    },
+    {
+      name: 'ascii',
+      argv: [process.execPath, script('scripts', 'check-ascii.mjs')],
+    },
+    {
+      name: 'orchestration',
+      argv: [
+        process.execPath,
+        script('scripts', 'check-script-orchestration.mjs'),
+      ],
+    },
+    {
+      name: 'script-triggers',
+      argv: [process.execPath, script('scripts', 'check-script-triggers.mjs')],
+    },
+  ];
+}
+
+function jscpdGate(nm) {
+  return {
+    name: 'clones (jscpd)',
+    argv: [
+      process.execPath,
+      nm('jscpd', 'run-jscpd.js'),
+      'apps/professional-portfolio/src',
+      'apps/professional-portfolio/e2e',
+      'apps/professional-portfolio/scripts',
+      'apps/job-tracker/src',
+      'apps/job-tracker/e2e',
+      'apps/almost-apply/src',
+      'apps/almost-apply/e2e',
+      'packages/ui',
+      'packages/i18n',
+      'scripts',
+      'orchestrators',
+      '--min-lines',
+      '5',
+      '--min-tokens',
+      '40',
+      '--ignore',
+      '**/services/api/generated/**',
+      '--ignore',
+      '**/data/portfolio.snapshot.*.json',
+      '--reporters',
+      'console',
+      '--exit-code',
+      '1',
+    ],
+  };
+}
+
+function bloatGate(script) {
+  return {
+    name: 'bloat (depcruise)',
+    argv: [
+      process.execPath,
+      script(
+        'apps',
+        'professional-portfolio',
+        'scripts',
+        'check-react-bundle-size.mjs',
+      ),
+    ],
+  };
+}
+
+function contractGates(root, apiRepoRoot) {
+  const script = (...parts) => path.join(root, ...parts);
+  const node = process.execPath;
+  return [
+    {
+      name: 'api-contract-source',
+      argv: [
+        node,
+        script('apps', JOB_TRACKER_APP, 'scripts', 'sync-api-contract.mjs'),
+        '--check',
+        '--api-repo',
+        apiRepoRoot,
+      ],
+    },
+    {
+      name: 'slot-rules-source',
+      argv: [
+        node,
+        script('apps', 'almost-apply', 'scripts', 'sync-slot-rules.mjs'),
+        '--check',
+        '--api-repo',
+        apiRepoRoot,
+      ],
+    },
+  ];
+}
+
+export function repoGates(
+  root,
+  apiRepoRoot = path.resolve(root, '..', 'job-tracker-api'),
+) {
+  const nm = (...parts) => path.join(root, 'node_modules', ...parts);
+  const script = (...parts) => path.join(root, ...parts);
+  const gates = [
+    ...toolchainGates(nm, script),
+    ...scriptCheckGates(script),
+    jscpdGate(nm),
+    bloatGate(script),
+    ...contractGates(root, apiRepoRoot),
+  ];
+  // A gate whose script file is absent from the checked tree references
+  // code that was never committed - skip it rather than check the working
+  // tree's copy or fail on a file the push does not contain.
+  return gates
+    .map((gate) => ({ ...gate, cwd: root, scope: 'repo-wide' }))
+    .filter(
+      (gate) =>
+        !path.isAbsolute(gate.argv[1]) ||
+        gate.argv[1].includes(`${path.sep}node_modules${path.sep}`) ||
+        existsSync(gate.argv[1]),
+    );
+}

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // Dev accelerator, NOT a gate: runs only the Jest specs related to the
 // working-tree changes via --findRelatedTests, instead of the full suite.
-// verify:all/verify:push still run everything - never wire this into them.
+// verify-all/verify-push still run everything - never wire this into them.
 // Deterministic: git + jest module graph only, sorted output, arg-array
 // spawn (no shell), explicit exit codes.
 

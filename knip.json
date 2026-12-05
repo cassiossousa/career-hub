@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/tree-rules/*.mjs"],
+      "entry": ["scripts/tree-rules/*.mjs", "orchestrators/*.mjs"],
       "ignore": ["scripts/context-hook.mjs"],
       "ignoreDependencies": [
         "@lhci/cli",
@@ -12,7 +12,7 @@
     },
     "apps/professional-portfolio": {
       "entry": [
-        "scripts/memlab-run.mjs",
+        "scripts/run-memlab-check.mjs",
         "scripts/memlab-portfolio.cjs",
         "stryker.core.config.mjs"
       ]

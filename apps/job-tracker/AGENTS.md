@@ -24,13 +24,13 @@ In demo mode MSW serves fabricated data and a catch-all handler fails any unmock
 ## Gates that matter here
 
 - **`check:api-mocks`** (`scripts/check-api-mocks.mjs`, part of `verify:all`): every `apiClient.<method>(<url>)` call site in `src/` must have a matching MSW handler in `src/mocks/`; dynamic URLs fail the gate. When adding an API call, add the handler AND extend `src/mocks/data.ts`.
-- **Coverage:** own `jest.config.cjs` with a package-wide `global` floor; run via `npm run test[:cov] --workspace job-tracker`. Raise the floor as coverage improves; never lower it to pass.
+- **Coverage:** own `jest.config.cjs` with a package-wide `global` floor; run via `npm run test-coverage --workspace job-tracker`. Raise the floor as coverage improves; never lower it to pass.
 - **Bundle budget:** 420 kB JS / 20 kB CSS gzip + `.bundle-baseline.json` delta ratchet (same rules as portfolio - see root `AGENTS.md` DoD).
-- **Mutation:** `stryker.config.mjs` + `stryker.core.config.mjs`; `check:mutate:diff` on PRs, `check:mutate:core` for the pure-logic core.
+- **Mutation:** `stryker.config.mjs` + `stryker.core.config.mjs`; `check-mutation-diff` on PRs, `check-mutation-core` for the pure-logic core.
 - **Strictest tsconfig in the repo:** `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` + `noUnusedLocals`/`noUnusedParameters` - portfolio alignment is pending (see `docs/tooling-effectiveness.md`).
-- **Architecture:** `check:arch` (dependency-cruiser) + `architecture.spec.ts`, same as the portfolio.
+- **Architecture:** `check-architecture` (dependency-cruiser) + `architecture.spec.ts`, same as the portfolio.
 - **`@/` alias:** same three-way sync rule (`tsconfig` paths → `vite-tsconfig-paths` → Jest `moduleNameMapper`).
-- **API contract:** `contract/openapi.json` + `src/services/api/generated/openapi.ts` are generated from the sibling `job-tracker-api` repo's committed `openapi.json` - never hand-edit. After the backend changes its API surface, run `npm run sync:api-contract --workspace job-tracker` and commit the result; `src/services/types/*` re-exports the generated component types, so drift surfaces as `tsc` errors. `npm run check:api-contract --workspace job-tracker` verifies the committed artifacts are fresh (needs the sibling checkout or pass `--from <path|url>`). The generated file is excluded from eslint/oxlint/biome/jscpd/knip.
+- **API contract:** `contract/openapi.json` + `src/services/api/generated/openapi.ts` are generated from the sibling `job-tracker-api` repo's committed `openapi.json` - never hand-edit. After the backend changes its API surface, run `npm run sync-api-contract --workspace job-tracker` and commit the result; `src/services/types/*` re-exports the generated component types, so drift surfaces as `tsc` errors. `npm run check-api-contract --workspace job-tracker` verifies the committed artifacts are fresh (needs the sibling checkout or pass `--from <path|url>`). The generated file is excluded from eslint/oxlint/biome/jscpd/knip.
 
 ## Bug & regression fixes
 

@@ -23,8 +23,8 @@ const SUITE_FLAG = '--suite';
 const PUSH_SUITE = 'push';
 const KEEP_GOING_FLAG = '--keep-going';
 const PARALLEL_FLAG = '--parallel';
-const FAST_CHECK = 'check:fast';
-const COVERAGE_TEST = 'test:cov';
+const FAST_CHECK = 'check-fast';
+const COVERAGE_TEST = 'test-coverage';
 const WORKSPACE_FLAG = '--workspace';
 const UI_WORKSPACE = '@career-hub/ui';
 
@@ -54,9 +54,9 @@ test('every suite step names a real package.json script', () => {
 });
 
 test('verify:* npm scripts delegate to the runner', () => {
-  assert.ok(pkgScripts['verify:all'].includes(VERIFY_RUNNER));
+  assert.ok(pkgScripts['verify-all'].includes(VERIFY_RUNNER));
   assert.ok(
-    pkgScripts['verify:push'].includes(
+    pkgScripts['verify-push'].includes(
       `${VERIFY_RUNNER} --suite ${PUSH_SUITE}`,
     ),
   );
@@ -134,7 +134,7 @@ test('parallel flags cascade only to scripts that implement nested fan-out', () 
   );
 });
 
-test('push suite is the verify:push step set', () => {
+test('push suite is the verify-push step set', () => {
   assert.equal(VERIFY_SUITES.push, VERIFY_PUSH_STEPS);
   assert.ok(VERIFY_PUSH_STEPS.length < VERIFY_ALL_STEPS.length);
   assert.ok(
@@ -146,13 +146,15 @@ test('push suite is the verify:push step set', () => {
 
 test('parallel suite marks output-consuming steps with prerequisites', () => {
   const build = VERIFY_ALL_STEPS.find((step) => step.name === 'build');
-  const bundle = VERIFY_ALL_STEPS.find((step) => step.name === 'check:bundle');
+  const bundle = VERIFY_ALL_STEPS.find(
+    (step) => step.name === 'check-bundle-budget',
+  );
   const coverage = VERIFY_ALL_STEPS.find(
-    (step) => step.name === 'check:diff-coverage',
+    (step) => step.name === 'check-diff-coverage',
   );
   assert.deepEqual(bundle.dependsOn, [build.id]);
   const coverageInputs = VERIFY_ALL_STEPS.filter(
-    (step) => step.name === 'test:scripts' || step.name === 'test:cov',
+    (step) => step.name === 'test-scripts' || step.name === 'test-coverage',
   ).map((step) => step.id);
   assert.deepEqual(coverage.dependsOn, coverageInputs);
 });
@@ -160,8 +162,11 @@ test('parallel suite marks output-consuming steps with prerequisites', () => {
 test('stepLabel renders the npm invocation', () => {
   assert.equal(stepLabel({ name: 'lint', args: [] }), 'npm run lint');
   assert.equal(
-    stepLabel({ name: 'test:cov', args: ['--workspace', '@career-hub/ui'] }),
-    'npm run test:cov --workspace @career-hub/ui',
+    stepLabel({
+      name: 'test-coverage',
+      args: ['--workspace', '@career-hub/ui'],
+    }),
+    'npm run test-coverage --workspace @career-hub/ui',
   );
 });
 
@@ -180,11 +185,11 @@ test('liveProgress renders completed steps as they finish', () => {
 test('liveProgress renders blocked jobs from the scheduler result', () => {
   const output = captureLogs(() => {
     liveProgress().onDone({
-      job: { name: 'check:types', args: [] },
+      job: { name: 'typecheck', args: [] },
       code: 1,
       ms: 0,
       tail: 'not run because prerequisite(s) failed: build',
     });
   });
-  assert.match(output, /FAIL npm run check:types \(0ms\)/);
+  assert.match(output, /FAIL npm run typecheck \(0ms\)/);
 });

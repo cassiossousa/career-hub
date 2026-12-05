@@ -16,8 +16,8 @@ App-specific rules for the public portfolio. Every rule in the root `AGENTS.md` 
 
 - **Coverage:** `jest.config.cjs` - a single package-wide `global` floor (same shape as job-tracker and `packages/ui`), not per-directory floors. Raise it when coverage improves; never lower it to pass.
 - **Bundle budget:** 150 kB JS / 20 kB CSS gzip via `scripts/audit-bundle-budget.mjs`, plus `.bundle-baseline.json` delta ratchet - growth > 5 kB fails; intentional growth requires `node scripts/audit-bundle-budget.mjs apps/professional-portfolio --update-baseline` committed in the same PR.
-- **Architecture:** both `check:arch` (dependency-cruiser, cycles forbidden) and `architecture.spec.ts` (feature isolation + shared-component purity) must stay green.
-- **Mutation:** `check:mutate:core` runs Stryker over the pure-logic core (`services/`, `types/`, `i18n/dictionaries.ts`, `app/storage.ts`, `app/routePaths.ts`) with static mutants ignored - break score < 85 fails. `check:mutate:diff` runs on PRs.
+- **Architecture:** both `check-architecture` (dependency-cruiser, cycles forbidden) and `architecture.spec.ts` (feature isolation + shared-component purity) must stay green.
+- **Mutation:** `check-mutation-core` runs Stryker over the pure-logic core (`services/`, `types/`, `i18n/dictionaries.ts`, `app/storage.ts`, `app/routePaths.ts`) with static mutants ignored - break score < 85 fails. `check-mutation-diff` runs on PRs.
 - **i18n:** English and pt-BR dictionaries must stay in sync; e2e exercises both locales. Never hard-code user-facing strings.
 - **`@/` alias:** `tsconfig` `paths` → `vite-tsconfig-paths` → Jest `moduleNameMapper` - all three must stay in sync. Relative imports deeper than `../../` are banned (use `@/`).
 
@@ -27,20 +27,20 @@ Baselines are platform-suffixed (`*-win32.png`, `*-linux.png`) because font rast
 
 - **Canonical environments:** win32 baselines are generated locally; linux baselines are generated inside `mcr.microsoft.com/playwright:v1.65.1-noble` - the same image the CI `e2e` job runs in. Never commit baselines from any other environment.
 - **Regenerate:** `npm run update:visual-baselines` runs the full ritual - host-platform `--update-snapshots` plus linux regeneration inside the container (`scripts/update-visual-baselines.mjs`; `--local-only` skips the container step). Manually: `npx playwright test visual --update-snapshots` locally for win32; for linux, copy the repo (excluding `node_modules`/`dist`/`.git`) into the container, `npm ci --ignore-scripts`, run `npx playwright test visual --update-snapshots`, and copy `e2e/visual.spec.ts-snapshots/*.png` back.
-- **Update ritual:** baseline changes must land in the same PR as the visual change they approve - review the diff images, don't blanket-update. If a PR touches render-affecting files but the regenerated linux baselines come out byte-identical (pixel-neutral refactor), add a `no-visual-change` token to a commit message instead - `check:visual-baseline` accepts it as explicit sign-off.
+- **Update ritual:** baseline changes must land in the same PR as the visual change they approve - review the diff images, don't blanket-update. If a PR touches render-affecting files but the regenerated linux baselines come out byte-identical (pixel-neutral refactor), add a `no-visual-change` token to a commit message instead - `check-visual-baseline` accepts it as explicit sign-off.
 - **Scope:** `/projects` is excluded on purpose (GitHub-synced content churns upstream). macOS has no committed baseline and the suite self-skips there.
 
 Prerequisite (one-time per machine): `npx playwright install chromium`. The MemLab and Lighthouse steps reuse the Playwright Chromium binary when present (`scripts/playwright-chromium.mjs`).
 
-## `audit:deep` - runtime gate
+## `audit-deep-runtime` - runtime gate
 
-`npm run audit:deep` (root script → `scripts/audit-runtime.mjs`) layers checks `verify:all` intentionally excludes (they need a browser and a built bundle), aborting on first failure:
+`npm run audit-deep-runtime --workspace professional-portfolio` (runs `scripts/run-runtime-audit.mjs`) layers checks `verify:all` intentionally excludes (they need a browser and a built bundle), aborting on first failure:
 
-1. `npm run check:arch` - dependency-cruiser boundary/cycle check.
+1. `npm run check-architecture --workspace professional-portfolio` - dependency-cruiser boundary/cycle check.
 2. `npx jest apps/professional-portfolio/src/architecture.spec.ts` - feature-isolation and shared-component purity guardrails.
 3. `npx playwright test` - the e2e suite described above.
-4. Production-build memory-leak detection via `@memlab/api` (`scripts/memlab-run.mjs` + `scripts/memlab-portfolio.cjs`): builds the app, serves `vite preview` on port 4173, fails on leaked-object clusters. Artifacts in `.memlab/` (gitignored).
-5. `npm run check:lighthouse` - Lighthouse CI on the production build (`lighthouserc.json`): performance ≥ 0.75, accessibility ≥ 0.9, best-practices ≥ 0.9, CLS ≤ 0.1. Reports in `.lighthouseci/` (gitignored).
+4. Production-build memory-leak detection via `@memlab/api` (`scripts/run-memlab-check.mjs` + `scripts/memlab-portfolio.cjs`): builds the app, serves `vite preview` on port 4173, fails on leaked-object clusters. Artifacts in `.memlab/` (gitignored).
+5. `npm run check-lighthouse --workspace professional-portfolio` - Lighthouse CI on the production build (`lighthouserc.json`): performance ≥ 0.75, accessibility ≥ 0.9, best-practices ≥ 0.9, CLS ≤ 0.1. Reports in `.lighthouseci/` (gitignored).
 
 ## Bug & regression fixes
 

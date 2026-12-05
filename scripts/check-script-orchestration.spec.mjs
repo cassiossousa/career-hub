@@ -6,9 +6,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { findOrchestrationViolations } from './check-script-orchestration.mjs';
+import {
+  findOrchestrationViolations,
+  orchestratorExecutionViolation,
+} from './check-script-orchestration.mjs';
 
-function fixturePackage(root, script, name = 'check:test') {
+function fixturePackage(root, script, name = 'check-test') {
   writeFileSync(
     path.join(root, 'package.json'),
     JSON.stringify({
@@ -38,9 +41,28 @@ test('passes a shared-orchestrator-only fixture', () => {
     fixturePackage(root, 'node scripts/verify-test.mjs');
     writeFileSync(
       path.join(root, 'scripts', 'verify-test.mjs'),
-      "import './script-orchestrator.mjs';\n",
+      "import '../orchestrators/script-orchestrator.mjs';\n",
     );
     assert.deepEqual(findOrchestrationViolations(root), []);
+  });
+});
+
+test('repository scan rejects process execution and runner imports in orchestrators', () => {
+  withTempRoot('orchestrator-boundary-', (root) => {
+    mkdirSync(path.join(root, 'orchestrators'), { recursive: true });
+    writeFileSync(
+      path.join(root, 'package.json'),
+      JSON.stringify({ scripts: {} }),
+    );
+    writeFileSync(
+      path.join(root, 'orchestrators', 'invalid.mjs'),
+      "import { runJob } from '../scripts/script-runner.mjs';\n",
+    );
+    assert.ok(
+      findOrchestrationViolations(root).some((entry) =>
+        entry.includes('orchestrators/invalid.mjs'),
+      ),
+    );
   });
 });
 
@@ -52,6 +74,33 @@ test('falsifies direct child_process orchestration', () => {
       "import { spawn } from 'node:child_process';\nspawn('npm');\n",
     );
   });
+});
+
+test('falsifies process execution and runner imports in orchestrators', () => {
+  assert.match(
+    orchestratorExecutionViolation(
+      'orchestrators/invalid.mjs',
+      "import { spawn } from 'node:child_process';\nspawn('npm');\n",
+    ),
+    /orchestrators\/invalid\.mjs/,
+  );
+  assert.match(
+    orchestratorExecutionViolation(
+      'orchestrators/invalid.mjs',
+      "import { runPipeline } from '../scripts/script-runner.mjs';\n",
+    ),
+    /script-runner/,
+  );
+});
+
+test('falsifies an orchestrator that imports a runner through a relative path', () => {
+  assert.match(
+    orchestratorExecutionViolation(
+      'orchestrators/invalid.mjs',
+      "import { runJob } from '../scripts/script-runner.mjs';\n",
+    ),
+    /orchestrators\/invalid\.mjs/,
+  );
 });
 
 test('falsifies execFileSync in a gated script', () => {
@@ -74,7 +123,7 @@ test('falsifies direct process orchestration in app and package gates', () => {
         path.join(directory, 'package.json'),
         JSON.stringify({
           name: workspace.replaceAll('/', '-'),
-          scripts: { 'check:workspace': 'node scripts/check-workspace.mjs' },
+          scripts: { 'check-workspace': 'node scripts/check-workspace.mjs' },
         }),
       );
       writeFileSync(
@@ -96,7 +145,7 @@ test('falsifies a shell-chained verify package script', () => {
     fixturePackage(
       root,
       'node scripts/a.mjs && node scripts/b.mjs',
-      'verify:test',
+      'verify-test',
     );
     assert.ok(
       findOrchestrationViolations(root).some((entry) =>

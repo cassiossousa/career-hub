@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { isMainModule } from './script-orchestrator.mjs';
+import { isMainModule } from './script-runner.mjs';
 import {
   forwardedScriptFlags,
   npmScriptArgs,
@@ -86,7 +86,7 @@ export function formatSummary(results, { keepGoing = false, total } = {}) {
 function successSummary(results, keepGoing) {
   return keepGoing
     ? `all ${results.length} step(s) passed`
-    : 'verify:all passed';
+    : 'verify-all passed';
 }
 
 function failureSummary(failed, skipped) {

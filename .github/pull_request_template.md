@@ -7,8 +7,8 @@
 <!-- How this was verified. Check what applies: -->
 
 - [ ] `npx lint-staged` clean on staged files
-- [ ] Targeted checks pass (`check:types`, related Jest specs)
-- [ ] `npm run verify:all` run locally (required for broad/build-system changes)
+- [ ] Targeted checks pass (`typecheck`, related Jest specs)
+- [ ] `npm run verify-all` run locally (required for broad/build-system changes)
 - [ ] Visual baselines regenerated in the same PR if render-affecting files changed
 - [ ] `packages/ui` changes verified via `npm run test --workspace @career-hub/ui`
 

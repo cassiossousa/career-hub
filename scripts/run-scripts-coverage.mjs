@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs the scripts/*.spec.mjs suite with NODE_V8_COVERAGE pointed at
+// Runs the scripts/**/*.spec.mjs suite with NODE_V8_COVERAGE pointed at
 // coverage/v8-scripts/. The env var propagates to every node process the
 // specs spawn (gate scripts under test via spawnSync), so check-diff-
 // coverage.mjs sees line hits for both imported modules and CLI runs.
@@ -22,11 +22,11 @@ export function runScriptsCoverage(root = ROOT) {
   // the parent's test-runner context and silently runs zero tests.
   delete env.NODE_TEST_CONTEXT;
   delete env.NODE_TEST_WORKER_ID;
-  return spawnSync(process.execPath, ['--test', 'scripts/*.spec.mjs'], {
-    cwd: root,
-    stdio: 'inherit',
-    env,
-  });
+  return spawnSync(
+    process.execPath,
+    ['--test', 'scripts/**/*.spec.mjs', 'orchestrators/*.spec.mjs'],
+    { cwd: root, stdio: 'inherit', env },
+  );
 }
 
 if (invokedAsScript(import.meta.url)) {

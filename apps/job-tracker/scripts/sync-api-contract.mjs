@@ -26,12 +26,12 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../../../orchestrators/script-orchestrator.mjs';
 import {
   formatJobResult,
   isMainModule,
-  LONG_RUNNING_JOB_TIMEOUT_MS,
   runPipeline,
-} from '../../../scripts/script-orchestrator.mjs';
+} from '../../../scripts/script-runner.mjs';
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = join(APP_ROOT, '..', '..');
@@ -190,7 +190,7 @@ async function main() {
         ) && ok;
       if (!ok) {
         console.error(
-          '\nContract artifacts are stale. Run `npm run sync:api-contract` ' +
+          '\nContract artifacts are stale. Run `npm run sync-api-contract` ' +
             '(source: ' +
             source +
             ') and commit the result.',

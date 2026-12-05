@@ -4,14 +4,14 @@ npm workspaces monorepo for a personal career presence: a public portfolio SPA, 
 
 ## Area files
 
-| File                  | Area                          | What it covers                                                                                                                                             |
-| --------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `monorepo.md`         | repo root                     | Gate tiers (lint-staged → verify:push → CI verify:all → audit:deep), scripts/, content pipeline, deploy topology, agent tooling (.agents/, .devin/, hooks) |
-| `portfolio-app.md`    | `apps/professional-portfolio` | Public Vite+React portfolio - API content + committed snapshot fallback, i18n en/pt-BR, visual regression ritual, must stay publicly accessible            |
-| `job-tracker-app.md`  | `apps/job-tracker`            | Tracker SPA - demo/live data mode safety boundary, MSW contract, generated OpenAPI client synced from job-tracker-api                                      |
-| `almost-apply-app.md` | `apps/almost-apply`           | WXT MV3 extension (Chrome+Firefox) - Sólides + Greenhouse fill drivers, never-submit invariant, extension-storage config                                   |
-| `ui-package.md`       | `packages/ui`                 | `@career-hub/ui` shared component library - raw TS source contract, exports map, testkit                                                                   |
-| `i18n-package.md`     | `packages/i18n`               | `@career-hub/i18n` shared i18n layer - translation provider, CLDR plural helpers, dictionary contract testkit                                              |
+| File                  | Area                          | What it covers                                                                                                                                                     |
+| --------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `monorepo.md`         | repo root                     | Gate tiers (lint-staged → verify-push → CI verify-all → audit-deep-runtime), scripts/, content pipeline, deploy topology, agent tooling (.agents/, .devin/, hooks) |
+| `portfolio-app.md`    | `apps/professional-portfolio` | Public Vite+React portfolio - API content + committed snapshot fallback, i18n en/pt-BR, visual regression ritual, must stay publicly accessible                    |
+| `job-tracker-app.md`  | `apps/job-tracker`            | Tracker SPA - demo/live data mode safety boundary, MSW contract, generated OpenAPI client synced from job-tracker-api                                              |
+| `almost-apply-app.md` | `apps/almost-apply`           | WXT MV3 extension (Chrome+Firefox) - Sólides + Greenhouse fill drivers, never-submit invariant, extension-storage config                                           |
+| `ui-package.md`       | `packages/ui`                 | `@career-hub/ui` shared component library - raw TS source contract, exports map, testkit                                                                           |
+| `i18n-package.md`     | `packages/i18n`               | `@career-hub/i18n` shared i18n layer - translation provider, CLDR plural helpers, dictionary contract testkit                                                      |
 
 ## Protocol
 

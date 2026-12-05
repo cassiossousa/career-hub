@@ -70,12 +70,14 @@ test('parsePlanArgs preserves keep-going and parallel as independent flags', () 
     parallel: false,
     keepGoing: true,
     prioritized: [],
+    autoPrioritize: false,
   });
   assert.deepEqual(parsePlanArgs([BUILD_PLAN, PARALLEL_FLAG]), {
     name: BUILD_PLAN,
     parallel: true,
     keepGoing: false,
     prioritized: [],
+    autoPrioritize: false,
   });
   assert.deepEqual(
     parsePlanArgs([BUILD_PLAN, KEEP_GOING_FLAG, PARALLEL_FLAG]),
@@ -84,6 +86,7 @@ test('parsePlanArgs preserves keep-going and parallel as independent flags', () 
       parallel: true,
       keepGoing: true,
       prioritized: [],
+      autoPrioritize: false,
     },
   );
   assert.ok(parsePlanArgs([BUILD_PLAN, '--unexpected']).error);
@@ -147,6 +150,7 @@ test('coverage and test-scripts plans have long timeouts', async () => {
       parallel: true,
       keepGoing: true,
       prioritized: [],
+      autoPrioritize: false,
     },
   );
 

@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  extractFailedJobs,
+  saveFailedJobs,
+} from '../orchestrators/auto-prioritize.mjs';
 import { prioritizeJobs } from '../orchestrators/script-plan-scheduler.mjs';
 import { createLogger } from './logger.mjs';
 import { isMainModule } from './script-runner.mjs';
@@ -57,37 +60,8 @@ function argumentError(rest, suite) {
   return null;
 }
 
-function parsePrioritizeArgs(rest) {
-  const prioritizeIndex = rest.indexOf('--prioritize');
-  if (prioritizeIndex === -1) return { prioritized: [] };
-  const prioritized = rest.splice(prioritizeIndex + 1, 1)[0];
-  rest.splice(prioritizeIndex, 1);
-  if (!prioritized) {
-    return {
-      error: '--prioritize requires a comma-separated list of step names',
-    };
-  }
-  return {
-    prioritized: prioritized
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
-  };
-}
-
 function extractFailedSteps(logPath) {
-  if (!existsSync(logPath)) return [];
-  const content = readFileSync(logPath, 'utf8');
-  const failedSteps = [];
-  const lines = content.split('\n');
-  for (const line of lines) {
-    // Match lines like: ERROR [verify-all] FAIL npm run <step-name>
-    const match = line.match(/FAIL npm run ([^\s(]+)/);
-    if (match) {
-      failedSteps.push(match[1]);
-    }
-  }
-  return [...new Set(failedSteps)]; // Remove duplicates
+  return extractFailedJobs(logPath);
 }
 
 function captureConsoleOutput() {
@@ -118,7 +92,6 @@ function handleRunResult({
   notExecutedJobs,
   steps,
   parsed,
-  outputLines,
 }) {
   const hasNotExecuted = notExecutedJobs.length > 0;
   const tail = hasNotExecuted ? 'not run because prerequisite(s) failed' : '';
@@ -132,26 +105,20 @@ function handleRunResult({
   if (failed > 0) {
     log.error(`${summary} ${tag}`);
     process.exitCode = 1;
-    writeFileSync(FAILED_LOG, outputLines.join('\n'));
+    saveFailedJobs(FAILED_LOG, failedJobs);
   } else {
     log.info(`${summary} ${tag}`);
-    if (existsSync(FAILED_LOG)) {
-      writeFileSync(FAILED_LOG, '');
-    }
+    saveFailedJobs(FAILED_LOG, []);
   }
 }
 
-function getPrioritizedSteps(parsed) {
-  let prioritized = parsed.prioritized;
-  if (prioritized.length === 0) {
-    prioritized = extractFailedSteps(FAILED_LOG);
-    if (prioritized.length > 0) {
-      log.info(
-        `Auto-detected failed steps from ${FAILED_LOG}: ${prioritized.join(', ')}`,
-      );
-    }
+function getPrioritizedSteps() {
+  // Auto-prioritization is handled by extractFailedSteps from the orchestrator
+  const autoPrioritized = extractFailedSteps(FAILED_LOG);
+  if (autoPrioritized.length > 0) {
+    log.info(`Auto-detected failed steps: ${autoPrioritized.join(', ')}`);
   }
-  return prioritized;
+  return autoPrioritized;
 }
 
 function parseBasicFlags(argv) {
@@ -166,19 +133,18 @@ function parseBasicFlags(argv) {
   return { keepGoing, parallel, rest, suite };
 }
 
-function buildParseResult({ keepGoing, parallel, rest, suite, prioritized }) {
+function buildParseResult({ keepGoing, parallel, rest, suite }) {
   const error = argumentError(rest, suite);
   if (error !== null) return { error };
-  const result = { keepGoing, suite, prioritized };
+  const result = { keepGoing, suite };
   if (parallel) result.parallel = true;
   return result;
 }
 
 export function parseArgs(argv) {
   const { keepGoing, parallel, rest, suite } = parseBasicFlags(argv);
-  const { prioritized, error: prioritizeError } = parsePrioritizeArgs(rest);
-  if (prioritizeError) return { error: prioritizeError };
-  return buildParseResult({ keepGoing, parallel, rest, suite, prioritized });
+  // Auto-prioritization is handled by the orchestrator
+  return buildParseResult({ keepGoing, parallel, rest, suite });
 }
 
 async function main() {
@@ -186,20 +152,20 @@ async function main() {
   if (parsed.error) {
     log.error(`verify-all: ${parsed.error}`);
     log.error(
-      `usage: node scripts/verify-all.mjs [--suite ${Object.keys(VERIFY_SUITES).join('|')}] [--keep-going] [--parallel] [--prioritize step1,step2,...]`,
+      `usage: node scripts/verify-all.mjs [--suite ${Object.keys(VERIFY_SUITES).join('|')}] [--keep-going] [--parallel]`,
     );
     process.exitCode = 2;
     return;
   }
 
-  const prioritized = getPrioritizedSteps(parsed);
+  const prioritized = getPrioritizedSteps();
   const steps = prioritizeJobs(VERIFY_SUITES[parsed.suite], prioritized);
   log.info(`Running suite: ${parsed.suite} (${steps.length} steps)`);
   if (prioritized.length > 0) {
     log.info(`Prioritized steps: ${prioritized.join(', ')}`);
   }
 
-  const { lines, restore } = captureConsoleOutput();
+  const { restore } = captureConsoleOutput();
   try {
     const { results, failed, failedJobs, notExecutedJobs } = await runSteps(
       steps,
@@ -216,7 +182,6 @@ async function main() {
       notExecutedJobs,
       steps,
       parsed,
-      outputLines: lines,
     });
   } finally {
     restore();

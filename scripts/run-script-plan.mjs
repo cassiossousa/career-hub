@@ -1,5 +1,11 @@
 #!/usr/bin/env node
 
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  getAutoPrioritizedJobs,
+  saveFailedJobs,
+} from '../orchestrators/auto-prioritize.mjs';
 import { runPlan } from '../orchestrators/script-orchestrator.mjs';
 import { SCRIPT_PLANS } from '../orchestrators/script-plan-definitions.mjs';
 import { prioritizeJobs } from '../orchestrators/script-plan-scheduler.mjs';
@@ -7,6 +13,7 @@ import { createLogger } from './logger.mjs';
 import { isMainModule, runJob } from './script-runner.mjs';
 
 const log = createLogger('run-script-plan');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export { SCRIPT_PLANS };
 
@@ -15,6 +22,7 @@ const ACCEPTED_FLAGS = new Set([
   '--keep-going',
   '--runInBand',
   '--prioritize',
+  '--auto-prioritize',
 ]);
 
 function buildPlanConfig(options) {
@@ -34,12 +42,44 @@ function buildPlanConfig(options) {
   };
 }
 
+function getPrioritizedJobs(jobs, options) {
+  const { prioritized = [], autoPrioritize = false, failedLogPath } = options;
+  if (!autoPrioritize || !failedLogPath) {
+    return prioritizeJobs(jobs, prioritized);
+  }
+  const autoPrioritized = getAutoPrioritizedJobs(
+    jobs,
+    failedLogPath,
+    prioritized,
+  );
+  if (autoPrioritized.length > 0) {
+    log.info(`Auto-prioritized jobs: ${autoPrioritized.join(', ')}`);
+    return prioritizeJobs(jobs, autoPrioritized);
+  }
+  return prioritizeJobs(jobs, prioritized);
+}
+
+function saveFailedJobsIfNeeded(result, failedLogPath) {
+  if (!failedLogPath) return;
+  if (result.failedJobs.length > 0) {
+    saveFailedJobs(failedLogPath, result.failedJobs);
+  } else if (result.failed === 0) {
+    saveFailedJobs(failedLogPath, []);
+  }
+}
+
 export async function runScriptPlan(name, options = {}) {
   const jobs = SCRIPT_PLANS[name];
   if (!jobs) throw new Error(`Unknown script plan: ${name}`);
-  const { prioritized = [], ...config } = options;
-  const prioritizedJobs = prioritizeJobs(jobs, prioritized);
-  return runPlan(prioritizedJobs, buildPlanConfig(config));
+  const { autoPrioritize = false, failedLogPath, ...config } = options;
+  const prioritizedJobs = getPrioritizedJobs(jobs, {
+    ...options,
+    autoPrioritize,
+    failedLogPath,
+  });
+  const result = await runPlan(prioritizedJobs, buildPlanConfig(config));
+  saveFailedJobsIfNeeded(result, failedLogPath);
+  return result;
 }
 
 function parsePrioritizeFlag(flags) {
@@ -79,6 +119,7 @@ export function parsePlanArgs(argv) {
     parallel: remainingFlags.includes('--parallel'),
     keepGoing: remainingFlags.includes('--keep-going'),
     prioritized,
+    autoPrioritize: remainingFlags.includes('--auto-prioritize'),
   };
 }
 
@@ -93,12 +134,18 @@ async function main() {
   if (parsed.prioritized.length > 0) {
     log.info(`Prioritized jobs: ${parsed.prioritized.join(', ')}`);
   }
+  const failedLogPath = path.join(
+    ROOT,
+    `.run-script-plan-${parsed.name}.failed.log`,
+  );
   const { results, failed, failedJobs, notExecutedJobs } = await runScriptPlan(
     parsed.name,
     {
       keepGoing: parsed.keepGoing,
       parallel: parsed.parallel,
       prioritized: parsed.prioritized,
+      autoPrioritize: parsed.autoPrioritize,
+      failedLogPath: parsed.autoPrioritize ? failedLogPath : undefined,
       onStart: (job) => log.jobStart(job.name, job.scope),
       onDone: reportJob,
     },

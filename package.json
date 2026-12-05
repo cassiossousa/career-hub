@@ -63,6 +63,7 @@
     "lint": "eslint .",
     "lint-fix": "eslint . --fix",
     "lint-staged": "lint-staged",
+    "pre-commit-check": "node scripts/pre-commit-check.mjs",
     "package-vercel": "node scripts/package-vercel.mjs",
     "prepare": "husky || echo 'husky unavailable (e.g. Vercel install) - skipping git hooks setup'",
     "prettier": "prettier --write .",

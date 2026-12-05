@@ -30,7 +30,12 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  getAutoPrioritizedJobs,
+  saveFailedJobs,
+} from '../orchestrators/auto-prioritize.mjs';
 import { runParallel } from '../orchestrators/script-orchestrator.mjs';
+import { prioritizeJobs } from '../orchestrators/script-plan-scheduler.mjs';
 import { createLogger } from './logger.mjs';
 import { planFileChecks } from './pre-push-file-checks.mjs';
 import { repoGates } from './pre-push-gates.mjs';
@@ -157,6 +162,7 @@ function reportJobResult(r) {
 async function main() {
   const files = changedFiles();
   const tree = createCommittedWorktree();
+  const failedLogPath = path.join(ROOT, '.pre-push-failed.log');
   try {
     const jobs = planJobs(files, tree);
     log.info(
@@ -164,11 +170,29 @@ async function main() {
         `against committed tree ${tree} ` +
         `(heavy gates deferred to CI verify-all)`,
     );
-    const { results, failed } = await runParallel(jobs, {
+
+    // Auto-prioritize previously failed jobs
+    const autoPrioritized = getAutoPrioritizedJobs(jobs, failedLogPath);
+    const prioritizedJobs =
+      autoPrioritized.length > 0 ? prioritizeJobs(jobs, autoPrioritized) : jobs;
+
+    if (autoPrioritized.length > 0) {
+      log.info(`Auto-prioritized jobs: ${autoPrioritized.join(', ')}`);
+    }
+
+    const { results, failed, failedJobs } = await runParallel(prioritizedJobs, {
       keepGoing: true,
       run: runJob,
       onStart: (job) => log.info(`> ${formatJobLabel(job)}`),
     });
+
+    // Save failed jobs for auto-prioritization
+    if (failedJobs.length > 0) {
+      saveFailedJobs(failedLogPath, failedJobs);
+    } else {
+      saveFailedJobs(failedLogPath, []);
+    }
+
     results.sort((a, b) =>
       formatJobLabel(a.job).localeCompare(formatJobLabel(b.job)),
     );

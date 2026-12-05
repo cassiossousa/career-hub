@@ -5,7 +5,7 @@ const ALL_STEP_LIST =
   'check-translation-usage check-scripts ' +
   'check-coverage|--|--runInBand check-coverage|--workspace|@career-hub/ui ' +
   'check-coverage|--workspace|@career-hub/i18n check-coverage|--workspace|almost-apply ' +
-  'check-diff-coverage build check-bundle-budget check-dead-code check-react-bundle-size ' +
+  'build check-bundle-budget check-dead-code check-react-bundle-size ' +
   'check-architecture check-duplicate-code check-dependency-versions check-vocabulary check-lint-suppressions check-logical-or-chains ' +
   'check-data-literals check-new-code-tests check-ascii check-api-mocks ' +
   'check-mock-contract check-secrets check-supply-chain ' +
@@ -15,7 +15,7 @@ const PUSH_STEP_LIST =
   'check-fast check-prettier check-types check-lint check-case-sensitivity check-tree check-environment-variables ' +
   'check-translation-usage check-api-mocks check-mock-contract check-dead-code check-react-bundle-size ' +
   'check-architecture check-duplicate-code check-dependency-versions check-vocabulary check-lint-suppressions check-logical-or-chains ' +
-  'check-data-literals check-new-code-tests check-ascii check-scripts ' +
+  'check-data-literals check-new-code-tests check-ascii check-scripts check-diff-coverage ' +
   'build check-bundle-budget check-script-orchestration';
 
 function parseSteps(list) {
@@ -24,18 +24,14 @@ function parseSteps(list) {
     return { name, args, id: `${name}|${args.join('|')}` };
   });
   const buildId = steps.find((step) => step.name === 'build')?.id;
-  const coverageIds = steps
-    .filter(
-      (step) => step.name === 'check-scripts' || step.name === 'check-coverage',
-    )
-    .map((step) => step.id);
+  const scriptsId = steps.find((step) => step.name === 'check-scripts')?.id;
   return steps.map((step) => {
-    const dependsOn =
-      step.name === 'check-bundle-budget' && buildId
-        ? [buildId]
-        : step.name === 'check-diff-coverage'
-          ? coverageIds
-          : [];
+    let dependsOn = [];
+    if (step.name === 'check-bundle-budget' && buildId) {
+      dependsOn = [buildId];
+    } else if (step.name === 'check-diff-coverage' && scriptsId) {
+      dependsOn = [scriptsId];
+    }
     return dependsOn.length > 0 ? { ...step, dependsOn } : step;
   });
 }

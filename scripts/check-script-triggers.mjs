@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createLogger } from './logger.mjs';
 import { packageManifestPaths } from './package-manifest-paths.mjs';
 import { repoGates } from './pre-push-gates.mjs';
-import { VERIFY_ALL_STEPS } from './verify-suites.mjs';
+import { VERIFY_ALL_STEPS, VERIFY_PUSH_STEPS } from './verify-suites.mjs';
 
 const log = createLogger('check-script-triggers');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -202,10 +202,11 @@ function prePushScriptPaths(root) {
 
 export function findRepositoryUntriggeredChecks(root = ROOT) {
   const commands = ciCommands(root);
+  const allSteps = [...VERIFY_ALL_STEPS, ...VERIFY_PUSH_STEPS];
   return findUntriggeredChecks(packageChecks(root), {
     ciCommands: commands,
     preCommitCommands: preCommitCommands(root),
-    verifySteps: VERIFY_ALL_STEPS,
+    verifySteps: allSteps,
     prePushScriptPaths: prePushScriptPaths(root),
   });
 }

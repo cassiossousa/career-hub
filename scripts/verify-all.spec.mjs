@@ -144,10 +144,12 @@ test('parallel flags cascade only to scripts that implement nested fan-out', () 
 test('push suite is the verify-push step set', () => {
   assert.equal(VERIFY_SUITES.push, VERIFY_PUSH_STEPS);
   assert.ok(VERIFY_PUSH_STEPS.length < VERIFY_ALL_STEPS.length);
-  assert.ok(
-    VERIFY_PUSH_STEPS.every((s) =>
-      VERIFY_ALL_STEPS.some((a) => a.name === s.name),
-    ),
+  const pushOnly = VERIFY_PUSH_STEPS.filter(
+    (s) => !VERIFY_ALL_STEPS.some((a) => a.name === s.name),
+  );
+  assert.deepEqual(
+    pushOnly.map((s) => s.name),
+    ['check-diff-coverage'],
   );
 });
 
@@ -156,14 +158,15 @@ test('parallel suite marks output-consuming steps with prerequisites', () => {
   const bundle = VERIFY_ALL_STEPS.find(
     (step) => step.name === 'check-bundle-budget',
   );
-  const coverage = VERIFY_ALL_STEPS.find(
+  assert.deepEqual(bundle.dependsOn, [build.id]);
+
+  const pushScripts = VERIFY_PUSH_STEPS.find(
+    (step) => step.name === 'check-scripts',
+  );
+  const pushCoverage = VERIFY_PUSH_STEPS.find(
     (step) => step.name === 'check-diff-coverage',
   );
-  assert.deepEqual(bundle.dependsOn, [build.id]);
-  const coverageInputs = VERIFY_ALL_STEPS.filter(
-    (step) => step.name === 'check-scripts' || step.name === CHECK_COVERAGE,
-  ).map((step) => step.id);
-  assert.deepEqual(coverage.dependsOn, coverageInputs);
+  assert.deepEqual(pushCoverage.dependsOn, [pushScripts.id]);
 });
 
 test('stepLabel renders the npm invocation', () => {

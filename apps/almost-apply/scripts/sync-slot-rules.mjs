@@ -83,7 +83,7 @@ if (args.check) {
   if (!expected.equals(spec)) {
     console.error(`src/fill/rules.json is stale: ${TARGET}`);
     console.error(
-      '\nSlot-rules contract is stale. Run `npm run sync:slot-rules` ' +
+      '\nSlot-rules contract is stale. Run `npm run sync-slot-rules` ' +
         '(source: ' +
         source +
         ') and commit the result.',

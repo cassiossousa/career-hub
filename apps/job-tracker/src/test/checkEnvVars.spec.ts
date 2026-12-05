@@ -41,7 +41,7 @@ function runEnvCheck(root: string) {
   return runNodeScript(SCRIPT, ['--root', root]);
 }
 
-describe('check:env gate', () => {
+describe('check-environment-variables gate', () => {
   const fixtureRoot = tempFixtureDir('env-gate-');
 
   it('passes on the real repo (every read var documented, no stale docs)', () => {

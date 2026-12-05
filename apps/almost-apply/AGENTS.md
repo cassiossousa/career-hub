@@ -24,13 +24,13 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 - **NEVER fill social-profile links.** Instagram/Facebook (and lookalikes) are hard-denied in `matchSlot` (`NEVER_FILL` in `fill/slots.ts`) - the human decides whether to share them. Do not add slot patterns that could resolve them.
 - The Sólides wizard DOM is login-gated - slot matching in `fill/slots.ts` is heuristic and may need tuning against the real wizard. Keep `matchSlot` patterns data-driven (the `SLOT_PATTERNS` table) rather than hardcoding selectors.
 - `browser.storage.session` is trusted-context only - content scripts must route through the background (`aa:get-active-fill` message), never read it directly.
-- API config lives in extension storage, NOT `.env`/`import.meta.env` - `check:env` expects an empty `.env.example`.
+- API config lives in extension storage, NOT `.env`/`import.meta.env` - `check-environment-variables` expects an empty `.env.example`.
 
 ## Gates that matter here
 
 - `tsc -b` project reference from the root solution tsconfig - standalone strict tsconfig (no `.wxt/` dependency; WXT auto-imports like `defineBackground`/`defineContentScript` are imported explicitly from `wxt/utils/*`).
 - ESLint `strictTypeChecked` + all shared rules apply to `apps/almost-apply/src` (entrypoints are outside the typed glob but still get oxlint/biome/prettier).
-- `check:clones` (jscpd) covers `apps/almost-apply/src` - UI shells in `entrypoints/` are exempt by convention (same as app `index.html` elsewhere).
+- `check-duplicate-code` (jscpd) covers `apps/almost-apply/src` - UI shells in `entrypoints/` are exempt by convention (same as app `index.html` elsewhere).
 - knip entry: `entrypoints/**/*.{ts,tsx}` (see `knip.json`).
 - Jest specs exist (`src/**/*.spec.{ts,tsx}`, 232 tests) but there is still no coverage floor, Stryker, or bundle-budget gate; DOM specs use per-file `/** @jest-environment jsdom */` docblocks and share `src/testkit/specHelpers.ts`.
 

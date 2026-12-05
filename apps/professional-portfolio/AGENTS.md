@@ -26,7 +26,7 @@ App-specific rules for the public portfolio. Every rule in the root `AGENTS.md` 
 Baselines are platform-suffixed (`*-win32.png`, `*-linux.png`) because font rasterization differs per OS, and are only valid in the environment that produced them (Playwright docs, Argos CI, and kanabun all enforce this). Rules:
 
 - **Canonical environments:** win32 baselines are generated locally; linux baselines are generated inside `mcr.microsoft.com/playwright:v1.65.1-noble` - the same image the CI `e2e` job runs in. Never commit baselines from any other environment.
-- **Regenerate:** `npm run update:visual-baselines` runs the full ritual - host-platform `--update-snapshots` plus linux regeneration inside the container (`scripts/update-visual-baselines.mjs`; `--local-only` skips the container step). Manually: `npx playwright test visual --update-snapshots` locally for win32; for linux, copy the repo (excluding `node_modules`/`dist`/`.git`) into the container, `npm ci --ignore-scripts`, run `npx playwright test visual --update-snapshots`, and copy `e2e/visual.spec.ts-snapshots/*.png` back.
+- **Regenerate:** `npm run update-visual-baselines` runs the full ritual - host-platform `--update-snapshots` plus linux regeneration inside the container (`scripts/update-visual-baselines.mjs`; `--local-only` skips the container step). Manually: `npx playwright test visual --update-snapshots` locally for win32; for linux, copy the repo (excluding `node_modules`/`dist`/`.git`) into the container, `npm ci --ignore-scripts`, run `npx playwright test visual --update-snapshots`, and copy `e2e/visual.spec.ts-snapshots/*.png` back.
 - **Update ritual:** baseline changes must land in the same PR as the visual change they approve - review the diff images, don't blanket-update. If a PR touches render-affecting files but the regenerated linux baselines come out byte-identical (pixel-neutral refactor), add a `no-visual-change` token to a commit message instead - `check-visual-baseline` accepts it as explicit sign-off.
 - **Scope:** `/projects` is excluded on purpose (GitHub-synced content churns upstream). macOS has no committed baseline and the suite self-skips there.
 
@@ -34,7 +34,7 @@ Prerequisite (one-time per machine): `npx playwright install chromium`. The MemL
 
 ## `audit-deep-runtime` - runtime gate
 
-`npm run audit-deep-runtime --workspace professional-portfolio` (runs `scripts/run-runtime-audit.mjs`) layers checks `verify:all` intentionally excludes (they need a browser and a built bundle), aborting on first failure:
+`npm run audit-deep-runtime --workspace professional-portfolio` (runs `scripts/run-runtime-audit.mjs`) layers checks `verify-all` intentionally excludes (they need a browser and a built bundle), aborting on first failure:
 
 1. `npm run check-architecture --workspace professional-portfolio` - dependency-cruiser boundary/cycle check.
 2. `npx jest apps/professional-portfolio/src/architecture.spec.ts` - feature-isolation and shared-component purity guardrails.

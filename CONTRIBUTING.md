@@ -25,19 +25,19 @@ npm workspaces monorepo:
 
 ```bash
 npm run dev                  # portfolio dev server
-npm run dev:job-tracker      # job tracker dev server
+npm run dev-job-tracker      # job tracker dev server
 npm run test                 # all Jest suites
-npm run test:changed         # only Jest specs related to working-tree changes (dev loop; not a gate)
-npm run test:e2e             # Playwright e2e (both apps)
-npm run verify:all           # full CI-equivalent gate
-npm run audit:deep           # verify:all + browser/memlab/lighthouse runtime checks
+npm run test-changed         # only Jest specs related to working-tree changes (dev loop; not a gate)
+npm run test-end-to-end      # Playwright e2e (both apps)
+npm run verify-all           # full CI-equivalent gate
+npm run audit-deep-runtime   # verify-all + browser/memlab/lighthouse runtime checks
 ```
 
-See `AGENTS.md` for the targeted definition of done - routine changes do not require `verify:all` locally; CI runs it on every push/PR.
+See `AGENTS.md` for the targeted definition of done - routine changes do not require `verify-all` locally; CI runs it on every push/PR.
 
 ### API contract (job-tracker)
 
-The backend (`job-tracker-api`, a sibling repo) owns the API contract. Its committed `openapi.json` is mirrored into `apps/job-tracker/contract/` and compiled to TypeScript types under `src/services/api/generated/`. Clone both repos side by side; after backend API changes run `npm run sync:api-contract --workspace job-tracker` and commit the regenerated artifacts - type drift then fails `tsc` instead of breaking at runtime.
+The backend (`job-tracker-api`, a sibling repo) owns the API contract. Its committed `openapi.json` is mirrored into `apps/job-tracker/contract/` and compiled to TypeScript types under `src/services/api/generated/`. Clone both repos side by side; after backend API changes run `npm run sync-api-contract --workspace job-tracker` and commit the regenerated artifacts - type drift then fails `tsc` instead of breaking at runtime.
 
 ## Commits and PRs
 

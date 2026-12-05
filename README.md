@@ -89,7 +89,7 @@ lives in a separate repository.
 - Component tests with @testing-library
 - Type-safe codebase with TypeScript
 - Linting with ESLint, Oxlint, and Biome
-- `npm run verify:all` runs lint, formatting, type, test, build, dead-code, React-bloat, and architecture checks
+- `npm run verify-all` runs lint, formatting, type, test, build, dead-code, React-bloat, and architecture checks
 - Pre-commit hooks fix and format staged files with Oxlint, Biome, and Prettier.
 - Pre-push hooks run TypeScript, Knip, React-bloat, and architecture checks.
 - Pull-request CI runs incremental Stryker mutation tests on changed source files.
@@ -107,13 +107,13 @@ https://github.com/cassiossousa/career-hub
 ```bash
 npm install
 npm run dev
-npm run dev:job-tracker
+npm run dev-job-tracker
 ```
 
 Portfolio content (documents + GitHub-sourced projects) is fetched from the
 job-tracker-api at runtime, with committed per-locale snapshots under
 `apps/professional-portfolio/src/data/` as the offline fallback. To refresh
-the snapshots, run `npm run export:portfolio-snapshot` (needs the API
+the snapshots, run `npm run export-portfolio-snapshot` (needs the API
 reachable; `--check` verifies freshness).
 
 The Vite dev server proxies `/api` to `http://localhost:8000` by default;

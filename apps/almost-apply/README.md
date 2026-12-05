@@ -33,10 +33,10 @@ fill report) instead of guessing.
 ```bash
 npm install
 # from the monorepo root:
-npm run dev:chrome --workspace almost-apply      # watch mode, auto-opens Chrome
-npm run build:chrome --workspace almost-apply    # production build → .output/chrome-mv3
-npm run zip:chrome --workspace almost-apply      # → .output/almost-apply-<version>-chrome.zip
-# Firefox equivalents: dev:firefox / build:firefox / zip:firefox
+npm run dev-chrome --workspace almost-apply      # watch mode, auto-opens Chrome
+npm run build-chrome --workspace almost-apply    # production build → .output/chrome-mv3
+npm run package-extension-chrome --workspace almost-apply # → .output/almost-apply-<version>-chrome.zip
+# Firefox equivalents: dev-firefox / build-firefox / package-extension-firefox
 ```
 
 **Chrome:** `chrome://extensions` → enable **Developer mode** → **Load
@@ -47,7 +47,7 @@ gecko ID and is ignored; safe to ignore.
 **Firefox:** load `.output/firefox-mv3` (or the zip) via `about:debugging` →
 This Firefox → Load Temporary Add-on.
 
-**Dev mode** (`dev:chrome` / `dev:firefox`) builds to `.output/<browser>-mv3-dev`
+**Dev mode** (`dev-chrome` / `dev-firefox`) builds to `.output/<browser>-mv3-dev`
 and launches a dedicated profile - edits hot-reload, no manual reload needed.
 
 Open the extension's **options page** and set:

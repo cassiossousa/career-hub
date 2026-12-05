@@ -199,6 +199,10 @@ if (
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
   const result = inspectScriptTriggers();
-  (result.passed ? log.info : log.error)(result.message);
+  if (result.passed) {
+    log.info(result.message);
+  } else {
+    log.error(result.message);
+  }
   if (!result.passed) process.exitCode = 1;
 }

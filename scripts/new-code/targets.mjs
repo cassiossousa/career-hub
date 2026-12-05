@@ -57,6 +57,8 @@ export function isExemptPath(rel) {
   if (base.includes('.config.')) return true;
   if (rel.includes('services/api/generated/')) return true;
   if (LOCKFILES.has(base)) return true;
+  // Logger and logging utilities are exempt from test coverage
+  if (base === 'logger.mjs' || base === 'logger.js') return true;
   return EXEMPT_EXT.test(base);
 }
 

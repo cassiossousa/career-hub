@@ -124,7 +124,7 @@ test('plans reject duplicate ids, missing prerequisites, and dependency cycles',
         { id: 'first', name: 'first', dependsOn: ['second'] },
         { id: 'second', name: 'second', dependsOn: ['first'] },
       ],
-      { run },
+      { run: successfulRun },
     ),
     /prerequisite cycle/,
   );

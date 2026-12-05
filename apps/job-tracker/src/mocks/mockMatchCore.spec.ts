@@ -1,26 +1,9 @@
-import type { Job } from '../services/types/job';
 import type { ResumeDocument } from '../services/types/resume';
 import { computeMatch } from './mockMatchCore';
+import { seedJobs } from './seeds/seedJobs';
 
-const mockJob: Job = {
-  id: 1,
-  source: 'other',
-  externalId: '123',
-  url: 'https://example.com/job',
-  title: 'Senior Frontend Engineer',
-  company: 'Acme',
-  location: 'Remote',
-  level: 'senior',
-  area: 'frontend',
-  postedAt: '2024-01-01T00:00:00Z',
-  description: 'Build frontend apps',
-  requirements: [
-    { classification: 'proven', text: 'React experience', weight: 5 },
-    { classification: 'proven', text: 'TypeScript', weight: 3 },
-  ],
-  tags: [],
-  createdAt: '2024-01-01T00:00:00Z',
-};
+const mockJob = seedJobs[0];
+if (!mockJob) throw new Error('No seed jobs');
 
 const mockResume: ResumeDocument = {
   locale: 'en',

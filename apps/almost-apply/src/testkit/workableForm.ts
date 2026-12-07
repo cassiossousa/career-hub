@@ -1,3 +1,6 @@
+import type { ActiveFill } from '../api/activeFill';
+import { makeActiveFill, makeFormField } from './specHelpers';
+
 /**
  * Workable apply-form DOM fixture mirroring the live
  * apply.workable.com/huggingface/j/81B46579FE/apply/ page inspected on
@@ -87,3 +90,35 @@ export const WORKABLE_FORM = `
     <div id="turnstile-container-1" hidden></div>
     <button data-ui="apply-button" type="submit">Submit application</button>
   </form>`;
+
+export const WORKABLE_APPLY_URL =
+  'https://apply.workable.com/huggingface/j/81B46579FE/apply/';
+
+/** ActiveFill both Workable specs share (driver unit + runBoundedFill e2e). */
+export function workableActiveFill(): ActiveFill {
+  return makeActiveFill({
+    runId: 22,
+    provider: 'workable',
+    applyUrl: WORKABLE_APPLY_URL,
+    slots: {
+      first_name: 'Ada',
+      email: 'ada@example.com',
+      phone: '+5511999999999',
+      salary_expectation: '180000',
+    },
+    formFields: [
+      makeFormField({
+        key: 'cover_letter',
+        label: 'Cover letter',
+        kind: 'textarea',
+      }),
+    ],
+    proposedAnswers: {
+      cover_letter: {
+        source: 'resume',
+        confidence: 0.9,
+        value: 'Cover letter body.',
+      },
+    },
+  });
+}

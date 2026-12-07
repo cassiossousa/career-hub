@@ -11,14 +11,12 @@ import {
   defaultSpecFor,
   driverReports,
   installCssEscape,
-  makeActiveFill,
-  makeFormField,
   type ReportMessage,
   resetDriverSpecDom,
   restoreDriverSpecDom,
   siteEntryFor,
 } from '../../testkit/specHelpers';
-import { WORKABLE_FORM } from '../../testkit/workableForm';
+import { WORKABLE_FORM, workableActiveFill } from '../../testkit/workableForm';
 import { runWorkableFill } from './driver';
 
 const CTX = {
@@ -37,36 +35,6 @@ jest.mock('wxt/browser', () => ({
 const { browser: browserMock } = jest.requireMock<BrowserMock>('wxt/browser');
 const sendMessage = browserMock.runtime.sendMessage;
 // jscpd:ignore-end
-
-const APPLY_URL = 'https://apply.workable.com/huggingface/j/81B46579FE/apply/';
-
-function workableFill(): ActiveFill {
-  return makeActiveFill({
-    runId: 22,
-    provider: 'workable',
-    applyUrl: APPLY_URL,
-    slots: {
-      first_name: 'Ada',
-      email: 'ada@example.com',
-      phone: '+5511999999999',
-      salary_expectation: '180000',
-    },
-    formFields: [
-      makeFormField({
-        key: 'cover_letter',
-        label: 'Cover letter',
-        kind: 'textarea',
-      }),
-    ],
-    proposedAnswers: {
-      cover_letter: {
-        source: 'resume',
-        confidence: 0.9,
-        value: 'Cover letter body.',
-      },
-    },
-  });
-}
 
 beforeAll(installCssEscape);
 
@@ -98,7 +66,7 @@ describe('runWorkableFill - real Workable apply form structure', () => {
       .querySelector('[data-ui="apply-button"]')
       ?.addEventListener('click', submitSpy);
 
-    await drive(workableFill());
+    await drive(workableActiveFill());
 
     const sent = driverReports(sendMessage);
     // File inputs, address, hidden combobox backing input, radios,
@@ -128,7 +96,7 @@ describe('runWorkableFill - boundary missing', () => {
         <button type="button">Next</button>
       </form>`;
 
-    await drive(workableFill());
+    await drive(workableActiveFill());
 
     const sent = driverReports(sendMessage);
     expectBlockedFillReport(sent, 'submit boundary not found');

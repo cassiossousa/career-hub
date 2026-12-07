@@ -9,15 +9,12 @@
 import type { ActiveFill } from '../../api/activeFill';
 import {
   installCssEscape,
-  makeActiveFill,
-  makeFormField,
   mockVisibleRects,
   type SentReport,
 } from '../../testkit/specHelpers';
-import { WORKABLE_FORM } from '../../testkit/workableForm';
+import { WORKABLE_FORM, workableActiveFill } from '../../testkit/workableForm';
 
-const APPLY_URL = 'https://apply.workable.com/huggingface/j/81B46579FE/apply/';
-
+// jscpd:ignore-start - per-file jest.mock harness must live in each spec.
 interface SentMessage {
   type: string;
   report?: SentReport;
@@ -27,7 +24,6 @@ const mockSentMessages: SentMessage[] = [];
 const mockStorage = new Map<string, unknown>();
 let mockActiveFill: ActiveFill | null = null;
 
-// jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
 jest.mock('wxt/browser', () => ({
   browser: {
     runtime: {
@@ -63,34 +59,6 @@ function reports(): SentReport[] {
     .map((m) => m.report as SentReport);
 }
 
-function workableFill(): ActiveFill {
-  return makeActiveFill({
-    runId: 22,
-    provider: 'workable',
-    applyUrl: APPLY_URL,
-    slots: {
-      first_name: 'Ada',
-      email: 'ada@example.com',
-      phone: '+5511999999999',
-      salary_expectation: '180000',
-    },
-    formFields: [
-      makeFormField({
-        key: 'cover_letter',
-        label: 'Cover letter',
-        kind: 'textarea',
-      }),
-    ],
-    proposedAnswers: {
-      cover_letter: {
-        source: 'resume',
-        confidence: 0.9,
-        value: 'Cover letter body.',
-      },
-    },
-  });
-}
-
 beforeAll(installCssEscape);
 
 beforeEach(() => {
@@ -115,7 +83,7 @@ describe('runBoundedFill - Workable apply page (end-to-end)', () => {
     document
       .querySelector('[data-ui="apply-button"]')
       ?.addEventListener('click', submitSpy);
-    mockActiveFill = workableFill();
+    mockActiveFill = workableActiveFill();
 
     const run = runBoundedFill();
     await jest.advanceTimersByTimeAsync(5_000);
@@ -159,7 +127,7 @@ describe('runBoundedFill - Workable apply page (end-to-end)', () => {
 
   it('stays inert on the posting page (no /apply suffix)', async () => {
     window.history.pushState({}, '', '/huggingface/j/81B46579FE');
-    mockActiveFill = workableFill();
+    mockActiveFill = workableActiveFill();
 
     await runBoundedFill();
 

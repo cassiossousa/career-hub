@@ -53,6 +53,9 @@ test('long-running verification steps receive the extended timeout', () => {
     timeoutForStep({ name: CHECK_PRETTIER }),
     LONG_RUNNING_JOB_TIMEOUT_MS,
   );
+  assert.ok(
+    timeoutForStep({ name: CHECK_COVERAGE }) > LONG_RUNNING_JOB_TIMEOUT_MS,
+  );
   assert.equal(timeoutForStep({ name: 'check-fast' }), undefined);
 });
 

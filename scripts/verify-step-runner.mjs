@@ -28,6 +28,10 @@ const LONG_RUNNING_SCRIPTS = new Set([
   'check-scripts',
   'check-coverage',
 ]);
+// check-coverage wraps the whole jest coverage plan (portfolio +
+// job-tracker serial suites); the job-tracker suite alone exceeds the
+// generic 10min job timeout, so the step needs its own budget.
+const COVERAGE_STEP_TIMEOUT_MS = 1_800_000;
 
 function supportsNestedFanOut(step) {
   return (
@@ -66,6 +70,7 @@ export function npmInvocation(args, cli = process.env.npm_execpath) {
 }
 
 export function timeoutForStep(step) {
+  if (step.name === 'check-coverage') return COVERAGE_STEP_TIMEOUT_MS;
   return LONG_RUNNING_SCRIPTS.has(step.name)
     ? LONG_RUNNING_JOB_TIMEOUT_MS
     : undefined;

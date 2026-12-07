@@ -33,7 +33,7 @@
       "entry": [
         "entrypoints/**/*.{ts,tsx}",
         "e2e/**/*.ts",
-        "live-workable-check.mjs"
+        "live-board-check.mjs"
       ]
     },
     "eslint": {

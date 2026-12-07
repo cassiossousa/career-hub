@@ -6,31 +6,30 @@
 // orchestration (site resolution -> boundary verify -> driver dispatch
 // -> aa:report) - against the inspected Workable apply DOM. The driver
 // spec covers runWorkableFill in isolation; this proves the whole path.
-import type { ActiveFill } from '../../api/activeFill';
 import {
-  installCssEscape,
-  mockVisibleRects,
-  type SentReport,
-} from '../../testkit/specHelpers';
+  createBoundedFillHarness,
+  driveBoundedFill,
+  expectBoundedFillInert,
+  installBoundedFillLifecycle,
+  type SentMessage,
+} from '../../testkit/boundedFillE2e';
+import {
+  expectFieldValue,
+  expectReportFilledKeys,
+  expectSingleDoneReport,
+} from '../../testkit/fillReportAssertions';
 import { WORKABLE_FORM, workableActiveFill } from '../../testkit/workableForm';
 
-// jscpd:ignore-start - per-file jest.mock harness must live in each spec.
-interface SentMessage {
-  type: string;
-  report?: SentReport;
-}
+const mockHarness = createBoundedFillHarness();
 
-const mockSentMessages: SentMessage[] = [];
-const mockStorage = new Map<string, unknown>();
-let mockActiveFill: ActiveFill | null = null;
-
+// jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
 jest.mock('wxt/browser', () => ({
   browser: {
     runtime: {
       sendMessage: jest.fn((message: SentMessage) => {
-        mockSentMessages.push(message);
+        mockHarness.messages.push(message);
         if (message.type === 'aa:get-active-fill') {
-          return Promise.resolve(mockActiveFill);
+          return Promise.resolve(mockHarness.activeFill);
         }
         return Promise.resolve(undefined);
       }),
@@ -38,43 +37,21 @@ jest.mock('wxt/browser', () => ({
     storage: {
       local: {
         get: jest.fn((key: string) =>
-          Promise.resolve({ [key]: mockStorage.get(key) }),
+          Promise.resolve({ [key]: mockHarness.storage.get(key) }),
         ),
         set: jest.fn((items: Record<string, unknown>) => {
-          for (const [k, v] of Object.entries(items)) mockStorage.set(k, v);
+          for (const [k, v] of Object.entries(items)) {
+            mockHarness.storage.set(k, v);
+          }
           return Promise.resolve();
         }),
       },
     },
   },
 }));
-
 // jscpd:ignore-end
 
-import { runBoundedFill } from '../runBoundedFill';
-
-function reports(): SentReport[] {
-  return mockSentMessages
-    .filter((m) => m.type === 'aa:report')
-    .map((m) => m.report as SentReport);
-}
-
-beforeAll(installCssEscape);
-
-beforeEach(() => {
-  jest.useFakeTimers();
-  jest.clearAllMocks();
-  mockVisibleRects();
-  mockSentMessages.length = 0;
-  mockStorage.clear();
-  mockActiveFill = null;
-  document.body.innerHTML = '';
-});
-
-afterEach(() => {
-  jest.useRealTimers();
-  jest.restoreAllMocks();
-});
+installBoundedFillLifecycle(mockHarness);
 
 describe('runBoundedFill - Workable apply page (end-to-end)', () => {
   it('resolves the site, verifies the boundary, fills, and reports done', async () => {
@@ -83,54 +60,35 @@ describe('runBoundedFill - Workable apply page (end-to-end)', () => {
     document
       .querySelector('[data-ui="apply-button"]')
       ?.addEventListener('click', submitSpy);
-    mockActiveFill = workableActiveFill();
+    mockHarness.activeFill = workableActiveFill();
 
-    const run = runBoundedFill();
-    await jest.advanceTimersByTimeAsync(5_000);
-    await run;
+    const sent = await driveBoundedFill(mockHarness);
 
     // Site resolution + host check + boundary verify + dispatch all ran:
     // exactly one terminal aa:report, done, one page.
-    const sent = reports();
-    expect(sent).toHaveLength(1);
-    expect(sent[0]?.done).toBe(true);
-    expect(sent[0]?.pageCount).toBe(1);
-    expect(sent[0]?.blocker).toBeUndefined();
-
-    const filledKeys = (sent[0]?.filled ?? []).map((f) => f.key);
-    for (const key of [
+    expectSingleDoneReport(sent);
+    expectReportFilledKeys(sent, [
       'firstname',
       'email',
       'input_phone',
       'cover_letter',
       'CA_2',
-    ]) {
-      expect(filledKeys).toContain(key);
-    }
+    ]);
 
-    expect(document.querySelector<HTMLInputElement>('#firstname')?.value).toBe(
-      'Ada',
-    );
-    expect(document.querySelector<HTMLInputElement>('#email')?.value).toBe(
-      'ada@example.com',
-    );
-    expect(
-      document.querySelector<HTMLTextAreaElement>('#cover_letter')?.value,
-    ).toBe('Cover letter body.');
-    expect(
-      document.querySelector<HTMLInputElement>('[name="CA_2"]')?.value,
-    ).toBe('180000');
+    expectFieldValue('#firstname', 'Ada');
+    expectFieldValue('#email', 'ada@example.com');
+    expectFieldValue('#cover_letter', 'Cover letter body.');
+    expectFieldValue('[name="CA_2"]', '180000');
 
     // The type="submit" apply button was never clicked.
     expect(submitSpy).not.toHaveBeenCalled();
   });
 
   it('stays inert on the posting page (no /apply suffix)', async () => {
-    window.history.pushState({}, '', '/huggingface/j/81B46579FE');
-    mockActiveFill = workableActiveFill();
-
-    await runBoundedFill();
-
-    expect(mockSentMessages).toEqual([]);
+    await expectBoundedFillInert(
+      mockHarness,
+      '/huggingface/j/81B46579FE',
+      workableActiveFill(),
+    );
   });
 });

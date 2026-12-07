@@ -65,7 +65,8 @@ step, documented in loop log).
 
 ## Loop log
 
-| Date       | HEAD | Metric before→after | Change                                                     | Outcome    |
-| ---------- | ---- | ------------------- | ---------------------------------------------------------- | ---------- |
-| 2026-12-02 | -    | 1 board (Sólides)   | hill registered; Sólides mocked-wizard spec already exists | registered |
-| 2026-12-07 | -    | 3 boards → 4        | +Workable driver + e2e spec via runBoundedFill             | improved   |
+| Date       | HEAD | Metric before→after     | Change                                                                                                      | Outcome    |
+| ---------- | ---- | ----------------------- | ----------------------------------------------------------------------------------------------------------- | ---------- |
+| 2026-12-02 | -    | 1 board (Sólides)       | hill registered; Sólides mocked-wizard spec already exists                                                  | registered |
+| 2026-12-07 | -    | 3 boards → 4            | +Workable driver + e2e spec via runBoundedFill                                                              | improved   |
+| 2026-12-07 | -    | e2e coverage 1→3 boards | +Greenhouse/Lever runBoundedFill e2e specs + shared harness; live-browser validation on all 3 public boards | improved   |

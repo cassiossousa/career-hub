@@ -1,0 +1,213 @@
+// Live-board smoke check (NOT a committed spec): loads the built chrome-mv3
+// extension, seeds an active fill pointing at a real board apply page,
+// opens it, and reports what the driver did. Never submits - the human
+// invariant is asserted by dumping the submit controls untouched.
+// Usage: node apps/almost-apply/live-board-check.mjs [workable|greenhouse|lever]
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const EXTENSION_DIR = path.join(HERE, '.output', 'chrome-mv3');
+const FIXED = '2026-01-01T00:00:00.000Z';
+
+const field = (key, label, kind = 'text') => ({
+  key,
+  label,
+  kind,
+  required: false,
+  options: [],
+  section: null,
+});
+const answer = (value) => ({ source: 'resume', confidence: 0.9, value });
+
+const BOARDS = {
+  workable: {
+    applyUrl: 'https://apply.workable.com/huggingface/j/81B46579FE/apply/',
+    provider: 'workable',
+    runId: 9001,
+    slots: {
+      first_name: 'E2E',
+      last_name: 'Check',
+      email: 'e2e-check@example.com',
+      phone: '+15550001111',
+      salary_expectation: '1',
+    },
+    formFields: [field('cover_letter', 'Cover letter', 'textarea')],
+    proposedAnswers: {
+      cover_letter: answer('E2E live check - not a real application.'),
+    },
+  },
+  greenhouse: {
+    applyUrl: 'https://job-boards.greenhouse.io/figma/jobs/5426468004',
+    provider: 'greenhouse',
+    runId: 9002,
+    slots: {
+      first_name: 'E2E',
+      last_name: 'Check',
+      email: 'e2e-check@example.com',
+      phone: '+15550001111',
+      location: 'São Paulo',
+      linkedin: 'https://linkedin.com/in/e2e-check',
+      website: 'https://e2e-check.dev',
+    },
+    formFields: [
+      field('why_figma', 'Why do you want to join Figma?', 'textarea'),
+    ],
+    proposedAnswers: {
+      why_figma: answer('E2E live check - not a real application.'),
+    },
+  },
+  lever: {
+    applyUrl:
+      'https://jobs.lever.co/leverdemo31341/44bb4814-7712-4d02-868a-733a5f82e3db/apply',
+    provider: 'lever',
+    runId: 9003,
+    slots: {
+      full_name: 'E2E Check',
+      email: 'e2e-check@example.com',
+      phone: '+15550001111',
+      location: 'São Paulo',
+      linkedin: 'https://linkedin.com/in/e2e-check',
+    },
+    formFields: [
+      field(
+        'cards[079aa22b-4938-4a51-9440-350467201600][field1]',
+        'Why do you want to work at Demo Site?',
+        'textarea',
+      ),
+    ],
+    proposedAnswers: {
+      'cards[079aa22b-4938-4a51-9440-350467201600][field1]': answer(
+        'E2E live check - not a real application.',
+      ),
+    },
+  },
+};
+
+const boardName = process.argv[2] ?? 'workable';
+const board = BOARDS[boardName];
+if (!board) {
+  console.error(
+    `unknown board "${boardName}" - expected one of: ${Object.keys(BOARDS).join(', ')}`,
+  );
+  process.exit(1);
+}
+
+const activeFill = {
+  runId: board.runId,
+  startedAt: FIXED,
+  plan: {
+    applyUrl: board.applyUrl,
+    slots: board.slots,
+    run: {
+      id: board.runId,
+      applicationId: 1,
+      jobId: 2,
+      status: 'awaiting_fill',
+      provider: board.provider,
+      attempt: 1,
+      formFields: board.formFields,
+      proposedAnswers: board.proposedAnswers,
+      result: null,
+      artifacts: {},
+      error: null,
+      createdAt: FIXED,
+      updatedAt: FIXED,
+      submittedAt: null,
+    },
+  },
+};
+
+const userDataDir = mkdtempSync(path.join(tmpdir(), 'aa-live-'));
+const context = await chromium.launchPersistentContext(userDataDir, {
+  channel: 'chromium',
+  headless: false,
+  args: [
+    `--disable-extensions-except=${EXTENSION_DIR}`,
+    `--load-extension=${EXTENSION_DIR}`,
+  ],
+});
+
+try {
+  let worker = context.serviceWorkers()[0];
+  if (!worker) worker = await context.waitForEvent('serviceworker');
+  await worker.evaluate((fill) => {
+    return self.chrome.storage.session.set({
+      'almostApply.activeFill': fill,
+    });
+  }, activeFill);
+  console.log(`seeded activeFill for ${board.applyUrl}`);
+
+  const page = await context.newPage();
+  page.on('console', (m) => {
+    if (m.type() === 'error') console.log('[page error]', m.text());
+  });
+  await page.goto(board.applyUrl, { waitUntil: 'domcontentloaded' });
+
+  // SPAs render the form async; give it time, then let the driver's
+  // settle + fill run.
+  await page
+    .waitForSelector('form', { timeout: 30_000 })
+    .catch(() => console.log('WARN: no <form> appeared'));
+  await page.waitForTimeout(8_000);
+
+  const state = await page.evaluate(() => ({
+    url: location.href,
+    buttons: Array.from(
+      document.querySelectorAll('button, input[type="submit"]'),
+    ).map((b) => ({
+      type: b.getAttribute('type'),
+      text: (b.textContent ?? b.getAttribute('value') ?? '')
+        .trim()
+        .slice(0, 60),
+    })),
+  }));
+  console.log('url:', state.url);
+  console.log('buttons:', JSON.stringify(state.buttons));
+
+  const allFields = await page.evaluate(() => {
+    return Array.from(
+      document.querySelectorAll('input, textarea, select, [role="combobox"]'),
+    )
+      .filter((el) => el.type !== 'hidden')
+      .map((el) => {
+        const lb = el.getAttribute('aria-labelledby');
+        const label = lb
+          ? lb
+              .split(/\s+/)
+              .map((id) => document.getElementById(id)?.textContent ?? '')
+              .join(' ')
+              .trim()
+          : (el.getAttribute('aria-label') ??
+            el.getAttribute('name') ??
+            el.id ??
+            '');
+        return {
+          name: el.getAttribute('name') ?? el.id,
+          type: el.type ?? el.getAttribute('role'),
+          label: label.slice(0, 60),
+          value: (el.value ?? '').slice(0, 60),
+          checked: el.checked ?? null,
+        };
+      });
+  });
+  console.log('all fields:', JSON.stringify(allFields, null, 1));
+
+  const filled = allFields.filter(
+    (f) =>
+      f.value.length > 0 &&
+      f.type !== 'file' &&
+      (f.type !== 'radio' && f.type !== 'checkbox' ? true : f.checked),
+  );
+  console.log(`fields with values: ${filled.length}`);
+  console.log(
+    'filled:',
+    filled.map((f) => `${f.name}="${f.value}"`).join(', '),
+  );
+} finally {
+  await context.close();
+  rmSync(userDataDir, { recursive: true, force: true });
+}

@@ -35,6 +35,25 @@ export function expectDoneFillReport(
   }
 }
 
+/** Asserts exactly one terminal done report (runBoundedFill e2e path). */
+export function expectSingleDoneReport(sent: SentReport[]): void {
+  expect(sent).toHaveLength(1);
+  expect(sent[0]?.done).toBe(true);
+  expect(sent[0]?.pageCount).toBe(1);
+  expect(sent[0]?.blocker).toBeUndefined();
+}
+
+/** Asserts the first report's filled keys contain every expected key. */
+export function expectReportFilledKeys(
+  sent: SentReport[],
+  expectedFilled: readonly string[],
+): void {
+  const filled = (sent[0]?.filled ?? []).map((f) => f.key);
+  for (const key of expectedFilled) {
+    expect(filled).toContain(key);
+  }
+}
+
 /** Asserts a single blocked report whose blocker mentions `blockerPart`. */
 export function expectBlockedFillReport(
   sent: SentReport[],

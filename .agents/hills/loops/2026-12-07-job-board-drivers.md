@@ -54,17 +54,68 @@ at the live apply URL, real `apply.workable.com` page - no mocks:
   checkbox, radios/combobox.
 - `<button data-ui="apply-button">Submit application</button>` present
   and never clicked; nothing submitted.
-- Manual tool: `apps/almost-apply/live-workable-check.mjs` (headed
+- Manual tool: `apps/almost-apply/live-board-check.mjs` (headed
   Chromium + `.output/chrome-mv3`, seeds storage.session, dumps field
-  state). Reusable pattern for future board validations.
+  state; `workable|greenhouse|lever` arg). Reusable pattern for future
+  board validations.
+
+## Iteration 2 - coverage gap closure (same day)
+
+User audit found only Workable had the required `runBoundedFill` e2e
+spec; Greenhouse and Lever had driver-level specs only. Closed the gap:
+
+- New `src/testkit/boundedFillE2e.ts` harness
+  (`createBoundedFillHarness` / `installBoundedFillLifecycle` /
+  `driveBoundedFill` / `expectBoundedFillInert`) - the per-file
+  `jest.mock('wxt/browser')` factory stays in each spec (hoisted),
+  everything else shared. `expectSingleDoneReport` +
+  `expectReportFilledKeys` added to `fillReportAssertions.ts`.
+- `greenhouse/e2e.spec.ts` + `lever/e2e.spec.ts` added; all three board
+  e2e specs now drive `runBoundedFill` on their inspected DOM fixtures
+  (extracted to `testkit/greenhouseForm.ts` / `testkit/leverForm.ts`,
+  shared with the driver specs via `greenhouseActiveFill()` /
+  `leverActiveFill()`).
+- `live-workable-check.mjs` generalized to `live-board-check.mjs
+[workable|greenhouse|lever]` (knip entry updated).
+
+### Live-browser validation, Greenhouse
+
+Real `job-boards.greenhouse.io/figma/jobs/5426468004`, built extension:
+
+- Filled: `first_name`, `last_name`, `email`, `phone` (intl-tel-input
+  mask), LinkedIn + Other Website custom questions, "Why Figma" answer,
+  and "Preferred First Name" via the `first_name` slot.
+- Untouched: resume upload, country, `candidate-location` (Google
+  Places autocomplete - see gap below), EEO/demographic selects,
+  recaptcha textarea, Greenhouse's own "Autofill my application" button.
+- `Submit application` (`type="submit"`) present, never clicked.
+- **Gap:** `candidate-location` ("Location (City)*") stayed empty on the
+  live page although the fixture expects it filled - likely the Places
+  widget clears/rejects programmatic values. Driver-level spec still
+  passes; live behavior needs a follow-up look (maybe fill the backing
+  input or skip widget-bound fields honestly).
+
+### Live-browser validation, Lever
+
+Real `jobs.lever.co/leverdemo31341/.../apply`, built extension:
+
+- Filled: `name`, `email`, `phone`, `location`, `urls[LinkedIn]`.
+- The fixture's "Why Demo Site" textarea key does not exist on the live
+  posting (its custom questions render as radio/checkbox `cards[]`
+  groups) - correctly reported missed, nothing fabricated.
+- EEO selects, org, marketing consent, resume untouched; `#btn-submit`
+  (JS-handled `type="button"`) present, never clicked.
 
 ## Verification
 
-- `npm run check-test --workspace almost-apply` - 28 suites / 241 tests green
+- `npm run check-test --workspace almost-apply` - 30 suites / 245 tests green
 - `npm run check-types --workspace almost-apply` - clean
-- Live browser run on the real Workable apply page - see above
+- `npm run check-duplicate-code` - 0 clones
+- Live browser runs on real Workable + Greenhouse + Lever pages - see above
 
 ## Commits
 
-- feat commit (this loop): Workable board driver + specs + docs
-- this file + hill/index/skill updates: bookkeeping commit
+- feat commit (loop iteration 1): Workable board driver + specs + docs
+- bookkeeping commit: loop doc + hill/index/skill updates
+- this iteration: greenhouse/lever e2e specs + shared harness +
+  live-board-check.mjs + loop doc update

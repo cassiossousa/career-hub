@@ -1,6 +1,7 @@
 /** @jest-environment jsdom */
 // jscpd:ignore-start - spec boilerplate (imports, jest.mock) must live in each spec file.
 import type { ActiveFill } from '../../api/activeFill';
+import { filledKeys } from '../../testkit/fillReportAssertions';
 import {
   type BrowserMock,
   defaultSpecFor,
@@ -40,10 +41,6 @@ function fillFor(
     applyUrl: APPLY_URL,
     ...overrides,
   });
-}
-
-function filledKeys(sent: SentReport[]): string[] {
-  return sent.flatMap((r) => (r.filled ?? []).map((f) => f.key));
 }
 
 function missedLabels(sent: SentReport[]): string[] {

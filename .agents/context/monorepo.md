@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ docs/ .agents/ .devin/
-last-reviewed: 27a8d4a82215bbc9c9b00c74b965a53349115d93
+last-reviewed: b607f850f1a0b2927dacc5c97ecdd637fd7dd366
 ---
 
 # Monorepo root
@@ -47,7 +47,7 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 
 ## Agent tooling (.agents/, .devin/)
 
-- Skills: `.agents/skills/<name>/SKILL.md` (only place skills may live). Current: `clean-frontend-change`, `test-falsification`, `ui-ux-guidelines`, `multi-part-change` (mirrored byte-identically in job-tracker-api - edit both copies together), `hub-context-scout`, `hill-climb` (one measure→improve→record loop per hill in `.agents/hills/`), plus four GitHub-writing skills (`pr-description-writing`, `pr-thread-replies`, `pr-review-lens`, `code-comment-style`) - the writing skills and the `pr-writer` subagent are ALSO mirrored byte-identically in job-tracker-api's `.agents/` and govern GitHub-facing prose only; nothing they produce is published without explicit user approval. `pr-thread-replies` needs `template.html` colocated next to its SKILL.md.
+- Skills: `.agents/skills/<name>/SKILL.md` (only place skills may live). Current: `clean-frontend-change`, `test-falsification`, `ui-ux-guidelines`, `multi-part-change` (mirrored byte-identically in job-tracker-api - edit both copies together), `hub-context-scout` (renamed from `context-scout` in `9c3cb9f`), `hill-climb` (one measure→improve→record loop per hill in `.agents/hills/`), plus four GitHub-writing skills (`pr-description-writing`, `pr-thread-replies`, `pr-review-lens`, `code-comment-style`) - the writing skills and the `pr-writer` subagent are ALSO mirrored byte-identically in job-tracker-api's `.agents/` and govern GitHub-facing prose only; nothing they produce is published without explicit user approval. `pr-thread-replies` needs `template.html` colocated next to its SKILL.md.
 - Subagent profiles: `.agents/agents/<name>.md`; `name:` frontmatter sets the profile id (files may be uppercase, e.g. `SCOUT.md` → id `scout`).
 - Context store: `.agents/context/` - see `index.md`. `.runtime/` inside it is gitignored session state.
 - Hills registry: `.agents/hills/` - agent/human-maintained metrics registry (baselines, fitness commands, loop logs in `loops/`); the scout NEVER writes there. Mirrored in job-tracker-api's own `.agents/hills/`. Loop-2 pruned the pure gate-echo hills (bundle-budget, ts-strictness, clones, dead-code, api-contract, lighthouse) and added `job-board-drivers` (one new validated board driver per loop). The `hill-climb` skill requires `npm run verify-all` after a full no-slug run and `verify-push` minimum for single-hill runs.

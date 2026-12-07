@@ -1,6 +1,11 @@
 import type { Linter } from 'eslint';
 import plugin from './index';
 
+function recommendedConfigs(): Linter.Config[] {
+  const recommended = plugin.configs?.recommended;
+  return Array.isArray(recommended) ? (recommended as Linter.Config[]) : [];
+}
+
 // eslint-plugin-env-example ships ESM-only; jest runs CJS, so stub it -
 // the spec asserts wiring shape, not the plugin's internals.
 jest.mock('eslint-plugin-env-example', () => ({
@@ -16,9 +21,7 @@ describe('@career-hub/eslint-plugin', () => {
   });
 
   it('ships a recommended config that enables every rule it exports', () => {
-    const recommended = plugin.configs?.recommended as
-      Linter.Config[] | undefined;
-    const localRules = recommended?.find(
+    const localRules = recommendedConfigs().find(
       (c) => c.name === '@career-hub/eslint-plugin/local-rules',
     );
     expect(localRules?.plugins?.['career-hub']).toBeDefined();
@@ -32,9 +35,7 @@ describe('@career-hub/eslint-plugin', () => {
   });
 
   it('bundles the env-example wiring scoped to app sources', () => {
-    const recommended = plugin.configs?.recommended as
-      Linter.Config[] | undefined;
-    const envExample = recommended?.find(
+    const envExample = recommendedConfigs().find(
       (c) => c.name === '@career-hub/eslint-plugin/env-example',
     );
     expect(envExample?.plugins?.['env-example']).toBeDefined();

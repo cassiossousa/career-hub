@@ -1,7 +1,7 @@
 ---
 area: job-tracker-app
 paths: apps/job-tracker/
-last-reviewed: cd6727718f658208ea93c1a08cd0f737518c2dc9
+last-reviewed: 24034873294136660feebdf1bd7a3a2a20a1d602
 ---
 
 # apps/job-tracker
@@ -29,7 +29,7 @@ Personal job-application tracker SPA: applications pipeline (saved → applied �
 ## Gates that bite here
 
 - **`check-api-mocks`** (in `verify-all`): every `apiClient.<method>(<url>)` call site needs a matching MSW handler in `src/mocks/`; dynamic URLs fail. Adding an API call = handler + `data.ts` fixture.
-- **Contract sync:** backend API changes → `npm run sync:api-contract --workspace job-tracker` → commit regenerated `contract/openapi.json` + `src/services/api/generated/openapi.ts`. `check:api-contract` verifies freshness (needs sibling checkout or `--from`). Per `multi-part-change`: backend lands first, then sync, then frontend. Enum additions need i18n labels too - `ApplyAnswerSource.TEMPLATE` (deterministic cover-letter draft when no LLM is configured) landed with en/pt-BR `sourceLabels.template`; any new contract enum value must get the same treatment or the review UI renders it raw.
+- **Contract sync:** backend API changes → `npm run sync:api-contract --workspace job-tracker` → commit regenerated `contract/openapi.json` + `src/services/api/generated/openapi.ts`. `check:api-contract` verifies freshness (needs sibling checkout or `--from`). Per `multi-part-change`: backend lands first, then sync, then frontend. Enum additions need i18n labels too - `ApplyAnswerSource.TEMPLATE` (deterministic cover-letter draft when no LLM is configured) landed with en/pt-BR `sourceLabels.template`; any new contract enum value must get the same treatment or the review UI renders it raw. Committed in `2403487`: tag slug pattern validation added to the contract - `tags` arrays across jobs/applications/skills now enforce `maxLength: 40`, `minLength: 1`, and `pattern: "^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$"` (alphanumeric with hyphens, kebab-case); `Skill.category` also carries the same pattern with `maxLength: 50`.
 - **Jest-level a11y:** `@career-hub/ui/testkit`'s `expectNoA11yViolations` (axe-core, WCAG 2.x A/AA tags, `color-contrast` disabled under jsdom) is applied to FilterBar/ManualJobForm/ApplicationTable specs - it caught real bugs (MUI `Select` label wiring needed `useId` + `labelId`). e2e axe remains the authoritative contrast check.
 - `src/test/` also hosts falsification specs for ROOT `scripts/*.mjs` gates (checkSupplyChain/etc.) via `scriptGate.ts` helpers - see `monorepo.md`. `checkContent.spec.ts` was deleted in `276d5e2` when the MDX content pipeline moved to the API-driven portfolio snapshot - don't resurrect content-gate specs here. `checkVocab.spec.ts` renamed to `checkVocabulary.spec.ts` to match the gate script rename.
 - Contract resynced in `276d5e2` for the public portfolio surface: `GET /api/portfolio/site`, `GET /api/portfolio/languages`, `GET /api/github/projects` - consumed by `apps/professional-portfolio`, not this app; MSW has no handlers for them (they're public, unauthenticated endpoints).

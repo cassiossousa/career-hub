@@ -25,7 +25,7 @@ test('Stop blocks once per prompt when flag is set and work is pushed', () => {
     });
     const out = parseStdout(first.stdout);
     assert.equal(out.decision, 'block');
-    assert.match(out.reason, /context-scout/);
+    assert.match(out.reason, /hub-context-scout/);
 
     // second stop attempt for the same prompt is allowed through
     const second = runHook(dir, {
@@ -84,7 +84,7 @@ test('Stop stays silent until changes are committed and pushed', () => {
     gitCmd(dir, ['push']);
     const out = parseStdout(stop('p1'));
     assert.equal(out.decision, 'block');
-    assert.match(out.reason, /context-scout/);
+    assert.match(out.reason, /hub-context-scout/);
   } finally {
     cleanupGitProject(dir, originParent);
   }

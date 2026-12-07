@@ -16,6 +16,6 @@ npm workspaces monorepo for a personal career presence: a public portfolio SPA, 
 ## Protocol
 
 - Before editing an area, read its file here - it captures product purpose, architecture, invariants, and pitfalls that the AGENTS.md rules don't.
-- After meaningful changes, run `/context-scout` (scout subagent, `.agents/agents/SCOUT.md`) or let the stop-hook nudge handle it. The scout may only write under `.agents/context/`.
+- After meaningful changes, run `/hub-context-scout` (scout subagent, `.agents/agents/SCOUT.md`) or let the stop-hook nudge handle it. The scout may only write under `.agents/context/`.
 - These files orient; they never replace `AGENTS.md` rules, `.agents/skills/`, or `docs/` audits. No secrets or env values belong here.
 - `.agents/hills/` is the agent-maintained metrics registry (climbable hills, baselines, loop logs) - a companion to this store, NOT scout-owned; the `hill-climb` skill writes it.

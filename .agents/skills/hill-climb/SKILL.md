@@ -82,7 +82,7 @@ YYYY-MM-DD-<slug>.md` with per-hill metric before→after, commit SHAs,
 3. Report a ≤15-line summary table: hill → metric before→after → outcome
    (`improved` / `at-ceiling` / `attempt-failed` / `needs-env`).
 4. If meaningful architecture/product behavior changed, note that
-   `/context-scout` should run - the scout owns `.agents/context/` and
+   `/hub-context-scout` should run - the scout owns `.agents/context/` and
    cannot touch `.agents/hills/`.
 
 ## Hard stops

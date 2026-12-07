@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ docs/ .agents/ .devin/
-last-reviewed: 349ae15538e92e2975f8920df451968659511741
+last-reviewed: 27a8d4a82215bbc9c9b00c74b965a53349115d93
 ---
 
 # Monorepo root
@@ -35,7 +35,7 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 - WXT generates `apps/almost-apply/.wxt/` and `.output/` - gitignored and covered by root `.prettierignore` (`**/.wxt/`, `**/.output/`) plus ESLint ignores; knip entry is `entrypoints/**`.
 - Every closed string vocabulary has ONE canonical `as const` array (`check-vocabulary`, AST-based, renamed from `check-vocab`) - unions, zod enums, option lists, i18n Records all derive from it.
 - Raw `localStorage`/`sessionStorage` is banned outside each app's `src/app/storage.ts` (ESLint `no-restricted-syntax`).
-- ESLint runs on v10 (`eslint@10.15.0`): `eslint-plugin-jsx-a11y` still caps its `eslint` peer at `^9` upstream, so root `package.json` `overrides` pins it to `$eslint`. Do not drop that override - peer resolution breaks; re-verify lint after plugin upgrades.
+- ESLint runs on v10 (`eslint@10.15.0`): `eslint-plugin-jsx-a11y` still caps its `eslint` peer at `^9` upstream, so root `package.json` `overrides` pins it to `$eslint`. Do not drop that override - peer resolution breaks; re-verify lint after plugin upgrades. The `eslint/` workspace (flat-config rules, custom `@career-hub/eslint-plugin`) is now covered in the `check-workspace-install.spec.mjs` clean-copy fixture (committed in `27a8d4a`) - it mirrors the real tree and asserts the workspace copies without `node_modules`/`dist`.
 - External data (`fetch().json()`, frontmatter) must be narrowed with runtime type guards - never `as` casts.
 - The `eslint-plugin-playwright` block in `eslint.config.ts` sets `playwright/expect-expect` with an explicit `assertFunctionNames` list (`expectMainLandmarks`, `expectNoHorizontalOverflow`, `expectSkipLinkFocusesMain`, `expectDashboard`) plus `playwright/no-skipped-test` as warn with `allowConditional.skip` (committed in `f22cc99`, for platform-gated visual baselines) - custom e2e assertion helpers must be registered there or specs fail lint.
 
@@ -47,7 +47,7 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 
 ## Agent tooling (.agents/, .devin/)
 
-- Skills: `.agents/skills/<name>/SKILL.md` (only place skills may live). Current: `clean-frontend-change`, `test-falsification`, `ui-ux-guidelines`, `multi-part-change` (mirrored byte-identically in job-tracker-api - edit both copies together), `context-scout`, `hill-climb` (one measure→improve→record loop per hill in `.agents/hills/`), plus four GitHub-writing skills (`pr-description-writing`, `pr-thread-replies`, `pr-review-lens`, `code-comment-style`) - the writing skills and the `pr-writer` subagent are ALSO mirrored byte-identically in job-tracker-api's `.agents/` and govern GitHub-facing prose only; nothing they produce is published without explicit user approval. `pr-thread-replies` needs `template.html` colocated next to its SKILL.md.
+- Skills: `.agents/skills/<name>/SKILL.md` (only place skills may live). Current: `clean-frontend-change`, `test-falsification`, `ui-ux-guidelines`, `multi-part-change` (mirrored byte-identically in job-tracker-api - edit both copies together), `hub-context-scout`, `hill-climb` (one measure→improve→record loop per hill in `.agents/hills/`), plus four GitHub-writing skills (`pr-description-writing`, `pr-thread-replies`, `pr-review-lens`, `code-comment-style`) - the writing skills and the `pr-writer` subagent are ALSO mirrored byte-identically in job-tracker-api's `.agents/` and govern GitHub-facing prose only; nothing they produce is published without explicit user approval. `pr-thread-replies` needs `template.html` colocated next to its SKILL.md.
 - Subagent profiles: `.agents/agents/<name>.md`; `name:` frontmatter sets the profile id (files may be uppercase, e.g. `SCOUT.md` → id `scout`).
 - Context store: `.agents/context/` - see `index.md`. `.runtime/` inside it is gitignored session state.
 - Hills registry: `.agents/hills/` - agent/human-maintained metrics registry (baselines, fitness commands, loop logs in `loops/`); the scout NEVER writes there. Mirrored in job-tracker-api's own `.agents/hills/`. Loop-2 pruned the pure gate-echo hills (bundle-budget, ts-strictness, clones, dead-code, api-contract, lighthouse) and added `job-board-drivers` (one new validated board driver per loop). The `hill-climb` skill requires `npm run verify-all` after a full no-slug run and `verify-push` minimum for single-hill runs.

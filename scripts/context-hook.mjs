@@ -128,7 +128,7 @@ function handleInject(event) {
     `Freshness (HEAD vs last scout review${maxBehind > 0 ? ` - ${maxBehind} commit(s) behind` : ''}):`,
     ...rows,
     '',
-    'Protocol: read the relevant area file under .agents/context/ before editing that area. The scout refreshes these files - run /context-scout after meaningful changes.',
+    'Protocol: read the relevant area file under .agents/context/ before editing that area. The scout refreshes these files - run /hub-context-scout after meaningful changes.',
   ].join('\n');
   emit({
     hookSpecificOutput: { hookEventName: event, additionalContext: context },
@@ -196,7 +196,7 @@ function handleStop(payload) {
   emit({
     decision: 'block',
     reason:
-      'Code changed this session but .agents/context/ has not been scouted. Invoke the /context-scout skill (runs the scout subagent) to refresh project context before stopping. If the changes are trivial, the scout may clear the flag without content edits.',
+      'Code changed this session but .agents/context/ has not been scouted. Invoke the /hub-context-scout skill (runs the scout subagent) to refresh project context before stopping. If the changes are trivial, the scout may clear the flag without content edits.',
   });
 }
 

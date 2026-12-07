@@ -8,7 +8,7 @@ import {
   TITLE_FRONTEND_DEVELOPER,
 } from './seedShared';
 
-export const seedJobsBatch1: Job[] = [
+export const seedJobsCore: Job[] = [
   jobSeed({
     id: 1,
     source: 'gupy',

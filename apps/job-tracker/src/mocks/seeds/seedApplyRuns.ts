@@ -1,11 +1,11 @@
 import type { ApplyRun } from '../../services/types/applyRun';
-import { seedApplyRunsBatch1 } from './applyRunsBatch1';
-import { seedApplyRunsBatch2 } from './applyRunsBatch2';
+import { seedApplyRunsAutofill } from './applyRunsAutofill';
+import { seedApplyRunsReview } from './applyRunsReview';
 import { CONTENT_TYPE_TEXT_PLAIN } from './seedShared';
 
 export const seedApplyRuns: ApplyRun[] = [
-  ...seedApplyRunsBatch1,
-  ...seedApplyRunsBatch2,
+  ...seedApplyRunsReview,
+  ...seedApplyRunsAutofill,
 ];
 
 export const seedApplyArtifacts: Record<

@@ -5,7 +5,7 @@ import {
   TITLE_FRONTEND_DEVELOPER,
 } from './seedShared';
 
-export const seedJobsBatch2: Job[] = [
+export const seedJobsAggregated: Job[] = [
   jobSeed({
     id: 8,
     source: 'empregos_com_br',

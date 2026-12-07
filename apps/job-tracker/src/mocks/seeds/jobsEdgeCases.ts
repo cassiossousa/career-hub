@@ -8,7 +8,7 @@ import {
   TITLE_SENIOR_FRONTEND_ENGINEER,
 } from './seedShared';
 
-export const seedJobsBatch3: Job[] = [
+export const seedJobsEdgeCases: Job[] = [
   jobSeed({
     id: 15,
     source: 'other',

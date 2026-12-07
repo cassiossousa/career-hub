@@ -8,7 +8,7 @@ import {
   RESUME_SECTION_PERSONAL_PT,
 } from './seedShared';
 
-export const seedApplyRunsBatch2: ApplyRun[] = [
+export const seedApplyRunsAutofill: ApplyRun[] = [
   {
     id: 4,
     applicationId: 11,

@@ -20,6 +20,29 @@ export const RESUME_SECTION_PERSONAL = 'Personal information';
 export const RESUME_SECTION_PERSONAL_PT = 'Dados pessoais';
 export const RESUME_SECTION_EQUAL_OPPORTUNITY = 'Equal opportunity';
 
+type JobSeedInput = Omit<
+  Job,
+  'postedAt' | 'lastSeenAt' | 'createdAt' | 'closedAt' | 'tags'
+> & {
+  postedDays: number;
+  seenDays: number;
+};
+
+/** Job fixture with derived fields: timestamps come from day offsets,
+ * createdAt mirrors postedAt, and every seed job starts open/untagged. */
+export function jobSeed(input: JobSeedInput): Job {
+  const { postedDays, seenDays, ...rest } = input;
+  const postedAt = daysAgo(postedDays);
+  return {
+    ...rest,
+    postedAt,
+    lastSeenAt: daysAgo(seenDays),
+    createdAt: postedAt,
+    closedAt: null,
+    tags: [],
+  };
+}
+
 const or = <T>(value: T | null | undefined, fallback: T): T =>
   value ?? fallback;
 

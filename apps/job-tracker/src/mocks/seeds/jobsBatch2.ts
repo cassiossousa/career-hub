@@ -1,12 +1,12 @@
 import type { Job } from '../../services/types/job';
 import {
   COMPANY_VETTA_BANK,
-  daysAgo,
+  jobSeed,
   TITLE_FRONTEND_DEVELOPER,
 } from './seedShared';
 
 export const seedJobsBatch2: Job[] = [
-  {
+  jobSeed({
     id: 8,
     source: 'empregos_com_br',
     externalId: 'emp-8008',
@@ -22,18 +22,15 @@ export const seedJobsBatch2: Job[] = [
     salaryMin: 6000,
     salaryMax: 9000,
     currency: 'BRL',
-    postedAt: daysAgo(7),
-    lastSeenAt: daysAgo(2),
+    postedDays: 7,
+    seenDays: 2,
     requirements: [
       { text: 'Cypress', classification: 'partial', weight: 7 },
       { text: 'JavaScript', classification: 'proven', weight: 6 },
     ],
     filterResult: 'filtered_area',
-    createdAt: daysAgo(7),
-    closedAt: null,
-    tags: [],
-  },
-  {
+  }),
+  jobSeed({
     id: 9,
     source: 'sine_bahia',
     externalId: 'sin-9009',
@@ -49,19 +46,16 @@ export const seedJobsBatch2: Job[] = [
     salaryMin: 9000,
     salaryMax: 14000,
     currency: 'BRL',
-    postedAt: daysAgo(12),
-    lastSeenAt: daysAgo(4),
+    postedDays: 12,
+    seenDays: 4,
     requirements: [
       { text: 'React', classification: 'proven', weight: 8 },
       { text: 'Python', classification: 'partial', weight: 6 },
       { text: 'PostgreSQL', classification: 'equivalent', weight: 6 },
     ],
     filterResult: 'filtered_location',
-    createdAt: daysAgo(12),
-    closedAt: null,
-    tags: [],
-  },
-  {
+  }),
+  jobSeed({
     id: 10,
     source: 'casa_do_trabalhador',
     externalId: 'cdt-1010',
@@ -77,19 +71,16 @@ export const seedJobsBatch2: Job[] = [
     salaryMin: 8000,
     salaryMax: 12000,
     currency: 'BRL',
-    postedAt: daysAgo(20),
-    lastSeenAt: daysAgo(6),
+    postedDays: 20,
+    seenDays: 6,
     requirements: [
       { text: 'SQL', classification: 'partial', weight: 7 },
       { text: 'Python', classification: 'partial', weight: 5 },
       { text: 'Tableau', classification: 'unproven', weight: 6 },
     ],
     filterResult: 'filtered_area',
-    createdAt: daysAgo(20),
-    closedAt: null,
-    tags: [],
-  },
-  {
+  }),
+  jobSeed({
     id: 11,
     source: 'google_jobs',
     externalId: 'gj-1111',
@@ -106,8 +97,8 @@ export const seedJobsBatch2: Job[] = [
     salaryMin: 16000,
     salaryMax: 24000,
     currency: 'BRL',
-    postedAt: daysAgo(1),
-    lastSeenAt: daysAgo(0),
+    postedDays: 1,
+    seenDays: 0,
     requirements: [
       { text: 'Kubernetes', classification: 'partial', weight: 9 },
       { text: 'Docker', classification: 'equivalent', weight: 8 },
@@ -115,11 +106,8 @@ export const seedJobsBatch2: Job[] = [
       { text: 'CI/CD', classification: 'unproven', weight: 6 },
     ],
     filterResult: 'unevaluated',
-    createdAt: daysAgo(1),
-    closedAt: null,
-    tags: [],
-  },
-  {
+  }),
+  jobSeed({
     id: 12,
     source: 'gupy',
     externalId: 'gupy-1212',
@@ -135,19 +123,16 @@ export const seedJobsBatch2: Job[] = [
     salaryMin: 7000,
     salaryMax: 10000,
     currency: 'BRL',
-    postedAt: daysAgo(4),
-    lastSeenAt: daysAgo(1),
+    postedDays: 4,
+    seenDays: 1,
     requirements: [
       { text: 'JavaScript', classification: 'proven', weight: 8 },
       { text: 'CSS', classification: 'proven', weight: 6 },
       { text: 'React', classification: 'proven', weight: 7 },
     ],
     filterResult: 'passed',
-    createdAt: daysAgo(4),
-    closedAt: null,
-    tags: [],
-  },
-  {
+  }),
+  jobSeed({
     id: 13,
     source: 'solides',
     externalId: 'sol-1313',
@@ -163,19 +148,16 @@ export const seedJobsBatch2: Job[] = [
     salaryMin: 28000,
     salaryMax: 40000,
     currency: 'BRL',
-    postedAt: daysAgo(8),
-    lastSeenAt: daysAgo(2),
+    postedDays: 8,
+    seenDays: 2,
     requirements: [
       { text: 'React', classification: 'proven', weight: 9 },
       { text: 'TypeScript', classification: 'proven', weight: 8 },
       { text: 'Leadership', classification: 'partial', weight: 7 },
     ],
     filterResult: 'filtered_level',
-    createdAt: daysAgo(8),
-    closedAt: null,
-    tags: [],
-  },
-  {
+  }),
+  jobSeed({
     id: 14,
     source: 'manual',
     externalId: null,
@@ -191,8 +173,8 @@ export const seedJobsBatch2: Job[] = [
     salaryMin: 17000,
     salaryMax: 23000,
     currency: 'BRL',
-    postedAt: daysAgo(14),
-    lastSeenAt: daysAgo(3),
+    postedDays: 14,
+    seenDays: 3,
     requirements: [
       { text: 'React', classification: 'proven', weight: 8 },
       { text: 'Node.js', classification: 'proven', weight: 7 },
@@ -200,8 +182,5 @@ export const seedJobsBatch2: Job[] = [
       { text: 'PostgreSQL', classification: 'equivalent', weight: 6 },
     ],
     filterResult: 'unevaluated',
-    createdAt: daysAgo(14),
-    closedAt: null,
-    tags: [],
-  },
+  }),
 ];

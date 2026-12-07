@@ -138,7 +138,9 @@ test.describe('almost-apply fill flow', () => {
         'celular',
         'nascimento',
         'linkedin',
-        disabilityId,
+        // Radio/checkbox groups sharing a `name` report once under the
+        // group key, not per option id.
+        'deficiencia',
         'sexo',
         'raca',
         'orientacao',

@@ -18,7 +18,8 @@ import {
   expectReportFilledKeys,
   expectSingleDoneReport,
 } from '../../testkit/fillReportAssertions';
-import { LEVER_FORM, leverActiveFill } from '../../testkit/leverForm';
+import { leverActiveFill } from '../../testkit/leverForm';
+import { LEVER_FORM } from '../../testkit/leverFormDom';
 
 const mockHarness = createBoundedFillHarness();
 

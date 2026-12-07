@@ -1,14 +1,15 @@
 /**
  * Per-kind fill actions for DomField elements: native value setters,
  * checkbox/radio/select matching, contenteditable, and role=combobox
- * dropdowns. Everything dispatches real input/change events so framework
- * listeners observe the write.
+ * dropdowns (in combobox.ts). Everything dispatches real input/change
+ * events so framework listeners observe the write.
  */
 
 import type { FillPermit } from '../boards/boundary';
 import { isFillPermit } from '../boards/boundary';
+import { fillCombobox } from './combobox';
 import type { DomField } from './fields';
-import { isVisible } from './fields';
+import { setNativeValue } from './nativeValue';
 import { normalize } from './normalize';
 
 export const FILL_OUTCOMES = [
@@ -18,28 +19,6 @@ export const FILL_OUTCOMES = [
   'blocked',
 ] as const;
 export type FillOutcome = (typeof FILL_OUTCOMES)[number];
-
-function setNativeValue(
-  element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
-  value: string,
-): void {
-  const proto =
-    element instanceof HTMLInputElement
-      ? HTMLInputElement.prototype
-      : element instanceof HTMLTextAreaElement
-        ? HTMLTextAreaElement.prototype
-        : HTMLSelectElement.prototype;
-  const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set?.bind(
-    element,
-  );
-  if (setter) {
-    setter(value);
-  } else {
-    element.value = value;
-  }
-  element.dispatchEvent(new Event('input', { bubbles: true }));
-  element.dispatchEvent(new Event('change', { bubbles: true }));
-}
 
 function truthy(value: string): boolean {
   return /^(?:yes|y|true|1|sim|correct)/i.test(value.trim());
@@ -106,91 +85,57 @@ function fillPlainText(
   return 'skipped';
 }
 
-const COMBOBOX_SETTLE_MS = 150;
-const COMBOBOX_MAX_TRIES = 20;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-const OPTION_SELECTOR =
-  '[role="option"], [role="listbox"] li, [role="listbox"] [role="option"]';
-
-function optionMatches(option: HTMLElement, wanted: string): boolean {
-  if (!isVisible(option)) return false;
-  const text = normalize(option.textContent);
-  return text === wanted || text.includes(wanted) || wanted.includes(text);
-}
-
-function findMatchingOption(wanted: string): HTMLElement | null {
-  const options = document.querySelectorAll<HTMLElement>(OPTION_SELECTOR);
-  for (const option of options) {
-    if (optionMatches(option, wanted)) return option;
-  }
-  return null;
-}
-
-function mouseClick(el: HTMLElement): void {
-  el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-  el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
-  el.click();
-}
-
-/**
- * Type the wanted value into a combobox's inner text input so async
- * dropdowns (react-select, Google-Places-backed selects) fetch and render
- * matching options. No-op for div-based comboboxes without an input.
- */
-function typeIntoCombobox(el: HTMLElement, value: string): void {
-  const input =
-    el instanceof HTMLInputElement
-      ? el
-      : el.querySelector<HTMLInputElement>('input');
-  if (
-    input &&
-    (input.type === 'text' || input.type === 'search' || input.type === '')
-  ) {
-    setNativeValue(input, value);
-  }
-}
-
-/** Open a role=combobox dropdown and click the option matching `value`. */
-async function fillCombobox(
-  el: HTMLElement,
-  value: string,
-): Promise<'filled' | 'skipped'> {
-  mouseClick(el);
-  typeIntoCombobox(el, value);
-  const wanted = normalize(value);
-  for (let attempt = 0; attempt < COMBOBOX_MAX_TRIES; attempt += 1) {
-    const option = findMatchingOption(wanted);
-    if (option) {
-      mouseClick(option);
-      return 'filled';
-    }
-    await sleep(COMBOBOX_SETTLE_MS);
-  }
-  return 'skipped';
-}
-
 function optionTexts(field: DomField): string[] {
   const el = field.element;
   const value = el instanceof HTMLInputElement ? el.value : '';
   return [value, field.label].map(normalize).filter((t) => t.length > 0);
 }
 
+function optionTextsOverlap(candidate: string, wanted: string): boolean {
+  const isForwardMatch = candidate.includes(wanted);
+  const isReverseMatch = wanted.includes(candidate);
+  return isForwardMatch || isReverseMatch;
+}
+
 /** 'exact' when a candidate equals the wanted text, 'fuzzy' on substring. */
 function optionHit(field: DomField, wanted: string): 'exact' | 'fuzzy' | null {
   const candidates = optionTexts(field);
   if (candidates.some((candidate) => candidate === wanted)) return 'exact';
-  if (
-    candidates.some(
-      (candidate) => candidate.includes(wanted) || wanted.includes(candidate),
-    )
-  ) {
+  if (candidates.some((candidate) => optionTextsOverlap(candidate, wanted))) {
     return 'fuzzy';
   }
   return null;
+}
+
+/** Exact-text matches win; otherwise the first fuzzy match in DOM order. */
+function matchingMembers(members: DomField[], wanted: string): DomField[] {
+  const exact = members.filter((m) => optionHit(m, wanted) === 'exact');
+  if (exact.length > 0) return exact;
+  const fuzzy = members.find((m) => optionHit(m, wanted) === 'fuzzy');
+  return fuzzy ? [fuzzy] : [];
+}
+
+function checkMember(member: DomField, checked: Set<DomField>): void {
+  if (checked.has(member)) return;
+  const el = member.element;
+  if (!(el instanceof HTMLInputElement)) return;
+  el.checked = true;
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  checked.add(member);
+}
+
+function checkMatchingParts(
+  members: DomField[],
+  parts: string[],
+  checked: Set<DomField>,
+): void {
+  for (const part of parts) {
+    const wanted = normalize(part);
+    if (!wanted) continue;
+    for (const member of matchingMembers(members, wanted)) {
+      checkMember(member, checked);
+    }
+  }
 }
 
 /**
@@ -201,11 +146,11 @@ function optionHit(field: DomField, wanted: string): 'exact' | 'fuzzy' | null {
  * option matching the whole value. Returns 'skipped' when nothing
  * matches so the report stays honest.
  */
-export async function fillOptionGroup(
+export function fillOptionGroup(
   members: DomField[],
   value: string,
   permit: FillPermit,
-): Promise<FillOutcome> {
+): FillOutcome {
   if (!isFillPermit(permit)) return 'blocked';
   try {
     const isCheckbox = members.every(
@@ -213,32 +158,11 @@ export async function fillOptionGroup(
         member.element instanceof HTMLInputElement &&
         member.element.type === 'checkbox',
     );
-    const wantedParts = isCheckbox
-      ? value
-          .split(',')
-          .map((part) => part.trim())
-          .filter((part) => part.length > 0)
-      : [value.trim()].filter((part) => part.length > 0);
-    if (wantedParts.length === 0) return 'skipped';
+    const rawParts = isCheckbox ? value.split(',') : [value];
+    const parts = rawParts.map((part) => part.trim());
+    if (parts.every((part) => part.length === 0)) return 'skipped';
     const checked = new Set<DomField>();
-    for (const part of wantedParts) {
-      const wanted = normalize(part);
-      if (!wanted) continue;
-      let targets = members.filter((m) => optionHit(m, wanted) === 'exact');
-      if (targets.length === 0) {
-        const fuzzy = members.find((m) => optionHit(m, wanted) === 'fuzzy');
-        targets = fuzzy ? [fuzzy] : [];
-      }
-      for (const member of targets) {
-        if (checked.has(member)) continue;
-        const el = member.element;
-        if (!(el instanceof HTMLInputElement)) continue;
-        el.checked = true;
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-        checked.add(member);
-      }
-      if (!isCheckbox) break;
-    }
+    checkMatchingParts(members, parts, checked);
     return checked.size > 0 ? 'filled' : 'skipped';
   } catch {
     return 'failed';

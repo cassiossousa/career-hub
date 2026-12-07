@@ -73,17 +73,15 @@ function missedReason(outcome: 'skipped' | 'failed' | 'blocked'): string {
 }
 
 function recordOutcome(
+  run: FillRun,
   outcome: FillOutcome,
-  key: string,
-  label: string,
-  filled: FillFieldReport[],
-  missed: FillFieldReport[],
+  report: { key: string; label: string },
 ): void {
   if (outcome === 'filled') {
-    filled.push({ key, label });
+    run.filled.push(report);
     return;
   }
-  missed.push({ key, label, reason: missedReason(outcome) });
+  run.missed.push({ ...report, reason: missedReason(outcome) });
 }
 
 /** Everything a fill batch needs: the claim, the boundary grant, and the
@@ -96,20 +94,20 @@ export interface FillRun {
 }
 
 async function fillOneField(field: DomField, run: FillRun): Promise<void> {
-  const { active, grant, filled, missed } = run;
+  const { active, grant } = run;
   const { key, label } = reportKey(field);
   // The submit-limit control itself is never a fill target.
   if (isBoundaryControl(grant.spec, field.element)) {
-    missed.push({ key, label, reason: 'submit boundary' });
+    run.missed.push({ key, label, reason: 'submit boundary' });
     return;
   }
   const value = resolveFieldValue(field, active);
   if (value === null) {
-    missed.push({ key, label, reason: 'no matching answer' });
+    run.missed.push({ key, label, reason: 'no matching answer' });
     return;
   }
   const outcome = await fillField(field, value, grant.permit);
-  recordOutcome(outcome, key, label, filled, missed);
+  recordOutcome(run, outcome, { key, label });
 }
 
 function groupName(field: DomField): string | null {
@@ -117,35 +115,101 @@ function groupName(field: DomField): string | null {
   return field.element.getAttribute('name');
 }
 
-/** One report entry per option group: the question label, the shared
- * control name as key, and a single group-aware fill outcome. */
-async function fillGroup(members: DomField[], run: FillRun): Promise<void> {
-  const { active, grant, filled, missed } = run;
-  const first = members[0];
-  if (!first) return;
-  const name = first.element.getAttribute('name') ?? '';
-  const question =
-    questionLabelForGroup(members.map((member) => member.element)) ||
-    first.label;
-  const key = name || question.slice(0, 120);
-  const label = question || name;
-  if (isBoundaryControl(grant.spec, first.element)) {
-    missed.push({ key, label, reason: 'submit boundary' });
-    return;
+function collectOptionGroups(fields: DomField[]): Map<string, DomField[]> {
+  const groups = new Map<string, DomField[]>();
+  for (const field of fields) {
+    const name = groupName(field);
+    if (!name) continue;
+    const members = groups.get(name) ?? [];
+    members.push(field);
+    groups.set(name, members);
   }
+  return groups;
+}
+
+/** Question text for the group: the container-level label (Lever
+ * `.application-label`, fieldset legend) wins over the option's own
+ * choice text. */
+function groupQuestion(members: DomField[], fallback: string): string {
+  const label = questionLabelForGroup(members.map((member) => member.element));
+  return label === '' ? fallback : label;
+}
+
+/** The group's probe field resolves answers against the question label
+ * and shared control name, not any single option's text. */
+function groupAnswer(
+  first: DomField,
+  question: string,
+  name: string,
+  active: ActiveFill,
+): string | null {
   const probe: DomField = {
     element: first.element,
     kind: first.kind,
     label: question,
     key: name,
   };
-  const value = resolveFieldValue(probe, active);
-  if (value === null) {
-    missed.push({ key, label, reason: 'no matching answer' });
+  return resolveFieldValue(probe, active);
+}
+
+/** Report identity for a group: shared control name as key (question
+ * text fallback), question label as label (name fallback). */
+function groupTarget(
+  members: DomField[],
+  first: DomField,
+): { name: string; question: string; key: string; label: string } {
+  const name = first.element.getAttribute('name') ?? '';
+  const question = groupQuestion(members, first.label);
+  return {
+    name,
+    question,
+    key: name === '' ? question.slice(0, 120) : name,
+    label: question === '' ? name : question,
+  };
+}
+
+/** One report entry per option group: the question label, the shared
+ * control name as key, and a single group-aware fill outcome. */
+function fillGroup(members: DomField[], run: FillRun): void {
+  const { active, grant } = run;
+  const first = members[0];
+  if (!first) return;
+  const { name, question, key, label } = groupTarget(members, first);
+  if (isBoundaryControl(grant.spec, first.element)) {
+    run.missed.push({ key, label, reason: 'submit boundary' });
     return;
   }
-  const outcome = await fillOptionGroup(members, value, grant.permit);
-  recordOutcome(outcome, key, label, filled, missed);
+  const value = groupAnswer(first, question, name, active);
+  if (value === null) {
+    run.missed.push({ key, label, reason: 'no matching answer' });
+    return;
+  }
+  recordOutcome(run, fillOptionGroup(members, value, grant.permit), {
+    key,
+    label,
+  });
+}
+
+type FieldWork =
+  | { action: 'single'; field: DomField }
+  | { action: 'group'; name: string; members: DomField[] }
+  | { action: 'skip' };
+
+/** Decide what one extracted field becomes: an individually filled
+ * control, a once-per-name group fill, or nothing (group already done). */
+function planField(
+  field: DomField,
+  groups: Map<string, DomField[]>,
+  reported: Set<string>,
+): FieldWork {
+  const name = groupName(field);
+  if (name === null) return { action: 'single', field };
+  const members = groups.get(name);
+  if (members === undefined || members.length <= 1) {
+    return { action: 'single', field };
+  }
+  if (reported.has(name)) return { action: 'skip' };
+  return { action: 'group', name, members };
 }
 
 /** Fill every field, accumulating per-field outcomes into the report lists.
@@ -155,24 +219,16 @@ export async function fillFields(
   fields: DomField[],
   run: FillRun,
 ): Promise<void> {
-  const groups = new Map<string, DomField[]>();
-  for (const field of fields) {
-    const name = groupName(field);
-    if (!name) continue;
-    const members = groups.get(name) ?? [];
-    members.push(field);
-    groups.set(name, members);
-  }
+  const groups = collectOptionGroups(fields);
   const reported = new Set<string>();
   for (const field of fields) {
-    const name = groupName(field);
-    const members = name ? groups.get(name) : undefined;
-    if (members && members.length > 1) {
-      if (name && reported.has(name)) continue;
-      if (name) reported.add(name);
-      await fillGroup(members, run);
+    const work = planField(field, groups, reported);
+    if (work.action === 'skip') continue;
+    if (work.action === 'single') {
+      await fillOneField(work.field, run);
       continue;
     }
-    await fillOneField(field, run);
+    reported.add(work.name);
+    fillGroup(work.members, run);
   }
 }

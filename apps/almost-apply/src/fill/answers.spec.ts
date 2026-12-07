@@ -162,3 +162,40 @@ describe('fillFields', () => {
     ]);
   });
 });
+
+describe('fillFields - option groups', () => {
+  it('reports a radio group as missed when no option matches the answer', async () => {
+    document.body.innerHTML = `
+      <fieldset>
+        <legend>E-mail</legend>
+        <label><input type="radio" name="contact-pref" value="Sim" />Sim</label>
+        <label><input type="radio" name="contact-pref" value="Não" />Não</label>
+      </fieldset>`;
+    const radios = Array.from(
+      document.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+    );
+    const fields: DomField[] = radios.map((element, index) => ({
+      element,
+      kind: 'radio',
+      label: index === 0 ? 'Sim' : 'Não',
+      key: '',
+    }));
+    const filled: FillFieldReport[] = [];
+    const missed: FillFieldReport[] = [];
+    await fillFields(fields, {
+      active: activeFor({ slots: { email: 'zzz-no-match' } }),
+      grant: testGrant(),
+      filled,
+      missed,
+    });
+    expect(filled).toEqual([]);
+    expect(missed).toEqual([
+      {
+        key: 'contact-pref',
+        label: 'E-mail',
+        reason: 'could not match control',
+      },
+    ]);
+    expect(radios.every((radio) => !radio.checked)).toBe(true);
+  });
+});

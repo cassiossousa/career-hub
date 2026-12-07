@@ -38,6 +38,7 @@ export interface DriverContext {
 
 // Single-page boards end in the same "Submit application" control.
 const SUBMIT_APPLICATION_LABEL = 'submit application|submit';
+const SUBMIT_PRESENT: BoundaryVerify = 'submit-present';
 
 export const SITE_REGISTRY: readonly SiteEntry[] = [
   {
@@ -65,7 +66,7 @@ export const SITE_REGISTRY: readonly SiteEntry[] = [
       selector: 'button[type="submit"], input[type="submit"]',
       labelPattern: SUBMIT_APPLICATION_LABEL,
     },
-    verify: 'submit-present',
+    verify: SUBMIT_PRESENT,
   },
   {
     siteId: 'lever',
@@ -83,7 +84,7 @@ export const SITE_REGISTRY: readonly SiteEntry[] = [
       selector: '#btn-submit, [data-qa="btn-submit"]',
       labelPattern: SUBMIT_APPLICATION_LABEL,
     },
-    verify: 'submit-present',
+    verify: SUBMIT_PRESENT,
   },
   {
     siteId: 'workable',
@@ -101,6 +102,6 @@ export const SITE_REGISTRY: readonly SiteEntry[] = [
       selector: '[data-ui="apply-button"]',
       labelPattern: SUBMIT_APPLICATION_LABEL,
     },
-    verify: 'submit-present',
+    verify: SUBMIT_PRESENT,
   },
 ];

@@ -6,7 +6,8 @@ import {
   expectDoneFillReport,
   expectFieldValue,
 } from '../../testkit/fillReportAssertions';
-import { LEVER_FORM, leverActiveFill } from '../../testkit/leverForm';
+import { leverActiveFill } from '../../testkit/leverForm';
+import { LEVER_FORM } from '../../testkit/leverFormDom';
 import {
   type BrowserMock,
   defaultSpecFor,

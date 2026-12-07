@@ -91,7 +91,7 @@ export const WORKABLE_FORM = `
     <button data-ui="apply-button" type="submit">Submit application</button>
   </form>`;
 
-export const WORKABLE_APPLY_URL =
+const WORKABLE_APPLY_URL =
   'https://apply.workable.com/huggingface/j/81B46579FE/apply/';
 
 /** ActiveFill both Workable specs share (driver unit + runBoundedFill e2e). */

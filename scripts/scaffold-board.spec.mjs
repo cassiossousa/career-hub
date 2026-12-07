@@ -14,13 +14,11 @@ const BOARD_DRIVER = 'runAcmeBoardFill';
 
 // Minimal mirrors of the real splice targets: the generator fails loudly
 // when an anchor is missing, so fixtures must carry the exact strings.
-const BOUNDARY_FIXTURE = `export type SiteDriverId = 'solides' | 'greenhouse';
+const SITE_REGISTRY_FIXTURE = `export type SiteDriverId = 'solides' | 'greenhouse';
 
 export const SITE_REGISTRY = [
   { siteId: 'solides' },
 ];
-
-function hostMatches() {}
 `;
 
 const DISPATCHER_FIXTURE = `import { runGreenhouseFill } from './greenhouse/driver';
@@ -34,7 +32,7 @@ const DRIVERS = {
 
 function fixtureApp(extra = {}) {
   return {
-    'src/boards/boundary.ts': BOUNDARY_FIXTURE,
+    'src/boards/siteRegistry.ts': SITE_REGISTRY_FIXTURE,
     'src/boards/runBoundedFill.ts': DISPATCHER_FIXTURE,
     ...extra,
   };
@@ -84,19 +82,19 @@ test('scaffolds driver, spec, entrypoint and wires boundary + dispatcher', () =>
     assert.match(entry, /defineContentScript/);
     assert.match(entry, /runBoundedFill/);
 
-    const boundary = readFileSync(
-      path.join(root, 'src/boards/boundary.ts'),
+    const registry = readFileSync(
+      path.join(root, 'src/boards/siteRegistry.ts'),
       'utf8',
     );
     assert.match(
-      boundary,
+      registry,
       /SiteDriverId = 'solides' \| 'greenhouse' \| 'acme-board'/,
     );
-    assert.ok(boundary.includes(`siteId: '${BOARD_NAME}'`));
-    assert.ok(boundary.includes(`driver: '${BOARD_NAME}'`));
+    assert.ok(registry.includes(`siteId: '${BOARD_NAME}'`));
+    assert.ok(registry.includes(`driver: '${BOARD_NAME}'`));
     // Inert until real inspection: no hosts, null spec.
-    assert.match(boundary, /hosts: \[\]/);
-    assert.match(boundary, /defaultSpec: null/);
+    assert.match(registry, /hosts: \[\]/);
+    assert.match(registry, /defaultSpec: null/);
 
     const dispatcher = readFileSync(
       path.join(root, 'src/boards/runBoundedFill.ts'),
@@ -148,7 +146,7 @@ test('fails when the board dir or entrypoint already exists', () => {
 test('fails when the siteId is already registered', () => {
   withFixture(
     fixtureApp({
-      'src/boards/boundary.ts': BOUNDARY_FIXTURE.replace(
+      'src/boards/siteRegistry.ts': SITE_REGISTRY_FIXTURE.replace(
         "'solides' | 'greenhouse'",
         `'solides' | 'greenhouse' | '${BOARD_NAME}'`,
       ),

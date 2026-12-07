@@ -32,6 +32,9 @@
     "apps/almost-apply": {
       "entry": ["entrypoints/**/*.{ts,tsx}", "e2e/**/*.ts"]
     },
+    "eslint": {
+      "entry": ["rules/**/*.spec.ts"]
+    },
     "packages/ui": {
       "entry": ["stryker.core.config.mjs"]
     }

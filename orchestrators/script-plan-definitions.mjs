@@ -1,5 +1,7 @@
 import {
   ALMOST_APPLY_SCOPE,
+  ESLINT_SCOPE,
+  ESLINT_WORKSPACE,
   I18N_SCOPE,
   I18N_WORKSPACE,
   JOB_TRACKER_SCOPE,
@@ -108,6 +110,7 @@ export const SCRIPT_PLANS = {
     longRunningJob(npmJob(TEST_SCRIPT, UI_SCOPE, UI_WORKSPACE)),
     longRunningJob(npmJob(TEST_SCRIPT, I18N_SCOPE, I18N_WORKSPACE)),
     longRunningJob(npmJob(TEST_SCRIPT, ALMOST_APPLY_SCOPE, 'almost-apply')),
+    longRunningJob(npmJob(TEST_SCRIPT, ESLINT_SCOPE, ESLINT_WORKSPACE)),
   ],
   [COVERAGE_SCRIPT]: [
     {

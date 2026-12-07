@@ -1,0 +1,26 @@
+{
+  "name": "@career-hub/eslint-plugin",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Career-hub local ESLint plugin: repo-specific rules plus the env-example wiring, consumed as raw TypeScript like the other workspace packages.",
+  "exports": {
+    ".": "./index.ts",
+    "./package.json": "./package.json"
+  },
+  "main": "./index.ts",
+  "scripts": {
+    "check-test": "jest",
+    "check-coverage": "jest --coverage"
+  },
+  "peerDependencies": {
+    "eslint": ">=9.0.0"
+  },
+  "dependencies": {
+    "eslint-plugin-env-example": "0.1.1"
+  },
+  "devDependencies": {
+    "@types/jest": "30.0.0",
+    "typescript": "6.0.3"
+  }
+}

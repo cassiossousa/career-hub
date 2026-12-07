@@ -1,0 +1,66 @@
+# @career-hub/eslint-plugin
+
+The monorepo's local ESLint plugin workspace. Root `AGENTS.md` rules apply
+in full; this file covers only what is specific to the package.
+
+## Contract: raw TS source, no build
+
+`private: true`, unpublished - same consumption contract as `packages/ui`:
+consumers import TypeScript source through the `exports` map (`.` →
+`index.ts`). No bundler, no publish pipeline, no changesets; `dist/` is a
+local tsc artifact only.
+
+## Shape
+
+- `index.ts` - default-exported plugin object (`meta`, `rules`,
+  `configs.recommended`). `recommended` is a self-contained array of flat
+  config objects: it registers `env-example` and `career-hub` inside its
+  own scoped blocks, so consumers only spread it - no global `plugins`
+  entry needed. This intentionally deviates from the "register every plugin
+  globally" convention in root `AGENTS.md`: that convention exists so
+  `eslint-disable` directives resolve everywhere, and suppression comments
+  are banned repo-wide by `career-hub/no-lint-suppressions` itself.
+- `rules/<kebab-name>.ts` - one file per rule, default-exported
+  `Rule.RuleModule`. Rule ids are `career-hub/<kebab-name>`.
+- `rules/<kebab-name>.spec.ts` - jest specs driving `Linter.verify`
+  directly (RuleTester couples to a test framework; `Linter` keeps the
+  specs jest-native).
+
+## Rules
+
+- `no-long-or-chain` - port of retired `check-logical-or-chains.mjs`:
+  maximal `||` chains over 5 flattened operands fail; `&&`/`??` bound the
+  chain, parens are flattened by the parser.
+- `no-lint-suppressions` - port of retired `check-lint-suppressions.mjs`:
+  the same 7-pattern ban over AST comments (strings can't false-positive).
+
+The env-example scope inside `configs.recommended` wires
+`eslint-plugin-env-example` (undeclared env reads); the reverse direction
+stays with `scripts/check-environment-variables.mjs`.
+
+## Dependencies
+
+- `eslint-plugin-env-example` is a real `dependency` (the recommended
+  config instantiates it) - do not redeclare it at the root.
+- `eslint` is a peer dependency (`>=9`); jest/ts-jest/typescript come from
+  the root workspace - do not redeclare them.
+
+## Gates that matter here
+
+- `tsc -b` project reference from the root solution tsconfig.
+- ESLint lints this dir via the `eslint` entry in
+  `TOOLING_LINT_TARGETS` (`repo-tooling` scope) - it is NOT under
+  `strictTypeChecked`/`APP_SOURCE_FILES`; `tsc -b` is the type gate.
+- Jest via `npm run check-test --workspace @career-hub/eslint-plugin`;
+  coverage floor is package-wide `global` in `jest.config.cjs`.
+- jscpd clone scanning covers `eslint/`; knip covers the workspace.
+- Spec wiring through the real flat config lives in
+  `apps/job-tracker/src/test/eslintLocalRules.spec.ts` (`eslint --stdin`
+  probes) - keep it when adding rules.
+
+## Adding a rule
+
+1. `rules/<kebab-name>.ts` default-exporting a `Rule.RuleModule`.
+2. Register it in `index.ts` `rules` and `configs.recommended` scope.
+3. `rules/<kebab-name>.spec.ts` with valid/invalid `Linter.verify` cases.
+4. Doc page under `docs/rules/`.

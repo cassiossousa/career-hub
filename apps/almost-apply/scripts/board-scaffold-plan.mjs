@@ -8,10 +8,30 @@ import {
 } from './board-scaffold-templates.mjs';
 
 const ANCHORS = {
-  union: "export type SiteDriverId = 'solides' | 'greenhouse';",
-  registryEnd: '];\n\nfunction hostMatches',
+  registryEnd: '\n];',
   driversEnd: '  greenhouse: runGreenhouseFill,\n};',
 };
+
+const UNION_RE = /export type SiteDriverId = [^;]+;/;
+
+function spliceUnionId(source, name) {
+  const match = UNION_RE.exec(source);
+  if (!match) {
+    throw new Error(
+      'scaffold-board: anchor not found for SiteDriverId union - the target file changed shape; ' +
+        'wire the board manually or update board-scaffold-plan.mjs',
+    );
+  }
+  const ids = [...match[0].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const next = `export type SiteDriverId = ${[...ids, name]
+    .map((id) => `'${id}'`)
+    .join(' | ')};`;
+  return (
+    source.slice(0, match.index) +
+    next +
+    source.slice(match.index + match[0].length)
+  );
+}
 
 function spliceOnce(source, anchor, replacement, what) {
   const idx = source.indexOf(anchor);
@@ -31,7 +51,7 @@ function spliceOnce(source, anchor, replacement, what) {
 }
 
 function spliceRegistryEntry(source, name, pascal) {
-  const entry = `  {
+  const entry = `\n  {
     siteId: '${name}',
     name: '${pascal}',
     // TODO(${name}): real hosts (leading dot = suffix match) and path regex
@@ -43,8 +63,7 @@ function spliceRegistryEntry(source, name, pascal) {
     // (selector and/or labelPattern). null = hard-blocked until defined.
     defaultSpec: null,
     verify: 'submit-present',
-  },
-`;
+  },`;
   return spliceOnce(
     source,
     ANCHORS.registryEnd,
@@ -105,25 +124,20 @@ export function planWrites(root, name) {
     },
   ];
 
-  const boundaryPath = join(root, 'src', 'boards', 'boundary.ts');
+  const registryPath = join(root, 'src', 'boards', 'siteRegistry.ts');
   const dispatcherPath = join(root, 'src', 'boards', 'runBoundedFill.ts');
-  for (const file of [boundaryPath, dispatcherPath]) {
+  for (const file of [registryPath, dispatcherPath]) {
     if (!existsSync(file)) {
       throw new Error(`scaffold-board: expected file missing: ${file}`);
     }
   }
 
-  let boundary = readFileSync(boundaryPath, 'utf8');
-  if (boundary.includes(`'${name}'`)) {
+  let registry = readFileSync(registryPath, 'utf8');
+  if (registry.includes(`'${name}'`)) {
     throw new Error(`scaffold-board: siteId '${name}' is already registered`);
   }
-  boundary = spliceOnce(
-    boundary,
-    ANCHORS.union,
-    `export type SiteDriverId = 'solides' | 'greenhouse' | '${name}';`,
-    'SiteDriverId union',
-  );
-  boundary = spliceRegistryEntry(boundary, name, pascal);
+  registry = spliceUnionId(registry, name);
+  registry = spliceRegistryEntry(registry, name, pascal);
 
   let dispatcher = readFileSync(dispatcherPath, 'utf8');
   dispatcher = spliceDriverImport(dispatcher, name, pascal);
@@ -132,7 +146,7 @@ export function planWrites(root, name) {
   return {
     writes,
     edits: [
-      { path: boundaryPath, content: boundary },
+      { path: registryPath, content: registry },
       { path: dispatcherPath, content: dispatcher },
     ],
   };

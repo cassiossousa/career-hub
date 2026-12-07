@@ -2,8 +2,9 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { findRepoRoot } from './repoRoot';
 
-// eslint/localRules.ts ports the retired check-logical-or-chains and
-// check-lint-suppressions scripts into flat-config rules. These specs lint
+// @career-hub/eslint-plugin (eslint/rules/) ports the retired
+// check-logical-or-chains and check-lint-suppressions scripts into
+// flat-config rules. These specs lint
 // virtual files through `eslint --stdin` so the REAL eslint.config.ts
 // wiring (plugin registration, files scope, typed projectService) is what
 // gets falsified - a RuleTester unit test would not catch a bad glob.
@@ -28,7 +29,7 @@ function lintStdin(filename: string, code: string) {
   );
 }
 
-describe('eslint local rules (eslint/localRules.ts)', () => {
+describe('eslint local rules (@career-hub/eslint-plugin)', () => {
   it('fails a flattened || chain longer than 5 operands', () => {
     const result = lintStdin(
       SCRIPT_PROBE,
@@ -36,7 +37,7 @@ describe('eslint local rules (eslint/localRules.ts)', () => {
         'export const x = a || (b || c) || d || e || f;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('local/no-long-or-chain');
+    expect(result.stdout).toContain('career-hub/no-long-or-chain');
   }, 300000);
 
   it('passes at the 5-operand boundary and across && groups', () => {
@@ -55,7 +56,7 @@ describe('eslint local rules (eslint/localRules.ts)', () => {
       '// eslint-disable-next-line no-console\nexport const y = 1;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('local/no-lint-suppressions');
+    expect(result.stdout).toContain('career-hub/no-lint-suppressions');
   }, 300000);
 
   it('ignores suppression patterns inside string literals', () => {
@@ -76,6 +77,6 @@ describe('eslint local rules (eslint/localRules.ts)', () => {
         'export const x = a || b || c || d || e || f;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('local/no-long-or-chain');
+    expect(result.stdout).toContain('career-hub/no-long-or-chain');
   }, 300000);
 });

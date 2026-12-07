@@ -28,6 +28,7 @@ export const specRules = [
       'apps/*/src/**/*.spec.ts',
       'apps/*/src/**/*.spec.tsx',
       'apps/*/src/test/**/*.ts',
+      'eslint/**/*.spec.ts',
     ],
     ...jest.configs['flat/recommended'],
     plugins: {},

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import type { Rule } from 'eslint';
 import rule from './no-numeric-suffix';
 import { lintWithRule } from './spec-utils';
 
@@ -90,5 +91,61 @@ describe('no-numeric-suffix', () => {
       'foo1.ts',
     );
     expect(lint(outside)).toHaveLength(0);
+  });
+
+  it('treats a bare error severity as no options', () => {
+    const messages = lintWithRule(
+      'no-numeric-suffix',
+      rule,
+      'export const x = 1;\n',
+      { filename: 'apps/x/jobsBatch1.ts' },
+    ).filter((m) => m.ruleId === RULE_ID);
+    expect(messages).toHaveLength(1);
+    // No filename at all still lints cleanly under the '<input>' default.
+    expect(
+      lintWithRule('no-numeric-suffix', rule, 'export const x = 1;\n'),
+    ).toEqual([]);
+  });
+});
+
+// Linter.verify always populates physicalFilename/cwd and flat-config
+// matching keeps out-of-cwd paths from reaching the rule, so the
+// defensive fallbacks in repoRelativePath are exercised through a stub
+// context instead.
+function runWithContext(context: {
+  filename?: string;
+  physicalFilename?: string | undefined;
+  cwd?: string | undefined;
+}) {
+  const report = jest.fn();
+  const listener = rule.create({
+    options: [],
+    filename: context.filename ?? 'apps/x/file.ts',
+    physicalFilename: context.physicalFilename,
+    cwd: context.cwd,
+    report,
+  } as unknown as Rule.RuleContext);
+  listener.Program?.({} as never);
+  return report.mock.calls.map(([arg]) => arg);
+}
+
+describe('no-numeric-suffix context fallbacks', () => {
+  it('falls back to filename and process.cwd when physicalFilename/cwd are absent', () => {
+    const calls = runWithContext({
+      filename: 'apps/x/jobsBatch1.ts',
+      physicalFilename: undefined,
+      cwd: undefined,
+    });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('returns null for paths outside the lint cwd', () => {
+    const root = path.parse(process.cwd()).root;
+    const calls = runWithContext({
+      cwd: path.join(root, 'lint-cwd', 'nested'),
+      filename: path.join(root, 'lint-cwd', 'foo1.ts'),
+      physicalFilename: path.join(root, 'lint-cwd', 'foo1.ts'),
+    });
+    expect(calls).toHaveLength(0);
   });
 });

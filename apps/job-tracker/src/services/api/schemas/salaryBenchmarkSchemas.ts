@@ -17,12 +17,12 @@ const salaryConfidenceTierSchema = z.enum(
   SALARY_CONFIDENCE_TIERS,
 ) satisfies z.ZodType<SalaryConfidenceTier>;
 
-export const salarySampleSourceSchema = z.object({
+const salarySampleSourceSchema = z.object({
   source: jobSourceSchema,
   count: z.number(),
 }) satisfies z.ZodType<SalarySampleSource>;
 
-export const salaryBenchmarkStatsSchema = z.object({
+const salaryBenchmarkStatsSchema = z.object({
   sampleSize: z.number(),
   currency: z.string(),
   period: salaryPeriodSchema,

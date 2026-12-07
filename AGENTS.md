@@ -49,6 +49,7 @@ The four writing skills and the `pr-writer` subagent (`.agents/agents/pr-writer.
 
 - Read the relevant area file before editing that area - it captures product purpose, architecture, invariants, and pitfalls that AGENTS.md doesn't.
 - After meaningful changes run `/context-scout` (or let the stop-hook nudge handle it). The `scout` subagent (`.agents/agents/SCOUT.md`) rewrites affected files and bumps `last-reviewed` SHAs; it may only write under `.agents/context/`.
+- Scout scope follows the repo that changed: when the only changes came from career-hub, do NOT update the `job-tracker-api` repo's `.agents/context/` (and vice versa — career-hub-only sessions leave the API context untouched).
 - Context files are committed docs: no secrets, env values, or session details. They orient - they never replace AGENTS.md rules, skills, or `docs/` audits.
 - `.agents/hills/` is the sibling metrics registry (climbable hills + loop logs) - agent/human-maintained, NOT scout-owned; the `hill-climb` skill is its primary writer.
 

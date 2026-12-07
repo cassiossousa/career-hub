@@ -100,8 +100,8 @@ function fillPlainText(
   return 'skipped';
 }
 
-const COMBOBOX_SETTLE_MS = 120;
-const COMBOBOX_MAX_TRIES = 8;
+const COMBOBOX_SETTLE_MS = 150;
+const COMBOBOX_MAX_TRIES = 20;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -130,12 +130,31 @@ function mouseClick(el: HTMLElement): void {
   el.click();
 }
 
+/**
+ * Type the wanted value into a combobox's inner text input so async
+ * dropdowns (react-select, Google-Places-backed selects) fetch and render
+ * matching options. No-op for div-based comboboxes without an input.
+ */
+function typeIntoCombobox(el: HTMLElement, value: string): void {
+  const input =
+    el instanceof HTMLInputElement
+      ? el
+      : el.querySelector<HTMLInputElement>('input');
+  if (
+    input &&
+    (input.type === 'text' || input.type === 'search' || input.type === '')
+  ) {
+    setNativeValue(input, value);
+  }
+}
+
 /** Open a role=combobox dropdown and click the option matching `value`. */
 async function fillCombobox(
   el: HTMLElement,
   value: string,
 ): Promise<'filled' | 'skipped'> {
   mouseClick(el);
+  typeIntoCombobox(el, value);
   const wanted = normalize(value);
   for (let attempt = 0; attempt < COMBOBOX_MAX_TRIES; attempt += 1) {
     const option = findMatchingOption(wanted);

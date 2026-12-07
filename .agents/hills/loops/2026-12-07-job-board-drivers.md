@@ -89,11 +89,27 @@ Real `job-boards.greenhouse.io/figma/jobs/5426468004`, built extension:
   Places autocomplete - see gap below), EEO/demographic selects,
   recaptcha textarea, Greenhouse's own "Autofill my application" button.
 - `Submit application` (`type="submit"`) present, never clicked.
-- **Gap:** `candidate-location` ("Location (City)*") stayed empty on the
-  live page although the fixture expects it filled - likely the Places
-  widget clears/rejects programmatic values. Driver-level spec still
-  passes; live behavior needs a follow-up look (maybe fill the backing
-  input or skip widget-bound fields honestly).
+- **Gap → fixed same day:** `candidate-location` ("Location (City)*")
+  stayed empty live. Captured `fill-report` (local API stub via
+  `live-board-check.mjs`) showed reason `could not match control`: the
+  field is a react-select combobox and `fillCombobox` polled for options
+  without ever typing the value, so the async Google-Places dropdown
+  never rendered candidates. Fix in `src/fill/actions.ts`:
+  `typeIntoCombobox` writes the value into the combobox's inner text
+  input before polling; poll window raised to ~3s for async fetches.
+  Fixture updated to real `input.select__input[role=combobox]` markup +
+  `installGreenhouseLocationOptions()` simulates the async option fetch
+  (options appear only on `input` event - proves type-first ordering).
+  Re-validated live: report now lists `candidate-location` filled and
+  the react-select container gained `--has-value`.
+- **New finding (not fixed):** `hispanic_ethnicity` matched slot
+  `location` because normalized `hispanicethnicity` contains substring
+  `city` (ethni**city**) and `city→location` precedes
+  `ethnicity→ethnicity` in `rules.json`. The ethnicity search box ended
+  up with "São Paulo" typed (option match failed → reported missed, no
+  wrong selection). `rules.json` is synced from job-tracker-api
+  (`sync-slot-rules.mjs`), so the real fix is word-boundary matching or
+  an exclusion term on the backend side - logged for a follow-up hill.
 
 ### Live-browser validation, Lever
 

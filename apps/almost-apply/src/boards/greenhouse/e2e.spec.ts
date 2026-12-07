@@ -21,6 +21,7 @@ import {
 import {
   GREENHOUSE_FORM,
   greenhouseActiveFill,
+  installGreenhouseLocationOptions,
 } from '../../testkit/greenhouseForm';
 
 const mockHarness = createBoundedFillHarness();
@@ -55,6 +56,7 @@ jest.mock('wxt/browser', () => ({
 // jscpd:ignore-end
 
 installBoundedFillLifecycle(mockHarness);
+beforeAll(installGreenhouseLocationOptions);
 
 describe('runBoundedFill - Greenhouse apply page (end-to-end)', () => {
   it('resolves the site, verifies the boundary, fills, and reports done', async () => {

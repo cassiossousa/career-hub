@@ -11,6 +11,7 @@ import {
   GREENHOUSE_APPLY_URL,
   GREENHOUSE_FORM,
   greenhouseActiveFill,
+  installGreenhouseLocationOptions,
 } from '../../testkit/greenhouseForm';
 import {
   type BrowserMock,
@@ -44,7 +45,10 @@ const sendMessage = browserMock.runtime.sendMessage;
 
 const APPLY_URL = GREENHOUSE_APPLY_URL;
 
-beforeAll(installCssEscape);
+beforeAll(() => {
+  installCssEscape();
+  installGreenhouseLocationOptions();
+});
 
 beforeEach(() => {
   resetDriverSpecDom('/figma/jobs/5426468004');

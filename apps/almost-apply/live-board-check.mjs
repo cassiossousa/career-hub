@@ -3,7 +3,9 @@
 // opens it, and reports what the driver did. Never submits - the human
 // invariant is asserted by dumping the submit controls untouched.
 // Usage: node apps/almost-apply/live-board-check.mjs [workable|greenhouse|lever]
+
 import { mkdtempSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -121,6 +123,21 @@ const activeFill = {
   },
 };
 
+// Local capture server: the extension's aa:report POSTs land here so the
+// run's filled/missed/blocker outcome is visible without a real API key.
+const capturedReports = [];
+const apiServer = createServer((req, res) => {
+  let body = '';
+  req.on('data', (c) => (body += c));
+  req.on('end', () => {
+    capturedReports.push({ url: req.url, body: body.slice(0, 4000) });
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end('{}');
+  });
+});
+await new Promise((resolve) => apiServer.listen(0, '127.0.0.1', resolve));
+const apiBaseUrl = `http://127.0.0.1:${apiServer.address().port}`;
+
 const userDataDir = mkdtempSync(path.join(tmpdir(), 'aa-live-'));
 const context = await chromium.launchPersistentContext(userDataDir, {
   channel: 'chromium',
@@ -134,12 +151,34 @@ const context = await chromium.launchPersistentContext(userDataDir, {
 try {
   let worker = context.serviceWorkers()[0];
   if (!worker) worker = await context.waitForEvent('serviceworker');
-  await worker.evaluate((fill) => {
-    return self.chrome.storage.session.set({
-      'almostApply.activeFill': fill,
+  const extensionId = new URL(worker.url()).host;
+
+  // Grant the optional host permission for the local capture origin via
+  // the extension's own options page, then seed settings + activeFill.
+  const optionsPage = await context.newPage();
+  await optionsPage.goto(`chrome-extension://${extensionId}/options.html`);
+  const granted = await optionsPage.evaluate(async (origin) => {
+    return self.chrome.permissions.request({
+      origins: [`${origin}/*`],
     });
-  }, activeFill);
-  console.log(`seeded activeFill for ${board.applyUrl}`);
+  }, apiBaseUrl);
+  console.log(`optional host permission for ${apiBaseUrl}: ${granted}`);
+  await optionsPage.close();
+
+  await worker.evaluate(
+    ({ fill, base }) => {
+      return Promise.all([
+        self.chrome.storage.session.set({ 'almostApply.activeFill': fill }),
+        self.chrome.storage.local.set({
+          'almostApply.settings': { apiBaseUrl: base, apiKey: 'e2e' },
+        }),
+      ]);
+    },
+    { fill: activeFill, base: apiBaseUrl },
+  );
+  console.log(
+    `seeded activeFill + apiBaseUrl=${apiBaseUrl} for ${board.applyUrl}`,
+  );
 
   const page = await context.newPage();
   page.on('console', (m) => {
@@ -207,7 +246,26 @@ try {
     'filled:',
     filled.map((f) => `${f.name}="${f.value}"`).join(', '),
   );
+
+  const locationProbe = await page.evaluate(() => {
+    const el =
+      document.querySelector('#candidate-location') ??
+      document.querySelector('[name="location"]');
+    if (!el) return null;
+    return {
+      outer: el.outerHTML.slice(0, 400),
+      readonly: el.readOnly,
+      disabled: el.disabled,
+      parentClass: el.parentElement?.className?.slice(0, 120) ?? null,
+      grandparentClass:
+        el.parentElement?.parentElement?.className?.slice(0, 120) ?? null,
+    };
+  });
+  console.log('location-field probe:', JSON.stringify(locationProbe, null, 1));
+
+  console.log('captured reports:', JSON.stringify(capturedReports, null, 1));
 } finally {
+  apiServer.close();
   await context.close();
   rmSync(userDataDir, { recursive: true, force: true });
 }

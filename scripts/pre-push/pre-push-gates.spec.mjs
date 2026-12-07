@@ -27,8 +27,6 @@ test('repoGates returns every expected gate on the real tree', () => {
     'api-mocks',
     'mock-contract',
     'vocab',
-    'suppressions',
-    'or-chains',
     'data-literals',
     'new-code-tests',
     'ascii',
@@ -65,7 +63,11 @@ test('gates referencing absent scripts are skipped on a foreign tree', () => {
     const names = gateNames(repoGates(root));
     // Only node_modules-resident tools and relative-path scan roots survive
     // the existsSync filter on an empty tree.
-    assert.deepEqual(names.toSorted(), ['clones (jscpd)', 'types (tsc -b)']);
+    assert.deepEqual(names.toSorted(), [
+      'case-sensitivity',
+      'clones (jscpd)',
+      'types (tsc -b)',
+    ]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -27,6 +27,7 @@ export const TOOLING_LINT_TARGETS = [
   'config',
   'eslint.config.ts',
   'eslintAgentRules.ts',
+  'eslint',
   'eslintShared.ts',
   'eslintSpecRules.ts',
   'eslintToolingRules.ts',

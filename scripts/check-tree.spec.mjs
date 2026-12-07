@@ -1,7 +1,7 @@
 // Tests for scripts/check-tree.mjs - run with
 // `node --test scripts/check-tree.spec.mjs`.
-// CLI tests build throwaway git repos (same pattern as
-// check-case-sensitivity.spec.mjs) with their own scripts/tree-rules/.
+// CLI tests build throwaway git repos (same pattern as the gate specs in
+// apps/job-tracker/src/test/) with their own scripts/tree-rules/.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';

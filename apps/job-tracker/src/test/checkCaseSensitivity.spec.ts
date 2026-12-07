@@ -3,37 +3,44 @@ import path from 'node:path';
 import { makeFixtureRepo } from './gitRepoFixture';
 import { findRepoRoot } from './repoRoot';
 
-const SCRIPT = path.join(
+// check-case-sensitivity wraps git-detect-case-change --check (the gate
+// keeps its npm script name; the tool replaced scripts/check-case-sensitivity.mjs).
+const TOOL = path.join(
   findRepoRoot(__dirname),
-  'scripts',
-  'check-case-sensitivity.mjs',
+  'node_modules',
+  'git-detect-case-change',
+  'dist',
+  'index.cjs',
 );
 
 function runCheck(cwd: string) {
-  return spawnSync(process.execPath, [SCRIPT], { cwd, encoding: 'utf8' });
+  return spawnSync(process.execPath, [TOOL, '--check'], {
+    cwd,
+    encoding: 'utf8',
+  });
 }
 
-describe('check:case gate', () => {
-  it('passes when index casing matches the working tree', () => {
+describe('check:case-sensitivity gate', () => {
+  it('passes when tracked casing matches the working tree', () => {
     const repo = makeFixtureRepo();
     try {
       repo.write('src/MixedCase.ts');
       repo.commit('add file');
       const result = runCheck(repo.dir);
       expect(result.status).toBe(0);
-      expect(result.stdout).toContain('Case check OK');
     } finally {
       repo.dispose();
     }
   });
 
-  it('fails when a tracked path has different casing on disk', () => {
+  it('fails when tracked paths collide on case-insensitive filesystems', () => {
     const repo = makeFixtureRepo();
     try {
       repo.write('src/MixedCase.ts');
       repo.commit('add file');
-      // Inject an index entry whose casing differs from the on-disk name -
-      // reproduces the Windows->Linux break without needing a real rename.
+      // Inject a second index entry differing only by case and commit it -
+      // reproduces the Windows->Linux break (two tracked paths that collide
+      // on case-insensitive filesystems) without needing a real rename.
       const sha = repo.run(['hash-object', '-w', 'src/MixedCase.ts']).trim();
       repo.run([
         'update-index',
@@ -41,10 +48,10 @@ describe('check:case gate', () => {
         '--cacheinfo',
         `100644,${sha},src/mixedcase.ts`,
       ]);
+      repo.run(['commit', '-m', 'inject case variant']);
       const result = runCheck(repo.dir);
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain('src/mixedcase.ts');
-      expect(result.stderr).toContain('Case-sensitivity mismatch');
+      expect(result.stdout + result.stderr).toContain('mixedcase');
     } finally {
       repo.dispose();
     }

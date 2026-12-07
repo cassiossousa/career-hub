@@ -18,7 +18,11 @@ function toolchainGates(nm, script) {
     },
     {
       name: 'case-sensitivity',
-      argv: [process.execPath, script('scripts', 'check-case-sensitivity.mjs')],
+      argv: [
+        process.execPath,
+        nm('git-detect-case-change', 'dist', 'index.cjs'),
+        '--check',
+      ],
     },
     {
       name: 'tree-structure',
@@ -53,20 +57,6 @@ function scriptCheckGatesFirst(script) {
     {
       name: 'vocab',
       argv: [process.execPath, script('scripts', 'check-vocabulary.mjs')],
-    },
-    {
-      name: 'suppressions',
-      argv: [
-        process.execPath,
-        script('scripts', 'check-lint-suppressions.mjs'),
-      ],
-    },
-    {
-      name: 'or-chains',
-      argv: [
-        process.execPath,
-        script('scripts', 'check-logical-or-chains.mjs'),
-      ],
     },
     {
       name: 'data-literals',

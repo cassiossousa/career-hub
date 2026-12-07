@@ -1,0 +1,81 @@
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { findRepoRoot } from './repoRoot';
+
+// eslint/localRules.ts ports the retired check-logical-or-chains and
+// check-lint-suppressions scripts into flat-config rules. These specs lint
+// virtual files through `eslint --stdin` so the REAL eslint.config.ts
+// wiring (plugin registration, files scope, typed projectService) is what
+// gets falsified - a RuleTester unit test would not catch a bad glob.
+const REPO_ROOT = findRepoRoot(__dirname);
+const ESLINT = path.join(
+  REPO_ROOT,
+  'node_modules',
+  'eslint',
+  'bin',
+  'eslint.js',
+);
+// --stdin-filename must name a path the flat config covers; the .ts case
+// reuses a real project file so projectService can resolve its tsconfig.
+const SCRIPT_PROBE = 'scripts/__localRulesProbe.mjs';
+const APP_PROBE = 'apps/job-tracker/src/app/env.ts';
+
+function lintStdin(filename: string, code: string) {
+  return spawnSync(
+    process.execPath,
+    [ESLINT, '--stdin', '--stdin-filename', filename],
+    { cwd: REPO_ROOT, encoding: 'utf8', input: code, timeout: 300000 },
+  );
+}
+
+describe('eslint local rules (eslint/localRules.ts)', () => {
+  it('fails a flattened || chain longer than 5 operands', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      'const a=1,b=2,c=3,d=4,e=5,f=6;\n' +
+        'export const x = a || (b || c) || d || e || f;\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('local/no-long-or-chain');
+  }, 300000);
+
+  it('passes at the 5-operand boundary and across && groups', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      'const w=1,x=2,y=3,z=4,v=5,p=6,q=7,r=8,s=9,t=10,u=11;\n' +
+        'export const a = w || x || y || z || v;\n' +
+        'export const b = (p && q) || (r && s) || (t && u);\n',
+    );
+    expect(result.status).toBe(0);
+  }, 300000);
+
+  it('fails suppression comments in any linted zone', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      '// eslint-disable-next-line no-console\nexport const y = 1;\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('local/no-lint-suppressions');
+  }, 300000);
+
+  it('ignores suppression patterns inside string literals', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      'export const s = "eslint-disable @ts-ignore";\n' +
+        "export const t = 'biome-ignore prettier-ignore';\n",
+    );
+    expect(result.status).toBe(0);
+  }, 300000);
+
+  it('fires inside app source under typed lint (projectService)', () => {
+    const result = lintStdin(
+      APP_PROBE,
+      'declare const a: string|undefined,b: string|undefined,' +
+        'c: string|undefined,d: string|undefined,' +
+        'e: string|undefined,f: string|undefined;\n' +
+        'export const x = a || b || c || d || e || f;\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('local/no-long-or-chain');
+  }, 300000);
+});

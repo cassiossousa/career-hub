@@ -41,23 +41,17 @@ function runEnvCheck(root: string) {
   return runNodeScript(SCRIPT, ['--root', root]);
 }
 
+// The undeclared-read direction moved to eslint-plugin-env-example
+// (env-example/no-undeclared-env); this spec covers the remaining
+// stale-docs direction of scripts/check-environment-variables.mjs.
 describe('check-environment-variables gate', () => {
   const fixtureRoot = tempFixtureDir('env-gate-');
 
-  it('passes on the real repo (every read var documented, no stale docs)', () => {
+  it('passes on the real repo (documented vars are all referenced)', () => {
     const result = runEnvCheck(REPO_ROOT);
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('Env check OK');
   }, 30000);
-
-  it('fails when code reads a var missing from .env.example', () => {
-    makeFixtureApp(fixtureRoot(), '# no vars documented yet\n');
-    const result = runEnvCheck(fixtureRoot());
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain(
-      'VITE_FIXTURE_API_URL is read by code but missing from .env.example',
-    );
-  });
 
   it('fails when .env.example documents a var nothing reads', () => {
     makeFixtureApp(
@@ -75,7 +69,7 @@ describe('check-environment-variables gate', () => {
     );
   });
 
-  it('ignores Vite builtins and vars the vite config assigns itself', () => {
+  it('passes when documented vars are referenced and builtins/assigned vars are ignored', () => {
     writeAppFiles(path.join(fixtureRoot(), 'apps', 'fixture-app'), {
       'src/index.ts': envIndexSource(
         'url = import.meta.env.VITE_FIXTURE_API_URL',

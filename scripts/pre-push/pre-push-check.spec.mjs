@@ -206,7 +206,12 @@ test('gates whose scripts are not committed are skipped, not run from the workin
   t.after(() => rmSync(tree, { recursive: true, force: true }));
   const names = repoGates(tree).map((g) => g.name);
   // Only gates with no repo-script dependency survive an empty tree:
-  // tsc (bare bin) and jscpd (relative dir args). Every check-*.mjs gate
-  // must be dropped because its script is not part of the committed tree.
-  assert.deepEqual(names.toSorted(), ['clones (jscpd)', 'types (tsc -b)']);
+  // tsc (bare bin), jscpd (relative dir args), and git-detect-case-change
+  // (node_modules-resident). Every check-*.mjs gate must be dropped because
+  // its script is not part of the committed tree.
+  assert.deepEqual(names.toSorted(), [
+    'case-sensitivity',
+    'clones (jscpd)',
+    'types (tsc -b)',
+  ]);
 });

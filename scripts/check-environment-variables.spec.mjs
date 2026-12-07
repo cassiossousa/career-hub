@@ -22,13 +22,16 @@ test('pass: referenced var documented in .env.example', () => {
   assert.match(result.stdout, /Env check OK: demo/);
 });
 
-test('falsification: code-read var missing from .env.example fails', () => {
+test('pass: undeclared-read direction is owned by eslint-plugin-env-example', () => {
+  // The plugin's no-undeclared-env rule fails lint for code-read vars
+  // missing from .env.example; this script only keeps the stale-docs
+  // direction, so the same fixture must pass here.
   const result = runGate({
     'apps/demo/.env.example': '# nothing documented\n',
     'apps/demo/src/index.ts':
       'export const key = import.meta.env.VITE_SECRET_KEY;\n',
   });
-  expectGateFail(result, /VITE_SECRET_KEY is read by code/);
+  expectGateOk(result);
 });
 
 test('falsification: documented var never referenced fails', () => {

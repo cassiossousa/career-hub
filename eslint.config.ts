@@ -18,6 +18,11 @@ import security from 'eslint-plugin-security';
 import sonarjs from 'eslint-plugin-sonarjs';
 import testingLibrary from 'eslint-plugin-testing-library';
 import tseslint from 'typescript-eslint';
+import {
+  envExampleRuleConfigs,
+  localRuleConfigs,
+  localRules,
+} from './eslint/localRules';
 import { agentRules } from './eslintAgentRules';
 import { APP_SOURCE_FILES } from './eslintShared';
 import { specRules, specSyntaxRules } from './eslintSpecRules';
@@ -42,6 +47,7 @@ const eslintConfig = defineConfig([
       'llm-core': llmCore,
       'check-file': checkFile,
       'env-example': envExample,
+      local: localRules,
       'no-barrel-files': noBarrelFiles,
       jest,
       playwright,
@@ -154,23 +160,8 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  {
-    // Env-var reads must be declared in the app's .env.example - the plugin
-    // walks up from each file to the nearest .env.example, so per-app files
-    // resolve their own app's example. Undeclared reads fail lint; the
-    // reverse direction (documented but unreferenced) stays with
-    // scripts/check-environment-variables.mjs. Spec/test files are exempt,
-    // same as the script gate.
-    files: [
-      'apps/*/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}',
-      'apps/*/vite.config.ts',
-    ],
-    ignores: ['**/*.spec.*', '**/*.test.*'],
-    rules: {
-      'env-example/no-undeclared-env': 'error',
-      'env-example/no-dynamic-env': 'warn',
-    },
-  },
+  ...envExampleRuleConfigs,
+  ...localRuleConfigs,
   // Spec/test-file blocks live in eslintSpecRules.ts; tooling zones
   // (scripts, e2e) in eslintToolingRules.ts; shared selectors in
   // eslintShared.ts - all kept verbatim, order preserved.

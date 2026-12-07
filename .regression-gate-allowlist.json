@@ -4,24 +4,12 @@
     "reason": "Infrastructure validation script that enforces bundle size budget hygiene - covered by usage across repo and integration with pre-push gate"
   },
   {
-    "path": "scripts/check-case-sensitivity.mjs",
-    "reason": "Infrastructure validation script that enforces case sensitivity hygiene - covered by usage across repo and integration with pre-push gate"
-  },
-  {
     "path": "scripts/check-data-literals.mjs",
     "reason": "Infrastructure validation script that enforces data literal hygiene - covered by usage across repo and integration with pre-push gate"
   },
   {
     "path": "scripts/check-dependency-versions.mjs",
     "reason": "Infrastructure validation script that enforces dependency version hygiene - covered by usage across repo and integration with pre-push gate"
-  },
-  {
-    "path": "scripts/check-lint-suppressions.mjs",
-    "reason": "Infrastructure validation script that enforces lint suppression hygiene - covered by usage across repo and integration with pre-push gate"
-  },
-  {
-    "path": "scripts/check-logical-or-chains.mjs",
-    "reason": "Infrastructure validation script that enforces logical operator hygiene - covered by usage across repo and integration with pre-push gate"
   },
   {
     "path": "scripts/check-supply-chain.mjs",

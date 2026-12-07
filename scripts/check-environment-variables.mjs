@@ -4,10 +4,13 @@ import { createLogger } from './logger.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { walk } from './walk.mjs';
 
-// Every environment variable an app reads must be documented in that app's
-// .env.example, and every documented variable must actually be referenced -
-// undocumented vars are invisible to anyone setting up the repo, and stale
-// docs rot into misinformation. Scans import.meta.env/process.env/fileEnv
+// Every environment variable an app documents in .env.example must actually
+// be referenced - undocumented vars are invisible to anyone setting up the
+// repo, and stale docs rot into misinformation. The reverse direction (code
+// reads a var .env.example doesn't list) is enforced earlier and with full
+// AST coverage by eslint-plugin-env-example's no-undeclared-env rule; this
+// gate keeps only the stale-docs half plus the fileEnv/vite-env.d.ts read
+// forms the plugin can't see. Scans import.meta.env/process.env/fileEnv
 // member access plus viteEnv.d.ts declarations, per app workspace.
 
 const log = createLogger('check-environment-variables');
@@ -100,23 +103,15 @@ function checkApp(appName) {
   const referenced = referencedVars(appDir);
   const documented = documentedVars(examplePath);
 
-  const undocumented = [...referenced]
-    .filter((name) => !documented.has(name))
-    .toSorted();
   const stale = [...documented]
     .filter((name) => !referenced.has(name))
     .toSorted();
 
-  if (undocumented.length === 0 && stale.length === 0) {
+  if (stale.length === 0) {
     log.info(`Env check OK: ${appName}`);
     return true;
   }
 
-  for (const name of undocumented) {
-    log.error(
-      `${appName}: ${name} is read by code but missing from .env.example`,
-    );
-  }
   for (const name of stale) {
     log.error(
       `${appName}: ${name} is documented in .env.example but never referenced`,

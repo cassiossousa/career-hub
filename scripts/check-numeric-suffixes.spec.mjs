@@ -13,6 +13,7 @@ import {
 import { runScript, withGitRepo } from './spec-helpers.mjs';
 
 const SCRIPT = 'scripts/check-numeric-suffixes.mjs';
+const REPO_PREFIX = 'numeric-suffix-';
 
 test('hasNumericSuffix: trailing digits on any dot-part', () => {
   assert.equal(hasNumericSuffix('jobsBatch1'), true);
@@ -54,7 +55,7 @@ test('findViolations: flags numeric suffix in any path segment', () => {
 
 test('pass: tracked files with semantic names', () => {
   withGitRepo(
-    'numeric-suffix-',
+    REPO_PREFIX,
     { 'src/core.ts': 'x\n', 'README.md': 'x\n' },
     (dir) => {
       const result = runScript(dir, SCRIPT);
@@ -65,7 +66,7 @@ test('pass: tracked files with semantic names', () => {
 });
 
 test('falsification: numeric-suffix filename fails the gate', () => {
-  withGitRepo('numeric-suffix-', { 'src/jobsBatch1.ts': 'x\n' }, (dir) => {
+  withGitRepo(REPO_PREFIX, { 'src/jobsBatch1.ts': 'x\n' }, (dir) => {
     const result = runScript(dir, SCRIPT);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Numeric-suffix filenames are not allowed/);
@@ -75,7 +76,7 @@ test('falsification: numeric-suffix filename fails the gate', () => {
 
 test('pass: allowlist file exempts exact paths and prefixes', () => {
   withGitRepo(
-    'numeric-suffix-',
+    REPO_PREFIX,
     {
       'scripts/numeric-suffixes-allowlist.txt':
         '.agents/hills/\n.devin/hooks.v1.json\n',
@@ -92,7 +93,7 @@ test('pass: allowlist file exempts exact paths and prefixes', () => {
 
 test('falsification: allowlist does not exempt other numeric names', () => {
   withGitRepo(
-    'numeric-suffix-',
+    REPO_PREFIX,
     {
       'scripts/numeric-suffixes-allowlist.txt': '.agents/hills/\n',
       'src/data2.ts': 'x\n',
@@ -106,7 +107,7 @@ test('falsification: allowlist does not exempt other numeric names', () => {
 });
 
 test('pass: untracked files are not checked', () => {
-  withGitRepo('numeric-suffix-', { 'src/core.ts': 'x\n' }, (dir) => {
+  withGitRepo(REPO_PREFIX, { 'src/core.ts': 'x\n' }, (dir) => {
     const result = runScript(dir, SCRIPT);
     assert.equal(result.status, 0, result.stderr);
   });

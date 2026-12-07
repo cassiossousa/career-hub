@@ -13,7 +13,7 @@ export function ResumePdfSection({
       {/* Keep the title glued to the first content: `break-inside` stops a
           break between title and rule, `break-after` stops one between the
           rule and the first entry when printing. */}
-      <Stack spacing={1} sx={{ breakInside: 'avoid', breakAfter: 'avoid' }}>
+      <Stack spacing={0.25} sx={{ breakInside: 'avoid', breakAfter: 'avoid' }}>
         <Typography component="h3" variant="h6">
           {title}
         </Typography>
@@ -51,13 +51,22 @@ export function ResumeEntry({
   const metaParts = meta?.filter((part): part is string => Boolean(part));
   return (
     <Box component="article" sx={{ breakInside: 'avoid' }}>
-      <Stack component="header" spacing={0.5}>
-        <Typography component="h4" variant="subtitle1">
+      <Stack component="header" spacing={0}>
+        <Typography component="h4" variant="subtitle1" sx={{ fontWeight: 700 }}>
           {title}
         </Typography>
-        {subtitle ? <Typography variant="body2">{subtitle}</Typography> : null}
+        {subtitle ? (
+          <Typography variant="body2" sx={{ mt: -0.5 }}>
+            {subtitle}
+          </Typography>
+        ) : null}
         {metaParts?.length ? (
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          <Typography
+            variant="caption"
+            // +1px equalizes the ink gap with title-to-company (line-height
+            // half-leading differs per variant).
+            sx={{ color: 'text.secondary', mt: 0.125 }}
+          >
             {metaParts.join(' | ')}
           </Typography>
         ) : null}

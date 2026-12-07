@@ -340,7 +340,22 @@ registered as the `local` plugin; falsification spec
 `src/test/eslintLocalRules.spec.ts` lints virtual files through
 `eslint --stdin` so the real flat-config wiring is what gets tested.
 
-## 11. How to use this file
+## 11. Eighth pass - AI-delegation guardrails (2026-12-07)
+
+Prompted by the "delegate code to AI without losing ownership" workflow
+audit: the repo already layered guardrails (AGENTS.md rules → skills →
+ESLint/import gates → CI), but four gaps remained — no chunking artifact
+for large single-part changes, no diff-size tripwire, per-machine-only
+permission config, and no blind-panel review mechanism.
+
+| Addition                                                            | Verdict   | Evidence                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `epic-chunk` skill (`.agents/skills/epic-chunk/`, mirrored in api)  | **Added** | Chunk contract (goal, write scope, ≤20-file budget, DoD, dependencies) for changes estimated >~15 files; complements `multi-part-change` which only decomposes cross-part work.                                                                                                                      |
+| `check-diff-size` gate (`scripts/check-diff-size.mjs` + spec)       | **Added** | Blast-radius tripwire in `verify-all`/`verify-push`: fails >120 files vs `origin/main` merge-base unless a commit carries `large-change`; warns >40. Pre-push prints an advisory count. Falsification spec: `scripts/check-diff-size.spec.mjs`.                                                      |
+| `guard-hook.mjs` PreToolUse + `.devin/config.json`                  | **Added** | Code-enforced layer the video recommends: blocks `.env*` writes (except `*.example`) and destructive git (force-push to main/master, `reset --hard`, `clean -f`, worktree-discarding `checkout`/`restore`); committed `deny`/`ask` permission rules. Spec: `scripts/guard-hook.spec.mjs` (19 cases). |
+| `review-council` skill + `reviewer` subagent (`.agents/`, mirrored) | **Added** | Blind parallel reviewer panels (correctness/security/test-weight/architecture lenses) + counselor synthesis; `ideate` mode for upfront design ideation. Same-model panels — `model:` pinning left open for a true multi-model council.                                                               |
+
+## 12. How to use this file
 
 Re-run the audit when adding/removing gates. Update verdicts, not just the
 tool list - a gate that never fires and has no suppressions is either

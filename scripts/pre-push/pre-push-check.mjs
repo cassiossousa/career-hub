@@ -162,6 +162,47 @@ function reportJobResult(r) {
   return false;
 }
 
+function warnIfOversized(files) {
+  if (files.length <= 40) return;
+  log.warn(
+    `${files.length} changed file(s) is above the 40-file advisory ` +
+      'budget - consider epic-chunk decomposition; verify-all ' +
+      'check-diff-size fails above 120.',
+  );
+}
+
+async function runGateJobs(jobs, failedLogPath) {
+  // Auto-prioritize previously failed jobs
+  const autoPrioritized = getAutoPrioritizedJobs(jobs, failedLogPath);
+  const prioritizedJobs =
+    autoPrioritized.length > 0 ? prioritizeJobs(jobs, autoPrioritized) : jobs;
+
+  if (autoPrioritized.length > 0) {
+    log.info(`Auto-prioritized jobs: ${autoPrioritized.join(', ')}`);
+  }
+
+  const { results, failed, failedJobs } = await runParallel(prioritizedJobs, {
+    keepGoing: true,
+    run: runJob,
+    onStart: (job) => log.info(`> ${formatJobLabel(job)}`),
+  });
+
+  // Save failed jobs for auto-prioritization
+  saveFailedJobs(failedLogPath, failedJobs);
+
+  results.sort((a, b) =>
+    formatJobLabel(a.job).localeCompare(formatJobLabel(b.job)),
+  );
+  const failedReported = results.filter(reportJobResult).length;
+  const failureCount = failedReported > 0 ? failedReported : failed;
+  if (failureCount > 0) {
+    log.error(`${failureCount} check(s) failed - fix before pushing`);
+    process.exitCode = 1;
+  } else {
+    log.info('all pre-push checks passed');
+  }
+}
+
 async function main() {
   const files = changedFiles();
   const tree = createCommittedWorktree();
@@ -173,40 +214,8 @@ async function main() {
         `against committed tree ${tree} ` +
         `(heavy gates deferred to CI verify-all)`,
     );
-
-    // Auto-prioritize previously failed jobs
-    const autoPrioritized = getAutoPrioritizedJobs(jobs, failedLogPath);
-    const prioritizedJobs =
-      autoPrioritized.length > 0 ? prioritizeJobs(jobs, autoPrioritized) : jobs;
-
-    if (autoPrioritized.length > 0) {
-      log.info(`Auto-prioritized jobs: ${autoPrioritized.join(', ')}`);
-    }
-
-    const { results, failed, failedJobs } = await runParallel(prioritizedJobs, {
-      keepGoing: true,
-      run: runJob,
-      onStart: (job) => log.info(`> ${formatJobLabel(job)}`),
-    });
-
-    // Save failed jobs for auto-prioritization
-    if (failedJobs.length > 0) {
-      saveFailedJobs(failedLogPath, failedJobs);
-    } else {
-      saveFailedJobs(failedLogPath, []);
-    }
-
-    results.sort((a, b) =>
-      formatJobLabel(a.job).localeCompare(formatJobLabel(b.job)),
-    );
-    const failedReported = results.filter(reportJobResult).length;
-    const failureCount = failedReported > 0 ? failedReported : failed;
-    if (failureCount > 0) {
-      log.error(`${failureCount} check(s) failed - fix before pushing`);
-      process.exitCode = 1;
-    } else {
-      log.info('all pre-push checks passed');
-    }
+    warnIfOversized(files);
+    await runGateJobs(jobs, failedLogPath);
   } finally {
     removeCommittedWorktree(tree);
   }

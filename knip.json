@@ -3,7 +3,7 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/tree-rules/*.mjs", "orchestrators/*.mjs"],
-      "ignore": ["scripts/context-hook.mjs"],
+      "ignore": ["scripts/context-hook.mjs", "scripts/guard-hook.mjs"],
       "ignoreDependencies": [
         "@lhci/cli",
         "@secretlint/secretlint-rule-preset-recommend",

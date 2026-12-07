@@ -35,6 +35,7 @@
     "check-dead-code": "knip",
     "check-dependency-versions": "node scripts/check-dependency-versions.mjs",
     "check-diff-coverage": "node scripts/check-diff-coverage.mjs",
+    "check-diff-size": "node scripts/check-diff-size.mjs",
     "check-duplicate-code": "node scripts/check-duplicate-code.mjs",
     "check-e2e": "node scripts/run-script-plan.mjs check-e2e",
     "check-environment-variables": "node scripts/check-environment-variables.mjs",

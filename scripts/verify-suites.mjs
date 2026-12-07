@@ -1,7 +1,7 @@
 // Step lists use `name` or `name|arg|arg...`; a literal `--` forwards flags
 // to the package script using npm's normal argument convention.
 const ALL_STEP_LIST =
-  'check-fast check-prettier check-types check-lint check-case-sensitivity check-numeric-suffixes check-tree check-environment-variables ' +
+  'check-fast check-prettier check-types check-lint check-case-sensitivity check-diff-size check-numeric-suffixes check-tree check-environment-variables ' +
   'check-translation-usage check-scripts ' +
   'check-coverage|--|--runInBand check-coverage|--workspace|@career-hub/ui ' +
   'check-coverage|--workspace|@career-hub/i18n check-coverage|--workspace|@career-hub/eslint-plugin check-coverage|--workspace|almost-apply ' +
@@ -12,7 +12,7 @@ const ALL_STEP_LIST =
   'check-script-orchestration check-production-dependencies';
 
 const PUSH_STEP_LIST =
-  'check-fast check-prettier check-types check-lint check-case-sensitivity check-tree check-environment-variables ' +
+  'check-fast check-prettier check-types check-lint check-case-sensitivity check-diff-size check-tree check-environment-variables ' +
   'check-translation-usage check-api-mocks check-mock-contract check-dead-code check-react-bundle-size ' +
   'check-architecture check-duplicate-code check-dependency-versions check-vocabulary ' +
   'check-data-literals check-new-code-tests check-ascii check-scripts check-diff-coverage ' +

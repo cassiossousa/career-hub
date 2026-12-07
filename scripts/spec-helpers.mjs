@@ -86,6 +86,28 @@ export function commitAll(root, message) {
   ]);
 }
 
+// Spawns a hook/gate script with a JSON (or raw string) payload on stdin
+// and returns { status, stdout, stderr } - shared by the *-hook specs.
+export function runHookProcess(scriptPath, payload, env = {}) {
+  const res = spawnSync(process.execPath, [scriptPath], {
+    input: typeof payload === 'string' ? payload : JSON.stringify(payload),
+    encoding: 'utf8',
+    env: { ...process.env, ...env },
+    timeout: 15000,
+  });
+  return {
+    status: res.status,
+    stdout: (res.stdout || '').trim(),
+    stderr: res.stderr || '',
+  };
+}
+
+// Hook stdout contract: allows print nothing, blocks print one JSON decision
+// object on the first line. Shared parser for the *-hook specs/fixtures.
+export function parseHookStdout(stdout) {
+  return stdout ? JSON.parse(stdout.split('\n')[0]) : null;
+}
+
 export function expectGateOk(result, stderrPattern) {
   assert.equal(result.status, 0, result.stderr);
   if (stderrPattern !== undefined) assert.match(result.stderr, stderrPattern);

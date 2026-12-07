@@ -1,4 +1,16 @@
 {
+  "PreToolUse": [
+    {
+      "matcher": "^(write|edit|apply_patch|notebook_edit|exec)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node scripts/guard-hook.mjs",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
   "SessionStart": [
     {
       "matcher": "",

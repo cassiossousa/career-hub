@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseHookStdout, runHookProcess } from './spec-helpers.mjs';
 
 export const SCRIPT = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -69,26 +70,15 @@ export function gitCmd(dir, args) {
 }
 
 export function runHook(dir, payload, extraEnv = {}) {
-  const res = spawnSync(process.execPath, [SCRIPT], {
-    input: JSON.stringify(payload),
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      DEVIN_PROJECT_DIR: dir,
-      DEVIN_CONTEXT_HOOK: 'global',
-      ...extraEnv,
-    },
-    timeout: 15000,
+  return runHookProcess(SCRIPT, payload, {
+    DEVIN_PROJECT_DIR: dir,
+    DEVIN_CONTEXT_HOOK: 'global',
+    ...extraEnv,
   });
-  return {
-    status: res.status,
-    stdout: (res.stdout || '').trim(),
-    stderr: res.stderr || '',
-  };
 }
 
 export function parseStdout(out) {
-  return out ? JSON.parse(out.split('\n')[0]) : null;
+  return parseHookStdout(out);
 }
 
 export function unsurveyedFlagPath(dir) {

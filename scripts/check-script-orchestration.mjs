@@ -14,6 +14,7 @@ const SINGLE_PROCESS_GATES = new Set([
   'scripts/check-mutation-diff.mjs',
   'scripts/new-code/check-new-code-tests.mjs',
   'scripts/check-tree.mjs',
+  'scripts/check-diff-size.mjs',
   'apps/professional-portfolio/scripts/check-visual-baseline-drift.mjs',
   // Manual/on-demand tools - not gates, exempt from orchestrator requirement
   'scripts/analyze-bundle.mjs',

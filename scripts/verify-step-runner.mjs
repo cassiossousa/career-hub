@@ -8,6 +8,7 @@ import { runJob } from './script-runner.mjs';
 import { stepLabel } from './verify-suites.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CHECK_COVERAGE_SCRIPT = 'check-coverage';
 const NESTED_PARALLEL_SCRIPTS = new Set([
   'check-fast',
   'check-lint',
@@ -18,7 +19,7 @@ const NESTED_PARALLEL_SCRIPTS = new Set([
   'check-mutation-diff',
   'check-mutation-core',
   'check-test',
-  'check-coverage',
+  CHECK_COVERAGE_SCRIPT,
   'check-scripts',
   'check-e2e',
 ]);
@@ -26,7 +27,7 @@ const LONG_RUNNING_SCRIPTS = new Set([
   'check-lint',
   'check-prettier',
   'check-scripts',
-  'check-coverage',
+  CHECK_COVERAGE_SCRIPT,
 ]);
 // check-coverage wraps the whole jest coverage plan (portfolio +
 // job-tracker serial suites); the job-tracker suite alone exceeds the
@@ -70,7 +71,7 @@ export function npmInvocation(args, cli = process.env.npm_execpath) {
 }
 
 export function timeoutForStep(step) {
-  if (step.name === 'check-coverage') return COVERAGE_STEP_TIMEOUT_MS;
+  if (step.name === CHECK_COVERAGE_SCRIPT) return COVERAGE_STEP_TIMEOUT_MS;
   return LONG_RUNNING_SCRIPTS.has(step.name)
     ? LONG_RUNNING_JOB_TIMEOUT_MS
     : undefined;

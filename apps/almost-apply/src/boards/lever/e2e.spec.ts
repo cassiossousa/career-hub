@@ -71,15 +71,23 @@ describe('runBoundedFill - Lever apply page (end-to-end)', () => {
       'phone',
       'location-input',
       'urls[LinkedIn]',
+      'cards[3ff42316-79ec-4d7c-853e-572347e3a28b][field0]',
+      'cards[c1ce6310-c81c-470c-abf7-48f9d598b8ee][field0]',
+      'cards[079aa22b-4938-4a51-9440-350467201600][field0]',
       'cards[079aa22b-4938-4a51-9440-350467201600][field1]',
     ]);
 
     expectFieldValue('[name="name"]', 'Ada Lovelace');
     expectFieldValue('[name="email"]', 'ada@example.com');
     expectFieldValue(
-      '[name="cards[079aa22b-4938-4a51-9440-350467201600][field1]"]',
-      'Because the role matches my experience.',
+      '[name="cards[3ff42316-79ec-4d7c-853e-572347e3a28b][field0]"]',
+      'Bachelor\u2019s degree',
     );
+    expect(
+      document.querySelector<HTMLInputElement>(
+        'input[name="cards[079aa22b-4938-4a51-9440-350467201600][field0]"][value="3-5 years"]',
+      )?.checked,
+    ).toBe(true);
 
     // The JS-handled Submit application button was never clicked.
     expect(submitSpy).not.toHaveBeenCalled();

@@ -58,8 +58,16 @@ const EXPECTED_FILLED_KEYS = [
   'phone',
   'location-input',
   'urls[LinkedIn]',
+  'cards[3ff42316-79ec-4d7c-853e-572347e3a28b][field0]',
+  'cards[c1ce6310-c81c-470c-abf7-48f9d598b8ee][field0]',
+  'cards[079aa22b-4938-4a51-9440-350467201600][field0]',
   'cards[079aa22b-4938-4a51-9440-350467201600][field1]',
 ];
+
+const RADIO_GROUP =
+  'input[name="cards[079aa22b-4938-4a51-9440-350467201600][field0]"]';
+const CHECKBOX_GROUP =
+  'input[name="cards[079aa22b-4938-4a51-9440-350467201600][field1]"]';
 
 describe('runLeverFill - real Lever apply form structure', () => {
   it('fills every matchable field and reports done without clicking submit', async () => {
@@ -70,15 +78,41 @@ describe('runLeverFill - real Lever apply form structure', () => {
     await drive(leverActiveFill());
 
     const sent = driverReports(sendMessage);
-    // File inputs, company, EEO selects and unanswered customs are missed.
-    expectDoneFillReport(sent, EXPECTED_FILLED_KEYS, ['resume', 'org']);
+    // File inputs, company, EEO selects, consent and unanswered customs miss.
+    expectDoneFillReport(sent, EXPECTED_FILLED_KEYS, [
+      'resume',
+      'org',
+      'eeo[gender]',
+      'eeo[race]',
+      'eeo[veteran]',
+      'consent[marketing]',
+    ]);
 
     expectFieldValue('[name="name"]', 'Ada Lovelace');
     expectFieldValue('[name="email"]', 'ada@example.com');
     expectFieldValue(
-      '[name="cards[079aa22b-4938-4a51-9440-350467201600][field1]"]',
-      'Because the role matches my experience.',
+      '[name="cards[3ff42316-79ec-4d7c-853e-572347e3a28b][field0]"]',
+      'Bachelor\u2019s degree',
     );
+    expectFieldValue(
+      '[name="cards[c1ce6310-c81c-470c-abf7-48f9d598b8ee][field0]"]',
+      '2 - 5 years',
+    );
+
+    // Group-aware fill: the multiple-choice radio picks the proposed
+    // option and the multiple-select checks every matching part.
+    expect(
+      document.querySelector<HTMLInputElement>(
+        `${RADIO_GROUP}[value="3-5 years"]`,
+      )?.checked,
+    ).toBe(true);
+    const checkedOptions = Array.from(
+      document.querySelectorAll<HTMLInputElement>(`${CHECKBOX_GROUP}:checked`),
+    ).map((input) => input.value);
+    expect(checkedOptions).toEqual([
+      'HVAC design in existing buildings',
+      'ASHRAE Level II energy audits',
+    ]);
 
     // The JS-handled Submit application button was never clicked.
     expect(submitSpy).not.toHaveBeenCalled();

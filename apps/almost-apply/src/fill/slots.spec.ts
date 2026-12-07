@@ -46,6 +46,33 @@ describe('matchSlot - slot mapping', () => {
   });
 });
 
+describe('matchSlot - word-boundary matching', () => {
+  it('ethnicity never claims the location slot via "city"', () => {
+    expect(matchSlot('Hispanic or Latino ethnicity')).toBe('ethnicity');
+    expect(matchSlot('Ethnicity')).toBe('ethnicity');
+  });
+
+  it.each(['Capacity', 'Electricity', 'Simplicity'])(
+    'rejects "city" inside %j',
+    (text) => {
+      expect(matchSlot(text)).toBeNull();
+    },
+  );
+
+  it('rejects "phone" inside longer words', () => {
+    expect(matchSlot('Microphone')).toBeNull();
+    expect(matchSlot('Headphones')).toBeNull();
+  });
+
+  it('still resolves whole-word and prefixed forms', () => {
+    expect(matchSlot('Current city')).toBe('location');
+    expect(matchSlot('City')).toBe('location');
+    expect(matchSlot('Telefones')).toBe('phone');
+    expect(matchSlot('E-mails')).toBe('email');
+    expect(matchSlot('Sexo')).toBe('sex_at_birth');
+  });
+});
+
 describe('matchSlot - ordering edge cases', () => {
   it('secondary_email beats the generic email pattern', () => {
     expect(matchSlot('E-mail secundário')).toBe('secondary_email');

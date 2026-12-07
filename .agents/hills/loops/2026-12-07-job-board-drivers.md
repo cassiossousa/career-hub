@@ -122,11 +122,66 @@ Real `jobs.lever.co/leverdemo31341/.../apply`, built extension:
 - EEO selects, org, marketing consent, resume untouched; `#btn-submit`
   (JS-handled `type="button"`) present, never clicked.
 
+## Iteration 3 - recorded gaps closed (same day)
+
+Both gaps logged above were fixed end-to-end across the two repos:
+
+### Gap 1: `hispanic_ethnicity` slot hijack (`city` inside `ethnicity`)
+
+- Root cause: normalized `hispanicethnicity` contains substring `city`
+  (ethni**city**), and `city→location` precedes `ethnicity→ethnicity`
+  in the shared `apply_slot_rules.json` contract.
+- Fix (backend, job-tracker-api): `apply_answer_slots.py` now matches
+  patterns only at word-start offsets (`_norm_with_word_starts` +
+  `_pattern_hit`) - a pattern may begin mid-token never, but may end
+  mid-word so prefixed forms still resolve (`sex`→`sexo`,
+  `email`→`emails`). `_match_slot`/`_field_text` signatures updated;
+  regression specs added (ethnicity, capacity, microphone, telefones).
+- Fix (extension): `src/fill/slots.ts` mirrors the same
+  word-start semantics (`normalizeWithWordStarts`/`patternHits`);
+  `slots.spec.ts` gained the boundary cases. `rules.json` itself is
+  unchanged - the contract data was fine, the matcher was wrong.
+- Live re-check (Greenhouse, real page): `hispanic_ethnicity` now
+  reports `no matching answer` and stays untouched instead of
+  receiving the location value; `candidate-location` still fills.
+
+### Gap 2: Lever `cards[]` custom questions
+
+- Backend: new `infrastructure/ats/lever.py` inspection adapter parses
+  the server-rendered `/apply` HTML - hidden `cards[{uuid}][baseTemplate]`
+  inputs carry the full card schema; emits `ApplyFormField`s keyed
+  `cards[{uuid}][field{N}]` with real options. `gateway.py` routes
+  `ApplyProvider.LEVER` to it; `apply_url_for` maps Lever postings to
+  their `/apply` URL. ~91 lines of `TestLever` specs; validated against
+  a real downloaded apply page (14 fields extracted).
+- Extension: `fillFields` now groups radio/checkbox inputs sharing a
+  `name` into one question-level fill (`fillGroup` +
+  `fillOptionGroup` in `actions.ts`); `questionLabelForGroup` resolves
+  the question text from `.application-question .application-label`
+  (option inputs keep their per-option label). `proposedAnswer` matches
+  form fields on normalized label OR raw control name, so backend
+  `cards[...]` keys hit DOM `name`s exactly. `fields.ts` also prefers
+  the `.application-question` container label for non-option controls,
+  giving card selects/textareas and EEO selects clean question labels
+  (previously raw `cards[...]` names / all-options blobs).
+- Fixture `testkit/leverForm.ts` rewritten to the real page markup
+  (application-question structure, multiple-choice radios,
+  checkboxes, EEO selects, `btn-submit`); driver + e2e specs assert the
+  group fills.
+- Live re-check (Lever, real page, built extension): all four card
+  questions filled - two dropdown selects, the multiple-choice radio
+  ("3-5 years" checked), and the multiple-select (two credentials
+  checked); report labels are clean question text. EEO selects,
+  consent, resume untouched; `#btn-submit` never clicked.
+
 ## Verification
 
-- `npm run check-test --workspace almost-apply` - 30 suites / 245 tests green
+- `npm run check-test --workspace almost-apply` - 30 suites / 251 tests green
 - `npm run check-types --workspace almost-apply` - clean
-- `npm run check-duplicate-code` - 0 clones
+- `npm run check-duplicate-code` - 0 clones (also deduped two pre-existing
+  spec clones in `scripts/` via shared `runHookProcess` +
+  `overBudgetRepo` helpers so the gate stays green)
+- Backend `uv run python scripts/verify_all.py` - see commit notes
 - Live browser runs on real Workable + Greenhouse + Lever pages - see above
 
 ## Commits

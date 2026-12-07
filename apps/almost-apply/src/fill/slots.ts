@@ -7,7 +7,6 @@
  * NEVER_FILL social denylist.
  */
 
-import { normalize } from './normalize';
 import slotRulesJson from './rules.json';
 
 interface SlotRulePattern {
@@ -78,11 +77,46 @@ function isSlotExcluded(slot: string, normalized: string): boolean {
   return terms.some((term) => normalized.includes(term));
 }
 
+/**
+ * Normalized blob plus the offset where each word starts. Mirrors
+ * `apply_answer_slots._norm_with_word_starts` in job-tracker-api: patterns
+ * must begin on a word boundary (so `city` cannot match inside
+ * `ethnicity` or `capacity`) but may end mid-word so prefixed forms still
+ * resolve (`sex` -> `sexo`, `email` -> `emails`).
+ */
+function normalizeWithWordStarts(value: string): {
+  text: string;
+  starts: ReadonlySet<number>;
+} {
+  const stripped = value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const tokens = stripped.split(/[^a-z0-9]+/).filter((t) => t.length > 0);
+  const starts = new Set<number>();
+  let text = '';
+  for (const token of tokens) {
+    starts.add(text.length);
+    text += token;
+  }
+  return { text, starts };
+}
+
+function patternHits(
+  pattern: string,
+  text: string,
+  starts: ReadonlySet<number>,
+): boolean {
+  let index = text.indexOf(pattern);
+  while (index !== -1) {
+    if (starts.has(index)) return true;
+    index = text.indexOf(pattern, index + 1);
+  }
+  return false;
+}
+
 export function matchSlot(text: string): string | null {
-  const normalized = normalize(text);
+  const { text: normalized, starts } = normalizeWithWordStarts(text);
   if (NEVER_FILL.test(normalized)) return null;
   for (const { pattern, slot } of SLOT_PATTERNS) {
-    if (!normalized.includes(pattern)) continue;
+    if (!patternHits(pattern, normalized, starts)) continue;
     if (isSlotExcluded(slot, normalized)) continue;
     return slot;
   }

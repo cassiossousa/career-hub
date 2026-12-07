@@ -70,3 +70,4 @@ step, documented in loop log).
 | 2026-12-02 | -    | 1 board (Sólides)       | hill registered; Sólides mocked-wizard spec already exists                                                  | registered |
 | 2026-12-07 | -    | 3 boards → 4            | +Workable driver + e2e spec via runBoundedFill                                                              | improved   |
 | 2026-12-07 | -    | e2e coverage 1→3 boards | +Greenhouse/Lever runBoundedFill e2e specs + shared harness; live-browser validation on all 3 public boards | improved   |
+| 2026-12-07 | -    | gaps 2→0                | word-boundary slot matching (city⊂ethnicity fix) + Lever cards[] group fill; live-verified on real pages    | improved   |

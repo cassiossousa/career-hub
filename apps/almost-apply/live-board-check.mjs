@@ -74,16 +74,42 @@ const BOARDS = {
       location: 'São Paulo',
       linkedin: 'https://linkedin.com/in/e2e-check',
     },
+    // Mirrors what the backend Lever adapter now emits: standard fields
+    // plus cards[{id}][field{N}] rows for the posting's custom questions.
     formFields: [
+      field('org', 'Current company'),
+      field(
+        'cards[3ff42316-79ec-4d7c-853e-572347e3a28b][field0]',
+        'What is your highest level of education?',
+        'select',
+      ),
+      field(
+        'cards[c1ce6310-c81c-470c-abf7-48f9d598b8ee][field0]',
+        'How many years of experience do you have?',
+        'select',
+      ),
+      field(
+        'cards[079aa22b-4938-4a51-9440-350467201600][field0]',
+        'How many years of experience do you have developing and/or managing facility-based energy efficiency design and MEP retrofit projects',
+        'select',
+      ),
       field(
         'cards[079aa22b-4938-4a51-9440-350467201600][field1]',
-        'Why do you want to work at Demo Site?',
-        'textarea',
+        'Select areas in which you have previous experience/credentials',
+        'multiselect',
       ),
     ],
     proposedAnswers: {
+      org: answer('E2E Check Org'),
+      'cards[3ff42316-79ec-4d7c-853e-572347e3a28b][field0]': answer(
+        'Bachelor\u2019s degree',
+      ),
+      'cards[c1ce6310-c81c-470c-abf7-48f9d598b8ee][field0]':
+        answer('2 - 5 years'),
+      'cards[079aa22b-4938-4a51-9440-350467201600][field0]':
+        answer('3-5 years'),
       'cards[079aa22b-4938-4a51-9440-350467201600][field1]': answer(
-        'E2E live check - not a real application.',
+        'HVAC design in existing buildings, ASHRAE Level II energy audits',
       ),
     },
   },

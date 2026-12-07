@@ -11,7 +11,13 @@ import type { DomField } from './fields';
 import { isVisible } from './fields';
 import { normalize } from './normalize';
 
-type FillOutcome = 'filled' | 'skipped' | 'failed' | 'blocked';
+export const FILL_OUTCOMES = [
+  'filled',
+  'skipped',
+  'failed',
+  'blocked',
+] as const;
+export type FillOutcome = (typeof FILL_OUTCOMES)[number];
 
 function setNativeValue(
   element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
@@ -165,6 +171,78 @@ async function fillCombobox(
     await sleep(COMBOBOX_SETTLE_MS);
   }
   return 'skipped';
+}
+
+function optionTexts(field: DomField): string[] {
+  const el = field.element;
+  const value = el instanceof HTMLInputElement ? el.value : '';
+  return [value, field.label].map(normalize).filter((t) => t.length > 0);
+}
+
+/** 'exact' when a candidate equals the wanted text, 'fuzzy' on substring. */
+function optionHit(field: DomField, wanted: string): 'exact' | 'fuzzy' | null {
+  const candidates = optionTexts(field);
+  if (candidates.some((candidate) => candidate === wanted)) return 'exact';
+  if (
+    candidates.some(
+      (candidate) => candidate.includes(wanted) || wanted.includes(candidate),
+    )
+  ) {
+    return 'fuzzy';
+  }
+  return null;
+}
+
+/**
+ * Fill a radio/checkbox group that shares one `name` (Lever cards[],
+ * EEO multiple-choice). The resolved answer is question-level: checkboxes
+ * resolve each comma-separated part to its best option (exact text wins,
+ * otherwise the first fuzzy match in DOM order), radios take the first
+ * option matching the whole value. Returns 'skipped' when nothing
+ * matches so the report stays honest.
+ */
+export async function fillOptionGroup(
+  members: DomField[],
+  value: string,
+  permit: FillPermit,
+): Promise<FillOutcome> {
+  if (!isFillPermit(permit)) return 'blocked';
+  try {
+    const isCheckbox = members.every(
+      (member) =>
+        member.element instanceof HTMLInputElement &&
+        member.element.type === 'checkbox',
+    );
+    const wantedParts = isCheckbox
+      ? value
+          .split(',')
+          .map((part) => part.trim())
+          .filter((part) => part.length > 0)
+      : [value.trim()].filter((part) => part.length > 0);
+    if (wantedParts.length === 0) return 'skipped';
+    const checked = new Set<DomField>();
+    for (const part of wantedParts) {
+      const wanted = normalize(part);
+      if (!wanted) continue;
+      let targets = members.filter((m) => optionHit(m, wanted) === 'exact');
+      if (targets.length === 0) {
+        const fuzzy = members.find((m) => optionHit(m, wanted) === 'fuzzy');
+        targets = fuzzy ? [fuzzy] : [];
+      }
+      for (const member of targets) {
+        if (checked.has(member)) continue;
+        const el = member.element;
+        if (!(el instanceof HTMLInputElement)) continue;
+        el.checked = true;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        checked.add(member);
+      }
+      if (!isCheckbox) break;
+    }
+    return checked.size > 0 ? 'filled' : 'skipped';
+  } catch {
+    return 'failed';
+  }
 }
 
 function fillInputKind(

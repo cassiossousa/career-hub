@@ -74,14 +74,42 @@ function wrappingLabelText(element: HTMLElement): string {
   return trimmedText(element.closest('label'));
 }
 
+function questionLabelText(container: Element): string {
+  const labelEl = container.querySelector<HTMLElement>(
+    '.application-label, legend',
+  );
+  return trimmedText(labelEl)
+    .replace(/[\u2731*]+/g, '')
+    .trim();
+}
+
+/** Lever renders each question in `.application-question` with the
+ * question text in `.application-label`; inputs inside it may not be
+ * wrapped by a <label> at all (card selects/textareas), and EEO selects
+ * would otherwise inherit every option's text. */
+function questionContainerLabel(element: HTMLElement): string {
+  const container = element.closest('.application-question');
+  return container ? questionLabelText(container) : '';
+}
+
 const LABEL_SOURCES = [
+  labelForId,
+  questionContainerLabel,
+  fieldsetLegendText,
+  wrappingLabelText,
+] as const;
+
+const OPTION_LABEL_SOURCES = [
   labelForId,
   fieldsetLegendText,
   wrappingLabelText,
 ] as const;
 
-function associatedLabelText(element: HTMLElement): string {
-  for (const source of LABEL_SOURCES) {
+function associatedLabelText(
+  element: HTMLElement,
+  sources: readonly ((el: HTMLElement) => string)[],
+): string {
+  for (const source of sources) {
     const text = source(element);
     if (text) return text;
   }
@@ -115,7 +143,10 @@ function nameAsLabel(element: HTMLElement): string {
 const ARIA_LABEL = 'aria-label';
 const LABEL_ATTRS = [ARIA_LABEL, 'aria-labelledby'] as const;
 
-function fieldLabel(element: HTMLElement): string {
+function fieldLabel(
+  element: HTMLElement,
+  sources: readonly ((el: HTMLElement) => string)[],
+): string {
   for (const attr of LABEL_ATTRS) {
     const resolved =
       attr === ARIA_LABEL
@@ -123,7 +154,7 @@ function fieldLabel(element: HTMLElement): string {
         : labelledByText(element);
     if (resolved) return resolved;
   }
-  const associated = associatedLabelText(element);
+  const associated = associatedLabelText(element, sources);
   if (associated) return associated;
   const placeholder = inputLikePlaceholder(element);
   if (placeholder) return placeholder;
@@ -157,10 +188,14 @@ function isFillable(element: HTMLElement): boolean {
 }
 
 function toDomField(element: HTMLElement): DomField {
+  const kind = classify(element);
+  // Option inputs keep their per-option label (the wrapping <label> is
+  // the choice text); every other control prefers the question text.
+  const option = kind === 'radio' || kind === 'checkbox';
   return {
     element,
-    kind: classify(element),
-    label: fieldLabel(element),
+    kind,
+    label: fieldLabel(element, option ? OPTION_LABEL_SOURCES : LABEL_SOURCES),
     key: element.id || element.getAttribute('name') || '',
   };
 }
@@ -172,4 +207,18 @@ export function extractFields(root: ParentNode = document): DomField[] {
     if (isFillable(element)) fields.push(toDomField(element));
   }
   return fields;
+}
+
+/**
+ * Question text for a radio/checkbox option group. Option inputs only
+ * carry their own choice text in the wrapping <label>, so the question
+ * lives on a container-level label: Lever's `.application-label` inside
+ * `li.application-question`, or a fieldset legend elsewhere.
+ */
+export function questionLabelForGroup(elements: HTMLElement[]): string {
+  const first = elements[0];
+  if (!first) return '';
+  const container =
+    first.closest('.application-question') ?? first.closest('fieldset');
+  return container ? questionLabelText(container) : '';
 }

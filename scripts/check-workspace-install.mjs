@@ -54,6 +54,17 @@ async function runWorkspaceInstall(tmp, app, executePipeline) {
   });
 }
 
+function copyWorkspaceDir(root, tmp, name, extraExcludes = []) {
+  cpSync(path.join(root, name), path.join(tmp, name), {
+    recursive: true,
+    filter: (src) =>
+      !src.includes('node_modules') &&
+      !src.includes(`${path.sep}dist${path.sep}`) &&
+      !extraExcludes.some((exclude) => src.includes(exclude)),
+  });
+  log.debug(`Copied ${name}/`);
+}
+
 function copyWorkspaceTree(root, tmp) {
   log.info('Copying workspace files', { target: tmp });
   cpSync(path.join(root, 'package.json'), path.join(tmp, 'package.json'));
@@ -74,21 +85,9 @@ function copyWorkspaceTree(root, tmp) {
     recursive: true,
   });
   log.debug('Copied config/');
-  cpSync(path.join(root, 'apps'), path.join(tmp, 'apps'), {
-    recursive: true,
-    filter: (src) =>
-      !src.includes('node_modules') &&
-      !src.includes(`${path.sep}dist${path.sep}`) &&
-      !src.includes(`${path.sep}.vercel${path.sep}`),
-  });
-  log.debug('Copied apps/');
-  cpSync(path.join(root, 'packages'), path.join(tmp, 'packages'), {
-    recursive: true,
-    filter: (src) =>
-      !src.includes('node_modules') &&
-      !src.includes(`${path.sep}dist${path.sep}`),
-  });
-  log.debug('Copied packages/');
+  copyWorkspaceDir(root, tmp, 'apps', [`${path.sep}.vercel${path.sep}`]);
+  copyWorkspaceDir(root, tmp, 'packages');
+  copyWorkspaceDir(root, tmp, 'eslint');
   const contentDir = path.join(root, 'content');
   if (existsSync(contentDir)) {
     cpSync(contentDir, path.join(tmp, 'content'), { recursive: true });

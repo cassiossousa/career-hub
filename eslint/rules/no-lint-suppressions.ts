@@ -1,7 +1,7 @@
 // Port of the retired scripts/check-lint-suppressions.mjs gate: the same
 // seven-pattern ban, but scanned over AST comments instead of raw lines -
-// string literals containing e.g. "eslint-disable" can no longer
-// false-positive because they are not comments.
+// string literals containing suppression text can no longer false-positive
+// because they are not comments.
 
 import type { Rule } from 'eslint';
 
@@ -29,11 +29,11 @@ const rule: Rule.RuleModule = {
           const match = SUPPRESSION.exec(comment.value);
           if (match && comment.loc) {
             context.report({
-              // Report at column -1 (displayed as 0): eslint-disable directives
-              // suppress problems at or after their own position, so a report
-              // anchored on the comment would be silenced by the very comment
-              // it flags - including bare `/* eslint-disable */` and
-              // `eslint-disable-line`, which disable every rule.
+              // Report at column -1 (displayed as 0): disable directives
+              // suppress problems at or after their own position, so a
+              // report anchored on the comment would be silenced by the very
+              // comment it flags - including bare block disables and
+              // same-line disables, which disable every rule.
               loc: {
                 start: { line: comment.loc.start.line, column: -1 },
                 end: comment.loc.end,

@@ -18,6 +18,7 @@ import type {
   SubmitBoundarySpec,
 } from './siteRegistry';
 import { runSolidesFill } from './solides/driver';
+import { runWorkableFill } from './workable/driver';
 
 const DRIVERS: Record<
   SiteDriverId,
@@ -25,6 +26,7 @@ const DRIVERS: Record<
 > = {
   solides: runSolidesFill,
   lever: runLeverFill,
+  workable: runWorkableFill,
   greenhouse: runGreenhouseFill,
 };
 

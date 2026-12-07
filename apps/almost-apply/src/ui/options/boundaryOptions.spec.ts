@@ -86,6 +86,7 @@ describe('listBoundaryStates', () => {
       'solides',
       'greenhouse',
       'lever',
+      'workable',
     ]);
     for (const state of states) {
       expect(state.source).toBe('default');

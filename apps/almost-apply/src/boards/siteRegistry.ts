@@ -14,7 +14,7 @@ export interface SubmitBoundarySpec {
 
 type BoundaryVerify = 'advance-path' | 'submit-present';
 
-export type SiteDriverId = 'solides' | 'greenhouse' | 'lever';
+export type SiteDriverId = 'solides' | 'greenhouse' | 'lever' | 'workable';
 
 export interface SiteEntry {
   siteId: string;
@@ -81,6 +81,24 @@ export const SITE_REGISTRY: readonly SiteEntry[] = [
     // names the control explicitly.
     defaultSpec: {
       selector: '#btn-submit, [data-qa="btn-submit"]',
+      labelPattern: SUBMIT_APPLICATION_LABEL,
+    },
+    verify: 'submit-present',
+  },
+  {
+    siteId: 'workable',
+    name: 'Workable',
+    hosts: ['apply.workable.com'],
+    // Apply form lives at /j/{shortcode}/apply/ (optional /{account}
+    // prefix); the posting page itself carries no form and stays inert.
+    pathPattern: /\/j\/[^/]+\/apply\/?$/,
+    driver: 'workable',
+    // Inspected apply.workable.com/huggingface/j/81B46579FE/apply/
+    // (2026-12-07, markup mirrored from the live form): the form ends in
+    // <button data-ui="apply-button" type="submit">Submit application
+    // </button> after a hidden #turnstile-container div.
+    defaultSpec: {
+      selector: '[data-ui="apply-button"]',
       labelPattern: SUBMIT_APPLICATION_LABEL,
     },
     verify: 'submit-present',

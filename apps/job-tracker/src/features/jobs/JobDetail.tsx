@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
+import { SalaryBenchmarkCard } from '../../components/SalaryBenchmarkCard/SalaryBenchmarkCard';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplications } from '../../services/api/applications';
 import { useJob } from '../../services/api/jobs';
@@ -20,14 +21,27 @@ interface JobDetailContentProps {
   onCreateError: () => void;
 }
 
+function BackToJobsButton() {
+  const { messages } = useTranslation();
+  const navigate = useNavigate();
+  return (
+    <Button
+      onClick={() => {
+        void navigate(routePaths.jobs);
+      }}
+      data-agent-id="button-back"
+    >
+      {messages.common.back}
+    </Button>
+  );
+}
+
 function JobDetailContent({
   job,
   existingApplication,
   applicationsLoading,
   onCreateError,
 }: JobDetailContentProps) {
-  const { messages } = useTranslation();
-  const navigate = useNavigate();
   const [confirmApplied, setConfirmApplied] = useState(false);
   const actions = useJobActions(
     job,
@@ -37,14 +51,7 @@ function JobDetailContent({
   );
   return (
     <Stack spacing={3}>
-      <Button
-        onClick={() => {
-          void navigate(routePaths.jobs);
-        }}
-        data-agent-id="button-back"
-      >
-        {messages.common.back}
-      </Button>
+      <BackToJobsButton />
       <JobInfoCard
         job={job}
         existingApplication={existingApplication}
@@ -53,6 +60,10 @@ function JobDetailContent({
         onRequestMarkApplied={() => {
           setConfirmApplied(true);
         }}
+      />
+      <SalaryBenchmarkCard
+        jobId={job.id}
+        applicationId={existingApplication?.id}
       />
       <MatchCard job={job} applicationId={existingApplication?.id} />
       <AppliedConfirmDialog

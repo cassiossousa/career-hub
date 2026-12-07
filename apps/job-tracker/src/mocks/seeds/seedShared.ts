@@ -1,4 +1,4 @@
-import type { Job, JobCreate } from '../../services/types/job';
+import type { Job, JobCreate, SalaryPeriod } from '../../services/types/job';
 
 export const daysAgo = (days: number) =>
   new Date(Date.now() - days * 86400000).toISOString();
@@ -22,19 +22,30 @@ export const RESUME_SECTION_EQUAL_OPPORTUNITY = 'Equal opportunity';
 
 type JobSeedInput = Omit<
   Job,
-  'postedAt' | 'lastSeenAt' | 'createdAt' | 'closedAt' | 'tags'
+  'postedAt' | 'lastSeenAt' | 'createdAt' | 'closedAt' | 'tags' | 'salaryPeriod'
 > & {
   postedDays: number;
   seenDays: number;
+  salaryPeriod?: SalaryPeriod | undefined;
 };
 
 /** Job fixture with derived fields: timestamps come from day offsets,
  * createdAt mirrors postedAt, and every seed job starts open/untagged. */
 export function jobSeed(input: JobSeedInput): Job {
-  const { postedDays, seenDays, ...rest } = input;
+  const { postedDays, seenDays, salaryPeriod, ...rest } = input;
   const postedAt = daysAgo(postedDays);
+  // Salary-disclosed seeds get a plausible cadence so benchmarks have data;
+  // BRL postings are monthly CLT, everything else annual.
+  const inferredPeriod: SalaryPeriod =
+    salaryPeriod ??
+    (rest.salaryMin !== null || rest.salaryMax !== null
+      ? rest.currency === 'BRL'
+        ? 'monthly'
+        : 'annual'
+      : 'unknown');
   return {
     ...rest,
+    salaryPeriod: inferredPeriod,
     postedAt,
     lastSeenAt: daysAgo(seenDays),
     createdAt: postedAt,
@@ -64,6 +75,7 @@ export function toJob(body: JobCreate, id: number): Job {
     salaryMin: or(body.salaryMin, null),
     salaryMax: or(body.salaryMax, null),
     currency: or(body.currency, 'BRL'),
+    salaryPeriod: or(body.salaryPeriod, 'unknown'),
     postedAt: or(body.postedAt, null),
     lastSeenAt: null,
     closedAt: null,

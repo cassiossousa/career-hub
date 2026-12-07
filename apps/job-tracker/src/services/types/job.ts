@@ -62,6 +62,15 @@ export const REQUIREMENT_CLASSIFICATIONS = [
 
 export type RequirementClassification = Schemas['RequirementClassification'];
 
+export const SALARY_PERIODS = [
+  'annual',
+  'monthly',
+  'hourly',
+  'unknown',
+] as const satisfies readonly Schemas['SalaryPeriod'][];
+
+export type SalaryPeriod = Schemas['SalaryPeriod'];
+
 export type Requirement = Wire<Schemas['RequirementSchema']>;
 
 export type Job = Wire<Schemas['JobResponse']>;

@@ -32,8 +32,10 @@ export type ApplyProvider = Schemas['ApplyProvider'];
 export const APPLY_ANSWER_SOURCES = [
   'fact',
   'resume',
+  'job',
   'cover_letter',
   'ai',
+  'template',
   'manual',
   'none',
 ] as const satisfies readonly Schemas['ApplyAnswerSource'][];

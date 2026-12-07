@@ -45,3 +45,4 @@ Browser extension (WXT + React + TS, MV3 - Chrome AND Firefox build targets via 
 - Sólides wizard DOM is login-gated - `SLOT_PATTERNS` in `fill/slots.ts` is heuristic, expect tuning against the real wizard.
 - `check-file` wants `PascalCase.tsx`/`camelCase.ts` under `src/`; MUI 9 dropped system props (`alignItems`, `justifyContent`, `display`) - use `sx`.
 - Popup width is fixed via `Box sx={{ width: 480 }}` in `PopupApp` (both configured and setup states).
+- The `salary_expectation` canonical slot is resolved server-side by the backend's `SalaryBenchmarkService` (backend ADR 0046): fill-plan values now come pre-resolved as profile fact → job's disclosed salary range → benchmark P50 midpoint, so the extension needs no benchmark logic — it just fills whatever `slot_values` returns. The web app's `ApplySalaryChip` mirrors the same slot detection for its one-click suggestion.

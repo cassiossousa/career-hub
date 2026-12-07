@@ -16,6 +16,7 @@ import {
   JOB_LEVELS,
   JOB_SOURCES,
   REQUIREMENT_CLASSIFICATIONS,
+  SALARY_PERIODS,
 } from '@/services/types/job';
 import { applicationStatusSchema } from './applicationSchemas';
 
@@ -30,6 +31,8 @@ export const jobAreaSchema = z.enum(JOB_AREAS) satisfies z.ZodType<JobArea>;
 const jobFilterResultSchema = z.enum(
   JOB_FILTER_RESULTS,
 ) satisfies z.ZodType<JobFilterResult>;
+
+export const salaryPeriodSchema = z.enum(SALARY_PERIODS);
 
 const requirementClassificationSchema = z.enum(
   REQUIREMENT_CLASSIFICATIONS,
@@ -57,6 +60,7 @@ const jobSchema = z.object({
   salaryMin: z.number().nullable(),
   salaryMax: z.number().nullable(),
   currency: z.string(),
+  salaryPeriod: salaryPeriodSchema,
   postedAt: z.string().nullable(),
   lastSeenAt: z.string().nullable(),
   closedAt: z.string().nullable(),

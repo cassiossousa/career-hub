@@ -43,6 +43,27 @@ export interface JobsMessages {
     appliedConfirmBody: string;
   };
 
+  salaryBenchmark: {
+    title: string;
+    suggestedAsk: string;
+    recommendedAsk: string;
+    marketRange: string;
+    sampleSize: PluralMessage;
+    confidenceHigh: string;
+    confidenceMedium: string;
+    confidenceLow: string;
+    confidenceNone: string;
+    sources: string;
+    noData: string;
+    useAsFact: string;
+    copyValue: string;
+    copied: string;
+    applySuggestion: string;
+    periodAnnual: string;
+    periodMonthly: string;
+    periodHourly: string;
+  };
+
   match: {
     title: string;
     score: string;

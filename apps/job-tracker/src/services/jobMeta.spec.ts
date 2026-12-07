@@ -23,6 +23,7 @@ function makeJob(overrides: Partial<Job> = {}): Job {
     salaryMin: null,
     salaryMax: null,
     currency: 'BRL',
+    salaryPeriod: 'unknown',
     postedAt: null,
     lastSeenAt: null,
     closedAt: null,

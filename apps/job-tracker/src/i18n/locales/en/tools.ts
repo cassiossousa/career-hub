@@ -100,6 +100,7 @@ export const tools: Pick<
     sources: {
       fact: 'Fact',
       resume: 'Resume',
+      job: 'Job posting',
       cover_letter: 'Cover letter',
       ai: 'AI draft',
       template: 'Template draft',

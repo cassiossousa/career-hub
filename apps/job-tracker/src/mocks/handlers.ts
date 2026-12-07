@@ -19,6 +19,7 @@ import {
 import { offerHandlers } from './mockOffers';
 import { portfolioHandlers } from './mockPortfolio';
 import { applicationResumeHandlers, resumeHandlers } from './mockResumes';
+import { salaryBenchmarkHandlers } from './mockSalaryBenchmark';
 import { skillGroupHandlers } from './mockSkillGroups';
 import { skillHandlers } from './mockSkills';
 
@@ -30,6 +31,7 @@ export const handlers = [
   ...jobItemHandlers,
   ...applicationHandlers,
   ...matchApplicationHandlers,
+  ...salaryBenchmarkHandlers,
   ...applicationResumeHandlers,
   ...interviewHandlers,
   ...contactHandlers,

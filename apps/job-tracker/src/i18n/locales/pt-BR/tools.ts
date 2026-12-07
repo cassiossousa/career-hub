@@ -101,6 +101,7 @@ export const tools: Pick<
     sources: {
       fact: 'Dado',
       resume: 'Currículo',
+      job: 'Vaga',
       cover_letter: 'Carta de apresentação',
       ai: 'Rascunho de IA',
       template: 'Rascunho de modelo',

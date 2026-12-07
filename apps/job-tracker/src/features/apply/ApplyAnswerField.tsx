@@ -5,9 +5,11 @@ import type {
   ProposedAnswer,
 } from '../../services/types/applyRun';
 import { ApplyAnswerActions } from './ApplyAnswerActions';
+import { ApplySalaryChip, isSalaryField } from './ApplySalaryChip';
 
 interface ApplyAnswerFieldProps {
   field: ApplyFormField;
+  jobId: number;
   value: string;
   proposed: ProposedAnswer | undefined;
   disabled: boolean;
@@ -152,6 +154,7 @@ function hasAnswerActions(
 
 export function ApplyAnswerField({
   field,
+  jobId,
   value,
   proposed,
   disabled,
@@ -173,6 +176,15 @@ export function ApplyAnswerField({
         onChange={onChange}
         data-agent-id={agentId}
       />
+      {isSalaryField(field) && field.kind !== 'file' && (
+        <ApplySalaryChip
+          jobId={jobId}
+          disabled={disabled}
+          onApply={(answer) => {
+            onChange(field.key, answer);
+          }}
+        />
+      )}
       {showActions && (
         <ApplyAnswerActions
           field={field}

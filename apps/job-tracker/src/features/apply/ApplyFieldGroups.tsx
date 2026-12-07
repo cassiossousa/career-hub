@@ -20,6 +20,7 @@ type FieldGroup = ReturnType<typeof groupFieldsBySection>[number];
 
 interface FieldGroupCardProps {
   group: FieldGroup;
+  jobId: number;
   draft: Record<string, string>;
   proposedAnswers: ApplyRun['proposedAnswers'];
   disabled: boolean;
@@ -33,6 +34,7 @@ interface FieldGroupCardProps {
 
 function FieldGroupCard({
   group,
+  jobId,
   draft,
   proposedAnswers,
   disabled,
@@ -54,6 +56,7 @@ function FieldGroupCard({
             <Stack key={field.key} spacing={0.25}>
               <ApplyAnswerField
                 field={field}
+                jobId={jobId}
                 value={draft[field.key] ?? ''}
                 proposed={proposedAnswers[field.key]}
                 disabled={disabled}
@@ -100,6 +103,7 @@ export function ApplyFieldGroups({
         <FieldGroupCard
           key={group.section ?? '__none__'}
           group={group}
+          jobId={run.jobId}
           draft={draft}
           proposedAnswers={run.proposedAnswers}
           disabled={disabled}

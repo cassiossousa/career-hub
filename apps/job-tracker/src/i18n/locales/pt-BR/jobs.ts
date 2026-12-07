@@ -1,6 +1,9 @@
 import type { Translation } from '@/types/i18n';
 
-export const jobs: Pick<Translation, 'jobs' | 'match' | 'manualJobForm'> = {
+export const jobs: Pick<
+  Translation,
+  'jobs' | 'salaryBenchmark' | 'match' | 'manualJobForm'
+> = {
   jobs: {
     title: 'Vagas',
     noJobs: 'Nenhuma vaga encontrada.',
@@ -68,6 +71,31 @@ export const jobs: Pick<Translation, 'jobs' | 'match' | 'manualJobForm'> = {
     appliedConfirmTitle: 'Marcar como aplicada?',
     appliedConfirmBody:
       'Isso registra que você se candidatou no site da empresa e bloqueia o currículo personalizado desta vaga. Você ainda pode visualizá-lo, mas não editá-lo.',
+  },
+
+  salaryBenchmark: {
+    title: 'Benchmark de Pretensão Salarial',
+    suggestedAsk: 'Pedido sugerido',
+    recommendedAsk: 'Pedido recomendado',
+    marketRange: 'Faixa observada no mercado',
+    sampleSize: {
+      one: '{count} vaga com salário informado',
+      other: '{count} vagas com salário informado',
+    },
+    confidenceHigh: 'Alta confiança',
+    confidenceMedium: 'Amostra moderada',
+    confidenceLow: 'Dados limitados',
+    confidenceNone: 'Sem vagas com salário',
+    sources: 'Fontes',
+    noData:
+      'Nenhuma vaga semelhante com salário informado foi encontrada nos últimos 365 dias.',
+    useAsFact: 'Usar benchmark como dado de perfil',
+    copyValue: 'Copiar valor sugerido',
+    copied: 'Copiado',
+    applySuggestion: 'Usar valor do benchmark',
+    periodAnnual: 'por ano',
+    periodMonthly: 'por mês',
+    periodHourly: 'por hora',
   },
 
   match: {

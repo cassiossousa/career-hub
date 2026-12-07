@@ -1,6 +1,9 @@
 import type { Translation } from '@/types/i18n';
 
-export const jobs: Pick<Translation, 'jobs' | 'match' | 'manualJobForm'> = {
+export const jobs: Pick<
+  Translation,
+  'jobs' | 'salaryBenchmark' | 'match' | 'manualJobForm'
+> = {
   jobs: {
     title: 'Job openings',
     noJobs: 'No jobs found.',
@@ -68,6 +71,31 @@ export const jobs: Pick<Translation, 'jobs' | 'match' | 'manualJobForm'> = {
     appliedConfirmTitle: 'Mark as applied?',
     appliedConfirmBody:
       'This records that you applied on the company site and locks the tailored resume for this job. You can still review it, but not edit it.',
+  },
+
+  salaryBenchmark: {
+    title: 'Salary Expectation Benchmark',
+    suggestedAsk: 'Suggested ask',
+    recommendedAsk: 'Recommended ask',
+    marketRange: 'Observed market range',
+    sampleSize: {
+      one: '{count} disclosed posting',
+      other: '{count} disclosed postings',
+    },
+    confidenceHigh: 'High confidence',
+    confidenceMedium: 'Moderate sample',
+    confidenceLow: 'Limited data',
+    confidenceNone: 'No salary postings',
+    sources: 'Sources',
+    noData:
+      'No salary-disclosed peer postings were found for this role in the last 365 days.',
+    useAsFact: 'Use benchmark as profile fact',
+    copyValue: 'Copy suggested value',
+    copied: 'Copied',
+    applySuggestion: 'Use benchmark value',
+    periodAnnual: 'per year',
+    periodMonthly: 'per month',
+    periodHourly: 'per hour',
   },
 
   match: {

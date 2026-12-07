@@ -233,6 +233,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/applications/{application_id}/salary-benchmark': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Application Salary Benchmark */
+    get: operations['application_salary_benchmark_api_applications__application_id__salary_benchmark_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/applications/{application_id}/tailoring': {
     parameters: {
       query?: never;
@@ -721,6 +738,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/jobs/{job_id}/salary-benchmark': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Job Salary Benchmark */
+    get: operations['job_salary_benchmark_api_jobs__job_id__salary_benchmark_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/match': {
     parameters: {
       query?: never;
@@ -1024,6 +1058,43 @@ export interface paths {
     patch: operations['update_skill_api_skills__skill_id__patch'];
     trace?: never;
   };
+  '/api/touchpoints': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Touchpoints */
+    get: operations['list_touchpoints_api_touchpoints_get'];
+    put?: never;
+    /** Create Touchpoint */
+    post: operations['create_touchpoint_api_touchpoints_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/touchpoints/{touchpoint_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Touchpoint */
+    get: operations['get_touchpoint_api_touchpoints__touchpoint_id__get'];
+    put?: never;
+    post?: never;
+    /** Delete Touchpoint */
+    delete: operations['delete_touchpoint_api_touchpoints__touchpoint_id__delete'];
+    options?: never;
+    head?: never;
+    /** Update Touchpoint */
+    patch: operations['update_touchpoint_api_touchpoints__touchpoint_id__patch'];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1169,6 +1240,7 @@ export interface components {
     ApplyAnswerSource:
       | 'fact'
       | 'resume'
+      | 'job'
       | 'cover_letter'
       | 'ai'
       | 'template'
@@ -1899,6 +1971,8 @@ export interface components {
       salaryMax?: number | null;
       /** Salarymin */
       salaryMin?: number | null;
+      /** @default unknown */
+      salaryPeriod?: components['schemas']['SalaryPeriod'];
       source: components['schemas']['JobSource'];
       /** Tags */
       tags?: string[];
@@ -1956,6 +2030,7 @@ export interface components {
       salaryMax?: number | null;
       /** Salarymin */
       salaryMin?: number | null;
+      salaryPeriod?: components['schemas']['SalaryPeriod'] | null;
       /** Tags */
       tags?: string[] | null;
       /** Title */
@@ -2002,6 +2077,7 @@ export interface components {
       salaryMax: number | null;
       /** Salarymin */
       salaryMin: number | null;
+      salaryPeriod: components['schemas']['SalaryPeriod'];
       source: components['schemas']['JobSource'];
       /** Tags */
       tags: string[];
@@ -2567,6 +2643,12 @@ export interface components {
       /** Summary */
       summary: string;
     };
+    /**
+     * ResumeKind
+     * @description Which resume artifact the recruiter saw.
+     * @enum {string}
+     */
+    ResumeKind: 'portfolio' | 'tailored' | 'custom_pdf' | 'linkedin' | 'other';
     /** ResumeListResponse */
     ResumeListResponse: {
       /** Resumes */
@@ -2614,6 +2696,85 @@ export interface components {
        * Format: date-time
        */
       updatedAt: string;
+    };
+    /** SalaryBenchmarkResponse */
+    SalaryBenchmarkResponse: {
+      /** Confidencetier */
+      confidenceTier: string;
+      /**
+       * Generatedat
+       * Format: date-time
+       */
+      generatedAt: string;
+      jobArea: components['schemas']['JobArea'];
+      /** Jobcompany */
+      jobCompany: string;
+      /** Jobcurrency */
+      jobCurrency: string | null;
+      /** Jobid */
+      jobId: number | null;
+      jobLevel: components['schemas']['JobLevel'];
+      /** Joblocation */
+      jobLocation: string;
+      /** Jobremote */
+      jobRemote: boolean;
+      /** Jobsalarymax */
+      jobSalaryMax: number | null;
+      /** Jobsalarymin */
+      jobSalaryMin: number | null;
+      jobSalaryPeriod: components['schemas']['SalaryPeriod'];
+      /** Jobtitle */
+      jobTitle: string;
+      /** Rationale */
+      rationale: string;
+      stats: components['schemas']['SalaryBenchmarkStatsSchema'] | null;
+      /** Suggestedcurrency */
+      suggestedCurrency: string;
+      /** Suggestedmax */
+      suggestedMax: number | null;
+      /** Suggestedmid */
+      suggestedMid: number | null;
+      /** Suggestedmin */
+      suggestedMin: number | null;
+      suggestedPeriod: components['schemas']['SalaryPeriod'];
+    };
+    /** SalaryBenchmarkStatsSchema */
+    SalaryBenchmarkStatsSchema: {
+      /** Currency */
+      currency: string;
+      /** Meanmid */
+      meanMid: number;
+      /** Newestpostedat */
+      newestPostedAt: string | null;
+      /** Observedmax */
+      observedMax: number;
+      /** Observedmin */
+      observedMin: number;
+      /** Oldestpostedat */
+      oldestPostedAt: string | null;
+      /** P25Min */
+      p25Min: number;
+      /** P50Mid */
+      p50Mid: number;
+      /** P75Max */
+      p75Max: number;
+      period: components['schemas']['SalaryPeriod'];
+      /** Samplesize */
+      sampleSize: number;
+      /** Sources */
+      sources: components['schemas']['SalarySampleSourceSchema'][];
+    };
+    /**
+     * SalaryPeriod
+     * @description Pay cadence for disclosed salary values.
+     * @enum {string}
+     */
+    SalaryPeriod: 'annual' | 'monthly' | 'hourly' | 'unknown';
+    /** SalarySampleSourceSchema */
+    SalarySampleSourceSchema: {
+      /** Count */
+      count: number;
+      source: components['schemas']['JobSource'];
     };
     /** SkillCreate */
     SkillCreate: {
@@ -2794,6 +2955,162 @@ export interface components {
       /** Unmetrequirements */
       unmetRequirements: components['schemas']['RequirementMatchSchema'][];
     };
+    /**
+     * TouchpointChannel
+     * @description How the touchpoint took place.
+     * @enum {string}
+     */
+    TouchpointChannel:
+      'phone' | 'video' | 'in_person' | 'email' | 'linkedin' | 'other';
+    /** TouchpointCreate */
+    TouchpointCreate: {
+      /** Applicationid */
+      applicationId?: number | null;
+      channel?: components['schemas']['TouchpointChannel'] | null;
+      /** Company */
+      company?: string | null;
+      /** Contactid */
+      contactId?: number | null;
+      /** @default conversation */
+      kind?: components['schemas']['TouchpointKind'];
+      /** Notes */
+      notes?: string | null;
+      /** Occurredat */
+      occurredAt?: string | null;
+      /**
+       * Occurredon
+       * Format: date
+       */
+      occurredOn: string;
+      outcome?: components['schemas']['TouchpointOutcome'] | null;
+      /** Resumeid */
+      resumeId?: number | null;
+      resumeKind?: components['schemas']['ResumeKind'] | null;
+      /** Resumeref */
+      resumeRef?: string | null;
+      /** Role */
+      role?: string | null;
+      /** Salarycurrency */
+      salaryCurrency?: string | null;
+      /** Salarymax */
+      salaryMax?: number | null;
+      /** Salarymin */
+      salaryMin?: number | null;
+      /** Tags */
+      tags?: string[] | null;
+      /** Transcript */
+      transcript?: string | null;
+    };
+    /**
+     * TouchpointKind
+     * @description What kind of contact this record represents.
+     * @enum {string}
+     */
+    TouchpointKind: 'conversation' | 'interview' | 'outreach' | 'other';
+    /** TouchpointListResponse */
+    TouchpointListResponse: {
+      /** Total */
+      total: number;
+      /** Touchpoints */
+      touchpoints: components['schemas']['TouchpointResponse'][];
+    };
+    /**
+     * TouchpointOutcome
+     * @description How the touchpoint landed, as recorded by the user.
+     * @enum {string}
+     */
+    TouchpointOutcome: 'positive' | 'neutral' | 'negative' | 'next_steps';
+    /** TouchpointPatch */
+    TouchpointPatch: {
+      /** Applicationid */
+      applicationId?: number | null;
+      channel?: components['schemas']['TouchpointChannel'] | null;
+      /** Company */
+      company?: string | null;
+      /** Contactid */
+      contactId?: number | null;
+      kind?: components['schemas']['TouchpointKind'] | null;
+      /** Notes */
+      notes?: string | null;
+      /** Occurredat */
+      occurredAt?: string | null;
+      /** Occurredon */
+      occurredOn?: string | null;
+      outcome?: components['schemas']['TouchpointOutcome'] | null;
+      /** Resumeid */
+      resumeId?: number | null;
+      resumeKind?: components['schemas']['ResumeKind'] | null;
+      /** Resumeref */
+      resumeRef?: string | null;
+      /** Role */
+      role?: string | null;
+      /** Salarycurrency */
+      salaryCurrency?: string | null;
+      /** Salarymax */
+      salaryMax?: number | null;
+      /** Salarymin */
+      salaryMin?: number | null;
+      /** Tags */
+      tags?: string[] | null;
+      /** Transcript */
+      transcript?: string | null;
+    };
+    /** TouchpointResponse */
+    TouchpointResponse: {
+      /** Applicationid */
+      applicationId: number | null;
+      channel: components['schemas']['TouchpointChannel'] | null;
+      /** Company */
+      company: string | null;
+      /** Contactid */
+      contactId: number | null;
+      /**
+       * Createdat
+       * Format: date-time
+       */
+      createdAt: string;
+      /** Id */
+      id: number;
+      kind: components['schemas']['TouchpointKind'];
+      /** Notes */
+      notes: string | null;
+      /** Occurredat */
+      occurredAt: string | null;
+      /**
+       * Occurredon
+       * Format: date
+       */
+      occurredOn: string;
+      outcome: components['schemas']['TouchpointOutcome'] | null;
+      /** Resumeid */
+      resumeId: number | null;
+      resumeKind: components['schemas']['ResumeKind'] | null;
+      /** Resumeref */
+      resumeRef: string | null;
+      /** Role */
+      role: string | null;
+      /** Salarycurrency */
+      salaryCurrency: string | null;
+      /** Salarymax */
+      salaryMax: number | null;
+      /** Salarymin */
+      salaryMin: number | null;
+      /** Tags */
+      tags: string[];
+      /** Transcript */
+      transcript: string | null;
+      /**
+       * Updatedat
+       * Format: date-time
+       */
+      updatedAt: string;
+    };
+    /**
+     * TouchpointSort
+     * @description List ordering over ``occurred_on``/``occurred_at``.
+     * @enum {string}
+     */
+    TouchpointSort: 'occurred_desc' | 'occurred_asc';
   };
   responses: never;
   parameters: never;
@@ -4222,6 +4539,68 @@ export interface operations {
       };
       /** @description Conflict */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  application_salary_benchmark_api_applications__application_id__salary_benchmark_get: {
+    parameters: {
+      query?: {
+        max_age_days?: number;
+        currency?: string | null;
+        period?: components['schemas']['SalaryPeriod'] | null;
+      };
+      header?: never;
+      path: {
+        application_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SalaryBenchmarkResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
         headers: {
           [name: string]: unknown;
         };
@@ -6808,6 +7187,68 @@ export interface operations {
       };
     };
   };
+  job_salary_benchmark_api_jobs__job_id__salary_benchmark_get: {
+    parameters: {
+      query?: {
+        max_age_days?: number;
+        currency?: string | null;
+        period?: components['schemas']['SalaryPeriod'] | null;
+      };
+      header?: never;
+      path: {
+        job_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SalaryBenchmarkResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   match_inline_api_match_post: {
     parameters: {
       query?: never;
@@ -8418,6 +8859,337 @@ export interface operations {
       };
       /** @description Conflict */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Payload too large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_touchpoints_api_touchpoints_get: {
+    parameters: {
+      query?: {
+        kind?: components['schemas']['TouchpointKind'] | null;
+        channel?: components['schemas']['TouchpointChannel'] | null;
+        outcome?: components['schemas']['TouchpointOutcome'] | null;
+        contactId?: number | null;
+        applicationId?: number | null;
+        from?: string | null;
+        to?: string | null;
+        q?: string | null;
+        sort?: components['schemas']['TouchpointSort'];
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TouchpointListResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  create_touchpoint_api_touchpoints_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TouchpointCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TouchpointResponse'];
+        };
+      };
+      /** @description Malformed JSON body */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Payload too large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_touchpoint_api_touchpoints__touchpoint_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        touchpoint_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TouchpointResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  delete_touchpoint_api_touchpoints__touchpoint_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        touchpoint_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  update_touchpoint_api_touchpoints__touchpoint_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        touchpoint_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TouchpointPatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TouchpointResponse'];
+        };
+      };
+      /** @description Malformed JSON body */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Resource not found */
+      404: {
         headers: {
           [name: string]: unknown;
         };

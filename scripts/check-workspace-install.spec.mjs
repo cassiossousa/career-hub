@@ -18,6 +18,7 @@ import { runRepoScript } from './spec-helpers.mjs';
 
 const SAMPLE_APP_PATH = path.join('apps', 'sample-app');
 const UI_PACKAGE_PATH = path.join('packages', 'ui');
+const ESLINT_PACKAGE_PATH = 'eslint';
 const CONFIG_DIR = 'config';
 const PACKAGE_MANIFEST = 'package.json';
 const PACKAGE_LOCK = 'package-lock.json';
@@ -50,6 +51,16 @@ function createWorkspaceFiles(root) {
     path.join(root, UI_PACKAGE_PATH, 'node_modules', 'dep', 'index.js'),
     '',
   );
+  mkdirSync(path.join(root, ESLINT_PACKAGE_PATH, 'dist'), { recursive: true });
+  mkdirSync(path.join(root, ESLINT_PACKAGE_PATH, 'node_modules', 'dep'), {
+    recursive: true,
+  });
+  writeFileSync(path.join(root, ESLINT_PACKAGE_PATH, PACKAGE_MANIFEST), '{}');
+  writeFileSync(path.join(root, ESLINT_PACKAGE_PATH, 'dist', 'index.js'), '');
+  writeFileSync(
+    path.join(root, ESLINT_PACKAGE_PATH, 'node_modules', 'dep', 'index.js'),
+    '',
+  );
   mkdirSync(path.join(root, 'content'), { recursive: true });
   writeFileSync(path.join(root, 'content', 'page.mdx'), 'content');
 }
@@ -70,6 +81,15 @@ function inspectWorkspaceCopy(tmp) {
     packageModules: existsSync(path.join(tmp, UI_PACKAGE_PATH, 'node_modules')),
     packageBuild: existsSync(
       path.join(tmp, UI_PACKAGE_PATH, 'dist', 'index.js'),
+    ),
+    eslintPackage: existsSync(
+      path.join(tmp, ESLINT_PACKAGE_PATH, PACKAGE_MANIFEST),
+    ),
+    eslintModules: existsSync(
+      path.join(tmp, ESLINT_PACKAGE_PATH, 'node_modules'),
+    ),
+    eslintBuild: existsSync(
+      path.join(tmp, ESLINT_PACKAGE_PATH, 'dist', 'index.js'),
     ),
     content: existsSync(path.join(tmp, 'content', 'page.mdx')),
   };
@@ -114,6 +134,9 @@ test('copies workspace sources and excludes generated install outputs', async ()
       vercelOutput: false,
       packageModules: false,
       packageBuild: false,
+      eslintPackage: true,
+      eslintModules: false,
+      eslintBuild: false,
       content: true,
     });
     assert.equal(existsSync(tempCopy), false);

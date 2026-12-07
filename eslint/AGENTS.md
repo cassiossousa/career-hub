@@ -1,7 +1,7 @@
 # @career-hub/eslint-plugin
 
-The monorepo's local ESLint plugin workspace. Root `AGENTS.md` rules apply
-in full; this file covers only what is specific to the package.
+The local ESLint plugin workspace. Root `AGENTS.md` rules apply in full;
+this file covers only what is specific to the package.
 
 ## Contract: raw TS source, no build
 
@@ -25,14 +25,28 @@ local tsc artifact only.
 - `rules/<kebab-name>.spec.ts` - jest specs driving `Linter.verify`
   directly (RuleTester couples to a test framework; `Linter` keeps the
   specs jest-native).
+- `stub-parser.ts` - empty-`Program` parser for files ESLint cannot
+  parse. The `recommended` config attaches it to every non-JS linted
+  file so parser-agnostic rules (filename checks) cover the whole tree;
+  content rules never match those files and `max-lines` is off for them.
 
 ## Rules
 
-- `no-long-or-chain` - port of retired `check-logical-or-chains.mjs`:
-  maximal `||` chains over 5 flattened operands fail; `&&`/`??` bound the
-  chain, parens are flattened by the parser.
-- `no-lint-suppressions` - port of retired `check-lint-suppressions.mjs`:
-  the same 7-pattern ban over AST comments (strings can't false-positive).
+- `no-long-conditional-chains` - flags maximal `||` chains over `maxOperands`
+  flattened operands (default 5). `&&`/`??` bound the chain; parens are
+  flattened by the parser. `maxOperands` is a rule option, so consumers
+  can tighten it per `files` scope.
+- `no-lint-suppressions` - bans suppression comments (`eslint-disable`,
+  `@ts-ignore`, `biome-ignore`, ...) over AST comments, so strings can't
+  false-positive. Options `allow` (drop built-in patterns by name) and
+  `extra` (add literal substrings) tune the banned set per scope.
+- `no-numeric-suffix` - flags any path segment (file or directory) whose
+  dot-separated parts end in digits: `jobsBatch1.ts`, `v2/`,
+  `data.2024.json` all fail. Options `allow` (repo-relative paths or
+  `dir/` prefixes) and `allowPatterns` (regexes exempting parts like
+  `^v\d+$`) tune exemptions per scope. Parser-agnostic: runs on
+  `Program` and never touches the AST, which is why the stub parser
+  exists.
 
 The env-example scope inside `configs.recommended` wires
 `eslint-plugin-env-example` (undeclared env reads); the reverse direction
@@ -63,4 +77,5 @@ stays with `scripts/check-environment-variables.mjs`.
 1. `rules/<kebab-name>.ts` default-exporting a `Rule.RuleModule`.
 2. Register it in `index.ts` `rules` and `configs.recommended` scope.
 3. `rules/<kebab-name>.spec.ts` with valid/invalid `Linter.verify` cases.
-4. Doc page under `docs/rules/`.
+4. Doc page under `docs/rules/` - error and non-error examples, options,
+   and what the rule cannot see.

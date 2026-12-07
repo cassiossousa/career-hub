@@ -13,25 +13,37 @@ jest.mock('eslint-plugin-env-example', () => ({
 }));
 
 describe('@career-hub/eslint-plugin', () => {
-  it('exposes both local rules', () => {
+  it('exposes all local rules', () => {
     expect(Object.keys(plugin.rules ?? {}).toSorted()).toEqual([
       'no-lint-suppressions',
-      'no-long-or-chain',
+      'no-long-conditional-chains',
+      'no-numeric-suffix',
     ]);
   });
 
   it('ships a recommended config that enables every rule it exports', () => {
+    const enabledRules = recommendedConfigs().flatMap((c) =>
+      Object.keys(c.rules ?? {}),
+    );
     const localRules = recommendedConfigs().find(
       (c) => c.name === '@career-hub/eslint-plugin/local-rules',
     );
     expect(localRules?.plugins?.['career-hub']).toBeDefined();
     expect(localRules?.rules).toEqual({
-      'career-hub/no-long-or-chain': 'error',
+      'career-hub/no-long-conditional-chains': 'error',
       'career-hub/no-lint-suppressions': 'error',
     });
     for (const ruleId of Object.keys(plugin.rules ?? {})) {
-      expect(localRules?.rules).toHaveProperty(`career-hub/${ruleId}`);
+      expect(enabledRules).toContain(`career-hub/${ruleId}`);
     }
+  });
+
+  it('scopes no-numeric-suffix to every linted file, options left to consumers', () => {
+    const block = recommendedConfigs().find(
+      (c) => c.name === '@career-hub/eslint-plugin/no-numeric-suffix',
+    );
+    expect(block?.files).toEqual(['**']);
+    expect(block?.rules?.['career-hub/no-numeric-suffix']).toBe('error');
   });
 
   it('bundles the env-example wiring scoped to app sources', () => {

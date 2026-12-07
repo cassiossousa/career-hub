@@ -1,18 +1,15 @@
-import { Linter } from 'eslint';
-import rule from './no-long-or-chain';
+import rule from './no-long-conditional-chains';
+import { lintWithRule } from './spec-utils';
 
-const linter = new Linter();
+const RULE_ID = 'career-hub/no-long-conditional-chains';
 
-function lint(code: string) {
-  return linter.verify(code, [
-    {
-      plugins: { 'career-hub': { rules: { 'no-long-or-chain': rule } } },
-      rules: { 'career-hub/no-long-or-chain': 'error' },
-    },
-  ]);
+function lint(code: string, options: object[] = []) {
+  return lintWithRule('no-long-conditional-chains', rule, code, {
+    ruleOptions: options,
+  }).filter((m) => m.ruleId === RULE_ID);
 }
 
-describe('no-long-or-chain', () => {
+describe('no-long-conditional-chains', () => {
   it.each([
     ['const x = a || b;', 2],
     ['const x = a || b || c || d || e;', 5],
@@ -32,7 +29,7 @@ describe('no-long-or-chain', () => {
     const messages = lint(code);
     expect(messages).toHaveLength(1);
     expect(messages[0]).toMatchObject({
-      ruleId: 'career-hub/no-long-or-chain',
+      ruleId: RULE_ID,
       messageId: 'tooManyOperands',
     });
     expect(messages[0]?.message).toContain(`has ${count} operands`);
@@ -50,4 +47,22 @@ describe('no-long-or-chain', () => {
     const messages = lint('const x = (a || b) || c || d || e || f || g;');
     expect(messages).toHaveLength(1);
   });
+
+  it('honors a custom maxOperands option', () => {
+    const code = 'const x = a || b || c || d || e;';
+    expect(lint(code, [{ maxOperands: 3 }])).toHaveLength(1);
+    expect(lint(code, [{ maxOperands: 5 }])).toHaveLength(0);
+    expect(lint('const x = a || b;', [{ maxOperands: 1 }])).toHaveLength(1);
+  });
+
+  it.each([0, -2, 1.5, 'three'])(
+    'rejects invalid maxOperands %p at config validation',
+    (maxOperands) => {
+      expect(() =>
+        lintWithRule('no-long-conditional-chains', rule, 'const x = a || b;', {
+          ruleOptions: [{ maxOperands }],
+        }),
+      ).toThrow();
+    },
+  );
 });

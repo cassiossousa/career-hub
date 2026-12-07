@@ -47,7 +47,6 @@
     "check-mutation-core": "node scripts/run-script-plan.mjs check-mutation-core",
     "check-mutation-diff": "node scripts/run-script-plan.mjs check-mutation-diff",
     "check-new-code-tests": "node scripts/new-code/check-new-code-tests.mjs",
-    "check-numeric-suffixes": "node scripts/check-numeric-suffixes.mjs",
     "check-package-vercel": "node scripts/package-vercel.mjs",
     "check-prettier": "prettier --check .",
     "check-production-dependencies": "npm audit --omit=dev --audit-level=high",

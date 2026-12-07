@@ -1,6 +1,7 @@
+import path from 'node:path';
 import careerHubPlugin from '@career-hub/eslint-plugin';
 import eslintReact from '@eslint-react/eslint-plugin';
-import { defineConfig, globalIgnores } from 'eslint/config';
+import { defineConfig, globalIgnores, includeIgnoreFile } from 'eslint/config';
 import agentlint from 'eslint-plugin-agentlint';
 import aiGuard from 'eslint-plugin-ai-guard';
 import checkFile from 'eslint-plugin-check-file';
@@ -19,6 +20,7 @@ import sonarjs from 'eslint-plugin-sonarjs';
 import testingLibrary from 'eslint-plugin-testing-library';
 import tseslint from 'typescript-eslint';
 import { agentRules } from './eslintAgentRules';
+import { numericSuffixAllowlist } from './eslintNumericSuffixAllowlist';
 import { APP_SOURCE_FILES } from './eslintShared';
 import { specRules, specSyntaxRules } from './eslintSpecRules';
 import { toolingRules } from './eslintToolingRules';
@@ -154,6 +156,7 @@ const eslintConfig = defineConfig([
     },
   },
   ...careerHubPlugin.configs.recommended,
+  numericSuffixAllowlist,
   // Spec/test-file blocks live in eslintSpecRules.ts; tooling zones
   // (scripts, e2e) in eslintToolingRules.ts; shared selectors in
   // eslintShared.ts - all kept verbatim, order preserved.
@@ -199,6 +202,18 @@ const eslintConfig = defineConfig([
     files: ['**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
+  // ESLint does not read .gitignore - without this it lints gitignored tool
+  // output (.memlab/, .lighthouseci/, dist artifacts) that are not source.
+  // No tracked file is gitignored, so this narrows coverage to the working
+  // tree's real contents. gitignoreResolution anchors each file's patterns
+  // at its own directory (nested ignores).
+  ...includeIgnoreFile(
+    [
+      path.join(import.meta.dirname, '.gitignore'),
+      path.join(import.meta.dirname, 'apps', 'almost-apply', '.gitignore'),
+    ],
+    { gitignoreResolution: true, name: 'gitignore' },
+  ),
   globalIgnores([
     '**/dist/**',
     '**/build/**',
@@ -212,6 +227,8 @@ const eslintConfig = defineConfig([
     'apps/almost-apply/.wxt/**',
     // Generated from the backend OpenAPI spec - do not hand-edit.
     'apps/job-tracker/src/services/api/generated/**',
+    // Husky internals are gitignored generated files, not source.
+    '**/.husky/_/**',
     // Playwright output dirs - gitignored artifacts, not source. ESLint does
     // not read .gitignore, so they must be ignored explicitly or `npm run
     // lint` fails on minified report bundles after any e2e run.

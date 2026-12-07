@@ -72,7 +72,8 @@ npm-workspaces monorepo for a personal career presence: a public portfolio SPA, 
 - `apps/*` and `packages/*` are npm workspace boundaries (shared `ui` and
   `i18n` packages live under `packages/`).
 - `eslint/` is the local `@career-hub/eslint-plugin` workspace: repo-specific
-  ESLint rules (`career-hub/no-long-or-chain`, `career-hub/no-lint-suppressions`)
+  ESLint rules (`career-hub/no-long-conditional-chains`,
+  `career-hub/no-lint-suppressions`, `career-hub/no-numeric-suffix`)
   plus the `env-example` env-var wiring, consumed as raw TypeScript through the
   root flat config. Add a rule via `eslint/rules/<name>.ts` + spec + doc page
   under `eslint/docs/rules/` (see `eslint/AGENTS.md`).

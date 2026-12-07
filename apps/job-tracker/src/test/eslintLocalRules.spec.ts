@@ -37,7 +37,7 @@ describe('eslint local rules (@career-hub/eslint-plugin)', () => {
         'export const x = a || (b || c) || d || e || f;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('career-hub/no-long-or-chain');
+    expect(result.stdout).toContain('career-hub/no-long-conditional-chains');
   }, 300000);
 
   it('passes at the 5-operand boundary and across && groups', () => {
@@ -77,6 +77,26 @@ describe('eslint local rules (@career-hub/eslint-plugin)', () => {
         'export const x = a || b || c || d || e || f;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('career-hub/no-long-or-chain');
+    expect(result.stdout).toContain('career-hub/no-long-conditional-chains');
+  }, 300000);
+
+  it('fails a numeric-suffix filename in a linted zone', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE.replace('localRulesProbe', 'probe1'),
+      'export const x = 1;\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('career-hub/no-numeric-suffix');
+  }, 300000);
+
+  it('checks non-JS filenames through the stub parser', () => {
+    const result = lintStdin('docs/probe2.md', '# title\n');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('career-hub/no-numeric-suffix');
+  }, 300000);
+
+  it('honors the numeric-suffix allowlist', () => {
+    const result = lintStdin('.devin/hooks.v1.json', '{}\n');
+    expect(result.status).toBe(0);
   }, 300000);
 });

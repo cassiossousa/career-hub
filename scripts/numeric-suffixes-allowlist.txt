@@ -1,4 +1,5 @@
-# Exemptions for check-numeric-suffixes. One repo-relative path per line, or
+# Exemptions for career-hub/no-numeric-suffix (eslint). One repo-relative
+# path per line, or
 # a `dir/` prefix; `#` comments and blank lines ignored. Everything else must
 # have semantic (non-numeric-suffix) path segments.
 #

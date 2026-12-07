@@ -1,4 +1,4 @@
-// @career-hub/eslint-plugin - the monorepo's local ESLint plugin.
+// @career-hub/eslint-plugin - local ESLint plugin.
 //
 // Shape follows published plugins (eslint-plugin-env-example et al.): a
 // default-exported plugin object with `meta`, `rules`, and a self-contained
@@ -7,26 +7,28 @@
 //   import careerHub from '@career-hub/eslint-plugin';
 //   export default [...careerHub.configs.recommended];
 //
-// `recommended` bundles two scopes: the env-example wiring (undeclared env
-// reads; the stale-docs direction stays with scripts/check-environment-
-// variables.mjs) and this package's own rules over the dirs the retired
-// check-*.mjs scripts scanned.
+// `recommended` bundles three scopes: the env-example wiring (undeclared
+// env reads), this package's own AST rules over source/tooling dirs, and
+// parser-agnostic filename rules over every linted file (`**`).
 
 import type { ESLint, Linter } from 'eslint';
 import envExample from 'eslint-plugin-env-example';
 import noLintSuppressions from './rules/no-lint-suppressions';
-import noLongOrChain from './rules/no-long-or-chain';
+import noLongConditionalChains from './rules/no-long-conditional-chains';
+import noNumericSuffix from './rules/no-numeric-suffix';
+import { stubParser } from './stub-parser';
 
 const plugin: ESLint.Plugin = {
   meta: { name: '@career-hub/eslint-plugin' },
   rules: {
-    'no-long-or-chain': noLongOrChain,
+    'no-long-conditional-chains': noLongConditionalChains,
     'no-lint-suppressions': noLintSuppressions,
+    'no-numeric-suffix': noNumericSuffix,
   },
 };
 
-// Scope mirrors the retired scripts' SCAN_DIRS (apps, packages, scripts,
-// orchestrators) plus this workspace, restricted to lintable extensions.
+// Dirs the AST rules cover: application/package sources plus repo tooling,
+// restricted to lintable extensions.
 const LOCAL_RULE_SCOPE = [
   'apps/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}',
   'packages/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}',
@@ -39,8 +41,7 @@ const recommended: Linter.Config[] = [
   {
     name: '@career-hub/eslint-plugin/env-example',
     // Undeclared env reads fail lint (the plugin finds the nearest
-    // .env.example per file); spec/test files are exempt, same as the
-    // script gate's convention.
+    // .env.example per file); spec/test files are exempt by convention.
     files: [
       'apps/*/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}',
       'apps/*/vite.config.ts',
@@ -57,9 +58,30 @@ const recommended: Linter.Config[] = [
     files: LOCAL_RULE_SCOPE,
     plugins: { 'career-hub': plugin },
     rules: {
-      'career-hub/no-long-or-chain': 'error',
+      'career-hub/no-long-conditional-chains': 'error',
       'career-hub/no-lint-suppressions': 'error',
     },
+  },
+  {
+    // Filename rules are parser-agnostic: `**` gives the check every
+    // linted file, JS or not (`**/*` does not match nested paths in flat
+    // config). Consumers add rule options (e.g. `allow`) in a later
+    // config entry - see docs/rules/no-numeric-suffix.md.
+    name: '@career-hub/eslint-plugin/no-numeric-suffix',
+    files: ['**'],
+    plugins: { 'career-hub': plugin },
+    rules: { 'career-hub/no-numeric-suffix': 'error' },
+  },
+  {
+    // Non-JS files still need a parser to be linted at all. The stub gives
+    // them an empty Program so parser-agnostic rules see every file;
+    // content rules never match them. `max-lines` is the one universal
+    // rule consumers enable - doc length is not a defect.
+    name: '@career-hub/eslint-plugin/non-js-stub-parser',
+    files: ['**'],
+    ignores: ['**/*.{cjs,js,jsx,mjs,cts,mts,ts,tsx}'],
+    languageOptions: { parser: stubParser },
+    rules: { 'max-lines': 'off' },
   },
 ];
 

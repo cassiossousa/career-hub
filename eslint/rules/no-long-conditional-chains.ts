@@ -1,11 +1,11 @@
-// Port of the retired scripts/check-logical-or-chains.mjs gate: any maximal
-// `||` chain with more than MAX_OR_OPERANDS flattened operands fails. ESLint
-// drops paren nodes, so flattening nested `||` binaries reproduces the
-// script's paren-unwrapping for free; `&&`/`??` parents bound the chain.
+// Any maximal `||` chain with more than `maxOperands` flattened operands
+// fails (default 5; configurable per config scope via rule options).
+// ESLint drops paren nodes, so flattening nested `||` binaries handles
+// parentheses for free; `&&`/`??` parents bound the chain.
 
 import type { Rule } from 'eslint';
 
-const MAX_OR_OPERANDS = 5;
+const DEFAULT_MAX_OR_OPERANDS = 5;
 
 type LintNode = Rule.Node & { parent?: LintNode };
 
@@ -36,13 +36,23 @@ const rule: Rule.RuleModule = {
       description:
         'Disallow `||` fallback chains longer than 5 operands - long truthy/falsy cascades hide precedence and invite copy-paste drift.',
     },
-    schema: [],
+    schema: [
+      {
+        type: 'object',
+        properties: {
+          maxOperands: { type: 'integer', minimum: 1 },
+        },
+        additionalProperties: false,
+      },
+    ],
     messages: {
       tooManyOperands:
         '`||` chain has {{count}} operands (max {{max}}) - split the cascade into named steps.',
     },
   },
   create(context) {
+    const options = context.options[0] as { maxOperands?: number } | undefined;
+    const maxOperands = options?.maxOperands ?? DEFAULT_MAX_OR_OPERANDS;
     return {
       LogicalExpression(node) {
         const lintNode = node as LintNode;
@@ -52,11 +62,11 @@ const rule: Rule.RuleModule = {
         if (isOrLogical(lintNode.parent)) return;
         const operands: LintNode[] = [];
         flattenOr(lintNode, operands);
-        if (operands.length > MAX_OR_OPERANDS) {
+        if (operands.length > maxOperands) {
           context.report({
             node,
             messageId: 'tooManyOperands',
-            data: { count: operands.length, max: MAX_OR_OPERANDS },
+            data: { count: operands.length, max: maxOperands },
           });
         }
       },

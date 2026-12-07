@@ -1,0 +1,30 @@
+# Extra ESLint targets for the repo-tooling lint scope, on top of the
+# dirs/files listed inline in orchestrators/script-plan-jobs.mjs.
+# Non-source areas covered by career-hub/no-numeric-suffix: doc/agent
+# dirs plus every tracked root-level file. Non-JS files lint through the
+# stub parser in eslint.config.ts. One repo-relative path per line.
+.agents
+.devin
+.github
+.husky
+docs
+AGENTS.md
+CONTRIBUTING.md
+LICENSE.md
+README.md
+biome.json
+knip.json
+package.json
+package-lock.json
+tsconfig.base.json
+tsconfig.json
+.editorconfig
+.gitattributes
+.gitignore
+.npmrc
+.nvmrc
+.oxlintrc.json
+.prettierignore
+.prettierrc
+.regression-gate-allowlist.json
+.secretlintrc.json

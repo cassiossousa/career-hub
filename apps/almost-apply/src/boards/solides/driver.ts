@@ -5,11 +5,8 @@ import type { DomField } from '../../fill/fields';
 import { extractFields } from '../../fill/fields';
 import { findNextButton, hasLoginWall } from '../../fill/navigation';
 import { reportFill } from '../../messaging/report';
-import {
-  authorizePageFill,
-  type DriverContext,
-  isBoundaryControl,
-} from '../boundary';
+import { authorizePageFill, isBoundaryControl } from '../boundary';
+import type { DriverContext } from '../siteRegistry';
 
 const MAX_PAGES = 15;
 const PAGE_SETTLE_MS = 900;

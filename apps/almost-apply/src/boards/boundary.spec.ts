@@ -9,9 +9,9 @@ import {
   issueFillPermit,
   normalizeSpec,
   resolveSiteForUrl,
-  SITE_REGISTRY,
   verifyPageBoundary,
 } from './boundary';
+import { SITE_REGISTRY } from './siteRegistry';
 
 installDomSpecLifecycle();
 
@@ -50,7 +50,15 @@ describe('resolveSiteForUrl', () => {
   });
 
   it.each([
+    'https://jobs.lever.co/acme/apply',
+    'https://jobs.eu.lever.co/acme/apply/',
+  ])('resolves the lever entry for %s', (url) => {
+    expect(resolveSiteForUrl(url)?.siteId).toBe('lever');
+  });
+
+  it.each([
     'https://boards.lever.co/acme/jobs/1',
+    'https://jobs.lever.co/acme/1',
     'https://example.com/curriculo',
     'not a url',
   ])('returns null for unsupported or malformed URL %s', (url) => {

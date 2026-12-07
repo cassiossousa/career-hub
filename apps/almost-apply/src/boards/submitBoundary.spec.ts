@@ -12,9 +12,9 @@ import {
   restoreDriverSpecDom,
   siteEntryFor,
 } from '../testkit/specHelpers';
-import type { DriverContext } from './boundary';
 import { runGreenhouseFill } from './greenhouse/driver';
-import { runSolidesFill } from './solids/driver';
+import type { DriverContext } from './siteRegistry';
+import { runSolidesFill } from './solides/driver';
 
 const SOLIDES_CTX: DriverContext = {
   entry: siteEntryFor('solides'),
@@ -67,7 +67,7 @@ beforeEach(() => {
 afterEach(restoreDriverSpecDom);
 
 describe('driver submit boundary gate', () => {
-  it('solids reports a blocker and writes nothing when unidentifiable', async () => {
+  it('solides reports a blocker and writes nothing when unidentifiable', async () => {
     window.history.pushState({}, '', '/curriculo?vacancyId=1');
     document.body.innerHTML = `
       <form>

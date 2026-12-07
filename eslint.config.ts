@@ -3,6 +3,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import agentlint from 'eslint-plugin-agentlint';
 import aiGuard from 'eslint-plugin-ai-guard';
 import checkFile from 'eslint-plugin-check-file';
+import envExample from 'eslint-plugin-env-example';
 import jest from 'eslint-plugin-jest';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import llmCore from 'eslint-plugin-llm-core';
@@ -40,6 +41,7 @@ const eslintConfig = defineConfig([
       'ai-guard': aiGuard,
       'llm-core': llmCore,
       'check-file': checkFile,
+      'env-example': envExample,
       'no-barrel-files': noBarrelFiles,
       jest,
       playwright,
@@ -150,6 +152,23 @@ const eslintConfig = defineConfig([
           ],
         },
       ],
+    },
+  },
+  {
+    // Env-var reads must be declared in the app's .env.example - the plugin
+    // walks up from each file to the nearest .env.example, so per-app files
+    // resolve their own app's example. Undeclared reads fail lint; the
+    // reverse direction (documented but unreferenced) stays with
+    // scripts/check-environment-variables.mjs. Spec/test files are exempt,
+    // same as the script gate.
+    files: [
+      'apps/*/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}',
+      'apps/*/vite.config.ts',
+    ],
+    ignores: ['**/*.spec.*', '**/*.test.*'],
+    rules: {
+      'env-example/no-undeclared-env': 'error',
+      'env-example/no-dynamic-env': 'warn',
     },
   },
   // Spec/test-file blocks live in eslintSpecRules.ts; tooling zones

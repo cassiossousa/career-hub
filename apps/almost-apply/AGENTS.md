@@ -10,12 +10,12 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 
 - `entrypoints/` - WXT entry shells only: `background.ts` (message router + tab opening), `solides.content.ts` + `greenhouse.content.ts` (per-board content scripts - the `.content` suffix is required for WXT to register them), `popup/` + `options/` (`main.tsx` + `index.html` + `style.css` each). Real components live in `src/ui/` - keep entrypoints thin.
 - `src/api/` - wire types mirroring the backend contract (`types.ts`), the typed API client (`client.ts`), extension settings storage (`settings.ts`), active-fill session storage (`activeFill.ts`).
-- `src/boards/` - board-agnostic fill boundary (`boundary.ts`, `boundaryStore.ts`, `claimGuard.ts`, `runBoundedFill.ts`) plus one self-registering dir per board (`solids/`, `greenhouse/`) holding `driver.ts` + spec. New boards are scaffolded by `scripts/scaffold-board.mjs`.
+- `src/boards/` - board-agnostic fill boundary (`boundary.ts`, `boundaryStore.ts`, `claimGuard.ts`, `runBoundedFill.ts`) plus one self-registering dir per board (`solides/`, `greenhouse/`) holding `driver.ts` + spec. New boards are scaffolded by `scripts/scaffold-board.mjs`.
 - `src/fill/` - pure DOM logic shared by all drivers: field extraction (`fields.ts`), canonical-slot matching EN+pt-BR (`slots.ts` + `rules.json` synced from job-tracker-api by `scripts/sync-slot-rules.mjs`), safe fill actions (`actions.ts`), wizard navigation (`navigation.ts`), answer resolution (`answers.ts`), text normalization (`normalize.ts`).
 - `src/messaging/` - `client.ts` (`send` runtime-message helper) and `report.ts` (`aa:report` sender shared by drivers).
 - `src/testkit/` - shared spec fixtures (`specHelpers.ts`, `fakeIdentity.ts`).
 - `src/ui/` - `MountRoot.tsx` (theme + `mountRoot`) and the `popup/` + `options/` surfaces.
-- `src/boards/solids/driver.ts` - the Sólides wizard driver: walks ≤15 pages, fills matched fields, reports per-field outcomes, detects login walls, **never clicks submit-like controls** (`SUBMIT_LIKE`/`NEXT_LIKE` in `fill/navigation.ts`).
+- `src/boards/solides/driver.ts` - the Sólides wizard driver: walks ≤15 pages, fills matched fields, reports per-field outcomes, detects login walls, **never clicks submit-like controls** (`SUBMIT_LIKE`/`NEXT_LIKE` in `fill/navigation.ts`).
 
 ## Hard rules
 

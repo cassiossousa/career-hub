@@ -2,6 +2,12 @@
 // jscpd:ignore-start - spec boilerplate (imports, jest.mock) must live in each spec file.
 import type { ActiveFill } from '../../api/activeFill';
 import {
+  expectBlockedFillReport,
+  expectDoneFillReport,
+  expectFieldValue,
+  missedKeys,
+} from '../../testkit/fillReportAssertions';
+import {
   type BrowserMock,
   defaultSpecFor,
   driverReports,
@@ -11,7 +17,6 @@ import {
   type ReportMessage,
   resetDriverSpecDom,
   restoreDriverSpecDom,
-  type SentReport,
   siteEntryFor,
 } from '../../testkit/specHelpers';
 import { runGreenhouseFill } from './driver';
@@ -79,21 +84,6 @@ const GREENHOUSE_FORM = `
 
 const APPLY_URL = 'https://job-boards.greenhouse.io/figma/jobs/5426468004';
 
-function filledKeys(sent: SentReport[]): string[] {
-  return sent.flatMap((r) => (r.filled ?? []).map((f) => f.key));
-}
-
-function missedKeys(sent: SentReport[]): string[] {
-  return sent.flatMap((r) => (r.missed ?? []).map((m) => m.key));
-}
-
-function expectFieldValue(selector: string, value: string): void {
-  expect(
-    document.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)
-      ?.value,
-  ).toBe(value);
-}
-
 function greenhouseFill(): ActiveFill {
   return makeActiveFill({
     runId: 11,
@@ -160,22 +150,15 @@ describe('runGreenhouseFill - real Greenhouse form structure', () => {
     await drive(greenhouseFill());
 
     const sent = driverReports(sendMessage);
-    expect(sent.at(-1)?.done).toBe(true);
-    expect(sent.at(-1)?.pageCount).toBe(1);
-
-    const filled = filledKeys(sent);
-    for (const key of EXPECTED_FILLED_KEYS) {
-      expect(filled).toContain(key);
-    }
+    // File inputs and unanswered customs are reported as missed, not filled.
+    expectDoneFillReport(sent, EXPECTED_FILLED_KEYS, [
+      'resume',
+      'g-recaptcha-response-100000',
+    ]);
 
     expectFieldValue('#first_name', 'Ada');
     expectFieldValue('#email', 'ada@example.com');
     expectFieldValue('#question_12497120004', 'To design with Figmates.');
-
-    // File inputs and unanswered customs are reported as missed, not filled.
-    const missed = missedKeys(sent);
-    expect(missed).toContain('resume');
-    expect(missed).toContain('g-recaptcha-response-100000');
 
     // Neither Apply nor Submit application was ever clicked.
     expect(submitSpy).not.toHaveBeenCalled();
@@ -197,9 +180,7 @@ describe('runGreenhouseFill - login wall', () => {
     );
 
     const sent = driverReports(sendMessage);
-    expect(sent).toHaveLength(1);
-    expect(sent[0]?.done).toBe(false);
-    expect(sent[0]?.blocker).toContain('login required');
+    expectBlockedFillReport(sent, 'login required');
     expectFieldValue('#email', '');
   });
 });

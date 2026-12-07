@@ -8,10 +8,12 @@ import {
   type FillGrant,
   issueFillPermit,
   normalizeSpec,
+} from '../boards/boundary';
+import {
   SITE_REGISTRY,
   type SiteEntry,
   type SubmitBoundarySpec,
-} from '../boards/boundary';
+} from '../boards/siteRegistry';
 
 export interface SentReport {
   done?: boolean;

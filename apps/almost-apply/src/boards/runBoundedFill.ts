@@ -8,21 +8,23 @@
 import { browser } from 'wxt/browser';
 import type { ActiveFill } from '../api/activeFill';
 import { reportFill } from '../messaging/report';
-import {
-  type DriverContext,
-  resolveSiteForUrl,
-  type SiteDriverId,
-  type SubmitBoundarySpec,
-} from './boundary';
+import { resolveSiteForUrl } from './boundary';
 import { effectiveSpec, getBoundaryOverrides } from './boundaryStore';
 import { runGreenhouseFill } from './greenhouse/driver';
-import { runSolidesFill } from './solids/driver';
+import { runLeverFill } from './lever/driver';
+import type {
+  DriverContext,
+  SiteDriverId,
+  SubmitBoundarySpec,
+} from './siteRegistry';
+import { runSolidesFill } from './solides/driver';
 
 const DRIVERS: Record<
   SiteDriverId,
   (active: ActiveFill, ctx: DriverContext) => Promise<void>
 > = {
   solides: runSolidesFill,
+  lever: runLeverFill,
   greenhouse: runGreenhouseFill,
 };
 

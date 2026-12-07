@@ -1,78 +1,16 @@
 /**
- * Submit-boundary registry: the explicit, per-site definition of where an
- * application ends and submission begins. Deny-by-default - a site with no
- * effective SubmitBoundarySpec is hard-blocked: no fill permit is ever
- * issued and the fill primitives refuse every DOM write.
- *
- * SiteEntry (hosts/path/driver/verify strategy) is compiled - a site can
- * never gain fill capability without a shipped driver. Only the
- * SubmitBoundarySpec (which control marks the limit) is user-editable via
- * boundaryStore overrides.
+ * Submit-boundary logic: deny-by-default verification that a page's
+ * submit-limit control is identifiable before any fill permit is issued.
+ * The compiled site registry lives in ./siteRegistry.
  */
 
 import { isVisible } from '../fill/fields';
 import { controlText, findNextButton } from '../fill/navigation';
-
-export interface SubmitBoundarySpec {
-  /** CSS selector matching the submit-limit control. */
-  selector?: string;
-  /** Regex source tested against the control's text/aria-label/value. */
-  labelPattern?: string;
-}
-
-type BoundaryVerify = 'advance-path' | 'submit-present';
-
-export type SiteDriverId = 'solides' | 'greenhouse';
-
-export interface SiteEntry {
-  siteId: string;
-  /** Human-facing site name for the options UI. */
-  name: string;
-  /** Suffix patterns (leading dot) or exact hosts matched against location.host. */
-  hosts: string[];
-  /** Regex tested against location.pathname. */
-  pathPattern: RegExp;
-  driver: SiteDriverId;
-  /** Ships enabled; null means the site stays blocked until the user defines a spec. */
-  defaultSpec: SubmitBoundarySpec | null;
-  verify: BoundaryVerify;
-}
-
-/** What the dispatcher hands every board driver. */
-export interface DriverContext {
-  entry: SiteEntry;
-  spec: SubmitBoundarySpec;
-}
-
-export const SITE_REGISTRY: readonly SiteEntry[] = [
-  {
-    siteId: 'solides',
-    name: 'Sólides',
-    hosts: ['.vagas.solides.com.br', 'vagas.solides.com.br'],
-    pathPattern: /^\/curriculo/,
-    driver: 'solides',
-    // The wizard's last section exposes "Enviar candidatura"; intermediate
-    // pages only have "Avançar". The spec identifies the limit control for
-    // exclusion/verification - advance-path verify covers early pages.
-    defaultSpec: {
-      labelPattern: 'enviar|candidat|finalizar|concluir|submit',
-    },
-    verify: 'advance-path',
-  },
-  {
-    siteId: 'greenhouse',
-    name: 'Greenhouse',
-    hosts: ['job-boards.greenhouse.io', 'boards.greenhouse.io'],
-    pathPattern: /\/jobs\//,
-    driver: 'greenhouse',
-    // Real board form ends in <button type="submit">Submit application</button>.
-    defaultSpec: {
-      selector: 'button[type="submit"], input[type="submit"]',
-      labelPattern: 'submit application|submit',
-    },
-    verify: 'submit-present',
-  },
-];
+import {
+  SITE_REGISTRY,
+  type SiteEntry,
+  type SubmitBoundarySpec,
+} from './siteRegistry';
 
 function hostMatches(hosts: readonly string[], host: string): boolean {
   return hosts.some((pattern) =>

@@ -8,7 +8,7 @@ last-measured: 2026-12-02 @ loop-1
 
 ## Baseline (2026-12-02)
 
-Two drivers: `src/boards/solids/driver.ts` (Sólides `/curriculo?vacancyId=`)
+Two drivers: `src/boards/solides/driver.ts` (Sólides `/curriculo?vacancyId=`)
 and `src/boards/greenhouse/driver.ts` (Greenhouse job board). Driver specs
 simulate mocked wizards/boards step-by-step. Hill loop: each iteration must
 add one more validated board beyond these.

@@ -6,11 +6,8 @@
  */
 
 import { browser } from 'wxt/browser';
-import {
-  normalizeSpec,
-  type SiteEntry,
-  type SubmitBoundarySpec,
-} from './boundary';
+import { normalizeSpec } from './boundary';
+import type { SiteEntry, SubmitBoundarySpec } from './siteRegistry';
 
 export const BOUNDARIES_KEY = 'almostApply.boundaries';
 

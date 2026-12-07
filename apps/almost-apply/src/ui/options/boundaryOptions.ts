@@ -4,17 +4,17 @@
  * so specs can exercise them under jsdom.
  */
 
-import {
-  normalizeSpec,
-  SITE_REGISTRY,
-  type SiteEntry,
-  type SubmitBoundarySpec,
-} from '../../boards/boundary';
+import { normalizeSpec } from '../../boards/boundary';
 import {
   clearBoundaryOverride,
   getBoundaryOverrides,
   saveBoundaryOverride,
 } from '../../boards/boundaryStore';
+import {
+  SITE_REGISTRY,
+  type SiteEntry,
+  type SubmitBoundarySpec,
+} from '../../boards/siteRegistry';
 
 export interface BoundaryDraft {
   selector: string;

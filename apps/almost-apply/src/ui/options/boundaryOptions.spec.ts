@@ -85,6 +85,7 @@ describe('listBoundaryStates', () => {
     expect(states.map((s) => s.entry.siteId)).toEqual([
       'solides',
       'greenhouse',
+      'lever',
     ]);
     for (const state of states) {
       expect(state.source).toBe('default');

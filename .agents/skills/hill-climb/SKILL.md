@@ -92,6 +92,10 @@ YYYY-MM-DD-<slug>.md` with per-hill metric before→after, commit SHAs,
   user approval, and must be diffed visibly in the change.
 - Never add hollow MSW handlers, snapshot-only tests, or assertions that
   test mock configuration.
+- Never accept a spec that calls an internal function when the hill's
+  target says e2e - drive the real entry path (`runBoundedFill`, the
+  page component, the gate script) so resolution, gating, and dispatch
+  are all exercised.
 - Never use `any`, `as`, `!`, or `@ts-ignore` to silence type errors.
 - If a hill plateaus or its biggest gap needs a design decision (new
   gate, dependency, visual change), stop and ask the user - record the

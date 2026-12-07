@@ -30,7 +30,11 @@
       "ignoreDependencies": ["openapi-typescript"]
     },
     "apps/almost-apply": {
-      "entry": ["entrypoints/**/*.{ts,tsx}", "e2e/**/*.ts"]
+      "entry": [
+        "entrypoints/**/*.{ts,tsx}",
+        "e2e/**/*.ts",
+        "live-workable-check.mjs"
+      ]
     },
     "eslint": {
       "entry": ["rules/**/*.spec.ts"]

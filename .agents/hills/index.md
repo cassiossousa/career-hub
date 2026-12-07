@@ -12,7 +12,7 @@ evidence in `baseline-2026-12-02.md`.
 | `file-length`        | repo-wide (global LOC)                          | global non-generated line count                                  | reduced globally each loop                          | measured       | 2026-12-02 |
 | `gate-times`         | repo-wide gates & hooks                         | `time npm run verify:all` / `verify:push` / `check:fast`         | decreased every loop                                | measured       | 2026-12-02 |
 | `ui-ux-guidelines`   | `.agents/skills/ui-ux-guidelines` + UI surfaces | checklist audit + skill diff                                     | ≥1 rule added/improved + violations fixed each loop | deferred       | 2026-12-02 |
-| `job-board-drivers`  | apps/almost-apply drivers                       | `npm run check-test --workspace almost-apply` + board inspection | +1 valid board w/ e2e fill/advance spec per loop    | registered     | 2026-12-02 |
+| `job-board-drivers`  | apps/almost-apply drivers                       | `npm run check-test --workspace almost-apply` + board inspection | +1 valid board w/ e2e fill/advance spec per loop    | climbed        | 2026-12-07 |
 
 † Environment-dependent: e2e needs Playwright Chromium (present locally);
 linux visual baselines + audit:deep memlab need Docker.

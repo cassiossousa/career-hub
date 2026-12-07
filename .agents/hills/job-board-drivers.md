@@ -1,17 +1,19 @@
 ---
 hill: job-board-drivers
 area: apps/almost-apply
-last-measured: 2026-12-02 @ loop-1
+last-measured: 2026-12-07 @ loop-3
 ---
 
 # Job-board driver coverage
 
-## Baseline (2026-12-02)
+## Baseline (2026-12-07)
 
-Two drivers: `src/boards/solides/driver.ts` (Sólides `/curriculo?vacancyId=`)
-and `src/boards/greenhouse/driver.ts` (Greenhouse job board). Driver specs
-simulate mocked wizards/boards step-by-step. Hill loop: each iteration must
-add one more validated board beyond these.
+Four drivers: `src/boards/solides/driver.ts` (Sólides `/curriculo?vacancyId=`),
+`src/boards/greenhouse/driver.ts`, `src/boards/lever/driver.ts`, and
+`src/boards/workable/driver.ts` (Workable `/j/{code}/apply/`). Driver
+specs simulate mocked wizards/boards step-by-step; board loops also
+require an e2e spec through `runBoundedFill`. Hill loop: each iteration
+must add one more validated board beyond these.
 
 ## Fitness command
 
@@ -24,12 +26,15 @@ npm run check-test --workspace almost-apply
 
 **Each loop must bring out at least one more valid job board** (beyond
 Sólides) with **at least one e2e-style spec** that simulates the board's
-DOM and drives `run<Board>Fill` (or the generic fill path) far enough to
-prove progress: filling out everything in at least one application step
-(e.g. credentials step, resume/experience step) OR advancing at least one
-application step. A board counts as "valid" only when its real URL/DOM
-structure was actually inspected - never an "I know what I'm doing"
-guess; record the inspected URL + DOM evidence in the loop log.
+DOM and drives the fill **end-to-end through `runBoundedFill`** - the
+real content-script orchestration (site resolution → boundary verify →
+driver dispatch → `aa:report`), not the driver function in isolation.
+A driver-only spec does not count. The simulated page must prove
+progress: filling out everything in at least one application step
+(e.g. credentials step, resume/experience step) OR advancing at least
+one application step. A board counts as "valid" only when its real
+URL/DOM structure was actually inspected - never an "I know what I'm
+doing" guess; record the inspected URL + DOM evidence in the loop log.
 
 ## Integrity rules
 
@@ -63,3 +68,4 @@ step, documented in loop log).
 | Date       | HEAD | Metric before→after | Change                                                     | Outcome    |
 | ---------- | ---- | ------------------- | ---------------------------------------------------------- | ---------- |
 | 2026-12-02 | -    | 1 board (Sólides)   | hill registered; Sólides mocked-wizard spec already exists | registered |
+| 2026-12-07 | -    | 3 boards → 4        | +Workable driver + e2e spec via runBoundedFill             | improved   |

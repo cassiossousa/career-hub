@@ -10,6 +10,7 @@ const log = createLogger('check-script-orchestration');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SINGLE_PROCESS_GATES = new Set([
   'scripts/check-case-sensitivity.mjs',
+  'scripts/check-numeric-suffixes.mjs',
   'scripts/check-duplicate-code.mjs',
   'scripts/check-mutation-diff.mjs',
   'scripts/new-code/check-new-code-tests.mjs',

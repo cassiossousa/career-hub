@@ -13,14 +13,10 @@
     "check-test": "jest",
     "check-coverage": "jest --coverage"
   },
-  "peerDependencies": {
-    "eslint": ">=9.0.0"
-  },
-  "dependencies": {
-    "eslint-plugin-env-example": "0.1.1"
-  },
   "devDependencies": {
     "@types/jest": "30.0.0",
+    "eslint": "10.15.0",
+    "eslint-plugin-env-example": "0.1.1",
     "typescript": "6.0.3"
   }
 }

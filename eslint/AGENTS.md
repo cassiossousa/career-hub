@@ -40,10 +40,10 @@ stays with `scripts/check-environment-variables.mjs`.
 
 ## Dependencies
 
-- `eslint-plugin-env-example` is a real `dependency` (the recommended
-  config instantiates it) - do not redeclare it at the root.
-- `eslint` is a peer dependency (`>=9`); jest/ts-jest/typescript come from
-  the root workspace - do not redeclare them.
+- `eslint-plugin-env-example`, `eslint`, jest/ts-jest/typescript are all
+  devDependencies pinned to root versions - NOT peers/`dependencies`:
+  workspace peer deps install as production deps and would drag eslint's
+  tree into `check-production-dependencies` (`npm audit --omit=dev`).
 
 ## Gates that matter here
 

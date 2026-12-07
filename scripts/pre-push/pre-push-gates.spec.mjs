@@ -6,12 +6,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { VERIFY_ALL_STEPS, VERIFY_PUSH_STEPS } from '../verify-suites.mjs';
 import { repoGates } from './pre-push-gates.mjs';
-import { VERIFY_ALL_STEPS, VERIFY_PUSH_STEPS } from './verify-suites.mjs';
 
 const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  '..',
+  '../..',
 );
 
 function gateNames(gates) {

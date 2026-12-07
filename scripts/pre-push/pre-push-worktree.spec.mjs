@@ -1,5 +1,5 @@
-// Worktree/git tests for scripts/pre-push-check.mjs - run with
-// `node --test scripts/prePushWorktree.spec.mjs`.
+// Worktree/git tests for scripts/pre-push/pre-push-check.mjs - run with
+// `node --test scripts/pre-push/pre-push-worktree.spec.mjs`.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
@@ -11,13 +11,12 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-
+import { makeTmpRoot } from '../spec-helpers.mjs';
 import {
   changedFiles,
   createCommittedWorktree,
   removeCommittedWorktree,
 } from './pre-push-check.mjs';
-import { makeTmpRoot } from './spec-helpers.mjs';
 
 // Tmp git repo with one 'init' commit; returns the repo path plus a git
 // runner bound to it for follow-up assertions.

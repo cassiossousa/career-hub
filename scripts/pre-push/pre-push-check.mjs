@@ -33,16 +33,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   getAutoPrioritizedJobs,
   saveFailedJobs,
-} from '../orchestrators/auto-prioritize.mjs';
-import { runParallel } from '../orchestrators/script-orchestrator.mjs';
-import { prioritizeJobs } from '../orchestrators/script-plan-scheduler.mjs';
-import { createLogger } from './logger.mjs';
+} from '../../orchestrators/auto-prioritize.mjs';
+import { runParallel } from '../../orchestrators/script-orchestrator.mjs';
+import { prioritizeJobs } from '../../orchestrators/script-plan-scheduler.mjs';
+import { createLogger } from '../logger.mjs';
+import { formatJobLabel, formatJobResult, runJob } from '../script-runner.mjs';
 import { planFileChecks } from './pre-push-file-checks.mjs';
 import { repoGates } from './pre-push-gates.mjs';
-import { formatJobLabel, formatJobResult, runJob } from './script-runner.mjs';
 
 const log = createLogger('pre-push-check');
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../..',
+);
 export const API_REPO_ROOT = path.resolve(ROOT, '..', 'job-tracker-api');
 
 // node_modules dirs that must exist inside the committed worktree for the

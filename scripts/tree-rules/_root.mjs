@@ -23,6 +23,7 @@ export default {
     'scripts',
     'scripts/i18n',
     'scripts/new-code',
+    'scripts/pre-push',
     'scripts/tree-rules',
   ],
   files: [
@@ -45,6 +46,7 @@ export default {
     'scripts/*.txt',
     'scripts/i18n/*.mjs',
     'scripts/new-code/*.mjs',
+    'scripts/pre-push/*.mjs',
     'scripts/tree-rules/*.mjs',
     'orchestrators/*.mjs',
   ],

@@ -1,4 +1,4 @@
-// Tests for scripts/pre-push-check.mjs - run with
+// Tests for scripts/pre-push/pre-push-check.mjs - run with
 // `node --test scripts/pre-push-check.spec.mjs`.
 import assert from 'node:assert/strict';
 import { existsSync, rmSync } from 'node:fs';
@@ -6,7 +6,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { chunkFiles, MAX_COMMAND_CHARS } from './chunk-files.mjs';
+import { chunkFiles, MAX_COMMAND_CHARS } from '../chunk-files.mjs';
+import { makeTmpRoot } from '../spec-helpers.mjs';
 import {
   API_REPO_ROOT,
   classifyFile,
@@ -15,9 +16,11 @@ import {
   REPO_GATES,
   repoGates,
 } from './pre-push-check.mjs';
-import { makeTmpRoot } from './spec-helpers.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../..',
+);
 const FOO_TS = 'apps/job-tracker/src/app/foo.ts';
 const toolOf = (job) => path.basename(job.argv[1]);
 

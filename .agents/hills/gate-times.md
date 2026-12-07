@@ -11,7 +11,7 @@ last-measured: 2026-12-02 @ baseline-2026-12-02
 Not yet measured - first loop establishes the numbers. Known anchors:
 `npm run build` ~13 s; `check:clones` ~10 s; `check:dead` ~20 s;
 `check:api-contract` ~15 s; portfolio Jest coverage run ~54 s;
-`verify:push` (pre-push orchestrator `scripts/pre-push-check.mjs`) targets
+`verify:push` (pre-push orchestrator `scripts/pre-push/pre-push-check.mjs`) targets
 <10 s parallel; `verify:all` is the full CI-equivalent chain; lint-staged
 pre-commit runs oxlint+biome+prettier+secretlint on staged files only.
 

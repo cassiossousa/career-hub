@@ -78,7 +78,7 @@
     "verify-agent": "node scripts/verify-all.mjs --suite agent",
     "verify-all": "node scripts/verify-all.mjs --parallel --keep-going",
     "verify-pre-commit": "node scripts/verify-pre-commit.mjs",
-    "verify-pre-push": "node scripts/pre-push-check.mjs",
+    "verify-pre-push": "node scripts/pre-push/pre-push-check.mjs",
     "verify-push": "node scripts/verify-all.mjs --suite push"
   },
   "overrides": {

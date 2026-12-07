@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createLogger } from './logger.mjs';
 import { packageManifestPaths } from './package-manifest-paths.mjs';
-import { repoGates } from './pre-push-gates.mjs';
+import { repoGates } from './pre-push/pre-push-gates.mjs';
 import { VERIFY_ALL_STEPS, VERIFY_PUSH_STEPS } from './verify-suites.mjs';
 
 const log = createLogger('check-script-triggers');

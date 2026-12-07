@@ -125,7 +125,7 @@ export function checkWorkspace(rule, files) {
 export async function loadTreeRules(root) {
   const dir = path.join(root, RULES_DIR);
   const names = readdirSync(dir)
-    .filter((name) => name.endsWith('.mjs'))
+    .filter((name) => name.endsWith('.mjs') && !name.endsWith('.spec.mjs'))
     .toSorted();
   const rules = [];
   for (const name of names) {

@@ -3,7 +3,7 @@
 // anything that builds - heavy gates stay in verify-all/CI.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../orchestrators/script-orchestrator.mjs';
+import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../../orchestrators/script-orchestrator.mjs';
 
 const JOB_TRACKER_APP = 'job-tracker';
 

@@ -3,9 +3,12 @@
 // autofixed at commit time).
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chunkFiles } from './chunk-files.mjs';
+import { chunkFiles } from '../chunk-files.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../..',
+);
 
 const CODE_EXTS = new Set(['js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs']);
 const STYLE_EXTS = new Set(['css']);

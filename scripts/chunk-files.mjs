@@ -1,6 +1,6 @@
 // Chunk file lists so spawned commands stay under the Windows
 // command-line length limit (~8191 chars via cmd.exe). Shared by
-// lint-staged.config.mjs and scripts/pre-push-check.mjs.
+// lint-staged.config.mjs and scripts/pre-push/pre-push-check.mjs.
 export const MAX_COMMAND_CHARS = 5000;
 
 export function chunkFiles(files) {

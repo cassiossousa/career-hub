@@ -129,6 +129,10 @@
       "to": "scripts/verify-suites.mjs"
     },
     {
+      "from": "gates/verify-suites.spec.mjs",
+      "to": "scripts/verify-suites.spec.mjs"
+    },
+    {
       "from": "orchestrators/script-orchestrator.mjs",
       "to": "orchestrators/script-orchestrator.mjs"
     },

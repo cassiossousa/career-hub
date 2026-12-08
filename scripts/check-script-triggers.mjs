@@ -43,48 +43,37 @@ function hasRootOrWorkspaceCommand(commands, check) {
   );
 }
 
-function isTriggeredInCiSuite(check, verifyKeys, verifyAllRunsInCi) {
-  if (!verifyAllRunsInCi) return false;
+// A root `check-test` step inside verify-all also triggers every
+// workspace's check-test: the orchestrator plan fans out to all
+// workspaces, and the `root:` key check below covers it - no separate
+// plan predicate is needed.
+function isTriggeredInCiSuite(check, context) {
+  if (!context.verifyAllRunsInCi) return false;
   return (
-    verifyKeys.has(`${check.workspace}:${check.name}`) ||
-    verifyKeys.has(`root:${check.name}`)
+    context.verifyKeys.has(`${check.workspace}:${check.name}`) ||
+    context.verifyKeys.has(`root:${check.name}`)
   );
 }
 
-// Workspace check-test scripts are triggered by the root check-test plan
-// which fans out to all workspaces via the orchestrator
-function isTriggeredByPlan(check, verifyKeys, verifyAllRunsInCi) {
-  // If root check-test is in verify-all and this is a workspace check-test,
-  // it's triggered by the orchestrator plan
-  if (
-    check.name === 'check-test' &&
-    check.workspace !== 'career-hub' &&
-    verifyAllRunsInCi &&
-    verifyKeys.has('root:check-test')
-  ) {
-    return true;
-  }
-  return false;
+function isTriggeredByPrePush(check, context) {
+  if (!check.scriptPath) return false;
+  return context.prePushPaths.has(normalizeScriptPath(check.scriptPath));
 }
 
-function isTriggeredByPrePush(check, prePushPaths) {
-  return Boolean(
-    check.scriptPath && prePushPaths.has(normalizeScriptPath(check.scriptPath)),
-  );
-}
+// Every automatic trigger source, as lazy predicates - .some() short-
+// circuits on the first hit instead of eagerly evaluating a boolean bag.
+const TRIGGER_RULES = [
+  (check, context) => hasRootOrWorkspaceCommand(context.ciCommands, check),
+  (check, context) =>
+    hasRootOrWorkspaceCommand(context.preCommitCommands, check),
+  (check, context) => isTriggeredInCiSuite(check, context),
+  (check, context) => isTriggeredByPrePush(check, context),
+];
 
 function isUntriggeredCheck(check, context) {
   // Skip manual/on-demand scripts that are intentionally not auto-triggered
   if (MANUAL_SCRIPTS.has(check.name)) return false;
-
-  const triggered = [
-    hasRootOrWorkspaceCommand(context.ciCommands, check),
-    hasRootOrWorkspaceCommand(context.preCommitCommands, check),
-    isTriggeredInCiSuite(check, context.verifyKeys, context.verifyAllRunsInCi),
-    isTriggeredByPrePush(check, context.prePushPaths),
-    isTriggeredByPlan(check, context.verifyKeys, context.verifyAllRunsInCi),
-  ];
-  return !triggered.includes(true);
+  return !TRIGGER_RULES.some((isTriggered) => isTriggered(check, context));
 }
 
 export function findUntriggeredChecks(

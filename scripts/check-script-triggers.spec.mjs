@@ -67,6 +67,27 @@ test('workspace checks require a matching workspace step or root aggregate', () 
   );
 });
 
+test('manual scripts are exempt from trigger requirements', () => {
+  // MANUAL_SCRIPTS names are on-demand by design: no CI, pre-commit,
+  // pre-push, or verify-all trigger is required for them - in any
+  // workspace, since the exemption keys on the script name.
+  assert.deepEqual(
+    findUntriggeredChecks(
+      [
+        check('check-analyze-bundle'),
+        check('check-test', JOB_TRACKER_WORKSPACE),
+      ],
+      {
+        ciCommands: new Set(),
+        preCommitCommands: new Set(),
+        verifySteps: [],
+        prePushScriptPaths: new Set(),
+      },
+    ),
+    [],
+  );
+});
+
 test('direct CI and pre-push script invocations trigger checks', () => {
   const checks = [
     check('check:ci-only'),

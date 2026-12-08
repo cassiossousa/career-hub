@@ -16,7 +16,7 @@ technologies:
 - WXT
 summary:
 - npm-workspaces monorepo: public portfolio SPA, private job tracker SPA, browser extension, and shared ui/i18n packages
-- Dedicated @career-hub/eslint-plugin workspace shipping repo-specific lint rules as raw TypeScript
+- Repo-specific ESLint rules via the published @cassioss/eslint-plugin package
 - Automated resume generation and browser PDF export driven by GitHub project metadata
 highlights:
 - Custom ESLint rules in a dedicated workspace
@@ -29,11 +29,11 @@ highlights:
 
 # career-hub
 
-npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and a local ESLint plugin with repo-specific rules. The portfolio is built with React, TypeScript, Vite, and Material UI; content is served by the job-tracker API, with committed per-locale snapshots as the offline fallback.
+npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content is served by the job-tracker API, with committed per-locale snapshots as the offline fallback.
 
 ## Project Summary
 
-- npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared packages, and a local ESLint plugin.
+- npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared packages, and custom ESLint rules from `@cassioss/eslint-plugin`.
 - Built a developer portfolio with React, TypeScript, and Vite.
 - Implemented automatic resume generation from project metadata stored in repositories.
 - Added a browser-printable resume that can be saved as PDF.
@@ -71,12 +71,12 @@ npm-workspaces monorepo for a personal career presence: a public portfolio SPA, 
 - `scripts` contains repository maintenance and gate tooling.
 - `apps/*` and `packages/*` are npm workspace boundaries (shared `ui` and
   `i18n` packages live under `packages/`).
-- `eslint/` is the local `@career-hub/eslint-plugin` workspace: repo-specific
-  ESLint rules (`career-hub/no-long-conditional-chains`,
-  `career-hub/no-lint-suppressions`, `career-hub/no-numeric-suffix`)
-  plus the `env-example` env-var wiring, consumed as raw TypeScript through the
-  root flat config. Add a rule via `eslint/rules/<name>.ts` + spec + doc page
-  under `eslint/docs/rules/` (see `eslint/AGENTS.md`).
+- Repo-specific ESLint rules (`@cassioss/no-long-conditional-chains`,
+  `@cassioss/no-lint-suppressions`, `@cassioss/no-numeric-suffix`) ship from
+  the published `@cassioss/eslint-plugin` package (source:
+  `cassiossousa/eslint`), spread into the root flat config alongside the
+  `env-example` env-var wiring. The numeric-suffix allowlist stays repo-side
+  in `eslintNumericSuffixAllowlist.ts` + `scripts/numeric-suffixes-allowlist.txt`.
 
 Each app is a static frontend deployed as its own Vercel project (Root
 Directory = `apps/<app>`). The portfolio deploys publicly; the job tracker
@@ -100,10 +100,10 @@ lives in a separate repository.
 - Unit tests with Jest
 - Component tests with @testing-library
 - Type-safe codebase with TypeScript
-- Linting with ESLint, Oxlint, and Biome; custom rules ship from the local
-  `@career-hub/eslint-plugin` workspace (`eslint/`)
+- Linting with ESLint, Oxlint, and Biome; custom rules ship from
+  `@cassioss/eslint-plugin`
 - `npm run verify-all` runs lint, formatting, type, test, build, dead-code, React-bloat, and architecture checks
-- Plugin specs: `npm run check-test --workspace @career-hub/eslint-plugin`
+- Plugin development lives in the separate `cassiossousa/eslint` repo
 - Pre-commit hooks fix and format staged files with Oxlint, Biome, and Prettier.
 - Pre-push hooks run TypeScript, Knip, React-bloat, and architecture checks.
 - Pull-request CI runs incremental Stryker mutation tests on changed source files.

@@ -15,8 +15,6 @@ export const UI_WORKSPACE = '@career-hub/ui';
 export const I18N_SCOPE = 'packages/i18n';
 export const I18N_WORKSPACE = '@career-hub/i18n';
 export const ALMOST_APPLY_SCOPE = 'apps/almost-apply';
-export const ESLINT_SCOPE = 'eslint';
-export const ESLINT_WORKSPACE = '@career-hub/eslint-plugin';
 export const TOOLING_SCOPE = 'repo-tooling';
 
 export const ESLINT_BIN = ['eslint', 'bin', 'eslint.js'];
@@ -41,7 +39,6 @@ export const TOOLING_LINT_TARGETS = [
   'config',
   'eslint.config.ts',
   'eslintAgentRules.ts',
-  'eslint',
   'eslintShared.ts',
   'eslintSpecRules.ts',
   'eslintToolingRules.ts',

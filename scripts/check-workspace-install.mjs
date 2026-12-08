@@ -87,7 +87,6 @@ function copyWorkspaceTree(root, tmp) {
   log.debug('Copied config/');
   copyWorkspaceDir(root, tmp, 'apps', [`${path.sep}.vercel${path.sep}`]);
   copyWorkspaceDir(root, tmp, 'packages');
-  copyWorkspaceDir(root, tmp, 'eslint');
   const contentDir = path.join(root, 'content');
   if (existsSync(contentDir)) {
     cpSync(contentDir, path.join(tmp, 'content'), { recursive: true });

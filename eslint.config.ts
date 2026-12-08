@@ -1,58 +1,25 @@
 import path from 'node:path';
-import careerHubPlugin from '@career-hub/eslint-plugin';
+import cassiossPlugin from '@cassioss/eslint-plugin';
 import eslintReact from '@eslint-react/eslint-plugin';
+import type { ESLint } from 'eslint';
 import { defineConfig, globalIgnores, includeIgnoreFile } from 'eslint/config';
-import agentlint from 'eslint-plugin-agentlint';
-import aiGuard from 'eslint-plugin-ai-guard';
-import checkFile from 'eslint-plugin-check-file';
-import jest from 'eslint-plugin-jest';
+import envExample from 'eslint-plugin-env-example';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
-import llmCore from 'eslint-plugin-llm-core';
-import newWithError from 'eslint-plugin-new-with-error';
-import noBarrelFiles from 'eslint-plugin-no-barrel-files';
-import noRelativeImportPaths from 'eslint-plugin-no-relative-import-paths';
-import playwright from 'eslint-plugin-playwright';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactYouMightNotNeedAnEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
 import regexp from 'eslint-plugin-regexp';
 import security from 'eslint-plugin-security';
-import sonarjs from 'eslint-plugin-sonarjs';
-import testingLibrary from 'eslint-plugin-testing-library';
 import tseslint from 'typescript-eslint';
 import { agentRules } from './eslintAgentRules';
 import { numericSuffixAllowlist } from './eslintNumericSuffixAllowlist';
+import { pluginRegistry } from './eslintPlugins';
 import { APP_SOURCE_FILES } from './eslintShared';
 import { specRules, specSyntaxRules } from './eslintSpecRules';
 import { toolingRules } from './eslintToolingRules';
 
 const eslintConfig = defineConfig([
   ...tseslint.configs.recommended,
-  {
-    // Register every plugin globally so `<plugin>/*` eslint-disable
-    // directives resolve in any file - including zones where a plugin's
-    // rules are intentionally scoped (e2e, specs, test helpers). Without
-    // this, a disable comment outside a plugin's files scope fails with
-    // "Definition for rule ... was not found".
-    plugins: {
-      '@eslint-react': eslintReact,
-      'react-you-might-not-need-an-effect': reactYouMightNotNeedAnEffect,
-      'jsx-a11y': jsxA11y,
-      'react-hooks': reactHooks,
-      sonarjs,
-      agent: agentlint,
-      'ai-guard': aiGuard,
-      'llm-core': llmCore,
-      'check-file': checkFile,
-      'no-barrel-files': noBarrelFiles,
-      jest,
-      playwright,
-      regexp,
-      'new-with-error': newWithError,
-      'no-relative-import-paths': noRelativeImportPaths,
-      security,
-      'testing-library': testingLibrary,
-    },
-  },
+  pluginRegistry,
   {
     files: APP_SOURCE_FILES,
     extends: [tseslint.configs.strictTypeChecked],
@@ -155,7 +122,23 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  ...careerHubPlugin.configs.recommended,
+  {
+    // Env-var coverage (moved here from the retired local plugin): undeclared
+    // env reads fail lint - the plugin finds the nearest .env.example per
+    // file; spec/test files are exempt by convention.
+    name: 'career-hub/env-example',
+    files: [
+      'apps/*/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}',
+      'apps/*/vite.config.ts',
+    ],
+    ignores: ['**/*.spec.*', '**/*.test.*'],
+    plugins: { 'env-example': envExample as ESLint.Plugin },
+    rules: {
+      'env-example/no-undeclared-env': 'error',
+      'env-example/no-dynamic-env': 'warn',
+    },
+  },
+  ...cassiossPlugin.configs.recommended,
   numericSuffixAllowlist,
   // Spec/test-file blocks live in eslintSpecRules.ts; tooling zones
   // (scripts, e2e) in eslintToolingRules.ts; shared selectors in

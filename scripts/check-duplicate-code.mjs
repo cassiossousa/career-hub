@@ -26,7 +26,6 @@ const SCAN_DIRS = [
   'apps/almost-apply/e2e',
   'packages/ui',
   'packages/i18n',
-  'eslint',
   'scripts',
   'orchestrators',
   'config',

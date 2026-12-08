@@ -5,7 +5,6 @@
     { "path": "./apps/job-tracker" },
     { "path": "./apps/almost-apply" },
     { "path": "./packages/ui" },
-    { "path": "./packages/i18n" },
-    { "path": "./eslint" }
+    { "path": "./packages/i18n" }
   ]
 }

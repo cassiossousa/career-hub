@@ -36,9 +36,6 @@
         "live-board-check.mjs"
       ]
     },
-    "eslint": {
-      "entry": ["rules/**/*.spec.ts"]
-    },
     "packages/ui": {
       "entry": ["stryker.core.config.mjs"]
     }

@@ -2,9 +2,8 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { findRepoRoot } from './repoRoot';
 
-// @career-hub/eslint-plugin (eslint/rules/) ports the retired
-// check-logical-or-chains and check-lint-suppressions scripts into
-// flat-config rules. These specs lint
+// @cassioss/eslint-plugin ports the retired check-logical-or-chains and
+// check-lint-suppressions scripts into flat-config rules. These specs lint
 // virtual files through `eslint --stdin` so the REAL eslint.config.ts
 // wiring (plugin registration, files scope, typed projectService) is what
 // gets falsified - a RuleTester unit test would not catch a bad glob.
@@ -29,7 +28,7 @@ function lintStdin(filename: string, code: string) {
   );
 }
 
-describe('eslint local rules (@career-hub/eslint-plugin)', () => {
+describe('eslint local rules (@cassioss/eslint-plugin)', () => {
   it('fails a flattened || chain longer than 5 operands', () => {
     const result = lintStdin(
       SCRIPT_PROBE,
@@ -37,7 +36,7 @@ describe('eslint local rules (@career-hub/eslint-plugin)', () => {
         'export const x = a || (b || c) || d || e || f;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('career-hub/no-long-conditional-chains');
+    expect(result.stdout).toContain('@cassioss/no-long-conditional-chains');
   }, 300000);
 
   it('passes at the 5-operand boundary and across && groups', () => {
@@ -56,7 +55,7 @@ describe('eslint local rules (@career-hub/eslint-plugin)', () => {
       '// eslint-disable-next-line no-console\nexport const y = 1;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('career-hub/no-lint-suppressions');
+    expect(result.stdout).toContain('@cassioss/no-lint-suppressions');
   }, 300000);
 
   it('ignores suppression patterns inside string literals', () => {
@@ -77,7 +76,7 @@ describe('eslint local rules (@career-hub/eslint-plugin)', () => {
         'export const x = a || b || c || d || e || f;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('career-hub/no-long-conditional-chains');
+    expect(result.stdout).toContain('@cassioss/no-long-conditional-chains');
   }, 300000);
 
   it('fails a numeric-suffix filename in a linted zone', () => {
@@ -86,13 +85,13 @@ describe('eslint local rules (@career-hub/eslint-plugin)', () => {
       'export const x = 1;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('career-hub/no-numeric-suffix');
+    expect(result.stdout).toContain('@cassioss/no-numeric-suffix');
   }, 300000);
 
   it('checks non-JS filenames through the stub parser', () => {
     const result = lintStdin('docs/probe2.md', '# title\n');
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('career-hub/no-numeric-suffix');
+    expect(result.stdout).toContain('@cassioss/no-numeric-suffix');
   }, 300000);
 
   it('honors the numeric-suffix allowlist', () => {

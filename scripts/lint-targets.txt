@@ -1,6 +1,6 @@
 # Extra ESLint targets for the repo-tooling lint scope, on top of the
 # dirs/files listed inline in orchestrators/script-plan-jobs.mjs.
-# Non-source areas covered by @cassioss/no-numeric-suffix: doc/agent
+# Non-source areas covered by @cassioss/no-filename-number-suffix: doc/agent
 # dirs plus every tracked root-level file. Non-JS files lint through the
 # stub parser in eslint.config.ts. One repo-relative path per line.
 .agents

@@ -17,6 +17,67 @@ export const APP_SOURCE_FILES = [
   'packages/*/**/*.{ts,tsx}',
 ];
 
+// Rule overrides for names and contracts this repo does not own: Playwright
+// resolves snapshots by spec+platform suffix, Devin reads
+// .devin/hooks.v1.json by name, .agents/hills/ files are date/loop-numbered
+// by the hill-climb convention, and MUI TypographyVariants keys are fixed
+// variant names - renaming any of them breaks the owning tool or API.
+// Platform-injected env vars (CI, HOME, npm_execpath, DEVIN_*) are not repo
+// configuration and cannot be declared in .env.example. Vendored
+// dev-standards gate files are byte-synced from .standards/ - local edits
+// fail check-standards-drift, and upstream does not consume this plugin.
+export const EXTERNAL_CONTRACT_RULES: Linter.Config[] = [
+  {
+    files: ['**'],
+    rules: {
+      '@cassioss/no-filename-number-suffix': [
+        'error',
+        {
+          allow: [
+            '.agents/hills/',
+            '.devin/hooks.v1.json',
+            'apps/professional-portfolio/e2e/visual.spec.ts-snapshots/',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/ui/theme/tokens.ts'],
+    rules: {
+      '@cassioss/no-number-suffix': [
+        'error',
+        { allow: ['h1', 'h2', 'h3', 'body1'] },
+      ],
+    },
+  },
+  {
+    files: ['**'],
+    rules: {
+      '@cassioss/no-undeclared-env-var': [
+        'error',
+        {
+          allow: [
+            'CI',
+            'TERM',
+            'HOME',
+            'USERPROFILE',
+            'APPDATA',
+            'npm_execpath',
+            'DEVIN_PROJECT_DIR',
+            'DEVIN_CONTEXT_HOOK',
+            'PLAYWRIGHT_BROWSERS_PATH',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['scripts/new-code/**', 'scripts/diff-coverage-fixtures.mjs'],
+    rules: { '@cassioss/no-number-suffix': 'off' },
+  },
+];
+
 // Complexity brakes shared by app source and repo tooling scripts - gate
 // scripts rot silently without the same limits as app code.
 export const COMPLEXITY_BRAKE_RULES: Linter.RulesRecord = {

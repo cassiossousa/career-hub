@@ -427,7 +427,6 @@
         "packages/i18n",
         "eslint.config.ts",
         "eslintAgentRules.ts",
-        "eslintNumericSuffixAllowlist.ts",
         "eslintPlugins.ts",
         "eslintShared.ts",
         "eslintSpecRules.ts",

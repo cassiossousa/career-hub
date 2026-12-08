@@ -37,7 +37,8 @@
       "entry": [
         "entrypoints/**/*.{ts,tsx}",
         "e2e/**/*.ts",
-        "live-board-check.mjs"
+        "live-board-check.mjs",
+        "stryker.core.config.mjs"
       ]
     },
     "packages/ui": {

@@ -8,6 +8,7 @@
 # testing
 coverage/
 .stryker-tmp/
+**/reports/stryker-incremental.json
 .memlab/
 test-results/
 playwright-report/

@@ -12,6 +12,13 @@ import { createLogger } from './logger.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const log = createLogger('mutation-targets');
 
+const SRC_SPEC_EXCLUDES = [
+  '!src/**/*.spec.ts',
+  '!src/**/*.spec.tsx',
+  '!src/**/*.test.ts',
+  '!src/**/*.test.tsx',
+];
+
 const MUTATION_WORKSPACES = {
   'apps/job-tracker': {
     // Repo-root-relative prefixes `git diff --name-only` must match.
@@ -24,10 +31,7 @@ const MUTATION_WORKSPACES = {
       'src/i18n/interpolate.ts',
       'src/app/storage.ts',
       'src/app/routePaths.ts',
-      '!src/**/*.spec.ts',
-      '!src/**/*.spec.tsx',
-      '!src/**/*.test.ts',
-      '!src/**/*.test.tsx',
+      ...SRC_SPEC_EXCLUDES,
     ].join(','),
   },
   'apps/professional-portfolio': {
@@ -38,10 +42,7 @@ const MUTATION_WORKSPACES = {
       'src/i18n/dictionaries.ts',
       'src/app/storage.ts',
       'src/app/routePaths.ts',
-      '!src/**/*.spec.ts',
-      '!src/**/*.spec.tsx',
-      '!src/**/*.test.ts',
-      '!src/**/*.test.tsx',
+      ...SRC_SPEC_EXCLUDES,
     ].join(','),
   },
   'apps/almost-apply': {
@@ -61,10 +62,7 @@ const MUTATION_WORKSPACES = {
       'src/fill/**/*.tsx',
       'src/messaging/**/*.ts',
       'src/messaging/**/*.tsx',
-      '!src/**/*.spec.ts',
-      '!src/**/*.spec.tsx',
-      '!src/**/*.test.ts',
-      '!src/**/*.test.tsx',
+      ...SRC_SPEC_EXCLUDES,
       '!**/*.d.ts',
     ].join(','),
   },

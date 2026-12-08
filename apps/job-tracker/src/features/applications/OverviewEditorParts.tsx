@@ -7,14 +7,14 @@ import type {
   ApplicationUpdate,
 } from '../../services/types/application';
 
-function pad2(n: number): string {
+function padTwo(n: number): string {
   return String(n).padStart(2, '0');
 }
 
 function toDateTimeLocal(iso: string | null): string {
   if (iso === null) return '';
   const date = new Date(iso);
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  return `${date.getFullYear()}-${padTwo(date.getMonth() + 1)}-${padTwo(date.getDate())}T${padTwo(date.getHours())}:${padTwo(date.getMinutes())}`;
 }
 
 export function useNotesFollowUpDraft(application: Application) {

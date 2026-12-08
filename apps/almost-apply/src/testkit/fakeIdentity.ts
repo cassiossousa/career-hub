@@ -174,9 +174,9 @@ export function fakeCpf(): string {
   let digits = '';
   do {
     const base = randomDigits(9).split('').map(Number);
-    const d1 = cpfCheckDigit(base, 10);
-    const d2 = cpfCheckDigit([...base, d1], 11);
-    digits = [...base, d1, d2].join('');
+    const firstDigit = cpfCheckDigit(base, 10);
+    const secondDigit = cpfCheckDigit([...base, firstDigit], 11);
+    digits = [...base, firstDigit, secondDigit].join('');
   } while (!hasPlausibleCpfDigits(digits));
   return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
 }

@@ -12,9 +12,9 @@ describe('mockState', () => {
     });
 
     it('returns cached events when available', () => {
-      const events1 = eventsForApp(1);
-      const events2 = eventsForApp(1);
-      expect(events1).toEqual(events2);
+      const firstEvents = eventsForApp(1);
+      const secondEvents = eventsForApp(1);
+      expect(firstEvents).toEqual(secondEvents);
     });
 
     it('generates events for known application', () => {

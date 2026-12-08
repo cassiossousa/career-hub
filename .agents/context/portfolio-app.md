@@ -1,7 +1,7 @@
 ---
 area: portfolio-app
 paths: apps/professional-portfolio/
-last-reviewed: e92a559651d7dd5ac003354de21f8e569c89cee3
+last-reviewed: 2d7f4c73dd528f98c524609d44bbf27545a7bde5
 ---
 
 # apps/professional-portfolio
@@ -21,7 +21,7 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 
 ## Gates that bite here
 
-- **Visual regression is the strictest ritual in the repo.** `e2e/visual.spec.ts` baselines are platform-suffixed (`*-win32.png` local, `*-linux.png` inside the Playwright container). Baseline changes land in the same PR as the visual change; pixel-neutral refactors use the `no-visual-change` commit marker. `/projects` is excluded (upstream content churn - GitHub-synced projects change without a repo commit). `npm run fix-visual-baselines` is the full ritual.
+- **Visual regression is the strictest ritual in the repo.** `e2e/visual.spec.ts` baselines are platform-suffixed (`*-win32.png` local, `*-linux.png` inside the Playwright container). Baseline changes land in the same PR as the visual change; pixel-neutral refactors use the `no-visual-change` commit marker. `/projects` is excluded (upstream content churn - GitHub-synced projects change without a repo commit). `npm run fix-visual-baselines` is the full ritual. Committed in `f0109ba`: macOS (darwin) has no committed baselines (font rasterization differs), so the visual spec is excluded via `playwright.config.ts` `testIgnore` (conditional on `process.platform === 'darwin'`) rather than in-test `test.skip` - this keeps the suite honest on win32/linux while leaving darwin runs clean.
 - **Bundle budget:** 150 kB JS / 20 kB CSS gzip + `.bundle-baseline.json` delta ratchet (>5 kB growth fails; intentional growth needs `--update-baseline` in the same PR).
 - **`audit-deep-runtime`** is portfolio-scoped: arch spec → Playwright (smoke/WCAG AA/resilience/visual) → memlab leak check on the production build → Lighthouse budgets (perf ≥0.75, a11y ≥0.9, CLS ≤0.1).
 - Coverage: single package-wide `global` Jest floor; Stryker `check-mutation-core` covers `services/`, `types/`, `i18n/dictionaries.ts`, `app/storage.ts`, `app/routePaths.ts` (break < 85 fails).

@@ -41,6 +41,7 @@ The backend (`job-tracker-api`, a sibling repo) owns the API contract. Its commi
 
 ## Commits and PRs
 
+- `main` is protected: every change lands via pull request, squash-and-merge only, after CI is green - direct pushes to `main` are rejected (no bypass).
 - Conventional commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:` (see `git log`).
 - Keep PRs small and focused.
 - PRs that change render-affecting files must include regenerated visual baselines in the same PR.

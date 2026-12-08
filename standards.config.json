@@ -370,6 +370,17 @@
     "fragments": []
   },
   "gateConfig": {
+    "dependencyVersions": {
+      "allowlist": {
+        "@types/react": "almost-apply (WXT) runs React 19; the SPAs stay on React 18",
+        "@types/react-dom": "almost-apply (WXT) runs React 19; the SPAs stay on React 18",
+        "@vitejs/plugin-react": "job-tracker uses 6.x for Vite 8; portfolio stays on 4.x",
+        "react": "almost-apply (WXT) runs React 19; the SPAs stay on React 18",
+        "react-dom": "almost-apply (WXT) runs React 19; the SPAs stay on React 18",
+        "vite": "root copy is transitive (vite 6); both workspaces declare and resolve vite 8",
+        "zod": "chromium-bidi (Playwright) transitively requires zod 3; workspaces use zod 4"
+      }
+    },
     "verify": {
       "suites": {
         "all": [

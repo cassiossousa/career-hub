@@ -1,8 +1,6 @@
 // Git-fixture tests for check-diff-coverage.mjs run(): changed-line
 // extraction, artifact lookup, report paths, and the CLI entrypoint.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import path from 'node:path';
 import test from 'node:test';
 import { changedLineMap, run } from './check-diff-coverage.mjs';
 import {
@@ -13,8 +11,7 @@ import {
   makeNoDataRepo,
   makeV8Repo,
 } from './diff-coverage-fixtures.mjs';
-import { ROOT } from './repo-root.mjs';
-import { makeTmpRoot, writeTree } from './spec-helpers.mjs';
+import { makeTmpRoot, runRepoScript, writeTree } from './spec-helpers.mjs';
 
 const A_TS = 'apps/demo/src/a.ts';
 
@@ -61,19 +58,14 @@ test('run passes when the diff has no executable changed lines', () => {
 
 test('CLI entrypoint parses --root, --base, and --min-patch-coverage', () => {
   const root = makeDiffRepo([1, 1]);
-  const result = spawnSync(
-    process.execPath,
-    [
-      path.join(ROOT, 'scripts', 'check-diff-coverage.mjs'),
-      '--root',
-      root,
-      '--base',
-      'HEAD~1',
-      '--min-patch-coverage',
-      '100',
-    ],
-    { encoding: 'utf8' },
-  );
+  const result = runRepoScript('scripts/check-diff-coverage.mjs', [
+    '--root',
+    root,
+    '--base',
+    'HEAD~1',
+    '--min-patch-coverage',
+    '100',
+  ]);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Diff coverage:/);
 });

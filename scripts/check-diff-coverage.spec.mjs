@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -14,9 +13,8 @@ import {
   v8CoverageIndex,
   v8FileHits,
 } from './diff-coverage-data.mjs';
-import { ROOT } from './repo-root.mjs';
 import { runScriptsCoverage } from './run-scripts-coverage.mjs';
-import { makeTmpRoot, writeTree } from './spec-helpers.mjs';
+import { makeTmpRoot, runRepoScript, writeTree } from './spec-helpers.mjs';
 
 const A_TS = 'apps/demo/src/a.ts';
 const GATE_MJS = 'scripts/gate.mjs';
@@ -182,11 +180,10 @@ test('run-scripts-coverage CLI cleans stale artifacts and honors --root', () => 
   mkdirSync(v8Dir, { recursive: true });
   const stale = path.join(v8Dir, 'stale.json');
   writeFileSync(stale, '{}');
-  const result = spawnSync(
-    process.execPath,
-    [path.join(ROOT, 'scripts', 'run-scripts-coverage.mjs'), '--root', root],
-    { encoding: 'utf8' },
-  );
+  const result = runRepoScript('scripts/run-scripts-coverage.mjs', [
+    '--root',
+    root,
+  ]);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(!existsSync(stale));
   assert.ok(readdirSync(v8Dir).length > 0);

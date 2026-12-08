@@ -362,3 +362,25 @@ Re-run the audit when adding/removing gates. Update verdicts, not just the
 tool list - a gate that never fires and has no suppressions is either
 perfectly preventive or dead weight; check `git log` for the commit that
 introduced it and any CI failure it caught before deciding.
+
+## 13. Gate provenance - dev-standards vendoring (2026-12-08)
+
+Most gates audited above are now **vendored from `cassiossousa/dev-standards`**
+(the canonical cross-repo standards repo) via the `.standards/` submodule +
+`standards.config.json` + `sync-standards.mjs`. Vendored: shared
+`.agents/skills/` + `.agents/agents/`, `scripts/check-*` gates and specs,
+`scripts/new-code/`, the verify/pre-commit runner engine (`verify-all`,
+`verify-suites`, `verify-step-runner`, `run-script-plan`, `script-runner`),
+`.devin/` configs, `lint-staged.config.mjs`, `commitlint.config.mjs`,
+`.husky/` hooks. `check-standards-drift` (`sync-standards.mjs check`) runs in
+pre-push and verify suites and fails on any drift or submodule-pin mismatch.
+
+Still repo-local (monorepo- or app-coupled): `scripts/pre-push/`,
+`scripts/check-script-triggers.mjs`, `scripts/tree-rules/`, `scripts/i18n/`,
+`scripts/mutation-targets.mjs`, `scripts/check-mutation-*.mjs`,
+`scripts/run-stryker.mjs`, `scripts/analyze-bundle.mjs`,
+`scripts/audit-bundle-budget.mjs`, `scripts/check-workspace-install.mjs`,
+`scripts/export-portfolio-snapshot.mjs`, `scripts/package-vercel.mjs`, and the
+app-local `apps/*/scripts/` gates. Effectiveness verdicts above apply
+regardless of provenance; future gate edits belong upstream in
+dev-standards when the gate is vendored.

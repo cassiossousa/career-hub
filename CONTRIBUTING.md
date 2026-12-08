@@ -50,6 +50,8 @@ The backend (`job-tracker-api`, a sibling repo) owns the API contract. Its commi
 
 AI-agent skills live in `.agents/skills/` - the single canonical location. See the skills table in `AGENTS.md` for when each applies.
 
+Shared skills, gate scripts, hooks, and lint configs are vendored from the private `cassiossousa/dev-standards` repo via the `.standards/` submodule - edit them there and re-run `node .standards/sync/sync-standards.mjs apply` after bumping the submodule pointer; `npm run check-standards-drift` enforces that vendored files match. Repo-local tooling (`scripts/pre-push/`, `scripts/tree-rules/`, `scripts/i18n/`, mutation/workspace-install gates) stays hand-maintained here.
+
 ## Documentation
 
 - `AGENTS.md` - rules, boundaries, gates, definition of done

@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { gateConfig } from '../gate-config.mjs';
 import { isPureReexportBarrel, isPureTypeModule } from './ts-ast-helpers.mjs';
 
 export { isPureReexportBarrel, isPureTypeModule };
@@ -15,36 +16,36 @@ const PACKAGE = /^packages\/[^/]+\//;
 const ROOT_SCRIPTS = /^scripts\//;
 const ROOT_ORCHESTRATORS = /^orchestrators\//;
 
-// Scripts that are infrastructure/dev tools, not production code requiring tests
-const INFRASTRUCTURE_SCRIPTS = new Set([
-  'analyze-bundle.mjs',
-  'audit-bundle-budget.mjs',
-  'check-mutation-core.mjs',
-  'check-mutation-diff.mjs',
-  'mutation-targets.mjs',
-  'package-vercel.mjs',
-]);
-
-// Path segments that mark non-source surfaces (data, generated, e2e, docs).
-const EXEMPT_SEGMENTS = new Set([
+// Path segments marking non-source surfaces (data, generated, e2e, docs).
+// Consumers extend via gateConfig.newCodeTests.exemptSegments.
+const DEFAULT_EXEMPT_SEGMENTS = [
   'node_modules',
   'dist',
   'coverage',
   '.output',
-  '.wxt',
   '.vercel',
   '.stryker-tmp',
-  '.memlab',
-  '.lighthouseci',
   'playwright-report',
   'test-results',
   'generated',
   'e2e',
-  'entrypoints',
-  'contract',
-  'content',
   'docs',
-]);
+];
+
+function exemptSegments() {
+  const extra = gateConfig().newCodeTests?.exemptSegments;
+  return new Set([
+    ...DEFAULT_EXEMPT_SEGMENTS,
+    ...(Array.isArray(extra) ? extra : []),
+  ]);
+}
+
+// Dev-tool script basenames exempt from the test requirement; consumers list
+// theirs via gateConfig.newCodeTests.infrastructureScripts.
+function isInfrastructureScript(rel) {
+  const configured = gateConfig().newCodeTests?.infrastructureScripts;
+  return Array.isArray(configured) && configured.includes(posixBasename(rel));
+}
 
 const LOCKFILES = new Set([
   'package-lock.json',
@@ -67,13 +68,9 @@ function isLoggerFile(base) {
   return base === 'logger.mjs' || base === 'logger.js';
 }
 
-function isInfrastructureScript(rel) {
-  const base = posixBasename(rel);
-  return INFRASTRUCTURE_SCRIPTS.has(base);
-}
-
 function hasExemptSegment(segments) {
-  return segments.some((seg) => EXEMPT_SEGMENTS.has(seg));
+  const exempt = exemptSegments();
+  return segments.some((seg) => exempt.has(seg));
 }
 
 function hasConfigFile(base) {

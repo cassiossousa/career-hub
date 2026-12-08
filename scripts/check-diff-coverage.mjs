@@ -22,6 +22,7 @@ import {
   v8FileHits,
 } from './diff-coverage-data.mjs';
 import { changedLineMap, parseDiffLines } from './diff-coverage-diff.mjs';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import {
   allowlistEntryAppliesTo,
@@ -136,7 +137,12 @@ export function allowlistedNoData(noData, entries) {
 function collectArtifacts(root) {
   return {
     istanbul: istanbulCoverage(root),
-    v8Index: v8CoverageIndex(path.join(root, 'coverage', 'v8-scripts')),
+    v8Index: v8CoverageIndex(
+      path.join(
+        root,
+        gateConfig().diffCoverage?.v8Dir ?? path.join('coverage', 'v8-scripts'),
+      ),
+    ),
   };
 }
 

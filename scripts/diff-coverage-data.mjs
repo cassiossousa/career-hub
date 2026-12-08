@@ -13,6 +13,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gateConfig } from './gate-config.mjs';
 
 function emptyHits() {
   return { exec: new Set(), covered: new Set() };
@@ -60,9 +61,9 @@ function workspaceCoverageFiles(topDir) {
 }
 
 function coverageJsonFiles(root) {
-  return ['apps', 'packages'].flatMap((top) =>
-    workspaceCoverageFiles(path.join(root, top)),
-  );
+  const configured = gateConfig().diffCoverage?.coverageWorkspaceDirs;
+  const tops = Array.isArray(configured) ? configured : ['apps', 'packages'];
+  return tops.flatMap((top) => workspaceCoverageFiles(path.join(root, top)));
 }
 
 function mergeIstanbulFile(hits, root, abs, entry) {

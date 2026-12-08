@@ -3,23 +3,28 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import { packageManifestPaths } from './package-manifest-paths.mjs';
 
 const log = createLogger('check-script-orchestration');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SINGLE_PROCESS_GATES = new Set([
-  'scripts/check-duplicate-code.mjs',
-  'scripts/check-mutation-diff.mjs',
-  'scripts/new-code/check-new-code-tests.mjs',
-  'scripts/check-tree.mjs',
-  'scripts/check-diff-size.mjs',
-  'apps/professional-portfolio/scripts/check-visual-baseline-drift.mjs',
-  // Manual/on-demand tools - not gates, exempt from orchestrator requirement
-  'scripts/analyze-bundle.mjs',
-  'scripts/test-changed.mjs',
-  'apps/professional-portfolio/scripts/run-runtime-audit.mjs',
-]);
+
+// check-* scripts allowed to spawn processes directly (single-process
+// gates). Consumers list repo-specific exemptions via
+// gateConfig.scriptOrchestration.singleProcessGates.
+function singleProcessGates() {
+  const configured = gateConfig().scriptOrchestration?.singleProcessGates;
+  return new Set(
+    Array.isArray(configured)
+      ? configured
+      : [
+          // Manual/on-demand tools - not gates, exempt from orchestrator
+          // requirement by default.
+          'scripts/test-changed.mjs',
+        ],
+  );
+}
 
 function scriptFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -106,7 +111,7 @@ function findOrchestratorExecutionViolations(root) {
 
 function directProcessViolation(file, root, targets) {
   const relative = path.relative(root, file).replaceAll('\\', '/');
-  if (!targets.has(relative) || SINGLE_PROCESS_GATES.has(relative)) return null;
+  if (!targets.has(relative) || singleProcessGates().has(relative)) return null;
   const source = readFileSync(file, 'utf8');
   const directProcessCall =
     /(?<!\.)\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync)\s*\(/.test(

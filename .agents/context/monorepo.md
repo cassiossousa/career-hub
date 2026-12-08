@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ docs/ .agents/ .devin/
-last-reviewed: 24ab0903ae076860de30bb564b497132490f6c3a
+last-reviewed: 26b4652192357ac7eb97266b416717cfcb25699f
 ---
 
 # Monorepo root

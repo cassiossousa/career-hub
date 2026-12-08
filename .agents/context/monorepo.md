@@ -1,7 +1,7 @@
 ---
 area: monorepo
 paths: package.json scripts/ .github/ docs/ .agents/ .devin/
-last-reviewed: f0f414ef299cf2a50958501953f04300148eb180
+last-reviewed: e92a559651d7dd5ac003354de21f8e569c89cee3
 ---
 
 # Monorepo root
@@ -9,6 +9,8 @@ last-reviewed: f0f414ef299cf2a50958501953f04300148eb180
 ## What this is
 
 npm workspaces (`apps/*`, `packages/*` - five workspaces: three apps incl. the `apps/almost-apply` browser extension added in `3f56e08`, plus `packages/ui` and `packages/i18n`, the latter extracted from ui in the working tree), Node >= 22.12 (`.nvmrc` = 24), npm 11.x (`packageManager` field). Root `package.json` scripts orchestrate every gate; each workspace declares only the deps its own build/tests touch. The sibling repo `job-tracker-api` is the backend - the frontends consume its committed `openapi.json` via codegen (job-tracker) or hand-typed fetches (portfolio).
+
+Gate infrastructure is vendored from the `cassiossousa/dev-standards` submodule at `.standards/` (adopted in `a42eb8e3`). Portable gates, hooks, configs, and agent skills are synced into `scripts/`, `.husky/`, `.devin/`, and `.agents/` via `npm run standards:sync` (drift enforced by `check-standards-drift` in pre-push). `standards.config.json` is the central manifest: it declares file mappings, submodule path, verify suites, and `gateConfig` blocks (dependency-version allowlists, new-code test exemptions, script-orchestration rules). The submodule is ignored by knip, eslint, oxlint, biome, and prettier - it is canonical source, not repo code.
 
 Root script orchestration is split across `orchestrators/script-plan-definitions.mjs` (job plans), `orchestrators/script-orchestrator.mjs` (child-process runner and concurrency limits), `orchestrators/script-plan-scheduler.mjs` (dependency validation and scheduling), and new `orchestrators/script-plan-jobs.mjs`/`orchestrators/script-plan-lint.mjs`/`orchestrators/auto-prioritize.mjs` for plan organization. Suites remain sequential by default; `--parallel` opts into bounded scheduling with a hard concurrency cap. Plans declare prerequisites, so dependent work waits for its inputs without blocking unrelated jobs; bundle checks wait for builds, diff-coverage waits for coverage jobs, and Almost Apply E2E waits only for its build. `scripts/verify-step-runner.mjs` cascades parallel and keep-going flags only to approved nested fan-outs, and CI opts into parallel mode for verification, mutation checks, and E2E. Jobs time out after two minutes by default; `test-scripts` and `test-coverage` receive ten minutes. Pre-push file checks are grouped by repository/app/package scope and report timing and scope per partial; repo-wide gates run under the same parallel runner. `check-script-orchestration` rejects unapproved direct script-process orchestration and shell-chained `verify:*` package scripts.
 
@@ -23,14 +25,14 @@ Root script orchestration is split across `orchestrators/script-plan-definitions
 
 Two scripts look like gates but aren't: `check-supply-chain` (audits package-lock tarballs - registry+integrity only, manual/on-demand) and `analyze-bundle` (source-map-explorer bundle forensics). `test-changed` (`scripts/test-changed.mjs`) is a dev-loop accelerator (`jest --findRelatedTests` over working-tree changes, falls back to full suite past 100 changed files per workspace) - never wire it into gates.
 
-Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job-tracker/src/test/` (e.g. `checkContent.spec.ts`, `checkSupplyChain.spec.ts`) via the `scriptGate.ts`/`repoRoot.ts`/`gitRepoFixture.ts` helpers that build temp fixture repos, and colocated `scripts/*.spec.mjs` run under `node --test` via `scripts/run-scripts-coverage.mjs` (`npm run check-scripts` - wraps the suite in `NODE_V8_COVERAGE=coverage/v8-scripts` so spawned gate scripts are measured too; strips `NODE_TEST_CONTEXT`/`NODE_TEST_WORKER_ID` for nested runs, supports `--root` for fixtures). `check-diff-coverage` consumes those V8 artifacts alongside the jest `coverage-final.json` files. New root-script gates should get a spec in one of those styles.
+Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job-tracker/src/test/` (e.g. `checkContent.spec.ts`, `checkSupplyChain.spec.ts`) via the `scriptGate.ts`/`repoRoot.ts`/`gitRepoFixture.ts` helpers that build temp fixture repos, and colocated `scripts/*.spec.mjs` run under `node --test` via `scripts/run-scripts-coverage.mjs` (`npm run check-scripts` - wraps the suite in `NODE_V8_COVERAGE=coverage/v8-scripts` so spawned gate scripts are measured too; strips `NODE_TEST_CONTEXT`/`NODE_TEST_WORKER_ID` for nested runs, supports `--root` for fixtures). `check-diff-coverage` consumes those V8 artifacts alongside the jest `coverage-final.json` files. New root-script gates should get a spec in one of those styles. Gates that read `gateConfig()` (e.g. `check-dependency-versions`, `check-data-literals`) need fixture `standards.config.json` files in their specs to test configuration paths.
 
 ## Cross-workspace rules worth remembering
 
 - `@/` alias must stay in sync three ways per app: tsconfig `paths` → `vite-tsconfig-paths` → Jest `moduleNameMapper`.
 - Workspace deps on `@career-hub/ui` and `@career-hub/i18n` pin exact `0.0.1`; root-provided test tooling (jest, ts-jest, jest-environment-jsdom) is NOT redeclared in workspaces.
 - TypeScript is 6.0.3 - the last JS-API release (7.x is the native port and breaks typescript-eslint/ts-jest/openapi-typescript). Consequences: `@types/*` packages are NOT auto-included, so tsconfigs needing node/jest globals declare explicit `types` (packages/ui, packages/i18n do); all five jest configs run ts-jest with `diagnostics: false` because TS6 requires an explicit `rootDir` for its per-file program (TS5011) - `tsc -b` remains the type gate for specs.
-- npm nests `@mui/material` once per workspace (almost-apply is on React 19, siblings on 18), so `apps/professional-portfolio` and `apps/job-tracker` vite configs set `resolve.dedupe: ['@mui/material']` - without it each app bundle ships MUI twice.
+- npm nests `@mui/material` once per workspace (almost-apply is on React 19, siblings on 18), so `apps/professional-portfolio` and `apps/job-tracker` vite configs set `resolve.dedupe: ['@mui/material']` - without it each app bundle ships MUI twice. These React version divergences are documented in `standards.config.json` `gateConfig.dependencyVersions.allowlist` - edit there, not inline in scripts.
 - jscpd scans `apps/*/src`, `apps/*/e2e`, `apps/*/scripts`, `apps/almost-apply/src`, `packages/ui`, `packages/i18n`, and `scripts/` - duplicated blocks ≥5 lines/40 tokens fail `check-duplicate-code`. For almost-apply only `src/` is in scope; `entrypoints/` shells are exempt by convention (same as app `index.html` elsewhere).
 - WXT generates `apps/almost-apply/.wxt/` and `.output/` - gitignored and covered by root `.prettierignore` (`**/.wxt/`, `**/.output/`) plus ESLint ignores; knip entry is `entrypoints/**`.
 - Every closed string vocabulary has ONE canonical `as const` array (`check-vocabulary`, AST-based, renamed from `check-vocab`) - unions, zod enums, option lists, i18n Records all derive from it.
@@ -59,4 +61,5 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 
 - `docs/tooling-effectiveness.md` - living audit of whether each gate earns its runtime.
 - `CONTRIBUTING.md` - human setup/PR conventions.
+- `standards.config.json` - central manifest for dev-standards vendoring, verify suites, and gate configuration (dependency-version allowlists, new-code test exemptions, script-orchestration rules). Edit this file for repo-local gate tunings; the `.standards/` submodule is canonical source only.
 - Rationale for gates lives in the app AGENTS.md files and this audit doc - don't duplicate it here.

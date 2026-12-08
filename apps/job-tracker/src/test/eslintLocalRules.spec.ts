@@ -29,22 +29,45 @@ function lintStdin(filename: string, code: string) {
 }
 
 describe('eslint local rules (@cassioss/eslint-plugin)', () => {
-  it('fails a flattened || chain longer than 5 operands', () => {
+  it('fails a flattened || chain over 4 leaf conditions', () => {
     const result = lintStdin(
       SCRIPT_PROBE,
       'const a=1,b=2,c=3,d=4,e=5,f=6;\n' +
         'export const x = a || (b || c) || d || e || f;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('@cassioss/no-long-conditional-chains');
+    expect(result.stdout).toContain('@cassioss/max-leaf-conditions');
   }, 300000);
 
-  it('passes at the 5-operand boundary and across && groups', () => {
+  it('fails && and ?? chains over 4 leaf conditions', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      'const a=1,b=2,c=3,d=4,e=5;\n' +
+        'export const x = a && b && c && d && e;\n' +
+        'export const y = a ?? b ?? c ?? d ?? e;\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('@cassioss/max-leaf-conditions');
+  }, 300000);
+
+  it('counts leaves across mixed operators under one root', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      'const a=1,b=2,c=3,d=4,e=5,f=6;\n' +
+        'export const x = a && (b || c || d || e || f);\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('@cassioss/max-leaf-conditions');
+  }, 300000);
+
+  it('passes at the 4-leaf boundary across mixed operators', () => {
     const result = lintStdin(
       SCRIPT_PROBE,
       'const w=1,x=2,y=3,z=4,v=5,p=6,q=7,r=8,s=9,t=10,u=11;\n' +
-        'export const a = w || x || y || z || v;\n' +
-        'export const b = (p && q) || (r && s) || (t && u);\n',
+        'export const a = w || x || y || z;\n' +
+        'export const b = p ?? q ?? r ?? s;\n' +
+        'export const c = (t && u) || (v && w);\n' +
+        'export const d = t || u || v || w;\n',
     );
     expect(result.status).toBe(0);
   }, 300000);
@@ -76,7 +99,7 @@ describe('eslint local rules (@cassioss/eslint-plugin)', () => {
         'export const x = a || b || c || d || e || f;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('@cassioss/no-long-conditional-chains');
+    expect(result.stdout).toContain('@cassioss/max-leaf-conditions');
   }, 300000);
 
   it('fails a numeric-suffix filename in a linted zone', () => {

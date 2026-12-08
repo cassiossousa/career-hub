@@ -35,7 +35,6 @@ export function unwrap(node) {
 function defineMessagesArg(expr) {
   if (
     !ts.isCallExpression(expr) ||
-    !ts.isIdentifier(expr.expression) ||
     expr.expression.text !== 'defineMessages' ||
     expr.arguments.length !== 1 ||
     !ts.isIdentifier(expr.arguments[0])
@@ -103,7 +102,6 @@ function findDictName(sourceFile) {
 function isDictLiteralDeclaration(node, dictName) {
   return (
     ts.isVariableDeclaration(node) &&
-    ts.isIdentifier(node.name) &&
     node.name.text === dictName &&
     node.initializer !== undefined &&
     ts.isObjectLiteralExpression(node.initializer)

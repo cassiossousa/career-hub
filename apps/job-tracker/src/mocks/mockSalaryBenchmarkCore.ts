@@ -89,6 +89,10 @@ function normalizedMidpoint(
   return annual === null ? null : fromAnnual(annual, period);
 }
 
+function hasSalaryBounds(candidate: Job): boolean {
+  return candidate.salaryMin !== null && candidate.salaryMax !== null;
+}
+
 function isRecentSalaryPeer(
   candidate: Job,
   targetId: number,
@@ -96,8 +100,7 @@ function isRecentSalaryPeer(
 ): boolean {
   return (
     candidate.id !== targetId &&
-    candidate.salaryMin !== null &&
-    candidate.salaryMax !== null &&
+    hasSalaryBounds(candidate) &&
     candidate.postedAt !== null &&
     new Date(candidate.postedAt).getTime() >= cutoff
   );

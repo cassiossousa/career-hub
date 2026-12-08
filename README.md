@@ -71,7 +71,7 @@ npm-workspaces monorepo for a personal career presence: a public portfolio SPA, 
 - `scripts` contains repository maintenance and gate tooling.
 - `apps/*` and `packages/*` are npm workspace boundaries (shared `ui` and
   `i18n` packages live under `packages/`).
-- Repo-specific ESLint rules (`@cassioss/no-long-conditional-chains`,
+- Repo-specific ESLint rules (`@cassioss/max-leaf-conditions`,
   `@cassioss/no-lint-suppressions`, `@cassioss/no-numeric-suffix`) ship from
   the published `@cassioss/eslint-plugin` package (source:
   `cassiossousa/eslint`), spread into the root flat config alongside the

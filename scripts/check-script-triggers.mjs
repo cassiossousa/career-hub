@@ -77,17 +77,14 @@ function isUntriggeredCheck(check, context) {
   // Skip manual/on-demand scripts that are intentionally not auto-triggered
   if (MANUAL_SCRIPTS.has(check.name)) return false;
 
-  return (
-    !hasRootOrWorkspaceCommand(context.ciCommands, check) &&
-    !hasRootOrWorkspaceCommand(context.preCommitCommands, check) &&
-    !isTriggeredInCiSuite(
-      check,
-      context.verifyKeys,
-      context.verifyAllRunsInCi,
-    ) &&
-    !isTriggeredByPrePush(check, context.prePushPaths) &&
-    !isTriggeredByPlan(check, context.verifyKeys, context.verifyAllRunsInCi)
-  );
+  const triggered = [
+    hasRootOrWorkspaceCommand(context.ciCommands, check),
+    hasRootOrWorkspaceCommand(context.preCommitCommands, check),
+    isTriggeredInCiSuite(check, context.verifyKeys, context.verifyAllRunsInCi),
+    isTriggeredByPrePush(check, context.prePushPaths),
+    isTriggeredByPlan(check, context.verifyKeys, context.verifyAllRunsInCi),
+  ];
+  return !triggered.includes(true);
 }
 
 export function findUntriggeredChecks(

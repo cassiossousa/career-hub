@@ -135,9 +135,8 @@ export function visitBindings(ctx, node) {
 // Chained aliases (`const u = t.x` after `const t = messages.a`) need
 // extra sweeps; loop until stable (alias depth is tiny in practice).
 function isNewAliasCandidate(ctx, node) {
+  if (!ts.isVariableDeclaration(node) || !node.initializer) return false;
   return (
-    ts.isVariableDeclaration(node) &&
-    node.initializer &&
     ts.isIdentifier(node.name) &&
     !ctx.aliases.has(node.name.text) &&
     aliasFromInitializer(ctx, node.name.text, node.initializer)

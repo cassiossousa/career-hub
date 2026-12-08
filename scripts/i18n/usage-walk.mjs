@@ -32,11 +32,10 @@ function isBindingName(node) {
 function isAccessPart(node) {
   const parent = node.parent;
   if (!parent) return false;
-  return (
-    (ts.isPropertyAccessExpression(parent) &&
-      (parent.name === node || parent.expression === node)) ||
-    (ts.isElementAccessExpression(parent) && parent.expression === node)
-  );
+  if (ts.isPropertyAccessExpression(parent)) {
+    return parent.name === node || parent.expression === node;
+  }
+  return ts.isElementAccessExpression(parent) && parent.expression === node;
 }
 
 const MEMBER_NAME_CHECKS = [

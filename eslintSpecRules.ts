@@ -5,6 +5,14 @@ import jest from 'eslint-plugin-jest';
 import testingLibrary from 'eslint-plugin-testing-library';
 import { BANNED_FIELD_WRAPPER_SELECTOR, STORAGE_MESSAGE } from './eslintShared';
 
+// jest/no-disabled-tests intentionally allows *.todo; ban it here so
+// skip/todo/fixme coverage stays uniform across Jest, Playwright, and
+// node:test surfaces.
+const TEST_TODO_BANS = ['test', 'it', 'describe', 'suite'].map((fn) => ({
+  selector: `CallExpression[callee.object.name='${fn}'][callee.property.name='todo']`,
+  message: `\`${fn}.todo\` is banned - write the test or delete the placeholder.`,
+}));
+
 export const specRules = [
   {
     // Spec calibration, not exemption: the rules stay on but thresholds are
@@ -91,6 +99,15 @@ export const specRules = [
       'jest/valid-expect': 'error',
     },
   },
+  {
+    // Package specs run Jest but sit outside apps/*/src - same disabled and
+    // focused-test bans without the app-only expect/assert rules.
+    files: ['packages/*/**/*.spec.ts', 'packages/*/**/*.spec.tsx'],
+    rules: {
+      'jest/no-disabled-tests': 'error',
+      'jest/no-focused-tests': 'error',
+    },
+  },
 ];
 
 // Split in two: specSyntaxRules must stay AFTER the storage
@@ -123,6 +140,7 @@ export const specSyntaxRules = [
           message:
             'Default exports are banned - use a named export so imports are greppable and refactor-safe.',
         },
+        ...TEST_TODO_BANS,
       ],
     },
   },
@@ -160,6 +178,7 @@ export const specSyntaxRules = [
           message:
             'Default exports are banned - use a named export so imports are greppable and refactor-safe.',
         },
+        ...TEST_TODO_BANS,
       ],
     },
   },

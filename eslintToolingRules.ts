@@ -22,6 +22,15 @@ export const toolingRules = [
     },
   },
   {
+    // node:test gate specs - Jest/Playwright plugins don't recognize
+    // `node:test` imports, so eslint-node-test owns skip/todo enforcement.
+    files: ['scripts/**/*.spec.mjs', 'orchestrators/**/*.spec.mjs'],
+    rules: {
+      'node-test/no-skip-test': 'error',
+      'node-test/no-todo-test': 'error',
+    },
+  },
+  {
     files: ['apps/*/e2e/**/*.ts', 'apps/*/playwright.config.ts'],
     ...playwright.configs['flat/recommended'],
     plugins: {},
@@ -38,10 +47,7 @@ export const toolingRules = [
           ],
         },
       ],
-      'playwright/no-skipped-test': [
-        'warn',
-        { allowConditional: { skip: true } },
-      ],
+      'playwright/no-skipped-test': ['error', { disallowFixme: true }],
     },
   },
 ];

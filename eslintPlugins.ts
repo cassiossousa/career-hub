@@ -1,4 +1,5 @@
 import eslintReact from '@eslint-react/eslint-plugin';
+import nodeTest from 'eslint-node-test';
 import agentlint from 'eslint-plugin-agentlint';
 import aiGuard from 'eslint-plugin-ai-guard';
 import checkFile from 'eslint-plugin-check-file';
@@ -35,6 +36,7 @@ export const pluginRegistry = {
     'check-file': checkFile,
     'no-barrel-files': noBarrelFiles,
     jest,
+    'node-test': nodeTest,
     playwright,
     regexp,
     'new-with-error': newWithError,

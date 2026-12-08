@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
 
 import type { ActiveFill } from '../api/activeFill';
 import type { FillFieldReport } from '../api/types';

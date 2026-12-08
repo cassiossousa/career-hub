@@ -1,5 +1,5 @@
 /**
- * @jest-environment jsdom
+ * @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom
  * @jest-environment-options {"url":"https://perfil.vagas.solides.com.br/curriculo?vacancyId=1"}
  */
 

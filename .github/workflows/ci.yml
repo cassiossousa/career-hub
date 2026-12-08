@@ -61,7 +61,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        workspace: [job-tracker, professional-portfolio, '@career-hub/ui']
+        workspace:
+          [job-tracker, professional-portfolio, almost-apply, '@career-hub/ui']
 
     steps:
       - uses: actions/checkout@v7

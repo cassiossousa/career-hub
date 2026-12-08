@@ -44,6 +44,30 @@ const MUTATION_WORKSPACES = {
       '!src/**/*.test.tsx',
     ].join(','),
   },
+  'apps/almost-apply': {
+    srcPrefixes: ['apps/almost-apply/src/'],
+    // Pure-logic core: api client/settings, board boundary + drivers, fill
+    // primitives, messaging. src/ui is component surface (same exclusion as
+    // the apps' features/), src/testkit is spec fixtures.
+    // No {ts,tsx} brace globs: --mutate is comma-separated, so a brace
+    // comma splits the pattern in two (and bare ** would hit rules.json,
+    // which has no Stryker parser).
+    coreGlobs: [
+      'src/api/**/*.ts',
+      'src/api/**/*.tsx',
+      'src/boards/**/*.ts',
+      'src/boards/**/*.tsx',
+      'src/fill/**/*.ts',
+      'src/fill/**/*.tsx',
+      'src/messaging/**/*.ts',
+      'src/messaging/**/*.tsx',
+      '!src/**/*.spec.ts',
+      '!src/**/*.spec.tsx',
+      '!src/**/*.test.ts',
+      '!src/**/*.test.tsx',
+      '!**/*.d.ts',
+    ].join(','),
+  },
   'packages/ui': {
     // packages/ui has no src/ dir - its mutation surface is components/ and
     // pdf/, the directories with Jest specs. theme/, i18n/, testkit/

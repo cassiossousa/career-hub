@@ -1,5 +1,5 @@
 /**
- * @jest-environment jsdom
+ * @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom
  * @jest-environment-options {"url":"https://apply.workable.com/huggingface/j/81B46579FE/apply/"}
  */
 // End-to-end spec: drives runBoundedFill - the real content-script

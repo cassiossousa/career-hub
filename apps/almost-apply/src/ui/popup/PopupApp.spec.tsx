@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
 
 // jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
 jest.mock('wxt/browser', () => ({

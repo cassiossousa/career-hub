@@ -9,9 +9,12 @@ import {
   resolveContractSource,
 } from './job-tracker-api-source.mjs';
 
+const SPEC_FILE = 'openapi.json';
+const REPO_ROOT_ARG = '/repos/api';
+
 const OPTS = {
-  apiRelativePath: 'openapi.json',
-  defaultSource: '/sibling/job-tracker-api/openapi.json',
+  apiRelativePath: SPEC_FILE,
+  defaultSource: `/sibling/job-tracker-api/${SPEC_FILE}`,
 };
 
 const posix = (p) => p.replaceAll('\\', '/').replace(/\/$/, '');
@@ -31,9 +34,9 @@ test('parseContractSyncArgs reads --check, --from, and --api-repo', () => {
       '--from',
       'spec.json',
       '--api-repo',
-      '/repos/api',
+      REPO_ROOT_ARG,
     ]),
-    { check: true, from: 'spec.json', apiRepo: '/repos/api' },
+    { check: true, from: 'spec.json', apiRepo: REPO_ROOT_ARG },
   );
 });
 
@@ -42,15 +45,15 @@ test('parseContractSyncArgs rejects unknown arguments', () => {
 });
 
 test('resolveContractSource prefers --from over everything', () => {
-  const args = { from: 'explicit.json', apiRepo: '/repos/api' };
+  const args = { from: 'explicit.json', apiRepo: REPO_ROOT_ARG };
   assert.equal(resolveContractSource(args, OPTS), 'explicit.json');
 });
 
 test('resolveContractSource appends the contract path to a repo root', () => {
-  const args = { apiRepo: '/repos/api' };
+  const args = { apiRepo: REPO_ROOT_ARG };
   assert.ok(
     posix(resolveContractSource(args, OPTS)).endsWith(
-      '/repos/api/openapi.json',
+      `${REPO_ROOT_ARG}/${SPEC_FILE}`,
     ),
   );
 });
@@ -73,7 +76,7 @@ test('appRoots resolves app and monorepo roots from a scripts/ module', () => {
 });
 
 test('defaultApiRepoSource points at the sibling job-tracker-api checkout', () => {
-  const source = defaultApiRepoSource('/repos/career-hub', 'openapi.json');
+  const source = defaultApiRepoSource('/repos/career-hub', SPEC_FILE);
   assert.ok(source.includes('job-tracker-api'));
-  assert.ok(source.endsWith('openapi.json'));
+  assert.ok(source.endsWith(SPEC_FILE));
 });

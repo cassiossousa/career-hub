@@ -19,19 +19,21 @@ export function defaultApiRepoSource(repoRoot, apiRelativePath) {
   return join(repoRoot, '..', 'job-tracker-api', apiRelativePath);
 }
 
+const VALUE_FLAGS = new Map([
+  ['--from', 'from'],
+  ['--api-repo', 'apiRepo'],
+]);
+
 export function parseContractSyncArgs(argv) {
   const args = { check: false, from: null, apiRepo: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
+    const key = VALUE_FLAGS.get(arg);
     if (arg === '--check') {
       args.check = true;
-    } else if (arg === '--from' || arg === '--api-repo') {
+    } else if (key) {
       i += 1;
-      if (arg === '--from') {
-        args.from = argv[i];
-      } else {
-        args.apiRepo = argv[i];
-      }
+      args[key] = argv[i];
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }

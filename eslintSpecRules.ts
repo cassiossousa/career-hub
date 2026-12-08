@@ -13,6 +13,32 @@ const TEST_TODO_BANS = ['test', 'it', 'describe', 'suite'].map((fn) => ({
   message: `\`${fn}.todo\` is banned - write the test or delete the placeholder.`,
 }));
 
+const PATTERN_BAN_MESSAGE =
+  "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.";
+const DEFAULT_EXPORT_BAN_MESSAGE =
+  'Default exports are banned - use a named export so imports are greppable and refactor-safe.';
+
+// no-restricted-syntax is replaced, not merged, across matching blocks -
+// every spec/e2e block re-declares this shared tail so a file matched by
+// several blocks keeps the full ban set.
+const TEST_SYNTAX_BANS = [
+  {
+    selector: 'VariableDeclarator > Literal[regex]',
+    message: PATTERN_BAN_MESSAGE,
+  },
+  {
+    selector: 'VariableDeclarator > NewExpression[callee.name="RegExp"]',
+    message: PATTERN_BAN_MESSAGE,
+  },
+  BANNED_FIELD_WRAPPER_SELECTOR,
+  {
+    // Default exports are banned repo-wide (named-export-only style).
+    selector: 'ExportDefaultDeclaration',
+    message: DEFAULT_EXPORT_BAN_MESSAGE,
+  },
+  ...TEST_TODO_BANS,
+];
+
 export const specRules = [
   {
     // Spec calibration, not exemption: the rules stay on but thresholds are
@@ -119,29 +145,7 @@ export const specSyntaxRules = [
     // patterns - import the constant from source instead (AGENTS.md section 2).
     files: ['**/*.spec.ts', '**/*.spec.tsx', 'apps/*/e2e/**/*.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'VariableDeclarator > Literal[regex]',
-          message:
-            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
-        },
-        {
-          selector: 'VariableDeclarator > NewExpression[callee.name="RegExp"]',
-          message:
-            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
-        },
-        BANNED_FIELD_WRAPPER_SELECTOR,
-        {
-          // Default exports are banned repo-wide (named-export-only style);
-          // spec/e2e files re-declare the selector because no-restricted-syntax
-          // is replaced, not merged, for files matched by multiple blocks.
-          selector: 'ExportDefaultDeclaration',
-          message:
-            'Default exports are banned - use a named export so imports are greppable and refactor-safe.',
-        },
-        ...TEST_TODO_BANS,
-      ],
+      'no-restricted-syntax': ['error', ...TEST_SYNTAX_BANS],
     },
   },
   {
@@ -162,23 +166,7 @@ export const specSyntaxRules = [
             "MemberExpression[property.name='localStorage'], MemberExpression[property.name='sessionStorage']",
           message: STORAGE_MESSAGE,
         },
-        {
-          selector: 'VariableDeclarator > Literal[regex]',
-          message:
-            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
-        },
-        {
-          selector: 'VariableDeclarator > NewExpression[callee.name="RegExp"]',
-          message:
-            "Don't re-declare parsing/business-rule patterns in tests - import the constant from source.",
-        },
-        BANNED_FIELD_WRAPPER_SELECTOR,
-        {
-          selector: 'ExportDefaultDeclaration',
-          message:
-            'Default exports are banned - use a named export so imports are greppable and refactor-safe.',
-        },
-        ...TEST_TODO_BANS,
+        ...TEST_SYNTAX_BANS,
       ],
     },
   },

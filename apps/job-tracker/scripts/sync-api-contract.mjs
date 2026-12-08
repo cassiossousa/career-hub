@@ -25,16 +25,20 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../../../orchestrators/script-orchestrator.mjs';
+import {
+  appRoots,
+  defaultApiRepoSource,
+  parseContractSyncArgs,
+  resolveContractSource,
+} from '../../../scripts/job-tracker-api-source.mjs';
 import {
   formatJobResult,
   isMainModule,
   runPipeline,
 } from '../../../scripts/script-runner.mjs';
 
-const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
-const REPO_ROOT = join(APP_ROOT, '..', '..');
+const { appRoot: APP_ROOT, repoRoot: REPO_ROOT } = appRoots(import.meta.url);
 const SPEC_TARGET = join(APP_ROOT, 'contract', 'openapi.json');
 const TYPES_TARGET = join(
   APP_ROOT,
@@ -44,43 +48,13 @@ const TYPES_TARGET = join(
   'generated',
   'openapi.ts',
 );
-// career-hub and job-tracker-api are sibling checkouts under the same parent.
-const DEFAULT_SPEC_SOURCE = join(
-  REPO_ROOT,
-  '..',
-  'job-tracker-api',
-  'openapi.json',
-);
+const DEFAULT_SPEC_SOURCE = defaultApiRepoSource(REPO_ROOT, 'openapi.json');
 
-function parseArgs(argv) {
-  const args = { check: false, from: null, apiRepo: null };
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === '--check') {
-      args.check = true;
-    } else if (arg === '--from' || arg === '--api-repo') {
-      i += 1;
-      if (arg === '--from') {
-        args.from = argv[i];
-      } else {
-        args.apiRepo = argv[i];
-      }
-    } else {
-      throw new Error(`Unknown argument: ${arg}`);
-    }
-  }
-  return args;
-}
-
-function resolveSpecPath(args) {
-  if (args.from) return args.from;
-  if (args.apiRepo) {
-    return args.apiRepo.endsWith('.json')
-      ? args.apiRepo
-      : join(args.apiRepo, 'openapi.json');
-  }
-  return DEFAULT_SPEC_SOURCE;
-}
+const resolveSpecPath = (args) =>
+  resolveContractSource(args, {
+    apiRelativePath: 'openapi.json',
+    defaultSource: DEFAULT_SPEC_SOURCE,
+  });
 
 async function loadSpec(source) {
   if (/^https?:\/\//.test(source)) {
@@ -170,7 +144,7 @@ function diffBytes(label, expectedPath, actual) {
 }
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2));
+  const args = parseContractSyncArgs(process.argv.slice(2));
   const source = resolveSpecPath(args);
   const spec = await loadSpec(source);
 

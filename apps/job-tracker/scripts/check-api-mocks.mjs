@@ -13,36 +13,18 @@
  *
  * Exits 1 and lists every uncovered call site when a route is missing.
  */
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import {
+  METHOD_PATTERN,
+  mockHandlersInText,
+  resolveAppRoot,
+  walkTsFiles,
+} from './msw-scan.mjs';
 
-// --app-root <dir> / --app-root=<dir> lets falsification specs point the gate
-// at a fixture tree; production runs always scan this app's real directory.
-const appRootArg =
-  process.argv.find((arg) => arg.startsWith('--app-root=')) ??
-  (process.argv.includes('--app-root')
-    ? `--app-root=${process.argv[process.argv.indexOf('--app-root') + 1] ?? ''}`
-    : undefined);
-const APP_ROOT = appRootArg
-  ? resolve(appRootArg.slice('--app-root='.length))
-  : fileURLToPath(new URL('..', import.meta.url));
+const APP_ROOT = resolveAppRoot(process.argv.slice(2), import.meta.url);
 const SRC_DIR = join(APP_ROOT, 'src');
 const MOCKS_DIR = join(SRC_DIR, 'mocks');
-
-const METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
-const METHOD_PATTERN = METHODS.join('|');
-
-function* walk(dir) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      yield* walk(full);
-    } else if (/\.(ts|tsx)$/.test(entry.name)) {
-      yield full;
-    }
-  }
-}
 
 function isExcludedSource(file) {
   const rel = relative(SRC_DIR, file).replaceAll('\\', '/');
@@ -64,14 +46,6 @@ const CALL_OPENER_RE = new RegExp(
   `apiClient\\.(${METHOD_PATTERN})(?:<[^>]*>)?\\s*\\(`,
   'g',
 );
-// Matches `http.<method>('<path>')` or `http.<method>(PATH_CONST)` where the
-// const is a module-level `const NAME = '/path'` string literal.
-const MOCK_RE = new RegExp(
-  `http\\.(${METHOD_PATTERN})\\s*\\(\\s*(?:['"\`]([^'"\`]+)['"\`]|([A-Za-z_$][\\w$]*))`,
-  'g',
-);
-const CONST_RE = /\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*'([^'\n]+)'\s*;/g;
-
 function stripQuery(path) {
   let depth = 0;
   for (let i = 0; i < path.length; i += 1) {
@@ -122,7 +96,7 @@ function routeCovered(method, clientPath, mockRoutes) {
 const calls = [];
 const dynamicCalls = [];
 
-for (const file of walk(SRC_DIR)) {
+for (const file of walkTsFiles(SRC_DIR)) {
   if (isExcludedSource(file)) continue;
   const text = readFileSync(file, 'utf8');
   const rel = relative(APP_ROOT, file).replaceAll('\\', '/');
@@ -162,18 +136,12 @@ if (calls.length === 0) {
 }
 
 const mockRoutes = [];
-for (const file of walk(MOCKS_DIR)) {
+for (const file of walkTsFiles(MOCKS_DIR)) {
   const text = readFileSync(file, 'utf8');
-  const consts = new Map();
-  for (const decl of text.matchAll(CONST_RE)) {
-    consts.set(decl[1], decl[2]);
-  }
-  for (const match of text.matchAll(MOCK_RE)) {
-    const raw = match[2] ?? consts.get(match[3]);
-    if (raw === undefined) continue;
+  for (const handler of mockHandlersInText(text)) {
     mockRoutes.push({
-      method: match[1].toLowerCase(),
-      segments: segments(raw),
+      method: handler.method,
+      segments: segments(handler.path),
     });
   }
 }

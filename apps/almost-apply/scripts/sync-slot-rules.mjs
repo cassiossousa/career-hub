@@ -17,10 +17,14 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {
+  appRoots,
+  defaultApiRepoSource,
+  parseContractSyncArgs,
+  resolveContractSource,
+} from '../../../scripts/job-tracker-api-source.mjs';
 
-const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
-const REPO_ROOT = join(APP_ROOT, '..', '..');
+const { appRoot: APP_ROOT, repoRoot: REPO_ROOT } = appRoots(import.meta.url);
 const TARGET = join(APP_ROOT, 'src', 'fill', 'rules.json');
 // The contract lives in the backend domain layer - the path is part of the
 // contract, so --api-repo only swaps the checkout root, not the suffix.
@@ -30,46 +34,13 @@ const RELATIVE_IN_API_REPO = join(
   'domain',
   'apply_slot_rules.json',
 );
-// career-hub and job-tracker-api are sibling checkouts under the same parent.
-const DEFAULT_SOURCE = join(
-  REPO_ROOT,
-  '..',
-  'job-tracker-api',
-  RELATIVE_IN_API_REPO,
-);
+const DEFAULT_SOURCE = defaultApiRepoSource(REPO_ROOT, RELATIVE_IN_API_REPO);
 
-function parseArgs(argv) {
-  const args = { check: false, from: null, apiRepo: null };
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === '--check') {
-      args.check = true;
-    } else if (arg === '--from' || arg === '--api-repo') {
-      i += 1;
-      if (arg === '--from') {
-        args.from = argv[i];
-      } else {
-        args.apiRepo = argv[i];
-      }
-    } else {
-      throw new Error(`Unknown argument: ${arg}`);
-    }
-  }
-  return args;
-}
-
-function resolveSource(args) {
-  if (args.from) return args.from;
-  if (args.apiRepo) {
-    return args.apiRepo.endsWith('.json')
-      ? args.apiRepo
-      : join(args.apiRepo, RELATIVE_IN_API_REPO);
-  }
-  return DEFAULT_SOURCE;
-}
-
-const args = parseArgs(process.argv.slice(2));
-const source = resolveSource(args);
+const args = parseContractSyncArgs(process.argv.slice(2));
+const source = resolveContractSource(args, {
+  apiRelativePath: RELATIVE_IN_API_REPO,
+  defaultSource: DEFAULT_SOURCE,
+});
 const spec = readFileSync(source);
 
 if (args.check) {

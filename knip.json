@@ -42,6 +42,7 @@
     },
     "packages/ui": {
       "entry": ["stryker.core.config.mjs"]
-    }
+    },
+    "packages/i18n": {}
   }
 }

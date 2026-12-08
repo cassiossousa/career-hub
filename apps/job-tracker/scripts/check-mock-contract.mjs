@@ -11,37 +11,19 @@
  * Exits 1 and lists every unmatched handler when drift is found.
  * `--app-root=<dir>` points the gate at a fixture tree (falsification specs).
  */
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import {
+  mockHandlersInText,
+  resolveAppRoot,
+  walkTsFiles,
+} from './msw-scan.mjs';
 
-const appRootArg = process.argv.find((arg) => arg.startsWith('--app-root='));
-const APP_ROOT = appRootArg
-  ? resolve(appRootArg.slice('--app-root='.length))
-  : fileURLToPath(new URL('..', import.meta.url));
+const APP_ROOT = resolveAppRoot(process.argv.slice(2), import.meta.url);
 const MOCKS_DIR = join(APP_ROOT, 'src', 'mocks');
 const CONTRACT_PATH = join(APP_ROOT, 'contract', 'openapi.json');
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
-const METHOD_PATTERN = METHODS.join('|');
-// Matches `http.<method>('<path>')` or `http.<method>(PATH_CONST)` where the
-// const is a module-level `const NAME = '/path'` string literal.
-const MOCK_RE = new RegExp(
-  `http\\.(${METHOD_PATTERN})\\s*\\(\\s*(?:['"\`]([^'"\`]+)['"\`]|([A-Za-z_$][\\w$]*))`,
-  'g',
-);
-const CONST_RE = /\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*'([^'\n]+)'\s*;/g;
-
-function* walk(dir) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      yield* walk(full);
-    } else if (/\.(ts|tsx)$/.test(entry.name)) {
-      yield full;
-    }
-  }
-}
 
 // Both syntaxes reduce to ':' for parameter segments.
 function segments(path) {
@@ -69,19 +51,13 @@ const openapi = JSON.parse(readFileSync(CONTRACT_PATH, 'utf8'));
 const known = contractRoutes(openapi);
 
 const handlers = [];
-for (const file of walk(MOCKS_DIR)) {
+for (const file of walkTsFiles(MOCKS_DIR)) {
   const text = readFileSync(file, 'utf8');
   const rel = relative(APP_ROOT, file).replaceAll('\\', '/');
-  const consts = new Map();
-  for (const decl of text.matchAll(CONST_RE)) {
-    consts.set(decl[1], decl[2]);
-  }
-  for (const match of text.matchAll(MOCK_RE)) {
-    const raw = match[2] ?? consts.get(match[3]);
-    if (raw === undefined) continue;
+  for (const handler of mockHandlersInText(text)) {
     handlers.push({
-      method: match[1].toLowerCase(),
-      segments: segments(raw),
+      method: handler.method,
+      segments: segments(handler.path),
       file: rel,
     });
   }

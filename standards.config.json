@@ -385,6 +385,44 @@
         "zod": "chromium-bidi (Playwright) transitively requires zod 3; workspaces use zod 4"
       }
     },
+    "duplicateCode": {
+      "dirs": [
+        "scripts",
+        "config",
+        "apps/professional-portfolio/src",
+        "apps/professional-portfolio/e2e",
+        "apps/professional-portfolio/scripts",
+        "apps/job-tracker/src",
+        "apps/job-tracker/e2e",
+        "apps/job-tracker/scripts",
+        "apps/almost-apply/src",
+        "apps/almost-apply/e2e",
+        "apps/almost-apply/scripts",
+        "apps/almost-apply/live-board-check.mjs",
+        "apps/almost-apply/live-board-data.mjs",
+        "packages/ui/components",
+        "packages/ui/pdf",
+        "packages/ui/testkit",
+        "packages/ui/theme",
+        "packages/i18n",
+        "eslint.config.ts",
+        "eslintAgentRules.ts",
+        "eslintNumericSuffixAllowlist.ts",
+        "eslintPlugins.ts",
+        "eslintShared.ts",
+        "eslintSpecRules.ts",
+        "eslintToolingRules.ts"
+      ],
+      "ignore": [
+        "**/coverage/**",
+        "**/dist/**",
+        "**/node_modules/**",
+        "**/test-results/**",
+        "**/playwright-report/**",
+        "**/services/api/generated/**",
+        "**/data/portfolio.snapshot.*.json"
+      ]
+    },
     "verify": {
       "suites": {
         "all": [

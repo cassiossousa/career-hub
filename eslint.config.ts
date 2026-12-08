@@ -13,7 +13,7 @@ import tseslint from 'typescript-eslint';
 import { agentRules } from './eslintAgentRules';
 import { numericSuffixAllowlist } from './eslintNumericSuffixAllowlist';
 import { pluginRegistry } from './eslintPlugins';
-import { APP_SOURCE_FILES } from './eslintShared';
+import { APP_SOURCE_FILES, COMPLEXITY_BRAKE_RULES } from './eslintShared';
 import { specRules, specSyntaxRules } from './eslintSpecRules';
 import { toolingRules } from './eslintToolingRules';
 
@@ -86,15 +86,7 @@ const eslintConfig = defineConfig([
     files: APP_SOURCE_FILES,
     rules: {
       ...reactHooks.configs['recommended-latest'].rules,
-      'sonarjs/cognitive-complexity': ['error', 8],
-      'sonarjs/no-duplicate-string': ['error', { threshold: 3 }],
-      complexity: ['error', 6],
-      'max-depth': ['error', 3],
-      'max-params': ['error', 4],
-      'max-lines-per-function': [
-        'error',
-        { max: 45, skipBlankLines: true, skipComments: true },
-      ],
+      ...COMPLEXITY_BRAKE_RULES,
       '@typescript-eslint/restrict-template-expressions': [
         'error',
         { allowNumber: true },

@@ -36,6 +36,9 @@ const pkgScripts = JSON.parse(
 // Suite contents come from the consumer's standards.config.json - dev-
 // standards itself configures none, so suite-structure tests skip there.
 const HAS_SUITES = 'all' in VERIFY_SUITES;
+const suiteTest = HAS_SUITES ? test : test.skip;
+const delegationTest =
+  pkgScripts['verify-all'] === undefined ? test.skip : test;
 
 function captureLogs(action) {
   const output = [];
@@ -61,26 +64,17 @@ test('every suite step names a real package.json script', () => {
   }
 });
 
-test(
-  'verify:* npm scripts delegate to the runner',
-  {
-    skip: pkgScripts['verify-all'] === undefined,
-  },
-  () => {
-    assert.ok(pkgScripts['verify-all'].includes(VERIFY_ALL_SCRIPT));
-    assert.ok(
-      pkgScripts['verify-push'].includes(
-        `${VERIFY_ALL_SCRIPT} --suite ${PUSH_SUITE}`,
-      ),
-    );
-  },
-);
+delegationTest('verify:* npm scripts delegate to the runner', () => {
+  assert.ok(pkgScripts['verify-all'].includes(VERIFY_ALL_SCRIPT));
+  assert.ok(
+    pkgScripts['verify-push'].includes(
+      `${VERIFY_ALL_SCRIPT} --suite ${PUSH_SUITE}`,
+    ),
+  );
+});
 
-test(
+suiteTest(
   'parseArgs defaults to fail-fast, suite all, and accepts flags',
-  {
-    skip: !HAS_SUITES,
-  },
   () => {
     assert.deepEqual(parseArgs([]), {
       keepGoing: false,
@@ -157,7 +151,7 @@ test('parallel flags cascade only to scripts that implement nested fan-out', () 
   );
 });
 
-test('push suite is the verify-push step set', { skip: !HAS_SUITES }, () => {
+suiteTest('push suite is the verify-push step set', () => {
   assert.equal(VERIFY_SUITES.push, VERIFY_PUSH_STEPS);
   assert.ok(VERIFY_PUSH_STEPS.length < VERIFY_ALL_STEPS.length);
   const pushOnly = VERIFY_PUSH_STEPS.filter(
@@ -169,11 +163,8 @@ test('push suite is the verify-push step set', { skip: !HAS_SUITES }, () => {
   );
 });
 
-test(
+suiteTest(
   'parallel suite marks output-consuming steps with prerequisites',
-  {
-    skip: !HAS_SUITES,
-  },
   () => {
     const build = VERIFY_ALL_STEPS.find((step) => step.name === 'build');
     const bundle = VERIFY_ALL_STEPS.find(

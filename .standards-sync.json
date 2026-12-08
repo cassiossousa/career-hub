@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "d716baccc4b2ba17cde9ed4b28c7c3713ba43e83",
+  "submoduleSha": "eadc61a815a50213b4a42ce7d41fb2416e6babc7",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -69,7 +69,7 @@
     "scripts/new-code/check-new-code-tests.spec.mjs": "37a3d3a86c7b8f219ebd2928384be4b8e28b0d8a2df5d9dc08a424a06ca7eea4",
     "scripts/new-code/imports.mjs": "47d066e57a373c90534b681ac335fd162482b51de24cc870687345a222f69008",
     "scripts/new-code/imports.spec.mjs": "fe20bb2b070ca94950f1ce7884896c1feab628499a84d2eec8cbc5068eb49ac4",
-    "scripts/new-code/targets.mjs": "329f8f03ce995a55481613eeefe5f88742927d082072ef8113e40a2036c07acf",
+    "scripts/new-code/targets.mjs": "8252e91fd3c73b77e585fa442c3f5f46e194e7d373068681fac7f1e4357e8461",
     "scripts/new-code/targets.spec.mjs": "ec0ee386bae403f0872bb80f3903257ef33a960e88e4f20d865464e7904f6f02",
     "scripts/new-code/ts-ast-helpers.mjs": "6b9024582c7874108586e4fde991f593d05d1796eb8a46e6f3ff5ecc84c1ea1e",
     "scripts/package-manifest-paths.mjs": "e6661111efb8ba94c73235773cea8bfacafee5d042c0faf67a4b3111db8b4884",

@@ -33,15 +33,17 @@ export function unwrap(node) {
 }
 
 function defineMessagesArg(expr) {
+  if (!ts.isCallExpression(expr)) return null;
+  const callee = expr.expression;
+  const soleArg = expr.arguments.length === 1 ? expr.arguments[0] : null;
   if (
-    !ts.isCallExpression(expr) ||
-    expr.expression.text !== 'defineMessages' ||
-    expr.arguments.length !== 1 ||
-    !ts.isIdentifier(expr.arguments[0])
+    !ts.isIdentifier(callee) ||
+    callee.text !== 'defineMessages' ||
+    !ts.isIdentifier(soleArg)
   ) {
     return null;
   }
-  return expr.arguments[0];
+  return soleArg;
 }
 
 // `export default en` / `export default defineMessages(en)`, or the

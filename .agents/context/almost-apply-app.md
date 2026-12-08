@@ -1,7 +1,7 @@
 ---
 area: almost-apply-app
 paths: apps/almost-apply/
-last-reviewed: 2d7f4c73dd528f98c524609d44bbf27545a7bde5
+last-reviewed: 4770d83cd9989903d10e0be0bba3f4bec9cbafb8
 ---
 
 # apps/almost-apply

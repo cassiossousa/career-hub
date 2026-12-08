@@ -122,3 +122,45 @@ describe('eslint local rules (@cassioss/eslint-plugin)', () => {
     expect(result.status).toBe(0);
   }, 300000);
 });
+
+describe('eslint no-boolean-dispatch (@cassioss/eslint-plugin)', () => {
+  it('fails predicate bags dispatched via .includes(true)', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      'const isA = () => true;\n' +
+        'const isB = () => false;\n' +
+        'const isC = () => true;\n' +
+        'export const skipped = ![isA(), isB(), isC()].includes(true);\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('@cassioss/no-boolean-dispatch');
+  }, 300000);
+
+  it('fails inline .map().every(Boolean) dispatch chains', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      'const check = (n) => n > 0;\n' +
+        'export const allOk = [1, 2, 3].map((n) => check(n)).every(Boolean);\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('@cassioss/no-boolean-dispatch');
+  }, 300000);
+
+  it('passes a named intermediate before .every(Boolean)', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      'const check = (n) => n > 0;\n' +
+        'const results = [1, 2, 3].map((n) => check(n));\n' +
+        'export const allOk = results.every(Boolean);\n',
+    );
+    expect(result.status).toBe(0);
+  }, 300000);
+
+  it('passes data arrays consumed by .some(Boolean)', () => {
+    const result = lintStdin(
+      SCRIPT_PROBE,
+      'export const present = (a, b, c) => [a, b, c].some(Boolean);\n',
+    );
+    expect(result.status).toBe(0);
+  }, 300000);
+});

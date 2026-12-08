@@ -1,7 +1,7 @@
 ---
 area: i18n-package
 paths: packages/i18n/
-last-reviewed: ccaa650ac510585f7836ebdbbe1356782591faf5
+last-reviewed: 26b4652192357ac7eb97266b416717cfcb25699f
 ---
 
 # packages/i18n (@career-hub/i18n)

@@ -273,12 +273,32 @@
       "to": "scripts/new-code/assertions.spec.mjs"
     },
     {
+      "from": "gates/new-code/changed-files.mjs",
+      "to": "scripts/new-code/changed-files.mjs"
+    },
+    {
       "from": "gates/new-code/check-new-code-tests.mjs",
       "to": "scripts/new-code/check-new-code-tests.mjs"
     },
     {
+      "from": "gates/new-code/check-new-code-tests.coverage.spec.mjs",
+      "to": "scripts/new-code/check-new-code-tests.coverage.spec.mjs"
+    },
+    {
       "from": "gates/new-code/check-new-code-tests.spec.mjs",
       "to": "scripts/new-code/check-new-code-tests.spec.mjs"
+    },
+    {
+      "from": "gates/new-code/evaluate.mjs",
+      "to": "scripts/new-code/evaluate.mjs"
+    },
+    {
+      "from": "gates/new-code/evaluate.spec.mjs",
+      "to": "scripts/new-code/evaluate.spec.mjs"
+    },
+    {
+      "from": "gates/new-code/fixtures.mjs",
+      "to": "scripts/new-code/fixtures.mjs"
     },
     {
       "from": "gates/new-code/imports.mjs",

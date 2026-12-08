@@ -5,6 +5,7 @@ export interface AppPlaywrightOptions {
   baseURL?: string;
   timeout?: number;
   snapshotPathTemplate?: string;
+  testIgnore?: PlaywrightTestConfig['testIgnore'];
   webServer?: {
     command: string;
     url: string;
@@ -19,6 +20,7 @@ export function appPlaywrightConfig({
   baseURL,
   timeout,
   snapshotPathTemplate,
+  testIgnore,
   webServer,
 }: AppPlaywrightOptions): PlaywrightTestConfig {
   return defineConfig({
@@ -29,6 +31,7 @@ export function appPlaywrightConfig({
     ...(timeout === undefined ? {} : { timeout }),
     reporter: [['list'], ['html', { open: 'never' }]],
     ...(snapshotPathTemplate === undefined ? {} : { snapshotPathTemplate }),
+    ...(testIgnore === undefined ? {} : { testIgnore }),
     use: {
       ...(baseURL === undefined ? {} : { baseURL }),
       trace: 'retain-on-failure',

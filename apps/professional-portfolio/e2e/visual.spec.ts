@@ -26,13 +26,6 @@ test.describe('visual regression', () => {
     await page.route('**/api/**', (route) => route.abort());
   });
 
-  // Baselines are only generated for win32 (local) and linux (CI container).
-  // macOS font rasterization differs and has no committed baseline.
-  test.skip(
-    process.platform === 'darwin',
-    'No darwin baselines are committed; run visual tests in CI or the Playwright container.',
-  );
-
   for (const route of routes) {
     for (const viewport of viewports) {
       test(`${route.name} ${viewport.name}`, async ({ page }) => {

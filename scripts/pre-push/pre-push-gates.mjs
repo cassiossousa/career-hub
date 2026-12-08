@@ -89,6 +89,14 @@ function scriptCheckGatesSecond(script) {
       name: 'script-triggers',
       argv: [process.execPath, script('scripts', 'check-script-triggers.mjs')],
     },
+    {
+      name: 'standards-drift',
+      argv: [
+        process.execPath,
+        script('.standards', 'sync', 'sync-standards.mjs'),
+        'check',
+      ],
+    },
   ];
 }
 

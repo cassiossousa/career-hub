@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "submodulePath": ".standards",
+  "contextHook": {
+    "scoutSkill": "hub-context-scout"
+  },
+  "lintStaged": {
+    "ignore": ["src/services/api/generated/"]
+  },
+  "files": [
+    { "from": "scripts/repo-root.mjs", "to": "scripts/repo-root.mjs" },
+    { "from": "scripts/script-cli.mjs", "to": "scripts/script-cli.mjs" },
+    { "from": "scripts/spec-helpers.mjs", "to": "scripts/spec-helpers.mjs" },
+    { "from": "scripts/logger.mjs", "to": "scripts/logger.mjs" },
+    { "from": "scripts/walk.mjs", "to": "scripts/walk.mjs" },
+    { "from": "scripts/chunk-files.mjs", "to": "scripts/chunk-files.mjs" },
+    { "from": "scripts/guard-hook.mjs", "to": "scripts/guard-hook.mjs" },
+    {
+      "from": "scripts/guard-hook.spec.mjs",
+      "to": "scripts/guard-hook.spec.mjs"
+    },
+    { "from": "scripts/context-hook.mjs", "to": "scripts/context-hook.mjs" },
+    {
+      "from": "scripts/context-hook.spec.mjs",
+      "to": "scripts/context-hook.spec.mjs"
+    },
+    {
+      "from": "scripts/context-hook-stop.spec.mjs",
+      "to": "scripts/context-hook-stop.spec.mjs"
+    },
+    {
+      "from": "scripts/context-hook-fixture.mjs",
+      "to": "scripts/context-hook-fixture.mjs"
+    },
+    { "from": "hooks/husky/", "to": ".husky/" },
+    { "from": "hooks/lint-staged.config.mjs", "to": "lint-staged.config.mjs" },
+    { "from": "hooks/devin/hooks.v1.json", "to": ".devin/hooks.v1.json" },
+    { "from": "hooks/devin/config.json", "to": ".devin/config.json" },
+    { "from": "config/commitlint.config.mjs", "to": "commitlint.config.mjs" }
+  ],
+  "agentsMd": {
+    "file": "AGENTS.md",
+    "fragments": []
+  },
+  "gateConfig": {}
+}

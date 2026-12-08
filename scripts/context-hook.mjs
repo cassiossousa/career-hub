@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// .agents/context lifecycle hook - career-hub implementation.
+// .agents/context lifecycle hook - canonical dev-standards implementation.
 // Wired for SessionStart, PostCompaction, PostToolUse, Stop, SessionEnd.
 // Always exits 0; any internal failure is silent so hooks never break a session.
 import { execFileSync } from 'node:child_process';
@@ -67,6 +67,20 @@ function deferToGlobal() {
   return configCandidates().some(configMentionsHook);
 }
 
+// The scout skill name differs per repo (hub-context-scout, api-context-scout,
+// ...); consumers declare it in standards.config.json -> contextHook.scoutSkill.
+function scoutSkill() {
+  try {
+    const config = JSON.parse(
+      readFileSync(join(projectDir, 'standards.config.json'), 'utf8'),
+    );
+    const name = config?.contextHook?.scoutSkill;
+    return typeof name === 'string' && name !== '' ? name : 'context-scout';
+  } catch {
+    return 'context-scout';
+  }
+}
+
 function areaFiles() {
   try {
     return readdirSync(contextDir).filter(
@@ -128,7 +142,7 @@ function handleInject(event) {
     `Freshness (HEAD vs last scout review${maxBehind > 0 ? ` - ${maxBehind} commit(s) behind` : ''}):`,
     ...rows,
     '',
-    'Protocol: read the relevant area file under .agents/context/ before editing that area. The scout refreshes these files - run /hub-context-scout after meaningful changes.',
+    `Protocol: read the relevant area file under .agents/context/ before editing that area. The scout refreshes these files - run /${scoutSkill()} after meaningful changes.`,
   ].join('\n');
   emit({
     hookSpecificOutput: { hookEventName: event, additionalContext: context },
@@ -195,8 +209,7 @@ function handleStop(payload) {
   }
   emit({
     decision: 'block',
-    reason:
-      'Code changed this session but .agents/context/ has not been scouted. Invoke the /hub-context-scout skill (runs the scout subagent) to refresh project context before stopping. If the changes are trivial, the scout may clear the flag without content edits.',
+    reason: `Code changed this session but .agents/context/ has not been scouted. Invoke the /${scoutSkill()} skill (runs the scout subagent) to refresh project context before stopping. If the changes are trivial, the scout may clear the flag without content edits.`,
   });
 }
 

@@ -8,14 +8,14 @@ const ALL_STEP_LIST =
   'build check-bundle-budget check-dead-code check-react-bundle-size ' +
   'check-architecture check-duplicate-code check-dependency-versions check-vocabulary ' +
   'check-data-literals check-new-code-tests check-ascii check-api-mocks ' +
-  'check-mock-contract check-secrets check-supply-chain ' +
+  'check-mock-contract check-secrets check-supply-chain check-standards-drift ' +
   'check-script-orchestration check-production-dependencies';
 
 const PUSH_STEP_LIST =
   'check-fast check-prettier check-types check-lint check-case-sensitivity check-diff-size check-tree check-environment-variables ' +
   'check-translation-usage check-api-mocks check-mock-contract check-dead-code check-react-bundle-size ' +
   'check-architecture check-duplicate-code check-dependency-versions check-vocabulary ' +
-  'check-data-literals check-new-code-tests check-ascii check-scripts check-diff-coverage ' +
+  'check-data-literals check-new-code-tests check-ascii check-scripts check-diff-coverage check-standards-drift ' +
   'build check-bundle-budget check-script-orchestration';
 
 function parseSteps(list) {

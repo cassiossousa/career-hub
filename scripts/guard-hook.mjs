@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// guard-hook.mjs - PreToolUse policy hook (career-hub). Blocks tool calls that
+// guard-hook.mjs - PreToolUse policy hook (canonical dev-standards). Blocks tool calls that
 // would write secret env files or run destructive/forbidden git operations.
 // Wired in .devin/hooks.v1.json for write|edit|apply_patch|notebook_edit|exec.
 //

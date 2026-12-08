@@ -1,7 +1,7 @@
 ---
 area: ui-package
 paths: packages/ui/
-last-reviewed: 4d4e3a55faa804b924fe70e815820527578c747f
+last-reviewed: 6d0a58635f969ef535e6cc6f2b869138e648a3aa
 ---
 
 # packages/ui (@career-hub/ui)
@@ -30,7 +30,7 @@ Do not add a bundler, `dist/` publish pipeline, or changesets. `index.ts` barrel
 
 - `tsc -b` project reference from root solution tsconfig (emits declarations for type-checking; consumers still use source).
 - ESLint `strictTypeChecked` + a11y/jsx rules, same as `apps/*/src`.
-- Own Jest project (`jest.config.cjs`, jsdom) via `npm run check-test[:cov] --workspace @career-hub/ui` and inside `verify-all`; single package-wide `global` coverage floor over `components/` + `pdf/` (the spec'd dirs - `theme/`/`testkit/` stay excluded until they gain specs; re-include a directory when it does).
+- Own Jest project (`jest.config.cjs`, jsdom) via `npm run check-test[:cov] --workspace @career-hub/ui` and inside `verify-all`; single package-wide `global` coverage floor over `components/` + `pdf/` (the spec'd dirs - `theme/`/`testkit/` stay excluded until they gain specs; re-include a directory when it does), recalibrated in `6d0a586` from 53.80 to 50 based on first real CI measurement.
 - jscpd clone scanning, knip dead-code, same lint-staged/prettier/oxlint/biome fast gates.
 - Stryker scope is `components/` + `pdf/`, via root `scripts/mutation-targets.mjs` registry (`srcPrefixes` array - `check-mutation-diff.mjs` matches changed files against any prefix); extend registry globs when other dirs gain tests.
 

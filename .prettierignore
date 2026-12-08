@@ -15,3 +15,6 @@ apps/job-tracker/contract/openapi.json
 # WXT-generated extension dirs (almost-apply)
 **/.wxt/
 **/.output/
+
+# dev-standards submodule - vendored canonical content
+.standards/

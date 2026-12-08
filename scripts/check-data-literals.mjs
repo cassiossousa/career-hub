@@ -10,6 +10,7 @@ import {
   scanEntries,
   tsSourceFile,
 } from './check-gate-lib.mjs';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 
 // Gate: giant module-level array/object literals are data that wants to
@@ -31,13 +32,19 @@ const BASELINE_PATH = path.join('scripts', 'data-literals-baseline.txt');
 // Exempt path fragments - dictionaries, committed data snapshots, API
 // contracts, MSW mocks, generated artifacts, and the shared testkit are
 // data-by-design surfaces.
-const EXEMPT_FRAGMENTS = [
+const DEFAULT_EXEMPT_FRAGMENTS = [
   'i18n/locales',
   '/data/',
   '/contract/',
   'mocks',
   'generated',
   'testkit',
+];
+const EXEMPT_FRAGMENTS = [
+  ...DEFAULT_EXEMPT_FRAGMENTS,
+  ...(Array.isArray(gateConfig().dataLiterals?.exemptFragments)
+    ? gateConfig().dataLiterals.exemptFragments
+    : []),
 ];
 
 // This checker and its spec necessarily contain the pattern strings.

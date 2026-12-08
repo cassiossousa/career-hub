@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import {
@@ -28,7 +29,11 @@ import { walk } from './walk.mjs';
 
 const log = createLogger('check-vocabulary');
 const ROOT = resolveRootArg();
-const SCAN_ROOTS = ['apps', 'packages'];
+// standards.config.json -> gateConfig.vocabulary.scanRoots overrides the
+// monorepo default ('apps', 'packages').
+const SCAN_ROOTS = Array.isArray(gateConfig().vocabulary?.scanRoots)
+  ? gateConfig().vocabulary.scanRoots
+  : ['apps', 'packages'];
 // Auto-generated artifacts (e.g. openapi-typescript output) are themselves
 // single-sourced from their upstream spec - not hand-maintained vocab.
 const isSourceFile = (file) => /\.tsx?$/.test(file) && !file.endsWith('.d.ts');

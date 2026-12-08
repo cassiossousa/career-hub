@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import { resolveRootArg, workspaceDirs } from './repo-root.mjs';
 
@@ -8,34 +9,21 @@ import { resolveRootArg, workspaceDirs } from './repo-root.mjs';
 // copy means version drift across manifests or a nested install that range
 // alignment / `npm dedupe` should remove. Transitive-only duplicates
 // (declared by a single workspace) are npm's normal nesting and are not
-// checked. Sanctioned exceptions live in ALLOWLIST with a reason - delete
-// the entry when the exception goes away.
+// checked. Sanctioned exceptions live in standards.config.json ->
+// gateConfig.dependencyVersions.allowlist ({ "name": "reason" }) - delete
+// the entry when the exception goes away. Single-package repos (no
+// workspaces) pass trivially.
 
 const log = createLogger('check-dependency-versions');
 const ROOT = resolveRootArg();
 const DEP_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies'];
 
-const ALLOWLIST = new Map([
-  [
-    'react',
-    'almost-apply pins React 19 (nested copy, Jest moduleNameMapper) - documented exception',
-  ],
-  ['react-dom', 'same React 19 exception as react'],
-  ['@types/react', 'type packages follow the almost-apply React 19 exception'],
-  [
-    '@types/react-dom',
-    'type packages follow the almost-apply React 19 exception',
-  ],
-  [
-    'vite',
-    'job-tracker/professional-portfolio on Vite 8, almost-apply toolchain on Vite 6',
-  ],
-  ['@vitejs/plugin-react', "plugin majors track each app's Vite major"],
-  [
-    'zod',
-    'chromium-bidi (Playwright) nests zod@3 transitively; workspaces share the hoisted zod@4',
-  ],
-]);
+const configured = gateConfig().dependencyVersions?.allowlist;
+const ALLOWLIST = new Map(
+  configured && typeof configured === 'object'
+    ? Object.entries(configured)
+    : [],
+);
 
 function workspacePackageJsons(root) {
   return ['', ...workspaceDirs(root)]
@@ -134,7 +122,7 @@ if (violations.length > 0) {
   for (const violation of violations) log.error(`  ${violation}`);
   log.error(
     'Align the declared ranges or remove the nested copy (npm dedupe), ' +
-      'or document the exception in scripts/check-dependency-versions.mjs.',
+      'or document the exception in standards.config.json gateConfig.dependencyVersions.allowlist.',
   );
 }
 if (unused.length > 0) {

@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 
 // Dev accelerator, NOT a gate: runs only the Jest specs related to the
@@ -18,16 +19,14 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // Jest suite instead of risking Windows command-line length limits.
 export const FULL_SUITE_FILE_THRESHOLD = 100;
 
-// Prefix → Jest config. Anything outside these prefixes has no Jest specs.
-const JEST_WORKSPACES = [
-  {
-    prefix: 'apps/professional-portfolio/',
-    config: 'apps/professional-portfolio/jest.config.cjs',
-  },
-  { prefix: 'apps/job-tracker/', config: 'apps/job-tracker/jest.config.cjs' },
-  { prefix: 'packages/ui/', config: 'packages/ui/jest.config.cjs' },
-  { prefix: 'packages/i18n/', config: 'packages/i18n/jest.config.cjs' },
-];
+// Prefix → Jest config, declared per repo in standards.config.json ->
+// gateConfig.testChanged.jestWorkspaces ([{ prefix, config }]). Anything
+// outside these prefixes has no Jest specs.
+const JEST_WORKSPACES = (
+  Array.isArray(gateConfig().testChanged?.jestWorkspaces)
+    ? gateConfig().testChanged.jestWorkspaces
+    : []
+).filter((w) => typeof w?.prefix === 'string' && typeof w?.config === 'string');
 
 function git(args) {
   return execFileSync('git', args, {
@@ -72,12 +71,13 @@ function changedFiles() {
 }
 
 // Bucket repo-relative changed paths into per-workspace Jest runs. Pure -
-// exported for scripts/test-changed.spec.mjs.
-export function planRuns(files) {
+// exported for scripts/test-changed.spec.mjs. `workspaces` defaults to the
+// consumer's gateConfig.testChanged.jestWorkspaces; specs inject fixtures.
+export function planRuns(files, workspaces = JEST_WORKSPACES) {
   const byWorkspace = new Map();
   const unowned = [];
   for (const file of files) {
-    const ws = JEST_WORKSPACES.find((w) => file.startsWith(w.prefix));
+    const ws = workspaces.find((w) => file.startsWith(w.prefix));
     if (!ws) {
       unowned.push(file);
       continue;

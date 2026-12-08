@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../orchestrators/script-orchestrator.mjs';
 import { formatReport } from './verify-all.mjs';
 import {
@@ -66,13 +69,30 @@ test('test-scripts receives parallel and keep-going options', () => {
   );
 });
 
-test('runStep executes a real quick script and captures its result', async () => {
-  const step = { name: 'check-script-orchestration', args: [] };
-  const result = await runStep(step);
-  assert.equal(result.step, step);
-  assert.equal(result.code, 0);
-  assert.match(result.tail, /script orchestration: passed/);
-});
+const SPEC_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+);
+const HAS_ORCHESTRATION_SCRIPT =
+  existsSync(path.join(SPEC_ROOT, 'package.json')) &&
+  'check-script-orchestration' in
+    JSON.parse(readFileSync(path.join(SPEC_ROOT, 'package.json'), 'utf8'))
+      .scripts;
+
+test(
+  'runStep executes a real quick script and captures its result',
+  {
+    // Exercises a consumer npm script - dev-standards has none of its own.
+    skip: !HAS_ORCHESTRATION_SCRIPT,
+  },
+  async () => {
+    const step = { name: 'check-script-orchestration', args: [] };
+    const result = await runStep(step);
+    assert.equal(result.step, step);
+    assert.equal(result.code, 0);
+    assert.match(result.tail, /script orchestration: passed/);
+  },
+);
 
 function fakeRun(codes) {
   const calls = [];

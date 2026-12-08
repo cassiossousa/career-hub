@@ -62,8 +62,16 @@ test('pass: single-workspace dep may nest transitive copies', () => {
   expectGateOk(result);
 });
 
+const ALLOWLIST_CONFIG = JSON.stringify({
+  version: 1,
+  gateConfig: {
+    dependencyVersions: { allowlist: { react: 'spec exception' } },
+  },
+});
+
 test('pass: allowlisted shared dep is exempt', () => {
   const result = runGateOnTree(TMP_PREFIX, SCRIPT, {
+    'standards.config.json': ALLOWLIST_CONFIG,
     'package.json': pkg({ workspaces: ['apps/*'] }),
     'apps/a/package.json': pkg({ dependencies: { react: '^18.0.0' } }),
     'apps/b/package.json': pkg({ dependencies: { react: '^19.0.0' } }),
@@ -78,6 +86,7 @@ test('pass: allowlisted shared dep is exempt', () => {
 test('falsification: stale allowlist entry fails', () => {
   // react is allowlisted but only resolves once - the entry is stale.
   const result = runGateOnTree(TMP_PREFIX, SCRIPT, {
+    'standards.config.json': ALLOWLIST_CONFIG,
     'package.json': pkg({ workspaces: ['apps/*'] }),
     'apps/a/package.json': pkg({ dependencies: { react: '^18.0.0' } }),
     'apps/b/package.json': pkg({ dependencies: { react: '^18.0.0' } }),

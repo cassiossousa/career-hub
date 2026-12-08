@@ -1,11 +1,9 @@
+import { ESLINT_BIN, longRunningJob, toolJob } from './script-plan-jobs.mjs';
 import {
-  ESLINT_BIN,
   LINT_SCOPES,
-  longRunningJob,
   TOOLING_LINT_TARGETS,
   TOOLING_SCOPE,
-  toolJob,
-} from './script-plan-jobs.mjs';
+} from './script-plan-scopes.mjs';
 
 function eslintJob(name, scope, args) {
   return longRunningJob(toolJob(name, scope, ESLINT_BIN, args));

@@ -1,52 +1,58 @@
-// Step lists use `name` or `name|arg|arg...`; a literal `--` forwards flags
-// to the package script using npm's normal argument convention.
-const ALL_STEP_LIST =
-  'check-fast check-prettier check-types check-lint check-case-sensitivity check-diff-size check-tree check-environment-variables ' +
-  'check-translation-usage check-scripts ' +
-  'check-coverage|--|--runInBand check-coverage|--workspace|@career-hub/ui ' +
-  'check-coverage|--workspace|@career-hub/i18n check-coverage|--workspace|almost-apply ' +
-  'build check-bundle-budget check-dead-code check-react-bundle-size ' +
-  'check-architecture check-duplicate-code check-dependency-versions check-vocabulary ' +
-  'check-data-literals check-new-code-tests check-ascii check-api-mocks ' +
-  'check-mock-contract check-secrets check-supply-chain check-standards-drift ' +
-  'check-script-orchestration check-production-dependencies';
+import { gateConfig } from './gate-config.mjs';
 
-const PUSH_STEP_LIST =
-  'check-fast check-prettier check-types check-lint check-case-sensitivity check-diff-size check-tree check-environment-variables ' +
-  'check-translation-usage check-api-mocks check-mock-contract check-dead-code check-react-bundle-size ' +
-  'check-architecture check-duplicate-code check-dependency-versions check-vocabulary ' +
-  'check-data-literals check-new-code-tests check-ascii check-scripts check-diff-coverage check-standards-drift ' +
-  'build check-bundle-budget check-script-orchestration';
+// Verify suite step lists are repo data: consumers declare them in
+// standards.config.json -> gateConfig.verify.suites as { suiteName: [...] }.
+// Each entry is either a string token 'name' / 'name|arg|arg...' (a literal
+// `--` forwards flags to the package script using npm's convention) or an
+// object { name, args?, dependsOn? } for steps that must wait on others.
+// dependsOn entries name sibling steps; they resolve to that step's id.
+// Unconfigured repos get empty suites - verify-all reports unknown suite.
 
-function parseSteps(list) {
-  const steps = list.split(' ').map((token) => {
-    const [name, ...args] = token.split('|');
-    return { name, args, id: `${name}|${args.join('|')}` };
-  });
-  const buildId = steps.find((step) => step.name === 'build')?.id;
-  const scriptsId = steps.find((step) => step.name === 'check-scripts')?.id;
+function parseStep(entry) {
+  if (typeof entry === 'string') {
+    const [name, ...args] = entry.split('|');
+    return { name, args, dependsOn: [] };
+  }
+  if (entry && typeof entry === 'object' && typeof entry.name === 'string') {
+    return {
+      name: entry.name,
+      args: Array.isArray(entry.args)
+        ? entry.args.filter((a) => typeof a === 'string')
+        : [],
+      dependsOn: Array.isArray(entry.dependsOn)
+        ? entry.dependsOn.filter((d) => typeof d === 'string')
+        : [],
+    };
+  }
+  return null;
+}
+
+export function parseSteps(list) {
+  const steps = list
+    .map(parseStep)
+    .filter((step) => step !== null && step.name !== '')
+    .map((step) => ({ ...step, id: `${step.name}|${step.args.join('|')}` }));
+  const idByName = new Map(steps.map((step) => [step.name, step.id]));
   return steps.map((step) => {
-    let dependsOn = [];
-    if (step.name === 'check-bundle-budget' && buildId) {
-      dependsOn = [buildId];
-    } else if (step.name === 'check-diff-coverage' && scriptsId) {
-      dependsOn = [scriptsId];
-    }
+    const dependsOn = step.dependsOn.map((dep) => idByName.get(dep) ?? dep);
     return dependsOn.length > 0 ? { ...step, dependsOn } : step;
   });
 }
 
-export const VERIFY_ALL_STEPS = parseSteps(ALL_STEP_LIST);
-export const VERIFY_PUSH_STEPS = parseSteps(PUSH_STEP_LIST);
-export const VERIFY_AGENT_STEPS = parseSteps(
-  'check-fast check-tree check-types',
+const configured = gateConfig().verify?.suites;
+const suiteEntries =
+  configured && typeof configured === 'object' ? configured : {};
+
+export const VERIFY_SUITES = Object.fromEntries(
+  Object.entries(suiteEntries).map(([name, list]) => [
+    name,
+    parseSteps(Array.isArray(list) ? list : []),
+  ]),
 );
 
-export const VERIFY_SUITES = {
-  all: VERIFY_ALL_STEPS,
-  push: VERIFY_PUSH_STEPS,
-  agent: VERIFY_AGENT_STEPS,
-};
+export const VERIFY_ALL_STEPS = VERIFY_SUITES.all ?? [];
+export const VERIFY_PUSH_STEPS = VERIFY_SUITES.push ?? [];
+export const VERIFY_AGENT_STEPS = VERIFY_SUITES.agent ?? [];
 
 export function stepLabel(step) {
   return step.args.length > 0

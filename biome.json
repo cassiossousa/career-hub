@@ -8,6 +8,7 @@
   "files": {
     "includes": [
       "**",
+      "!!.standards",
       "!!**/dist",
       "!!**/mockServiceWorker.js",
       "!!apps/job-tracker/src/services/api/generated",
@@ -44,9 +45,15 @@
   "overrides": [
     {
       "includes": ["**/*.md", "**/*.mdx"],
-      "formatter": { "enabled": false },
-      "linter": { "enabled": false },
-      "assist": { "enabled": false }
+      "formatter": {
+        "enabled": false
+      },
+      "linter": {
+        "enabled": false
+      },
+      "assist": {
+        "enabled": false
+      }
     }
   ]
 }

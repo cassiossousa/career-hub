@@ -14,17 +14,21 @@
 // Use `node scripts/check-diff-size.mjs --base <ref> --warn <n> --fail <n>
 // --marker <string>`; `--root <dir>` points the gate at a fixture tree in specs.
 import { execFileSync } from 'node:child_process';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { invokedAsScript } from './script-cli.mjs';
 
 const log = createLogger('check-diff-size');
 
+// Consumers tune thresholds via standards.config.json -> gateConfig.diffSize
+// ({ base, warn, fail, marker }); CLI flags still win over both.
+const configured = gateConfig().diffSize ?? {};
 export const DEFAULTS = {
-  base: 'origin/main',
-  warn: 40,
-  fail: 120,
-  marker: 'large-change',
+  base: configured.base ?? 'origin/main',
+  warn: configured.warn ?? 40,
+  fail: configured.fail ?? 120,
+  marker: configured.marker ?? 'large-change',
 };
 
 export function parseArgs(argv = process.argv) {

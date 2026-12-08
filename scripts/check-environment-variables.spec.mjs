@@ -19,7 +19,7 @@ test('pass: referenced var documented in .env.example', () => {
       'export const url = import.meta.env.VITE_API_URL;\n',
   });
   expectGateOk(result);
-  assert.match(result.stdout, /Env check OK: demo/);
+  assert.match(result.stdout, /Env check OK: apps\/demo/);
 });
 
 test('pass: undeclared-read direction is owned by eslint-plugin-env-example', () => {

@@ -198,6 +198,8 @@ const eslintConfig = defineConfig([
     { gitignoreResolution: true, name: 'gitignore' },
   ),
   globalIgnores([
+    // dev-standards submodule - vendored source of truth, not repo code.
+    '.standards/**',
     '**/dist/**',
     '**/build/**',
     '**/.vercel/**',

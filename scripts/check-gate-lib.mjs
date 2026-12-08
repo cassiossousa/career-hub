@@ -1,19 +1,26 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { walk } from './walk.mjs';
 
 // Shared scaffolding for the scripts/check-*.mjs gates: scan roots, skip
 // segments, TS script-kind detection, and the count-baseline ratchet.
+// Consumers declare layout via standards.config.json -> gateConfig:
+//   scanDirs:      top-level dirs to scan (default monorepo layout)
+//   skipSegments:  extra path segments to skip, merged over the defaults
 
 const log = createLogger('check-gate-lib');
 export const ROOT = resolveRootArg();
-const SCAN_DIRS = ['apps', 'packages', 'scripts', 'orchestrators'];
+const config = gateConfig();
+const SCAN_DIRS = Array.isArray(config.scanDirs)
+  ? config.scanDirs.filter((d) => typeof d === 'string')
+  : ['apps', 'packages', 'scripts', 'orchestrators'];
 export const SOURCE_EXT = /\.(?:[cm]?[jt]sx?)$/;
 
-const SKIP_SEGMENTS = new Set([
+const DEFAULT_SKIP_SEGMENTS = [
   'node_modules',
   'dist',
   'coverage',
@@ -26,6 +33,10 @@ const SKIP_SEGMENTS = new Set([
   'playwright-report',
   'test-results',
   'generated',
+];
+const SKIP_SEGMENTS = new Set([
+  ...DEFAULT_SKIP_SEGMENTS,
+  ...(Array.isArray(config.skipSegments) ? config.skipSegments : []),
 ]);
 
 export function toRelPath(root, file) {

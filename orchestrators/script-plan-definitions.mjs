@@ -1,19 +1,21 @@
 import {
+  longRunningJob,
+  nodeJob,
+  npmJob,
+  toolJob,
+} from './script-plan-jobs.mjs';
+import { LINT_PLANS } from './script-plan-lint.mjs';
+import {
   ALMOST_APPLY_SCOPE,
   I18N_SCOPE,
   I18N_WORKSPACE,
   JOB_TRACKER_SCOPE,
   JOB_TRACKER_WORKSPACE,
-  longRunningJob,
-  nodeJob,
-  npmJob,
   PORTFOLIO_SCOPE,
   PORTFOLIO_WORKSPACE,
-  toolJob,
   UI_SCOPE,
   UI_WORKSPACE,
-} from './script-plan-jobs.mjs';
-import { LINT_PLANS } from './script-plan-lint.mjs';
+} from './script-plan-scopes.mjs';
 
 export { npmJob, toolJob };
 

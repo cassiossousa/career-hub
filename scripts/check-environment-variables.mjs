@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { walk } from './walk.mjs';
@@ -15,7 +16,14 @@ import { walk } from './walk.mjs';
 
 const log = createLogger('check-environment-variables');
 const ROOT = resolveRootArg();
-const APPS_DIR = path.join(ROOT, 'apps');
+// Directories that contain app workspaces with .env.example files -
+// standards.config.json -> gateConfig.environmentVariables.dirs overrides
+// the monorepo default.
+const APPS_DIRS = (
+  Array.isArray(gateConfig().environmentVariables?.dirs)
+    ? gateConfig().environmentVariables.dirs
+    : ['apps']
+).map((dir) => path.join(ROOT, dir));
 
 // Vite builtins and Node conventions - never documented in .env.example.
 const BUILTIN_VARS = new Set([
@@ -97,8 +105,8 @@ function documentedVars(examplePath) {
   return found;
 }
 
-function checkApp(appName) {
-  const appDir = path.join(APPS_DIR, appName);
+function checkApp(appDir) {
+  const appName = path.relative(ROOT, appDir).split(path.sep).join('/');
   const examplePath = path.join(appDir, '.env.example');
   const referenced = referencedVars(appDir);
   const documented = documentedVars(examplePath);
@@ -120,13 +128,15 @@ function checkApp(appName) {
   return false;
 }
 
-const apps = readdirSync(APPS_DIR).filter((entry) =>
-  statSync(path.join(APPS_DIR, entry)).isDirectory(),
-);
-
 let ok = true;
-for (const app of apps.toSorted()) {
-  ok = checkApp(app) && ok;
+for (const appsDir of APPS_DIRS) {
+  if (!statSync(appsDir, { throwIfNoEntry: false })?.isDirectory()) continue;
+  const apps = readdirSync(appsDir).filter((entry) =>
+    statSync(path.join(appsDir, entry)).isDirectory(),
+  );
+  for (const app of apps.toSorted()) {
+    ok = checkApp(path.join(appsDir, app)) && ok;
+  }
 }
 
 if (!ok) {

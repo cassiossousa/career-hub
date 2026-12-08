@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_JOB_TIMEOUT_MS } from './script-orchestrator.mjs';
 import { npmJob, SCRIPT_PLANS, toolJob } from './script-plan-definitions.mjs';
-import { TOOLING_LINT_TARGETS } from './script-plan-jobs.mjs';
+import { TOOLING_LINT_TARGETS } from './script-plan-scopes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

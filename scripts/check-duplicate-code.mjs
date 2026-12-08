@@ -3,45 +3,50 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import { resolveRootArg, workspaceDirs } from './repo-root.mjs';
 
-// Clone gate: jscpd over the same source dirs as the historical
-// `check-duplicate-code` npm script, PLUS workspace config files (playwright /
-// jest / stryker / vite configs, tsconfig.json, depcruise configs) and the
-// shared config/ bases. jscpd takes explicit paths only - no globs - so
-// this script enumerates them; npm-script glob expansion is not portable
-// to Windows cmd.
+// Clone gate: jscpd over the consumer's source dirs. jscpd takes explicit
+// paths only - no globs - so this script enumerates them; npm-script glob
+// expansion is not portable to Windows cmd. Layout comes from
+// standards.config.json -> gateConfig.duplicateCode:
+//   dirs:        top-level scan dirs (default: career-hub monorepo layout)
+//   configFiles: workspace-root config file names added to the scan
+//   ignore:      extra jscpd --ignore patterns (generated artifacts etc.)
+// Requires jscpd as a consumer devDependency.
 
 const log = createLogger('check-duplicate-code');
 const ROOT = resolveRootArg();
+const configured = gateConfig().duplicateCode ?? {};
 
-const SCAN_DIRS = [
-  'apps/professional-portfolio/src',
-  'apps/professional-portfolio/e2e',
-  'apps/professional-portfolio/scripts',
-  'apps/job-tracker/src',
-  'apps/job-tracker/e2e',
-  'apps/almost-apply/src',
-  'apps/almost-apply/e2e',
-  'packages/ui',
-  'packages/i18n',
-  'scripts',
-  'orchestrators',
-  'config',
-];
+const DEFAULT_SCAN_DIRS = ['src', 'scripts', 'e2e'];
+const SCAN_DIRS = Array.isArray(configured.dirs)
+  ? configured.dirs.filter((d) => typeof d === 'string')
+  : DEFAULT_SCAN_DIRS;
 
 // tsconfig.json excluded: app tsconfigs are thin `extends` wiring whose
 // include/exclude/paths tails are identical by convention, and JSON has no
 // composition mechanism to dedupe them further (shared strictness already
 // lives in tsconfig.base.json).
-const CONFIG_FILE_NAMES = [
+const DEFAULT_CONFIG_FILE_NAMES = [
   'playwright.config.ts',
   'jest.config.cjs',
   'stryker.config.mjs',
   'stryker.core.config.mjs',
   'vite.config.ts',
   '.dependency-cruiser.cjs',
+];
+const CONFIG_FILE_NAMES = Array.isArray(configured.configFiles)
+  ? configured.configFiles.filter((f) => typeof f === 'string')
+  : DEFAULT_CONFIG_FILE_NAMES;
+
+const DEFAULT_IGNORES = [];
+const IGNORES = [
+  ...DEFAULT_IGNORES,
+  ...(Array.isArray(configured.ignore)
+    ? configured.ignore.filter((f) => typeof f === 'string')
+    : []),
 ];
 
 // Config files sitting at workspace roots - the clone-prone set that lives
@@ -76,10 +81,7 @@ function main() {
       '5',
       '--min-tokens',
       '40',
-      '--ignore',
-      '**/services/api/generated/**',
-      '--ignore',
-      '**/data/portfolio.snapshot.*.json',
+      ...IGNORES.flatMap((pattern) => ['--ignore', pattern]),
       '--reporters',
       'console',
       '--exit-code',

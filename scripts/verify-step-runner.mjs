@@ -4,31 +4,45 @@ import {
   LONG_RUNNING_JOB_TIMEOUT_MS,
   runPlan,
 } from '../orchestrators/script-orchestrator.mjs';
+import { gateConfig } from './gate-config.mjs';
 import { runJob } from './script-runner.mjs';
 import { stepLabel } from './verify-suites.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK_COVERAGE_SCRIPT = 'check-coverage';
-const NESTED_PARALLEL_SCRIPTS = new Set([
-  'check-fast',
-  'check-lint',
-  'lint-fix',
-  'build',
-  'check-architecture',
-  'check-bundle-budget',
-  'check-mutation-diff',
-  'check-mutation-core',
-  'check-test',
-  CHECK_COVERAGE_SCRIPT,
-  'check-scripts',
-  'check-e2e',
-]);
-const LONG_RUNNING_SCRIPTS = new Set([
-  'check-lint',
-  'check-prettier',
-  'check-scripts',
-  CHECK_COVERAGE_SCRIPT,
-]);
+// Script-name classes below are overridable per repo via
+// standards.config.json -> gateConfig.verify:
+//   nestedParallel:   step names that fan out to their own --parallel plan
+//   longRunning:      step names that get LONG_RUNNING_JOB_TIMEOUT_MS
+//   stepTimeouts:     { stepName: timeoutMs } explicit per-step budgets
+const verifyConfig = gateConfig().verify ?? {};
+const NESTED_PARALLEL_SCRIPTS = new Set(
+  Array.isArray(verifyConfig.nestedParallel)
+    ? verifyConfig.nestedParallel
+    : [
+        'check-fast',
+        'check-lint',
+        'lint-fix',
+        'build',
+        'check-architecture',
+        'check-bundle-budget',
+        'check-mutation-diff',
+        'check-mutation-core',
+        'check-test',
+        CHECK_COVERAGE_SCRIPT,
+        'check-scripts',
+        'check-e2e',
+      ],
+);
+const LONG_RUNNING_SCRIPTS = new Set(
+  Array.isArray(verifyConfig.longRunning)
+    ? verifyConfig.longRunning
+    : ['check-lint', 'check-prettier', 'check-scripts', CHECK_COVERAGE_SCRIPT],
+);
+const STEP_TIMEOUTS =
+  verifyConfig.stepTimeouts && typeof verifyConfig.stepTimeouts === 'object'
+    ? verifyConfig.stepTimeouts
+    : {};
 // check-coverage wraps the whole jest coverage plan (portfolio +
 // job-tracker serial suites); the job-tracker suite alone exceeds the
 // generic 10min job timeout, so the step needs its own budget.
@@ -71,6 +85,8 @@ export function npmInvocation(args, cli = process.env.npm_execpath) {
 }
 
 export function timeoutForStep(step) {
+  const configured = STEP_TIMEOUTS[step.name];
+  if (Number.isFinite(configured)) return configured;
   if (step.name === CHECK_COVERAGE_SCRIPT) return COVERAGE_STEP_TIMEOUT_MS;
   return LONG_RUNNING_SCRIPTS.has(step.name)
     ? LONG_RUNNING_JOB_TIMEOUT_MS

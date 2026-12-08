@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "4783b8002854f1de17bace7cb2d0d8794911a1ed",
+  "submoduleSha": "16b56e7c9184438a0e4e8c1aff61109ee5364962",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -46,7 +46,7 @@
     "scripts/check-supply-chain.mjs": "65445ae1e7aa6ddf3fcfd88eb8ade0c4059152464944e9c4cc0883efd9f011fb",
     "scripts/check-supply-chain.spec.mjs": "2be68cc649e081c218364cf451fa20e4bee8625e334c352200bb5df2eac102a2",
     "scripts/check-tree.mjs": "07cb578730b9a5cb6b396738f0bc2611f182e7af35b5bac567493d8dade1657b",
-    "scripts/check-tree.spec.mjs": "93477b19b8aaaa3811badd5f380a16c8ee8798c38938dfdbf278d1818c4b2511",
+    "scripts/check-tree.spec.mjs": "ab9d1bb9e1b0989c87d54c689dda6cc9c56806831837a5a34e149377010e4364",
     "scripts/check-vocabulary.mjs": "407fc67c79b457445da09fa7df1c6c72e08d664dfb034884d50091726988a737",
     "scripts/check-vocabulary.spec.mjs": "16441cce2dc854afa371fcfb8d0f0f3d6b0c78010d2d90496f73fe350a4f0354",
     "scripts/chunk-files.mjs": "e58a8dbd2bea4c16972adeb91c2bcdaf58bba23c0eddf79b19fcea5dd89a2c56",
@@ -86,13 +86,13 @@
     "scripts/test-changed.spec.mjs": "d5f72faffa72b90f315560cc2f3ea7454240230c571c59af990713cb29e9a1fa",
     "scripts/verify-all-formatting.mjs": "34a92aba0a326091ca4a7fb041babcc11f4de2d6323ae442d0c89336cc06e4a1",
     "scripts/verify-all.mjs": "14243050caea904c6ffba4f1aae3895ae3bba9ddcbea850604b1bed61bcb86d1",
-    "scripts/verify-all.spec.mjs": "3fbb9f547ce2e359b4c5718e36ec68185b7e5cf5f98bbcfd1a33c77b219196b9",
+    "scripts/verify-all.spec.mjs": "51e2ee530e9fd4e934f693202e8c836b4d874ec6b2a4e64a7a1d8886a145990e",
     "scripts/verify-pre-commit.mjs": "8db8b43618f5e341efdc7280840458ac7fdf8dda1fa110de2e7abf625da219e5",
     "scripts/verify-pre-commit.spec.mjs": "967ed2b87396451f74abcf12a2da653e2c34c719a7a3f2ecc33e033fc741bfce",
     "scripts/verify-step-runner.mjs": "de29017bc3933ed6e141316240d609c3ef574afea5cb125ac22c92b7f3d1d2b6",
     "scripts/verify-step-runner.spec.mjs": "5d0f4cf6c233e17c26bf249bf7fa4da9a6d11f3a54a5799bd7294577bb064a5d",
     "scripts/verify-suites.mjs": "546ee8a2d3193eeba6fc28a8495b9f646c20028e4097d505727bfacc8fad835c",
-    "scripts/verify-suites.spec.mjs": "1c6f5060aaf531312c571295131327e6d87e8f687eb8aaa87512e794faa24f9d",
+    "scripts/verify-suites.spec.mjs": "9043539881d3b302cdea06d0c33817d426c9a2cf25b41472049de73c9216f0ee",
     "scripts/vocabulary-ast.mjs": "db4339b5d79fd57ddb6ce47b3df5d04be8686f771fb442a5335dc3573967cae8",
     "scripts/walk.mjs": "afb56487010f419df3abd8243db4fa4102ee9c77003af210d91cb7e184cfb8ef"
   }

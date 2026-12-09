@@ -6,13 +6,14 @@
 // orchestration (site resolution -> boundary verify -> driver dispatch
 // -> aa:report) - against the inspected Lever apply DOM. The driver spec
 // covers runLeverFill in isolation; this proves the whole path.
+
 import {
   createBoundedFillHarness,
   driveBoundedFill,
   expectBoundedFillInert,
   installBoundedFillLifecycle,
-  type SentMessage,
 } from '../../testkit/boundedFillE2e';
+import { mockBrowserModule } from '../../testkit/browserMock';
 import {
   expectFieldValue,
   expectReportFilledKeys,
@@ -23,34 +24,9 @@ import { LEVER_FORM } from '../../testkit/leverFormDom';
 
 const mockHarness = createBoundedFillHarness();
 
-// jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
-jest.mock('wxt/browser', () => ({
-  browser: {
-    runtime: {
-      sendMessage: jest.fn((message: SentMessage) => {
-        mockHarness.messages.push(message);
-        if (message.type === 'aa:get-active-fill') {
-          return Promise.resolve(mockHarness.activeFill);
-        }
-        return Promise.resolve(undefined);
-      }),
-    },
-    storage: {
-      local: {
-        get: jest.fn((key: string) =>
-          Promise.resolve({ [key]: mockHarness.storage.get(key) }),
-        ),
-        set: jest.fn((items: Record<string, unknown>) => {
-          for (const [k, v] of Object.entries(items)) {
-            mockHarness.storage.set(k, v);
-          }
-          return Promise.resolve();
-        }),
-      },
-    },
-  },
-}));
-// jscpd:ignore-end
+// jest.mock must live in each spec file (hoisted per-module); the factory
+// body is shared via testkit - the `mock` prefix keeps it in scope.
+jest.mock('wxt/browser', () => mockBrowserModule());
 
 installBoundedFillLifecycle(mockHarness);
 

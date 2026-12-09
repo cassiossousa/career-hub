@@ -123,6 +123,43 @@ describe('eslint local rules (@cassioss/eslint-plugin)', () => {
   }, 300000);
 });
 
+describe('eslint grab-bag import ban (no-restricted-syntax)', () => {
+  const APP_SPEC_PROBE = 'apps/job-tracker/src/services/api/apiFetch.spec.ts';
+
+  it('fails alias and relative imports into utils/helpers/lib/common/shared', () => {
+    const result = lintStdin(
+      APP_PROBE,
+      "import { a } from '@/lib/leaf';\n" +
+        "import { b } from '../shared/bag';\n" +
+        "import { c } from './utils';\n" +
+        'export const x = [a, b, c];\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('Grab-bag module paths');
+  }, 300000);
+
+  it('fails grab-bag imports inside spec files', () => {
+    const result = lintStdin(
+      APP_SPEC_PROBE,
+      "import { helper } from '../../testkit/helpers';\n" +
+        'export const y = helper;\n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('Grab-bag module paths');
+  }, 300000);
+
+  it('passes domain-named, testkit, and package-subpath imports', () => {
+    const result = lintStdin(
+      APP_PROBE,
+      "import { a } from '@/features/jobs/jobRows';\n" +
+        "import { b } from '../../testkit/specHelpers';\n" +
+        "import { c } from '@career-hub/ui/components';\n" +
+        'export const x = [a, b, c];\n',
+    );
+    expect(result.status).toBe(0);
+  }, 300000);
+});
+
 describe('eslint no-boolean-dispatch (@cassioss/eslint-plugin)', () => {
   it('fails predicate bags dispatched via .includes(true)', () => {
     const result = lintStdin(

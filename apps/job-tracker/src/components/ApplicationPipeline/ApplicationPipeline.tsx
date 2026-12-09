@@ -1,3 +1,4 @@
+import { EmptyState } from '@career-hub/ui/components';
 import { Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
@@ -9,7 +10,6 @@ import {
   groupApplicationsByStatus,
   NEXT_APPLICATION_STATUS,
 } from '../../services/types/application';
-import { EmptyState } from '../AsyncStatus/AsyncStatus';
 import { QueryGate } from '../AsyncStatus/QueryStatus';
 import { PipelineBody, type PipelineItemContext } from './PipelineItemRow';
 

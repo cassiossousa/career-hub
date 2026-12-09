@@ -1,6 +1,6 @@
+import { errorMessage } from '@career-hub/ui/components';
 import type { FormEvent } from 'react';
 import type { FormFeedback } from '../../app/useDocumentDraft';
-import { errorMessage } from '../../components/AsyncStatus/AsyncStatus';
 import type { GroupChanges } from '../../services/skillGroups';
 import type { LabelChanges } from '../../services/skillLabels';
 import type { SkillChanges } from '../../services/skillRows';

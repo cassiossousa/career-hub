@@ -1,4 +1,4 @@
-import { StatusChip, ToggleChip } from '@career-hub/ui/components';
+import { EmptyState, StatusChip, ToggleChip } from '@career-hub/ui/components';
 import {
   Button,
   Stack,
@@ -10,7 +10,6 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobStats } from '../../services/api/jobs';

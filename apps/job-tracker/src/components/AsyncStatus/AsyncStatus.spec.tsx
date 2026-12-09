@@ -1,3 +1,4 @@
+// @regression-guard: LoadingState/SkeletonGrid name their status region from the active locale
 import { screen } from '@testing-library/react';
 import { dictionary as en } from '../../i18n/locales/en';
 import { renderWithProviders } from '../../test/TestUtils';

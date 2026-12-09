@@ -1,8 +1,8 @@
+import { EmptyState } from '@career-hub/ui/components';
 import { Button, Stack } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
 import { SalaryBenchmarkCard } from '../../components/SalaryBenchmarkCard/SalaryBenchmarkCard';
 import { useTranslation } from '../../i18n/Provider';

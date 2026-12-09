@@ -1,3 +1,4 @@
+import { EmptyState } from '@career-hub/ui/components';
 import {
   MenuItem,
   Select,
@@ -14,7 +15,6 @@ import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { ApplyRunStatusChip } from '../../components/ApplyRunStatusChip/ApplyRunStatusChip';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';

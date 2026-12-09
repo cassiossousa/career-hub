@@ -1,4 +1,4 @@
-import { ToggleChip } from '@career-hub/ui/components';
+import { EmptyState, ToggleChip } from '@career-hub/ui/components';
 import { Button, Grid, Stack, Typography } from '@mui/material';
 import {
   type Dispatch,
@@ -7,7 +7,6 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { JobCard } from '../../components/JobCard/JobCard';
 import { useTranslation } from '../../i18n/Provider';
 import { useRankJobs } from '../../services/api/match';

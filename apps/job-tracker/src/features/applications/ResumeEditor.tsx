@@ -1,9 +1,7 @@
+import { EmptyState } from '@career-hub/ui/components';
 import { Stack, Typography } from '@mui/material';
 import { useState } from 'react';
-import {
-  EmptyState,
-  LoadingState,
-} from '../../components/AsyncStatus/AsyncStatus';
+import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplication } from '../../services/api/applications';
 import { type JobSummary, useJobSummaries } from '../../services/api/jobs';

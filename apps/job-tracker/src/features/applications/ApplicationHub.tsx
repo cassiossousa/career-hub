@@ -1,10 +1,8 @@
+import { EmptyState } from '@career-hub/ui/components';
 import { Tab, Tabs } from '@mui/material';
 import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  EmptyState,
-  LoadingState,
-} from '../../components/AsyncStatus/AsyncStatus';
+import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplication } from '../../services/api/applications';
 import type { Application } from '../../services/types/application';

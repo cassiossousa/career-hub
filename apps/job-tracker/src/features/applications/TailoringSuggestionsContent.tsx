@@ -1,6 +1,5 @@
-import { StatusChip } from '@career-hub/ui/components';
+import { errorMessage, StatusChip } from '@career-hub/ui/components';
 import { Alert, Button, Stack, Typography } from '@mui/material';
-import { errorMessage } from '../../components/AsyncStatus/AsyncStatus';
 import { useTranslation } from '../../i18n/Provider';
 import type { TailoringSuggestions } from '../../services/types/tailoring';
 

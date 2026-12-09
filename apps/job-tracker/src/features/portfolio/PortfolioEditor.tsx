@@ -1,7 +1,7 @@
+import { EmptyState } from '@career-hub/ui/components';
 import { Button, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { PortfolioQueryGate } from '../../components/PortfolioQueryGate/PortfolioQueryGate';
 import { useTranslation } from '../../i18n/Provider';

@@ -1,7 +1,7 @@
+import { EmptyState } from '@career-hub/ui/components';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import { Button, IconButton, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 
 /** Bordered card used for interviews, contacts, and offers rows. */
 export function ItemCard({ children }: { children: ReactNode }) {

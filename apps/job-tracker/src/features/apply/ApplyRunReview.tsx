@@ -1,5 +1,5 @@
+import { EmptyState } from '@career-hub/ui/components';
 import { useParams } from 'react-router-dom';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplyRun } from '../../services/api/applyRuns';

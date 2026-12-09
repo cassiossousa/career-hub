@@ -1,3 +1,4 @@
+import { errorMessage } from '@career-hub/ui/components';
 import { Alert, Button, Stack } from '@mui/material';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -6,7 +7,6 @@ import {
   type FormFeedback,
   useDocumentDraft,
 } from '../../app/useDocumentDraft';
-import { errorMessage } from '../../components/AsyncStatus/AsyncStatus';
 import { DocumentEditorLayout } from '../../components/DocumentEditorLayout/DocumentEditorLayout';
 import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';

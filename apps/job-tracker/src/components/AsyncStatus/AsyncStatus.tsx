@@ -1,27 +1,10 @@
 import {
-  type EmptyStateProps,
-  type ErrorStateProps,
-  EmptyState as UiEmptyState,
-  ErrorState as UiErrorState,
   LoadingState as UiLoadingState,
   type LoadingStateProps as UiLoadingStateProps,
   SkeletonGrid as UiSkeletonGrid,
   type SkeletonGridProps as UiSkeletonGridProps,
-  errorMessage as uiErrorMessage,
 } from '@career-hub/ui/components';
 import { useTranslation } from '../../i18n/Provider';
-
-export function EmptyState(props: EmptyStateProps) {
-  return <UiEmptyState {...props} />;
-}
-
-export function ErrorState(props: ErrorStateProps) {
-  return <UiErrorState {...props} />;
-}
-
-export function errorMessage(error: unknown): string {
-  return uiErrorMessage(error);
-}
 
 export function LoadingState({
   label,

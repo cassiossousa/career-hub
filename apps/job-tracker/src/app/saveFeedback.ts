@@ -1,4 +1,4 @@
-import { errorMessage } from '../components/AsyncStatus/AsyncStatus';
+import { errorMessage } from '@career-hub/ui/components';
 import type { FormFeedback } from './useDocumentDraft';
 
 interface SaveFeedbackOptions {

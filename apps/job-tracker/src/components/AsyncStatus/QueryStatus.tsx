@@ -1,8 +1,9 @@
+import { ErrorState, errorMessage } from '@career-hub/ui/components';
 import type { ReactNode } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import { isApiError, isUnreachableError } from '../../services/api/client';
 import type { Translation } from '../../types/i18n';
-import { ErrorState, errorMessage, LoadingState } from './AsyncStatus';
+import { LoadingState } from './AsyncStatus';
 
 function describeQueryError(
   error: unknown,

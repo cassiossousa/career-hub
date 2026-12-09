@@ -27,6 +27,21 @@ test('missing workspace arg prints usage and exits 1', () => {
   assert.match(result.stderr, /Usage: node scripts\/check-mutation-core\.mjs/);
 });
 
+test('--dry-run with --shard reports the shard file count', () => {
+  const result = runCore(['apps/job-tracker', '--dry-run', '--shard=1/4']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stdout,
+    /Mutation targets \(apps\/job-tracker, shard 1\/4\): \d+ files/,
+  );
+});
+
+test('invalid --shard exits 1', () => {
+  const result = runCore(['apps/job-tracker', '--dry-run', '--shard=bogus']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Invalid --shard value/);
+});
+
 test('unknown workspace exits 1', () => {
   const result = runCore(['apps/not-a-workspace', '--dry-run']);
   assert.equal(result.status, 1);

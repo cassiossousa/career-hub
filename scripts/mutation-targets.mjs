@@ -4,7 +4,7 @@
  * belongs here once it has a stryker.config.mjs and Jest specs covering the
  * scoped surface - mutating untested code produces a permanently red gate.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, globSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from './logger.mjs';
@@ -88,9 +88,77 @@ const MUTATION_WORKSPACES = {
 };
 
 /**
- * Parses `<workspaceDir> [--dry-run]` for a check-mutation-*.mjs script.
- * Exits 1 with usage on missing/unknown workspace. Returns the registry
- * entry plus the resolved workspace root for runStryker's cwd.
+ * Parses `i/n` shard syntax (`--shard=2/4` or `--shard 2/4`). Returns null
+ * for `1/1` so single-shard runs keep the legacy glob-string path. Exits 1
+ * on malformed input - a typo'd shard must fail loudly, not silently run
+ * the full suite.
+ */
+export function parseShard(value) {
+  const match = /^(\d+)\/(\d+)$/.exec(value ?? '');
+  const index = match ? Number(match[1]) : 0;
+  const total = match ? Number(match[2]) : 0;
+  if (!match || index < 1 || index > total) {
+    log.error(`Invalid --shard value "${value ?? ''}" - expected i/n, 1<=i<=n`);
+    process.exit(1);
+  }
+  return total === 1 ? null : { index, total };
+}
+
+/** Round-robin split so shards stay balanced regardless of file size. */
+export function shardFiles(files, shard) {
+  return files.filter((_, i) => i % shard.total === shard.index - 1);
+}
+
+/** Minimal glob -> RegExp for the negated coreGlobs entries. */
+function globToRegExp(glob) {
+  const escaped = glob.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  const pattern = escaped
+    .replace(/\*\*\//g, '@@DS@@')
+    .replace(/\*\*/g, '@@D@@')
+    .replace(/\*/g, '[^/]*')
+    .replace(/\?/g, '[^/]')
+    .replace(/@@DS@@/g, '(?:.*/)?')
+    .replace(/@@D@@/g, '.*');
+  return new RegExp(`^${pattern}$`);
+}
+
+/**
+ * Expands a workspace's coreGlobs into a sorted workspace-relative file
+ * list, honoring the `!` negations. Only used for sharded runs - Stryker's
+ * --mutate takes comma-separated entries, so a shard is expressed as an
+ * explicit file subset.
+ */
+export function expandCoreFiles(workspaceDir, workspace) {
+  const workspaceRoot = path.join(ROOT, workspaceDir);
+  const patterns = workspace.coreGlobs.split(',');
+  const positives = patterns.filter((p) => !p.startsWith('!'));
+  const negatives = patterns
+    .filter((p) => p.startsWith('!'))
+    .map((p) => globToRegExp(p.slice(1)));
+
+  const files = new Set();
+  for (const pattern of positives) {
+    for (const entry of globSync(pattern, {
+      cwd: workspaceRoot,
+      withFileTypes: true,
+    })) {
+      if (!entry.isFile()) continue;
+      const rel = path
+        .relative(workspaceRoot, path.join(entry.parentPath, entry.name))
+        .split(path.sep)
+        .join('/');
+      if (!/\.(ts|tsx)$/.test(rel) || rel.endsWith('.d.ts')) continue;
+      if (negatives.some((re) => re.test(rel))) continue;
+      files.add(rel);
+    }
+  }
+  return [...files].toSorted();
+}
+
+/**
+ * Parses `<workspaceDir> [--dry-run] [--shard i/n]` for a check-mutation-*.mjs
+ * script. Exits 1 with usage on missing/unknown workspace. Returns the
+ * registry entry plus the resolved workspace root for runStryker's cwd.
  */
 export function resolveMutationWorkspace(scriptName, argv = process.argv) {
   const workspaceDir = argv[2];
@@ -110,12 +178,27 @@ export function resolveMutationWorkspace(scriptName, argv = process.argv) {
     process.exit(1);
   }
 
+  const args = argv.slice(3).filter((arg) => arg !== '--dry-run');
+  let shard = null;
+  const shardArg = args.findIndex(
+    (arg) => arg === '--shard' || arg.startsWith('--shard='),
+  );
+  if (shardArg !== -1) {
+    const inline = args[shardArg].startsWith('--shard=');
+    const value = inline
+      ? args[shardArg].slice('--shard='.length)
+      : args[shardArg + 1];
+    args.splice(shardArg, inline ? 1 : 2);
+    shard = parseShard(value);
+  }
+
   return {
     workspaceDir,
     workspace,
     workspaceRoot,
     dryRun: argv.includes('--dry-run'),
+    shard,
     // Args after <workspaceDir>, minus our own flags - forwarded to Stryker.
-    extraArgs: argv.slice(3).filter((arg) => arg !== '--dry-run'),
+    extraArgs: args,
   };
 }

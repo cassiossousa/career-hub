@@ -9,11 +9,11 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createLogger } from './logger.mjs';
-import { resolveMutationWorkspace } from './mutation-targets.mjs';
+import { resolveMutationWorkspace, shardFiles } from './mutation-targets.mjs';
 import { runStryker } from './run-stryker.mjs';
 
 const log = createLogger('check-mutation-diff');
-const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs } =
+const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs, shard } =
   resolveMutationWorkspace('check-mutation-diff.mjs');
 
 const changedFiles = execFileSync(
@@ -33,19 +33,25 @@ const changedFiles = execFileSync(
   // the repo-root-relative prefix git reports down to that dir.
   .map((file) => file.slice(`${workspaceDir}/`.length));
 
-if (changedFiles.length === 0) {
+const targets = shard ? shardFiles(changedFiles, shard) : changedFiles;
+
+if (targets.length === 0) {
   log.info(
-    `No changed TypeScript source files to mutation-test (${workspaceDir}).`,
+    shard
+      ? `Shard ${shard.index}/${shard.total} has no changed files to mutation-test (${workspaceDir}).`
+      : `No changed TypeScript source files to mutation-test (${workspaceDir}).`,
   );
   process.exit(0);
 }
 
 if (dryRun) {
-  log.info(`Mutation targets (${workspaceDir}): ${changedFiles.join(',')}`);
+  log.info(
+    `Mutation targets (${workspaceDir}${shard ? `, shard ${shard.index}/${shard.total}` : ''}): ${targets.join(',')}`,
+  );
   process.exit(0);
 }
 
-runStryker(workspaceRoot, changedFiles.join(','), {
+runStryker(workspaceRoot, targets.join(','), {
   // Static mutants run the full suite per mutant and dominate wall-clock;
   // check-mutation-core already ignores them for the same reason.
   ignoreStatic: true,

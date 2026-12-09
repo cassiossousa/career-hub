@@ -50,3 +50,20 @@ test('missing workspace arg prints usage and exits 1', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Usage: node scripts\/check-mutation-diff\.mjs/);
 });
+
+test('--dry-run with --shard lists a subset of changed files', () => {
+  const full = runDiff(['apps/job-tracker', '--dry-run']);
+  const sharded = runDiff(['apps/job-tracker', '--dry-run', '--shard=1/4']);
+  assert.equal(full.status, 0, full.stderr);
+  assert.equal(sharded.status, 0, sharded.stderr);
+  const fullTargets = /: (.+)$/.exec(full.stdout)?.[1] ?? '';
+  const shardTargets = /: (.+)$/.exec(sharded.stdout)?.[1] ?? '';
+  // Shard output is either an empty exit or a strict subset of full targets.
+  if (fullTargets && shardTargets) {
+    const fullSet = new Set(fullTargets.split(','));
+    for (const f of shardTargets.split(',')) {
+      assert.ok(fullSet.has(f), `${f} not in unsharded targets`);
+    }
+    assert.ok(shardTargets.split(',').length <= fullTargets.split(',').length);
+  }
+});

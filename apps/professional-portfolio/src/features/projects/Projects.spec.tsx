@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { TranslationProvider } from '../../i18n/Provider';
 import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
@@ -40,6 +40,11 @@ describe('Projects', () => {
       'https://github.com/fixture/fixture-app',
     );
     expect(demoLink).toHaveAttribute('href', 'https://fixture.example.com');
+
+    const card = screen.getByRole('article');
+    expect(
+      within(card).getByRole('link', { name: 'Fixture App' }),
+    ).toBeInTheDocument();
   });
 
   it('renders at most three summary bullets per project', () => {

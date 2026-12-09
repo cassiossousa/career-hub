@@ -1,7 +1,7 @@
 const CURRENCY_SYMBOLS: Record<string, string> = {
   BRL: 'R$',
   USD: 'US$',
-  EUR: '€',
+  EUR: 'EUR',
 };
 
 function groupThousands(value: number, currency: string): string {

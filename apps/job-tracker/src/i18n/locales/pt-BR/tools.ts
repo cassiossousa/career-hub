@@ -1,6 +1,5 @@
 import type {
   ApplyAnswerSource,
-  ApplyProvider,
   ApplyRunStatus,
 } from '@/services/types/applyRun';
 import type { FactCategory, FactSensitivity } from '@/services/types/facts';
@@ -100,7 +99,7 @@ export const tools = {
       solides: 'Sólides',
       generic: 'Genérico',
       unknown: 'ATS desconhecido',
-    } satisfies Record<ApplyProvider, string>,
+    },
     sources: {
       fact: 'Dado',
       resume: 'Currículo',

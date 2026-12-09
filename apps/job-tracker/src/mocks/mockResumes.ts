@@ -39,6 +39,20 @@ function storeResume(resume: Resume) {
   }
 }
 
+function resumeIdentity(
+  existing: Resume | undefined,
+  now: string,
+): Pick<Resume, 'id' | 'submittedAt' | 'createdAt'> {
+  if (existing === undefined) {
+    return { id: mockDb.nextResumeId++, submittedAt: null, createdAt: now };
+  }
+  return {
+    id: existing.id,
+    submittedAt: existing.submittedAt,
+    createdAt: existing.createdAt,
+  };
+}
+
 function upsertApplicationResume(
   applicationId: number,
   body: ResumeDocument,
@@ -49,9 +63,7 @@ function upsertApplicationResume(
   const resume: Resume = {
     applicationId,
     ...documentFromBody(body),
-    id: existing?.id ?? mockDb.nextResumeId++,
-    submittedAt: existing?.submittedAt ?? null,
-    createdAt: existing?.createdAt ?? now,
+    ...resumeIdentity(existing, now),
     updatedAt: now,
   };
   storeResume(resume);

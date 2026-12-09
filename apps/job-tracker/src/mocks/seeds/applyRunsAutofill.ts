@@ -18,23 +18,26 @@ export const seedApplyRunsAutofill: ApplyRun[] = [
     provider: 'solides',
     attempt: 1,
     formFields: [
-      applyField(
-        'full_name',
-        'text',
-        'Nome completo',
-        RESUME_SECTION_PERSONAL_PT,
-        [],
-        true,
-      ),
-      applyField(
-        'email',
-        'text',
-        'E-mail',
-        RESUME_SECTION_PERSONAL_PT,
-        [],
-        true,
-      ),
-      applyField('phone', 'text', 'Telefone', RESUME_SECTION_PERSONAL_PT),
+      applyField({
+        key: 'full_name',
+        kind: 'text',
+        label: 'Nome completo',
+        section: RESUME_SECTION_PERSONAL_PT,
+        required: true,
+      }),
+      applyField({
+        key: 'email',
+        kind: 'text',
+        label: 'E-mail',
+        section: RESUME_SECTION_PERSONAL_PT,
+        required: true,
+      }),
+      applyField({
+        key: 'phone',
+        kind: 'text',
+        label: 'Telefone',
+        section: RESUME_SECTION_PERSONAL_PT,
+      }),
     ],
     proposedAnswers: {
       full_name: { value: PERSON_NAME, source: 'resume', confidence: 0.9 },
@@ -56,7 +59,13 @@ export const seedApplyRunsAutofill: ApplyRun[] = [
     provider: 'greenhouse',
     attempt: 1,
     formFields: [
-      applyField('email', 'text', 'Email', RESUME_SECTION_PERSONAL, [], true),
+      applyField({
+        key: 'email',
+        kind: 'text',
+        label: 'Email',
+        section: RESUME_SECTION_PERSONAL,
+        required: true,
+      }),
     ],
     proposedAnswers: {
       email: { value: PERSON_EMAIL, source: 'fact', confidence: 1 },

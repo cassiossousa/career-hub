@@ -9,7 +9,7 @@ import {
 import type { SemanticColors } from './semanticTypes';
 
 // Blue-tinted dark ramp - evolves the previous #0b1120/#111a2e surfaces into
-// a proper layer ladder (canvas → paper → raised → overlay).
+// a proper layer ladder (canvas -> paper -> raised -> overlay).
 const neutralDark = {
   50: '#0b1120',
   100: '#111a2e',

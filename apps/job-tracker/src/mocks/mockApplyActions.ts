@@ -9,13 +9,18 @@ import { approveApplyRun, editApplyRun } from './mockApplyReview';
 import { conflictJson } from './mockShared';
 import { mockDb, pushAppEvent } from './mockState';
 
+interface ApplyRunTransition {
+  run: ApplyRun;
+  allowed: readonly ApplyRun['status'][];
+  message: string;
+  patch: Partial<ApplyRun>;
+  event?: { kind: ApplicationEventKind; payload?: Record<string, unknown> };
+}
+
 function transitionApplyRun(
-  run: ApplyRun,
-  allowed: readonly ApplyRun['status'][],
-  message: string,
-  patch: Partial<ApplyRun>,
-  event?: { kind: ApplicationEventKind; payload?: Record<string, unknown> },
+  transition: ApplyRunTransition,
 ): ApplyRun | Response {
+  const { run, allowed, message, patch, event } = transition;
   if (!allowed.includes(run.status)) {
     return conflictJson('invalid_transition', message);
   }
@@ -30,32 +35,32 @@ function transitionApplyRun(
 
 /** Mirrors the backend `fill_with_extension` review action. */
 function requestExtensionFill(run: ApplyRun): ApplyRun | Response {
-  return transitionApplyRun(
+  return transitionApplyRun({
     run,
-    ['ready_for_review'],
-    'Run is not ready for review',
-    { status: 'awaiting_fill' },
-    { kind: 'apply_fill_requested' },
-  );
+    allowed: ['ready_for_review'],
+    message: 'Run is not ready for review',
+    patch: { status: 'awaiting_fill' },
+    event: { kind: 'apply_fill_requested' },
+  });
 }
 
 function rejectApplyRun(run: ApplyRun): ApplyRun | Response {
-  return transitionApplyRun(
+  return transitionApplyRun({
     run,
-    ['ready_for_review', 'needs_human'],
-    'Run cannot be rejected',
-    { status: 'skipped' },
-    { kind: 'apply_rejected' },
-  );
+    allowed: ['ready_for_review', 'needs_human'],
+    message: 'Run cannot be rejected',
+    patch: { status: 'skipped' },
+    event: { kind: 'apply_rejected' },
+  });
 }
 
 function retryApplyRun(run: ApplyRun): ApplyRun | Response {
-  return transitionApplyRun(
+  return transitionApplyRun({
     run,
-    ['failed', 'needs_human'],
-    'Run cannot be retried',
-    { status: 'queued', error: null },
-  );
+    allowed: ['failed', 'needs_human'],
+    message: 'Run cannot be retried',
+    patch: { status: 'queued', error: null },
+  });
 }
 
 // Backend accepts manual submit from `approved` and `filled` (ADR 0032).

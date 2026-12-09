@@ -8,16 +8,28 @@ interface InterviewExtras {
   notes?: string;
 }
 
-function interviewSeed(
-  id: number,
-  applicationId: number,
-  mode: Interview['mode'],
-  outcome: Interview['outcome'],
-  scheduledDays: number,
-  createdDays: number,
-  updatedDays: number,
-  extras: InterviewExtras = {},
-): Interview {
+interface InterviewSeedInput {
+  id: number;
+  applicationId: number;
+  mode: Interview['mode'];
+  outcome: Interview['outcome'];
+  scheduledDays: number;
+  createdDays: number;
+  updatedDays: number;
+  extras?: InterviewExtras;
+}
+
+function interviewSeed(input: InterviewSeedInput): Interview {
+  const {
+    id,
+    applicationId,
+    mode,
+    outcome,
+    scheduledDays,
+    createdDays,
+    updatedDays,
+    extras = {},
+  } = input;
   return {
     id,
     applicationId,
@@ -34,23 +46,53 @@ function interviewSeed(
 }
 
 export const seedInterviews: Interview[] = [
-  interviewSeed(1, 1, 'video', 'completed', 1, 3, 1, {
-    durationMinutes: 45,
-    roundLabel: 'Screening',
-    notes: 'Went well - they asked about design systems.',
+  interviewSeed({
+    id: 1,
+    applicationId: 1,
+    mode: 'video',
+    outcome: 'completed',
+    scheduledDays: 1,
+    createdDays: 3,
+    updatedDays: 1,
+    extras: {
+      durationMinutes: 45,
+      roundLabel: 'Screening',
+      notes: 'Went well - they asked about design systems.',
+    },
   }),
-  interviewSeed(2, 5, 'phone', 'completed', 3, 5, 3, {
-    durationMinutes: 30,
-    roundLabel: 'Recruiter screen',
+  interviewSeed({
+    id: 2,
+    applicationId: 5,
+    mode: 'phone',
+    outcome: 'completed',
+    scheduledDays: 3,
+    createdDays: 5,
+    updatedDays: 3,
+    extras: { durationMinutes: 30, roundLabel: 'Recruiter screen' },
   }),
-  interviewSeed(3, 5, 'onsite', 'pending', -3, 2, 1, {
-    durationMinutes: 240,
-    roundLabel: 'Final round',
-    location: 'Meridian Pay HQ - São Paulo',
-    notes: 'Prepare Kubernetes deep dive.',
+  interviewSeed({
+    id: 3,
+    applicationId: 5,
+    mode: 'onsite',
+    outcome: 'pending',
+    scheduledDays: -3,
+    createdDays: 2,
+    updatedDays: 1,
+    extras: {
+      durationMinutes: 240,
+      roundLabel: 'Final round',
+      location: 'Meridian Pay HQ - São Paulo',
+      notes: 'Prepare Kubernetes deep dive.',
+    },
   }),
-  interviewSeed(4, 9, 'video', 'completed', 6, 8, 6, {
-    durationMinutes: 60,
-    roundLabel: 'Technical',
+  interviewSeed({
+    id: 4,
+    applicationId: 9,
+    mode: 'video',
+    outcome: 'completed',
+    scheduledDays: 6,
+    createdDays: 8,
+    updatedDays: 6,
+    extras: { durationMinutes: 60, roundLabel: 'Technical' },
   }),
 ];

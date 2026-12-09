@@ -33,7 +33,7 @@ type JobSeedInput = Omit<
 
 /** Job fixture with derived fields: timestamps come from day offsets,
  * createdAt mirrors postedAt, and every seed job starts open/untagged. */
-export function jobSeed(input: JobSeedInput): Job {
+function jobSeed(input: JobSeedInput): Job {
   const { postedDays, seenDays, salaryPeriod, ...rest } = input;
   const postedAt = daysAgo(postedDays);
   // Salary-disclosed seeds get a plausible cadence so benchmarks have data;
@@ -100,16 +100,25 @@ export function jobSpec(input: JobSpecInput): Job {
 const or = <T>(value: T | null | undefined, fallback: T): T =>
   value ?? fallback;
 
+interface ApplyFieldInput {
+  key: string;
+  kind: ApplyFormField['kind'];
+  label: string;
+  section: string | null;
+  options?: string[];
+  required?: boolean;
+}
+
 /** One-line apply-form field fixture for compact apply-run seeds. */
-export function applyField(
-  key: string,
-  kind: ApplyFormField['kind'],
-  label: string,
-  section: string | null,
-  options: string[] = [],
-  required = false,
-): ApplyFormField {
-  return { key, kind, label, options, required, section };
+export function applyField(input: ApplyFieldInput): ApplyFormField {
+  return {
+    key: input.key,
+    kind: input.kind,
+    label: input.label,
+    options: input.options ?? [],
+    required: input.required ?? false,
+    section: input.section,
+  };
 }
 
 export function toJob(body: JobCreate, id: number): Job {

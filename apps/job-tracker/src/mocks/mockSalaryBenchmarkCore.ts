@@ -61,6 +61,55 @@ interface SalaryPeer {
   midpoint: number;
 }
 
+interface DisclosedSalary {
+  min: number;
+  max: number;
+  annualFactor: number;
+}
+
+/** Salary bounds plus the period's annualization factor, or null when the
+ * posting does not disclose a usable salary range. */
+function disclosedSalary(candidate: Job): DisclosedSalary | null {
+  if (candidate.salaryMin === null || candidate.salaryMax === null) {
+    return null;
+  }
+  const annualFactor = ANNUAL_FACTOR[candidate.salaryPeriod];
+  if (annualFactor === null) return null;
+  return {
+    min: candidate.salaryMin,
+    max: candidate.salaryMax,
+    annualFactor,
+  };
+}
+
+interface PeerContext {
+  job: Job;
+  currency: string;
+  cutoff: number;
+  targetFactor: number;
+}
+
+/** Normalize one candidate into a peer midpoint, or null when it fails any
+ * eligibility check (self, currency, freshness, disclosed salary). */
+function toPeer(candidate: Job, ctx: PeerContext): SalaryPeer | null {
+  if (candidate.id === ctx.job.id) return null;
+  if (candidate.currency !== ctx.currency) return null;
+  if (
+    candidate.postedAt === null ||
+    new Date(candidate.postedAt).getTime() < ctx.cutoff
+  ) {
+    return null;
+  }
+  const salary = disclosedSalary(candidate);
+  if (salary === null) return null;
+  const annual =
+    Math.floor((salary.min + salary.max) / 2) * salary.annualFactor;
+  return {
+    job: candidate,
+    midpoint: Math.round(annual / ctx.targetFactor),
+  };
+}
+
 /** Peer midpoints normalized into the target currency/period, plus the
  * peer jobs themselves for the source breakdown and posted-at range. */
 function collectPeers(
@@ -71,25 +120,16 @@ function collectPeers(
 ): SalaryPeer[] {
   const targetFactor = ANNUAL_FACTOR[period];
   if (targetFactor === null || targetFactor === 0) return [];
-  const cutoff = Date.now() - maxAgeDays * 86400000;
+  const ctx: PeerContext = {
+    job,
+    currency,
+    cutoff: Date.now() - maxAgeDays * 86400000,
+    targetFactor,
+  };
   const peers: SalaryPeer[] = [];
   for (const candidate of mockDb.jobs) {
-    const sourceFactor = ANNUAL_FACTOR[candidate.salaryPeriod];
-    if (
-      candidate.id === job.id ||
-      candidate.salaryMin === null ||
-      candidate.salaryMax === null ||
-      sourceFactor === null ||
-      candidate.currency !== currency ||
-      candidate.postedAt === null ||
-      new Date(candidate.postedAt).getTime() < cutoff
-    ) {
-      continue;
-    }
-    const annual =
-      Math.floor((candidate.salaryMin + candidate.salaryMax) / 2) *
-      sourceFactor;
-    peers.push({ job: candidate, midpoint: Math.round(annual / targetFactor) });
+    const peer = toPeer(candidate, ctx);
+    if (peer !== null) peers.push(peer);
   }
   return peers;
 }

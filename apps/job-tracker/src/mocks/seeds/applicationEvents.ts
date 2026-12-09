@@ -3,20 +3,11 @@ import type {
   ApplicationEvent,
 } from '../../services/types/application';
 
-// Events are per-application in the API; handlers synthesize a plausible
-// timeline from the application record and append on PATCH/POST.
-export function eventsForApplication(
+function statusEvents(
   application: Application,
   baseId: number,
 ): ApplicationEvent[] {
-  const events: ApplicationEvent[] = [
-    {
-      id: baseId,
-      kind: 'created',
-      payload: { status: 'saved' },
-      createdAt: application.createdAt,
-    },
-  ];
+  const events: ApplicationEvent[] = [];
   if (application.appliedAt !== null) {
     events.push({
       id: baseId + 1,
@@ -36,6 +27,14 @@ export function eventsForApplication(
       createdAt: application.statusChangedAt,
     });
   }
+  return events;
+}
+
+function markerEvents(
+  application: Application,
+  baseId: number,
+): ApplicationEvent[] {
+  const events: ApplicationEvent[] = [];
   if (application.followUpAt !== null) {
     events.push({
       id: baseId + 3,
@@ -52,5 +51,24 @@ export function eventsForApplication(
       createdAt: application.statusChangedAt,
     });
   }
+  return events;
+}
+
+// Events are per-application in the API; handlers synthesize a plausible
+// timeline from the application record and append on PATCH/POST.
+export function eventsForApplication(
+  application: Application,
+  baseId: number,
+): ApplicationEvent[] {
+  const events: ApplicationEvent[] = [
+    {
+      id: baseId,
+      kind: 'created',
+      payload: { status: 'saved' },
+      createdAt: application.createdAt,
+    },
+    ...statusEvents(application, baseId),
+    ...markerEvents(application, baseId),
+  ];
   return events.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt));
 }

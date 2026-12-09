@@ -44,7 +44,7 @@ export function pageLimit(params: URLSearchParams): number {
   return Math.min(Math.max(limitParam ? limitParam : 50, 1), 200);
 }
 
-export function pageOffset(params: URLSearchParams): number {
+function pageOffset(params: URLSearchParams): number {
   const offsetParam = Number(params.get('offset'));
   return Math.max(offsetParam ? offsetParam : 0, 0);
 }

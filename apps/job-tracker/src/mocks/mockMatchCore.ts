@@ -5,32 +5,56 @@ import type { ResumeDocument } from '../services/types/resume';
 
 export type SearchableDoc = PortfolioContent | ResumeDocument;
 
-function docSearchText(content: SearchableDoc): string {
+type ExperienceEntry = NonNullable<SearchableDoc['experience']>[number];
+
+function basicsParts(content: SearchableDoc): string[] {
   const basics = content.basics;
-  const parts = [
+  return [
     basics.fullName,
     content.summary ?? '',
     basics.headline ?? '',
     basics.subtitle ?? '',
     ...(basics.links ?? []).map((link) => link.url),
-    ...(content.skillGroups ?? []).flatMap((group) => [
-      group.category,
-      ...(group.items ?? []),
-    ]),
-    ...(content.experience ?? []).flatMap((exp) => [
-      exp.company,
-      exp.role,
-      exp.location ?? '',
-      ...(exp.bullets ?? []).flatMap((bullet) => [
-        bullet.text,
-        ...(bullet.skills ?? []),
-      ]),
-    ]),
-    ...(content.projects ?? []).flatMap((project) => [
-      project.title,
-      project.summary,
-      ...(project.technologies ?? []),
-    ]),
+  ];
+}
+
+function skillGroupParts(content: SearchableDoc): string[] {
+  return (content.skillGroups ?? []).flatMap((group) => [
+    group.category,
+    ...(group.items ?? []),
+  ]);
+}
+
+function bulletParts(exp: ExperienceEntry): string[] {
+  return (exp.bullets ?? []).flatMap((bullet) => [
+    bullet.text,
+    ...(bullet.skills ?? []),
+  ]);
+}
+
+function experienceParts(content: SearchableDoc): string[] {
+  return (content.experience ?? []).flatMap((exp) => [
+    exp.company,
+    exp.role,
+    exp.location ?? '',
+    ...bulletParts(exp),
+  ]);
+}
+
+function projectParts(content: SearchableDoc): string[] {
+  return (content.projects ?? []).flatMap((project) => [
+    project.title,
+    project.summary,
+    ...(project.technologies ?? []),
+  ]);
+}
+
+function docSearchText(content: SearchableDoc): string {
+  const parts = [
+    ...basicsParts(content),
+    ...skillGroupParts(content),
+    ...experienceParts(content),
+    ...projectParts(content),
   ];
   return parts.join(' ').toLowerCase();
 }

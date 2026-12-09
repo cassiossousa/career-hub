@@ -3,9 +3,11 @@ import {
   deleteJson,
   fetchAllPages,
   getJson,
+  getJsonOrNull,
   patchJson,
   postJson,
 } from './apiFetch';
+import { coverLetterResponseSchema } from './schemas/coverLetterSchemas';
 import {
   skillResponseSchema,
   skillsResponseSchema,
@@ -30,6 +32,22 @@ describe('apiFetch helpers', () => {
     );
     expect(page.total).toBe(seedSkills.length);
     expect(page.skills).toHaveLength(1);
+  });
+
+  it('getJsonOrNull resolves null on 404 and data on success', async () => {
+    // Seed application 2 has no cover letter; the mock answers 404.
+    await expect(
+      getJsonOrNull(
+        '/api/applications/2/cover-letter',
+        coverLetterResponseSchema,
+      ),
+    ).resolves.toBeNull();
+    await expect(
+      getJsonOrNull(
+        '/api/applications/1/cover-letter',
+        coverLetterResponseSchema,
+      ),
+    ).resolves.toMatchObject({ applicationId: 1 });
   });
 
   it('postJson sends the body and parses the response', async () => {

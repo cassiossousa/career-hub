@@ -3,15 +3,15 @@ import type {
   UseQueryOptions,
 } from '@tanstack/react-query';
 import type { Resume, ResumeDocument } from '../types/resume';
-import { getJson, putJson, useApiMutation, useApiQuery } from './apiFetch';
-import { isApiError } from './client';
+import {
+  getJsonOrNull,
+  putJson,
+  useApiMutation,
+  useApiQuery,
+} from './apiFetch';
 import { resumeResponseSchema } from './schemas/resumeSchemas';
 
 const RESUMES_QUERY_KEY = ['resumes'];
-
-function isNotFound(error: unknown): boolean {
-  return isApiError(error) && error.code === 'not_found';
-}
 
 /** Resume owned by an application; `null` data when none exists yet (404). */
 export function useApplicationResume(
@@ -20,17 +20,11 @@ export function useApplicationResume(
 ) {
   return useApiQuery(
     [...RESUMES_QUERY_KEY, 'application', applicationId],
-    async () => {
-      try {
-        return await getJson(
-          `/api/applications/${applicationId}/resume`,
-          resumeResponseSchema,
-        );
-      } catch (error) {
-        if (isNotFound(error)) return null;
-        throw error;
-      }
-    },
+    () =>
+      getJsonOrNull(
+        `/api/applications/${applicationId}/resume`,
+        resumeResponseSchema,
+      ),
     options,
   );
 }

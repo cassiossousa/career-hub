@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { apiClient } from './client';
+import { apiClient, isApiError } from './client';
 
 /** Structural type covering zod schemas and test doubles. */
 export interface ResponseParser<T> {
@@ -14,6 +14,19 @@ export interface ResponseParser<T> {
 
 export function getJson<T>(url: string, schema: ResponseParser<T>): Promise<T> {
   return apiClient.get(url).then((response) => schema.parse(response.data));
+}
+
+/** GET that resolves to `null` on a 404 `not_found` API error. */
+export async function getJsonOrNull<T>(
+  url: string,
+  schema: ResponseParser<T>,
+): Promise<T | null> {
+  try {
+    return await getJson(url, schema);
+  } catch (error) {
+    if (isApiError(error) && error.code === 'not_found') return null;
+    throw error;
+  }
 }
 
 export function postJson<T>(

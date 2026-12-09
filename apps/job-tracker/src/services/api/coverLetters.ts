@@ -5,19 +5,14 @@ import type {
 import type { CoverLetter, CoverLetterUpsert } from '../types/coverLetter';
 import {
   deleteJson,
-  getJson,
+  getJsonOrNull,
   putJson,
   useApiMutation,
   useApiQuery,
 } from './apiFetch';
-import { isApiError } from './client';
 import { coverLetterResponseSchema } from './schemas/coverLetterSchemas';
 
 const COVER_LETTERS_QUERY_KEY = ['coverLetters'];
-
-function isNotFound(error: unknown): boolean {
-  return isApiError(error) && error.code === 'not_found';
-}
 
 /** Cover letter for an application; `null` data when none exists yet (404). */
 export function useCoverLetter(
@@ -26,17 +21,11 @@ export function useCoverLetter(
 ) {
   return useApiQuery(
     [...COVER_LETTERS_QUERY_KEY, applicationId],
-    async () => {
-      try {
-        return await getJson(
-          `/api/applications/${applicationId}/cover-letter`,
-          coverLetterResponseSchema,
-        );
-      } catch (error) {
-        if (isNotFound(error)) return null;
-        throw error;
-      }
-    },
+    () =>
+      getJsonOrNull(
+        `/api/applications/${applicationId}/cover-letter`,
+        coverLetterResponseSchema,
+      ),
     options,
   );
 }

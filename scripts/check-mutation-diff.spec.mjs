@@ -10,6 +10,7 @@ import test from 'node:test';
 import { runRepoScript } from './spec-helpers.mjs';
 
 const SCRIPT = 'scripts/check-mutation-diff.mjs';
+const WORKSPACE_DIR = 'apps/job-tracker';
 const PACKAGE_JSON = JSON.parse(
   readFileSync(path.resolve('package.json'), 'utf8'),
 );
@@ -26,7 +27,7 @@ function runDiff(args, cwd) {
 }
 
 test('--dry-run in the repo resolves changed-file targets', () => {
-  const result = runDiff(['apps/job-tracker', '--dry-run']);
+  const result = runDiff([WORKSPACE_DIR, '--dry-run']);
   // Either changed files exist (targets listed) or none do - both exit 0.
   assert.equal(result.status, 0, result.stderr);
   assert.match(
@@ -38,7 +39,7 @@ test('--dry-run in the repo resolves changed-file targets', () => {
 test('falsification: cwd without git history fails instead of mutating', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'mutdiff-'));
   try {
-    const result = runDiff(['apps/job-tracker', '--dry-run'], dir);
+    const result = runDiff([WORKSPACE_DIR, '--dry-run'], dir);
     assert.notEqual(result.status, 0);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -51,19 +52,19 @@ test('missing workspace arg prints usage and exits 1', () => {
   assert.match(result.stderr, /Usage: node scripts\/check-mutation-diff\.mjs/);
 });
 
+function targetsOf(stdout) {
+  return /: (.+)$/.exec(stdout)?.[1]?.split(',') ?? [];
+}
+
 test('--dry-run with --shard lists a subset of changed files', () => {
-  const full = runDiff(['apps/job-tracker', '--dry-run']);
-  const sharded = runDiff(['apps/job-tracker', '--dry-run', '--shard=1/4']);
+  const full = runDiff([WORKSPACE_DIR, '--dry-run']);
+  const sharded = runDiff([WORKSPACE_DIR, '--dry-run', '--shard=1/4']);
   assert.equal(full.status, 0, full.stderr);
   assert.equal(sharded.status, 0, sharded.stderr);
-  const fullTargets = /: (.+)$/.exec(full.stdout)?.[1] ?? '';
-  const shardTargets = /: (.+)$/.exec(sharded.stdout)?.[1] ?? '';
-  // Shard output is either an empty exit or a strict subset of full targets.
-  if (fullTargets && shardTargets) {
-    const fullSet = new Set(fullTargets.split(','));
-    for (const f of shardTargets.split(',')) {
-      assert.ok(fullSet.has(f), `${f} not in unsharded targets`);
-    }
-    assert.ok(shardTargets.split(',').length <= fullTargets.split(',').length);
+  const fullSet = new Set(targetsOf(full.stdout));
+  const shardTargets = targetsOf(sharded.stdout);
+  for (const f of shardTargets) {
+    assert.ok(fullSet.has(f), `${f} not in unsharded targets`);
   }
+  assert.ok(shardTargets.length <= fullSet.size);
 });

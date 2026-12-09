@@ -93,14 +93,17 @@ const MUTATION_WORKSPACES = {
  * on malformed input - a typo'd shard must fail loudly, not silently run
  * the full suite.
  */
+function invalidShard(value) {
+  log.error(`Invalid --shard value "${value ?? ''}" - expected i/n, 1<=i<=n`);
+  process.exit(1);
+}
+
 export function parseShard(value) {
-  const match = /^(\d+)\/(\d+)$/.exec(value ?? '');
-  const index = match ? Number(match[1]) : 0;
-  const total = match ? Number(match[2]) : 0;
-  if (!match || index < 1 || index > total) {
-    log.error(`Invalid --shard value "${value ?? ''}" - expected i/n, 1<=i<=n`);
-    process.exit(1);
-  }
+  const match = /^(\d+)\/(\d+)$/.exec(String(value ?? ''));
+  if (match === null) invalidShard(value);
+  const index = Number(match[1]);
+  const total = Number(match[2]);
+  if (index < 1 || index > total) invalidShard(value);
   return total === 1 ? null : { index, total };
 }
 
@@ -122,6 +125,25 @@ function globToRegExp(glob) {
   return new RegExp(`^${pattern}$`);
 }
 
+function globFiles(workspaceRoot, pattern) {
+  return globSync(pattern, { cwd: workspaceRoot, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      path
+        .relative(workspaceRoot, path.join(entry.parentPath, entry.name))
+        .split(path.sep)
+        .join('/'),
+    );
+}
+
+function isCoreFile(rel, negatives) {
+  return (
+    /\.(ts|tsx)$/.test(rel) &&
+    !rel.endsWith('.d.ts') &&
+    !negatives.some((re) => re.test(rel))
+  );
+}
+
 /**
  * Expands a workspace's coreGlobs into a sorted workspace-relative file
  * list, honoring the `!` negations. Only used for sharded runs - Stryker's
@@ -138,21 +160,23 @@ export function expandCoreFiles(workspaceDir, workspace) {
 
   const files = new Set();
   for (const pattern of positives) {
-    for (const entry of globSync(pattern, {
-      cwd: workspaceRoot,
-      withFileTypes: true,
-    })) {
-      if (!entry.isFile()) continue;
-      const rel = path
-        .relative(workspaceRoot, path.join(entry.parentPath, entry.name))
-        .split(path.sep)
-        .join('/');
-      if (!/\.(ts|tsx)$/.test(rel) || rel.endsWith('.d.ts')) continue;
-      if (negatives.some((re) => re.test(rel))) continue;
-      files.add(rel);
+    for (const rel of globFiles(workspaceRoot, pattern)) {
+      if (isCoreFile(rel, negatives)) files.add(rel);
     }
   }
   return [...files].toSorted();
+}
+
+/** Removes and parses a `--shard i/n` / `--shard=i/n` arg pair if present. */
+function extractShard(args) {
+  const i = args.findIndex(
+    (arg) => arg === '--shard' || arg.startsWith('--shard='),
+  );
+  if (i === -1) return null;
+  const inline = args[i].startsWith('--shard=');
+  const value = inline ? args[i].slice('--shard='.length) : args[i + 1];
+  args.splice(i, inline ? 1 : 2);
+  return parseShard(value);
 }
 
 /**
@@ -179,18 +203,7 @@ export function resolveMutationWorkspace(scriptName, argv = process.argv) {
   }
 
   const args = argv.slice(3).filter((arg) => arg !== '--dry-run');
-  let shard = null;
-  const shardArg = args.findIndex(
-    (arg) => arg === '--shard' || arg.startsWith('--shard='),
-  );
-  if (shardArg !== -1) {
-    const inline = args[shardArg].startsWith('--shard=');
-    const value = inline
-      ? args[shardArg].slice('--shard='.length)
-      : args[shardArg + 1];
-    args.splice(shardArg, inline ? 1 : 2);
-    shard = parseShard(value);
-  }
+  const shard = extractShard(args);
 
   return {
     workspaceDir,

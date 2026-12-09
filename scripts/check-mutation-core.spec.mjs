@@ -7,13 +7,14 @@ import test from 'node:test';
 import { runRepoScript } from './spec-helpers.mjs';
 
 const SCRIPT = 'scripts/check-mutation-core.mjs';
+const WORKSPACE_DIR = 'apps/job-tracker';
 
 function runCore(args) {
   return runRepoScript(SCRIPT, args);
 }
 
 test('--dry-run prints the workspace core globs and exits 0', () => {
-  const result = runCore(['apps/job-tracker', '--dry-run']);
+  const result = runCore([WORKSPACE_DIR, '--dry-run']);
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     result.stdout,
@@ -28,7 +29,7 @@ test('missing workspace arg prints usage and exits 1', () => {
 });
 
 test('--dry-run with --shard reports the shard file count', () => {
-  const result = runCore(['apps/job-tracker', '--dry-run', '--shard=1/4']);
+  const result = runCore([WORKSPACE_DIR, '--dry-run', '--shard=1/4']);
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     result.stdout,
@@ -37,7 +38,7 @@ test('--dry-run with --shard reports the shard file count', () => {
 });
 
 test('invalid --shard exits 1', () => {
-  const result = runCore(['apps/job-tracker', '--dry-run', '--shard=bogus']);
+  const result = runCore([WORKSPACE_DIR, '--dry-run', '--shard=bogus']);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Invalid --shard value/);
 });

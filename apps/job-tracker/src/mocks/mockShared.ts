@@ -30,25 +30,31 @@ export const skillGroupNotFoundJson = notFoundFor('Skill group not found');
 export const conflictJson = (code: string, message: string) =>
   HttpResponse.json({ error: { code, message } }, { status: 409 });
 
-export const unknownSkillGroupJson = (group: string) =>
+export const validationErrorJson = (message: string) =>
   HttpResponse.json(
-    {
-      error: {
-        code: 'validation_error',
-        message: `unknown skill group '${group}'`,
-      },
-    },
+    { error: { code: 'validation_error', message } },
     { status: 422 },
   );
+
+export const unknownSkillGroupJson = (group: string) =>
+  validationErrorJson(`unknown skill group '${group}'`);
+
+export function pageLimit(params: URLSearchParams): number {
+  const limitParam = Number(params.get('limit'));
+  return Math.min(Math.max(limitParam ? limitParam : 50, 1), 200);
+}
+
+export function pageOffset(params: URLSearchParams): number {
+  const offsetParam = Number(params.get('offset'));
+  return Math.max(offsetParam ? offsetParam : 0, 0);
+}
 
 export function pageOf<T>(
   items: T[],
   params: URLSearchParams,
 ): { items: T[]; total: number } {
-  const limitParam = Number(params.get('limit'));
-  const offsetParam = Number(params.get('offset'));
-  const limit = Math.min(Math.max(limitParam ? limitParam : 50, 1), 200);
-  const offset = Math.max(offsetParam ? offsetParam : 0, 0);
+  const limit = pageLimit(params);
+  const offset = pageOffset(params);
   return { items: items.slice(offset, offset + limit), total: items.length };
 }
 

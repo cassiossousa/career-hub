@@ -9,14 +9,6 @@ import { mockDb } from './mockState';
 
 const COVER_LETTER_PATH = '/api/applications/:id/cover-letter';
 
-function letterFields(existing: CoverLetter | undefined, now: string) {
-  return {
-    id: existing?.id ?? mockDb.nextCoverLetterId++,
-    createdAt: existing?.createdAt ?? now,
-    updatedAt: now,
-  };
-}
-
 function upsertCoverLetter(
   applicationId: number,
   body: CoverLetterUpsert,
@@ -30,7 +22,9 @@ function upsertCoverLetter(
     locale: body.locale,
     subject: or(body.subject, null),
     bodyText: body.bodyText,
-    ...letterFields(existing, now),
+    id: existing?.id ?? mockDb.nextCoverLetterId++,
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
   };
   if (existing) {
     mockDb.coverLetters = mockDb.coverLetters.map((l) =>

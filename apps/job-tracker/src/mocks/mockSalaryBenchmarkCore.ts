@@ -6,7 +6,7 @@ import type { Job, SalaryPeriod } from '../services/types/job';
 import type { SalaryBenchmark } from '../services/types/salaryBenchmark';
 import { mockDb } from './mockState';
 
-const PERIOD_TO_ANNUAL: Record<SalaryPeriod, number | null> = {
+const ANNUAL_FACTOR: Record<SalaryPeriod, number | null> = {
   annual: 1,
   monthly: 12,
   hourly: 2080,
@@ -30,24 +30,6 @@ export interface BenchmarkParams {
   maxAgeDays: number;
 }
 
-function locationBucket(location: string): string {
-  const folded = location.toLowerCase();
-  return BR_LOCATION_HINTS.some((hint) => folded.includes(hint))
-    ? 'br'
-    : 'other';
-}
-
-function toAnnual(value: number, period: SalaryPeriod): number | null {
-  const factor = PERIOD_TO_ANNUAL[period];
-  return factor === null ? null : value * factor;
-}
-
-function fromAnnual(value: number, period: SalaryPeriod): number | null {
-  const factor = PERIOD_TO_ANNUAL[period];
-  if (factor === null || factor === 0) return null;
-  return Math.round(value / factor);
-}
-
 function percentile(sorted: number[], q: number): number {
   if (sorted.length === 1) return sorted[0] ?? 0;
   const position = (sorted.length - 1) * q;
@@ -62,7 +44,10 @@ function percentile(sorted: number[], q: number): number {
 function targetCurrency(job: Job, override: string | null): string {
   if (override !== null) return override.toUpperCase();
   if (job.salaryMin !== null || job.salaryMax !== null) return job.currency;
-  return locationBucket(job.location) === 'br' ? 'BRL' : 'USD';
+  const folded = job.location.toLowerCase();
+  return BR_LOCATION_HINTS.some((hint) => folded.includes(hint))
+    ? 'BRL'
+    : 'USD';
 }
 
 function targetPeriod(job: Job, period: SalaryPeriod | null): SalaryPeriod {
@@ -71,66 +56,47 @@ function targetPeriod(job: Job, period: SalaryPeriod | null): SalaryPeriod {
   return targetCurrency(job, null) === 'BRL' ? 'monthly' : 'annual';
 }
 
-function normalizedMidpoint(
-  candidate: Job,
-  currency: string,
-  period: SalaryPeriod,
-): number | null {
-  if (
-    candidate.salaryMin === null ||
-    candidate.salaryMax === null ||
-    candidate.salaryPeriod === 'unknown' ||
-    candidate.currency !== currency
-  ) {
-    return null;
-  }
-  const mid = Math.floor((candidate.salaryMin + candidate.salaryMax) / 2);
-  const annual = toAnnual(mid, candidate.salaryPeriod);
-  return annual === null ? null : fromAnnual(annual, period);
+interface SalaryPeer {
+  job: Job;
+  midpoint: number;
 }
 
-function hasSalaryBounds(candidate: Job): boolean {
-  return candidate.salaryMin !== null && candidate.salaryMax !== null;
-}
-
-function isRecentSalaryPeer(
-  candidate: Job,
-  targetId: number,
-  cutoff: number,
-): boolean {
-  return (
-    candidate.id !== targetId &&
-    hasSalaryBounds(candidate) &&
-    candidate.postedAt !== null &&
-    new Date(candidate.postedAt).getTime() >= cutoff
-  );
-}
-
-function peerCandidates(
+/** Peer midpoints normalized into the target currency/period, plus the
+ * peer jobs themselves for the source breakdown and posted-at range. */
+function collectPeers(
   job: Job,
   currency: string,
   period: SalaryPeriod,
   maxAgeDays: number,
-): { midpoints: number[]; counted: Job[] } {
+): SalaryPeer[] {
+  const targetFactor = ANNUAL_FACTOR[period];
+  if (targetFactor === null || targetFactor === 0) return [];
   const cutoff = Date.now() - maxAgeDays * 86400000;
-  const peers = mockDb.jobs.filter((c) =>
-    isRecentSalaryPeer(c, job.id, cutoff),
-  );
-  const midpoints: number[] = [];
-  const counted: Job[] = [];
-  for (const candidate of peers) {
-    const mid = normalizedMidpoint(candidate, currency, period);
-    if (mid !== null) {
-      midpoints.push(mid);
-      counted.push(candidate);
+  const peers: SalaryPeer[] = [];
+  for (const candidate of mockDb.jobs) {
+    const sourceFactor = ANNUAL_FACTOR[candidate.salaryPeriod];
+    if (
+      candidate.id === job.id ||
+      candidate.salaryMin === null ||
+      candidate.salaryMax === null ||
+      sourceFactor === null ||
+      candidate.currency !== currency ||
+      candidate.postedAt === null ||
+      new Date(candidate.postedAt).getTime() < cutoff
+    ) {
+      continue;
     }
+    const annual =
+      Math.floor((candidate.salaryMin + candidate.salaryMax) / 2) *
+      sourceFactor;
+    peers.push({ job: candidate, midpoint: Math.round(annual / targetFactor) });
   }
-  return { midpoints, counted };
+  return peers;
 }
 
-function sourceBreakdown(counted: Job[]) {
+function sourceBreakdown(peers: SalaryPeer[]) {
   const counts = new Map<Job['source'], number>();
-  for (const candidate of counted) {
+  for (const { job: candidate } of peers) {
     counts.set(candidate.source, (counts.get(candidate.source) ?? 0) + 1);
   }
   return [...counts.entries()]
@@ -143,14 +109,14 @@ function sourceBreakdown(counted: Job[]) {
 }
 
 function benchmarkStats(
-  sorted: number[],
-  counted: Job[],
+  peers: SalaryPeer[],
   currency: string,
   period: SalaryPeriod,
 ): SalaryBenchmark['stats'] {
+  const sorted = peers.map((p) => p.midpoint).toSorted((a, b) => a - b);
   if (sorted.length === 0) return null;
-  const posted = counted
-    .map((c) => c.postedAt)
+  const posted = peers
+    .map((p) => p.job.postedAt)
     .filter((p): p is string => p !== null)
     .toSorted((a, b) => a.localeCompare(b));
   const mean =
@@ -166,7 +132,7 @@ function benchmarkStats(
     observedMin: sorted[0] ?? 0,
     observedMax: sorted[sorted.length - 1] ?? 0,
     meanMid: mean,
-    sources: sourceBreakdown(counted),
+    sources: sourceBreakdown(peers),
     newestPostedAt: posted[posted.length - 1] ?? null,
     oldestPostedAt: posted[0] ?? null,
   };
@@ -179,31 +145,23 @@ function confidenceTier(sampleSize: number): SalaryBenchmark['confidenceTier'] {
   return 'none';
 }
 
-function suggestedFields(stats: SalaryBenchmark['stats']) {
-  return stats === null
-    ? { suggestedMin: null, suggestedMax: null, suggestedMid: null }
-    : {
-        suggestedMin: stats.p25Min,
-        suggestedMax: stats.p75Max,
-        suggestedMid: stats.p50Mid,
-      };
-}
-
 export function buildSalaryBenchmark(
   job: Job,
   params: BenchmarkParams,
 ): SalaryBenchmark {
   const currency = targetCurrency(job, params.currency);
   const period = targetPeriod(job, params.period);
-  const { midpoints, counted } = peerCandidates(
-    job,
-    currency,
-    period,
-    params.maxAgeDays,
-  );
-  const sorted = midpoints.toSorted((a, b) => a - b);
-  const stats = benchmarkStats(sorted, counted, currency, period);
-  const sampleSize = sorted.length;
+  const peers = collectPeers(job, currency, period, params.maxAgeDays);
+  const stats = benchmarkStats(peers, currency, period);
+  const sampleSize = peers.length;
+  const suggested =
+    stats === null
+      ? { suggestedMin: null, suggestedMax: null, suggestedMid: null }
+      : {
+          suggestedMin: stats.p25Min,
+          suggestedMax: stats.p75Max,
+          suggestedMid: stats.p50Mid,
+        };
 
   return {
     jobId: job.id,
@@ -217,7 +175,7 @@ export function buildSalaryBenchmark(
     jobSalaryMin: job.salaryMin,
     jobSalaryMax: job.salaryMax,
     jobSalaryPeriod: job.salaryPeriod,
-    ...suggestedFields(stats),
+    ...suggested,
     suggestedCurrency: currency,
     suggestedPeriod: period,
     confidenceTier: confidenceTier(sampleSize),

@@ -13,29 +13,23 @@ import {
 } from './mockShared';
 import { eventsForApp, mockDb, pushAppEvent } from './mockState';
 
-function changed(
-  body: ApplicationUpdate,
-  before: Application,
-  key: keyof ApplicationUpdate & keyof Application,
-): boolean {
-  return body[key] !== undefined && body[key] !== before[key];
-}
-
 function recordApplicationPatchEvents(
   app: Application,
   before: Application,
   body: ApplicationUpdate,
 ) {
-  if (changed(body, before, 'status')) {
+  const changed = (key: keyof ApplicationUpdate & keyof Application) =>
+    body[key] !== undefined && body[key] !== before[key];
+  if (changed('status')) {
     pushAppEvent(app.id, 'status_changed', {
       from: before.status,
       to: app.status,
     });
   }
-  if (changed(body, before, 'notes')) {
+  if (changed('notes')) {
     pushAppEvent(app.id, 'note_added', {});
   }
-  if (changed(body, before, 'followUpAt')) {
+  if (changed('followUpAt')) {
     pushAppEvent(
       app.id,
       body.followUpAt === null ? 'follow_up_cleared' : 'follow_up_set',
@@ -59,29 +53,6 @@ export function resumeLocked(applicationId: number): boolean {
   return application === undefined || application.status !== 'saved';
 }
 
-function applicationFromBody(body: ApplicationCreate): Application | Response {
-  if (mockDb.applications.some((a) => a.jobId === body.jobId)) {
-    return conflictJson('conflict', 'Application already exists');
-  }
-  const now = new Date().toISOString();
-  const app: Application = {
-    id: mockDb.nextApplicationId++,
-    status: or(body.status, 'saved'),
-    notes: or(body.notes, null),
-    appliedAt: or(body.appliedAt, null),
-    followUpAt: or(body.followUpAt, null),
-    tags: or(body.tags, []),
-    portfolioId: or(mockDb.portfolio?.id, 1),
-    statusChangedAt: now,
-    createdAt: now,
-    jobId: body.jobId,
-  };
-  mockDb.applications.push(app);
-  eventsForApp(app.id);
-  pushAppEvent(app.id, 'created', { status: app.status });
-  return app;
-}
-
 export const applicationHandlers = [
   http.get('/api/applications', ({ request }) => {
     const params = new URL(request.url).searchParams;
@@ -95,10 +66,11 @@ export const applicationHandlers = [
     if (tag) result = result.filter((a) => a.tags.includes(tag));
     if (followUp === 'due' || followUp === 'upcoming') {
       const now = Date.now();
+      const due = followUp === 'due';
       result = result.filter((a) => {
         if (a.followUpAt === null) return false;
         const at = new Date(a.followUpAt).getTime();
-        return followUp === 'due' ? at <= now : at > now;
+        return due ? at <= now : at > now;
       });
     }
     const { items, total } = pageOf(result, params);
@@ -107,8 +79,25 @@ export const applicationHandlers = [
 
   http.post('/api/applications', async ({ request }) => {
     const body = (await request.json()) as ApplicationCreate;
-    const app = applicationFromBody(body);
-    if (app instanceof Response) return app;
+    if (mockDb.applications.some((a) => a.jobId === body.jobId)) {
+      return conflictJson('conflict', 'Application already exists');
+    }
+    const now = new Date().toISOString();
+    const app: Application = {
+      id: mockDb.nextApplicationId++,
+      status: or(body.status, 'saved'),
+      notes: or(body.notes, null),
+      appliedAt: or(body.appliedAt, null),
+      followUpAt: or(body.followUpAt, null),
+      tags: or(body.tags, []),
+      portfolioId: or(mockDb.portfolio?.id, 1),
+      statusChangedAt: now,
+      createdAt: now,
+      jobId: body.jobId,
+    };
+    mockDb.applications.push(app);
+    eventsForApp(app.id);
+    pushAppEvent(app.id, 'created', { status: app.status });
     return HttpResponse.json(app, { status: 201 });
   }),
 

@@ -1,71 +1,89 @@
+import type { ApplicationEventKind } from '../services/types/application';
 import type {
   ApplyRun,
   ApplyRunReview,
   ProposedAnswer,
 } from '../services/types/applyRun';
-import { markApplyRunSubmitted } from './mockApplyDrain';
+import { markApplyRunSubmitted, replaceApplyRun } from './mockApplyDrain';
 import { approveApplyRun, editApplyRun } from './mockApplyReview';
 import { conflictJson } from './mockShared';
 import { mockDb, pushAppEvent } from './mockState';
 
-function markSubmittedForReview(
+function transitionApplyRun(
   run: ApplyRun,
-  now: string,
+  allowed: readonly ApplyRun['status'][],
+  message: string,
+  patch: Partial<ApplyRun>,
+  event?: { kind: ApplicationEventKind; payload?: Record<string, unknown> },
 ): ApplyRun | Response {
-  // Backend accepts manual submit from `approved` and `filled` (ADR 0032).
-  if (run.status !== 'approved' && run.status !== 'filled') {
-    return conflictJson('invalid_transition', 'Run is not approved');
+  if (!allowed.includes(run.status)) {
+    return conflictJson('invalid_transition', message);
   }
-  return markApplyRunSubmitted(run, now);
+  if (event !== undefined) {
+    pushAppEvent(run.applicationId, event.kind, {
+      run_id: run.id,
+      ...event.payload,
+    });
+  }
+  return { ...run, ...patch, updatedAt: new Date().toISOString() };
 }
 
 /** Mirrors the backend `fill_with_extension` review action. */
-function requestExtensionFill(run: ApplyRun, now: string): ApplyRun | Response {
-  if (run.status !== 'ready_for_review') {
-    return conflictJson('invalid_transition', 'Run is not ready for review');
-  }
-  pushAppEvent(run.applicationId, 'apply_fill_requested', { run_id: run.id });
-  return { ...run, status: 'awaiting_fill', updatedAt: now };
+function requestExtensionFill(run: ApplyRun): ApplyRun | Response {
+  return transitionApplyRun(
+    run,
+    ['ready_for_review'],
+    'Run is not ready for review',
+    { status: 'awaiting_fill' },
+    { kind: 'apply_fill_requested' },
+  );
 }
 
-function rejectApplyRun(run: ApplyRun, now: string): ApplyRun | Response {
-  if (run.status !== 'ready_for_review' && run.status !== 'needs_human') {
-    return conflictJson('invalid_transition', 'Run cannot be rejected');
-  }
-  pushAppEvent(run.applicationId, 'apply_rejected', { run_id: run.id });
-  return { ...run, status: 'skipped', updatedAt: now };
+function rejectApplyRun(run: ApplyRun): ApplyRun | Response {
+  return transitionApplyRun(
+    run,
+    ['ready_for_review', 'needs_human'],
+    'Run cannot be rejected',
+    { status: 'skipped' },
+    { kind: 'apply_rejected' },
+  );
 }
 
-function retryApplyRun(run: ApplyRun, now: string): ApplyRun | Response {
-  if (run.status !== 'failed' && run.status !== 'needs_human') {
-    return conflictJson('invalid_transition', 'Run cannot be retried');
-  }
-  return { ...run, status: 'queued', error: null, updatedAt: now };
+function retryApplyRun(run: ApplyRun): ApplyRun | Response {
+  return transitionApplyRun(
+    run,
+    ['failed', 'needs_human'],
+    'Run cannot be retried',
+    { status: 'queued', error: null },
+  );
 }
 
-function rejectOrRetryRun(
-  run: ApplyRun,
-  body: ApplyRunReview,
-  now: string,
-): ApplyRun | Response | undefined {
-  if (body.action === 'reject') return rejectApplyRun(run, now);
-  if (body.action === 'retry') return retryApplyRun(run, now);
-  return undefined;
+// Backend accepts manual submit from `approved` and `filled` (ADR 0032).
+function markSubmittedForReview(run: ApplyRun): ApplyRun | Response {
+  if (run.status !== 'approved' && run.status !== 'filled') {
+    return conflictJson('invalid_transition', 'Run is not approved');
+  }
+  return markApplyRunSubmitted(run, new Date().toISOString());
 }
 
 function nextRunForReview(
   run: ApplyRun,
   body: ApplyRunReview,
-  now: string,
 ): ApplyRun | Response {
-  if (body.action === 'approve') return approveApplyRun(run, now);
-  if (body.action === 'fill_with_extension') {
-    return requestExtensionFill(run, now);
+  switch (body.action) {
+    case 'approve':
+      return approveApplyRun(run, new Date().toISOString());
+    case 'fill_with_extension':
+      return requestExtensionFill(run);
+    case 'mark_submitted':
+      return markSubmittedForReview(run);
+    case 'reject':
+      return rejectApplyRun(run);
+    case 'retry':
+      return retryApplyRun(run);
+    default:
+      return editApplyRun(run, body.answers, new Date().toISOString());
   }
-  if (body.action === 'mark_submitted') return markSubmittedForReview(run, now);
-  const terminal = rejectOrRetryRun(run, body, now);
-  if (terminal !== undefined) return terminal;
-  return editApplyRun(run, body.answers, now);
 }
 
 const REDRAFT_TEXTS = [
@@ -81,18 +99,14 @@ function isRedraftableRun(run: ApplyRun): boolean {
   );
 }
 
-function redraftText(): string {
-  mockDb.redraftSeq += 1;
-  return (
-    REDRAFT_TEXTS[mockDb.redraftSeq % REDRAFT_TEXTS.length] ??
-    REDRAFT_TEXTS[0] ??
-    ''
-  );
-}
-
 function redraftAnswer(answer: ProposedAnswer): ProposedAnswer {
   if (answer.source !== 'ai') return answer;
-  return { ...answer, value: redraftText(), confidence: 0.6 };
+  mockDb.redraftSeq += 1;
+  const value =
+    REDRAFT_TEXTS[mockDb.redraftSeq % REDRAFT_TEXTS.length] ??
+    REDRAFT_TEXTS[0] ??
+    '';
+  return { ...answer, value, confidence: 0.6 };
 }
 
 export function redraftApplyRun(
@@ -118,8 +132,8 @@ export function applyRunReview(
   run: ApplyRun,
   body: ApplyRunReview,
 ): ApplyRun | Response {
-  const next = nextRunForReview(run, body, new Date().toISOString());
+  const next = nextRunForReview(run, body);
   if (next instanceof Response) return next;
-  mockDb.applyRuns = mockDb.applyRuns.map((r) => (r.id === run.id ? next : r));
+  replaceApplyRun(next);
   return next;
 }

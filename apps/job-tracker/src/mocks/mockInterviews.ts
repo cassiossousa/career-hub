@@ -8,26 +8,6 @@ import { findApplication } from './mockApplications';
 import { notFoundJson, or, pageOf } from './mockShared';
 import { mockDb } from './mockState';
 
-function buildInterview(
-  body: InterviewCreate,
-  applicationId: number,
-  now: string,
-): Interview {
-  return {
-    id: mockDb.nextInterviewId++,
-    applicationId,
-    mode: or(body.mode, 'video'),
-    outcome: or(body.outcome, 'pending'),
-    scheduledAt: body.scheduledAt,
-    durationMinutes: or(body.durationMinutes, null),
-    roundLabel: or(body.roundLabel, null),
-    location: or(body.location, null),
-    notes: or(body.notes, null),
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
 export const interviewHandlers = [
   http.get('/api/applications/:id/interviews', ({ params, request }) => {
     const app = findApplication(Number(params.id));
@@ -43,7 +23,20 @@ export const interviewHandlers = [
     const app = findApplication(Number(params.id));
     if (app instanceof Response) return app;
     const body = (await request.json()) as InterviewCreate;
-    const interview = buildInterview(body, app.id, new Date().toISOString());
+    const now = new Date().toISOString();
+    const interview: Interview = {
+      id: mockDb.nextInterviewId++,
+      applicationId: app.id,
+      mode: or(body.mode, 'video'),
+      outcome: or(body.outcome, 'pending'),
+      scheduledAt: body.scheduledAt,
+      durationMinutes: or(body.durationMinutes, null),
+      roundLabel: or(body.roundLabel, null),
+      location: or(body.location, null),
+      notes: or(body.notes, null),
+      createdAt: now,
+      updatedAt: now,
+    };
     mockDb.interviews.push(interview);
     return HttpResponse.json(interview, { status: 201 });
   }),

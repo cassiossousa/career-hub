@@ -51,15 +51,6 @@ export function detectApplyProvider(url: string): ApplyRun['provider'] {
 }
 
 /** Simulates the apply worker draining the queue on read (demo mode). */
-function copyArtifactTexts(run: ApplyRun) {
-  for (const name of Object.keys(run.artifacts)) {
-    const canned = mockDb.applyArtifactTexts.get(`1:${name}`);
-    if (canned !== undefined) {
-      mockDb.applyArtifactTexts.set(`${run.id}:${name}`, canned);
-    }
-  }
-}
-
 function inspectApplyRun(
   run: ApplyRun,
   template: ApplyRun,
@@ -77,7 +68,12 @@ function inspectApplyRun(
     result: generic ? { formSource: 'generic' } : null,
     updatedAt: now,
   };
-  copyArtifactTexts(inspected);
+  for (const name of Object.keys(inspected.artifacts)) {
+    const canned = mockDb.applyArtifactTexts.get(`1:${name}`);
+    if (canned !== undefined) {
+      mockDb.applyArtifactTexts.set(`${inspected.id}:${name}`, canned);
+    }
+  }
   return inspected;
 }
 
@@ -120,6 +116,10 @@ export function markApplyRunSubmitted(run: ApplyRun, now: string): ApplyRun {
     result: { ...run.result, submittedBy: 'manual' },
     updatedAt: now,
   };
+}
+
+export function replaceApplyRun(run: ApplyRun) {
+  mockDb.applyRuns = mockDb.applyRuns.map((r) => (r.id === run.id ? run : r));
 }
 
 export function findApplyRun(id: number): ApplyRun | Response {

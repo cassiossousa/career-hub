@@ -1,3 +1,4 @@
+import type { ApplyFormField } from '../../services/types/applyRun';
 import type { Job, JobCreate, SalaryPeriod } from '../../services/types/job';
 
 export const daysAgo = (days: number) =>
@@ -16,6 +17,7 @@ export const PERSON_NAME = 'Cassio Sousa';
 export const PERSON_EMAIL = 'cassio@example.com';
 export const PERSON_PHONE = '+55 71 99999-0000';
 export const CONTENT_TYPE_TEXT_PLAIN = 'text/plain';
+export const YES_NO_OPTIONS = ['Yes', 'No'];
 export const RESUME_SECTION_PERSONAL = 'Personal information';
 export const RESUME_SECTION_PERSONAL_PT = 'Dados pessoais';
 export const RESUME_SECTION_EQUAL_OPPORTUNITY = 'Equal opportunity';
@@ -54,8 +56,61 @@ export function jobSeed(input: JobSeedInput): Job {
   };
 }
 
+type JobRequirement = Job['requirements'][number];
+
+/** One-line requirement fixture for compact job seeds. */
+export const req = (
+  text: string,
+  classification: JobRequirement['classification'],
+  weight: number,
+): JobRequirement => ({ text, classification, weight });
+
+type JobSpecInput = Partial<JobSeedInput> &
+  Pick<
+    JobSeedInput,
+    | 'id'
+    | 'source'
+    | 'title'
+    | 'company'
+    | 'location'
+    | 'area'
+    | 'level'
+    | 'description'
+    | 'postedDays'
+    | 'seenDays'
+  >;
+
+/** Compact job fixture: uncommon fields default to the most frequent
+ * seed values so each entry only declares what makes it distinct. */
+export function jobSpec(input: JobSpecInput): Job {
+  return jobSeed({
+    externalId: null,
+    url: `https://jobs.example.com/${input.source}/${input.id}`,
+    contractType: 'CLT',
+    remote: true,
+    salaryMin: null,
+    salaryMax: null,
+    currency: 'BRL',
+    requirements: [],
+    filterResult: 'passed',
+    ...input,
+  });
+}
+
 const or = <T>(value: T | null | undefined, fallback: T): T =>
   value ?? fallback;
+
+/** One-line apply-form field fixture for compact apply-run seeds. */
+export function applyField(
+  key: string,
+  kind: ApplyFormField['kind'],
+  label: string,
+  section: string | null,
+  options: string[] = [],
+  required = false,
+): ApplyFormField {
+  return { key, kind, label, options, required, section };
+}
 
 export function toJob(body: JobCreate, id: number): Job {
   const now = new Date().toISOString();

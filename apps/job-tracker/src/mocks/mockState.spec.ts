@@ -1,3 +1,4 @@
+// @regression-guard: eventsForApp caches per-application timelines and pushAppEvent appends incrementing-id events.
 import { eventsForApp, pushAppEvent, resetMockData } from './mockState';
 
 describe('mockState', () => {
@@ -7,37 +8,26 @@ describe('mockState', () => {
 
   describe('eventsForApp', () => {
     it('returns empty array for unknown application', () => {
-      const events = eventsForApp(99999);
-      expect(events).toEqual([]);
+      expect(eventsForApp(99999)).toEqual([]);
     });
 
-    it('returns cached events when available', () => {
-      const firstEvents = eventsForApp(1);
-      const secondEvents = eventsForApp(1);
-      expect(firstEvents).toEqual(secondEvents);
-    });
-
-    it('generates events for known application', () => {
-      const events = eventsForApp(1);
-      expect(Array.isArray(events)).toBe(true);
+    it('returns a stable cached timeline for a known application', () => {
+      const first = eventsForApp(1);
+      expect(first).toEqual(eventsForApp(1));
+      expect(Array.isArray(first)).toBe(true);
     });
   });
 
   describe('pushAppEvent', () => {
-    it('pushes an event to the application timeline', () => {
+    it('pushes an event and assigns incrementing IDs', () => {
       const before = eventsForApp(1).length;
       pushAppEvent(1, 'status_changed', { status: 'applied' });
-      const after = eventsForApp(1).length;
-      expect(after).toBe(before + 1);
-    });
-
-    it('assigns incrementing event IDs', () => {
       pushAppEvent(1, 'note_added', { text: 'Test' });
-      pushAppEvent(1, 'note_added', { text: 'Test 2' });
       const events = eventsForApp(1);
-      const lastEvent = events[events.length - 1];
-      const secondLastEvent = events[events.length - 2];
-      expect(lastEvent?.id).toBeGreaterThan(secondLastEvent?.id ?? -1);
+      expect(events).toHaveLength(before + 2);
+      expect(events[events.length - 1]?.id).toBeGreaterThan(
+        events[events.length - 2]?.id ?? -1,
+      );
     });
   });
 });

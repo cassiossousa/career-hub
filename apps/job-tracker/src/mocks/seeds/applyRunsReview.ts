@@ -1,11 +1,18 @@
 import type { ApplyRun } from '../../services/types/applyRun';
 import {
+  applyField,
   CONTENT_TYPE_TEXT_PLAIN,
   daysAgo,
   PERSON_EMAIL,
   PERSON_PHONE,
   RESUME_SECTION_PERSONAL,
+  YES_NO_OPTIONS,
 } from './seedShared';
+
+const PERSONAL = RESUME_SECTION_PERSONAL;
+const ELIGIBILITY = 'Eligibility';
+const ATTACHMENTS = 'Attachments';
+const LINKS = 'Links';
 
 export const seedApplyRunsReview: ApplyRun[] = [
   {
@@ -16,86 +23,35 @@ export const seedApplyRunsReview: ApplyRun[] = [
     provider: 'greenhouse',
     attempt: 1,
     formFields: [
-      {
-        key: 'first_name',
-        kind: 'text',
-        label: 'First name',
-        options: [],
-        required: true,
-        section: RESUME_SECTION_PERSONAL,
-      },
-      {
-        key: 'last_name',
-        kind: 'text',
-        label: 'Last name',
-        options: [],
-        required: true,
-        section: RESUME_SECTION_PERSONAL,
-      },
-      {
-        key: 'email',
-        kind: 'text',
-        label: 'Email',
-        options: [],
-        required: true,
-        section: RESUME_SECTION_PERSONAL,
-      },
-      {
-        key: 'phone',
-        kind: 'text',
-        label: 'Phone',
-        options: [],
-        required: false,
-        section: RESUME_SECTION_PERSONAL,
-      },
-      {
-        key: 'work_authorization',
-        kind: 'select',
-        label: 'Are you authorized to work in Brazil?',
-        options: ['Yes', 'No'],
-        required: true,
-        section: 'Eligibility',
-      },
-      {
-        key: 'requires_sponsorship',
-        kind: 'select',
-        label: 'Will you now or in the future require sponsorship?',
-        options: ['Yes', 'No'],
-        required: true,
-        section: 'Eligibility',
-      },
-      {
-        key: 'resume',
-        kind: 'file',
-        label: 'Resume/CV',
-        options: [],
-        required: true,
-        section: 'Attachments',
-      },
-      {
-        key: 'cover_letter',
-        kind: 'file',
-        label: 'Cover letter',
-        options: [],
-        required: false,
-        section: 'Attachments',
-      },
-      {
-        key: 'linkedin_url',
-        kind: 'text',
-        label: 'LinkedIn profile URL',
-        options: [],
-        required: false,
-        section: 'Links',
-      },
-      {
-        key: 'motivation',
-        kind: 'textarea',
-        label: 'Why do you want to work at Waymark?',
-        options: [],
-        required: false,
-        section: null,
-      },
+      applyField('first_name', 'text', 'First name', PERSONAL, [], true),
+      applyField('last_name', 'text', 'Last name', PERSONAL, [], true),
+      applyField('email', 'text', 'Email', PERSONAL, [], true),
+      applyField('phone', 'text', 'Phone', PERSONAL),
+      applyField(
+        'work_authorization',
+        'select',
+        'Are you authorized to work in Brazil?',
+        ELIGIBILITY,
+        YES_NO_OPTIONS,
+        true,
+      ),
+      applyField(
+        'requires_sponsorship',
+        'select',
+        'Will you now or in the future require sponsorship?',
+        ELIGIBILITY,
+        YES_NO_OPTIONS,
+        true,
+      ),
+      applyField('resume', 'file', 'Resume/CV', ATTACHMENTS, [], true),
+      applyField('cover_letter', 'file', 'Cover letter', ATTACHMENTS),
+      applyField('linkedin_url', 'text', 'LinkedIn profile URL', LINKS),
+      applyField(
+        'motivation',
+        'textarea',
+        'Why do you want to work at Waymark?',
+        null,
+      ),
     ],
     proposedAnswers: {
       first_name: { value: 'Cassio', source: 'resume', confidence: 0.9 },
@@ -156,14 +112,7 @@ export const seedApplyRunsReview: ApplyRun[] = [
     provider: 'unknown',
     attempt: 2,
     formFields: [
-      {
-        key: 'captcha',
-        kind: 'unknown',
-        label: 'Security check',
-        options: [],
-        required: true,
-        section: null,
-      },
+      applyField('captcha', 'unknown', 'Security check', null, [], true),
     ],
     proposedAnswers: {},
     artifacts: {},

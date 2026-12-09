@@ -17,8 +17,6 @@ export const genericApplyTemplate: Pick<
   formFields: genericApplyFormFields,
   proposedAnswers: {
     full_name: { value: PERSON_NAME, source: 'resume', confidence: 0.9 },
-    first_name: { value: 'Cassio', source: 'resume', confidence: 0.9 },
-    last_name: { value: 'Sousa', source: 'resume', confidence: 0.9 },
     email: { value: PERSON_EMAIL, source: 'fact', confidence: 0.8 },
     phone: { value: PERSON_PHONE, source: 'fact', confidence: 0.8 },
     location: { value: 'Salvador, Brazil', source: 'resume', confidence: 0.9 },
@@ -27,12 +25,6 @@ export const genericApplyTemplate: Pick<
       source: 'resume',
       confidence: 0.9,
     },
-    github: {
-      value: 'https://github.com/cassiosousa',
-      source: 'resume',
-      confidence: 0.9,
-    },
-    website: { value: 'https://cassio.dev', source: 'resume', confidence: 0.9 },
     work_authorization: { value: 'Yes', source: 'fact', confidence: 0.9 },
     sponsorship: { value: 'No', source: 'fact', confidence: 0.9 },
     salary_expectation: {

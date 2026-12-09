@@ -13,21 +13,17 @@ import {
   conflictJson,
   skillGroupNotFoundJson,
   unknownSkillGroupJson,
+  validationErrorJson,
 } from './mockShared';
 import { mockDb } from './mockState';
+
+const skillCountFor = (name: string) =>
+  mockDb.skills.filter((s) => s.group === name).length;
 
 const resolveSkillGroupName = (raw: string): string | Response => {
   const name = normalizeSkillGroupName(raw);
   if (!isValidSkillGroupName(name)) {
-    return HttpResponse.json(
-      {
-        error: {
-          code: 'validation_error',
-          message: 'group name must be a lowercase slug',
-        },
-      },
-      { status: 422 },
-    );
+    return validationErrorJson('group name must be a lowercase slug');
   }
   if (mockDb.skillGroups.some((g) => g.name === name)) {
     return conflictJson('conflict', `skill group '${name}' already exists`);
@@ -52,7 +48,7 @@ export const skillGroupHandlers = [
     return HttpResponse.json({
       groups: mockDb.skillGroups.map((group) => ({
         ...group,
-        skillCount: mockDb.skills.filter((s) => s.group === group.name).length,
+        skillCount: skillCountFor(group.name),
       })),
     });
   }),
@@ -96,7 +92,7 @@ export const skillGroupHandlers = [
     if (labelEntry) labelEntry.group = name;
     return HttpResponse.json({
       ...group,
-      skillCount: mockDb.skills.filter((s) => s.group === name).length,
+      skillCount: skillCountFor(name),
     });
   }),
 

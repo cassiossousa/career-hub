@@ -1,68 +1,41 @@
 import type { Job } from '../services/types/job';
 import { MATCH_ALGORITHMS, type MatchResult } from '../services/types/match';
-import type {
-  ExperienceBullet,
-  ExperienceEntry,
-  PortfolioContent,
-} from '../services/types/portfolio';
+import type { PortfolioContent } from '../services/types/portfolio';
 import type { ResumeDocument } from '../services/types/resume';
 
 export type SearchableDoc = PortfolioContent | ResumeDocument;
 
-function basicsSearchParts(content: SearchableDoc): string[] {
+function docSearchText(content: SearchableDoc): string {
   const basics = content.basics;
-  return [
+  const parts = [
     basics.fullName,
     content.summary ?? '',
     basics.headline ?? '',
     basics.subtitle ?? '',
     ...(basics.links ?? []).map((link) => link.url),
-  ];
-}
-
-function skillGroupSearchParts(content: SearchableDoc): string[] {
-  const parts: string[] = [];
-  for (const group of content.skillGroups ?? []) {
-    parts.push(group.category, ...(group.items ?? []));
-  }
-  return parts;
-}
-
-function bulletSearchParts(bullet: ExperienceBullet): string[] {
-  return [bullet.text, ...(bullet.skills ?? [])];
-}
-
-function experienceEntryParts(exp: ExperienceEntry): string[] {
-  const parts = [exp.company, exp.role, exp.location ?? ''];
-  for (const bullet of exp.bullets ?? []) {
-    parts.push(...bulletSearchParts(bullet));
-  }
-  return parts;
-}
-
-function experienceSearchParts(content: SearchableDoc): string[] {
-  return (content.experience ?? []).flatMap(experienceEntryParts);
-}
-
-function projectSearchParts(content: SearchableDoc): string[] {
-  const parts: string[] = [];
-  for (const project of content.projects ?? []) {
-    parts.push(project.title, project.summary, ...(project.technologies ?? []));
-  }
-  return parts;
-}
-
-function docSearchText(content: SearchableDoc): string {
-  const parts = [
-    ...basicsSearchParts(content),
-    ...skillGroupSearchParts(content),
-    ...experienceSearchParts(content),
-    ...projectSearchParts(content),
+    ...(content.skillGroups ?? []).flatMap((group) => [
+      group.category,
+      ...(group.items ?? []),
+    ]),
+    ...(content.experience ?? []).flatMap((exp) => [
+      exp.company,
+      exp.role,
+      exp.location ?? '',
+      ...(exp.bullets ?? []).flatMap((bullet) => [
+        bullet.text,
+        ...(bullet.skills ?? []),
+      ]),
+    ]),
+    ...(content.projects ?? []).flatMap((project) => [
+      project.title,
+      project.summary,
+      ...(project.technologies ?? []),
+    ]),
   ];
   return parts.join(' ').toLowerCase();
 }
 
-function requirementTokens(text: string): string[] {
+export function requirementTokens(text: string): string[] {
   return text
     .toLowerCase()
     .split(/[^a-z0-9+#.]+/)

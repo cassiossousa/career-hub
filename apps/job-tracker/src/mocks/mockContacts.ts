@@ -8,21 +8,6 @@ import { findApplication } from './mockApplications';
 import { conflictJson, notFoundJson, or, pageOf } from './mockShared';
 import { mockDb } from './mockState';
 
-function buildContact(body: ContactCreate, now: string): Contact {
-  return {
-    id: mockDb.nextContactId++,
-    name: body.name,
-    email: or(body.email, null),
-    phone: or(body.phone, null),
-    linkedinUrl: or(body.linkedinUrl, null),
-    company: or(body.company, null),
-    role: or(body.role, null),
-    notes: or(body.notes, null),
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
 export const contactHandlers = [
   http.get('/api/contacts', ({ request }) => {
     const { items, total } = pageOf(
@@ -34,7 +19,19 @@ export const contactHandlers = [
 
   http.post('/api/contacts', async ({ request }) => {
     const body = (await request.json()) as ContactCreate;
-    const contact = buildContact(body, new Date().toISOString());
+    const now = new Date().toISOString();
+    const contact: Contact = {
+      id: mockDb.nextContactId++,
+      name: body.name,
+      email: or(body.email, null),
+      phone: or(body.phone, null),
+      linkedinUrl: or(body.linkedinUrl, null),
+      company: or(body.company, null),
+      role: or(body.role, null),
+      notes: or(body.notes, null),
+      createdAt: now,
+      updatedAt: now,
+    };
     mockDb.contacts.push(contact);
     return HttpResponse.json(contact, { status: 201 });
   }),

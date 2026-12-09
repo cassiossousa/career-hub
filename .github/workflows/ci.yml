@@ -66,8 +66,9 @@ jobs:
       matrix:
         include:
           # job-tracker's core is ~100 files / thousands of mutants - one job
-          # took ~3h, so it runs as 4 parallel shards. Other workspaces fit
-          # in a single run (shard 1/1 = unsharded).
+          # took ~3h, so it runs as 4 parallel shards. Other workspaces omit
+          # `shard` entirely so their required check names stay unchanged;
+          # the step defaults them to 1/1 (unsharded).
           - workspace: job-tracker
             dir: apps/job-tracker
             shard: 1/4
@@ -82,13 +83,10 @@ jobs:
             shard: 4/4
           - workspace: professional-portfolio
             dir: apps/professional-portfolio
-            shard: 1/1
           - workspace: almost-apply
             dir: apps/almost-apply
-            shard: 1/1
           - workspace: '@career-hub/ui'
             dir: packages/ui
-            shard: 1/1
 
     steps:
       - uses: actions/checkout@v7
@@ -104,15 +102,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ matrix.dir }}/reports/stryker-incremental.json
-          key: mutation-${{ matrix.workspace }}-${{ matrix.shard }}-${{ github.sha }}
+          key: mutation-${{ matrix.workspace }}-${{ matrix.shard || 'na' }}-${{ github.sha }}
           restore-keys: |
-            mutation-${{ matrix.workspace }}-${{ matrix.shard }}-
+            mutation-${{ matrix.workspace }}-${{ matrix.shard || 'na' }}-
 
       - run: npm ci
       - name: Run incremental mutation tests
-        run: npm run check-mutation-diff --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard }}
+        run: npm run check-mutation-diff --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard || '1/1' }}
       - name: Run core mutation tests
-        run: npm run check-mutation-core --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard }}
+        run: npm run check-mutation-core --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard || '1/1' }}
 
   workspace-install:
     runs-on: ubuntu-latest

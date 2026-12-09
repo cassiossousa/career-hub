@@ -1,0 +1,75 @@
+---
+hill: component-reuse
+area: repo-wide shared UI primitives (packages/ui + all apps)
+last-measured: b68192d @ 2026-12-09
+---
+
+# Component reuse / net-negative LOC
+
+Registered for the shared-component reuse epic (plan:
+devin plan `plan-d7bd8a150d942b4f`). Two coupled metrics: total hand-written
+JS/TS/MJS lines must go DOWN, and consumption of `@career-hub/ui/components`
+must go UP. Extraction alone is LOC-neutral; the negative delta comes from
+collapsing duplicate implementations, never from moving code.
+
+## Baseline (2026-12-09)
+
+- **77,802 lines** across 818 tracked `.ts`/`.tsx`/`.mjs` files under
+  `apps/`, `packages/`, `scripts/`, `orchestrators/`, `config/` — excludes
+  `generated/`, `portfolio.snapshot.*`, `.stryker-tmp`, `coverage/`,
+  `node_modules` (all gitignored or generated anyway; the filter is
+  belt-and-suspenders).
+- **19 files** import `@career-hub/ui/components` (42 import any
+  `@career-hub/ui` subpath).
+- jscpd at gate threshold (5 lines/40 tokens): 0 clones. At loose
+  threshold (3/20): ~15k duplicated lines, of which ~4-6k is real
+  non-spec/non-locale/non-generated overlap → ~600-1,200 recoverable.
+
+## Fitness command
+
+```bash
+# global LOC (the metric that must decrease):
+git ls-files -z | grep -zE '\.(ts|tsx|mjs)$' | grep -zvE 'generated|\.stryker-tmp|coverage/|node_modules|portfolio\.snapshot' \
+  | tr '\0' '\n' | grep -E '^(apps|packages|scripts|orchestrators|config)/' \
+  | xargs wc -l | awk '/total$/{s+=$1} END{print s}'
+# NOTE: xargs batches wc -l on Windows - sum ALL "total" lines with awk,
+# never `tail -1` (that reports only the last batch).
+
+# ui component adoption (the metric that must increase):
+git ls-files "apps/*.ts" "apps/*.tsx" "packages/*.ts" "packages/*.tsx" \
+  | xargs grep -l "@career-hub/ui/components" | wc -l
+```
+
+## Target
+
+- Global LOC **strictly decreases** across the epic (realistic: −500 to
+  −1,200). Per-chunk budgets in the plan require deleted−added ≤ 0.
+- `@career-hub/ui/components` import sites **increase** (realistic: +10-25).
+- Both move the right direction every landed chunk; a chunk that raises
+  LOC is reverted or descoped, not absorbed.
+
+## Integrity rules
+
+- **Never delete or hollow out specs to hit LOC.** Test files count in the
+  metric; dedup must preserve real behavioral assertions (test-falsification
+  skill). Moving a spec with its component is LOC-neutral and fine.
+- **Never weaken gates for LOC.** No jscpd threshold changes, no coverage
+  floor reductions, no `// eslint-disable`, no `@ts-ignore`, no dead-code
+  gate config edits.
+- **Extraction is not the win.** A chunk that only moves code
+  app→packages/ui without collapsing a second implementation does not
+  count toward the LOC target (it may still land as foundation, but the
+  hill only credits net-negative chunks).
+- i18n locale files (en/pt-BR parallel dictionaries) are NOT dedup
+  candidates — translations must stay structurally parallel.
+- Generated files (`services/api/generated/**`, snapshots) are exempt.
+
+## Environment
+
+Local. No browsers, Docker, or sibling repo needed.
+
+## Loop log
+
+| Date       | HEAD   | Metric before→after                       | Change                           | Outcome  |
+| ---------- | ------ | ----------------------------------------- | -------------------------------- | -------- |
+| 2026-12-09 | (base) | 77,802 LOC / 19 ui-component import sites | baseline recorded for reuse epic | measured |

@@ -6,4 +6,4 @@ name: career-hub-codeql
 # js/unused-loop-iteration-variable) are the dead-code signal CodeQL adds
 # on top of knip/ESLint - findings are triaged as prune candidates.
 queries:
-  - security-and-quality
+  - uses: security-and-quality

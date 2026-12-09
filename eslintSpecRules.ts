@@ -3,11 +3,7 @@
 // the config array there.
 import jest from 'eslint-plugin-jest';
 import testingLibrary from 'eslint-plugin-testing-library';
-import {
-  BANNED_FIELD_WRAPPER_SELECTOR,
-  GRABBAG_IMPORT_SELECTOR,
-  STORAGE_MESSAGE,
-} from './eslintShared';
+import { BANNED_FIELD_WRAPPER_SELECTOR, STORAGE_MESSAGE } from './eslintShared';
 
 // jest/no-disabled-tests intentionally allows *.todo; ban it here so
 // skip/todo/fixme coverage stays uniform across Jest, Playwright, and
@@ -35,7 +31,6 @@ const TEST_SYNTAX_BANS = [
     message: PATTERN_BAN_MESSAGE,
   },
   BANNED_FIELD_WRAPPER_SELECTOR,
-  GRABBAG_IMPORT_SELECTOR,
   {
     // Default exports are banned repo-wide (named-export-only style).
     selector: 'ExportDefaultDeclaration',

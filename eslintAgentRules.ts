@@ -13,6 +13,7 @@
 import {
   APP_SOURCE_FILES,
   BANNED_FIELD_WRAPPER_SELECTOR,
+  GRABBAG_IMPORT_SELECTOR,
   STORAGE_MESSAGE,
 } from './eslintShared';
 
@@ -175,6 +176,7 @@ export const agentRules = [
           message: STORAGE_MESSAGE,
         },
         BANNED_FIELD_WRAPPER_SELECTOR,
+        GRABBAG_IMPORT_SELECTOR,
         {
           // Design tokens only - raw hex colors bypass the MUI theme.
           selector:

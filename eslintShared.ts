@@ -17,6 +17,19 @@ export const APP_SOURCE_FILES = [
   'packages/*/**/*.{ts,tsx}',
 ];
 
+// Grab-bag module dirs/files are banned (AGENTS.md "NO Grab-Bag Modules"):
+// name modules after their domain, not their role. Matches repo-internal
+// import/re-export sources (relative, `@/` alias, `@career-hub/*`) with a
+// utils/helpers/lib/common/shared path segment; package subpaths like
+// `pkg/lib/x` are out of scope - we do not own their layout. `testkit` is
+// the one sanctioned shared-test layer and is unaffected.
+export const GRABBAG_IMPORT_SELECTOR = {
+  selector:
+    ':matches(ImportDeclaration, ExportAllDeclaration, ExportNamedDeclaration, ImportExpression)[source.value=/^(\\.{1,2}\\/|@\\/|@career-hub\\/)([^\\/]*\\/)*?(utils?|helpers?|lib|common|shared)(\\/|$)/]',
+  message:
+    'Grab-bag module paths (utils/helpers/lib/common/shared) are banned - name the module after its domain instead.',
+};
+
 // Rule overrides for names and contracts this repo does not own: Playwright
 // resolves snapshots by spec+platform suffix, Devin reads
 // .devin/hooks.v1.json by name, .agents/hills/ files are date/loop-numbered

@@ -20,7 +20,11 @@ jest.mock('../../api/settings', () => ({
 import { act } from 'react';
 import { browser } from 'wxt/browser';
 import { getSettings } from '../../api/settings';
-import { makeApplyRun, renderAndFlush } from '../../testkit/specHelpers';
+import {
+  buttonByText,
+  makeApplyRun,
+  renderAndFlush,
+} from '../../testkit/specHelpers';
 import { App } from './PopupApp';
 
 const sendMessage = browser.runtime.sendMessage as jest.Mock;
@@ -81,9 +85,7 @@ describe('PopupApp', () => {
       .spyOn(window, 'close')
       .mockImplementation(() => undefined);
     const { container, unmount } = await renderApp();
-    const claim = [...container.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Start fill',
-    );
+    const claim = buttonByText(container, 'Start fill');
     expect(claim).toBeDefined();
     await act(async () => {
       claim?.dispatchEvent(new MouseEvent('click', { bubbles: true }));

@@ -13,6 +13,7 @@ import { act } from 'react';
 import {
   renderAndFlush,
   renderIntoDom,
+  setNativeInputValue,
   siteEntryFor,
 } from '../../testkit/specHelpers';
 import { BoundarySettings } from './BoundarySettings';
@@ -47,17 +48,6 @@ function stateFor(
 function click(el: Element | null): void {
   if (!el) throw new Error('expected element');
   el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-}
-
-function typeInto(input: HTMLInputElement, value: string): void {
-  const setter = Object.getOwnPropertyDescriptor(
-    HTMLInputElement.prototype,
-    'value',
-  )?.set?.bind(input);
-  act(() => {
-    setter?.(value);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
 }
 
 beforeEach(() => {
@@ -100,12 +90,12 @@ describe('BoundarySettings', () => {
       '[data-agent-id="boundary-selector-solides"] input',
     );
     if (!input) throw new Error('expected selector input');
-    typeInto(input, '#send-app');
+    setNativeInputValue(input, '#send-app');
     const pattern = container.querySelector<HTMLInputElement>(
       '[data-agent-id="boundary-pattern-solides"] input',
     );
     if (!pattern) throw new Error('expected pattern input');
-    typeInto(pattern, 'submit|enviar');
+    setNativeInputValue(pattern, 'submit|enviar');
 
     await act(async () => {
       click(container.querySelector('[data-agent-id="boundary-save-solides"]'));

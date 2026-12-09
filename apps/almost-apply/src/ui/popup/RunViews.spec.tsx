@@ -16,7 +16,11 @@ jest.mock('wxt/browser', () => ({
 
 import { act } from 'react';
 import type { ApplyRun } from '../../api/types';
-import { makeApplyRun, renderIntoDom } from '../../testkit/specHelpers';
+import {
+  buttonByText,
+  makeApplyRun,
+  renderIntoDom,
+} from '../../testkit/specHelpers';
 import { LoadingScreen, RunsView, SetupPrompt } from './RunViews';
 
 afterEach(() => {
@@ -53,11 +57,7 @@ describe('SetupPrompt', () => {
     const { container, unmount } = renderIntoDom(<SetupPrompt />);
     expect(container.textContent).toContain('Almost Apply');
     expect(container.textContent).toContain('Connect to your job tracker');
-    expect(
-      [...container.querySelectorAll('button')].some(
-        (b) => b.textContent === 'Open settings',
-      ),
-    ).toBe(true);
+    expect(buttonByText(container, 'Open settings')).toBeDefined();
     unmount();
   });
 });
@@ -77,9 +77,7 @@ describe('RunsView', () => {
     });
     expect(container.textContent).toContain('awaiting_fill');
     expect(container.textContent).toContain('#5 | solides');
-    const claim = [...container.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Start fill',
-    );
+    const claim = buttonByText(container, 'Start fill');
     expect(claim).toBeDefined();
     act(() => {
       claim?.dispatchEvent(new MouseEvent('click', { bubbles: true }));

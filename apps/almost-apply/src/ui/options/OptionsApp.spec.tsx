@@ -18,7 +18,11 @@ jest.mock('./boundaryOptions', () => ({
 
 import { act } from 'react';
 import { getSettings } from '../../api/settings';
-import { renderAndFlush } from '../../testkit/specHelpers';
+import {
+  buttonByText,
+  renderAndFlush,
+  setNativeInputValue,
+} from '../../testkit/specHelpers';
 import { App } from './OptionsApp';
 import { saveSettingsFlow, testConnectionFlow } from './optionsSaves';
 
@@ -28,21 +32,6 @@ const testFlowMock = testConnectionFlow as jest.Mock;
 
 function renderApp() {
   return renderAndFlush(<App />);
-}
-
-function buttonByText(container: HTMLElement, text: string) {
-  return [...container.querySelectorAll('button')].find(
-    (b) => b.textContent === text,
-  );
-}
-
-function setInputValue(input: Element, value: string) {
-  const setter = Object.getOwnPropertyDescriptor(
-    HTMLInputElement.prototype,
-    'value',
-  )?.set?.bind(input);
-  setter?.(value);
-  input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 afterEach(() => {
@@ -69,8 +58,8 @@ describe('OptionsApp', () => {
     const { container, unmount } = await renderApp();
     const inputs = [...container.querySelectorAll('input')];
     await act(async () => {
-      setInputValue(inputs[0] as Element, 'https://new.example.com');
-      setInputValue(inputs[1] as Element, 'jt_new');
+      setNativeInputValue(inputs[0] as Element, 'https://new.example.com');
+      setNativeInputValue(inputs[1] as Element, 'jt_new');
       await Promise.resolve();
     });
     await act(async () => {

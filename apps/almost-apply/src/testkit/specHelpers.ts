@@ -225,3 +225,25 @@ export async function renderAndFlush(element: ReactElement): Promise<Rendered> {
   });
   return rendered;
 }
+
+/** Find a <button> by exact textContent inside a rendered container. */
+export function buttonByText(
+  container: HTMLElement,
+  text: string,
+): HTMLButtonElement | undefined {
+  return [...container.querySelectorAll('button')].find(
+    (b) => b.textContent === text,
+  );
+}
+
+/** Set a controlled input's value through the native setter + input event. */
+export function setNativeInputValue(input: Element, value: string): void {
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    'value',
+  )?.set;
+  act(() => {
+    setter?.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}

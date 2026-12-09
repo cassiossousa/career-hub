@@ -1,6 +1,7 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
+import { DEFER_INVALIDATION } from '../../services/api/apiFetch';
 import {
   SKILL_GROUP_LABELS_QUERY_KEY,
   SKILL_GROUPS_QUERY_KEY,
@@ -35,9 +36,6 @@ import {
   runSkillSave,
   savedIfUnchanged,
 } from './saveFlow';
-
-// Batch saves invalidate the skills queries once, after every mutation settles.
-const DEFER_INVALIDATION = { onSuccess: () => undefined } as const;
 
 interface GroupsFormProps {
   groups: SkillGroupDefinition[];

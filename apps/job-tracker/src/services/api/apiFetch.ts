@@ -100,6 +100,13 @@ export function useApiMutation<TData, TVars>(
   });
 }
 
+/**
+ * Mutation option for batched saves: replaces the invalidation callback so
+ * per-mutation cache refreshes are suppressed (the caller invalidates once
+ * after every mutation settles).
+ */
+export const DEFER_INVALIDATION = { onSuccess: () => undefined } as const;
+
 export const ALL_PAGES_SIZE = 200;
 
 /**

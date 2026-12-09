@@ -1,6 +1,7 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
+import { DEFER_INVALIDATION } from '../../services/api/apiFetch';
 import {
   SKILLS_QUERY_KEY,
   useCreateSkill,
@@ -32,9 +33,6 @@ import {
   runSkillSave,
   savedIfUnchanged,
 } from './saveFlow';
-
-// Batch saves invalidate the skills query once, after every mutation settles.
-const DEFER_INVALIDATION = { onSuccess: () => undefined } as const;
 
 interface SkillsFormProps {
   skills: Skill[];

@@ -19,7 +19,7 @@ function sleep(ms: number): Promise<void> {
  * Never clicks anything - the submit control stays untouched for the
  * human. `loginBlocker` is the board-specific blocker message.
  */
-export async function runSinglePageFill(
+async function runSinglePageFill(
   active: ActiveFill,
   ctx: DriverContext,
   loginBlocker: string,

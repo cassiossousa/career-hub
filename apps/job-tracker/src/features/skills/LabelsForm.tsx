@@ -4,6 +4,7 @@ import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useDocumentDraft } from '../../app/useDocumentDraft';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
+import { DEFER_INVALIDATION } from '../../services/api/apiFetch';
 import {
   SKILL_GROUP_LABELS_QUERY_KEY,
   SKILLS_QUERY_KEY,
@@ -26,9 +27,6 @@ import type {
 import type { Locale } from '../../types/locale';
 import { LabelsTable } from './LabelsTable';
 import { runSkillSave } from './saveFlow';
-
-// Batch saves invalidate the skills queries once, after every mutation settles.
-const DEFER_INVALIDATION = { onSuccess: () => undefined } as const;
 
 interface LabelsDoc {
   edits: LabelEdits;

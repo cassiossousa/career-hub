@@ -15,6 +15,9 @@ describe('ApplyRunReview', () => {
     expect(
       await screen.findByRole('heading', { name: 'Apply run review' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Application form' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Personal information')).toBeInTheDocument();
     expect(screen.getByText('Eligibility')).toBeInTheDocument();
     expect(screen.getByDisplayValue(DEMO_EMAIL)).toBeInTheDocument();

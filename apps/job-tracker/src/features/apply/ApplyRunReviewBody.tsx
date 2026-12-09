@@ -1,9 +1,11 @@
 import { Stack } from '@mui/material';
+import { useTranslation } from '../../i18n/Provider';
 import { useApplyFillPlan } from '../../services/api/applyRuns';
 import { useJob } from '../../services/api/jobs';
 import type { ApplyRun } from '../../services/types/applyRun';
-import { ApplyAnswersCard } from './ApplyAnswersCard';
 import { ApplyArtifactsCard } from './ApplyArtifactsCard';
+import { ApplyFieldGroups } from './ApplyFieldGroups';
+import { ApplyReviewCard } from './ApplyReviewCard';
 import { ApplyRunActions } from './ApplyRunActions';
 import { ApplyRunOutcome } from './ApplyRunOutcome';
 import {
@@ -54,6 +56,7 @@ function ReviewActionBar({
 }
 
 export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
+  const { messages } = useTranslation();
   const jobQuery = useJob(run.jobId);
   const fillPlanQuery = useApplyFillPlan(run.id);
   const review = useApplyRunReview(run);
@@ -75,16 +78,18 @@ export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
         review={review.reviewMutation}
         redraft={review.redraftMutation}
       />
-      <ApplyAnswersCard
-        run={run}
-        draft={review.draft}
-        disabled={!flags.editable || review.pending}
-        onChange={(key, value) => {
-          review.setDraft((prev) => ({ ...prev, [key]: value }));
-        }}
-        onRedraftField={flags.editable ? review.redraftField : undefined}
-        data-agent-id="apply-answers-card"
-      />
+      <ApplyReviewCard title={messages.apply.review.answersTitle}>
+        <ApplyFieldGroups
+          run={run}
+          draft={review.draft}
+          disabled={!flags.editable || review.pending}
+          onChange={(key, value) => {
+            review.setDraft((prev) => ({ ...prev, [key]: value }));
+          }}
+          onRedraftField={flags.editable ? review.redraftField : undefined}
+          data-agent-id="apply-answers-card"
+        />
+      </ApplyReviewCard>
       <ApplyArtifactsCard runId={run.id} artifactNames={artifactNames} />
       <TailoringCardGate run={run} />
       <ApplyRunOutcome run={run} />

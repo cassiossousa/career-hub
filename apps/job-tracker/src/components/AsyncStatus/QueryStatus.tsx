@@ -43,7 +43,7 @@ export function QueryErrorAlert({
   );
 }
 
-interface QueryLike<T> {
+export interface QueryLike<T> {
   data: T | undefined;
   isLoading: boolean;
   isError: boolean;

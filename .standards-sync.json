@@ -58,8 +58,6 @@
     "scripts/diff-coverage-diff.mjs": "194ab644d072a8f8d6d9d507e9a9569d60db9d54c5f0b225e24e26007d719712",
     "scripts/diff-coverage-fixtures.mjs": "6a53c4faf64f7ec9cf9a7fb601f69ecc3c42b687459c8d3ff27a8fa075daad0b",
     "scripts/gate-config.mjs": "438dab7b83619cf9d743483ee4f68bb9f327104a7860aecdb1b5c8e22772e458",
-    "scripts/guard-hook.mjs": "8e30d9ef55c5ca2e7d0faa18c42a7671f4590af71b2c8c630dc8eaa0cde0c3c0",
-    "scripts/guard-hook.spec.mjs": "f053353d7d957a500bf0aac0811fb7169a48ef74ba99ae94ff4f47dbad452c2b",
     "scripts/logger.mjs": "4fe9159dc1b3670cd3761a9e68bdddd78b9104455ba7175ed344a9c924a460e4",
     "scripts/new-code/allowlist.mjs": "229535fd7ad8992032935f13136a518749ed04ec69ffc877c459e4da7acbf694",
     "scripts/new-code/allowlist.spec.mjs": "76529f307d17e0be6c9fea1ecac71166e903537da78618b2720356752521f521",

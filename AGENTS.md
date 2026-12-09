@@ -24,7 +24,7 @@ npm workspaces monorepo (`apps/*`, `packages/*`). Node >= 22.12 (`.nvmrc` = 24, 
 
 ## Agent skills
 
-**Skills live in exactly one place: `.agents/skills/<name>/SKILL.md`.** All current skills are there; ALL new skills must be created there. No other directory may store skills - `.devin/` holds only Devin tool config (`config.local.json`, `hooks.v1.json`), and no new skills folders may be created anywhere else. Custom subagent profiles live in `.agents/agents/<name>.md` (profile id comes from the `name:` frontmatter).
+**Skills live in exactly one place: `.agents/skills/<name>/SKILL.md`.** All current skills are there; ALL new skills must be created there. No other directory may store skills - `.devin/` holds only Devin tool config (`config.json`, `config.local.json`), and no new skills folders may be created anywhere else. Custom subagent profiles live in `.agents/agents/<name>.md` (profile id comes from the `name:` frontmatter).
 
 **Consult skills at planning start.** Before writing ANY plan or starting ANY task, inventory `.agents/skills/` and load every skill whose description matches the work - at minimum during planning stages, and again before implementing.
 
@@ -49,7 +49,7 @@ The four writing skills, `multi-part-change`, `epic-chunk`, `review-council`, an
 
 ## Agent context
 
-`.agents/context/` is a committed, scout-maintained knowledge base: `index.md` plus per-area files (`monorepo.md`, `portfolio-app.md`, `job-tracker-app.md`, `almost-apply-app.md`, `ui-package.md`, `i18n-package.md`). The index is auto-injected into every session by lifecycle hooks (`.devin/hooks.v1.json`, backed by the global `%APPDATA%/devin` dispatcher → `scripts/context-hook.mjs`) and re-injected after compaction; staleness is flagged per prompt and unsurveyed edits block turn-end once. The same `hooks.v1.json` carries a `PreToolUse` entry to `scripts/guard-hook.mjs` (blocks writes to secret `.env*` files except `*.example`, and destructive/forbidden git ops like force-push-to-main); `.devin/config.json` (committed) holds shared `permissions.deny`/`ask` rules while `.devin/config.local.json` stays gitignored for per-machine grants.
+`.agents/context/` is a committed, scout-maintained knowledge base: `index.md` plus per-area files (`monorepo.md`, `portfolio-app.md`, `job-tracker-app.md`, `almost-apply-app.md`, `ui-package.md`, `i18n-package.md`). Lifecycle hook wiring (`.devin/hooks.v1.json`) was removed, so the index is no longer auto-injected - read `index.md` and the relevant area file at session start instead. `.devin/config.json` (committed) holds shared `permissions.deny`/`ask` rules (secret `.env*` writes, destructive git ops) while `.devin/config.local.json` stays gitignored for per-machine grants.
 
 - Read the relevant area file before editing that area - it captures product purpose, architecture, invariants, and pitfalls that AGENTS.md doesn't.
 - After meaningful changes run `/hub-context-scout` (or let the stop-hook nudge handle it). The `scout` subagent (`.agents/agents/SCOUT.md`) rewrites affected files and bumps `last-reviewed` SHAs; it may only write under `.agents/context/`.

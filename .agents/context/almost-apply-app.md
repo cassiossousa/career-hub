@@ -1,7 +1,7 @@
 ---
 area: almost-apply-app
 paths: apps/almost-apply/
-last-reviewed: 09c78dae0445ce93bd7eceb77fdebc15bcdaa48b
+last-reviewed: 1401d485c154f5e67ed3d96c6924638bd2b634c0
 ---
 
 # apps/almost-apply
@@ -46,3 +46,4 @@ Browser extension (WXT + React + TS, MV3 - Chrome AND Firefox build targets via 
 - `check-file` wants `PascalCase.tsx`/`camelCase.ts` under `src/`; MUI 9 dropped system props (`alignItems`, `justifyContent`, `display`) - use `sx`.
 - Popup width is fixed via `Box sx={{ width: 480 }}` in `PopupApp` (both configured and setup states).
 - The `salary_expectation` canonical slot is resolved server-side by the backend's `SalaryBenchmarkService` (backend ADR 0046): fill-plan values now come pre-resolved as profile fact → job's disclosed salary range → benchmark P50 midpoint, so the extension needs no benchmark logic — it just fills whatever `slot_values` returns. The web app's `ApplySalaryChip` mirrors the same slot detection for its one-click suggestion.
+- Dead-code prune: spec/e2e-facing exports tagged `@public` in boundary, fill actions, fields, and boundaryOptions (authorizePageFill, findNextButton, SUBMIT_LIKE, NEXT_LIKE, FILL_OUTCOMES). PRUNE_RULES violations fixed (collapsible if in fields.ts).

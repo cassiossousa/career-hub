@@ -469,6 +469,7 @@
             "dependsOn": ["build"]
           },
           "check-dead-code",
+          "check-dead-code-production",
           "check-react-bundle-size",
           "check-architecture",
           "check-duplicate-code",

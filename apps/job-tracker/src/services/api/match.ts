@@ -22,48 +22,6 @@ export interface JobMatchParams {
   applicationId?: number | undefined;
 }
 
-export function useJobMatch(
-  jobId: number,
-  params: JobMatchParams = {},
-  options?: Omit<UseQueryOptions<MatchResult>, 'queryKey' | 'queryFn'>,
-) {
-  const algorithm = params.algorithm ?? 'hybrid';
-  const queryParams = new URLSearchParams({ algorithm });
-  if (params.applicationId !== undefined) {
-    queryParams.set('applicationId', String(params.applicationId));
-  }
-
-  return useQuery({
-    queryKey: [MATCH_QUERY_KEY, 'job', jobId, algorithm, params.applicationId],
-    queryFn: async () => {
-      const response = await apiClient.get(
-        `/api/jobs/${jobId}/match?${queryParams.toString()}`,
-      );
-      return matchResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
-}
-
-export function useApplicationMatch(
-  applicationId: number,
-  params: { algorithm?: MatchAlgorithm | undefined } = {},
-  options?: Omit<UseQueryOptions<MatchResult>, 'queryKey' | 'queryFn'>,
-) {
-  const algorithm = params.algorithm ?? 'hybrid';
-
-  return useQuery({
-    queryKey: [MATCH_QUERY_KEY, 'application', applicationId, algorithm],
-    queryFn: async () => {
-      const response = await apiClient.get(
-        `/api/applications/${applicationId}/match?algorithm=${algorithm}`,
-      );
-      return matchResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
-}
-
 export interface RankJobsParams {
   algorithm?: MatchAlgorithm | undefined;
   applicationId?: number | undefined;

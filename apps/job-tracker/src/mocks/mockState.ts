@@ -116,6 +116,7 @@ export const mockDb: MockDb = {
 // across tests. Seeds are JSON-safe - ISO strings, no Dates or Maps.
 const freshSeed = <T>(seed: T): T => JSON.parse(JSON.stringify(seed)) as T;
 
+/** @public - exported for specs/e2e; used internally. */
 export function resetMockData() {
   mockDb.jobs = freshSeed(seedJobs);
   mockDb.applications = freshSeed(seedApplications);

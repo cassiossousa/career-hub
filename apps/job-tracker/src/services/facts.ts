@@ -19,10 +19,12 @@ export interface FactRowDraft {
   isNew: boolean;
 }
 
+/** @public - exported for specs/e2e; used internally. */
 export function normalizeFactKey(key: string): string {
   return key.trim().toLowerCase();
 }
 
+/** @public - exported for specs/e2e; used internally. */
 export function isValidFactKey(key: string): boolean {
   return key.length <= FACT_KEY_MAX_LENGTH && FACT_KEY_PATTERN.test(key);
 }
@@ -91,6 +93,7 @@ export function diffFactRows(
   return { upserts, deletes };
 }
 
+/** @public - exported for specs/e2e; used internally. */
 export const FACT_ROW_ERRORS = [
   'keyRequired',
   'invalidKey',

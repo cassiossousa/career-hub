@@ -13,6 +13,7 @@ export const routePaths = {
   ingestion: '/ingestion',
 } as const;
 
+/** @public - exported for specs/e2e; used internally. */
 export const publicRoutePaths = [
   routePaths.dashboard,
   routePaths.jobs,

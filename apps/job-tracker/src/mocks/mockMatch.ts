@@ -134,17 +134,6 @@ export const matchJobHandlers = [
 ];
 
 export const matchApplicationHandlers = [
-  http.get('/api/applications/:id/match', ({ params, request }) => {
-    const applicationId = Number(params.id);
-    const application = findApplication(applicationId);
-    if (application instanceof Response) return application;
-    const algorithm =
-      new URL(request.url).searchParams.get('algorithm') ?? 'hybrid';
-    const result = matchJobById(application.jobId, algorithm, applicationId);
-    if (result instanceof Response) return result;
-    return HttpResponse.json(result);
-  }),
-
   http.get('/api/applications/:id/tailoring', ({ params }) => {
     const suggestions = tailoringSuggestionsFor(Number(params.id));
     if (suggestions instanceof Response) return suggestions;

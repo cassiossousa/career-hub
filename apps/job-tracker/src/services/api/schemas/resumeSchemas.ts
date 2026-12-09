@@ -47,6 +47,7 @@ const resumeSchema = z.object({
 
 export const resumeResponseSchema = resumeSchema;
 
+/** @public - exported for specs validating the standalone list endpoint. */
 export const resumesResponseSchema = z.object({
   resumes: z.array(resumeSchema),
   total: z.number(),

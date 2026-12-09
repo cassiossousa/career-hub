@@ -1,6 +1,7 @@
 import type { Skill, SkillGroupDefinition } from '../../services/types/skills';
 import { daysAgo, SKILL_REACT_NATIVE } from './seedShared';
 
+/** @public - exported for specs/e2e; used internally. */
 export const SEED_SKILL_GROUP_NAMES = [
   'frontend',
   'backend',

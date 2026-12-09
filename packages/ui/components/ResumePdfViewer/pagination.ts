@@ -6,6 +6,7 @@
  */
 
 /** Gap between top-level blocks on the same page (Stack spacing={3}). */
+/** @public - exported for specs/e2e; used internally. */
 export const PAGE_BLOCK_GAP_PX = 24;
 
 export interface PageUnit {

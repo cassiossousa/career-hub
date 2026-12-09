@@ -38,6 +38,7 @@ interface FilterState {
 
 type PersistedFilterState = z.infer<typeof persistedFilterStateSchema>;
 
+/** @public - exported for specs/e2e; used internally. */
 export const FILTERS_STORAGE_KEY = 'job-tracker-filters';
 
 const loadState = (): Partial<PersistedFilterState> =>

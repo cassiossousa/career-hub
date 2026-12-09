@@ -12,12 +12,7 @@ import type { DomField } from './fields';
 import { setNativeValue } from './nativeValue';
 import { normalize } from './normalize';
 
-export const FILL_OUTCOMES = [
-  'filled',
-  'skipped',
-  'failed',
-  'blocked',
-] as const;
+const FILL_OUTCOMES = ['filled', 'skipped', 'failed', 'blocked'] as const;
 export type FillOutcome = (typeof FILL_OUTCOMES)[number];
 
 function truthy(value: string): boolean {

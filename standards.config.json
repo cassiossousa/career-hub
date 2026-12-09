@@ -65,10 +65,6 @@
       "to": "lint-staged.config.mjs"
     },
     {
-      "from": "hooks/devin/hooks.v1.json",
-      "to": ".devin/hooks.v1.json"
-    },
-    {
       "from": "hooks/devin/config.json",
       "to": ".devin/config.json"
     },

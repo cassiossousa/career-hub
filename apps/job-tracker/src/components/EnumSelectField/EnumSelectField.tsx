@@ -9,7 +9,8 @@ import {
 
 interface EnumSelectFieldProps<T extends string> {
   label: string;
-  value: T;
+  labelId?: string | undefined;
+  value: string;
   options: readonly T[];
   optionLabel: (option: T) => string;
   onChange: (value: T) => void;
@@ -22,6 +23,7 @@ interface EnumSelectFieldProps<T extends string> {
 /** Small labelled select over a fixed string enum. */
 export function EnumSelectField<T extends string>({
   label,
+  labelId,
   value,
   options,
   optionLabel,
@@ -33,8 +35,9 @@ export function EnumSelectField<T extends string>({
 }: EnumSelectFieldProps<T>) {
   return (
     <FormControl size="small" fullWidth={fullWidth} sx={sx ?? { flex: 1 }}>
-      <InputLabel>{label}</InputLabel>
+      <InputLabel id={labelId}>{label}</InputLabel>
       <Select
+        labelId={labelId}
         label={label}
         value={value}
         disabled={disabled}

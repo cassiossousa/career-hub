@@ -101,13 +101,12 @@ function useInterviewForm(
   return { ...fields, valid, submit };
 }
 
-function ModeOutcomeFields({
-  form,
-  t,
-}: {
+interface FieldSectionProps {
   form: InterviewFormState;
   t: InterviewsMessages;
-}) {
+}
+
+function ModeOutcomeFields({ form, t }: FieldSectionProps) {
   return (
     <FieldRow>
       <EnumSelectField
@@ -130,13 +129,7 @@ function ModeOutcomeFields({
   );
 }
 
-function ScheduleFields({
-  form,
-  t,
-}: {
-  form: InterviewFormState;
-  t: InterviewsMessages;
-}) {
+function ScheduleFields({ form, t }: FieldSectionProps) {
   return (
     <>
       <FieldRow>
@@ -169,13 +162,7 @@ function ScheduleFields({
   );
 }
 
-function DetailFields({
-  form,
-  t,
-}: {
-  form: InterviewFormState;
-  t: InterviewsMessages;
-}) {
+function DetailFields({ form, t }: FieldSectionProps) {
   return (
     <>
       <FieldRow>

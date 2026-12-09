@@ -1,13 +1,7 @@
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  type SxProps,
-  type Theme,
-} from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
 import { useTranslation } from '../../i18n/Provider';
 import { LOCALES, type Locale } from '../../types/locale';
+import { EnumSelectField } from '../EnumSelectField/EnumSelectField';
 
 interface LocaleSelectProps {
   value: string;
@@ -31,25 +25,16 @@ export function LocaleSelect({
 }: LocaleSelectProps) {
   const { messages } = useTranslation();
   return (
-    <FormControl size="small" sx={sx ?? { minWidth: 140 }}>
-      <InputLabel id={labelId}>{label}</InputLabel>
-      <Select
-        labelId={labelId}
-        label={label}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => {
-          const next = LOCALES.find((l) => l === event.target.value);
-          if (next !== undefined) onChange(next);
-        }}
-        data-agent-id={agentId}
-      >
-        {LOCALES.map((l) => (
-          <MenuItem key={l} value={l}>
-            {messages.common.locales[l]}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <EnumSelectField<Locale>
+      label={label}
+      labelId={labelId}
+      value={value}
+      options={LOCALES}
+      optionLabel={(locale) => messages.common.locales[locale]}
+      onChange={onChange}
+      disabled={disabled}
+      sx={sx ?? { minWidth: 140 }}
+      data-agent-id={agentId}
+    />
   );
 }

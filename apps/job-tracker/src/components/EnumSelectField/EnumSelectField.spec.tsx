@@ -12,6 +12,7 @@ interface RenderOverrides {
   onChange?: jest.Mock;
   disabled?: boolean;
   fullWidth?: boolean;
+  labelId?: string;
 }
 
 function renderField(overrides: RenderOverrides = {}) {
@@ -20,10 +21,12 @@ function renderField(overrides: RenderOverrides = {}) {
     onChange = jest.fn(),
     disabled,
     fullWidth,
+    labelId,
   } = overrides;
   renderWithProviders(
     <EnumSelectField<InterviewMode>
       label="Mode"
+      labelId={labelId}
       value={value}
       options={INTERVIEW_MODES}
       optionLabel={(option) => `label-${option}`}
@@ -55,6 +58,11 @@ describe('EnumSelectField', () => {
     );
     expect(onChange).toHaveBeenCalledWith('phone');
   }, 30000);
+
+  it('associates the label with the combobox via labelId', () => {
+    renderField({ labelId: 'enum-select-field-mode-label' });
+    expect(screen.getByLabelText('Mode')).toBe(screen.getByRole('combobox'));
+  });
 
   it('renders disabled without opening the list', async () => {
     const user = userEvent.setup();

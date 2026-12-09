@@ -1,17 +1,11 @@
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  type SxProps,
-  type Theme,
-} from '@mui/material';
+import { MenuItem, type SxProps, type Theme } from '@mui/material';
 import { useId } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import {
   APPLICATION_STATUS_ORDER,
   type ApplicationStatus,
 } from '../../services/types/application';
+import { EnumSelectField } from '../EnumSelectField/EnumSelectField';
 
 interface ApplicationStatusSelectProps {
   value: ApplicationStatus;
@@ -41,22 +35,17 @@ export function ApplicationStatusSelect({
 }: ApplicationStatusSelectProps) {
   const { messages } = useTranslation();
   const labelId = useId();
-  const statusMenuItems = useApplicationStatusMenuItems();
   return (
-    <FormControl size="small" sx={sx ?? { minWidth: 140 }}>
-      <InputLabel id={labelId}>{messages.applications.statusLabel}</InputLabel>
-      <Select
-        labelId={labelId}
-        label={messages.applications.statusLabel}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-        data-agent-id={agentId}
-      >
-        {statusMenuItems}
-      </Select>
-    </FormControl>
+    <EnumSelectField<ApplicationStatus>
+      label={messages.applications.statusLabel}
+      labelId={labelId}
+      value={value}
+      options={APPLICATION_STATUS_ORDER}
+      optionLabel={(status) => messages.applications.status[status]}
+      onChange={onChange}
+      disabled={disabled}
+      sx={sx ?? { minWidth: 140 }}
+      data-agent-id={agentId}
+    />
   );
 }

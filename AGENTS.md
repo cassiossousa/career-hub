@@ -105,6 +105,8 @@ ESLint runs `strictTypeChecked` on `apps/*/src` and `packages/*` (typed `project
 
 App source imports use the `@/` alias per app (`tsconfig` `paths` → `vite-tsconfig-paths` → Jest `moduleNameMapper` - all three must stay in sync). Every tsconfig project extends the repo-root `tsconfig.base.json` (strict + `exactOptionalPropertyTypes` + `noImplicitReturns`/`noImplicitOverride`) - put shared compiler flags there, never copy them per app. `tsc` runs `noUnusedLocals`/`noUnusedParameters` per workspace where declared; all projects share `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` via the base.
 
+**Regression-guard annotations:** every spec file (`*.spec.*`/`*.test.*`) declares the regression it guards as a first-line comment - `// @regression-guard: <one-line behavior>` - or `// @regression-guard: none - <reason>` for pure scaffolding/fixture specs. New specs must declare the regression they prevent at authoring time. When a PR deletes a spec, the commit message must cite the dropped coverage (which regression is no longer guarded and why that is acceptable). Retrofit headers only on spec files the change already touches - do not mass-edit untouched specs.
+
 ## Definition of Done
 
 Default to targeted local checks; CI is the authoritative full gate.

@@ -36,19 +36,25 @@ test('lint plans fan eslint out per workspace scope plus repo tooling', () => {
     const jobs = SCRIPT_PLANS[name];
     assert.ok(jobs, `missing plan for ${name}`);
     const scopes = jobs.map((job) => job.scope).toSorted();
-    assert.deepEqual(scopes, [
+    const expected = [
       'apps/almost-apply',
       'apps/job-tracker',
       'apps/professional-portfolio',
       'packages/i18n',
       'packages/ui',
       'repo-tooling',
-    ]);
-    for (const job of jobs) {
-      assert.ok(
-        job.argv.some((arg) => arg.endsWith('eslint.js')),
-        `${name}: ${job.id}`,
-      );
+    ];
+    if (name === 'lint-fix') expected.push('repo-wide');
+    assert.deepEqual(scopes, expected.toSorted());
+    const eslintJobs = jobs.filter((job) =>
+      job.argv.some((arg) => arg.endsWith('eslint.js')),
+    );
+    assert.equal(
+      eslintJobs.length,
+      name === 'lint-fix' ? jobs.length - 1 : jobs.length,
+      `${name}: eslint job count`,
+    );
+    for (const job of eslintJobs) {
       assert.ok(
         job.timeoutMs > DEFAULT_JOB_TIMEOUT_MS,
         `${name}: ${job.id} timeout`,
@@ -56,6 +62,14 @@ test('lint plans fan eslint out per workspace scope plus repo tooling', () => {
     }
     if (name === 'lint-fix') {
       assert.ok(jobs.every((job) => job.argv.includes('--fix')));
+      const oxlint = jobs.find((job) => job.name === 'oxlint-fix');
+      assert.ok(oxlint, 'lint-fix: missing oxlint-fix job');
+      assert.deepEqual(oxlint.argv.slice(2, 6), [
+        '--fix',
+        '--deny-warnings',
+        '-D',
+        'correctness',
+      ]);
     }
   }
 });

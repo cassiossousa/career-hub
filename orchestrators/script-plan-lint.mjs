@@ -17,9 +17,27 @@ function eslintPlan(name, fix) {
   ];
 }
 
+const OXLINT_BIN = ['oxlint', 'bin', 'oxlint'];
+const OXLINT_CHECK_ARGS = [
+  '--deny-warnings',
+  '-D',
+  'correctness',
+  '-D',
+  'suspicious',
+];
+
 // Typed ESLint (~95s serial) fans out one process per workspace plus a
 // repo-tooling scope - disjoint file sets make --fix safe in parallel.
+// oxlint is single-pass repo-wide: --fix applies the same rules check-fast
+// enforces, so lint-fix stays the complete "fix every fast lint" entry.
 export const LINT_PLANS = {
   'check-lint': eslintPlan('eslint', false),
-  'lint-fix': eslintPlan('eslint-fix', true),
+  'lint-fix': [
+    ...eslintPlan('eslint-fix', true),
+    toolJob('oxlint-fix', 'repo-wide', OXLINT_BIN, [
+      '--fix',
+      ...OXLINT_CHECK_ARGS,
+      '.',
+    ]),
+  ],
 };

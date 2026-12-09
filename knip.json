@@ -2,12 +2,13 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/tree-rules/*.mjs", "orchestrators/*.mjs"],
-      "ignore": [
-        "scripts/context-hook.mjs",
-        "scripts/guard-hook.mjs",
-        ".standards/**"
+      "entry": [
+        "scripts/**/*.mjs",
+        "orchestrators/*.mjs",
+        "eslint*.ts",
+        "config/**/*"
       ],
+      "ignore": [".standards/**"],
       "ignoreDependencies": [
         "@lhci/cli",
         "@secretlint/secretlint-rule-preset-recommend",
@@ -16,16 +17,26 @@
     },
     "apps/professional-portfolio": {
       "entry": [
-        "scripts/run-memlab-check.mjs",
-        "scripts/memlab-portfolio.cjs",
+        "scripts/*.{mjs,cjs}",
+        "e2e/**/*.ts",
+        "src/test/**/*.{ts,tsx}",
+        "src/services/portfolio/siteDataFixture.ts",
         "stryker.core.config.mjs"
-      ]
+      ],
+      "ignoreBinaries": ["vite"]
     },
     "apps/job-tracker": {
       "entry": [
         "src/test/**/*.{ts,tsx}",
-        "stryker.core.config.mjs",
-        "scripts/*.mjs"
+        "src/mocks/server.ts",
+        "src/components/EntryEditors/EntryEditorsFixture.tsx",
+        "src/features/applications/ApplicationHubFixture.tsx",
+        "src/features/apply/ApplyRunReviewFixture.tsx",
+        "src/services/resumePreviewFixture.ts",
+        "src/services/skillSpecFixture.ts",
+        "e2e/**/*.ts",
+        "scripts/*.mjs",
+        "stryker.core.config.mjs"
       ],
       "ignore": [
         "public/mockServiceWorker.js",
@@ -37,13 +48,22 @@
       "entry": [
         "entrypoints/**/*.{ts,tsx}",
         "e2e/**/*.ts",
-        "live-board-check.mjs",
+        "live-*.mjs",
+        "scripts/*.mjs",
+        "src/testkit/**/*.{ts,tsx}",
         "stryker.core.config.mjs"
       ]
     },
     "packages/ui": {
-      "entry": ["stryker.core.config.mjs"]
+      "entry": [
+        "testkit/**/*.{ts,tsx}",
+        "components/ResumePdfViewer/ViewerSpecFixture.tsx",
+        "components/ResumePdfViewer/specFixtures.ts",
+        "stryker.core.config.mjs"
+      ]
     },
-    "packages/i18n": {}
+    "packages/i18n": {
+      "entry": ["jest.config.cjs"]
+    }
   }
 }

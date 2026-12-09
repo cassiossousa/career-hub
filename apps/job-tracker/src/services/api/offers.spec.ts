@@ -2,12 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { expectApiErrorCode } from '../../test/apiError';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import { apiClient } from './client';
-import {
-  useApplicationOffers,
-  useCreateOffer,
-  useDeleteOffer,
-  useUpdateOffer,
-} from './offers';
+import { useApplicationOffers, useCreateOffer, useDeleteOffer } from './offers';
 import {
   offerResponseSchema,
   offersResponseSchema,
@@ -91,11 +86,10 @@ describe('offers hooks', () => {
     });
   });
 
-  it('updates and deletes an offer through the hooks', async () => {
+  it('deletes an offer through the hook', async () => {
     const { result } = renderHook(
       () => ({
         list: useApplicationOffers(9),
-        update: useUpdateOffer(9),
         delete: useDeleteOffer(9),
       }),
       { wrapper: ApiTestWrapper },
@@ -103,10 +97,6 @@ describe('offers hooks', () => {
     await waitForQuerySuccess(() => result.current.list.isSuccess);
     const offerId = firstOfferId(result.current.list.data);
     const before = pageTotal(result.current.list.data);
-
-    result.current.update.mutate({ id: offerId, data: { status: 'accepted' } });
-    await waitForQuerySuccess(() => result.current.update.isSuccess);
-    expect(result.current.update.data?.status).toBe('accepted');
 
     result.current.delete.mutate(offerId);
     await waitFor(() => {

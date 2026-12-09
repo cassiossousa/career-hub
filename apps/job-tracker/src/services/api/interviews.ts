@@ -7,7 +7,6 @@ import type {
   Interview,
   InterviewCreate,
   InterviewListPage,
-  InterviewUpdate,
 } from '../types/interview';
 import { apiClient } from './client';
 import {
@@ -50,23 +49,6 @@ export function useCreateInterview(
         `/api/applications/${applicationId}/interviews`,
         data,
       );
-      return interviewResponseSchema.parse(response.data);
-    },
-    () => [[...INTERVIEWS_QUERY_KEY, applicationId]],
-    options,
-  );
-}
-
-export function useUpdateInterview(
-  applicationId: number,
-  options?: Omit<
-    UseMutationOptions<Interview, Error, { id: number; data: InterviewUpdate }>,
-    'mutationFn'
-  >,
-) {
-  return useInvalidatingMutation(
-    async ({ id, data }: { id: number; data: InterviewUpdate }) => {
-      const response = await apiClient.patch(`/api/interviews/${id}`, data);
       return interviewResponseSchema.parse(response.data);
     },
     () => [[...INTERVIEWS_QUERY_KEY, applicationId]],

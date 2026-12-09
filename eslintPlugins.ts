@@ -16,6 +16,7 @@ import regexp from 'eslint-plugin-regexp';
 import security from 'eslint-plugin-security';
 import sonarjs from 'eslint-plugin-sonarjs';
 import testingLibrary from 'eslint-plugin-testing-library';
+import unusedImports from 'eslint-plugin-unused-imports';
 
 // Kept in its own module so eslint.config.ts stays under the 240-line cap.
 export const pluginRegistry = {
@@ -43,5 +44,6 @@ export const pluginRegistry = {
     'no-relative-import-paths': noRelativeImportPaths,
     security,
     'testing-library': testingLibrary,
+    'unused-imports': unusedImports,
   },
 };

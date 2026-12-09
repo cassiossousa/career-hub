@@ -32,6 +32,7 @@ export interface BoundarySiteState {
   draft: BoundaryDraft;
 }
 
+/** @public - exported for specs; used internally by load/saveBoundaryDraft. */
 export function draftFromSpec(
   spec: SubmitBoundarySpec | null | undefined,
 ): BoundaryDraft {
@@ -41,6 +42,7 @@ export function draftFromSpec(
   };
 }
 
+/** @public - exported for specs; used internally by saveBoundaryDraft. */
 export function specFromDraft(draft: BoundaryDraft): SubmitBoundarySpec {
   const selector = draft.selector.trim();
   const labelPattern = draft.labelPattern.trim();
@@ -51,7 +53,8 @@ export function specFromDraft(draft: BoundaryDraft): SubmitBoundarySpec {
 }
 
 /** Returns an error message, or null when the draft is valid. An entirely
- * empty draft is valid - it disables autofill for the site. */
+ * empty draft is valid - it disables autofill for the site. * @public - exported for specs; used internally by saveBoundaryDraft.
+ */
 export function validateBoundaryDraft(draft: BoundaryDraft): string | null {
   const selector = draft.selector.trim();
   const labelPattern = draft.labelPattern.trim();

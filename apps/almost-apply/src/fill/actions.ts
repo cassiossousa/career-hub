@@ -12,6 +12,7 @@ import type { DomField } from './fields';
 import { setNativeValue } from './nativeValue';
 import { normalize } from './normalize';
 
+/** @public - canonical fill-outcome vocabulary; FillOutcome derives from it. */
 export const FILL_OUTCOMES = [
   'filled',
   'skipped',

@@ -16,6 +16,7 @@ import {
   APP_SOURCE_FILES,
   COMPLEXITY_BRAKE_RULES,
   EXTERNAL_CONTRACT_RULES,
+  PRUNE_RULES,
 } from './eslintShared';
 import { specRules, specSyntaxRules } from './eslintSpecRules';
 import { toolingRules } from './eslintToolingRules';
@@ -90,6 +91,7 @@ const eslintConfig = defineConfig([
     rules: {
       ...reactHooks.configs['recommended-latest'].rules,
       ...COMPLEXITY_BRAKE_RULES,
+      ...PRUNE_RULES,
       '@typescript-eslint/restrict-template-expressions': [
         'error',
         { allowNumber: true },

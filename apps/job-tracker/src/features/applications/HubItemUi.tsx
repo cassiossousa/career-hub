@@ -76,7 +76,10 @@ export function MetaText({ text }: { text: string }) {
   );
 }
 
-/** Outlined button that reveals a create form. */
+/**
+ * Outlined button that reveals a create form.
+ * @public - exported for specs/e2e; used internally.
+ */
 export function AddItemButton({
   label,
   onClick,

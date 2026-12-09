@@ -3,12 +3,7 @@ import {
   type UseQueryOptions,
   useQuery,
 } from '@tanstack/react-query';
-import type {
-  Offer,
-  OfferCreate,
-  OfferListPage,
-  OfferUpdate,
-} from '../types/offer';
+import type { Offer, OfferCreate, OfferListPage } from '../types/offer';
 import { apiClient } from './client';
 import {
   useInvalidatingDelete,
@@ -51,23 +46,6 @@ export function useCreateOffer(
         `/api/applications/${applicationId}/offers`,
         data,
       );
-      return offerResponseSchema.parse(response.data);
-    },
-    () => [applicationOffersKey(applicationId)],
-    options,
-  );
-}
-
-export function useUpdateOffer(
-  applicationId: number,
-  options?: Omit<
-    UseMutationOptions<Offer, Error, { id: number; data: OfferUpdate }>,
-    'mutationFn'
-  >,
-) {
-  return useInvalidatingMutation(
-    async ({ id, data }: { id: number; data: OfferUpdate }) => {
-      const response = await apiClient.patch(`/api/offers/${id}`, data);
       return offerResponseSchema.parse(response.data);
     },
     () => [applicationOffersKey(applicationId)],

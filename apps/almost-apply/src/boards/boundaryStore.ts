@@ -9,6 +9,7 @@ import { browser } from 'wxt/browser';
 import { normalizeSpec } from './boundary';
 import type { SiteEntry, SubmitBoundarySpec } from './siteRegistry';
 
+/** @public - exported for specs; read/written via getBoundaryOverrides/saveBoundaryOverride. */
 export const BOUNDARIES_KEY = 'almostApply.boundaries';
 
 export type BoundaryOverrides = Record<string, SubmitBoundarySpec>;

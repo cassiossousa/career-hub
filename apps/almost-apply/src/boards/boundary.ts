@@ -96,7 +96,10 @@ function boundaryCandidates(root: ParentNode, spec: SubmitBoundarySpec) {
   );
 }
 
-/** First visible element identified as the submit-limit control, or null. */
+/**
+ * First visible element identified as the submit-limit control, or null.
+ * @public - exported for specs; used internally by verifyPageBoundary.
+ */
 export function findBoundaryControl(
   root: ParentNode,
   spec: SubmitBoundarySpec,
@@ -113,6 +116,7 @@ export function findBoundaryControl(
  *   the boundary control itself) - covers wizards whose submit control is
  *   hidden until the final step.
  * - submit-present: the boundary control must be visible now.
+ * @public - exported for specs; used internally by authorizePageFill.
  */
 export function verifyPageBoundary(
   entry: SiteEntry,
@@ -138,6 +142,7 @@ export interface FillPermit {
 
 const issuedPermits = new Set<FillPermit>();
 
+/** @public - exported for specs; minted only via authorizePageFill. */
 export function issueFillPermit(siteId: string): FillPermit {
   const permit = { siteId } as FillPermit;
   issuedPermits.add(permit);

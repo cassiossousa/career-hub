@@ -70,8 +70,3 @@ export interface Translation {
 export function defineMessages(messages: Translation) {
   return messages;
 }
-
-export function yearsSince(givenYear: number): number {
-  const currentYear = new Date().getFullYear();
-  return currentYear - givenYear;
-}

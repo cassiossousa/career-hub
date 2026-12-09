@@ -377,6 +377,10 @@
       "to": ".agents/skills/pr-thread-replies/"
     },
     {
+      "from": "agents/skills/prune-dead-code/",
+      "to": ".agents/skills/prune-dead-code/"
+    },
+    {
       "from": "agents/skills/review-council/",
       "to": ".agents/skills/review-council/"
     },
@@ -465,6 +469,7 @@
             "dependsOn": ["build"]
           },
           "check-dead-code",
+          "check-dead-code-production",
           "check-react-bundle-size",
           "check-architecture",
           "check-duplicate-code",

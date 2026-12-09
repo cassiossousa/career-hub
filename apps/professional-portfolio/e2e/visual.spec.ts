@@ -15,8 +15,8 @@ const routes = [
 ] as const;
 
 test.describe('visual regression', () => {
-  // Freeze the clock so year-dependent copy (e.g. `yearsSince(2016)` on the
-  // home page) renders identically on every run - otherwise baselines go stale
+  // Freeze the clock so year-dependent copy (e.g. the footer's current year)
+  // renders identically on every run - otherwise baselines go stale
   // every Jan 1.
   test.beforeEach(async ({ page }) => {
     await page.clock.install({ time: new Date('2026-06-01T00:00:00Z') });

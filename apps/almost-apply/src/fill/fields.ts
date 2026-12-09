@@ -3,6 +3,7 @@
  * label resolution, kind classification, and extractFields.
  */
 
+/** @public - exported for specs; consumed via the FieldKind type. */
 export const DOM_FIELD_KINDS = [
   'text',
   'textarea',
@@ -44,10 +45,11 @@ function hasVisibleBox(element: HTMLElement): boolean {
 
 export function isVisible(element: HTMLElement): boolean {
   if (
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement
+    (element instanceof HTMLInputElement ||
+      element instanceof HTMLTextAreaElement) &&
+    element.type === 'hidden'
   ) {
-    if (element.type === 'hidden') return false;
+    return false;
   }
   return hasVisibleBox(element);
 }

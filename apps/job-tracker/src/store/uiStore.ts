@@ -16,6 +16,7 @@ interface UIState {
   toggleThemeMode: () => void;
 }
 
+/** @public - exported for specs/e2e; used internally. */
 export const UI_STORAGE_KEY = 'job-tracker-ui';
 
 const loadState = (): Partial<z.infer<typeof persistedUiStateSchema>> =>

@@ -6,7 +6,6 @@ import {
   useCreateInterview,
   useDeleteInterview,
   useInterviews,
-  useUpdateInterview,
 } from './interviews';
 
 function scheduledAtOf(
@@ -56,24 +55,16 @@ describe('interviews api', () => {
     });
   });
 
-  it('updates and deletes an interview', async () => {
+  it('deletes an interview', async () => {
     const { result } = renderHook(
       () => ({
         list: useInterviews(5),
-        update: useUpdateInterview(5),
         delete: useDeleteInterview(5),
       }),
       { wrapper: ApiTestWrapper },
     );
     await waitForQuerySuccess(() => result.current.list.isSuccess);
     const interviewId = result.current.list.data?.interviews[0]?.id ?? 0;
-
-    result.current.update.mutate({
-      id: interviewId,
-      data: { notes: 'Updated notes', outcome: 'completed' },
-    });
-    await waitForQuerySuccess(() => result.current.update.isSuccess);
-    expect(result.current.update.data?.notes).toBe('Updated notes');
 
     result.current.delete.mutate(interviewId);
     await waitFor(() => {

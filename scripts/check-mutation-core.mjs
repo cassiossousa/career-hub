@@ -5,19 +5,37 @@
  * surface. Core globs live in scripts/mutation-targets.mjs.
  */
 import { createLogger } from './logger.mjs';
-import { resolveMutationWorkspace } from './mutation-targets.mjs';
+import {
+  expandCoreFiles,
+  resolveMutationWorkspace,
+  shardFiles,
+} from './mutation-targets.mjs';
 import { runStryker } from './run-stryker.mjs';
 
 const log = createLogger('check-mutation-core');
-const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs } =
+const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs, shard } =
   resolveMutationWorkspace('check-mutation-core.mjs');
 
-if (dryRun) {
-  log.info(`Mutation targets (${workspaceDir}): ${workspace.coreGlobs}`);
+// Sharded runs expand the core globs to an explicit file subset - the glob
+// string itself cannot express "every nth file".
+const targets = shard
+  ? shardFiles(expandCoreFiles(workspaceDir, workspace), shard)
+  : null;
+
+if (shard && targets.length === 0) {
+  log.info(`Shard ${shard.index}/${shard.total} has no core files - skipping.`);
   process.exit(0);
 }
 
-runStryker(workspaceRoot, workspace.coreGlobs, {
+if (dryRun) {
+  log.info(
+    `Mutation targets (${workspaceDir}${shard ? `, shard ${shard.index}/${shard.total}` : ''}): ` +
+      (targets ? `${targets.length} files` : workspace.coreGlobs),
+  );
+  process.exit(0);
+}
+
+runStryker(workspaceRoot, targets ? targets.join(',') : workspace.coreGlobs, {
   ignoreStatic: true,
   configFile: 'stryker.core.config.mjs',
   extraArgs,

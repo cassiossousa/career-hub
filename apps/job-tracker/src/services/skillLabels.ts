@@ -11,7 +11,10 @@ export type LabelEntry =
     }
   | { kind: 'group'; group: string; labels: Record<string, string> };
 
-/** Trims label values and drops blank locales (mirrors the backend cleaner). */
+/**
+ * Trims label values and drops blank locales (mirrors the backend cleaner).
+ * @public - exported for specs/e2e; used internally.
+ */
 export function cleanLabelMap(
   labels: Readonly<Record<string, string>>,
 ): Record<string, string> {

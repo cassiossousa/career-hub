@@ -1,6 +1,6 @@
+import { StatusChip } from '@career-hub/ui/components';
 import {
   Button,
-  Chip,
   FormControl,
   InputLabel,
   Link,
@@ -32,9 +32,7 @@ function ContactRow({
     <ItemCard>
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
         <Typography variant="subtitle2">{contact.name}</Typography>
-        {entry.isPrimary && (
-          <Chip size="small" color="primary" label={t.primary} />
-        )}
+        {entry.isPrimary && <StatusChip color="primary" label={t.primary} />}
         <ItemDeleteButton
           label={t.detach}
           pending={detachPending}

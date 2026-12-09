@@ -1,4 +1,5 @@
-import { Chip, Stack, Typography } from '@mui/material';
+import { StatusChip } from '@career-hub/ui/components';
+import { Stack, Typography } from '@mui/material';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
@@ -53,7 +54,7 @@ function OverviewHeader({
       <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
         <ApplicationStatusChip status={application.status} />
         {application.tags.map((tag) => (
-          <Chip key={tag} label={tag} size="small" variant="outlined" />
+          <StatusChip key={tag} label={tag} variant="outlined" />
         ))}
       </Stack>
       {latestRun !== undefined && <LatestRunRow latestRun={latestRun} />}

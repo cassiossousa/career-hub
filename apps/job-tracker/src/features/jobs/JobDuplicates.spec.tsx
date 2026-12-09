@@ -26,5 +26,11 @@ describe('JobDuplicates', () => {
     ).toBeInTheDocument();
     // Job ids resolve against the fetched jobs page when available.
     await screen.findAllByText(/-/);
+    // Each duplicate posting renders as a small outlined StatusChip.
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll('.MuiChip-outlined.MuiChip-sizeSmall').length,
+      ).toBeGreaterThan(0);
+    });
   });
 });

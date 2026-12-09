@@ -1,7 +1,8 @@
 import { resolvePlural } from '@career-hub/i18n';
+import { StatusChip } from '@career-hub/ui/components';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import { Box, Chip, LinearProgress, Stack, Typography } from '@mui/material';
+import { Box, LinearProgress, Stack, Typography } from '@mui/material';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { matchScoreColor } from '../../services/jobMeta';
@@ -70,10 +71,9 @@ function ComponentChips({ result }: { result: MatchResult }) {
       </Typography>
       <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
         {componentEntries.map(([name, value]) => (
-          <Chip
+          <StatusChip
             key={name}
             label={`${messages.match.componentNames[name] ?? name}: ${value}`}
-            size="small"
             variant="outlined"
           />
         ))}
@@ -100,21 +100,19 @@ function TermChipGroup({
       </Typography>
       <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>
         {terms.slice(0, MAX_TERMS).map((term) => (
-          <Chip
+          <StatusChip
             key={term}
             label={term}
-            size="small"
             color={color}
             variant="outlined"
           />
         ))}
         {terms.length > MAX_TERMS && (
-          <Chip
+          <StatusChip
             label={messages.match.moreTerms.replace(
               '{count}',
               String(terms.length - MAX_TERMS),
             )}
-            size="small"
             variant="outlined"
           />
         )}
@@ -150,9 +148,8 @@ function RequirementRow({ req }: { req: RequirementMatch }) {
       <Typography variant="body2" sx={{ flex: 1 }}>
         {req.text}
       </Typography>
-      <Chip
+      <StatusChip
         label={messages.match.tiers[tier]}
-        size="small"
         variant="outlined"
         color={tierChipColor(tier)}
       />

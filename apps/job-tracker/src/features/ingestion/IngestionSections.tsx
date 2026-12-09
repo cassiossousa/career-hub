@@ -1,7 +1,6 @@
-import { ToggleChip } from '@career-hub/ui/components';
+import { StatusChip, ToggleChip } from '@career-hub/ui/components';
 import {
   Button,
-  Chip,
   Stack,
   Table,
   TableBody,
@@ -142,11 +141,7 @@ function RunRow({
       <TableCell>{formatTimestamp(run.startedAt, locale)}</TableCell>
       <TableCell>{sourceLabel}</TableCell>
       <TableCell>
-        <Chip
-          size="small"
-          color={STATUS_COLORS[run.status]}
-          label={statusLabel}
-        />
+        <StatusChip color={STATUS_COLORS[run.status]} label={statusLabel} />
       </TableCell>
       <TableCell align="right">{run.fetched}</TableCell>
       <TableCell align="right">{run.inserted}</TableCell>

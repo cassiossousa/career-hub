@@ -1,6 +1,7 @@
 import { resolvePlural } from '@career-hub/i18n';
+import { StatusChip } from '@career-hub/ui/components';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import { Box, Chip, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -45,9 +46,8 @@ function ConfidenceChip({ tier }: { tier: SalaryConfidenceTier }) {
     none: messages.salaryBenchmark.confidenceNone,
   };
   return (
-    <Chip
+    <StatusChip
       label={labels[tier]}
-      size="small"
       color={CONFIDENCE_COLORS[tier]}
       variant="outlined"
     />
@@ -65,10 +65,9 @@ function SourceChips({ benchmark }: { benchmark: SalaryBenchmark }) {
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
         {sources.map(({ source, count }) => (
-          <Chip
+          <StatusChip
             key={source}
             label={`${messages.jobs.sources[source]} (${count})`}
-            size="small"
             variant="outlined"
           />
         ))}

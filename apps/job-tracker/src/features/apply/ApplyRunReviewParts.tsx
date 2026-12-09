@@ -1,4 +1,5 @@
-import { Alert, Button, Chip, Stack, Typography } from '@mui/material';
+import { StatusChip } from '@career-hub/ui/components';
+import { Alert, Button, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { ApplyRunStatusChip } from '../../components/ApplyRunStatusChip/ApplyRunStatusChip';
@@ -25,8 +26,7 @@ export function ReviewHeader({ run }: { run: ApplyRun }) {
           {messages.apply.reviewTitle}
         </Typography>
         <ApplyRunStatusChip status={run.status} />
-        <Chip
-          size="small"
+        <StatusChip
           variant="outlined"
           label={messages.apply.providers[run.provider]}
         />

@@ -1,4 +1,5 @@
-import { Chip } from '@mui/material';
+import type { StatusChipColor } from '@career-hub/ui/components';
+import { StatusChip } from '@career-hub/ui/components';
 import { useTranslation } from '../../i18n/Provider';
 import type { Job } from '../../services/types/job';
 
@@ -22,7 +23,7 @@ export function JobAgeBadge({ job }: JobAgeBadgeProps) {
   );
   const age = messages.jobs.age;
 
-  let color: 'success' | 'warning' | 'default' = 'default';
+  let color: StatusChipColor = 'default';
   let label = '';
 
   if (diffDays < 1) {
@@ -38,5 +39,5 @@ export function JobAgeBadge({ job }: JobAgeBadgeProps) {
     label = fill(age.monthsAgo, Math.floor(diffDays / 30));
   }
 
-  return <Chip label={label} color={color} size="small" variant="outlined" />;
+  return <StatusChip label={label} color={color} variant="outlined" />;
 }

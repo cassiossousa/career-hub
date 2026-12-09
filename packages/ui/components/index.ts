@@ -38,6 +38,8 @@ export {
 } from './ResumePdfViewer';
 export type { SkipLinkProps } from './SkipLink';
 export { SkipLink } from './SkipLink';
+export type { StatusChipColor, StatusChipProps } from './StatusChip';
+export { StatusChip } from './StatusChip';
 export type { ThemeModeToggleProps } from './ThemeModeToggle';
 export { ThemeModeToggle } from './ThemeModeToggle';
 export type { ToggleChipProps } from './ToggleChip';

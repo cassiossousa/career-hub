@@ -1,11 +1,8 @@
-import { Chip } from '@mui/material';
+import { StatusChip, type StatusChipColor } from '@career-hub/ui/components';
 import { useTranslation } from '../../i18n/Provider';
 import type { ApplyRunStatus } from '../../services/types/applyRun';
 
-const APPLY_STATUS_COLORS: Record<
-  ApplyRunStatus,
-  'default' | 'info' | 'primary' | 'warning' | 'success' | 'error'
-> = {
+const APPLY_STATUS_COLORS: Record<ApplyRunStatus, StatusChipColor> = {
   queued: 'default',
   inspecting: 'info',
   ready_for_review: 'primary',
@@ -22,10 +19,9 @@ const APPLY_STATUS_COLORS: Record<
 export function ApplyRunStatusChip({ status }: { status: ApplyRunStatus }) {
   const { messages } = useTranslation();
   return (
-    <Chip
+    <StatusChip
       label={messages.apply.status[status]}
       color={APPLY_STATUS_COLORS[status]}
-      size="small"
       variant="outlined"
     />
   );

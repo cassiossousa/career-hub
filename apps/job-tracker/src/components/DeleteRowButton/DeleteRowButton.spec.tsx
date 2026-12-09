@@ -16,6 +16,12 @@ describe('DeleteRowButton', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('uses the generic delete label when no item is given', () => {
+    renderWithProviders(<DeleteRowButton onClick={() => undefined} />);
+
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
+  });
+
   it('falls back to the row number when the item is blank', () => {
     renderWithProviders(
       <DeleteRowButton item="   " index={2} onClick={() => undefined} />,

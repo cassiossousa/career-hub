@@ -18,7 +18,9 @@ import {
   JobTextInput,
   JobUrlTitleFields,
 } from './ManualJobFormFields';
-import { FORM_ID, useManualJobForm } from './manualJobFormDraft';
+import { useManualJobForm } from './manualJobFormDraft';
+
+const FORM_ID = 'manual-job-form';
 
 function SalaryFields({
   form,

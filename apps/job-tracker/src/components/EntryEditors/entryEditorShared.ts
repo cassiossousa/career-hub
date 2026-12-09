@@ -10,9 +10,7 @@ export type EntryUpdater<T> = (
 
 export const fieldFlex: SxProps<Theme> = { flex: 1, minWidth: 160 };
 export const fieldFlexWide: SxProps<Theme> = { flex: 1, minWidth: 180 };
-export const fieldFlexTitle: SxProps<Theme> = { flex: 1, minWidth: 200 };
 export const fieldFixed: SxProps<Theme> = { minWidth: 140 };
-export const fieldNarrow: SxProps<Theme> = { minWidth: 120 };
 
 export function useListKeys(length: number): string[] {
   const [keys, setKeys] = useState<string[]>(() =>
@@ -27,13 +25,6 @@ export function useListKeys(length: number): string[] {
     return next;
   }
   return keys;
-}
-
-export function textToStringList(text: string): string[] {
-  return text
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
 }
 
 export const emptyToNull = (value: string) => (value === '' ? null : value);

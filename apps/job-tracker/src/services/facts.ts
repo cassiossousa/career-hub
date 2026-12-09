@@ -8,7 +8,6 @@ import type {
 /** Mirrors the backend fact-key rule: lowercase slug, <= 64 chars. */
 const FACT_KEY_PATTERN = /^[a-z][a-z0-9_]*$/;
 export const FACT_KEY_MAX_LENGTH = 64;
-export const FACT_VALUE_MAX_LENGTH = 2000;
 
 /** Editable row in the facts table; `isNew` marks not-yet-persisted rows. */
 export interface FactRowDraft {

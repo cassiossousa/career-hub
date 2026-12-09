@@ -1,5 +1,4 @@
-import { useMemo, useState } from 'react';
-import type { useApplicationTracker } from '../../services/api/applications';
+import { useState } from 'react';
 import type { JobSummary } from '../../services/api/jobs';
 import type {
   Application,
@@ -57,18 +56,6 @@ export function useAdvanceState() {
     actionError,
     setActionError,
   };
-}
-
-export function useTitleByJobId(
-  jobSummaries: ReturnType<typeof useApplicationTracker>['jobSummaries'],
-) {
-  return useMemo(
-    () =>
-      new Map(
-        [...jobSummaries.entries()].map(([id, summary]) => [id, summary.title]),
-      ),
-    [jobSummaries],
-  );
 }
 
 export interface JobLookupData {

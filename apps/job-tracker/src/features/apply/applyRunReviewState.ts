@@ -9,16 +9,6 @@ import {
 } from '../../services/applyReview';
 import type { ApplyRun, ApplyRunReview } from '../../services/types/applyRun';
 
-export function applyRunFlags(run: ApplyRun) {
-  return {
-    editable:
-      run.status === 'ready_for_review' ||
-      (run.status === 'needs_human' && run.formFields.length > 0),
-    reviewable: run.status === 'ready_for_review',
-    retryable: run.status === 'failed' || run.status === 'needs_human',
-  };
-}
-
 function useRedraftApply(
   run: ApplyRun,
   setDraft: React.Dispatch<React.SetStateAction<Record<string, string>>>,

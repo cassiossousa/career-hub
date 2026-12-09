@@ -5,7 +5,7 @@ import type { Translation } from '../../types/i18n';
 import { type BoundFieldSpec, BoundFields } from './EntryFields';
 import { EntryList } from './EntryList';
 import type { EntryUpdater } from './entryEditorShared';
-import { fieldFixed, fieldFlexTitle, fieldFlexWide } from './entryEditorShared';
+import { fieldFixed, fieldFlexWide } from './entryEditorShared';
 import { StringListEditor } from './StringListEditor';
 import { StringListInputsEditor } from './StringListInputsEditor';
 
@@ -33,7 +33,7 @@ function ProjectTitleSummaryFields({
 }: ProjectFieldsProps) {
   const titleSpecs: BoundFieldSpec<ProjectEntry>[] = [
     { f: 'slug', l: t.slug, req: true, sx: fieldFixed },
-    { f: 'title', l: t.title, req: true, sx: fieldFlexTitle },
+    { f: 'title', l: t.title, req: true, sx: { flex: 1, minWidth: 200 } },
   ];
   const summarySpecs: BoundFieldSpec<ProjectEntry>[] = [
     { f: 'summary', l: t.summary, req: true, ml: true, rows: 2, fw: true },

@@ -1,12 +1,12 @@
 import { Button, Stack } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { routePaths } from '../../app/routePaths';
 import { ApplicationStatusSelect } from '../../components/ApplicationStatusSelect/ApplicationStatusSelect';
 import { useTranslation } from '../../i18n/Provider';
 import type {
   Application,
   ApplicationStatus,
 } from '../../services/types/application';
-import { applicationDetailPath } from './EntityLinks';
 
 function NextStatusButton({
   application,
@@ -44,7 +44,7 @@ function ViewApplicationButton({ application }: { application: Application }) {
       variant="outlined"
       sx={{ marginInlineStart: 'auto' }}
       onClick={() => {
-        void navigate(applicationDetailPath(application.id));
+        void navigate(routePaths.applicationDetail(String(application.id)));
       }}
       data-agent-id="button-view-application"
     >

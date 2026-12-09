@@ -1,4 +1,4 @@
-import { MenuItem, type SxProps, type Theme } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
 import { useId } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -13,17 +13,6 @@ interface ApplicationStatusSelectProps {
   disabled?: boolean | undefined;
   sx?: SxProps<Theme> | undefined;
   'data-agent-id'?: string | undefined;
-}
-
-// Returns the MenuItem elements (not a component) - MUI Select inspects its
-// children directly, so items wrapped in a component would not register.
-export function useApplicationStatusMenuItems() {
-  const { messages } = useTranslation();
-  return APPLICATION_STATUS_ORDER.map((status) => (
-    <MenuItem key={status} value={status}>
-      {messages.applications.status[status]}
-    </MenuItem>
-  ));
 }
 
 export function ApplicationStatusSelect({

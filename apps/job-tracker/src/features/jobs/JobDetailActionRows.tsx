@@ -8,7 +8,15 @@ import { useEnqueueApplyRun } from '../../services/api/applyRuns';
 import type { Application } from '../../services/types/application';
 import type { Job } from '../../services/types/job';
 import { JobHeader } from './JobDetailCards';
-import type { JobActions } from './jobDetailActions';
+
+export interface JobActions {
+  isCreating: boolean;
+  isUpdating: boolean;
+  isEnqueuePending: boolean;
+  saveForLater: () => void;
+  almostApply: () => void;
+  markAsApplied: () => void;
+}
 
 interface JobDetailSectionProps {
   job: Job;

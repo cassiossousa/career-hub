@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "path": "apps/professional-portfolio/src/main.tsx",
+    "reason": "Vite entrypoint that mounts the app; no spec imports it directly - render behavior is covered transitively by component specs.",
+    "scope": "test-mapping"
+  }
+]

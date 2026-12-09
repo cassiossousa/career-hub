@@ -1,8 +1,9 @@
 import type { ThemeMode } from '@career-hub/ui/theme';
 import { AppBar, Container, Stack, Toolbar } from '@mui/material';
 import { useState } from 'react';
-import { navigationItems } from '../app/routePaths';
+import { routePaths } from '../app/routePaths';
 import { useTranslation } from '../i18n/Provider';
+import type { Translation } from '../types/i18n';
 import {
   MobileNavMenu,
   NavbarActions,
@@ -27,6 +28,28 @@ const NAV_ROW_SX = {
   alignItems: 'center',
   justifyContent: 'space-between',
 } as const;
+
+const navigationItems = [
+  {
+    to: routePaths.home,
+    label: (messages: Translation) => messages.navigation.home,
+  },
+  {
+    to: routePaths.workExperience,
+    label: (messages: Translation) => messages.workExperience.title,
+  },
+  {
+    to: routePaths.projects,
+    label: (messages: Translation) => messages.projects.title,
+  },
+  {
+    to: routePaths.resume,
+    label: (messages: Translation) => messages.resume.title,
+  },
+] satisfies {
+  to: string;
+  label: (messages: Translation) => string;
+}[];
 
 export function Navbar({ themeMode, onToggleTheme }: NavbarProps) {
   const { messages: t } = useTranslation();

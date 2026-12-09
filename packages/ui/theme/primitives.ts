@@ -3,36 +3,6 @@
 // inversion of light. Steps follow the Carbon/Polaris convention where lower
 // numbers are lighter surfaces and higher numbers are darker ink.
 
-export const neutralLight = {
-  50: '#f8fafc',
-  100: '#f1f5f9',
-  200: '#e2e8f0',
-  300: '#cbd5e1',
-  400: '#94a3b8',
-  500: '#64748b',
-  600: '#475569',
-  700: '#334155',
-  800: '#1e293b',
-  900: '#0f172a',
-  950: '#020617',
-} as const;
-
-// Blue-tinted dark ramp - evolves the previous #0b1120/#111a2e surfaces into
-// a proper layer ladder (canvas → paper → raised → overlay).
-export const neutralDark = {
-  50: '#0b1120',
-  100: '#111a2e',
-  200: '#1a2547',
-  300: '#24314f',
-  400: '#33436b',
-  500: '#475569',
-  600: '#5d7099',
-  700: '#7c8aa5',
-  800: '#9aa7c7',
-  900: '#cbd5e1',
-  950: '#e6ebf5',
-} as const;
-
 // Indigo/violet brand ramp (Tailwind indigo family).
 export const brand = {
   50: '#eef2ff',

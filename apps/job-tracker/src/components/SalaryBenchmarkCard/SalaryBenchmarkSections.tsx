@@ -4,10 +4,7 @@ import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import { Box, Typography } from '@mui/material';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
-import {
-  formatSalaryRange,
-  formatSalaryValue,
-} from '../../services/salaryFormat';
+import { formatSalaryValue } from '../../services/salaryFormat';
 import type { SalaryPeriod } from '../../services/types/job';
 import type {
   SalaryBenchmark,
@@ -26,6 +23,19 @@ const CONFIDENCE_COLORS: Record<
   low: 'warning',
   none: 'default',
 };
+
+/** ``"R$ 10.000 - R$ 15.000 per month"`` - null when either bound is missing. */
+function formatSalaryRange(
+  min: number | null,
+  max: number | null,
+  currency: string,
+  suffix: string,
+): string | null {
+  if (min === null || max === null) return null;
+  const low = `${formatSalaryValue(min, currency)}${suffix}`;
+  if (min === max) return low;
+  return `${low} \u2013 ${formatSalaryValue(max, currency)}${suffix}`;
+}
 
 function periodSuffix(messages: Messages, period: SalaryPeriod): string {
   const labels: Partial<Record<SalaryPeriod, string>> = {

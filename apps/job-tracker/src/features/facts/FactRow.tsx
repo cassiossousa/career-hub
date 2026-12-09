@@ -2,17 +2,15 @@ import { TableCell, TableRow, TextField, Typography } from '@mui/material';
 import { DeleteRowButton } from '../../components/DeleteRowButton/DeleteRowButton';
 import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 import { useTranslation } from '../../i18n/Provider';
-import {
-  FACT_KEY_MAX_LENGTH,
-  FACT_VALUE_MAX_LENGTH,
-  type FactRowDraft,
-} from '../../services/facts';
+import { FACT_KEY_MAX_LENGTH, type FactRowDraft } from '../../services/facts';
 import {
   FACT_CATEGORIES,
   FACT_SENSITIVITIES,
   type FactCategory,
   type FactSensitivity,
 } from '../../services/types/facts';
+
+const FACT_VALUE_MAX_LENGTH = 2000;
 
 interface FactRowProps {
   row: FactRowDraft;

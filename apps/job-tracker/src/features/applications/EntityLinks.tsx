@@ -42,7 +42,3 @@ export function JobDetailLink({
     </AppLink>
   );
 }
-
-export function applicationDetailPath(id: number): string {
-  return routePaths.applicationDetail(String(id));
-}

@@ -4,7 +4,6 @@ import {
   useQueries,
 } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { jobMatchesSearch } from '../jobMeta';
 import type {
   Job,
   JobCreate,
@@ -169,6 +168,16 @@ export function useJobSummariesFor(
     });
     return merged;
   }, [summaries, queries, missing]);
+}
+
+function jobMatchesSearch(
+  job: Pick<Job, 'title' | 'company' | 'location'>,
+  query: string,
+): boolean {
+  if (query === '') return true;
+  return [job.title, job.company, job.location].some((field) =>
+    field.toLowerCase().includes(query),
+  );
 }
 
 /** Client-side title/company/location search over a fetched job page. */

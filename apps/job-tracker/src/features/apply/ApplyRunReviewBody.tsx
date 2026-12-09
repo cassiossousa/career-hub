@@ -13,7 +13,17 @@ import {
   ReviewHeader,
   TailoringCardGate,
 } from './ApplyRunReviewParts';
-import { applyRunFlags, useApplyRunReview } from './applyRunReviewState';
+import { useApplyRunReview } from './applyRunReviewState';
+
+function applyRunFlags(run: ApplyRun) {
+  return {
+    editable:
+      run.status === 'ready_for_review' ||
+      (run.status === 'needs_human' && run.formFields.length > 0),
+    reviewable: run.status === 'ready_for_review',
+    retryable: run.status === 'failed' || run.status === 'needs_human',
+  };
+}
 
 function ReviewActionBar({
   run,

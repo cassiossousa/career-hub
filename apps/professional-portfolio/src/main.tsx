@@ -1,12 +1,17 @@
 import { AppErrorBoundary, SkipLink } from '@career-hub/ui/components';
-import type { ThemeMode } from '@career-hub/ui/theme';
+import {
+  createBrandedTheme,
+  parseThemeMode,
+  systemThemeMode,
+  type ThemeMode,
+} from '@career-hub/ui/theme';
 import { Box, CssBaseline, GlobalStyles, ThemeProvider } from '@mui/material';
+import type { createTheme } from '@mui/material/styles';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { routePaths } from './app/routePaths';
-import { storageSetItem } from './app/storage';
-import { appThemes, initialThemeMode, THEME_STORAGE_KEY } from './app/theme';
+import { storageGetItem, storageSetItem } from './app/storage';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { Home } from './features/home/Home';
@@ -16,6 +21,17 @@ import { Resume } from './features/resume/Resume';
 import { WorkExperience } from './features/work-experience/WorkExperience';
 import { TranslationProvider, useTranslation } from './i18n/Provider';
 import { usePortfolioSiteData } from './services/portfolio/siteData';
+
+const THEME_STORAGE_KEY = 'portfolio-theme';
+
+const appThemes: Record<ThemeMode, ReturnType<typeof createTheme>> = {
+  light: createBrandedTheme('light'),
+  dark: createBrandedTheme('dark'),
+};
+
+function initialThemeMode(): ThemeMode {
+  return parseThemeMode(storageGetItem(THEME_STORAGE_KEY)) ?? systemThemeMode();
+}
 
 function SkipToContent() {
   const { messages } = useTranslation();

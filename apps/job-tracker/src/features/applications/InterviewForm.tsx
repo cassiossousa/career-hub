@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 import { useTranslation } from '../../i18n/Provider';
 import type { useCreateInterview } from '../../services/api/interviews';
+import type { InterviewCreate } from '../../services/types/interview';
 import {
   INTERVIEW_MODES,
   INTERVIEW_OUTCOMES,
@@ -10,10 +11,23 @@ import {
   type InterviewOutcome,
 } from '../../services/types/interview';
 import { FieldRow, MutationFormActions } from './HubUi';
-import { interviewCreatePayload } from './interviewFormDraft';
+import type { InterviewCreateInput } from './interviewFormDraft';
 import { NotesTextField } from './NotesTextField';
 
 type CreateInterviewMutation = ReturnType<typeof useCreateInterview>;
+
+function interviewCreatePayload(input: InterviewCreateInput): InterviewCreate {
+  const data: InterviewCreate = {
+    scheduledAt: new Date(input.scheduledAt).toISOString(),
+    mode: input.mode,
+    outcome: input.outcome,
+  };
+  if (input.durationMs !== null) data.durationMinutes = input.durationMs;
+  if (input.roundLabel.trim() !== '') data.roundLabel = input.roundLabel.trim();
+  if (input.location.trim() !== '') data.location = input.location.trim();
+  if (input.notes.trim() !== '') data.notes = input.notes.trim();
+  return data;
+}
 type InterviewsMessages = ReturnType<
   typeof useTranslation
 >['messages']['applicationHub']['interviews'];

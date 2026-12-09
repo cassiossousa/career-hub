@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplicationTracker } from '../../services/api/applications';
 import type { Application } from '../../services/types/application';
@@ -7,8 +8,19 @@ import {
   useAdvanceState,
   useListFilters,
   useSelection,
-  useTitleByJobId,
 } from './applicationListState';
+
+function useTitleByJobId(
+  jobSummaries: ReturnType<typeof useApplicationTracker>['jobSummaries'],
+) {
+  return useMemo(
+    () =>
+      new Map(
+        [...jobSummaries.entries()].map(([id, summary]) => [id, summary.title]),
+      ),
+    [jobSummaries],
+  );
+}
 
 export function ApplicationList() {
   const { messages } = useTranslation();

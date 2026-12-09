@@ -1,13 +1,12 @@
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
+  Card,
+  CardContent,
   Container,
+  Grid,
   Stack,
   Typography,
 } from '@mui/material';
+import { BulletList } from '../../components/BulletList';
 import type { WorkRole } from '../../services/portfolio/siteMappers';
 import type { Translation } from '../../types/i18n';
 
@@ -24,56 +23,57 @@ export function WorkExperienceList({
         <Typography variant="h1" component="h1">
           {t.workExperience.title}
         </Typography>
-        <Stack spacing={4}>
+        <Grid container spacing={3}>
           {roles.map((role) => (
-            <AccordionItem
+            <RoleCard
               key={`${role.company}-${role.title}-${role.start ?? role.period}`}
               role={role}
             />
           ))}
-        </Stack>
+        </Grid>
       </Stack>
     </Container>
   );
 }
 
-function AccordionItem({ role }: { role: WorkRole }) {
+function RoleCard({ role }: { role: WorkRole }) {
   return (
-    <Accordion
-      disableGutters
-      elevation={0}
-      slots={{ heading: 'div' }}
-      sx={{ backgroundColor: 'transparent', border: 'none', borderRadius: 0 }}
-    >
-      <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: 0 }}>
-        <Stack spacing={0.5}>
-          <Typography
-            variant="h3"
-            component="h2"
-            sx={{ color: 'primary.dark' }}
-          >
-            {role.company}
-          </Typography>
-          <Typography
-            variant="h6"
-            component="h3"
-            sx={{ color: 'primary.main' }}
-          >
-            {role.title}
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            {role.location && `${role.location} | `}
-            {role.period}
-          </Typography>
-        </Stack>
-      </AccordionSummary>
-      <AccordionDetails sx={{ p: 0 }}>
-        <Box component="ul" sx={{ mt: 0, pl: 3 }}>
-          {role.bullets.map((bullet) => (
-            <li key={bullet.line}>{bullet.line}</li>
-          ))}
-        </Box>
-      </AccordionDetails>
-    </Accordion>
+    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex' }}>
+      <Card component="article" variant="outlined" sx={{ width: '100%' }}>
+        <CardContent>
+          <Stack spacing={2} sx={{ height: '100%' }}>
+            <Stack spacing={0.5}>
+              <Typography
+                variant="h3"
+                component="h2"
+                sx={{ color: 'primary.dark' }}
+              >
+                {role.company}
+              </Typography>
+              <Typography
+                variant="h6"
+                component="h3"
+                sx={{ color: 'primary.main' }}
+              >
+                {role.title}
+              </Typography>
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                {role.location && `${role.location} | `}
+                {role.period}
+              </Typography>
+            </Stack>
+            {role.bullets.length > 0 && (
+              <BulletList paddingInlineStart={2}>
+                {role.bullets.map((bullet) => (
+                  <li key={bullet.line}>
+                    <Typography variant="body2">{bullet.line}</Typography>
+                  </li>
+                ))}
+              </BulletList>
+            )}
+          </Stack>
+        </CardContent>
+      </Card>
+    </Grid>
   );
 }

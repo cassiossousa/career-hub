@@ -28,4 +28,27 @@ describe('WorkExperienceList', () => {
     expect(screen.getByText('Undated Co')).toBeInTheDocument();
     expect(screen.getByText('Dated Co')).toBeInTheDocument();
   });
+
+  it('renders role bullets without requiring the card to expand', () => {
+    render(
+      <WorkExperienceList
+        t={en}
+        roles={[
+          {
+            ...baseRole,
+            bullets: [
+              {
+                line: 'Delivered measurable platform improvements',
+                skills: [],
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('listitem')).toHaveTextContent(
+      'Delivered measurable platform improvements',
+    );
+  });
 });

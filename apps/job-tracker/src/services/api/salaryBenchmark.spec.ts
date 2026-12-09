@@ -28,11 +28,13 @@ describe('salaryBenchmark api', () => {
   });
 
   it('resolves an application benchmark to its job', async () => {
-    const { result } = renderHook(() => useSalaryBenchmarkApplication(1), {
+    // Application 4 belongs to job 6 - hitting /api/jobs/4 instead would
+    // resolve jobId 4, so this pins the applications endpoint.
+    const { result } = renderHook(() => useSalaryBenchmarkApplication(4), {
       wrapper: ApiTestWrapper,
     });
     await waitForQuerySuccess(() => result.current.isSuccess);
-    expect(result.current.data?.jobId).toBe(1);
+    expect(result.current.data?.jobId).toBe(6);
   });
 
   it('honors the period query param', async () => {

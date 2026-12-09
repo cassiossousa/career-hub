@@ -4,7 +4,9 @@
  * `apiClient` has a corresponding MSW handler in `src/mocks/`.
  *
  * Scans all of `src` (excluding specs and mocks) for
- * `apiClient.<method>(<url>)` calls, normalizes the URL path
+ * `apiClient.<method>(<url>)` calls and for apiFetch wrapper calls
+ * (`getJson`/`postJson`/`putJson`/`patchJson`/`deleteJson`/`getJsonOrNull`/
+ * `fetchAllPages`) inside `src/services/api/`, normalizes the URL path
  * (`${expr}` -> `:param`, query string stripped), then requires a
  * matching `http.<method>('<path>')` registration in the mocks.
  * Path segments match when they are equal or the mock side is a
@@ -93,6 +95,46 @@ function routeCovered(method, clientPath, mockRoutes) {
   );
 }
 
+// apiFetch.ts is the single transport module: its apiClient calls take the
+// URL as a parameter, so literal coverage is enforced at the wrapper call
+// sites below instead.
+const TRANSPORT_FILE = 'src/services/api/apiFetch.ts';
+
+// Endpoint modules call the apiFetch wrappers with literal first-arg URLs;
+// each wrapper maps to exactly one HTTP method.
+const WRAPPERS = {
+  getJson: 'get',
+  getJsonOrNull: 'get',
+  postJson: 'post',
+  putJson: 'put',
+  patchJson: 'patch',
+  deleteJson: 'delete',
+};
+const WRAPPER_RE = new RegExp(
+  `\\b(${Object.keys(WRAPPERS).join('|')})\\s*(?:<[^>]*>)?\\s*\\(\\s*` +
+    '(`([^`]*)`|\'([^\']*)\'|"([^"]*)")',
+  'g',
+);
+// fetchAllPages takes the URL from a `urlFor` callback; its first /api
+// literal inside the call is the endpoint (always a GET).
+const FETCH_ALL_RE = /\bfetchAllPages\s*\(/g;
+const FETCH_ALL_URL_RE = /[`'"]([^`'"]*\/api\/[^`'"]*)[`'"]/;
+const WRAPPER_OPENER_RE = new RegExp(
+  `\\b(${Object.keys(WRAPPERS).join('|')})\\s*(?:<[^>]*>)?\\s*\\(`,
+  'g',
+);
+
+function isApiLayerFile(rel, text) {
+  return (
+    rel.startsWith('src/services/api/') &&
+    !rel.includes('generated/') &&
+    !rel.includes('schemas/') &&
+    rel !== TRANSPORT_FILE &&
+    rel !== 'src/services/api/client.ts' &&
+    text.includes('apiFetch')
+  );
+}
+
 const calls = [];
 const dynamicCalls = [];
 
@@ -113,6 +155,7 @@ for (const file of walkTsFiles(SRC_DIR)) {
     m.index + m[0].length,
   ]);
   for (const opener of text.matchAll(CALL_OPENER_RE)) {
+    if (rel === TRANSPORT_FILE) continue;
     const after = text.slice(
       opener.index + opener[0].length,
       opener.index + opener[0].length + 40,
@@ -124,6 +167,52 @@ for (const file of walkTsFiles(SRC_DIR)) {
     if (!isLiteral && !insideLiteral) {
       const line = text.slice(0, opener.index).split('\n').length;
       dynamicCalls.push({ method: opener[1].toLowerCase(), file: rel, line });
+    }
+  }
+
+  if (isApiLayerFile(rel, text)) {
+    for (const match of text.matchAll(WRAPPER_RE)) {
+      const method = WRAPPERS[match[1]];
+      const raw = match[3] ?? match[4] ?? match[5] ?? '';
+      const line = text.slice(0, match.index).split('\n').length;
+      calls.push({ method, path: normalizeClientPath(raw), file: rel, line });
+    }
+    for (const match of text.matchAll(FETCH_ALL_RE)) {
+      const window = text.slice(match.index, match.index + 600);
+      const urlMatch = FETCH_ALL_URL_RE.exec(window);
+      const line = text.slice(0, match.index).split('\n').length;
+      if (urlMatch === null) {
+        dynamicCalls.push({ method: 'get', file: rel, line });
+        continue;
+      }
+      calls.push({
+        method: 'get',
+        path: normalizeClientPath(urlMatch[1]),
+        file: rel,
+        line,
+      });
+    }
+    const wrapperLiteralSpans = [...text.matchAll(WRAPPER_RE)].map((m) => [
+      m.index,
+      m.index + m[0].length,
+    ]);
+    for (const opener of text.matchAll(WRAPPER_OPENER_RE)) {
+      const after = text.slice(
+        opener.index + opener[0].length,
+        opener.index + opener[0].length + 40,
+      );
+      const isLiteral = /^[`'"]/.test(after.trimStart());
+      const insideLiteral = wrapperLiteralSpans.some(
+        ([s, e]) => opener.index >= s && opener.index < e,
+      );
+      if (!isLiteral && !insideLiteral) {
+        const line = text.slice(0, opener.index).split('\n').length;
+        dynamicCalls.push({
+          method: WRAPPERS[opener[1]],
+          file: rel,
+          line,
+        });
+      }
     }
   }
 }

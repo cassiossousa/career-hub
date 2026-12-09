@@ -25,13 +25,8 @@ function benchmarkQueryParams(params: SalaryBenchmarkParams): string {
   return query.toString();
 }
 
-const BENCHMARK_PATHS = {
-  job: 'jobs',
-  application: 'applications',
-} as const;
-
 function useSalaryBenchmark(
-  kind: keyof typeof BENCHMARK_PATHS,
+  kind: 'job' | 'application',
   id: number,
   params: SalaryBenchmarkParams,
   options?: Omit<UseQueryOptions<SalaryBenchmark>, 'queryKey' | 'queryFn'>,
@@ -46,10 +41,15 @@ function useSalaryBenchmark(
       params.period,
     ],
     () =>
-      getJson(
-        `/api/${BENCHMARK_PATHS[kind]}/${id}/salary-benchmark?${benchmarkQueryParams(params)}`,
-        salaryBenchmarkResponseSchema,
-      ),
+      kind === 'job'
+        ? getJson(
+            `/api/jobs/${id}/salary-benchmark?${benchmarkQueryParams(params)}`,
+            salaryBenchmarkResponseSchema,
+          )
+        : getJson(
+            `/api/applications/${id}/salary-benchmark?${benchmarkQueryParams(params)}`,
+            salaryBenchmarkResponseSchema,
+          ),
     options,
   );
 }

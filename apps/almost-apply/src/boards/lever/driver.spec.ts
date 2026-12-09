@@ -1,4 +1,5 @@
 /** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
+// @regression-guard: Lever driver fills the inspected apply DOM and reports done without clicking submit.
 // jscpd:ignore-start - spec boilerplate (imports, jest.mock) must live in each spec file.
 import type { ActiveFill } from '../../api/activeFill';
 import {
@@ -6,8 +7,7 @@ import {
   expectDoneFillReport,
   expectFieldValue,
 } from '../../testkit/fillReportAssertions';
-import { leverActiveFill } from '../../testkit/leverForm';
-import { LEVER_FORM } from '../../testkit/leverFormDom';
+import { LEVER_FORM, leverActiveFill } from '../../testkit/leverFormDom';
 import {
   type BrowserMock,
   defaultSpecFor,

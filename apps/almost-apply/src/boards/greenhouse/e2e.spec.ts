@@ -26,16 +26,6 @@ import {
 
 const mockHarness = createBoundedFillHarness();
 
-import type * as mockBrowserModule from '../../testkit/browserMock';
-
-// jest.mock must live in each spec file (hoisted per-module); the factory
-// body is shared via testkit - the `mock` prefix keeps it in scope.
-jest.mock('wxt/browser', () =>
-  jest
-    .requireActual<typeof mockBrowserModule>('../../testkit/browserMock')
-    .mockBrowserModule(),
-);
-
 installBoundedFillLifecycle(mockHarness);
 beforeAll(installGreenhouseLocationOptions);
 

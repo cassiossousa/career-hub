@@ -2,7 +2,7 @@
 
 import { type FillPermit, issueFillPermit } from '../boards/boundary';
 import { installDomSpecLifecycle } from '../testkit/specHelpers';
-import { fillField } from './actions';
+import { FILL_OUTCOMES, type FillOutcome, fillField } from './actions';
 import type { DomField } from './fields';
 import { extractFields } from './fields';
 
@@ -163,6 +163,20 @@ describe('fillField - permit gate', () => {
     const forged = { siteId: 'spec' } as FillPermit;
     expect(await fillField(fieldOf(input), 'x', forged)).toBe('blocked');
     expect(input.value).toBe('');
+  });
+});
+
+describe('fillField - outcome vocabulary', () => {
+  it('only returns outcomes declared in FILL_OUTCOMES', async () => {
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    const outcomes: FillOutcome[] = [
+      await fill(fieldOf(input), 'x'),
+      await fill(fieldOf(input), ''),
+    ];
+    for (const outcome of outcomes) {
+      expect(FILL_OUTCOMES).toContain(outcome);
+    }
   });
 });
 

@@ -45,4 +45,9 @@ if (dryRun) {
   process.exit(0);
 }
 
-runStryker(workspaceRoot, changedFiles.join(','), { extraArgs });
+runStryker(workspaceRoot, changedFiles.join(','), {
+  // Static mutants run the full suite per mutant and dominate wall-clock;
+  // check-mutation-core already ignores them for the same reason.
+  ignoreStatic: true,
+  extraArgs,
+});

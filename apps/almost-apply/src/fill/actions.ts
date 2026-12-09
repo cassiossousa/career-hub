@@ -12,7 +12,13 @@ import type { DomField } from './fields';
 import { setNativeValue } from './nativeValue';
 import { normalize } from './normalize';
 
-const FILL_OUTCOMES = ['filled', 'skipped', 'failed', 'blocked'] as const;
+/** @public - canonical fill-outcome vocabulary; FillOutcome derives from it. */
+export const FILL_OUTCOMES = [
+  'filled',
+  'skipped',
+  'failed',
+  'blocked',
+] as const;
 export type FillOutcome = (typeof FILL_OUTCOMES)[number];
 
 function truthy(value: string): boolean {

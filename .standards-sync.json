@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "a39234b0b098f10975b721afa7d82e68e8362b5f",
+  "submoduleSha": "b81b983972594c56fb23a4c32d9e10d5676aeb6b",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -48,7 +48,7 @@
     "scripts/check-supply-chain.spec.mjs": "2be68cc649e081c218364cf451fa20e4bee8625e334c352200bb5df2eac102a2",
     "scripts/check-tree.mjs": "07cb578730b9a5cb6b396738f0bc2611f182e7af35b5bac567493d8dade1657b",
     "scripts/check-tree.spec.mjs": "ab9d1bb9e1b0989c87d54c689dda6cc9c56806831837a5a34e149377010e4364",
-    "scripts/check-vocabulary.mjs": "407fc67c79b457445da09fa7df1c6c72e08d664dfb034884d50091726988a737",
+    "scripts/check-vocabulary.mjs": "fe652a2f2b6120bb73f228c4895fdf85535713d9fc69977fe606e2e98d36d181",
     "scripts/check-vocabulary.spec.mjs": "16441cce2dc854afa371fcfb8d0f0f3d6b0c78010d2d90496f73fe350a4f0354",
     "scripts/chunk-files.mjs": "e58a8dbd2bea4c16972adeb91c2bcdaf58bba23c0eddf79b19fcea5dd89a2c56",
     "scripts/context-hook-fixture.mjs": "8587aae944fbf9d5b493b4fbfb75cfc96d38cbca70e5c7b9fcf7674457992711",

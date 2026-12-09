@@ -20,6 +20,13 @@ describe('LoadingState', () => {
     render(<LoadingState ariaLabel="Loading jobs" />);
     expect(screen.getByLabelText('Loading jobs')).toBeInTheDocument();
   });
+
+  it('hides the label row when label is an empty string', () => {
+    const { container } = render(<LoadingState label="" ariaLabel="Loading" />);
+    expect(
+      container.querySelector('.MuiTypography-root'),
+    ).not.toBeInTheDocument();
+  });
 });
 
 describe('ErrorState', () => {
@@ -54,6 +61,17 @@ describe('ErrorState', () => {
     expect(screen.getByText('Jobs')).toBeInTheDocument();
     expect(screen.getByText('stack trace')).toBeInTheDocument();
   });
+
+  it('omits subject and does not duplicate detail equal to message', () => {
+    const { container, rerender } = render(<ErrorState message="Boom" />);
+    expect(
+      container.querySelector('.MuiTypography-subtitle2'),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByText('Boom')).toHaveLength(1);
+
+    rerender(<ErrorState message="Boom" detail="Boom" />);
+    expect(screen.getAllByText('Boom')).toHaveLength(1);
+  });
 });
 
 describe('SkeletonGrid', () => {
@@ -63,6 +81,16 @@ describe('SkeletonGrid', () => {
     );
     expect(screen.getByLabelText('Loading rows')).toBeInTheDocument();
     expect(container.querySelectorAll('.MuiSkeleton-root').length).toBe(9);
+    expect(container.querySelectorAll('.MuiSkeleton-circular').length).toBe(3);
+  });
+
+  it('renders card skeletons by default with no circular placeholders', () => {
+    const { container } = render(<SkeletonGrid ariaLabel="Loading cards" />);
+    expect(screen.getByLabelText('Loading cards')).toBeInTheDocument();
+    expect(container.querySelectorAll('.MuiSkeleton-root').length).toBe(12);
+    expect(
+      container.querySelector('.MuiSkeleton-circular'),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -78,6 +106,21 @@ describe('EmptyState', () => {
     expect(screen.getByText('Nothing here')).toBeInTheDocument();
     expect(screen.getByText('Add something')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument();
+  });
+
+  it('renders no empty wrappers for absent icon and action', () => {
+    const { container, rerender } = render(<EmptyState title="Solo" />);
+    expect(container.querySelectorAll('.MuiBox-root')).toHaveLength(1);
+
+    rerender(
+      <EmptyState
+        title="Solo"
+        icon={<span>icon-mark</span>}
+        action={<button type="button">Go</button>}
+      />,
+    );
+    expect(screen.getByText('icon-mark')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Go' })).toBeInTheDocument();
   });
 });
 

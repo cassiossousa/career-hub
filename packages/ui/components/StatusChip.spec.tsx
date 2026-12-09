@@ -16,4 +16,11 @@ describe('StatusChip', () => {
     expect(chip).toHaveClass('MuiChip-colorError');
     expect(chip).toHaveClass('MuiChip-outlined');
   });
+
+  it('defaults to the filled variant and default color', () => {
+    render(<StatusChip label="New" />);
+    const chip = screen.getByText('New').closest('.MuiChip-root');
+    expect(chip).toHaveClass('MuiChip-filled');
+    expect(chip).toHaveClass('MuiChip-colorDefault');
+  });
 });

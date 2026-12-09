@@ -93,10 +93,14 @@ function ProjectLinks({ project }: { project: GithubProject }) {
 
 function ProjectCard({ project }: { project: GithubProject }) {
   return (
-    <Grid size={{ xs: 12, md: 6 }}>
-      <Card component="article" variant="outlined">
-        <CardContent>
-          <Stack spacing={2}>
+    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex' }}>
+      <Card
+        component="article"
+        variant="outlined"
+        sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}
+      >
+        <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <Stack spacing={2} sx={{ flex: 1 }}>
             <MuiLink
               component={Link}
               to={generatePath(routePaths.projectDetails, {

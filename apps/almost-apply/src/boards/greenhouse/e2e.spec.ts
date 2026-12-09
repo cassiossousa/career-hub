@@ -1,5 +1,5 @@
 /**
- * @jest-environment jsdom
+ * @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom
  * @jest-environment-options {"url":"https://job-boards.greenhouse.io/figma/jobs/5426468004"}
  */
 // End-to-end spec: drives runBoundedFill - the real content-script

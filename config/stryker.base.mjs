@@ -18,6 +18,10 @@ export default {
     '**/dist/**',
   ],
   coverageAnalysis: 'perTest',
+  // Reuse per-mutant results across runs (CI caches reports/stryker-
+  // incremental.json per workspace); changed files and the tests covering
+  // them are always re-tested, so the score stays honest.
+  incremental: true,
   thresholds: { high: 80, low: 60, break: 60 },
   tsconfigFile: 'tsconfig.json',
 };

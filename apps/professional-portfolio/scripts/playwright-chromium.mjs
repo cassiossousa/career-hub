@@ -2,17 +2,17 @@ import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-const SUBDIRS = {
-  win32: ['chrome-win', 'chrome-win64'],
-  linux: ['chrome-linux', 'chrome-linux64'],
-  darwin: ['chrome-mac', 'chrome-mac-arm64', 'chrome-mac-x64'],
-};
+const SUBDIRS = new Map([
+  ['win32', ['chrome-win', 'chrome-win64']],
+  ['linux', ['chrome-linux', 'chrome-linux64']],
+  ['darwin', ['chrome-mac', 'chrome-mac-arm64', 'chrome-mac-x64']],
+]);
 
-const BINARY_NAMES = {
-  win32: 'chrome.exe',
-  linux: 'chrome',
-  darwin: 'Chromium.app/Contents/MacOS/Chromium',
-};
+const BINARY_NAMES = new Map([
+  ['win32', 'chrome.exe'],
+  ['linux', 'chrome'],
+  ['darwin', 'Chromium.app/Contents/MacOS/Chromium'],
+]);
 
 function playwrightBrowsersDir() {
   if (process.env.PLAYWRIGHT_BROWSERS_PATH) {
@@ -37,8 +37,9 @@ export function resolvePlaywrightChromium() {
   const browsersDir = playwrightBrowsersDir();
   if (!existsSync(browsersDir)) return undefined;
 
-  const subdirs = SUBDIRS[process.platform] ?? SUBDIRS.linux;
-  const binaryName = BINARY_NAMES[process.platform] ?? BINARY_NAMES.linux;
+  const subdirs = SUBDIRS.get(process.platform) ?? SUBDIRS.get('linux');
+  const binaryName =
+    BINARY_NAMES.get(process.platform) ?? BINARY_NAMES.get('linux');
 
   const candidates = readdirSync(browsersDir)
     .filter((entry) => entry.startsWith('chromium-'))

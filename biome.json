@@ -44,6 +44,12 @@
   },
   "overrides": [
     {
+      "includes": ["**/*.yml", "**/*.yaml"],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
       "includes": ["**/*.md", "**/*.mdx"],
       "formatter": {
         "enabled": false

@@ -102,22 +102,22 @@ describe('eslint local rules (@cassioss/eslint-plugin)', () => {
     expect(result.stdout).toContain('@cassioss/max-leaf-conditions');
   }, 300000);
 
-  it('fails a numeric-suffix filename in a linted zone', () => {
+  it('fails a number-suffix filename in a linted zone', () => {
     const result = lintStdin(
       SCRIPT_PROBE.replace('localRulesProbe', 'probe1'),
       'export const x = 1;\n',
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('@cassioss/no-numeric-suffix');
+    expect(result.stdout).toContain('@cassioss/no-filename-number-suffix');
   }, 300000);
 
   it('checks non-JS filenames through the stub parser', () => {
     const result = lintStdin('docs/probe2.md', '# title\n');
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('@cassioss/no-numeric-suffix');
+    expect(result.stdout).toContain('@cassioss/no-filename-number-suffix');
   }, 300000);
 
-  it('honors the numeric-suffix allowlist', () => {
+  it('honors the number-suffix allowlist', () => {
     const result = lintStdin('.devin/hooks.v1.json', '{}\n');
     expect(result.status).toBe(0);
   }, 300000);

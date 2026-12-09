@@ -72,11 +72,12 @@ npm-workspaces monorepo for a personal career presence: a public portfolio SPA, 
 - `apps/*` and `packages/*` are npm workspace boundaries (shared `ui` and
   `i18n` packages live under `packages/`).
 - Repo-specific ESLint rules (`@cassioss/max-leaf-conditions`,
-  `@cassioss/no-lint-suppressions`, `@cassioss/no-numeric-suffix`) ship from
-  the published `@cassioss/eslint-plugin` package (source:
-  `cassiossousa/eslint`), spread into the root flat config alongside the
-  `env-example` env-var wiring. The numeric-suffix allowlist stays repo-side
-  in `eslintNumericSuffixAllowlist.ts` + `scripts/numeric-suffixes-allowlist.txt`.
+  `@cassioss/no-lint-suppressions`, `@cassioss/no-number-suffix`,
+  `@cassioss/no-filename-number-suffix`) ship from the published
+  `@cassioss/eslint-plugin` package (source: `cassiossousa/eslint`), spread
+  into the root flat config alongside the `env-example` env-var wiring. The
+  filename-suffix `allow` entries (Playwright snapshots, `.devin/hooks.v1.json`,
+  `.agents/hills/`) live in `EXTERNAL_CONTRACT_RULES` in `eslintShared.ts`.
 
 Each app is a static frontend deployed as its own Vercel project (Root
 Directory = `apps/<app>`). The portfolio deploys publicly; the job tracker

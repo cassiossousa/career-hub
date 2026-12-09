@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
 
 import { act, type ReactElement } from 'react';
 import { renderIntoDom } from '../testkit/specHelpers';

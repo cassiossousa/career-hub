@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
 // jscpd:ignore-start - spec boilerplate (imports, jest.mock) must live in each spec file.
 import type { ActiveFill } from '../../api/activeFill';
 import { filledKeys } from '../../testkit/fillReportAssertions';
@@ -47,7 +47,7 @@ function missedLabels(sent: SentReport[]): string[] {
   return sent.flatMap((r) => (r.missed ?? []).map((m) => m.label));
 }
 
-const PAGE_1 = `
+const FIRST_PAGE = `
   <form>
     <label for="nome">Nome completo</label>
     <input id="nome" name="nome" />
@@ -57,7 +57,7 @@ const PAGE_1 = `
     <button type="button">Enviar</button>
   </form>`;
 
-const PAGE_2 = `
+const SECOND_PAGE = `
   <form>
     <label for="cidade">Cidade</label>
     <select id="cidade" name="cidade">
@@ -85,8 +85,8 @@ function showPage(html: string, onNext?: () => void): void {
 }
 
 function wireThreePageWizard(submitSpy: jest.Mock): void {
-  showPage(PAGE_1, () => {
-    showPage(PAGE_2, () => {
+  showPage(FIRST_PAGE, () => {
+    showPage(SECOND_PAGE, () => {
       document.body.innerHTML = PAGE_3_REVIEW;
       document.querySelector('#submit')?.addEventListener('click', submitSpy);
     });
@@ -121,7 +121,7 @@ describe('runSolidesFill - login wall', () => {
   it('reports a login blocker and never touches the form', async () => {
     window.history.pushState({}, '', '/login');
     const submitSpy = jest.fn();
-    showPage(PAGE_1);
+    showPage(FIRST_PAGE);
     document
       .querySelector('button:not(.next)')
       ?.addEventListener('click', submitSpy);

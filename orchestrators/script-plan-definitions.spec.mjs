@@ -31,33 +31,60 @@ test('toolJob reports a missing node_modules entrypoint', () => {
   );
 });
 
+const LINT_WORKSPACE_SCOPES = [
+  'apps/almost-apply',
+  'apps/job-tracker',
+  'apps/professional-portfolio',
+  'packages/i18n',
+  'packages/ui',
+  'repo-tooling',
+];
+
+function lintPlanJobs(name) {
+  const jobs = SCRIPT_PLANS[name];
+  assert.ok(jobs, `missing plan for ${name}`);
+  return jobs;
+}
+
+function eslintJobsOf(jobs) {
+  return jobs.filter((job) =>
+    job.argv.some((arg) => arg.endsWith('eslint.js')),
+  );
+}
+
 test('lint plans fan eslint out per workspace scope plus repo tooling', () => {
   for (const name of ['check-lint', 'lint-fix']) {
-    const jobs = SCRIPT_PLANS[name];
-    assert.ok(jobs, `missing plan for ${name}`);
+    const jobs = lintPlanJobs(name);
     const scopes = jobs.map((job) => job.scope).toSorted();
-    assert.deepEqual(scopes, [
-      'apps/almost-apply',
-      'apps/job-tracker',
-      'apps/professional-portfolio',
-      'packages/i18n',
-      'packages/ui',
-      'repo-tooling',
-    ]);
-    for (const job of jobs) {
-      assert.ok(
-        job.argv.some((arg) => arg.endsWith('eslint.js')),
-        `${name}: ${job.id}`,
-      );
+    const expected = [...LINT_WORKSPACE_SCOPES];
+    if (name === 'lint-fix') expected.push('repo-wide');
+    assert.deepEqual(scopes, expected.toSorted());
+    const eslintJobs = eslintJobsOf(jobs);
+    assert.equal(
+      eslintJobs.length,
+      name === 'lint-fix' ? jobs.length - 1 : jobs.length,
+      `${name}: eslint job count`,
+    );
+    for (const job of eslintJobs) {
       assert.ok(
         job.timeoutMs > DEFAULT_JOB_TIMEOUT_MS,
         `${name}: ${job.id} timeout`,
       );
     }
-    if (name === 'lint-fix') {
-      assert.ok(jobs.every((job) => job.argv.includes('--fix')));
-    }
   }
+});
+
+test('lint-fix plan autofixes with oxlint and eslint --fix', () => {
+  const jobs = lintPlanJobs('lint-fix');
+  assert.ok(jobs.every((job) => job.argv.includes('--fix')));
+  const oxlint = jobs.find((job) => job.name === 'oxlint-fix');
+  assert.ok(oxlint, 'lint-fix: missing oxlint-fix job');
+  assert.deepEqual(oxlint.argv.slice(2, 6), [
+    '--fix',
+    '--deny-warnings',
+    '-D',
+    'correctness',
+  ]);
 });
 
 test('lint plan scopes cover every workspace directory on disk', () => {

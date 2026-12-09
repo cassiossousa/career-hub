@@ -32,7 +32,8 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 - ESLint `strictTypeChecked` + all shared rules apply to `apps/almost-apply/src` (entrypoints are outside the typed glob but still get oxlint/biome/prettier).
 - `check-duplicate-code` (jscpd) covers `apps/almost-apply/src` - UI shells in `entrypoints/` are exempt by convention (same as app `index.html` elsewhere).
 - knip entry: `entrypoints/**/*.{ts,tsx}` (see `knip.json`).
-- Jest specs exist (`src/**/*.spec.{ts,tsx}`, 232 tests) but there is still no coverage floor, Stryker, or bundle-budget gate; DOM specs use per-file `/** @jest-environment jsdom */` docblocks and share `src/testkit/specHelpers.ts`.
+- Jest specs exist (`src/**/*.spec.{ts,tsx}`, 252 tests) but there is still no coverage floor or bundle-budget gate; DOM specs use per-file `/** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */` docblocks (the Stryker-aware env is required for `coverageAnalysis: 'perTest'` - a plain `jsdom` docblock bypasses the runner's coverage wrapper and fails the mutation dry-run) and share `src/testkit/specHelpers.ts`.
+- **Mutation:** `stryker.config.mjs` + `stryker.core.config.mjs`; `check-mutation-diff`/`check-mutation-core` delegate to the root `scripts/check-mutation-*.mjs` via the `scripts/mutation-targets.mjs` registry. Core scope is the pure-logic dirs (`src/api`, `src/boards`, `src/fill`, `src/messaging`) - `src/ui` components and `src/testkit` fixtures stay out, same convention as the apps' `features/`.
 
 ## Commands
 

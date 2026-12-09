@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
 
 jest.mock('../../api/settings', () => ({
   DEFAULT_API_BASE_URL: 'https://api.example.com',

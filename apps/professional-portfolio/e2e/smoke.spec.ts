@@ -87,3 +87,26 @@ test('projects list navigates to project details', async ({ page }) => {
   await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+/, URL_TIMEOUT);
   await expect(page.locator('main')).toBeVisible();
 });
+
+test('project cards in the same row have equal heights', async ({ page }) => {
+  await page.goto(routePaths.projects);
+  await page.waitForLoadState('networkidle');
+
+  const cards = await page.locator('main article').evaluateAll((articles) =>
+    articles.map((article) => {
+      const rect = article.getBoundingClientRect();
+      return { top: Math.round(rect.top), height: rect.height };
+    }),
+  );
+
+  expect(cards.length).toBeGreaterThan(1);
+  const rows = new Map<number, number[]>();
+  for (const card of cards) {
+    const heights = rows.get(card.top) ?? [];
+    heights.push(card.height);
+    rows.set(card.top, heights);
+  }
+  for (const heights of rows.values()) {
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+  }
+});

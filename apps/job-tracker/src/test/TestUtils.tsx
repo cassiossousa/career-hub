@@ -41,6 +41,14 @@ export function renderWithProviders(
   return Object.assign(result, { queryClient: activeQueryClient });
 }
 
+export function ProvidersWrapper({ children }: { children: ReactNode }) {
+  return (
+    <QueryClientProvider client={createTestQueryClient()}>
+      <TranslationProvider>{children}</TranslationProvider>
+    </QueryClientProvider>
+  );
+}
+
 export function ApiTestWrapper({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={createTestQueryClient()}>

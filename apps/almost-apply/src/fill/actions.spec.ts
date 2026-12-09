@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
 
 import { type FillPermit, issueFillPermit } from '../boards/boundary';
 import { installDomSpecLifecycle } from '../testkit/specHelpers';
@@ -83,10 +83,10 @@ describe('fillField - select, file and contenteditable', () => {
     expect(await fill(fieldOf(select), 'brasil')).toBe('filled');
     expect(select.value).toBe('br');
 
-    const select2 = document.createElement('select');
-    select2.innerHTML = '<option value="x">São Paulo</option>';
-    expect(await fill(fieldOf(select2), 'paulo')).toBe('filled');
-    expect(select2.value).toBe('x');
+    const secondSelect = document.createElement('select');
+    secondSelect.innerHTML = '<option value="x">São Paulo</option>';
+    expect(await fill(fieldOf(secondSelect), 'paulo')).toBe('filled');
+    expect(secondSelect.value).toBe('x');
   });
 
   it('skips selects with no matching option', async () => {

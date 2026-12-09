@@ -11,9 +11,12 @@ import regexp from 'eslint-plugin-regexp';
 import security from 'eslint-plugin-security';
 import tseslint from 'typescript-eslint';
 import { agentRules } from './eslintAgentRules';
-import { numericSuffixAllowlist } from './eslintNumericSuffixAllowlist';
 import { pluginRegistry } from './eslintPlugins';
-import { APP_SOURCE_FILES, COMPLEXITY_BRAKE_RULES } from './eslintShared';
+import {
+  APP_SOURCE_FILES,
+  COMPLEXITY_BRAKE_RULES,
+  EXTERNAL_CONTRACT_RULES,
+} from './eslintShared';
 import { specRules, specSyntaxRules } from './eslintSpecRules';
 import { toolingRules } from './eslintToolingRules';
 
@@ -131,7 +134,7 @@ const eslintConfig = defineConfig([
     },
   },
   ...cassiossPlugin.configs.recommended,
-  numericSuffixAllowlist,
+  ...EXTERNAL_CONTRACT_RULES,
   // Spec/test-file blocks live in eslintSpecRules.ts; tooling zones
   // (scripts, e2e) in eslintToolingRules.ts; shared selectors in
   // eslintShared.ts - all kept verbatim, order preserved.

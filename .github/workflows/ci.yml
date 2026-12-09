@@ -32,12 +32,6 @@ jobs:
       - run: npm ci
       - name: Run full verification
         run: npm run verify-all
-      - name: Run incremental mutation tests
-        if: github.event_name == 'pull_request'
-        run: npm run check-mutation-diff -- --parallel
-      - name: Run core mutation tests
-        if: github.event_name == 'pull_request'
-        run: npm run check-mutation-core -- --parallel
       - name: Check visual baseline drift
         if: github.event_name == 'pull_request'
         run: npm run check-visual-baseline
@@ -60,6 +54,49 @@ jobs:
           path: apps/job-tracker/.vercel/output/
           retention-days: 1
           if-no-files-found: error
+
+  # PR-only: check-mutation-diff resolves its targets from `git diff
+  # origin/main`, which is empty on a main push. The per-workspace cache
+  # below still warms across pushes within a PR via restore-keys.
+  mutation:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - workspace: job-tracker
+            dir: apps/job-tracker
+          - workspace: professional-portfolio
+            dir: apps/professional-portfolio
+          - workspace: almost-apply
+            dir: apps/almost-apply
+          - workspace: '@career-hub/ui'
+            dir: packages/ui
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Cache Stryker incremental report
+        uses: actions/cache@v4
+        with:
+          path: ${{ matrix.dir }}/reports/stryker-incremental.json
+          key: mutation-${{ matrix.workspace }}-${{ github.sha }}
+          restore-keys: |
+            mutation-${{ matrix.workspace }}-
+
+      - run: npm ci
+      - name: Run incremental mutation tests
+        run: npm run check-mutation-diff --workspace ${{ matrix.workspace }}
+      - name: Run core mutation tests
+        run: npm run check-mutation-core --workspace ${{ matrix.workspace }}
 
   workspace-install:
     runs-on: ubuntu-latest

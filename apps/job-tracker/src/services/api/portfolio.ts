@@ -1,12 +1,9 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type { Portfolio, PortfolioDocumentWrite } from '../types/portfolio';
-import { apiClient } from './client';
+import { getJson, putJson, useApiMutation, useApiQuery } from './apiFetch';
 import { portfolioResponseSchema } from './schemas/portfolioSchemas';
 
 const PORTFOLIO_QUERY_KEY = ['portfolio'];
@@ -14,14 +11,11 @@ const PORTFOLIO_QUERY_KEY = ['portfolio'];
 export function usePortfolio(
   options?: Omit<UseQueryOptions<Portfolio>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: PORTFOLIO_QUERY_KEY,
-    queryFn: async () => {
-      const response = await apiClient.get('/api/portfolio');
-      return portfolioResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useApiQuery(
+    PORTFOLIO_QUERY_KEY,
+    () => getJson('/api/portfolio', portfolioResponseSchema),
+    options,
+  );
 }
 
 export function useUpsertPortfolio(
@@ -30,16 +24,10 @@ export function useUpsertPortfolio(
     'mutationFn'
   >,
 ) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (data: PortfolioDocumentWrite) => {
-      const response = await apiClient.put('/api/portfolio', data);
-      return portfolioResponseSchema.parse(response.data);
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: PORTFOLIO_QUERY_KEY });
-    },
-    ...options,
-  });
+  return useApiMutation(
+    (data: PortfolioDocumentWrite) =>
+      putJson('/api/portfolio', portfolioResponseSchema, data),
+    [PORTFOLIO_QUERY_KEY],
+    options,
+  );
 }

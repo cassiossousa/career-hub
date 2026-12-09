@@ -1,14 +1,15 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useQuery,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type { Offer, OfferCreate, OfferListPage } from '../types/offer';
-import { apiClient } from './client';
 import {
-  useInvalidatingDelete,
-  useInvalidatingMutation,
-} from './mutationUtils';
+  deleteJson,
+  getJson,
+  postJson,
+  useApiMutation,
+  useApiQuery,
+} from './apiFetch';
 import {
   offerResponseSchema,
   offersResponseSchema,
@@ -24,31 +25,29 @@ export function useApplicationOffers(
   applicationId: number,
   options?: Omit<UseQueryOptions<OfferListPage>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: applicationOffersKey(applicationId),
-    queryFn: async () => {
-      const response = await apiClient.get(
+  return useApiQuery(
+    applicationOffersKey(applicationId),
+    () =>
+      getJson(
         `/api/applications/${applicationId}/offers`,
-      );
-      return offersResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+        offersResponseSchema,
+      ),
+    options,
+  );
 }
 
 export function useCreateOffer(
   applicationId: number,
   options?: Omit<UseMutationOptions<Offer, Error, OfferCreate>, 'mutationFn'>,
 ) {
-  return useInvalidatingMutation(
-    async (data: OfferCreate) => {
-      const response = await apiClient.post(
+  return useApiMutation(
+    (data: OfferCreate) =>
+      postJson(
         `/api/applications/${applicationId}/offers`,
+        offerResponseSchema,
         data,
-      );
-      return offerResponseSchema.parse(response.data);
-    },
-    () => [applicationOffersKey(applicationId)],
+      ),
+    [applicationOffersKey(applicationId)],
     options,
   );
 }
@@ -57,9 +56,9 @@ export function useDeleteOffer(
   applicationId: number,
   options?: Omit<UseMutationOptions<void, Error, number>, 'mutationFn'>,
 ) {
-  return useInvalidatingDelete(
-    (id) => apiClient.delete(`/api/offers/${id}`),
-    () => [applicationOffersKey(applicationId)],
+  return useApiMutation(
+    (id: number) => deleteJson(`/api/offers/${id}`),
+    [applicationOffersKey(applicationId)],
     options,
   );
 }

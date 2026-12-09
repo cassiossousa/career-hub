@@ -1,11 +1,9 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useMutation,
-  useQuery,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type { TailoredResume, TailoringSuggestions } from '../types/tailoring';
-import { apiClient } from './client';
+import { getJson, postJson, useApiMutation, useApiQuery } from './apiFetch';
 import {
   tailoredResumeResponseSchema,
   tailoringSuggestionsResponseSchema,
@@ -18,16 +16,15 @@ export function useTailoringSuggestions(
   applicationId: number,
   options?: Omit<UseQueryOptions<TailoringSuggestions>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [...RESUME_TAILORING_QUERY_KEY, 'suggestions', applicationId],
-    queryFn: async () => {
-      const response = await apiClient.get(
+  return useApiQuery(
+    [...RESUME_TAILORING_QUERY_KEY, 'suggestions', applicationId],
+    () =>
+      getJson(
         `/api/applications/${applicationId}/tailoring`,
-      );
-      return tailoringSuggestionsResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+        tailoringSuggestionsResponseSchema,
+      ),
+    options,
+  );
 }
 
 /**
@@ -38,14 +35,14 @@ export function useTailorResume(
   applicationId: number,
   options?: Omit<UseMutationOptions<TailoredResume>, 'mutationFn'>,
 ) {
-  return useMutation({
-    mutationFn: async () => {
-      const response = await apiClient.post(
+  return useApiMutation(
+    () =>
+      postJson(
         `/api/applications/${applicationId}/resume/tailor`,
+        tailoredResumeResponseSchema,
         {},
-      );
-      return tailoredResumeResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+      ),
+    [],
+    options,
+  );
 }

@@ -1,9 +1,6 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { interpolate } from '../../i18n/interpolate';
@@ -14,7 +11,13 @@ import type {
   ApplicationListPage,
   ApplicationUpdate,
 } from '../types/application';
-import { apiClient } from './client';
+import {
+  getJson,
+  patchJson,
+  postJson,
+  useApiMutation,
+  useApiQuery,
+} from './apiFetch';
 import { JOBS_PAGE_SIZE, type JobSummary, useJobSummariesFor } from './jobs';
 import { paginationParams } from './pagination';
 import {
@@ -62,30 +65,26 @@ export function useApplications(
 ) {
   const params = applicationsParams(filter);
 
-  return useQuery({
-    queryKey: [...APPLICATIONS_QUERY_KEY, filter],
-    queryFn: async () => {
-      const response = await apiClient.get(
+  return useApiQuery(
+    [...APPLICATIONS_QUERY_KEY, filter],
+    () =>
+      getJson(
         `/api/applications?${params.toString()}`,
-      );
-      return applicationsResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+        applicationsResponseSchema,
+      ),
+    options,
+  );
 }
 
 export function useApplication(
   id: number,
   options?: Omit<UseQueryOptions<Application>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [...APPLICATIONS_QUERY_KEY, id],
-    queryFn: async () => {
-      const response = await apiClient.get(`/api/applications/${id}`);
-      return applicationResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useApiQuery(
+    [...APPLICATIONS_QUERY_KEY, id],
+    () => getJson(`/api/applications/${id}`, applicationResponseSchema),
+    options,
+  );
 }
 
 export function useApplicationEvents(
@@ -95,16 +94,15 @@ export function useApplicationEvents(
     'queryKey' | 'queryFn'
   >,
 ) {
-  return useQuery({
-    queryKey: [...APPLICATIONS_QUERY_KEY, applicationId, 'events'],
-    queryFn: async () => {
-      const response = await apiClient.get(
+  return useApiQuery(
+    [...APPLICATIONS_QUERY_KEY, applicationId, 'events'],
+    () =>
+      getJson(
         `/api/applications/${applicationId}/events`,
-      );
-      return applicationEventsResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+        applicationEventsResponseSchema,
+      ),
+    options,
+  );
 }
 
 export function useCreateApplication(
@@ -113,55 +111,34 @@ export function useCreateApplication(
     'mutationFn'
   >,
 ) {
-  const queryClient = useQueryClient();
+  return useApiMutation(
+    (data: ApplicationCreate) =>
+      postJson('/api/applications', applicationResponseSchema, data),
+    [APPLICATIONS_QUERY_KEY],
+    options,
+  );
+}
 
-  return useMutation({
-    mutationFn: async (data: ApplicationCreate) => {
-      const response = await apiClient.post('/api/applications', data);
-      return applicationResponseSchema.parse(response.data);
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: APPLICATIONS_QUERY_KEY,
-      });
-    },
-    ...options,
-  });
+export interface UpdateApplicationVariables {
+  id: number;
+  data: ApplicationUpdate;
 }
 
 export function useUpdateApplication(
   options?: Omit<
-    UseMutationOptions<
-      Application,
-      Error,
-      { id: number; data: ApplicationUpdate }
-    >,
+    UseMutationOptions<Application, Error, UpdateApplicationVariables>,
     'mutationFn'
   >,
 ) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({
-      id,
-      data,
-    }: {
-      id: number;
-      data: ApplicationUpdate;
-    }) => {
-      const response = await apiClient.patch(`/api/applications/${id}`, data);
-      return applicationResponseSchema.parse(response.data);
-    },
-    onSuccess: (_, { id }) => {
-      void queryClient.invalidateQueries({
-        queryKey: APPLICATIONS_QUERY_KEY,
-      });
-      void queryClient.invalidateQueries({
-        queryKey: [...APPLICATIONS_QUERY_KEY, id],
-      });
-    },
-    ...options,
-  });
+  return useApiMutation(
+    ({ id, data }: UpdateApplicationVariables) =>
+      patchJson(`/api/applications/${id}`, applicationResponseSchema, data),
+    (variables) => [
+      APPLICATIONS_QUERY_KEY,
+      [...APPLICATIONS_QUERY_KEY, variables.id],
+    ],
+    options,
+  );
 }
 
 /**

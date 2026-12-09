@@ -1,10 +1,7 @@
 import {
   type UseMutationOptions,
   type UseQueryOptions,
-  useMutation,
   useQueries,
-  useQuery,
-  useQueryClient,
 } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { jobMatchesSearch } from '../jobMeta';
@@ -16,7 +13,7 @@ import type {
   JobStats,
 } from '../types/job';
 import type { DuplicateGroupList } from '../types/tailoring';
-import { apiClient } from './client';
+import { getJson, postJson, useApiMutation, useApiQuery } from './apiFetch';
 import { paginationParams } from './pagination';
 import {
   jobResponseSchema,
@@ -73,75 +70,53 @@ export function useJobs(
   const { limit = JOBS_PAGE_SIZE, offset = 0, ...queryOptions } = options ?? {};
   const params = jobsParams(filter, limit, offset);
 
-  return useQuery({
-    queryKey: [...JOBS_QUERY_KEY, filter, limit, offset],
-    queryFn: async () => {
-      const response = await apiClient.get(`/api/jobs?${params.toString()}`);
-      return jobsResponseSchema.parse(response.data);
-    },
-    ...queryOptions,
-  });
+  return useApiQuery(
+    [...JOBS_QUERY_KEY, filter, limit, offset],
+    () => getJson(`/api/jobs?${params.toString()}`, jobsResponseSchema),
+    queryOptions,
+  );
 }
 
-async function fetchJob(id: number): Promise<Job> {
-  const response = await apiClient.get(`/api/jobs/${id}`);
-  return jobResponseSchema.parse(response.data);
+function fetchJob(id: number): Promise<Job> {
+  return getJson(`/api/jobs/${id}`, jobResponseSchema);
 }
 
 export function useJob(
   id: number,
   options?: Omit<UseQueryOptions<Job>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [...JOBS_QUERY_KEY, id],
-    queryFn: () => fetchJob(id),
-    ...options,
-  });
+  return useApiQuery([...JOBS_QUERY_KEY, id], () => fetchJob(id), options);
 }
 
 /** Likely-duplicate posting clusters across sources (fuzzy, server-side). */
 export function useJobDuplicates(
   options?: Omit<UseQueryOptions<DuplicateGroupList>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: JOB_DUPLICATES_QUERY_KEY,
-    queryFn: async () => {
-      const response = await apiClient.get('/api/jobs/duplicates');
-      return duplicateGroupsResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useApiQuery(
+    JOB_DUPLICATES_QUERY_KEY,
+    () => getJson('/api/jobs/duplicates', duplicateGroupsResponseSchema),
+    options,
+  );
 }
 
 export function useJobStats(
   options?: Omit<UseQueryOptions<JobStats>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: JOB_STATS_QUERY_KEY,
-    queryFn: async () => {
-      const response = await apiClient.get('/api/jobs/stats');
-      return jobStatsResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useApiQuery(
+    JOB_STATS_QUERY_KEY,
+    () => getJson('/api/jobs/stats', jobStatsResponseSchema),
+    options,
+  );
 }
 
 export function useCreateJob(
   options?: Omit<UseMutationOptions<Job, Error, JobCreate>, 'mutationFn'>,
 ) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (data: JobCreate) => {
-      const response = await apiClient.post('/api/jobs', data);
-      return jobResponseSchema.parse(response.data);
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: JOBS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: JOB_STATS_QUERY_KEY });
-    },
-    ...options,
-  });
+  return useApiMutation(
+    (data: JobCreate) => postJson('/api/jobs', jobResponseSchema, data),
+    [JOBS_QUERY_KEY, JOB_STATS_QUERY_KEY],
+    options,
+  );
 }
 
 export interface JobSummary {

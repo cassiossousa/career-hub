@@ -1,15 +1,12 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type {
   IngestionRunListPage,
   IngestionRunTrigger,
 } from '../types/ingestion';
-import { apiClient } from './client';
+import { getJson, postJson, useApiMutation, useApiQuery } from './apiFetch';
 import { JOB_STATS_QUERY_KEY, JOBS_QUERY_KEY } from './jobs';
 import { paginationParams } from './pagination';
 import { ingestionRunListResponseSchema } from './schemas/ingestionSchemas';
@@ -36,16 +33,15 @@ export function useIngestionRuns(
   } = options ?? {};
   const params = paginationParams(limit, offset);
 
-  return useQuery({
-    queryKey: [...INGESTION_RUNS_QUERY_KEY, limit, offset],
-    queryFn: async () => {
-      const response = await apiClient.get(
+  return useApiQuery(
+    [...INGESTION_RUNS_QUERY_KEY, limit, offset],
+    () =>
+      getJson(
         `/api/ingestion/runs?${params.toString()}`,
-      );
-      return ingestionRunListResponseSchema.parse(response.data);
-    },
-    ...queryOptions,
-  });
+        ingestionRunListResponseSchema,
+      ),
+    queryOptions,
+  );
 }
 
 export function useTriggerIngestionRuns(
@@ -54,21 +50,16 @@ export function useTriggerIngestionRuns(
     'mutationFn'
   >,
 ) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (trigger: IngestionRunTrigger) => {
+  return useApiMutation(
+    (trigger: IngestionRunTrigger) => {
       const body = trigger.source ? { source: trigger.source } : {};
-      const response = await apiClient.post('/api/ingestion/runs', body);
-      return ingestionRunListResponseSchema.parse(response.data);
+      return postJson(
+        '/api/ingestion/runs',
+        ingestionRunListResponseSchema,
+        body,
+      );
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: INGESTION_RUNS_QUERY_KEY,
-      });
-      void queryClient.invalidateQueries({ queryKey: JOBS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: JOB_STATS_QUERY_KEY });
-    },
-    ...options,
-  });
+    [INGESTION_RUNS_QUERY_KEY, JOBS_QUERY_KEY, JOB_STATS_QUERY_KEY],
+    options,
+  );
 }

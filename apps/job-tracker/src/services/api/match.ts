@@ -1,15 +1,11 @@
-import {
-  type UseQueryOptions,
-  useQueries,
-  useQuery,
-} from '@tanstack/react-query';
+import { type UseQueryOptions, useQueries } from '@tanstack/react-query';
 import {
   MATCH_ALGORITHMS,
   type MatchAlgorithm,
   type MatchResult,
 } from '../types/match';
 import type { MatchRankResponse } from '../types/tailoring';
-import { apiClient } from './client';
+import { getJson, postJson, useApiQuery } from './apiFetch';
 import {
   matchRankResponseSchema,
   matchResponseSchema,
@@ -36,8 +32,8 @@ export function useRankJobs(
 ) {
   const algorithm = params.algorithm ?? 'hybrid';
 
-  return useQuery({
-    queryKey: [
+  return useApiQuery(
+    [
       MATCH_QUERY_KEY,
       'rank',
       jobIds.join(','),
@@ -45,17 +41,15 @@ export function useRankJobs(
       params.applicationId,
       params.locale,
     ],
-    queryFn: async () => {
-      const response = await apiClient.post('/api/match/rank', {
+    () =>
+      postJson('/api/match/rank', matchRankResponseSchema, {
         jobIds,
         algorithm,
         applicationId: params.applicationId ?? null,
         locale: params.locale ?? null,
-      });
-      return matchRankResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+      }),
+    options,
+  );
 }
 
 export interface AlgorithmMatch {
@@ -80,15 +74,15 @@ export function useJobMatchAllAlgorithms(
         algorithm,
         params.applicationId,
       ],
-      queryFn: async () => {
+      queryFn: () => {
         const queryParams = new URLSearchParams({ algorithm });
         if (params.applicationId !== undefined) {
           queryParams.set('applicationId', String(params.applicationId));
         }
-        const response = await apiClient.get(
+        return getJson(
           `/api/jobs/${jobId}/match?${queryParams.toString()}`,
+          matchResponseSchema,
         );
-        return matchResponseSchema.parse(response.data);
       },
     })),
   });

@@ -1,12 +1,10 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type { Resume, ResumeDocument } from '../types/resume';
-import { apiClient, isApiError } from './client';
+import { getJson, putJson, useApiMutation, useApiQuery } from './apiFetch';
+import { isApiError } from './client';
 import { resumeResponseSchema } from './schemas/resumeSchemas';
 
 const RESUMES_QUERY_KEY = ['resumes'];
@@ -20,21 +18,21 @@ export function useApplicationResume(
   applicationId: number,
   options?: Omit<UseQueryOptions<Resume | null>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [...RESUMES_QUERY_KEY, 'application', applicationId],
-    queryFn: async () => {
+  return useApiQuery(
+    [...RESUMES_QUERY_KEY, 'application', applicationId],
+    async () => {
       try {
-        const response = await apiClient.get(
+        return await getJson(
           `/api/applications/${applicationId}/resume`,
+          resumeResponseSchema,
         );
-        return resumeResponseSchema.parse(response.data);
       } catch (error) {
         if (isNotFound(error)) return null;
         throw error;
       }
     },
-    ...options,
-  });
+    options,
+  );
 }
 
 export function useUpsertApplicationResume(
@@ -44,21 +42,14 @@ export function useUpsertApplicationResume(
     'mutationFn'
   >,
 ) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (data: ResumeDocument) => {
-      const response = await apiClient.put(
+  return useApiMutation(
+    (data: ResumeDocument) =>
+      putJson(
         `/api/applications/${applicationId}/resume`,
+        resumeResponseSchema,
         data,
-      );
-      return resumeResponseSchema.parse(response.data);
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: [...RESUMES_QUERY_KEY, 'application', applicationId],
-      });
-    },
-    ...options,
-  });
+      ),
+    [[...RESUMES_QUERY_KEY, 'application', applicationId]],
+    options,
+  );
 }

@@ -1,7 +1,6 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useQuery,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type {
   ApplicationContact,
@@ -9,11 +8,13 @@ import type {
   ContactCreate,
   ContactListPage,
 } from '../types/contact';
-import { apiClient } from './client';
 import {
-  useInvalidatingDelete,
-  useInvalidatingMutation,
-} from './mutationUtils';
+  deleteJson,
+  getJson,
+  postJson,
+  useApiMutation,
+  useApiQuery,
+} from './apiFetch';
 import {
   applicationContactsResponseSchema,
   contactResponseSchema,
@@ -35,14 +36,11 @@ function applicationContactsKey(applicationId: number) {
 export function useContacts(
   options?: Omit<UseQueryOptions<ContactListPage>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: CONTACTS_QUERY_KEY,
-    queryFn: async () => {
-      const response = await apiClient.get('/api/contacts');
-      return contactsResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useApiQuery(
+    CONTACTS_QUERY_KEY,
+    () => getJson('/api/contacts', contactsResponseSchema),
+    options,
+  );
 }
 
 /** Contacts linked to one application, with primary flag. */
@@ -50,16 +48,15 @@ export function useApplicationContacts(
   applicationId: number,
   options?: Omit<UseQueryOptions<ApplicationContact[]>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: applicationContactsKey(applicationId),
-    queryFn: async () => {
-      const response = await apiClient.get(
+  return useApiQuery(
+    applicationContactsKey(applicationId),
+    () =>
+      getJson(
         `/api/applications/${applicationId}/contacts`,
-      );
-      return applicationContactsResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+        applicationContactsResponseSchema,
+      ),
+    options,
+  );
 }
 
 export function useCreateContact(
@@ -68,12 +65,10 @@ export function useCreateContact(
     'mutationFn'
   >,
 ) {
-  return useInvalidatingMutation(
-    async (data: ContactCreate) => {
-      const response = await apiClient.post('/api/contacts', data);
-      return contactResponseSchema.parse(response.data);
-    },
-    () => [CONTACTS_QUERY_KEY],
+  return useApiMutation(
+    (data: ContactCreate) =>
+      postJson('/api/contacts', contactResponseSchema, data),
+    [CONTACTS_QUERY_KEY],
     options,
   );
 }
@@ -89,18 +84,18 @@ export function useAttachContact(
     'mutationFn'
   >,
 ) {
-  return useInvalidatingMutation(
-    async ({ contactId, primary }) => {
+  return useApiMutation(
+    ({ contactId, primary }) => {
       const params = new URLSearchParams();
       if (primary === true) params.set('primary', 'true');
       const query = params.size > 0 ? `?${params.toString()}` : '';
-      const response = await apiClient.post(
+      return postJson(
         `/api/applications/${applicationId}/contacts/${contactId}${query}`,
+        applicationContactsResponseSchema.element,
         {},
       );
-      return applicationContactsResponseSchema.element.parse(response.data);
     },
-    () => [applicationContactsKey(applicationId)],
+    [applicationContactsKey(applicationId)],
     options,
   );
 }
@@ -109,12 +104,10 @@ export function useDetachContact(
   applicationId: number,
   options?: Omit<UseMutationOptions<void, Error, number>, 'mutationFn'>,
 ) {
-  return useInvalidatingDelete(
-    (contactId) =>
-      apiClient.delete(
-        `/api/applications/${applicationId}/contacts/${contactId}`,
-      ),
-    () => [applicationContactsKey(applicationId)],
+  return useApiMutation(
+    (contactId: number) =>
+      deleteJson(`/api/applications/${applicationId}/contacts/${contactId}`),
+    [applicationContactsKey(applicationId)],
     options,
   );
 }

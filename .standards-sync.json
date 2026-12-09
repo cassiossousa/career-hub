@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "217b0474d5981aae5c5352733c645c97471672ab",
+  "submoduleSha": "a39234b0b098f10975b721afa7d82e68e8362b5f",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -11,6 +11,7 @@
     ".agents/skills/pr-review-lens/SKILL.md": "c1c2689f4cd0931523e866b4d3195756f056b08e52aac6636a6e9a30b5ccbfaf",
     ".agents/skills/pr-thread-replies/SKILL.md": "36ee685f3404c26f2f27fde912c0b7399b12d1800003bf6c16af7e8ca79874a9",
     ".agents/skills/pr-thread-replies/template.html": "90f063737fa3f1f7309553163bad8b20e7b7c4dc0ba2b389e7722d7552e1199e",
+    ".agents/skills/prune-dead-code/SKILL.md": "f16e901acdc299e7d8aa8525d5f1e7dd1be95c0cf9a730f3046bddbb67dc9c23",
     ".agents/skills/review-council/SKILL.md": "8a58dd4c0950d1b1fa72f91da12870dcfb5e2b964d65e9ede2a603f0a7e321c9",
     ".devin/config.json": "427825e78ce977d433540f7efb960e44e3823671150069d4d4d61e487eca882e",
     ".devin/hooks.v1.json": "3db3f830f65dca0313392267c70c1909d216cef66bb24c9a29d2ac0dbc9ac04c",

@@ -377,6 +377,10 @@
       "to": ".agents/skills/pr-thread-replies/"
     },
     {
+      "from": "agents/skills/prune-dead-code/",
+      "to": ".agents/skills/prune-dead-code/"
+    },
+    {
       "from": "agents/skills/review-council/",
       "to": ".agents/skills/review-council/"
     },

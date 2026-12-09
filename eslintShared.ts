@@ -78,6 +78,33 @@ export const EXTERNAL_CONTRACT_RULES: Linter.Config[] = [
   },
 ];
 
+// Deletion-oriented rules: unused imports (autofix), dead props, identical
+// or duplicated logic, collapsible/redundant control flow, and constant
+// conditions. Applied to app/package source only - specs get scoped
+// overrides in eslintSpecRules.ts when a rule proves noisy there.
+export const PRUNE_RULES: Linter.RulesRecord = {
+  'unused-imports/no-unused-imports': 'error',
+  '@eslint-react/no-unused-props': 'error',
+  'sonarjs/no-identical-functions': 'error',
+  'sonarjs/no-duplicated-branches': 'error',
+  'sonarjs/no-identical-expressions': 'error',
+  'sonarjs/no-identical-conditions': 'error',
+  'sonarjs/no-all-duplicated-branches': 'error',
+  'sonarjs/no-collapsible-if': 'error',
+  'sonarjs/no-redundant-boolean': 'error',
+  'sonarjs/no-useless-catch': 'error',
+  'sonarjs/no-redundant-jump': 'error',
+  'sonarjs/no-useless-increment': 'error',
+  'sonarjs/no-redundant-assignments': 'error',
+  'sonarjs/useless-string-operation': 'error',
+  'sonarjs/redundant-type-aliases': 'error',
+  'no-unreachable': 'error',
+  'no-useless-return': 'error',
+  'no-else-return': 'error',
+  'no-constant-binary-expression': 'error',
+  'no-constant-condition': ['error', { checkLoops: false }],
+};
+
 // Complexity brakes shared by app source and repo tooling scripts - gate
 // scripts rot silently without the same limits as app code.
 export const COMPLEXITY_BRAKE_RULES: Linter.RulesRecord = {

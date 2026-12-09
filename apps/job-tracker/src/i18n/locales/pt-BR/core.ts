@@ -1,6 +1,6 @@
-import type { Translation } from '@/types/i18n';
+import type { Locale } from '@/types/locale';
 
-export const core: Pick<Translation, 'navigation' | 'dashboard' | 'common'> = {
+export const core = {
   navigation: {
     dashboard: 'Painel',
     jobs: 'Vagas',
@@ -89,7 +89,7 @@ export const core: Pick<Translation, 'navigation' | 'dashboard' | 'common'> = {
     locales: {
       en: 'Inglês',
       'pt-BR': 'Português',
-    },
+    } satisfies Record<Locale, string>,
     errors: {
       unauthorized:
         'A API rejeitou a requisição - a chave de API está ausente ou é inválida. Verifique a configuração de ambiente local.',

@@ -1,11 +1,17 @@
-import type { Translation } from '@/types/i18n';
+import { plural } from '@/i18n/plural';
+import type {
+  ApplicationEventKind,
+  ApplicationStatus,
+} from '@/services/types/application';
+import type {
+  InterviewMode,
+  InterviewOutcome,
+} from '@/services/types/interview';
+import type { OfferStatus } from '@/services/types/offer';
 
 const STATUS_CHANGED = 'Status changed';
 
-export const applications: Pick<
-  Translation,
-  'applications' | 'applicationHub'
-> = {
+export const applications = {
   applications: {
     title: 'Applications',
     noApplications: 'No applications found.',
@@ -18,7 +24,7 @@ export const applications: Pick<
       rejected: 'Rejected',
       withdrawn: 'Withdrawn',
       no_response: 'No response',
-    },
+    } satisfies Record<ApplicationStatus, string>,
     appliedAt: 'Applied At',
     statusChangedAt: STATUS_CHANGED,
     notes: 'Notes',
@@ -33,14 +39,14 @@ export const applications: Pick<
     selectAll: 'Select all',
     selectRow: 'Select {title}',
     moveTo: 'Move to',
-    selectedCount: {
+    selectedCount: plural({
       one: '{count} selected',
       other: '{count} selected',
-    },
-    bulkAdvanceLabel: {
+    }),
+    bulkAdvanceLabel: plural({
       one: '{count} application',
       other: '{count} applications',
-    },
+    }),
     moveSelected: 'Move selected',
     exportCsv: 'Export CSV',
     exportJson: 'Export JSON',
@@ -54,10 +60,10 @@ export const applications: Pick<
     followUpDue: 'Due',
     followUpUpcoming: 'Upcoming',
     markStaleNoResponse: 'Mark stale as no response',
-    quietDays: {
+    quietDays: plural({
       one: 'Quiet for {days} day',
       other: 'Quiet for {days} days',
-    },
+    }),
   },
 
   applicationHub: {
@@ -105,13 +111,13 @@ export const applications: Pick<
         remote: 'Remote',
         video: 'Video call',
         phone: 'Phone',
-      },
+      } satisfies Record<InterviewMode, string>,
       outcomes: {
         pending: 'Pending',
         completed: 'Completed',
         cancelled: 'Cancelled',
         no_show: 'No show',
-      },
+      } satisfies Record<InterviewOutcome, string>,
     },
     contacts: {
       empty: 'No contacts linked to this application yet.',
@@ -145,7 +151,7 @@ export const applications: Pick<
         accepted: 'Accepted',
         declined: 'Declined',
         expired: 'Expired',
-      },
+      } satisfies Record<OfferStatus, string>,
       currencyRequired: 'Currency must be a 3-letter code (e.g. BRL).',
     },
     activity: {
@@ -167,7 +173,7 @@ export const applications: Pick<
         apply_fill_completed: 'Extension fill completed',
         apply_fill_blocked: 'Extension fill blocked',
         resume_tailoring: 'AI resume draft',
-      },
+      } satisfies Record<ApplicationEventKind, string>,
     },
   },
 };

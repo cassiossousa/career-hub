@@ -1,9 +1,20 @@
-import type { Translation } from '@/types/i18n';
+import { plural } from '@/i18n/plural';
+import type {
+  JobArea,
+  JobFilterResult,
+  JobLevel,
+  JobSource,
+  RequirementClassification,
+} from '@/services/types/job';
+import type { MatchAlgorithm, MatchBaselineKind } from '@/services/types/match';
 
-export const jobs: Pick<
-  Translation,
-  'jobs' | 'salaryBenchmark' | 'match' | 'manualJobForm'
-> = {
+const componentNames: Record<string, string> = {
+  keyword: 'Keyword',
+  tfidf: 'TF-IDF',
+  skill_coverage: 'Skill coverage',
+};
+
+export const jobs = {
   jobs: {
     title: 'Job openings',
     noJobs: 'No jobs found.',
@@ -25,7 +36,7 @@ export const jobs: Pick<
       filtered_area: 'Filtered (Area)',
       filtered_remote: 'Filtered (Remote)',
       filtered_age: 'Filtered (Age)',
-    },
+    } satisfies Record<JobFilterResult, string>,
     levels: {
       intern: 'Intern',
       junior: 'Junior',
@@ -33,7 +44,7 @@ export const jobs: Pick<
       senior: 'Senior',
       lead: 'Lead',
       unknown: 'Unknown',
-    },
+    } satisfies Record<JobLevel, string>,
     areas: {
       frontend: 'Frontend',
       backend: 'Backend',
@@ -44,7 +55,7 @@ export const jobs: Pick<
       qa: 'QA',
       management: 'Management',
       other: 'Other',
-    },
+    } satisfies Record<JobArea, string>,
     sources: {
       greenhouse: 'Greenhouse',
       lever: 'Lever',
@@ -57,7 +68,7 @@ export const jobs: Pick<
       google_jobs: 'Google Jobs',
       manual: 'Manual',
       other: 'Other',
-    },
+    } satisfies Record<JobSource, string>,
     possiblyExpired: 'Possibly expired',
     viewPosting: 'View posting',
     viewApplication: 'View application',
@@ -78,10 +89,10 @@ export const jobs: Pick<
     suggestedAsk: 'Suggested ask',
     recommendedAsk: 'Recommended ask',
     marketRange: 'Observed market range',
-    sampleSize: {
+    sampleSize: plural({
       one: '{count} disclosed posting',
       other: '{count} disclosed postings',
-    },
+    }),
     confidenceHigh: 'High confidence',
     confidenceMedium: 'Moderate sample',
     confidenceLow: 'Limited data',
@@ -107,10 +118,10 @@ export const jobs: Pick<
     requirements: 'Requirements',
     requirementMatched: 'Requirement met',
     requirementMissing: 'Requirement not met',
-    requirementsMet: {
+    requirementsMet: plural({
       one: '{met} of {total} requirement met',
       other: '{met} of {total} requirements met',
-    },
+    }),
     weightShort: 'w{weight}',
     scoreMeaning:
       "Share of this job's requirements your resume covers - higher is better.",
@@ -120,7 +131,7 @@ export const jobs: Pick<
       equivalent: 'Equivalent',
       partial: 'Partial',
       unproven: 'Not proven',
-    },
+    } satisfies Record<RequirementClassification, string>,
     portfolioRequired:
       'Match scores need a portfolio document. Set one up to see how this job fits your profile.',
     setupPortfolio: 'Set up portfolio',
@@ -128,16 +139,12 @@ export const jobs: Pick<
       keyword: 'Keyword',
       tfidf: 'TF-IDF',
       hybrid: 'Hybrid',
-    },
+    } satisfies Record<MatchAlgorithm, string>,
     baseline: {
       resume: 'Based on resume',
       portfolio: 'Based on portfolio',
-    },
-    componentNames: {
-      keyword: 'Keyword',
-      tfidf: 'TF-IDF',
-      skill_coverage: 'Skill coverage',
-    },
+    } satisfies Record<MatchBaselineKind, string>,
+    componentNames,
   },
 
   manualJobForm: {

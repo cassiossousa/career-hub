@@ -1,6 +1,6 @@
-import type { Translation } from '@/types/i18n';
+import type { Locale } from '@/types/locale';
 
-export const core: Pick<Translation, 'navigation' | 'dashboard' | 'common'> = {
+export const core = {
   navigation: {
     dashboard: 'Dashboard',
     jobs: 'Job openings',
@@ -89,7 +89,7 @@ export const core: Pick<Translation, 'navigation' | 'dashboard' | 'common'> = {
     locales: {
       en: 'English',
       'pt-BR': 'Português',
-    },
+    } satisfies Record<Locale, string>,
     errors: {
       unauthorized:
         'The API rejected the request - the API key is missing or invalid. Check your local environment configuration.',

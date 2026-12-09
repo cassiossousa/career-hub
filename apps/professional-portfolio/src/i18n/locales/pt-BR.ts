@@ -1,4 +1,4 @@
-import { defineMessages, type Translation } from '../../types/i18n';
+import type { Translation } from '../../types/i18n';
 
 const pt: Translation = {
   navigation: {
@@ -64,4 +64,4 @@ const pt: Translation = {
   },
 };
 
-export const dictionary = defineMessages(pt);
+export const dictionary = pt;

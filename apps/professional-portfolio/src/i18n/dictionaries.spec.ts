@@ -1,3 +1,4 @@
+// @regression-guard: en/pt-BR dictionaries expose identical keys, placeholders, and non-empty leaves
 import { describeLocaleContract } from '@career-hub/i18n/testkit';
 import { getDictionary } from './dictionaries';
 import { dictionary as en } from './locales/en';

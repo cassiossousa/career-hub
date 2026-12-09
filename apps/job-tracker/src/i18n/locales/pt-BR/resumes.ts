@@ -1,6 +1,7 @@
-import type { Translation } from '@/types/i18n';
+import type { LinkKind } from '@/services/types/portfolio';
+import type { TailoringGuidance } from '@/services/types/tailoring';
 
-export const resumes: Pick<Translation, 'resumes' | 'portfolio'> = {
+export const resumes = {
   resumes: {
     title: 'Currículo Personalizado',
     locale: 'Idioma do documento',
@@ -44,7 +45,7 @@ export const resumes: Pick<Translation, 'resumes' | 'portfolio'> = {
         website: 'Site',
         email: 'E-mail',
         other: 'Outro',
-      },
+      } satisfies Record<LinkKind, string>,
     },
     experience: {
       add: 'Adicionar experiência',
@@ -108,7 +109,7 @@ export const resumes: Pick<Translation, 'resumes' | 'portfolio'> = {
         keep_facts_unchanged:
           'Mantenha datas, empregadores e fatos inalterados',
         review_before_submit: 'Revise o rascunho antes de enviar',
-      },
+      } satisfies Record<TailoringGuidance, string>,
       missingTerms: 'Termos faltantes',
       suggestedSkillTerms: 'Termos de habilidade sugeridos',
       unmetRequirements: 'Requisitos não atendidos',

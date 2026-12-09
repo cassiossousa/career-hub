@@ -1,9 +1,14 @@
-import type { Translation } from '@/types/i18n';
+import type {
+  ApplicationEventKind,
+  ApplicationStatus,
+} from '@/services/types/application';
+import type {
+  InterviewMode,
+  InterviewOutcome,
+} from '@/services/types/interview';
+import type { OfferStatus } from '@/services/types/offer';
 
-export const applications: Pick<
-  Translation,
-  'applications' | 'applicationHub'
-> = {
+export const applications = {
   applications: {
     title: 'Candidaturas',
     noApplications: 'Nenhuma candidatura encontrada.',
@@ -16,7 +21,7 @@ export const applications: Pick<
       rejected: 'Rejeitada',
       withdrawn: 'Retirada',
       no_response: 'Sem resposta',
-    },
+    } satisfies Record<ApplicationStatus, string>,
     appliedAt: 'Aplicada em',
     statusChangedAt: 'Status alterado em',
     notes: 'Notas',
@@ -103,13 +108,13 @@ export const applications: Pick<
         remote: 'Remoto',
         video: 'Videochamada',
         phone: 'Telefone',
-      },
+      } satisfies Record<InterviewMode, string>,
       outcomes: {
         pending: 'Pendente',
         completed: 'Concluída',
         cancelled: 'Cancelada',
         no_show: 'Não compareceu',
-      },
+      } satisfies Record<InterviewOutcome, string>,
     },
     contacts: {
       empty: 'Nenhum contato vinculado a esta candidatura ainda.',
@@ -143,7 +148,7 @@ export const applications: Pick<
         accepted: 'Aceita',
         declined: 'Recusada',
         expired: 'Expirada',
-      },
+      } satisfies Record<OfferStatus, string>,
       currencyRequired: 'A moeda deve ter 3 letras (ex.: BRL).',
     },
     activity: {
@@ -165,7 +170,7 @@ export const applications: Pick<
         apply_fill_completed: 'Preenchimento por extensão concluído',
         apply_fill_blocked: 'Preenchimento por extensão bloqueado',
         resume_tailoring: 'Rascunho de currículo por IA',
-      },
+      } satisfies Record<ApplicationEventKind, string>,
     },
   },
 };

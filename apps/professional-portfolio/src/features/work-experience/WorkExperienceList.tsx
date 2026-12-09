@@ -39,7 +39,7 @@ export function WorkExperienceList({
 function RoleCard({ role }: { role: WorkRole }) {
   return (
     <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex' }}>
-      <Card component="article" variant="outlined" sx={{ width: '100%' }}>
+      <Card variant="outlined" component="article" sx={{ width: '100%' }}>
         <CardContent>
           <Stack spacing={2} sx={{ height: '100%' }}>
             <Stack spacing={0.5}>

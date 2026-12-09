@@ -26,5 +26,13 @@
   {
     "path": "apps/professional-portfolio/src/features/work-experience/WorkExperienceList.tsx",
     "reason": "One-off JSX prop reorder to break a jscpd clone - no behavior change; rendering covered by WorkExperienceList.spec.tsx"
+  },
+  {
+    "path": "apps/almost-apply/src/fill/fields.ts",
+    "reason": "Lint autofix follow-up: collapsed nested if (sonarjs/no-collapsible-if), behavior-preserving; covered by fields.spec.ts"
+  },
+  {
+    "path": "apps/job-tracker/src/components/JobAgeBadge/JobAgeBadge.tsx",
+    "reason": "Lint autofix follow-up: removed redundant assignment (sonarjs/no-redundant-assignments), behavior-preserving; color already defaults to 'default'"
   }
 ]

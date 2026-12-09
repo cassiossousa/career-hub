@@ -44,10 +44,11 @@ function hasVisibleBox(element: HTMLElement): boolean {
 
 export function isVisible(element: HTMLElement): boolean {
   if (
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement
+    (element instanceof HTMLInputElement ||
+      element instanceof HTMLTextAreaElement) &&
+    element.type === 'hidden'
   ) {
-    if (element.type === 'hidden') return false;
+    return false;
   }
   return hasVisibleBox(element);
 }

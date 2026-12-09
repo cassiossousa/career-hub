@@ -35,7 +35,6 @@ export function JobAgeBadge({ job }: JobAgeBadgeProps) {
     color = 'warning';
     label = fill(age.weeksAgo, Math.floor(diffDays / 7));
   } else {
-    color = 'default';
     label = fill(age.monthsAgo, Math.floor(diffDays / 30));
   }
 

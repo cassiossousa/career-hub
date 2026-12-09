@@ -30,10 +30,6 @@ import { App } from './PopupApp';
 const sendMessage = browser.runtime.sendMessage as jest.Mock;
 const getSettingsMock = getSettings as jest.Mock;
 
-function renderApp() {
-  return renderAndFlush(<App />);
-}
-
 afterEach(() => {
   document.body.innerHTML = '';
   jest.clearAllMocks();
@@ -42,7 +38,7 @@ afterEach(() => {
 describe('PopupApp', () => {
   it('shows the setup prompt when no API key is configured', async () => {
     getSettingsMock.mockResolvedValue({ apiBaseUrl: 'https://x', apiKey: '' });
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     expect(container.textContent).toContain('Connect to your job tracker');
     unmount();
   });
@@ -58,7 +54,7 @@ describe('PopupApp', () => {
         makeApplyRun({ id: 2, status: 'submitted' }),
       ],
     });
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     expect(container.textContent).toContain('#1 | solides');
     expect(container.textContent).not.toContain('#2');
     unmount();
@@ -70,7 +66,7 @@ describe('PopupApp', () => {
       apiKey: 'k',
     });
     sendMessage.mockRejectedValue(new Error('list exploded'));
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     expect(container.textContent).toContain('list exploded');
     unmount();
   });
@@ -84,7 +80,7 @@ describe('PopupApp', () => {
     const closeSpy = jest
       .spyOn(window, 'close')
       .mockImplementation(() => undefined);
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     const claim = buttonByText(container, 'Start fill');
     expect(claim).toBeDefined();
     await act(async () => {

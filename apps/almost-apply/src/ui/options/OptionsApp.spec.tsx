@@ -30,10 +30,6 @@ const getSettingsMock = getSettings as jest.Mock;
 const saveFlowMock = saveSettingsFlow as jest.Mock;
 const testFlowMock = testConnectionFlow as jest.Mock;
 
-function renderApp() {
-  return renderAndFlush(<App />);
-}
-
 afterEach(() => {
   document.body.innerHTML = '';
   jest.clearAllMocks();
@@ -45,7 +41,7 @@ describe('OptionsApp', () => {
       apiBaseUrl: 'https://saved.example.com',
       apiKey: 'jt_saved',
     });
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     const inputs = [...container.querySelectorAll('input')];
     expect(inputs[0]?.value).toBe('https://saved.example.com');
     expect(inputs[1]?.value).toBe('jt_saved');
@@ -55,7 +51,7 @@ describe('OptionsApp', () => {
   it('invokes the save flow with the current field values', async () => {
     getSettingsMock.mockResolvedValue({ apiBaseUrl: '', apiKey: '' });
     saveFlowMock.mockResolvedValue(undefined);
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     const inputs = [...container.querySelectorAll('input')];
     await act(async () => {
       setNativeInputValue(inputs[0] as Element, 'https://new.example.com');
@@ -83,7 +79,7 @@ describe('OptionsApp', () => {
       apiKey: 'k',
     });
     testFlowMock.mockResolvedValue(undefined);
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     await act(async () => {
       buttonByText(container, 'Test connection')?.dispatchEvent(
         new MouseEvent('click', { bubbles: true }),

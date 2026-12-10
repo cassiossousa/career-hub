@@ -68,7 +68,7 @@ function labelForId(element: HTMLElement): string {
 
 function fieldsetLegendText(element: HTMLElement): string {
   // Radio/checkbox groups: the fieldset legend is the question, while the
-  // wrapping <label> only carries the option text ("Sim"/"Não").
+  // wrapping <label> only carries the option text ("Sim"/"Nao").
   return trimmedText(element.closest('fieldset')?.querySelector('legend'));
 }
 

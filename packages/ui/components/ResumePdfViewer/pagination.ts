@@ -1,8 +1,8 @@
 /**
  * Pure pagination math for `PagedResume`. Heights arrive in px from DOM
  * measurement; gaps are analytic because they come from MUI `Stack spacing`
- * on a fixed 8px rhythm (spacing={3} → 24px between top-level blocks,
- * spacing={2}/`{1}` → 16px/8px between entries).
+ * on a fixed 8px rhythm (spacing={3} -> 24px between top-level blocks,
+ * spacing={2}/`{1}` -> 16px/8px between entries).
  */
 
 /** Gap between top-level blocks on the same page (Stack spacing={3}). */

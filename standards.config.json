@@ -145,14 +145,6 @@
       "to": "scripts/gate-config.mjs"
     },
     {
-      "from": "gates/check-ascii.mjs",
-      "to": "scripts/check-ascii.mjs"
-    },
-    {
-      "from": "gates/check-ascii.spec.mjs",
-      "to": "scripts/check-ascii.spec.mjs"
-    },
-    {
       "from": "gates/check-data-literals.mjs",
       "to": "scripts/check-data-literals.mjs"
     },
@@ -243,6 +235,30 @@
     {
       "from": "gates/vocabulary-ast.mjs",
       "to": "scripts/vocabulary-ast.mjs"
+    },
+    {
+      "from": "gates/semver-lite.mjs",
+      "to": "scripts/semver-lite.mjs"
+    },
+    {
+      "from": "gates/semver-lite.spec.mjs",
+      "to": "scripts/semver-lite.spec.mjs"
+    },
+    {
+      "from": "gates/repo-scan.mjs",
+      "to": "scripts/repo-scan.mjs"
+    },
+    {
+      "from": "gates/confirm-allowlist.mjs",
+      "to": "scripts/confirm-allowlist.mjs"
+    },
+    {
+      "from": "gates/confirm-allowlist.spec.mjs",
+      "to": "scripts/confirm-allowlist.spec.mjs"
+    },
+    {
+      "from": "gates/gate-exemptions.mjs",
+      "to": "scripts/gate-exemptions.mjs"
     },
     {
       "from": "gates/new-code/allowlist.mjs",
@@ -425,9 +441,6 @@
         "eslintToolingRules.ts"
       ],
       "ignore": [
-        "**/coverage/**",
-        "**/dist/**",
-        "**/node_modules/**",
         "**/test-results/**",
         "**/playwright-report/**",
         "**/services/api/generated/**",
@@ -465,7 +478,7 @@
           "check-vocabulary",
           "check-data-literals",
           "check-new-code-tests",
-          "check-ascii",
+          "confirm-allowlist",
           "check-api-mocks",
           "check-mock-contract",
           "check-secrets",
@@ -494,7 +507,7 @@
           "check-vocabulary",
           "check-data-literals",
           "check-new-code-tests",
-          "check-ascii",
+          "confirm-allowlist",
           "check-scripts",
           {
             "name": "check-diff-coverage",
@@ -514,15 +527,13 @@
         ".memlab",
         ".lighthouseci",
         "entrypoints",
-        "contract",
-        "content"
+        "contract"
       ],
       "infrastructureScripts": [
         "analyze-bundle.mjs",
         "audit-bundle-budget.mjs",
         "check-mutation-core.mjs",
         "check-mutation-diff.mjs",
-        "mutation-targets.mjs",
         "package-vercel.mjs"
       ]
     },

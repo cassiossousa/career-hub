@@ -21,7 +21,7 @@ function SpecWrapper({ children }: { children: ReactNode }) {
   return createElement(QueryClientProvider, { client: activeClient }, children);
 }
 
-function useSpecClient() {
+function specClient() {
   activeClient = createTestQueryClient();
   return activeClient;
 }
@@ -32,7 +32,7 @@ describe('useApplicationResume', () => {
   });
 
   it('returns the seeded resume for the application', async () => {
-    const client = useSpecClient();
+    const client = specClient();
     const { result } = renderHook(() => useApplicationResume(APP_WITH_RESUME), {
       wrapper: SpecWrapper,
     });
@@ -47,7 +47,7 @@ describe('useApplicationResume', () => {
   }, 20000);
 
   it('resolves to null when the application has no resume', async () => {
-    useSpecClient();
+    specClient();
     const { result } = renderHook(
       () => useApplicationResume(APP_WITHOUT_RESUME),
       { wrapper: SpecWrapper },
@@ -63,7 +63,7 @@ describe('useUpsertApplicationResume', () => {
   });
 
   it('upserts the document and invalidates only the scoped resume key', async () => {
-    const client = useSpecClient();
+    const client = specClient();
     const invalidate = jest.spyOn(client, 'invalidateQueries');
     const document: ResumeDocument = seedResumeDraft;
     const { result } = renderHook(

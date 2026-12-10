@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 // Fails when a PR changes render-affecting source without updating the
 // committed linux visual baselines. Baselines are generated in the Playwright
-// Docker image - see AGENTS.md §3 for the update ritual.
+// Docker image - see AGENTS.md #3 for the update ritual.
 
 const VISUAL_SOURCES = [
   /^apps\/professional-portfolio\/src\/.*\.tsx$/,

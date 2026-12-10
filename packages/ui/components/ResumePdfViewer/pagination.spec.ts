@@ -36,21 +36,21 @@ describe('packPageUnits packing', () => {
       entry(0, 2, 100),
     ];
     // page1: block(900). head+firstEntry = 40+24? head is not page-first here:
-    // head cost = 40 + 24 gap + 100 entry = 164 > 100 remaining → new page.
+    // head cost = 40 + 24 gap + 100 entry = 164 > 100 remaining -> new page.
     // page2: head(40) + entry(100) + gap16 + entry(100) = 256; +entry = 372 > 1000? no, fits.
     expect(packPageUnits(units, 1000)).toEqual([[0], [1, 2, 3, 4]]);
   });
 
   it('bonds a section head to its first entry', () => {
     const units = [block(960), head(0, 40), entry(0, 0, 60)];
-    // head+entry needs 40+24+60=124 > 40 remaining → both move to page 2
+    // head+entry needs 40+24+60=124 > 40 remaining -> both move to page 2
     expect(packPageUnits(units, 1000)).toEqual([[0], [1, 2]]);
   });
 
   it('keeps head and first entry together even when they overflow', () => {
     const units = [head(0, 900), entry(0, 0, 900)];
     // capacity 1000: head(900) placed; entry cost 900 > 100 remaining,
-    // but bonded → stays on the same (overflowing) page.
+    // but bonded -> stays on the same (overflowing) page.
     expect(packPageUnits(units, 1000)).toEqual([[0, 1]]);
   });
 
@@ -62,8 +62,8 @@ describe('packPageUnits packing', () => {
       head(1, 40),
       entry(1, 0, 100, 8),
     ];
-    // page capacity 400: head40 + e100 + gap16 + e100 = 256; +head1(24+40)+e1(8? no-entry after head gap 0 → 100) = 420 > 400 → page2
-    // Wait: head(1) gap = PAGE_BLOCK_GAP 24 + 40 = 64; entry(1,0) gap 0 +100 → total page1 would be 256+164=420 >400 → split.
+    // page capacity 400: head40 + e100 + gap16 + e100 = 256; +head1(24+40)+e1(8? no-entry after head gap 0 -> 100) = 420 > 400 -> page2
+    // Wait: head(1) gap = PAGE_BLOCK_GAP 24 + 40 = 64; entry(1,0) gap 0 +100 -> total page1 would be 256+164=420 >400 -> split.
     expect(packPageUnits(units, 400)).toEqual([
       [0, 1, 2],
       [3, 4],

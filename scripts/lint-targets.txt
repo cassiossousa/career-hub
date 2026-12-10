@@ -3,10 +3,12 @@
 # Non-source areas covered by @cassioss/no-filename-number-suffix: doc/agent
 # dirs plus every tracked root-level file. Non-JS files lint through the
 # stub parser in eslint.config.ts. One repo-relative path per line.
+# .devin and .husky are omitted: every file in them is vendored
+# (.standards-sync.json) and globally ESLint-ignored, so listing the dirs
+# fails the job ("all files matching the glob are ignored"). Same reason
+# commitlint.config.mjs / lint-staged.config.mjs left TOOLING_LINT_TARGETS.
 .agents
-.devin
 .github
-.husky
 docs
 AGENTS.md
 CONTRIBUTING.md

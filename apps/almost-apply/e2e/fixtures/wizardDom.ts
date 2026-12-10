@@ -49,8 +49,8 @@ function renderField(field: WizardField): string {
     case 'file':
       return `<div class="field"><label for="${field.id}">${field.label}</label><input id="${field.id}" name="${name}" type="file"${aria}${disabled}></div>`;
     case 'combobox':
-      // Sólides-style custom dropdown: div[role=combobox] + hidden listbox.
-      // Real Sólides comboboxes render selected-text/placeholder content -
+      // Solides-style custom dropdown: div[role=combobox] + hidden listbox.
+      // Real Solides comboboxes render selected-text/placeholder content -
       // an empty div collapses to 0 height and fails the visibility gate.
       return `<div class="field"><span class="clabel">${field.label}</span><div role="combobox" id="${field.id}" aria-label="${field.ariaLabel ?? field.label}" tabindex="0"${disabled ? ' aria-disabled="true"' : ''}><span class="cb-text">Selecione...</span></div><ul role="listbox" hidden>${(field.options ?? []).map((o) => `<li role="option">${o}</li>`).join('')}</ul></div>`;
     default:
@@ -59,10 +59,10 @@ function renderField(field: WizardField): string {
 }
 
 /**
- * Sólides-like `/curriculo` page: the real wizard is a single-page curriculum
- * editor where collapsible sections unlock via "Avançar" - not a multi-step
+ * Solides-like `/curriculo` page: the real wizard is a single-page curriculum
+ * editor where collapsible sections unlock via "Avancar" - not a multi-step
  * form. This fixture mirrors that: one page, one visible section at a time,
- * "Avançar" reveals the next section, and "Salvar currículo"/"Cancelar"/
+ * "Avancar" reveals the next section, and "Salvar curriculo"/"Cancelar"/
  * "Enviar candidatura" all record clicks into `data-*-clicked` attributes so
  * specs can prove the driver never touches them.
  */
@@ -137,7 +137,7 @@ ${sections}
 </html>`;
 }
 
-/** Sólides login wall: a password field makes hasLoginWall() trip. */
+/** Solides login wall: a password field makes hasLoginWall() trip. */
 export function buildSolidesLoginWallHtml(): string {
   return `<!doctype html>
 <html lang="pt-BR">

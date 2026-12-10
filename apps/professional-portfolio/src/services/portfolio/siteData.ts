@@ -24,7 +24,7 @@ export interface PortfolioSiteDataState {
   source: PortfolioSiteDataSource;
   /** Snapshot `generatedAt` - set only when snapshot data is being served. */
   asOf: string | null;
-  /** Site document resolved for the requested locale (locale → en → first).
+  /** Site document resolved for the requested locale (locale -> en -> first).
    *  Never null: the committed snapshot is the guaranteed baseline. */
   document: SiteDocument;
   projects: GithubProject[];

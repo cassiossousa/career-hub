@@ -42,8 +42,6 @@ export const TOOLING_LINT_TARGETS = [
   'eslintShared.ts',
   'eslintSpecRules.ts',
   'eslintToolingRules.ts',
-  'commitlint.config.mjs',
-  'lint-staged.config.mjs',
   ...EXTRA_LINT_TARGETS,
 ];
 export const LINT_SCOPES = [

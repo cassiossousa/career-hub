@@ -1,5 +1,7 @@
 // Shared constants for the ESLint flat-config fragments. Kept separate so
 // eslint.config.ts stays under the 240-line module cap.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { Linter } from 'eslint';
 
 export const STORAGE_MESSAGE =
@@ -118,3 +120,17 @@ export const COMPLEXITY_BRAKE_RULES: Linter.RulesRecord = {
     { max: 45, skipBlankLines: true, skipComments: true },
   ],
 };
+
+// Files vendored from dev-standards (the .standards-sync.json lockfile) are
+// canonical upstream bytes - the drift gate rejects local edits, so ESLint
+// ignores them outright (see eslint.config.ts globalIgnores) and the
+// repo-wide oxlint sweep skips them via --ignore-pattern; upstream owns
+// their lint hygiene.
+export const VENDORED_STANDARDS_FILES = Object.keys(
+  JSON.parse(
+    readFileSync(
+      path.join(import.meta.dirname, '.standards-sync.json'),
+      'utf8',
+    ),
+  ).files,
+);

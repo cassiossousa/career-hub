@@ -38,7 +38,7 @@ const ROWS: SkillRowDraft[] = [
 function renderTable(
   overrides: Partial<Parameters<typeof SkillsTable>[0]> = {},
 ) {
-  const onChange = jest.fn();
+  const onChange = jest.fn<undefined, [SkillRowDraft[]]>();
   renderWithProviders(
     <SkillsTable
       rows={ROWS}
@@ -52,7 +52,7 @@ function renderTable(
 }
 
 const skillInput = (index: number) =>
-  screen.getByLabelText(`Skill ${index}`) as HTMLInputElement;
+  screen.getByLabelText<HTMLInputElement>(`Skill ${index}`);
 
 describe('SkillsTable', () => {
   it('renders skill names and a group select per row', () => {

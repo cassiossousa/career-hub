@@ -1,12 +1,12 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { jsonResponse } from '../../test/fetchMock';
+import type { PortfolioSiteDataState } from '../services/portfolio/siteData';
 import {
-  projectsFixture,
-  sitePayloadFixture,
-} from '../../test/portfolioSiteFixture';
-import type { SiteDocument } from '../../types/portfolioSite';
-import type { PortfolioSiteDataState } from './siteData';
-import { resetPortfolioSiteDataCache, usePortfolioSiteData } from './siteData';
+  resetPortfolioSiteDataCache,
+  usePortfolioSiteData,
+} from '../services/portfolio/siteData';
+import type { SiteDocument } from '../types/portfolioSite';
+import { jsonResponse } from './fetchMock';
+import { projectsFixture, sitePayloadFixture } from './portfolioSiteFixture';
 
 export const FIXTURE_FULL_NAME = 'Fixture Person';
 export const SITE_ROUTE = '/api/portfolio/site';
@@ -109,6 +109,16 @@ export const malformedSitePayload = {
           bullets: 'nope',
         },
         { company: 'Missing role', start: '2020-01' },
+        { role: 'Dev', start: '2020-01' },
+        { company: 'NoStart', role: 'Dev' },
+        {
+          company: 'Present Co',
+          role: 'Dev',
+          start: '2020-01',
+          end: '2021-06',
+          present: true,
+          bullets: [],
+        },
         'junk-entry',
       ],
       languages: [
@@ -120,6 +130,12 @@ export const malformedSitePayload = {
         },
         { language: 'spanish' },
         { name: 'French', proficiencyLabel: 'Native' },
+        { language: 'german', proficiency: 'Native', name: 'German' },
+        {
+          language: 'french',
+          proficiency: 'Fluent',
+          proficiencyLabel: 'Native',
+        },
       ],
     },
   },
@@ -143,9 +159,26 @@ export const malformedProjectsPayload = {
       featured: 'yes',
     },
     { slug: 'bad' },
+    { title: 'NoSlug', repoUrl: 'https://example.com/noslug' },
+    { slug: 'no-title', repoUrl: 'https://example.com/notitle' },
+    { slug: 'no-repo', title: 'No Repo' },
     'junk',
   ],
 };
+
+function expectNormalizedExperience(
+  experience: SiteDocument['experience'],
+): void {
+  expect(experience).toEqual([
+    expect.objectContaining({
+      end: undefined,
+      present: undefined,
+      bullets: [{ text: 'ok', skills: ['React'] }],
+    }),
+    expect.objectContaining({ bullets: [] }),
+    expect.objectContaining({ present: true, end: '2021-06' }),
+  ]);
+}
 
 export function expectNormalizedDocument(document: SiteDocument): void {
   expect(document.summary).toBe('');
@@ -155,11 +188,8 @@ export function expectNormalizedDocument(document: SiteDocument): void {
     { kind: 'other', url: 'https://a.example', label: undefined },
     { kind: 'other', url: 'https://b.example', label: undefined },
   ]);
-  expect(document.experience).toHaveLength(2);
-  expect(document.experience[0]?.end).toBeUndefined();
-  expect(document.experience[0]?.present).toBeUndefined();
-  expect(document.experience[0]?.bullets).toHaveLength(1);
-  expect(document.experience[1]?.bullets).toEqual([]);
+  expectNormalizedExperience(document.experience);
+  expect(document.skillGroups).toEqual([]);
   expect(document.languages).toHaveLength(2);
   expect(document.languages[1]).toEqual({
     language: '',

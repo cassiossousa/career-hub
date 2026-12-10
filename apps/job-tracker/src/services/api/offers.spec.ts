@@ -73,15 +73,18 @@ describe('useCreateOffer', () => {
     await waitForQuerySuccess(() => result.current.create.isSuccess);
 
     const created = result.current.create.data;
-    expect(created?.status).toBe('received');
-    expect(created?.currency).toBe('USD');
-    expect(created?.salaryMin).toBe(100000);
-    expect(created?.salaryMax).toBe(140000);
-    expect(created?.equityNotes).toBeNull();
-    expect(created?.benefitsNotes).toBeNull();
-    expect(created?.decidedAt).toBeNull();
-    expect(created?.applicationId).toBe(APP_WITHOUT_OFFER);
-    expect(mockDb.offers.some((o) => o.id === created?.id)).toBe(true);
+    if (created === undefined) {
+      throw new Error('expected the create mutation to return an offer');
+    }
+    expect(created.status).toBe('received');
+    expect(created.currency).toBe('USD');
+    expect(created.salaryMin).toBe(100000);
+    expect(created.salaryMax).toBe(140000);
+    expect(created.equityNotes).toBeNull();
+    expect(created.benefitsNotes).toBeNull();
+    expect(created.decidedAt).toBeNull();
+    expect(created.applicationId).toBe(APP_WITHOUT_OFFER);
+    expect(mockDb.offers.some((o) => o.id === created.id)).toBe(true);
   }, 20000);
 });
 
@@ -116,5 +119,6 @@ describe('useDeleteOffer', () => {
     });
     result.current.mutate(999999);
     await waitForQuerySuccess(() => result.current.isError);
+    expect(result.current.isError).toBe(true);
   }, 20000);
 });

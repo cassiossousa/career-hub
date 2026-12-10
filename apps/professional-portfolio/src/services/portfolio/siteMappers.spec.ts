@@ -99,6 +99,19 @@ describe('mapSiteExperienceToRoles', () => {
       warn.mockRestore();
     }
   });
+
+  it('dedupes bullet skills that canonicalize to the same name', () => {
+    const role = firstRole(
+      experienceEntry({
+        start: '2024-01',
+        bullets: [{ text: 'x', skills: ['Tailwind CSS', 'Tailwind'] }],
+      }),
+    );
+
+    expect(role.bullets[0]?.skills).toEqual([
+      { category: 'frontend', name: 'Tailwind' },
+    ]);
+  });
 });
 
 describe('mapSiteExperienceToRoles periods', () => {
@@ -124,6 +137,21 @@ describe('mapSiteExperienceToRoles periods', () => {
     expect(periodOf(experienceEntry({ start: '2020-01', end: 'soon' }))).toBe(
       'Jan 2020 - soon',
     );
+  });
+
+  it('rejects date strings with extra leading or trailing characters', () => {
+    expect(periodOf(experienceEntry({ start: '12020-01' }))).toBe('12020-01');
+    expect(periodOf(experienceEntry({ start: '2020-01-15' }))).toBe(
+      '2020-01-15',
+    );
+  });
+
+  it('prefers Present over a closed end date when the flag is set', () => {
+    expect(
+      periodOf(
+        experienceEntry({ start: '2020-01', end: '2021-06', present: true }),
+      ),
+    ).toBe('Jan 2020 - Present');
   });
 });
 
@@ -166,5 +194,29 @@ describe('sortRolesByStart', () => {
         (role) => role.company,
       ),
     ).toEqual(['Dated', 'First', 'Second']);
+  });
+
+  it('sorts roles with unparseable start dates after dated roles', () => {
+    const roles: WorkRole[] = [
+      {
+        company: 'Garbage',
+        title: 'Dev',
+        start: 'not-a-date',
+        period: 'x',
+        bullets: [],
+      },
+      {
+        company: 'Dated',
+        title: 'Dev',
+        start: '2020-01',
+        period: 'x',
+        bullets: [],
+      },
+    ];
+
+    expect(sortRolesByStart(roles).map((role) => role.company)).toEqual([
+      'Dated',
+      'Garbage',
+    ]);
   });
 });

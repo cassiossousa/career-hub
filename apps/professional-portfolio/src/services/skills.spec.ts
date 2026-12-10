@@ -110,6 +110,17 @@ describe('collectSkillGroups from projects', () => {
     expect(skillItems(groups, 'frontend')).toEqual(['React', 'TypeScript']);
   });
 
+  it('does not warn for projects without technologies', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      collectSkillGroups([], [{}, { technologies: [] }]);
+      collectSkillGroups([]);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('warns and skips project technologies outside the vocabulary', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     try {

@@ -24,7 +24,7 @@ const GROUPS: SkillGroupDefinition[] = [
 ];
 
 const nameInput = (index: number) =>
-  screen.getByLabelText(`Name ${index}`) as HTMLInputElement;
+  screen.getByLabelText<HTMLInputElement>(`Name ${index}`);
 
 const saveGroups = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole('button', { name: /save groups/i }));

@@ -39,7 +39,6 @@
     "check-e2e": "node scripts/run-script-plan.mjs check-e2e",
     "check-environment-variables": "node scripts/check-environment-variables.mjs",
     "check-export-snapshot": "node scripts/export-portfolio-snapshot.mjs",
-    "check-gate-exemptions": "node scripts/check-gate-exemptions.mjs",
     "check-fast": "node scripts/run-script-plan.mjs check-fast",
     "check-lighthouse": "node apps/professional-portfolio/scripts/run-lighthouse-audit.mjs",
     "check-lint": "node scripts/run-script-plan.mjs check-lint --parallel",

@@ -249,20 +249,16 @@
       "to": "scripts/repo-scan.mjs"
     },
     {
-      "from": "gates/check-gate-exemptions.mjs",
-      "to": "scripts/check-gate-exemptions.mjs"
-    },
-    {
-      "from": "gates/check-gate-exemptions.spec.mjs",
-      "to": "scripts/check-gate-exemptions.spec.mjs"
-    },
-    {
       "from": "gates/confirm-allowlist.mjs",
       "to": "scripts/confirm-allowlist.mjs"
     },
     {
       "from": "gates/confirm-allowlist.spec.mjs",
       "to": "scripts/confirm-allowlist.spec.mjs"
+    },
+    {
+      "from": "gates/gate-exemptions.mjs",
+      "to": "scripts/gate-exemptions.mjs"
     },
     {
       "from": "gates/new-code/allowlist.mjs",
@@ -481,7 +477,6 @@
           "check-dependency-versions",
           "check-vocabulary",
           "check-data-literals",
-          "check-gate-exemptions",
           "check-new-code-tests",
           "confirm-allowlist",
           "check-api-mocks",
@@ -511,7 +506,6 @@
           "check-dependency-versions",
           "check-vocabulary",
           "check-data-literals",
-          "check-gate-exemptions",
           "check-new-code-tests",
           "confirm-allowlist",
           "check-scripts",

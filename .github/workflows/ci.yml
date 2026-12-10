@@ -80,69 +80,24 @@ jobs:
       matrix:
         include:
           # job-tracker's core is ~100 files / thousands of mutants - one job
-          # took ~3h, so it runs as 20 parallel shards. Other workspaces omit
+          # took ~3h, so it runs as 5 parallel shards. Other workspaces omit
           # `shard` entirely so their required check names stay unchanged;
           # the step defaults them to 1/1 (unsharded).
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 1/20
+            shard: 1/5
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 2/20
+            shard: 2/5
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 3/20
+            shard: 3/5
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 4/20
+            shard: 4/5
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 5/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 6/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 7/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 8/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 9/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 10/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 11/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 12/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 13/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 14/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 15/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 16/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 17/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 18/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 19/20
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 20/20
+            shard: 5/5
           - workspace: professional-portfolio
             dir: apps/professional-portfolio
           - workspace: almost-apply

@@ -1,192 +1,92 @@
 import type { ApplyRun } from '../../services/types/applyRun';
 import {
+  applyField,
   RESUME_SECTION_EQUAL_OPPORTUNITY,
   RESUME_SECTION_PERSONAL,
+  YES_NO_OPTIONS,
 } from './seedShared';
 
+const LINKS = 'Links';
+const ELIGIBILITY = 'Eligibility';
+const ATTACHMENTS = 'Attachments';
+const QUESTIONS = 'Questions';
+
+// Trimmed generic checklist (ADR 0037 fallback): one representative field
+// per kind/section the apply-review UI renders - text, select, textarea,
+// and file - instead of enumerating every possible employer question.
 export const genericApplyFormFields: ApplyRun['formFields'] = [
-  {
-    key: 'first_name',
-    kind: 'text',
-    label: 'First name',
-    options: [],
-    required: false,
-    section: RESUME_SECTION_PERSONAL,
-  },
-  {
-    key: 'last_name',
-    kind: 'text',
-    label: 'Last name',
-    options: [],
-    required: false,
-    section: RESUME_SECTION_PERSONAL,
-  },
-  {
+  applyField({
     key: 'full_name',
     kind: 'text',
     label: 'Full name',
-    options: [],
-    required: false,
     section: RESUME_SECTION_PERSONAL,
-  },
-  {
+  }),
+  applyField({
     key: 'email',
     kind: 'text',
     label: 'Email address',
-    options: [],
-    required: false,
     section: RESUME_SECTION_PERSONAL,
-  },
-  {
+  }),
+  applyField({
     key: 'phone',
     kind: 'text',
     label: 'Phone number',
-    options: [],
-    required: false,
     section: RESUME_SECTION_PERSONAL,
-  },
-  {
+  }),
+  applyField({
     key: 'location',
     kind: 'text',
     label: 'City or location',
-    options: [],
-    required: false,
     section: RESUME_SECTION_PERSONAL,
-  },
-  {
+  }),
+  applyField({
     key: 'linkedin',
     kind: 'text',
     label: 'LinkedIn profile URL',
-    options: [],
-    required: false,
-    section: 'Links',
-  },
-  {
-    key: 'github',
-    kind: 'text',
-    label: 'GitHub profile URL',
-    options: [],
-    required: false,
-    section: 'Links',
-  },
-  {
-    key: 'website',
-    kind: 'text',
-    label: 'Portfolio or personal website URL',
-    options: [],
-    required: false,
-    section: 'Links',
-  },
-  {
+    section: LINKS,
+  }),
+  applyField({
     key: 'work_authorization',
-    kind: 'text',
+    kind: 'select',
     label: 'Are you authorized to work in this country?',
-    options: [],
-    required: false,
-    section: 'Eligibility',
-  },
-  {
+    section: ELIGIBILITY,
+    options: YES_NO_OPTIONS,
+  }),
+  applyField({
     key: 'sponsorship',
-    kind: 'text',
+    kind: 'select',
     label: 'Will you now or in the future require visa sponsorship?',
-    options: [],
-    required: false,
-    section: 'Eligibility',
-  },
-  {
-    key: 'relocation',
-    kind: 'text',
-    label: 'Are you willing to relocate?',
-    options: [],
-    required: false,
-    section: 'Eligibility',
-  },
-  {
-    key: 'start_date',
-    kind: 'text',
-    label: 'Earliest start date',
-    options: [],
-    required: false,
-    section: 'Eligibility',
-  },
-  {
+    section: ELIGIBILITY,
+    options: YES_NO_OPTIONS,
+  }),
+  applyField({
     key: 'salary_expectation',
     kind: 'text',
     label: 'Salary expectations',
-    options: [],
-    required: false,
-    section: 'Eligibility',
-  },
-  {
+    section: ELIGIBILITY,
+  }),
+  applyField({
     key: 'resume',
     kind: 'file',
     label: 'Resume',
-    options: [],
-    required: false,
-    section: 'Attachments',
-  },
-  {
+    section: ATTACHMENTS,
+  }),
+  applyField({
     key: 'cover_letter',
     kind: 'file',
     label: 'Cover letter',
-    options: [],
-    required: false,
-    section: 'Attachments',
-  },
-  {
-    key: 'pronouns',
-    kind: 'text',
-    label: 'Pronouns',
-    options: [],
-    required: false,
-    section: RESUME_SECTION_EQUAL_OPPORTUNITY,
-  },
-  {
+    section: ATTACHMENTS,
+  }),
+  applyField({
     key: 'gender',
     kind: 'text',
     label: 'Gender',
-    options: [],
-    required: false,
     section: RESUME_SECTION_EQUAL_OPPORTUNITY,
-  },
-  {
-    key: 'ethnicity',
-    kind: 'text',
-    label: 'Ethnicity or race',
-    options: [],
-    required: false,
-    section: RESUME_SECTION_EQUAL_OPPORTUNITY,
-  },
-  {
-    key: 'veteran_status',
-    kind: 'text',
-    label: 'Veteran status',
-    options: [],
-    required: false,
-    section: RESUME_SECTION_EQUAL_OPPORTUNITY,
-  },
-  {
-    key: 'disability_status',
-    kind: 'text',
-    label: 'Disability status',
-    options: [],
-    required: false,
-    section: RESUME_SECTION_EQUAL_OPPORTUNITY,
-  },
-  {
+  }),
+  applyField({
     key: 'why_us',
     kind: 'textarea',
     label: 'Why do you want to work here?',
-    options: [],
-    required: false,
-    section: 'Questions',
-  },
-  {
-    key: 'additional_information',
-    kind: 'textarea',
-    label: 'Is there anything else you would like to share?',
-    options: [],
-    required: false,
-    section: 'Questions',
-  },
+    section: QUESTIONS,
+  }),
 ];

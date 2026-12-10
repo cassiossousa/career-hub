@@ -1,5 +1,5 @@
-import { Alert, Button, Chip, Stack, Typography } from '@mui/material';
-import { errorMessage } from '../../components/AsyncStatus/AsyncStatus';
+import { errorMessage, StatusChip } from '@career-hub/ui/components';
+import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from '../../i18n/Provider';
 import type { TailoringSuggestions } from '../../services/types/tailoring';
 
@@ -19,14 +19,10 @@ function TermChips({ terms }: { terms: string[] }) {
   return (
     <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>
       {visible.map((term) => (
-        <Chip key={term} label={term} size="small" variant="outlined" />
+        <StatusChip key={term} label={term} variant="outlined" />
       ))}
       {terms.length > MAX_TERMS && (
-        <Chip
-          label={`+${terms.length - MAX_TERMS}`}
-          size="small"
-          variant="outlined"
-        />
+        <StatusChip label={`+${terms.length - MAX_TERMS}`} variant="outlined" />
       )}
     </Stack>
   );
@@ -77,10 +73,9 @@ function GuidanceChips({
   return (
     <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>
       {codes.map((code) => (
-        <Chip
+        <StatusChip
           key={code}
           label={labels[code]}
-          size="small"
           color="primary"
           variant="outlined"
         />

@@ -1,4 +1,5 @@
-import { Chip, Typography } from '@mui/material';
+import { StatusChip } from '@career-hub/ui/components';
+import { Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -84,8 +85,7 @@ function OfferRow({
   return (
     <ItemCard>
       <ItemHeader title={offer.currency}>
-        <Chip
-          size="small"
+        <StatusChip
           color={offer.status === 'accepted' ? 'success' : 'default'}
           label={t.statuses[offer.status]}
         />

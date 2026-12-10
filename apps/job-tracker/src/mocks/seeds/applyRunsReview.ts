@@ -1,11 +1,18 @@
 import type { ApplyRun } from '../../services/types/applyRun';
 import {
+  applyField,
   CONTENT_TYPE_TEXT_PLAIN,
   daysAgo,
   PERSON_EMAIL,
   PERSON_PHONE,
   RESUME_SECTION_PERSONAL,
+  YES_NO_OPTIONS,
 } from './seedShared';
+
+const PERSONAL = RESUME_SECTION_PERSONAL;
+const ELIGIBILITY = 'Eligibility';
+const ATTACHMENTS = 'Attachments';
+const LINKS = 'Links';
 
 export const seedApplyRunsReview: ApplyRun[] = [
   {
@@ -16,86 +23,74 @@ export const seedApplyRunsReview: ApplyRun[] = [
     provider: 'greenhouse',
     attempt: 1,
     formFields: [
-      {
+      applyField({
         key: 'first_name',
         kind: 'text',
         label: 'First name',
-        options: [],
+        section: PERSONAL,
         required: true,
-        section: RESUME_SECTION_PERSONAL,
-      },
-      {
+      }),
+      applyField({
         key: 'last_name',
         kind: 'text',
         label: 'Last name',
-        options: [],
+        section: PERSONAL,
         required: true,
-        section: RESUME_SECTION_PERSONAL,
-      },
-      {
+      }),
+      applyField({
         key: 'email',
         kind: 'text',
         label: 'Email',
-        options: [],
+        section: PERSONAL,
         required: true,
-        section: RESUME_SECTION_PERSONAL,
-      },
-      {
+      }),
+      applyField({
         key: 'phone',
         kind: 'text',
         label: 'Phone',
-        options: [],
-        required: false,
-        section: RESUME_SECTION_PERSONAL,
-      },
-      {
+        section: PERSONAL,
+      }),
+      applyField({
         key: 'work_authorization',
         kind: 'select',
         label: 'Are you authorized to work in Brazil?',
-        options: ['Yes', 'No'],
+        section: ELIGIBILITY,
+        options: YES_NO_OPTIONS,
         required: true,
-        section: 'Eligibility',
-      },
-      {
+      }),
+      applyField({
         key: 'requires_sponsorship',
         kind: 'select',
         label: 'Will you now or in the future require sponsorship?',
-        options: ['Yes', 'No'],
+        section: ELIGIBILITY,
+        options: YES_NO_OPTIONS,
         required: true,
-        section: 'Eligibility',
-      },
-      {
+      }),
+      applyField({
         key: 'resume',
         kind: 'file',
         label: 'Resume/CV',
-        options: [],
+        section: ATTACHMENTS,
         required: true,
-        section: 'Attachments',
-      },
-      {
+      }),
+      applyField({
         key: 'cover_letter',
         kind: 'file',
         label: 'Cover letter',
-        options: [],
-        required: false,
-        section: 'Attachments',
-      },
-      {
+        section: ATTACHMENTS,
+      }),
+      applyField({
         key: 'linkedin_url',
         kind: 'text',
         label: 'LinkedIn profile URL',
-        options: [],
-        required: false,
-        section: 'Links',
-      },
-      {
+        section: LINKS,
+      }),
+      applyField({
         key: 'motivation',
         kind: 'textarea',
         label: 'Why do you want to work at Waymark?',
-        options: [],
-        required: false,
         section: null,
-      },
+      }),
     ],
     proposedAnswers: {
       first_name: { value: 'Cassio', source: 'resume', confidence: 0.9 },
@@ -156,14 +151,13 @@ export const seedApplyRunsReview: ApplyRun[] = [
     provider: 'unknown',
     attempt: 2,
     formFields: [
-      {
+      applyField({
         key: 'captcha',
         kind: 'unknown',
         label: 'Security check',
-        options: [],
-        required: true,
         section: null,
-      },
+        required: true,
+      }),
     ],
     proposedAnswers: {},
     artifacts: {},

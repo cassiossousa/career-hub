@@ -1,12 +1,10 @@
 import { resolvePlural } from '@career-hub/i18n';
+import { StatusChip } from '@career-hub/ui/components';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import { Box, Chip, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
-import {
-  formatSalaryRange,
-  formatSalaryValue,
-} from '../../services/salaryFormat';
+import { formatSalaryValue } from '../../services/salaryFormat';
 import type { SalaryPeriod } from '../../services/types/job';
 import type {
   SalaryBenchmark,
@@ -25,6 +23,19 @@ const CONFIDENCE_COLORS: Record<
   low: 'warning',
   none: 'default',
 };
+
+/** ``"R$ 10.000 - R$ 15.000 per month"`` - null when either bound is missing. */
+function formatSalaryRange(
+  min: number | null,
+  max: number | null,
+  currency: string,
+  suffix: string,
+): string | null {
+  if (min === null || max === null) return null;
+  const low = `${formatSalaryValue(min, currency)}${suffix}`;
+  if (min === max) return low;
+  return `${low} \u2013 ${formatSalaryValue(max, currency)}${suffix}`;
+}
 
 function periodSuffix(messages: Messages, period: SalaryPeriod): string {
   const labels: Partial<Record<SalaryPeriod, string>> = {
@@ -45,9 +56,8 @@ function ConfidenceChip({ tier }: { tier: SalaryConfidenceTier }) {
     none: messages.salaryBenchmark.confidenceNone,
   };
   return (
-    <Chip
+    <StatusChip
       label={labels[tier]}
-      size="small"
       color={CONFIDENCE_COLORS[tier]}
       variant="outlined"
     />
@@ -65,10 +75,9 @@ function SourceChips({ benchmark }: { benchmark: SalaryBenchmark }) {
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
         {sources.map(({ source, count }) => (
-          <Chip
+          <StatusChip
             key={source}
             label={`${messages.jobs.sources[source]} (${count})`}
-            size="small"
             variant="outlined"
           />
         ))}

@@ -11,6 +11,7 @@ import {
   conflictJson,
   jobNotFoundJson,
   or,
+  pageLimit,
   pageOf,
 } from './mockShared';
 import { mockDb } from './mockState';
@@ -31,7 +32,7 @@ function withApplication(job: Job): Job {
 
 type JobPredicate = (job: Job) => boolean;
 
-function listPredicate(
+function csvPredicate(
   values: readonly string[] | undefined,
   pick: (job: Job) => string,
 ): JobPredicate | null {
@@ -40,7 +41,7 @@ function listPredicate(
   return (job) => allowed.has(pick(job));
 }
 
-function locationPredicate(
+function locationListPredicate(
   locations: readonly string[] | undefined,
 ): JobPredicate | null {
   if (locations === undefined || locations.length === 0) return null;
@@ -49,66 +50,48 @@ function locationPredicate(
     needles.some((needle) => job.location.toLowerCase().includes(needle));
 }
 
-function applyProfilePreset(result: Job[], rules: Portfolio['filters']): Job[] {
-  const predicates = [
-    listPredicate(rules.levels, (j) => j.level),
-    listPredicate(rules.areas, (j) => j.area),
-    locationPredicate(rules.locations),
+function profilePresetPredicate(rules: Portfolio['filters']): JobPredicate[] {
+  return [
+    csvPredicate(rules.levels, (j) => j.level),
+    csvPredicate(rules.areas, (j) => j.area),
+    locationListPredicate(rules.locations),
     rules.remoteOnly ? (j: Job) => j.remote : null,
-  ];
-  return predicates.reduce(
-    (acc, predicate) => (predicate === null ? acc : acc.filter(predicate)),
-    result,
-  );
+  ].filter((p): p is JobPredicate => p !== null);
 }
 
-const EXACT_FILTERS: ReadonlyArray<{
-  pick: (filter: JobFilter) => string | undefined;
-  match: (job: Job, value: string) => boolean;
-}> = [
-  {
-    pick: (filter) => filter.source,
-    match: (job, value) => job.source === value,
-  },
-  {
-    pick: (filter) => filter.level,
-    match: (job, value) => job.level === value,
-  },
-  {
-    pick: (filter) => filter.area,
-    match: (job, value) => job.area === value,
-  },
-];
+const EXACT_FILTER_KEYS = ['source', 'level', 'area'] as const;
 
-function filterJobsByParams(result: Job[], filter: JobFilter): Job[] {
-  const locationNeedle = filter.location?.toLowerCase();
-  const steps: JobPredicate[] = EXACT_FILTERS.flatMap(({ pick, match }) => {
-    const value = pick(filter);
-    return value === undefined ? [] : [(job: Job) => match(job, value)];
+function filterPredicates(filter: JobFilter): JobPredicate[] {
+  const predicates = EXACT_FILTER_KEYS.flatMap((key) => {
+    const value = filter[key];
+    return value === undefined ? [] : [(job: Job) => job[key] === value];
   });
+  const locationNeedle = filter.location?.toLowerCase();
   if (locationNeedle) {
     const needle = locationNeedle;
-    steps.push((job) => job.location.toLowerCase().includes(needle));
+    predicates.push((job) => job.location.toLowerCase().includes(needle));
   }
-  if (filter.remoteOnly) steps.push((job) => job.remote);
-  return steps.reduce((acc, predicate) => acc.filter(predicate), result);
+  if (filter.remoteOnly) predicates.push((job) => job.remote);
+  return predicates;
 }
 
-function filterJobsByPresetAndAge(result: Job[], filter: JobFilter): Job[] {
-  let scoped =
-    filter.preset === 'profile' && mockDb.portfolio !== null
-      ? applyProfilePreset(result, mockDb.portfolio.filters)
-      : result;
+function applyPredicates(jobs: Job[], predicates: JobPredicate[]): Job[] {
+  return predicates.reduce((acc, predicate) => acc.filter(predicate), jobs);
+}
+
+function filterJobs(filter: JobFilter): Job[] {
+  let scoped = applyPredicates([...mockDb.jobs], filterPredicates(filter));
+  if (filter.preset === 'profile' && mockDb.portfolio !== null) {
+    scoped = applyPredicates(
+      scoped,
+      profilePresetPredicate(mockDb.portfolio.filters),
+    );
+  }
   const maxAgeDays = filter.maxAgeDays;
   if (maxAgeDays !== undefined) {
     scoped = scoped.filter((job) => ageInDays(job.postedAt) <= maxAgeDays);
   }
-  return scoped;
-}
-
-function filterJobs(filter: JobFilter): Job[] {
-  const result = filterJobsByParams([...mockDb.jobs], filter);
-  return filterJobsByPresetAndAge(result, filter).toSorted(
+  return scoped.toSorted(
     (a, b) =>
       new Date(b.postedAt ?? 0).getTime() - new Date(a.postedAt ?? 0).getTime(),
   );
@@ -159,8 +142,6 @@ export const jobCollectionHandlers = [
 
   http.get('/api/jobs/duplicates', ({ request }) => {
     const params = new URL(request.url).searchParams;
-    const limitParam = Number(params.get('limit'));
-    const limit = Math.min(Math.max(limitParam ? limitParam : 50, 1), 200);
     const byKey = new Map<string, number[]>();
     for (const job of mockDb.jobs) {
       const key = `${job.company.trim().toLowerCase()}|${job.title
@@ -171,7 +152,7 @@ export const jobCollectionHandlers = [
     const groups = [...byKey.entries()]
       .filter(([, jobIds]) => jobIds.length > 1)
       .map(([canonicalKey, jobIds]) => ({ canonicalKey, jobIds }))
-      .slice(0, limit);
+      .slice(0, pageLimit(params));
     return HttpResponse.json({ groups });
   }),
 ];

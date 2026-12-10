@@ -5,7 +5,7 @@ import type { Translation } from '../../types/i18n';
 import { type BoundFieldSpec, BoundFields } from './EntryFields';
 import { EntryList } from './EntryList';
 import type { EntryUpdater } from './entryEditorShared';
-import { fieldFlex, fieldNarrow } from './entryEditorShared';
+import { fieldFlex } from './entryEditorShared';
 
 interface CertificationEditorProps {
   value: CertificationEntry[] | undefined;
@@ -36,7 +36,7 @@ function CertificationEntryFields({
     { f: 'url', l: t.url, nul: true, sx: fieldFlex },
   ];
   const yearSpecs: BoundFieldSpec<CertificationEntry>[] = [
-    { f: 'year', l: t.year, num: true, sx: fieldNarrow },
+    { f: 'year', l: t.year, num: true, sx: { minWidth: 120 } },
   ];
   return (
     <>

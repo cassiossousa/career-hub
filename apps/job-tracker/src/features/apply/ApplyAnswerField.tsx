@@ -5,7 +5,23 @@ import type {
   ProposedAnswer,
 } from '../../services/types/applyRun';
 import { ApplyAnswerActions } from './ApplyAnswerActions';
-import { ApplySalaryChip, isSalaryField } from './ApplySalaryChip';
+import { ApplySalaryChip } from './ApplySalaryChip';
+
+const SALARY_FIELD_PATTERNS = [
+  'salary',
+  'compensation',
+  'salario',
+  'salarial',
+  'remuneracao',
+];
+
+/** Mirrors the backend canonical-slot patterns for ``salary_expectation``. */
+function isSalaryField(field: { key: string; label: string }): boolean {
+  const normalized = `${field.key} ${field.label}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  return SALARY_FIELD_PATTERNS.some((pattern) => normalized.includes(pattern));
+}
 
 interface ApplyAnswerFieldProps {
   field: ApplyFormField;

@@ -225,3 +225,16 @@ export async function renderAndFlush(element: ReactElement): Promise<Rendered> {
   });
   return rendered;
 }
+
+export const buttonByText = (c: HTMLElement, t: string) =>
+  [...c.querySelectorAll('button')].find((b) => b.textContent === t);
+export function setNativeInputValue(input: Element, value: string): void {
+  const set = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    'value',
+  )?.set?.bind(input);
+  act(() => {
+    set?.(value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}

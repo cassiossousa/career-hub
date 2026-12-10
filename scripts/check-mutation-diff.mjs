@@ -9,12 +9,35 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createLogger } from './logger.mjs';
-import { resolveMutationWorkspace, shardFiles } from './mutation-targets.mjs';
+import {
+  coreFileMatcher,
+  resolveMutationWorkspace,
+  shardFiles,
+} from './mutation-targets.mjs';
 import { runStryker } from './run-stryker.mjs';
 
 const log = createLogger('check-mutation-diff');
 const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs, shard } =
   resolveMutationWorkspace('check-mutation-diff.mjs');
+
+// The diff gate covers changed files inside the workspace's declared
+// mutation surface (coreGlobs) - the same scope check-mutation-core uses.
+// UI components, mocks, locale data, and spec fixtures produce unkillable
+// mutants by design, so they are out of scope here too.
+function isTestHarnessPath(file) {
+  return /\/src\/(test|testkit)\//.test(file);
+}
+
+function isMutatableSource(file) {
+  return (
+    /\.(ts|tsx)$/.test(file) &&
+    !file.endsWith('.d.ts') &&
+    !/\.(test|spec)\.(ts|tsx)$/.test(file) &&
+    !isTestHarnessPath(file)
+  );
+}
+
+const inCoreScope = coreFileMatcher(workspace);
 
 const changedFiles = execFileSync(
   'git',
@@ -25,13 +48,13 @@ const changedFiles = execFileSync(
   .filter(
     (file) =>
       workspace.srcPrefixes.some((prefix) => file.startsWith(prefix)) &&
-      /\.(ts|tsx)$/.test(file) &&
-      !file.endsWith('.d.ts') &&
-      !/\.(test|spec)\.(ts|tsx)$/.test(file),
+      isMutatableSource(file),
   )
   // Stryker runs with the workspace dir as its working directory - strip
-  // the repo-root-relative prefix git reports down to that dir.
-  .map((file) => file.slice(`${workspaceDir}/`.length));
+  // the repo-root-relative prefix git reports down to that dir, then keep
+  // only files inside the workspace's mutation surface.
+  .map((file) => file.slice(`${workspaceDir}/`.length))
+  .filter(inCoreScope);
 
 const targets = shard ? shardFiles(changedFiles, shard) : changedFiles;
 

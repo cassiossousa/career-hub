@@ -2,32 +2,23 @@ import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import { isApiError } from '../../services/api/client';
 import { useCreateJob, useJobs } from '../../services/api/jobs';
-import type {
-  Job,
-  JobArea,
-  JobCreate,
-  JobLevel,
-  JobSource,
-} from '../../services/types/job';
+import type { Job, JobCreate } from '../../services/types/job';
 import { useUIStore } from '../../store/uiStore';
+import type { ManualJobFormState } from './ManualJobFormFields';
 
-const INITIAL_FORM = {
+const INITIAL_FORM: ManualJobFormState = {
   url: '',
   title: '',
   company: '',
   location: '',
-  area: 'frontend' as JobArea,
-  level: 'mid' as JobLevel,
+  area: 'frontend',
+  level: 'mid',
   description: '',
-  source: 'manual' as JobSource,
+  source: 'manual',
   remote: false,
   salaryMin: '',
   salaryMax: '',
 };
-
-export type ManualJobFormState = typeof INITIAL_FORM;
-
-export const FORM_ID = 'manual-job-form';
 
 function jobCreatePayload(form: ManualJobFormState): JobCreate {
   return {

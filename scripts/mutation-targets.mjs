@@ -145,6 +145,26 @@ function isCoreFile(rel, negatives) {
 }
 
 /**
+ * Predicate over workspace-relative paths: true when the file sits inside
+ * the workspace's declared mutation surface (coreGlobs positives, minus
+ * negations). The diff gate intersects changed files with this so UI,
+ * mocks, and locale data - excluded from core mutation by design - are not
+ * diff-mutated either.
+ */
+export function coreFileMatcher(workspace) {
+  const patterns = workspace.coreGlobs.split(',');
+  const positives = patterns
+    .filter((p) => !p.startsWith('!'))
+    .map(globToRegExp);
+  const negatives = patterns
+    .filter((p) => p.startsWith('!'))
+    .map((p) => globToRegExp(p.slice(1)));
+  return (rel) =>
+    positives.some((re) => re.test(rel)) &&
+    !negatives.some((re) => re.test(rel));
+}
+
+/**
  * Expands a workspace's coreGlobs into a sorted workspace-relative file
  * list, honoring the `!` negations. Only used for sharded runs - Stryker's
  * --mutate takes comma-separated entries, so a shard is expressed as an

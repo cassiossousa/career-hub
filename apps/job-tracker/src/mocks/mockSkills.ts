@@ -16,13 +16,16 @@ function findSkillById(id: unknown): Skill | undefined {
   return mockDb.skills.find((s) => s.id === Number(id));
 }
 
+function skillNameClash(name: string, excludeId?: number): boolean {
+  return mockDb.skills.some(
+    (s) => s.id !== excludeId && skillNameKey(s.name) === skillNameKey(name),
+  );
+}
+
 function applySkillRename(skill: Skill, body: SkillPatch): Response | null {
   if (body.name == null) return null;
   const name = body.name.trim().replace(/\s+/g, ' ');
-  const clash = mockDb.skills.some(
-    (s) => s.id !== skill.id && skillNameKey(s.name) === skillNameKey(name),
-  );
-  if (clash) {
+  if (skillNameClash(name, skill.id)) {
     return conflictJson('conflict', `skill '${name}' already exists`);
   }
   skill.name = name;
@@ -49,9 +52,7 @@ export const skillHandlers = [
     if (!mockDb.skillGroups.some((g) => g.name === body.group)) {
       return unknownSkillGroupJson(body.group);
     }
-    if (
-      mockDb.skills.some((s) => skillNameKey(s.name) === skillNameKey(name))
-    ) {
+    if (skillNameClash(name)) {
       return conflictJson('conflict', `skill '${name}' already exists`);
     }
     const now = new Date().toISOString();

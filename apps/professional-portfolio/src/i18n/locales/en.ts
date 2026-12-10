@@ -1,6 +1,4 @@
-import { defineMessages, type Translation } from '../../types/i18n';
-
-const en: Translation = {
+export const dictionary = {
   navigation: {
     home: 'Home',
     footerLabel: 'Footer navigation',
@@ -63,5 +61,3 @@ const en: Translation = {
     stars: 'stars',
   },
 };
-
-export const dictionary = defineMessages(en);

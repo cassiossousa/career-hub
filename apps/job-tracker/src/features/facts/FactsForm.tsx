@@ -1,9 +1,10 @@
+import { errorMessage } from '@career-hub/ui/components';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useDocumentForm } from '../../app/useDocumentForm';
-import { errorMessage } from '../../components/AsyncStatus/AsyncStatus';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
+import { DEFER_INVALIDATION } from '../../services/api/apiFetch';
 import {
   PROFILE_FACTS_QUERY_KEY,
   type UpsertProfileFactVariables,
@@ -23,9 +24,6 @@ import type {
   ProfileFactListPage,
 } from '../../services/types/facts';
 import { FactsTable } from './FactsTable';
-
-// Batch saves invalidate the facts query once, after every mutation settles.
-const DEFER_INVALIDATION = { onSuccess: () => undefined } as const;
 
 const ROW_ERRORS: Record<FactRowError, keyof FactsFormMessages> = {
   keyRequired: 'keyRequired',

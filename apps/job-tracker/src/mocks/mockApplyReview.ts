@@ -73,23 +73,11 @@ const manualAnswer = (value: string): ProposedAnswer => ({
   confidence: 1,
 });
 
-function mergeExistingAnswers(
+function addNewAnswerEdits(
+  proposedAnswers: Record<string, ProposedAnswer>,
   run: ApplyRun,
   edits: Map<string, string>,
-  proposedAnswers: Record<string, ProposedAnswer>,
-) {
-  for (const [key, answer] of Object.entries(run.proposedAnswers)) {
-    const edit = edits.get(key);
-    if (edit === '') continue;
-    proposedAnswers[key] = edit === undefined ? answer : manualAnswer(edit);
-  }
-}
-
-function mergeNewAnswers(
-  run: ApplyRun,
-  edits: Map<string, string>,
-  proposedAnswers: Record<string, ProposedAnswer>,
-) {
+): void {
   for (const [key, edit] of edits) {
     if (edit !== '' && run.proposedAnswers[key] === undefined) {
       proposedAnswers[key] = manualAnswer(edit);
@@ -102,8 +90,12 @@ function mergeAnswerEdits(
   edits: Map<string, string>,
 ): Record<string, ProposedAnswer> {
   const proposedAnswers: Record<string, ProposedAnswer> = {};
-  mergeExistingAnswers(run, edits, proposedAnswers);
-  mergeNewAnswers(run, edits, proposedAnswers);
+  for (const [key, answer] of Object.entries(run.proposedAnswers)) {
+    const edit = edits.get(key);
+    if (edit === '') continue;
+    proposedAnswers[key] = edit === undefined ? answer : manualAnswer(edit);
+  }
+  addNewAnswerEdits(proposedAnswers, run, edits);
   return proposedAnswers;
 }
 

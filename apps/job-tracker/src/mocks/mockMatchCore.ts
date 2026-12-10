@@ -1,15 +1,13 @@
 import type { Job } from '../services/types/job';
 import { MATCH_ALGORITHMS, type MatchResult } from '../services/types/match';
-import type {
-  ExperienceBullet,
-  ExperienceEntry,
-  PortfolioContent,
-} from '../services/types/portfolio';
+import type { PortfolioContent } from '../services/types/portfolio';
 import type { ResumeDocument } from '../services/types/resume';
 
 export type SearchableDoc = PortfolioContent | ResumeDocument;
 
-function basicsSearchParts(content: SearchableDoc): string[] {
+type ExperienceEntry = NonNullable<SearchableDoc['experience']>[number];
+
+function basicsParts(content: SearchableDoc): string[] {
   const basics = content.basics;
   return [
     basics.fullName,
@@ -20,49 +18,48 @@ function basicsSearchParts(content: SearchableDoc): string[] {
   ];
 }
 
-function skillGroupSearchParts(content: SearchableDoc): string[] {
-  const parts: string[] = [];
-  for (const group of content.skillGroups ?? []) {
-    parts.push(group.category, ...(group.items ?? []));
-  }
-  return parts;
+function skillGroupParts(content: SearchableDoc): string[] {
+  return (content.skillGroups ?? []).flatMap((group) => [
+    group.category,
+    ...(group.items ?? []),
+  ]);
 }
 
-function bulletSearchParts(bullet: ExperienceBullet): string[] {
-  return [bullet.text, ...(bullet.skills ?? [])];
+function bulletParts(exp: ExperienceEntry): string[] {
+  return (exp.bullets ?? []).flatMap((bullet) => [
+    bullet.text,
+    ...(bullet.skills ?? []),
+  ]);
 }
 
-function experienceEntryParts(exp: ExperienceEntry): string[] {
-  const parts = [exp.company, exp.role, exp.location ?? ''];
-  for (const bullet of exp.bullets ?? []) {
-    parts.push(...bulletSearchParts(bullet));
-  }
-  return parts;
+function experienceParts(content: SearchableDoc): string[] {
+  return (content.experience ?? []).flatMap((exp) => [
+    exp.company,
+    exp.role,
+    exp.location ?? '',
+    ...bulletParts(exp),
+  ]);
 }
 
-function experienceSearchParts(content: SearchableDoc): string[] {
-  return (content.experience ?? []).flatMap(experienceEntryParts);
-}
-
-function projectSearchParts(content: SearchableDoc): string[] {
-  const parts: string[] = [];
-  for (const project of content.projects ?? []) {
-    parts.push(project.title, project.summary, ...(project.technologies ?? []));
-  }
-  return parts;
+function projectParts(content: SearchableDoc): string[] {
+  return (content.projects ?? []).flatMap((project) => [
+    project.title,
+    project.summary,
+    ...(project.technologies ?? []),
+  ]);
 }
 
 function docSearchText(content: SearchableDoc): string {
   const parts = [
-    ...basicsSearchParts(content),
-    ...skillGroupSearchParts(content),
-    ...experienceSearchParts(content),
-    ...projectSearchParts(content),
+    ...basicsParts(content),
+    ...skillGroupParts(content),
+    ...experienceParts(content),
+    ...projectParts(content),
   ];
   return parts.join(' ').toLowerCase();
 }
 
-function requirementTokens(text: string): string[] {
+export function requirementTokens(text: string): string[] {
   return text
     .toLowerCase()
     .split(/[^a-z0-9+#.]+/)

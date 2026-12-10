@@ -1,8 +1,8 @@
 import { TableCell, TableRow } from '@mui/material';
+import { DeleteRowButton } from '../../components/DeleteRowButton/DeleteRowButton';
 import { EditableRowsTable } from '../../components/EditableRowsTable/EditableRowsTable';
 import { useTranslation } from '../../i18n/Provider';
 import type { GroupRowDraft } from '../../services/skillGroups';
-import { DeleteRowButton } from './DeleteRowButton';
 import { NameFieldCell } from './NameFieldCell';
 
 interface GroupRowProps {

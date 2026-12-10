@@ -2,12 +2,27 @@ import {
   brand,
   error as errorRamp,
   info as infoRamp,
-  neutralDark,
   success as successRamp,
   violet,
   warning as warningRamp,
 } from './primitives';
 import type { SemanticColors } from './semanticTypes';
+
+// Blue-tinted dark ramp - evolves the previous #0b1120/#111a2e surfaces into
+// a proper layer ladder (canvas -> paper -> raised -> overlay).
+const neutralDark = {
+  50: '#0b1120',
+  100: '#111a2e',
+  200: '#1a2547',
+  300: '#24314f',
+  400: '#33436b',
+  500: '#475569',
+  600: '#5d7099',
+  700: '#7c8aa5',
+  800: '#9aa7c7',
+  900: '#cbd5e1',
+  950: '#e6ebf5',
+} as const;
 
 const INK_ON_BRIGHT = 'rgba(0, 0, 0, 0.87)';
 

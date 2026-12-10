@@ -1,18 +1,19 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useQuery,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type {
   Interview,
   InterviewCreate,
   InterviewListPage,
 } from '../types/interview';
-import { apiClient } from './client';
 import {
-  useInvalidatingDelete,
-  useInvalidatingMutation,
-} from './mutationUtils';
+  deleteJson,
+  getJson,
+  postJson,
+  useApiMutation,
+  useApiQuery,
+} from './apiFetch';
 import {
   interviewResponseSchema,
   interviewsResponseSchema,
@@ -24,16 +25,15 @@ export function useInterviews(
   applicationId: number,
   options?: Omit<UseQueryOptions<InterviewListPage>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [...INTERVIEWS_QUERY_KEY, applicationId],
-    queryFn: async () => {
-      const response = await apiClient.get(
+  return useApiQuery(
+    [...INTERVIEWS_QUERY_KEY, applicationId],
+    () =>
+      getJson(
         `/api/applications/${applicationId}/interviews`,
-      );
-      return interviewsResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+        interviewsResponseSchema,
+      ),
+    options,
+  );
 }
 
 export function useCreateInterview(
@@ -43,15 +43,14 @@ export function useCreateInterview(
     'mutationFn'
   >,
 ) {
-  return useInvalidatingMutation(
-    async (data: InterviewCreate) => {
-      const response = await apiClient.post(
+  return useApiMutation(
+    (data: InterviewCreate) =>
+      postJson(
         `/api/applications/${applicationId}/interviews`,
+        interviewResponseSchema,
         data,
-      );
-      return interviewResponseSchema.parse(response.data);
-    },
-    () => [[...INTERVIEWS_QUERY_KEY, applicationId]],
+      ),
+    [[...INTERVIEWS_QUERY_KEY, applicationId]],
     options,
   );
 }
@@ -60,9 +59,9 @@ export function useDeleteInterview(
   applicationId: number,
   options?: Omit<UseMutationOptions<void, Error, number>, 'mutationFn'>,
 ) {
-  return useInvalidatingDelete(
-    (id) => apiClient.delete(`/api/interviews/${id}`),
-    () => [[...INTERVIEWS_QUERY_KEY, applicationId]],
+  return useApiMutation(
+    (id: number) => deleteJson(`/api/interviews/${id}`),
+    [[...INTERVIEWS_QUERY_KEY, applicationId]],
     options,
   );
 }

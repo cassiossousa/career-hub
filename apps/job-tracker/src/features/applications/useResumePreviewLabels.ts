@@ -1,7 +1,40 @@
+import type { ResumePdfViewerLabels } from '@career-hub/ui/components';
 import { useMemo } from 'react';
 import { useSkillGroupLabels } from '../../services/api/skills';
-import { buildResumePreviewLabels } from '../../services/resumePreviewLabels';
+import type { ResumePreviewCopy } from '../../services/resumePreview';
+import type { SkillGroupLabels } from '../../services/types/skills';
 import type { Translation } from '../../types/i18n';
+
+interface ResumePreviewLabels {
+  copy: ResumePreviewCopy;
+  labels: ResumePdfViewerLabels;
+}
+
+/** Localized copy + viewer labels shared by every resume PDF preview. */
+function buildResumePreviewLabels(
+  messages: Translation,
+  skillGroupLabels: readonly SkillGroupLabels[] = [],
+): ResumePreviewLabels {
+  const t = messages.resumes.sections;
+  return {
+    copy: {
+      presentLabel: messages.resumes.experience.present,
+      linkKindLabels: messages.resumes.basics.linkKinds,
+      skillGroupLabels,
+    },
+    labels: {
+      summary: t.summary,
+      experience: t.experience,
+      projects: t.projects,
+      skillGroups: t.skillGroups,
+      education: t.education,
+      certifications: t.certifications,
+      languages: t.languages,
+      repository: messages.resumes.preview.repository,
+      demo: messages.resumes.preview.demo,
+    },
+  };
+}
 
 /** Localized preview copy + viewer labels shared by resume previews. */
 export function useResumePreviewLabels(messages: Translation) {

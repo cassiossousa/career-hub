@@ -3,16 +3,9 @@ import type { ReactNode } from 'react';
 import {
   QueryErrorAlert,
   QueryGate,
+  type QueryLike,
 } from '../../components/AsyncStatus/QueryStatus';
 import { useTranslation } from '../../i18n/Provider';
-
-interface QueryLike<T> {
-  data: T | undefined;
-  isLoading: boolean;
-  isError: boolean;
-  error: unknown;
-  refetch: () => unknown;
-}
 
 interface PanelGateProps<T> {
   query: QueryLike<T>;

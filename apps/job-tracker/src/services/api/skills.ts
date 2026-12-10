@@ -1,9 +1,6 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type {
   Skill,
@@ -17,7 +14,17 @@ import type {
   SkillListPage,
   SkillPatch,
 } from '../types/skills';
-import { apiClient } from './client';
+import {
+  ALL_PAGES_SIZE,
+  deleteJson,
+  fetchAllPages,
+  getJson,
+  patchJson,
+  postJson,
+  putJson,
+  useApiMutation,
+  useApiQuery,
+} from './apiFetch';
 import {
   skillGroupLabelsListSchema,
   skillGroupLabelsResponseSchema,
@@ -31,52 +38,39 @@ export const SKILLS_QUERY_KEY = ['skills'];
 export const SKILL_GROUPS_QUERY_KEY = ['skill-groups'];
 export const SKILL_GROUP_LABELS_QUERY_KEY = ['skill-group-labels'];
 
-const SKILLS_PAGE_SIZE = 200;
+/** Group writes cascade into skills (group field, counts) and labels. */
+const SKILL_GROUP_INVALIDATIONS = [
+  SKILL_GROUPS_QUERY_KEY,
+  SKILLS_QUERY_KEY,
+  SKILL_GROUP_LABELS_QUERY_KEY,
+] as const;
 
 /** Fetches the full catalog, paging through the bounded list endpoint. */
 export function useSkills(
   options?: Omit<UseQueryOptions<SkillListPage>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: SKILLS_QUERY_KEY,
-    queryFn: async () => {
-      const skills: Skill[] = [];
-      let total = Number.POSITIVE_INFINITY;
-      while (skills.length < total) {
-        const offset = skills.length;
-        const response = await apiClient.get(
-          `/api/skills?limit=${SKILLS_PAGE_SIZE}&offset=${offset}`,
-        );
-        const page = skillsResponseSchema.parse(response.data);
-        skills.push(...page.skills);
-        total = page.total;
-        if (page.skills.length === 0) break;
-      }
-      return { skills, total };
+  return useApiQuery(
+    SKILLS_QUERY_KEY,
+    async () => {
+      const { items, total } = await fetchAllPages(
+        skillsResponseSchema,
+        (page) => page.skills,
+        (offset) => `/api/skills?limit=${ALL_PAGES_SIZE}&offset=${offset}`,
+      );
+      return { skills: items, total };
     },
-    ...options,
-  });
-}
-
-function useInvalidateSkills() {
-  const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY });
-  };
+    options,
+  );
 }
 
 export function useCreateSkill(
   options?: Omit<UseMutationOptions<Skill, Error, SkillCreate>, 'mutationFn'>,
 ) {
-  const invalidate = useInvalidateSkills();
-  return useMutation({
-    mutationFn: async (data: SkillCreate) => {
-      const response = await apiClient.post('/api/skills', data);
-      return skillResponseSchema.parse(response.data);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+  return useApiMutation(
+    (data: SkillCreate) => postJson('/api/skills', skillResponseSchema, data),
+    [SKILLS_QUERY_KEY],
+    options,
+  );
 }
 
 export interface UpdateSkillVariables {
@@ -90,53 +84,32 @@ export function useUpdateSkill(
     'mutationFn'
   >,
 ) {
-  const invalidate = useInvalidateSkills();
-  return useMutation({
-    mutationFn: async ({ id, patch }: UpdateSkillVariables) => {
-      const response = await apiClient.patch(`/api/skills/${id}`, patch);
-      return skillResponseSchema.parse(response.data);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+  return useApiMutation(
+    ({ id, patch }: UpdateSkillVariables) =>
+      patchJson(`/api/skills/${id}`, skillResponseSchema, patch),
+    [SKILLS_QUERY_KEY],
+    options,
+  );
 }
 
 export function useDeleteSkill(
   options?: Omit<UseMutationOptions<void, Error, number>, 'mutationFn'>,
 ) {
-  const invalidate = useInvalidateSkills();
-  return useMutation({
-    mutationFn: async (id: number) => {
-      await apiClient.delete(`/api/skills/${id}`);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+  return useApiMutation(
+    (id: number) => deleteJson(`/api/skills/${id}`),
+    [SKILLS_QUERY_KEY],
+    options,
+  );
 }
 
 export function useSkillGroups(
   options?: Omit<UseQueryOptions<SkillGroupList>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: SKILL_GROUPS_QUERY_KEY,
-    queryFn: async () => {
-      const response = await apiClient.get('/api/skill-groups');
-      return skillGroupListResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
-}
-
-/** Group writes cascade into skills (group field, counts) and labels. */
-function useInvalidateSkillGroups() {
-  const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: SKILL_GROUPS_QUERY_KEY });
-    void queryClient.invalidateQueries({ queryKey: SKILLS_QUERY_KEY });
-    void queryClient.invalidateQueries({
-      queryKey: SKILL_GROUP_LABELS_QUERY_KEY,
-    });
-  };
+  return useApiQuery(
+    SKILL_GROUPS_QUERY_KEY,
+    () => getJson('/api/skill-groups', skillGroupListResponseSchema),
+    options,
+  );
 }
 
 export function useCreateSkillGroup(
@@ -145,15 +118,12 @@ export function useCreateSkillGroup(
     'mutationFn'
   >,
 ) {
-  const invalidate = useInvalidateSkillGroups();
-  return useMutation({
-    mutationFn: async (data: SkillGroupCreate) => {
-      const response = await apiClient.post('/api/skill-groups', data);
-      return skillGroupResponseSchema.parse(response.data);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+  return useApiMutation(
+    (data: SkillGroupCreate) =>
+      postJson('/api/skill-groups', skillGroupResponseSchema, data),
+    SKILL_GROUP_INVALIDATIONS,
+    options,
+  );
 }
 
 export interface RenameSkillGroupVariables {
@@ -167,44 +137,32 @@ export function useRenameSkillGroup(
     'mutationFn'
   >,
 ) {
-  const invalidate = useInvalidateSkillGroups();
-  return useMutation({
-    mutationFn: async ({ group, patch }: RenameSkillGroupVariables) => {
-      const response = await apiClient.patch(
-        `/api/skill-groups/${group}`,
-        patch,
-      );
-      return skillGroupResponseSchema.parse(response.data);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+  return useApiMutation(
+    ({ group, patch }: RenameSkillGroupVariables) =>
+      patchJson(`/api/skill-groups/${group}`, skillGroupResponseSchema, patch),
+    SKILL_GROUP_INVALIDATIONS,
+    options,
+  );
 }
 
 export function useDeleteSkillGroup(
   options?: Omit<UseMutationOptions<void, Error, string>, 'mutationFn'>,
 ) {
-  const invalidate = useInvalidateSkillGroups();
-  return useMutation({
-    mutationFn: async (group: string) => {
-      await apiClient.delete(`/api/skill-groups/${group}`);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+  return useApiMutation(
+    (group: string) => deleteJson(`/api/skill-groups/${group}`),
+    SKILL_GROUP_INVALIDATIONS,
+    options,
+  );
 }
 
 export function useSkillGroupLabels(
   options?: Omit<UseQueryOptions<SkillGroupLabelsList>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: SKILL_GROUP_LABELS_QUERY_KEY,
-    queryFn: async () => {
-      const response = await apiClient.get('/api/skill-group-labels');
-      return skillGroupLabelsListSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useApiQuery(
+    SKILL_GROUP_LABELS_QUERY_KEY,
+    () => getJson('/api/skill-group-labels', skillGroupLabelsListSchema),
+    options,
+  );
 }
 
 export function useReplaceSkillGroupLabels(
@@ -213,19 +171,14 @@ export function useReplaceSkillGroupLabels(
     'mutationFn'
   >,
 ) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ group, labels }: SkillGroupLabels) => {
-      const response = await apiClient.put(`/api/skill-group-labels/${group}`, {
-        labels,
-      });
-      return skillGroupLabelsResponseSchema.parse(response.data);
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: SKILL_GROUP_LABELS_QUERY_KEY,
-      });
-    },
-    ...options,
-  });
+  return useApiMutation(
+    ({ group, labels }: SkillGroupLabels) =>
+      putJson(
+        `/api/skill-group-labels/${group}`,
+        skillGroupLabelsResponseSchema,
+        { labels },
+      ),
+    [SKILL_GROUP_LABELS_QUERY_KEY],
+    options,
+  );
 }

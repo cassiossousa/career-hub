@@ -1,11 +1,8 @@
-import { Chip } from '@mui/material';
+import { StatusChip, type StatusChipColor } from '@career-hub/ui/components';
 import { useTranslation } from '../../i18n/Provider';
 import type { ApplicationStatus } from '../../services/types/application';
 
-const APPLICATION_STATUS_COLORS: Record<
-  ApplicationStatus,
-  'default' | 'info' | 'primary' | 'warning' | 'success' | 'error'
-> = {
+const APPLICATION_STATUS_COLORS: Record<ApplicationStatus, StatusChipColor> = {
   saved: 'default',
   applied: 'info',
   screening: 'primary',
@@ -23,10 +20,9 @@ export function ApplicationStatusChip({
 }) {
   const { messages } = useTranslation();
   return (
-    <Chip
+    <StatusChip
       label={messages.applications.status[status]}
       color={APPLICATION_STATUS_COLORS[status]}
-      size="small"
     />
   );
 }

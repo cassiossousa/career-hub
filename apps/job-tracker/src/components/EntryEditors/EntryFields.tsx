@@ -1,7 +1,6 @@
-import DeleteIcon from '@mui/icons-material/Delete';
 import type { SxProps, Theme } from '@mui/material';
-import { IconButton, Stack, TextField } from '@mui/material';
-import { useTranslation } from '../../i18n/Provider';
+import { Stack, TextField } from '@mui/material';
+import { DeleteRowButton } from '../DeleteRowButton/DeleteRowButton';
 import type { EntryUpdater, ListScalar } from './entryEditorShared';
 import { emptyToNull } from './entryEditorShared';
 
@@ -151,31 +150,6 @@ export function BoundFields<T extends object>({
   );
 }
 
-interface RemoveButtonProps {
-  disabled?: boolean | undefined;
-  onClick: () => void;
-  'data-agent-id'?: string | undefined;
-}
-
-export function RemoveButton({
-  disabled,
-  onClick,
-  'data-agent-id': agentId,
-}: RemoveButtonProps) {
-  const { messages } = useTranslation();
-  return (
-    <IconButton
-      aria-label={messages.common.delete}
-      disabled={disabled}
-      onClick={onClick}
-      size="small"
-      data-agent-id={agentId}
-    >
-      <DeleteIcon fontSize="small" />
-    </IconButton>
-  );
-}
-
 export function EntryRow({
   disabled,
   onRemove,
@@ -187,7 +161,7 @@ export function EntryRow({
 }) {
   return (
     <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
-      <RemoveButton
+      <DeleteRowButton
         disabled={disabled}
         onClick={onRemove}
         data-agent-id={agentId}

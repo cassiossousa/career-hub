@@ -1,6 +1,6 @@
+import { EmptyState } from '@career-hub/ui/components';
 import { Button, Stack } from '@mui/material';
 import { useState } from 'react';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useApplicationContacts,

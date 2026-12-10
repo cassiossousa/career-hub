@@ -46,12 +46,7 @@ export const enContent: PortfolioContent = {
       ],
     },
   ],
-  skillGroups: [
-    {
-      category: 'frontend',
-      items: ['React', 'TypeScript'],
-    },
-  ],
+  skillGroups: [{ category: 'frontend', items: ['React', 'TypeScript'] }],
   summarySkills: ['React', 'TypeScript', 'Vite'],
   projects: [
     {
@@ -63,9 +58,6 @@ export const enContent: PortfolioContent = {
       demoUrl: null,
       featured: true,
       technologies: ['React', 'TypeScript'],
-      topics: ['portfolio', 'job-search'],
-      category: 'fullstack',
-      stars: 12,
     },
   ],
   languages: [
@@ -90,11 +82,7 @@ export const enContent: PortfolioContent = {
 
 const ptBRContent: PortfolioContent = {
   ...enContent,
-  basics: {
-    ...enContent.basics,
-    headline: 'Engenheiro Frontend Sênior',
-    subtitle: 'React | TypeScript | Design systems',
-  },
+  basics: { ...enContent.basics, headline: 'Engenheiro Frontend Sênior' },
 };
 
 export const seedPortfolio: Portfolio = {

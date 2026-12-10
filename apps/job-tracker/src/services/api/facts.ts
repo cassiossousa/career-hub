@@ -1,16 +1,20 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type {
   ProfileFact,
   ProfileFactListPage,
   ProfileFactUpsert,
 } from '../types/facts';
-import { apiClient } from './client';
+import {
+  ALL_PAGES_SIZE,
+  deleteJson,
+  fetchAllPages,
+  putJson,
+  useApiMutation,
+  useApiQuery,
+} from './apiFetch';
 import {
   profileFactResponseSchema,
   profileFactsResponseSchema,
@@ -18,38 +22,22 @@ import {
 
 export const PROFILE_FACTS_QUERY_KEY = ['profile-facts'];
 
-const FACTS_PAGE_SIZE = 200;
-
 /** Fetches every profile fact, paging through the bounded list endpoint. */
 export function useProfileFacts(
   options?: Omit<UseQueryOptions<ProfileFactListPage>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: PROFILE_FACTS_QUERY_KEY,
-    queryFn: async () => {
-      const facts: ProfileFact[] = [];
-      let total = Number.POSITIVE_INFINITY;
-      while (facts.length < total) {
-        const offset = facts.length;
-        const response = await apiClient.get(
-          `/api/facts?limit=${FACTS_PAGE_SIZE}&offset=${offset}`,
-        );
-        const page = profileFactsResponseSchema.parse(response.data);
-        facts.push(...page.facts);
-        total = page.total;
-        if (page.facts.length === 0) break;
-      }
-      return { facts, total };
+  return useApiQuery(
+    PROFILE_FACTS_QUERY_KEY,
+    async () => {
+      const { items, total } = await fetchAllPages(
+        profileFactsResponseSchema,
+        (page) => page.facts,
+        (offset) => `/api/facts?limit=${ALL_PAGES_SIZE}&offset=${offset}`,
+      );
+      return { facts: items, total };
     },
-    ...options,
-  });
-}
-
-function useInvalidateProfileFacts() {
-  const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: PROFILE_FACTS_QUERY_KEY });
-  };
+    options,
+  );
 }
 
 export interface UpsertProfileFactVariables {
@@ -63,29 +51,24 @@ export function useUpsertProfileFact(
     'mutationFn'
   >,
 ) {
-  const invalidate = useInvalidateProfileFacts();
-  return useMutation({
-    mutationFn: async ({ key, fact }: UpsertProfileFactVariables) => {
-      const response = await apiClient.put(
+  return useApiMutation(
+    ({ key, fact }: UpsertProfileFactVariables) =>
+      putJson(
         `/api/facts/${encodeURIComponent(key)}`,
+        profileFactResponseSchema,
         fact,
-      );
-      return profileFactResponseSchema.parse(response.data);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+      ),
+    [PROFILE_FACTS_QUERY_KEY],
+    options,
+  );
 }
 
 export function useDeleteProfileFact(
   options?: Omit<UseMutationOptions<void, Error, string>, 'mutationFn'>,
 ) {
-  const invalidate = useInvalidateProfileFacts();
-  return useMutation({
-    mutationFn: async (key: string) => {
-      await apiClient.delete(`/api/facts/${encodeURIComponent(key)}`);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+  return useApiMutation(
+    (key: string) => deleteJson(`/api/facts/${encodeURIComponent(key)}`),
+    [PROFILE_FACTS_QUERY_KEY],
+    options,
+  );
 }

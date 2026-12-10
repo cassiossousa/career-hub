@@ -9,8 +9,28 @@ import {
 } from '@mui/material';
 import { useId } from 'react';
 import { useTranslation } from '../../i18n/Provider';
-import { JOB_AREAS, JOB_LEVELS, JOB_SOURCES } from '../../services/types/job';
-import type { ManualJobFormState } from './manualJobFormDraft';
+import {
+  JOB_AREAS,
+  JOB_LEVELS,
+  JOB_SOURCES,
+  type JobArea,
+  type JobLevel,
+  type JobSource,
+} from '../../services/types/job';
+
+export interface ManualJobFormState {
+  url: string;
+  title: string;
+  company: string;
+  location: string;
+  area: JobArea;
+  level: JobLevel;
+  description: string;
+  source: JobSource;
+  remote: boolean;
+  salaryMin: string;
+  salaryMax: string;
+}
 
 interface JobTextInputProps {
   label: string;

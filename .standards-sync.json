@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "b81b983972594c56fb23a4c32d9e10d5676aeb6b",
+  "submoduleSha": "e284a5aea4d95d49f72348926f827650eb3803c0",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -14,7 +14,6 @@
     ".agents/skills/prune-dead-code/SKILL.md": "f16e901acdc299e7d8aa8525d5f1e7dd1be95c0cf9a730f3046bddbb67dc9c23",
     ".agents/skills/review-council/SKILL.md": "8a58dd4c0950d1b1fa72f91da12870dcfb5e2b964d65e9ede2a603f0a7e321c9",
     ".devin/config.json": "427825e78ce977d433540f7efb960e44e3823671150069d4d4d61e487eca882e",
-    ".devin/hooks.v1.json": "3db3f830f65dca0313392267c70c1909d216cef66bb24c9a29d2ac0dbc9ac04c",
     ".husky/commit-msg": "28a616e5cb4c46b5b3119b320c4aae6a4de9c8cc634e712fedbff6aa752aa148",
     ".husky/pre-commit": "ae4820bc49544cd9ef5e2d0347425f8af129b132e2bd0eb8944311e57f9b29fc",
     ".husky/pre-push": "38601ad93a87f00b51e09459c1ebb747d05a9f90e8dc8d7367cff95d2a0457ec",
@@ -59,8 +58,6 @@
     "scripts/diff-coverage-diff.mjs": "194ab644d072a8f8d6d9d507e9a9569d60db9d54c5f0b225e24e26007d719712",
     "scripts/diff-coverage-fixtures.mjs": "6a53c4faf64f7ec9cf9a7fb601f69ecc3c42b687459c8d3ff27a8fa075daad0b",
     "scripts/gate-config.mjs": "438dab7b83619cf9d743483ee4f68bb9f327104a7860aecdb1b5c8e22772e458",
-    "scripts/guard-hook.mjs": "8e30d9ef55c5ca2e7d0faa18c42a7671f4590af71b2c8c630dc8eaa0cde0c3c0",
-    "scripts/guard-hook.spec.mjs": "f053353d7d957a500bf0aac0811fb7169a48ef74ba99ae94ff4f47dbad452c2b",
     "scripts/logger.mjs": "4fe9159dc1b3670cd3761a9e68bdddd78b9104455ba7175ed344a9c924a460e4",
     "scripts/new-code/allowlist.mjs": "229535fd7ad8992032935f13136a518749ed04ec69ffc877c459e4da7acbf694",
     "scripts/new-code/allowlist.spec.mjs": "76529f307d17e0be6c9fea1ecac71166e903537da78618b2720356752521f521",

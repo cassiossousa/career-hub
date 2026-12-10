@@ -6,5 +6,5 @@ export default {
   // concentrated in services/skills.ts and services/portfolio/*). The old
   // "~92%" comment was aspirational - the dedicated mutation job had never
   // run green. Ratchet upward as tests improve; never lower to pass.
-  thresholds: { high: 90, low: 70, break: 75 },
+  thresholds: { high: 90, low: 70, break: 80 },
 };

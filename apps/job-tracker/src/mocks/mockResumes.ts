@@ -16,16 +16,13 @@ import { mockDb } from './mockState';
 
 export function documentFromBody(body: ResumeDocument): ResumeDocument {
   return {
-    locale: body.locale,
-    summary: body.summary,
-    basics: body.basics,
+    ...body,
     experience: orEmpty(body.experience),
     education: orEmpty(body.education),
     certifications: orEmpty(body.certifications),
     languages: orEmpty(body.languages),
     projects: orEmpty(body.projects),
     skillGroups: orEmpty(body.skillGroups),
-    schemaVersion: body.schemaVersion,
   };
 }
 
@@ -33,20 +30,26 @@ function findResumeById(id: unknown): Resume | undefined {
   return mockDb.resumes.find((r) => r.id === Number(id));
 }
 
-function resumeFields(existing: Resume | undefined, now: string) {
+function storeResume(resume: Resume) {
+  const index = mockDb.resumes.findIndex((r) => r.id === resume.id);
+  if (index === -1) {
+    mockDb.resumes.push(resume);
+  } else {
+    mockDb.resumes[index] = resume;
+  }
+}
+
+function resumeIdentity(
+  existing: Resume | undefined,
+  now: string,
+): Pick<Resume, 'id' | 'submittedAt' | 'createdAt'> {
   if (existing === undefined) {
-    return {
-      id: mockDb.nextResumeId++,
-      submittedAt: null,
-      createdAt: now,
-      updatedAt: now,
-    };
+    return { id: mockDb.nextResumeId++, submittedAt: null, createdAt: now };
   }
   return {
     id: existing.id,
     submittedAt: existing.submittedAt,
     createdAt: existing.createdAt,
-    updatedAt: now,
   };
 }
 
@@ -60,15 +63,10 @@ function upsertApplicationResume(
   const resume: Resume = {
     applicationId,
     ...documentFromBody(body),
-    ...resumeFields(existing, now),
+    ...resumeIdentity(existing, now),
+    updatedAt: now,
   };
-  if (existing) {
-    mockDb.resumes = mockDb.resumes.map((r) =>
-      r.id === resume.id ? resume : r,
-    );
-  } else {
-    mockDb.resumes.push(resume);
-  }
+  storeResume(resume);
   return resume;
 }
 
@@ -142,9 +140,7 @@ export const resumeHandlers = [
       ...documentFromBody(body),
       updatedAt: new Date().toISOString(),
     };
-    mockDb.resumes = mockDb.resumes.map((r) =>
-      r.id === updated.id ? updated : r,
-    );
+    storeResume(updated);
     return HttpResponse.json(updated);
   }),
 ];

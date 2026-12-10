@@ -1,3 +1,4 @@
+import { EmptyState } from '@career-hub/ui/components';
 import { Button, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
@@ -5,7 +6,7 @@ import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
 import type { Job, JobListPage } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
-import { EmptyState, SkeletonGrid } from '../AsyncStatus/AsyncStatus';
+import { SkeletonGrid } from '../AsyncStatus/AsyncStatus';
 import { QueryGate } from '../AsyncStatus/QueryStatus';
 import { JobCard } from '../JobCard/JobCard';
 

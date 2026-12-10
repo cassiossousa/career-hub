@@ -1,5 +1,5 @@
-import { ToggleChip } from '@career-hub/ui/components';
-import { Box, Chip, Link, Stack } from '@mui/material';
+import { StatusChip, ToggleChip } from '@career-hub/ui/components';
+import { Box, Link, Stack } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { useTranslation } from '../../i18n/Provider';
@@ -40,9 +40,8 @@ function MatchScoreChip({
 }) {
   if (hidden || score === undefined || label === null) return null;
   return (
-    <Chip
+    <StatusChip
       label={label}
-      size="small"
       color={matchScoreColor(score)}
       variant="outlined"
     />
@@ -109,12 +108,11 @@ function MetaChips({
   return (
     <>
       {!hiddenChips.has('source') && (
-        <Chip label={sourceLabel} size="small" variant="outlined" />
+        <StatusChip label={sourceLabel} variant="outlined" />
       )}
       {!hiddenChips.has('location') && !isRedundantRemoteLocation(job) && (
-        <Chip
+        <StatusChip
           label={job.location}
-          size="small"
           variant="outlined"
           sx={{ maxWidth: 220 }}
         />
@@ -168,12 +166,7 @@ function StatusLinks({
   return (
     <>
       {isJobStale(job) && (
-        <Chip
-          label={staleLabel}
-          size="small"
-          variant="outlined"
-          color="warning"
-        />
+        <StatusChip label={staleLabel} variant="outlined" color="warning" />
       )}
       <Link
         href={job.url}

@@ -1,13 +1,6 @@
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import { useId } from 'react';
 
-export const ageOptions = [
-  { value: 1, key: 'oneDay' },
-  { value: 7, key: 'sevenDays' },
-  { value: 30, key: 'thirtyDays' },
-  { value: 90, key: 'ninetyDays' },
-] as const;
-
 interface EnumSelectProps<T extends string> {
   label: string;
   allLabel: string;

@@ -1,9 +1,11 @@
-import type { Translation } from '@/types/i18n';
+import type {
+  ApplyAnswerSource,
+  ApplyRunStatus,
+} from '@/services/types/applyRun';
+import type { FactCategory, FactSensitivity } from '@/services/types/facts';
+import type { IngestionRunStatus } from '@/services/types/ingestion';
 
-export const tools: Pick<
-  Translation,
-  'skills' | 'facts' | 'apply' | 'settings' | 'ingestion'
-> = {
+export const tools = {
   skills: {
     title: 'Habilidades',
     skillColumn: 'Habilidade',
@@ -59,11 +61,11 @@ export const tools: Pick<
       links: 'Links',
       demographics: 'Dados demográficos',
       preferences: 'Preferências',
-    },
+    } satisfies Record<FactCategory, string>,
     sensitivities: {
       normal: 'Normal',
       pii: 'Sensível (PII)',
-    },
+    } satisfies Record<FactSensitivity, string>,
   },
 
   apply: {
@@ -87,7 +89,7 @@ export const tools: Pick<
       failed: 'Falhou',
       skipped: 'Ignorada',
       needs_human: 'Requer humano',
-    },
+    } satisfies Record<ApplyRunStatus, string>,
     providers: {
       greenhouse: 'Greenhouse',
       lever: 'Lever',
@@ -107,7 +109,7 @@ export const tools: Pick<
       template: 'Rascunho de modelo',
       manual: 'Manual',
       none: 'Sem resposta',
-    },
+    } satisfies Record<ApplyAnswerSource, string>,
     columns: {
       job: 'Vaga',
       company: 'Empresa',
@@ -199,6 +201,6 @@ export const tools: Pick<
       succeeded: 'Sucesso',
       partial: 'Parcial',
       failed: 'Falha',
-    },
+    } satisfies Record<IngestionRunStatus, string>,
   },
 };

@@ -1,6 +1,7 @@
-import type { Translation } from '@/types/i18n';
+import type { LinkKind } from '@/services/types/portfolio';
+import type { TailoringGuidance } from '@/services/types/tailoring';
 
-export const resumes: Pick<Translation, 'resumes' | 'portfolio'> = {
+export const resumes = {
   resumes: {
     title: 'Tailored Resume',
     locale: 'Document language',
@@ -44,7 +45,7 @@ export const resumes: Pick<Translation, 'resumes' | 'portfolio'> = {
         website: 'Website',
         email: 'Email',
         other: 'Other',
-      },
+      } satisfies Record<LinkKind, string>,
     },
     experience: {
       add: 'Add experience',
@@ -106,7 +107,7 @@ export const resumes: Pick<Translation, 'resumes' | 'portfolio'> = {
         tag_bullets_with_skills: 'Tag experience bullets with skill terms',
         keep_facts_unchanged: 'Keep dates, employers and facts unchanged',
         review_before_submit: 'Review the draft before submitting',
-      },
+      } satisfies Record<TailoringGuidance, string>,
       missingTerms: 'Missing terms',
       suggestedSkillTerms: 'Suggested skill terms',
       unmetRequirements: 'Unmet requirements',

@@ -7,6 +7,7 @@
  */
 import type { ActiveFill } from '../api/activeFill';
 import { runBoundedFill } from '../boards/runBoundedFill';
+import { mockBrowserState } from './browserMock';
 import {
   installCssEscape,
   mockVisibleRects,
@@ -47,8 +48,10 @@ export function createBoundedFillHarness(): BoundedFillHarness {
   return harness;
 }
 
-/** beforeAll/beforeEach/afterEach shared by every runBoundedFill e2e spec. */
+/** beforeAll/beforeEach/afterEach shared by every runBoundedFill e2e spec.
+ * Also binds the harness to the shared wxt/browser mock factory. */
 export function installBoundedFillLifecycle(harness: BoundedFillHarness): void {
+  mockBrowserState.harness = harness;
   beforeAll(installCssEscape);
   beforeEach(() => {
     jest.useFakeTimers();

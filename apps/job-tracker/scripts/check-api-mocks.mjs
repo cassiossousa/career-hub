@@ -4,7 +4,9 @@
  * `apiClient` has a corresponding MSW handler in `src/mocks/`.
  *
  * Scans all of `src` (excluding specs and mocks) for
- * `apiClient.<method>(<url>)` calls, normalizes the URL path
+ * `apiClient.<method>(<url>)` calls and for apiFetch wrapper calls
+ * (`getJson`/`postJson`/`putJson`/`patchJson`/`deleteJson`/`getJsonOrNull`/
+ * `fetchAllPages`) inside `src/services/api/`, normalizes the URL path
  * (`${expr}` -> `:param`, query string stripped), then requires a
  * matching `http.<method>('<path>')` registration in the mocks.
  * Path segments match when they are equal or the mock side is a
@@ -15,6 +17,11 @@
  */
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import {
+  collectApiFetchCalls,
+  findDynamicOpeners,
+  isApiLayerFile,
+} from './api-fetch-scan.mjs';
 import {
   METHOD_PATTERN,
   mockHandlersInText,
@@ -93,6 +100,11 @@ function routeCovered(method, clientPath, mockRoutes) {
   );
 }
 
+// apiFetch.ts is the single transport module: its apiClient calls take the
+// URL as a parameter, so literal coverage is enforced at the wrapper call
+// sites in api-fetch-scan.mjs instead.
+const TRANSPORT_FILE = 'src/services/api/apiFetch.ts';
+
 const calls = [];
 const dynamicCalls = [];
 
@@ -108,22 +120,35 @@ for (const file of walkTsFiles(SRC_DIR)) {
     calls.push({ method, path: normalizeClientPath(raw), file: rel, line });
   }
 
-  const literalSpans = [...text.matchAll(CALL_RE)].map((m) => [
-    m.index,
-    m.index + m[0].length,
-  ]);
-  for (const opener of text.matchAll(CALL_OPENER_RE)) {
-    const after = text.slice(
-      opener.index + opener[0].length,
-      opener.index + opener[0].length + 40,
-    );
-    const isLiteral = /^[`'"]/.test(after.trimStart());
-    const insideLiteral = literalSpans.some(
-      ([s, e]) => opener.index >= s && opener.index < e,
-    );
-    if (!isLiteral && !insideLiteral) {
+  if (rel !== TRANSPORT_FILE) {
+    for (const opener of findDynamicOpeners(text, CALL_OPENER_RE, CALL_RE)) {
       const line = text.slice(0, opener.index).split('\n').length;
-      dynamicCalls.push({ method: opener[1].toLowerCase(), file: rel, line });
+      dynamicCalls.push({
+        method: opener.key.toLowerCase(),
+        file: rel,
+        line,
+      });
+    }
+  }
+
+  if (isApiLayerFile(rel, text)) {
+    const { literal, dynamic } = collectApiFetchCalls(text);
+    for (const match of literal) {
+      const line = text.slice(0, match.index).split('\n').length;
+      if (match.raw === null) {
+        dynamicCalls.push({ method: match.method, file: rel, line });
+        continue;
+      }
+      calls.push({
+        method: match.method,
+        path: normalizeClientPath(match.raw),
+        file: rel,
+        line,
+      });
+    }
+    for (const match of dynamic) {
+      const line = text.slice(0, match.index).split('\n').length;
+      dynamicCalls.push({ method: match.method, file: rel, line });
     }
   }
 }

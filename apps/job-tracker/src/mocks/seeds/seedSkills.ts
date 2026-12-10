@@ -20,65 +20,46 @@ export const seedSkillGroups: SkillGroupDefinition[] =
     updatedAt: daysAgo(1),
   }));
 
-const SEED_SKILL_ENTRIES: readonly (readonly [string, string])[] = [
-  ['React', 'frontend'],
+type SeedSkillEntry = readonly [
+  name: string,
+  group: string,
+  labels?: Skill['labels'],
+];
+
+const SEED_SKILL_ENTRIES: readonly SeedSkillEntry[] = [
+  ['React', 'frontend', { en: 'React', 'pt-BR': 'React' }],
   ['TypeScript', 'frontend'],
   ['JavaScript', 'frontend'],
-  ['Angular', 'frontend'],
   ['Next.js', 'frontend'],
-  [SKILL_REACT_NATIVE, 'frontend'],
-  ['Material UI', 'frontend'],
-  ['Styled Components', 'frontend'],
+  [SKILL_REACT_NATIVE, 'frontend', { 'pt-BR': SKILL_REACT_NATIVE }],
   ['Svelte', 'frontend'],
-  ['ExtJS', 'frontend'],
-  ['Node.js', 'backend'],
+  ['Node.js', 'backend', { 'pt-BR': 'Node.js' }],
   ['Python', 'backend'],
   ['Django', 'backend'],
-  ['Flask', 'backend'],
-  ['Pyramid', 'backend'],
-  ['Ruby on Rails', 'backend'],
   ['Java', 'backend'],
-  ['Spring Boot', 'backend'],
-  ['Scala', 'backend'],
-  ['Play Framework', 'backend'],
-  ['PostgreSQL', 'databases'],
+  ['PostgreSQL', 'databases', { en: 'PostgreSQL', 'pt-BR': 'PostgreSQL' }],
   ['MongoDB', 'databases'],
   ['Redis', 'databases'],
-  ['DynamoDB', 'databases'],
-  ['Elasticsearch', 'databases'],
   ['Kafka', 'distributed'],
-  ['RabbitMQ', 'distributed'],
   ['GraphQL', 'distributed'],
   ['Docker', 'cloud'],
   ['Kubernetes', 'cloud'],
   ['AWS', 'cloud'],
   ['GCP', 'cloud'],
-  ['Heroku', 'cloud'],
   ['CI/CD', 'cloud'],
   ['Cypress', 'testing'],
-  ['Datadog', 'testing'],
   ['Grafana', 'testing'],
   ['Jest', 'testing'],
-  ['Kibana', 'testing'],
-  ['Mocha', 'testing'],
   ['Pytest', 'testing'],
-  ['Sentry', 'testing'],
   ['Vitest', 'testing'],
 ];
 
-const SEED_SKILL_LABELS: Readonly<Record<number, Record<string, string>>> = {
-  1: { en: 'React', 'pt-BR': 'React' },
-  6: { 'pt-BR': SKILL_REACT_NATIVE },
-  11: { 'pt-BR': 'Node.js' },
-  20: { en: 'PostgreSQL', 'pt-BR': 'PostgreSQL' },
-};
-
 export const seedSkills: Skill[] = SEED_SKILL_ENTRIES.map(
-  ([name, group], index) => ({
+  ([name, group, labels], index) => ({
     id: index + 1,
     name,
     group,
-    labels: SEED_SKILL_LABELS[index + 1] ?? {},
+    labels: labels ?? {},
     createdAt: daysAgo(30),
     updatedAt: daysAgo(1),
   }),

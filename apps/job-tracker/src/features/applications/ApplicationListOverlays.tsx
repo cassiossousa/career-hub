@@ -1,10 +1,8 @@
 import { resolvePlural } from '@career-hub/i18n';
+import { EmptyState } from '@career-hub/ui/components';
 import { Alert, Button, Snackbar, Stack } from '@mui/material';
 import type { ReactNode } from 'react';
-import {
-  EmptyState,
-  SkeletonGrid,
-} from '../../components/AsyncStatus/AsyncStatus';
+import { SkeletonGrid } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';

@@ -1,6 +1,6 @@
-import { type UseQueryOptions, useQuery } from '@tanstack/react-query';
+import type { UseQueryOptions } from '@tanstack/react-query';
 import type { SalaryBenchmark } from '../types/salaryBenchmark';
-import { apiClient } from './client';
+import { getJson, useApiQuery } from './apiFetch';
 import { salaryBenchmarkResponseSchema } from './schemas/salaryBenchmarkSchemas';
 
 const SALARY_BENCHMARK_QUERY_KEY = 'salary-benchmark';
@@ -25,28 +25,41 @@ function benchmarkQueryParams(params: SalaryBenchmarkParams): string {
   return query.toString();
 }
 
+function useSalaryBenchmark(
+  kind: 'job' | 'application',
+  id: number,
+  params: SalaryBenchmarkParams,
+  options?: Omit<UseQueryOptions<SalaryBenchmark>, 'queryKey' | 'queryFn'>,
+) {
+  return useApiQuery(
+    [
+      SALARY_BENCHMARK_QUERY_KEY,
+      kind,
+      id,
+      params.maxAgeDays,
+      params.currency,
+      params.period,
+    ],
+    () =>
+      kind === 'job'
+        ? getJson(
+            `/api/jobs/${id}/salary-benchmark?${benchmarkQueryParams(params)}`,
+            salaryBenchmarkResponseSchema,
+          )
+        : getJson(
+            `/api/applications/${id}/salary-benchmark?${benchmarkQueryParams(params)}`,
+            salaryBenchmarkResponseSchema,
+          ),
+    options,
+  );
+}
+
 export function useSalaryBenchmarkJob(
   jobId: number,
   params: SalaryBenchmarkParams = {},
   options?: Omit<UseQueryOptions<SalaryBenchmark>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [
-      SALARY_BENCHMARK_QUERY_KEY,
-      'job',
-      jobId,
-      params.maxAgeDays,
-      params.currency,
-      params.period,
-    ],
-    queryFn: async () => {
-      const response = await apiClient.get(
-        `/api/jobs/${jobId}/salary-benchmark?${benchmarkQueryParams(params)}`,
-      );
-      return salaryBenchmarkResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useSalaryBenchmark('job', jobId, params, options);
 }
 
 export function useSalaryBenchmarkApplication(
@@ -54,21 +67,5 @@ export function useSalaryBenchmarkApplication(
   params: SalaryBenchmarkParams = {},
   options?: Omit<UseQueryOptions<SalaryBenchmark>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [
-      SALARY_BENCHMARK_QUERY_KEY,
-      'application',
-      applicationId,
-      params.maxAgeDays,
-      params.currency,
-      params.period,
-    ],
-    queryFn: async () => {
-      const response = await apiClient.get(
-        `/api/applications/${applicationId}/salary-benchmark?${benchmarkQueryParams(params)}`,
-      );
-      return salaryBenchmarkResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useSalaryBenchmark('application', applicationId, params, options);
 }

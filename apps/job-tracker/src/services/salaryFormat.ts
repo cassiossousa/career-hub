@@ -1,7 +1,7 @@
 const CURRENCY_SYMBOLS: Record<string, string> = {
   BRL: 'R$',
   USD: 'US$',
-  EUR: '\u20AC',
+  EUR: 'EUR',
 };
 
 function groupThousands(value: number, currency: string): string {
@@ -22,17 +22,4 @@ export function formatSalaryValue(value: number, currency: string): string {
   const code = currency.toUpperCase();
   const symbol = CURRENCY_SYMBOLS[code] ?? code;
   return `${symbol} ${groupThousands(value, code)}`;
-}
-
-/** ``"R$ 10.000 - R$ 15.000 per month"`` - null when either bound is missing. */
-export function formatSalaryRange(
-  min: number | null,
-  max: number | null,
-  currency: string,
-  suffix: string,
-): string | null {
-  if (min === null || max === null) return null;
-  const low = `${formatSalaryValue(min, currency)}${suffix}`;
-  if (min === max) return low;
-  return `${low} \u2013 ${formatSalaryValue(max, currency)}${suffix}`;
 }

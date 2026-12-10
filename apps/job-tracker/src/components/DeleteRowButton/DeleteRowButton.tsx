@@ -4,8 +4,8 @@ import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 
 interface DeleteRowButtonProps {
-  item: string;
-  index: number;
+  item?: string | undefined;
+  index?: number | undefined;
   disabled?: boolean | undefined;
   title?: string | undefined;
   onClick: () => void;
@@ -14,19 +14,23 @@ interface DeleteRowButtonProps {
 
 export function DeleteRowButton({
   item,
-  index,
+  index = 0,
   disabled,
   title,
   onClick,
   'data-agent-id': agentId,
 }: DeleteRowButtonProps) {
   const { messages } = useTranslation();
-  const trimmed = item.trim();
+  const trimmed = item?.trim() ?? '';
+  const ariaLabel =
+    item === undefined
+      ? messages.common.delete
+      : interpolate(messages.common.deleteItem, {
+          item: trimmed === '' ? `${index + 1}` : trimmed,
+        });
   return (
     <IconButton
-      aria-label={interpolate(messages.common.deleteItem, {
-        item: trimmed === '' ? `${index + 1}` : trimmed,
-      })}
+      aria-label={ariaLabel}
       disabled={disabled}
       title={title}
       onClick={onClick}

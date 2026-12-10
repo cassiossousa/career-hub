@@ -1,5 +1,6 @@
 import type { ApplyRun } from '../../services/types/applyRun';
 import {
+  applyField,
   daysAgo,
   PERSON_EMAIL,
   PERSON_NAME,
@@ -17,30 +18,26 @@ export const seedApplyRunsAutofill: ApplyRun[] = [
     provider: 'solides',
     attempt: 1,
     formFields: [
-      {
+      applyField({
         key: 'full_name',
         kind: 'text',
         label: 'Nome completo',
-        options: [],
-        required: true,
         section: RESUME_SECTION_PERSONAL_PT,
-      },
-      {
+        required: true,
+      }),
+      applyField({
         key: 'email',
         kind: 'text',
         label: 'E-mail',
-        options: [],
-        required: true,
         section: RESUME_SECTION_PERSONAL_PT,
-      },
-      {
+        required: true,
+      }),
+      applyField({
         key: 'phone',
         kind: 'text',
         label: 'Telefone',
-        options: [],
-        required: false,
         section: RESUME_SECTION_PERSONAL_PT,
-      },
+      }),
     ],
     proposedAnswers: {
       full_name: { value: PERSON_NAME, source: 'resume', confidence: 0.9 },
@@ -62,14 +59,13 @@ export const seedApplyRunsAutofill: ApplyRun[] = [
     provider: 'greenhouse',
     attempt: 1,
     formFields: [
-      {
+      applyField({
         key: 'email',
         kind: 'text',
         label: 'Email',
-        options: [],
-        required: true,
         section: RESUME_SECTION_PERSONAL,
-      },
+        required: true,
+      }),
     ],
     proposedAnswers: {
       email: { value: PERSON_EMAIL, source: 'fact', confidence: 1 },

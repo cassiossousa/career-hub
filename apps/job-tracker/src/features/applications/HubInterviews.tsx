@@ -1,4 +1,5 @@
-import { Chip, Typography } from '@mui/material';
+import { StatusChip } from '@career-hub/ui/components';
+import { Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -113,9 +114,8 @@ function InterviewRow({
       <ItemHeader
         title={new Date(interview.scheduledAt).toLocaleString(locale)}
       >
-        <Chip size="small" label={t.modes[interview.mode]} />
-        <Chip
-          size="small"
+        <StatusChip label={t.modes[interview.mode]} />
+        <StatusChip
           color={interview.outcome === 'completed' ? 'success' : 'default'}
           label={t.outcomes[interview.outcome]}
         />

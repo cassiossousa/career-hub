@@ -8,41 +8,6 @@ import {
 } from '@mui/material';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useTranslation } from '../../i18n/Provider';
-import { canonicalSkillName, skillNameKey } from '../../services/skillRows';
-import { textToStringList } from './entryEditorShared';
-
-export interface StringListEditorProps {
-  label: string;
-  items: string[] | undefined;
-  onChange: (items: string[]) => void;
-  /** Catalog names offered as autocomplete options; committed values are
-   * canonicalized to the matching catalog spelling. */
-  suggestions?: readonly string[] | undefined;
-  /** When true and suggestions are provided, entries that match no catalog
-   * name are dropped instead of committed as free text. */
-  restrictToSuggestions?: boolean | undefined;
-  'data-agent-id'?: string | undefined;
-}
-
-export function canonicalizeListItems(
-  source: string,
-  suggestions: readonly string[] | undefined,
-): string[] {
-  return textToStringList(source).map((item) =>
-    suggestions === undefined ? item : canonicalSkillName(item, suggestions),
-  );
-}
-
-export function filterToSuggestions(
-  parsed: string[],
-  suggestions: readonly string[] | undefined,
-  restrict: boolean | undefined,
-): string[] {
-  if (restrict !== true || suggestions === undefined) return parsed;
-  return parsed.filter((item) =>
-    suggestions.some((name) => skillNameKey(name) === skillNameKey(item)),
-  );
-}
 
 interface StringListChipsProps {
   items: string[] | undefined;

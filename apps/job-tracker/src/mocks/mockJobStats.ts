@@ -1,5 +1,5 @@
 import { HttpResponse, http } from 'msw';
-import type { Job } from '../services/types/job';
+import { JOB_FILTER_RESULTS } from '../services/types/job';
 import { ageInDays } from './mockShared';
 import { mockDb } from './mockState';
 
@@ -11,56 +11,32 @@ function ageBucket(days: number): string {
   return '>30d';
 }
 
-function increment(acc: Record<string, number>, key: string) {
-  acc[key] = (acc[key] ?? 0) + 1;
-}
-
-function countByKey(
-  items: readonly Job[],
-  key: (job: Job) => string,
+function countBy<T>(
+  items: readonly T[],
+  key: (item: T) => string,
+  initial: Record<string, number> = {},
 ): Record<string, number> {
-  const acc: Record<string, number> = {};
-  for (const item of items) increment(acc, key(item));
-  return acc;
-}
-
-function countByFilterResult(): Record<string, number> {
-  const acc: Record<string, number> = {
-    unevaluated: 0,
-    passed: 0,
-    filtered_level: 0,
-    filtered_location: 0,
-    filtered_area: 0,
-    filtered_remote: 0,
-    filtered_age: 0,
-  };
-  for (const job of mockDb.jobs) increment(acc, job.filterResult);
-  return acc;
-}
-
-function jobsByAgeBucket(): Record<string, number> {
-  const acc: Record<string, number> = {};
-  for (const job of mockDb.jobs) {
-    increment(acc, ageBucket(ageInDays(job.postedAt)));
+  const acc = { ...initial };
+  for (const item of items) {
+    const k = key(item);
+    acc[k] = (acc[k] ?? 0) + 1;
   }
-  return acc;
-}
-
-function applicationsByStatusCount(): Record<string, number> {
-  const acc: Record<string, number> = {};
-  for (const app of mockDb.applications) increment(acc, app.status);
   return acc;
 }
 
 function jobStats() {
   return {
     total: mockDb.jobs.length,
-    bySource: countByKey(mockDb.jobs, (j) => j.source),
-    byLevel: countByKey(mockDb.jobs, (j) => j.level),
-    byArea: countByKey(mockDb.jobs, (j) => j.area),
-    filtered: countByFilterResult(),
-    applicationsByStatus: applicationsByStatusCount(),
-    jobsByAge: jobsByAgeBucket(),
+    bySource: countBy(mockDb.jobs, (j) => j.source),
+    byLevel: countBy(mockDb.jobs, (j) => j.level),
+    byArea: countBy(mockDb.jobs, (j) => j.area),
+    filtered: countBy(
+      mockDb.jobs,
+      (j) => j.filterResult,
+      Object.fromEntries(JOB_FILTER_RESULTS.map((k) => [k, 0])),
+    ),
+    applicationsByStatus: countBy(mockDb.applications, (a) => a.status),
+    jobsByAge: countBy(mockDb.jobs, (j) => ageBucket(ageInDays(j.postedAt))),
   };
 }
 

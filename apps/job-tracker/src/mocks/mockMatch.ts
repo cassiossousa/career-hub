@@ -1,11 +1,14 @@
 import { HttpResponse, http } from 'msw';
 import type { JobCreate } from '../services/types/job';
 import type { MatchResult } from '../services/types/match';
-import type { PortfolioContent } from '../services/types/portfolio';
 import type { ResumeDocument } from '../services/types/resume';
 import type { TailoringSuggestions } from '../services/types/tailoring';
 import { applicationResume, findApplication } from './mockApplications';
-import { computeMatch, type SearchableDoc } from './mockMatchCore';
+import {
+  computeMatch,
+  requirementTokens,
+  type SearchableDoc,
+} from './mockMatchCore';
 import { documentFromBody } from './mockResumes';
 import {
   applicationNotFoundJson,
@@ -17,17 +20,6 @@ import {
 import { mockDb } from './mockState';
 import { toJob } from './seeds/seedShared';
 
-function portfolioBaselineDoc(): {
-  doc: PortfolioContent;
-  locale: string;
-} | null {
-  if (mockDb.portfolio === null) return null;
-  const locales = Object.keys(mockDb.portfolio.documents).toSorted();
-  const locale = locales.includes('en') ? 'en' : (locales[0] ?? 'en');
-  const doc = mockDb.portfolio.documents[locale];
-  return doc === undefined ? null : { doc, locale };
-}
-
 type MatchBaseline = {
   doc: SearchableDoc;
   baseline: MatchResult['baseline'];
@@ -38,24 +30,19 @@ function resumeBaseline(applicationId: number): MatchBaseline | null {
   if (resume === undefined) return null;
   return {
     doc: resume,
-    baseline: {
-      kind: 'resume',
-      locale: resume.locale,
-      applicationId,
-    },
+    baseline: { kind: 'resume', locale: resume.locale, applicationId },
   };
 }
 
-function portfolioMatchBaseline(): MatchBaseline | null {
-  const resolved = portfolioBaselineDoc();
-  if (resolved === null) return null;
+function portfolioBaseline(): MatchBaseline | null {
+  if (mockDb.portfolio === null) return null;
+  const locales = Object.keys(mockDb.portfolio.documents).toSorted();
+  const locale = locales.includes('en') ? 'en' : (locales[0] ?? 'en');
+  const doc = mockDb.portfolio.documents[locale];
+  if (doc === undefined) return null;
   return {
-    doc: resolved.doc,
-    baseline: {
-      kind: 'portfolio',
-      locale: resolved.locale,
-      applicationId: null,
-    },
+    doc,
+    baseline: { kind: 'portfolio', locale, applicationId: null },
   };
 }
 
@@ -69,8 +56,7 @@ function resolveMatchBaseline(
     const resume = resumeBaseline(applicationId);
     if (resume !== null) return resume;
   }
-  const fallback = portfolioMatchBaseline();
-  return fallback ?? notFoundJson('Portfolio not found');
+  return portfolioBaseline() ?? notFoundJson('Portfolio not found');
 }
 
 function matchJobById(
@@ -98,25 +84,20 @@ function tailoringSuggestionsFor(
   const missingTerms = [...new Set(result.missingTerms)];
   const unmetRequirements = result.requirements.filter((req) => !req.matched);
   const suggestedSkillTerms = [
-    ...new Set(
-      unmetRequirements.flatMap((req) =>
-        req.text
-          .toLowerCase()
-          .split(/[^a-z0-9+#.]+/)
-          .filter((token) => token.length > 2),
-      ),
-    ),
-  ].slice(0, 8);
-  const guidance: TailoringSuggestions['guidance'] = [
+    ...new Set(unmetRequirements.flatMap((req) => requirementTokens(req.text))),
+  ]
+    .filter((token) => token.length > 2)
+    .slice(0, 8);
+  const guidance = [
+    ...(missingTerms.length > 0
+      ? (['address_missing_terms', 'tag_bullets_with_skills'] as const)
+      : []),
+    ...(result.matchedTerms.length > 0
+      ? (['emphasize_matched_terms'] as const)
+      : []),
     'keep_facts_unchanged',
     'review_before_submit',
-  ];
-  if (result.matchedTerms.length > 0) {
-    guidance.unshift('emphasize_matched_terms');
-  }
-  if (missingTerms.length > 0) {
-    guidance.unshift('address_missing_terms', 'tag_bullets_with_skills');
-  }
+  ] as TailoringSuggestions['guidance'];
   return { guidance, missingTerms, suggestedSkillTerms, unmetRequirements };
 }
 

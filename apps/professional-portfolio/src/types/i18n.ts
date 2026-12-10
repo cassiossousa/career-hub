@@ -1,72 +1,7 @@
+import type { dictionary as enDictionary } from '../i18n/locales/en';
+
 export const LOCALES = ['en', 'pt-BR'] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
-// Define translation structure
-export interface Translation {
-  navigation: {
-    home: string;
-    footerLabel: string;
-    toggleMenu: string;
-    switchToEnglish: string;
-    switchToPortuguese: string;
-    switchToDarkMode: string;
-    switchToLightMode: string;
-    skipToContent: string;
-  };
-
-  links: {
-    github: string;
-    linkedin: string;
-    demo: string;
-    liveDemo: string;
-  };
-
-  home: {
-    name: string;
-    title: string;
-    username: string;
-  };
-
-  workExperience: {
-    title: string;
-    present: string;
-  };
-
-  skills: {
-    title: string;
-    frontend: string;
-    backend: string;
-    databases: string;
-    distributed: string;
-    cloud: string;
-    testing: string;
-    aiTools: string;
-  };
-
-  resume: {
-    title: string;
-    printAction: string;
-    summaryTitle: string;
-    experienceTitle: string;
-    educationTitle: string;
-    certificationsTitle: string;
-    languagesTitle: string;
-  };
-
-  footer: {
-    contentUpdated: string;
-  };
-
-  projects: {
-    title: string;
-    notFound: string;
-    backToProjects: string;
-    highlights: string;
-    stars: string;
-  };
-}
-
-export function defineMessages(messages: Translation) {
-  return messages;
-}
+export type Translation = typeof enDictionary;

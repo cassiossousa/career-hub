@@ -7,6 +7,7 @@ import {
   detectApplyProvider,
   drainApplyRuns,
   findApplyRun,
+  replaceApplyRun,
 } from './mockApplyDrain';
 import { mockApplyUrl, mockFillSlots } from './mockApplySolides';
 import { conflictJson, notFoundJson, pageOf } from './mockShared';
@@ -61,13 +62,15 @@ export const applyHandlers = [
   http.get('/api/apply-runs', ({ request }) => {
     drainApplyRuns();
     const params = new URL(request.url).searchParams;
-    let result = [...mockDb.applyRuns].toSorted((a, b) => b.id - a.id);
     const status = params.get('status');
     const applicationId = params.get('application_id');
-    if (status) result = result.filter((r) => r.status === status);
-    if (applicationId) {
-      result = result.filter((r) => r.applicationId === Number(applicationId));
-    }
+    const result = [...mockDb.applyRuns]
+      .toSorted((a, b) => b.id - a.id)
+      .filter(
+        (r) =>
+          (status === null || r.status === status) &&
+          (applicationId === null || r.applicationId === Number(applicationId)),
+      );
     const { items, total } = pageOf(result, params);
     return HttpResponse.json({ runs: items, total });
   }),
@@ -107,9 +110,7 @@ export const applyHandlers = [
       body.fieldKey,
     );
     if (outcome instanceof Response) return outcome;
-    mockDb.applyRuns = mockDb.applyRuns.map((r) =>
-      r.id === run.id ? outcome : r,
-    );
+    replaceApplyRun(outcome);
     return HttpResponse.json(outcome);
   }),
 

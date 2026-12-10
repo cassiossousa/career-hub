@@ -1,4 +1,9 @@
+// @regression-guard: salary benchmark hooks hit the job/application endpoints with the provided query params.
 import { renderHook } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
+import { buildSalaryBenchmark } from '../../mocks/mockSalaryBenchmarkCore';
+import { mockDb } from '../../mocks/mockState';
+import { server } from '../../mocks/server';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import { SALARY_CONFIDENCE_TIERS } from '../types/salaryBenchmark';
 import {
@@ -28,11 +33,13 @@ describe('salaryBenchmark api', () => {
   });
 
   it('resolves an application benchmark to its job', async () => {
-    const { result } = renderHook(() => useSalaryBenchmarkApplication(1), {
+    // Application 4 belongs to job 6 - hitting /api/jobs/4 instead would
+    // resolve jobId 4, so this pins the applications endpoint.
+    const { result } = renderHook(() => useSalaryBenchmarkApplication(4), {
       wrapper: ApiTestWrapper,
     });
     await waitForQuerySuccess(() => result.current.isSuccess);
-    expect(result.current.data?.jobId).toBe(1);
+    expect(result.current.data?.jobId).toBe(6);
   });
 
   it('honors the period query param', async () => {
@@ -42,5 +49,75 @@ describe('salaryBenchmark api', () => {
     );
     await waitForQuerySuccess(() => result.current.isSuccess);
     expect(result.current.data?.suggestedPeriod).toBe('annual');
+  });
+
+  it('sends every provided benchmark param and omits the rest', async () => {
+    const job = mockDb.jobs.find((j) => j.id === 1);
+    if (job === undefined) throw new Error('expected seeded job 1');
+    const canned = buildSalaryBenchmark(job, {
+      currency: null,
+      period: null,
+      maxAgeDays: 365,
+    });
+    const requestedUrls: string[] = [];
+    server.use(
+      http.get('/api/jobs/:id/salary-benchmark', ({ request }) => {
+        requestedUrls.push(request.url);
+        return HttpResponse.json(canned);
+      }),
+    );
+
+    const { result } = renderHook(
+      () =>
+        useSalaryBenchmarkJob(1, {
+          maxAgeDays: 30,
+          currency: 'USD',
+          period: 'annual',
+        }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(() => result.current.isSuccess);
+    const fullUrl = requestedUrls.at(-1) ?? '';
+    expect(fullUrl).toContain('maxAgeDays=30');
+    expect(fullUrl).toContain('currency=USD');
+    expect(fullUrl).toContain('period=annual');
+
+    const { result: bare } = renderHook(() => useSalaryBenchmarkJob(2), {
+      wrapper: ApiTestWrapper,
+    });
+    await waitForQuerySuccess(() => bare.current.isSuccess);
+    const bareUrl = requestedUrls.at(-1) ?? '';
+    expect(bareUrl).not.toContain('maxAgeDays=');
+    expect(bareUrl).not.toContain('currency=');
+    expect(bareUrl).not.toContain('period=');
+  });
+
+  it('hits the applications endpoint for application benchmarks', async () => {
+    const requestedUrls: string[] = [];
+    server.use(
+      http.get('/api/applications/:id/salary-benchmark', ({ request }) => {
+        requestedUrls.push(request.url);
+        const application = mockDb.applications.find((a) => a.id === 4);
+        if (application === undefined) {
+          return HttpResponse.json({ error: 'missing' }, { status: 404 });
+        }
+        const job = mockDb.jobs.find((j) => j.id === application.jobId);
+        if (job === undefined) {
+          return HttpResponse.json({ error: 'missing' }, { status: 404 });
+        }
+        return HttpResponse.json(
+          buildSalaryBenchmark(job, {
+            currency: null,
+            period: null,
+            maxAgeDays: 365,
+          }),
+        );
+      }),
+    );
+    const { result } = renderHook(() => useSalaryBenchmarkApplication(4), {
+      wrapper: ApiTestWrapper,
+    });
+    await waitForQuerySuccess(() => result.current.isSuccess);
+    expect(requestedUrls.at(-1) ?? '').toContain('/api/applications/4/');
   });
 });

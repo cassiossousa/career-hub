@@ -1,13 +1,50 @@
 import { Stack, Typography } from '@mui/material';
 import { useState } from 'react';
-import { skillNameKey } from '../../services/skillRows';
+import { canonicalSkillName, skillNameKey } from '../../services/skillRows';
 import {
-  canonicalizeListItems,
-  filterToSuggestions,
   StringListAddControls,
   StringListChips,
-  type StringListEditorProps,
 } from './StringListEditorParts';
+
+export interface StringListEditorProps {
+  label: string;
+  items: string[] | undefined;
+  onChange: (items: string[]) => void;
+  /** Catalog names offered as autocomplete options; committed values are
+   * canonicalized to the matching catalog spelling. */
+  suggestions?: readonly string[] | undefined;
+  /** When true and suggestions are provided, entries that match no catalog
+   * name are dropped instead of committed as free text. */
+  restrictToSuggestions?: boolean | undefined;
+  'data-agent-id'?: string | undefined;
+}
+
+function textToStringList(text: string): string[] {
+  return text
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
+
+function canonicalizeListItems(
+  source: string,
+  suggestions: readonly string[] | undefined,
+): string[] {
+  return textToStringList(source).map((item) =>
+    suggestions === undefined ? item : canonicalSkillName(item, suggestions),
+  );
+}
+
+function filterToSuggestions(
+  parsed: string[],
+  suggestions: readonly string[] | undefined,
+  restrict: boolean | undefined,
+): string[] {
+  if (restrict !== true || suggestions === undefined) return parsed;
+  return parsed.filter((item) =>
+    suggestions.some((name) => skillNameKey(name) === skillNameKey(item)),
+  );
+}
 
 export function StringListEditor({
   label,

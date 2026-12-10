@@ -4,27 +4,6 @@ import { findApplication } from './mockApplications';
 import { notFoundJson, or, pageOf } from './mockShared';
 import { mockDb } from './mockState';
 
-function buildOffer(
-  applicationId: number,
-  body: OfferCreate,
-  now: string,
-): Offer {
-  return {
-    id: mockDb.nextOfferId++,
-    applicationId,
-    status: or(body.status, 'received'),
-    currency: body.currency.toUpperCase(),
-    salaryMin: or(body.salaryMin, null),
-    salaryMax: or(body.salaryMax, null),
-    equityNotes: or(body.equityNotes, null),
-    benefitsNotes: or(body.benefitsNotes, null),
-    decidedAt: or(body.decidedAt, null),
-    notes: or(body.notes, null),
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
 export const offerHandlers = [
   http.get('/api/applications/:id/offers', ({ params, request }) => {
     const app = findApplication(Number(params.id));
@@ -38,7 +17,21 @@ export const offerHandlers = [
     const app = findApplication(Number(params.id));
     if (app instanceof Response) return app;
     const body = (await request.json()) as OfferCreate;
-    const offer = buildOffer(app.id, body, new Date().toISOString());
+    const now = new Date().toISOString();
+    const offer: Offer = {
+      id: mockDb.nextOfferId++,
+      applicationId: app.id,
+      status: or(body.status, 'received'),
+      currency: body.currency.toUpperCase(),
+      salaryMin: or(body.salaryMin, null),
+      salaryMax: or(body.salaryMax, null),
+      equityNotes: or(body.equityNotes, null),
+      benefitsNotes: or(body.benefitsNotes, null),
+      decidedAt: or(body.decidedAt, null),
+      notes: or(body.notes, null),
+      createdAt: now,
+      updatedAt: now,
+    };
     mockDb.offers.push(offer);
     return HttpResponse.json(offer, { status: 201 });
   }),

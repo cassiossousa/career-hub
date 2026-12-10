@@ -1,9 +1,13 @@
-import type { Translation } from '@/types/i18n';
+import type {
+  JobArea,
+  JobFilterResult,
+  JobLevel,
+  JobSource,
+  RequirementClassification,
+} from '@/services/types/job';
+import type { MatchAlgorithm, MatchBaselineKind } from '@/services/types/match';
 
-export const jobs: Pick<
-  Translation,
-  'jobs' | 'salaryBenchmark' | 'match' | 'manualJobForm'
-> = {
+export const jobs = {
   jobs: {
     title: 'Vagas',
     noJobs: 'Nenhuma vaga encontrada.',
@@ -25,7 +29,7 @@ export const jobs: Pick<
       filtered_area: 'Filtrado (Área)',
       filtered_remote: 'Filtrado (Remoto)',
       filtered_age: 'Filtrado (Idade)',
-    },
+    } satisfies Record<JobFilterResult, string>,
     levels: {
       intern: 'Estagiário',
       junior: 'Júnior',
@@ -33,7 +37,7 @@ export const jobs: Pick<
       senior: 'Sênior',
       lead: 'Líder',
       unknown: 'Não informado',
-    },
+    } satisfies Record<JobLevel, string>,
     areas: {
       frontend: 'Frontend',
       backend: 'Backend',
@@ -44,20 +48,20 @@ export const jobs: Pick<
       qa: 'QA',
       management: 'Gestão',
       other: 'Outro',
-    },
+    } satisfies Record<JobArea, string>,
     sources: {
       greenhouse: 'Greenhouse',
+      remote: 'Remoto',
       lever: 'Lever',
+      google_jobs: 'Google Vagas',
       gupy: 'Gupy',
+      manual: 'Manual',
       solides: 'Sólides',
+      other: 'Outro',
       empregos_com_br: 'Empregos.com.br',
       sine_bahia: 'SineBahia',
       casa_do_trabalhador: 'Casa do Trabalhador',
-      remote: 'Remoto',
-      google_jobs: 'Google Vagas',
-      manual: 'Manual',
-      other: 'Outro',
-    },
+    } satisfies Record<JobSource, string>,
     possiblyExpired: 'Possivelmente expirada',
     viewPosting: 'Ver vaga',
     viewApplication: 'Ver candidatura',
@@ -120,7 +124,7 @@ export const jobs: Pick<
       equivalent: 'Equivalente',
       partial: 'Parcial',
       unproven: 'Não comprovado',
-    },
+    } satisfies Record<RequirementClassification, string>,
     portfolioRequired:
       'A pontuação de compatibilidade precisa de um documento de portfólio. Configure um para ver o quão bem esta vaga combina com seu perfil.',
     setupPortfolio: 'Configurar portfólio',
@@ -128,11 +132,11 @@ export const jobs: Pick<
       keyword: 'Palavras-chave',
       tfidf: 'TF-IDF',
       hybrid: 'Híbrido',
-    },
+    } satisfies Record<MatchAlgorithm, string>,
     baseline: {
       resume: 'Baseado no currículo',
       portfolio: 'Baseado no portfólio',
-    },
+    } satisfies Record<MatchBaselineKind, string>,
     componentNames: {
       keyword: 'Palavras-chave',
       tfidf: 'TF-IDF',

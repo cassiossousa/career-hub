@@ -1,3 +1,4 @@
+import { EmptyState } from '@career-hub/ui/components';
 import {
   Button,
   Dialog,
@@ -7,10 +8,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useClipboard } from '../../app/useClipboard';
-import {
-  EmptyState,
-  LoadingState,
-} from '../../components/AsyncStatus/AsyncStatus';
+import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplyArtifact } from '../../services/api/applyRuns';

@@ -9,10 +9,23 @@ import {
   Typography,
 } from '@mui/material';
 import type { ReactNode } from 'react';
-import { useApplicationStatusMenuItems } from '../../components/ApplicationStatusSelect/ApplicationStatusSelect';
 import { useTranslation } from '../../i18n/Provider';
-import type { ApplicationStatus } from '../../services/types/application';
+import {
+  APPLICATION_STATUS_ORDER,
+  type ApplicationStatus,
+} from '../../services/types/application';
 import type { useListFilters, ViewMode } from './applicationListState';
+
+// Returns the MenuItem elements (not a component) - MUI Select inspects its
+// children directly, so items wrapped in a component would not register.
+function useApplicationStatusMenuItems() {
+  const { messages } = useTranslation();
+  return APPLICATION_STATUS_ORDER.map((status) => (
+    <MenuItem key={status} value={status}>
+      {messages.applications.status[status]}
+    </MenuItem>
+  ));
+}
 
 type ListFilters = ReturnType<typeof useListFilters>;
 

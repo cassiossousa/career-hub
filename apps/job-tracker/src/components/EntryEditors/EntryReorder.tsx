@@ -8,7 +8,7 @@ import type {
   SetStateAction,
 } from 'react';
 import { useState } from 'react';
-import { RemoveButton } from './EntryFields';
+import { DeleteRowButton } from '../DeleteRowButton/DeleteRowButton';
 
 interface ReorderRowDragProps {
   onDragOver: (e: DragEvent) => void;
@@ -162,7 +162,7 @@ export function ReorderableRow({
         <DragIndicatorIcon fontSize="small" />
       </IconButton>
       {children}
-      <RemoveButton
+      <DeleteRowButton
         disabled={disabled}
         onClick={onRemove}
         data-agent-id={`remove-button-${index}`}

@@ -6,6 +6,7 @@ import {
   TableCell,
   TableRow,
 } from '@mui/material';
+import { DeleteRowButton } from '../../components/DeleteRowButton/DeleteRowButton';
 import { EditableRowsTable } from '../../components/EditableRowsTable/EditableRowsTable';
 import { useTranslation } from '../../i18n/Provider';
 import { skillGroupDisplayName } from '../../services/skillGroups';
@@ -14,7 +15,6 @@ import type {
   SkillGroupDefinition,
   SkillGroupLabels,
 } from '../../services/types/skills';
-import { DeleteRowButton } from './DeleteRowButton';
 import { NameFieldCell } from './NameFieldCell';
 
 interface SkillsTableProps {

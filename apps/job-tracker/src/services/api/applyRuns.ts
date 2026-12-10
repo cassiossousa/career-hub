@@ -1,9 +1,6 @@
-import {
-  type UseMutationOptions,
-  type UseQueryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
+import type {
+  UseMutationOptions,
+  UseQueryOptions,
 } from '@tanstack/react-query';
 import type {
   ApplyArtifact,
@@ -13,7 +10,13 @@ import type {
   ApplyRunReview,
   ApplyRunStatus,
 } from '../types/applyRun';
-import { apiClient } from './client';
+import {
+  getJson,
+  patchJson,
+  postJson,
+  useApiMutation,
+  useApiQuery,
+} from './apiFetch';
 import { paginationParams } from './pagination';
 import {
   applyArtifactResponseSchema,
@@ -47,30 +50,23 @@ export function useApplyRuns(
   if (status) params.set('status', status);
   if (applicationId) params.set('application_id', String(applicationId));
 
-  return useQuery({
-    queryKey: [...APPLY_RUNS_QUERY_KEY, filter],
-    queryFn: async () => {
-      const response = await apiClient.get(
-        `/api/apply-runs?${params.toString()}`,
-      );
-      return applyRunsResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useApiQuery(
+    [...APPLY_RUNS_QUERY_KEY, filter],
+    () =>
+      getJson(`/api/apply-runs?${params.toString()}`, applyRunsResponseSchema),
+    options,
+  );
 }
 
 export function useApplyRun(
   id: number,
   options?: Omit<UseQueryOptions<ApplyRun>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [...APPLY_RUNS_QUERY_KEY, id],
-    queryFn: async () => {
-      const response = await apiClient.get(`/api/apply-runs/${id}`);
-      return applyRunResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+  return useApiQuery(
+    [...APPLY_RUNS_QUERY_KEY, id],
+    () => getJson(`/api/apply-runs/${id}`, applyRunResponseSchema),
+    options,
+  );
 }
 
 /** Latest run for an application (queue UI orders by recency). */
@@ -81,80 +77,59 @@ export function useLatestApplyRun(
   return useApplyRuns({ applicationId, limit: 1 }, options);
 }
 
-function useInvalidateApplyRuns() {
-  const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: APPLY_RUNS_QUERY_KEY });
-  };
-}
-
 export function useEnqueueApplyRun(
   options?: Omit<UseMutationOptions<ApplyRun, Error, number>, 'mutationFn'>,
 ) {
-  const invalidate = useInvalidateApplyRuns();
-  return useMutation({
-    mutationFn: async (applicationId: number) => {
-      const response = await apiClient.post(
+  return useApiMutation(
+    (applicationId: number) =>
+      postJson(
         `/api/applications/${applicationId}/apply`,
-      );
-      return applyRunResponseSchema.parse(response.data);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+        applyRunResponseSchema,
+      ),
+    [APPLY_RUNS_QUERY_KEY],
+    options,
+  );
+}
+
+export interface ReviewApplyRunVariables {
+  id: number;
+  review: ApplyRunReview;
 }
 
 export function useReviewApplyRun(
   options?: Omit<
-    UseMutationOptions<ApplyRun, Error, { id: number; review: ApplyRunReview }>,
+    UseMutationOptions<ApplyRun, Error, ReviewApplyRunVariables>,
     'mutationFn'
   >,
 ) {
-  const invalidate = useInvalidateApplyRuns();
-  return useMutation({
-    mutationFn: async ({
-      id,
-      review,
-    }: {
-      id: number;
-      review: ApplyRunReview;
-    }) => {
-      const response = await apiClient.patch(`/api/apply-runs/${id}`, review);
-      return applyRunResponseSchema.parse(response.data);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+  return useApiMutation(
+    ({ id, review }: ReviewApplyRunVariables) =>
+      patchJson(`/api/apply-runs/${id}`, applyRunResponseSchema, review),
+    [APPLY_RUNS_QUERY_KEY],
+    options,
+  );
+}
+
+export interface RedraftApplyRunVariables {
+  id: number;
+  fieldKey?: string | undefined;
 }
 
 /** Re-drafts the run's AI-eligible answers; `fieldKey` narrows to one field. */
 export function useRedraftApplyRun(
   options?: Omit<
-    UseMutationOptions<
-      ApplyRun,
-      Error,
-      { id: number; fieldKey?: string | undefined }
-    >,
+    UseMutationOptions<ApplyRun, Error, RedraftApplyRunVariables>,
     'mutationFn'
   >,
 ) {
-  const invalidate = useInvalidateApplyRuns();
-  return useMutation({
-    mutationFn: async ({
-      id,
-      fieldKey,
-    }: {
-      id: number;
-      fieldKey?: string | undefined;
-    }) => {
-      const response = await apiClient.post(`/api/apply-runs/${id}/redraft`, {
+  return useApiMutation(
+    ({ id, fieldKey }: RedraftApplyRunVariables) =>
+      postJson(`/api/apply-runs/${id}/redraft`, applyRunResponseSchema, {
         fieldKey,
-      });
-      return applyRunResponseSchema.parse(response.data);
-    },
-    onSuccess: invalidate,
-    ...options,
-  });
+      }),
+    [APPLY_RUNS_QUERY_KEY],
+    options,
+  );
 }
 
 /** Fill payload for the Almost Apply extension or the copy-paste view. */
@@ -162,16 +137,15 @@ export function useApplyFillPlan(
   runId: number,
   options?: Omit<UseQueryOptions<ApplyFillPlan>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [...APPLY_RUNS_QUERY_KEY, runId, 'fill-plan'],
-    queryFn: async () => {
-      const response = await apiClient.get(
+  return useApiQuery(
+    [...APPLY_RUNS_QUERY_KEY, runId, 'fill-plan'],
+    () =>
+      getJson(
         `/api/apply-runs/${runId}/fill-plan`,
-      );
-      return applyFillPlanResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+        applyFillPlanResponseSchema,
+      ),
+    options,
+  );
 }
 
 /** Fetches one stored artifact (resume/cover-letter text) for preview. */
@@ -180,14 +154,13 @@ export function useApplyArtifact(
   name: string,
   options?: Omit<UseQueryOptions<ApplyArtifact>, 'queryKey' | 'queryFn'>,
 ) {
-  return useQuery({
-    queryKey: [...APPLY_RUNS_QUERY_KEY, runId, 'artifacts', name],
-    queryFn: async () => {
-      const response = await apiClient.get(
+  return useApiQuery(
+    [...APPLY_RUNS_QUERY_KEY, runId, 'artifacts', name],
+    () =>
+      getJson(
         `/api/apply-runs/${runId}/artifacts/${encodeURIComponent(name)}`,
-      );
-      return applyArtifactResponseSchema.parse(response.data);
-    },
-    ...options,
-  });
+        applyArtifactResponseSchema,
+      ),
+    options,
+  );
 }

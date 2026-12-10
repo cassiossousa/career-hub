@@ -1,9 +1,7 @@
+import { errorMessage } from '@career-hub/ui/components';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
-import {
-  errorMessage,
-  LoadingState,
-} from '../../components/AsyncStatus/AsyncStatus';
+import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
 import { useTranslation } from '../../i18n/Provider';
 import {

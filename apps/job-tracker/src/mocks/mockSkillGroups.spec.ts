@@ -1,3 +1,4 @@
+// @regression-guard: applySkillGroupChange no-ops on nullish groups, 422s on unknown groups, and reassigns skills to existing groups.
 import type { Skill } from '../services/types/skills';
 import { applySkillGroupChange } from './mockSkillGroups';
 import { resetMockData } from './mockState';
@@ -17,25 +18,19 @@ describe('mockSkillGroups', () => {
       updatedAt: '2024-01-01T00:00:00Z',
     };
 
-    it('returns null when group is null', () => {
-      const result = applySkillGroupChange(mockSkill, null);
-      expect(result).toBeNull();
+    it('returns null when group is null or undefined', () => {
+      expect(applySkillGroupChange(mockSkill, null)).toBeNull();
+      expect(applySkillGroupChange(mockSkill, undefined)).toBeNull();
     });
 
-    it('returns null when group is undefined', () => {
-      const result = applySkillGroupChange(mockSkill, undefined);
-      expect(result).toBeNull();
+    it('returns a 422 response for an unknown group', () => {
+      expect(applySkillGroupChange(mockSkill, 'unknown_group')?.status).toBe(
+        422,
+      );
     });
 
-    it('returns error response for unknown group', () => {
-      const result = applySkillGroupChange(mockSkill, 'unknown_group');
-      expect(result).not.toBeNull();
-      expect(result?.status).toBe(422);
-    });
-
-    it('updates skill group when group exists', () => {
-      const result = applySkillGroupChange(mockSkill, 'backend');
-      expect(result).toBeNull();
+    it('updates the skill group when the group exists', () => {
+      expect(applySkillGroupChange(mockSkill, 'backend')).toBeNull();
       expect(mockSkill.group).toBe('backend');
     });
   });

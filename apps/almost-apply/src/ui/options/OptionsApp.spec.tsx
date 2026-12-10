@@ -18,32 +18,17 @@ jest.mock('./boundaryOptions', () => ({
 
 import { act } from 'react';
 import { getSettings } from '../../api/settings';
-import { renderAndFlush } from '../../testkit/specHelpers';
+import {
+  buttonByText,
+  renderAndFlush,
+  setNativeInputValue,
+} from '../../testkit/specHelpers';
 import { App } from './OptionsApp';
 import { saveSettingsFlow, testConnectionFlow } from './optionsSaves';
 
 const getSettingsMock = getSettings as jest.Mock;
 const saveFlowMock = saveSettingsFlow as jest.Mock;
 const testFlowMock = testConnectionFlow as jest.Mock;
-
-function renderApp() {
-  return renderAndFlush(<App />);
-}
-
-function buttonByText(container: HTMLElement, text: string) {
-  return [...container.querySelectorAll('button')].find(
-    (b) => b.textContent === text,
-  );
-}
-
-function setInputValue(input: Element, value: string) {
-  const setter = Object.getOwnPropertyDescriptor(
-    HTMLInputElement.prototype,
-    'value',
-  )?.set?.bind(input);
-  setter?.(value);
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-}
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -56,7 +41,7 @@ describe('OptionsApp', () => {
       apiBaseUrl: 'https://saved.example.com',
       apiKey: 'jt_saved',
     });
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     const inputs = [...container.querySelectorAll('input')];
     expect(inputs[0]?.value).toBe('https://saved.example.com');
     expect(inputs[1]?.value).toBe('jt_saved');
@@ -66,11 +51,11 @@ describe('OptionsApp', () => {
   it('invokes the save flow with the current field values', async () => {
     getSettingsMock.mockResolvedValue({ apiBaseUrl: '', apiKey: '' });
     saveFlowMock.mockResolvedValue(undefined);
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     const inputs = [...container.querySelectorAll('input')];
     await act(async () => {
-      setInputValue(inputs[0] as Element, 'https://new.example.com');
-      setInputValue(inputs[1] as Element, 'jt_new');
+      setNativeInputValue(inputs[0] as Element, 'https://new.example.com');
+      setNativeInputValue(inputs[1] as Element, 'jt_new');
       await Promise.resolve();
     });
     await act(async () => {
@@ -94,7 +79,7 @@ describe('OptionsApp', () => {
       apiKey: 'k',
     });
     testFlowMock.mockResolvedValue(undefined);
-    const { container, unmount } = await renderApp();
+    const { container, unmount } = await renderAndFlush(<App />);
     await act(async () => {
       buttonByText(container, 'Test connection')?.dispatchEvent(
         new MouseEvent('click', { bubbles: true }),

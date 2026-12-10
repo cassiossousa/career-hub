@@ -1,4 +1,5 @@
-import { Chip, Grid } from '@mui/material';
+import { StatusChip } from '@career-hub/ui/components';
+import { Grid } from '@mui/material';
 import type { GithubProject } from '../types/portfolioSite';
 
 export function ProjectTechnologies({ project }: { project: GithubProject }) {
@@ -8,7 +9,7 @@ export function ProjectTechnologies({ project }: { project: GithubProject }) {
     <Grid container spacing={1}>
       {project.technologies.map((tech) => (
         <Grid key={tech} size="auto">
-          <Chip label={tech} size="small" />
+          <StatusChip label={tech} />
         </Grid>
       ))}
     </Grid>

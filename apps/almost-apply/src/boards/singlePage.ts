@@ -19,7 +19,7 @@ function sleep(ms: number): Promise<void> {
  * Never clicks anything - the submit control stays untouched for the
  * human. `loginBlocker` is the board-specific blocker message.
  */
-export async function runSinglePageFill(
+async function runSinglePageFill(
   active: ActiveFill,
   ctx: DriverContext,
   loginBlocker: string,
@@ -63,4 +63,11 @@ export async function runSinglePageFill(
   });
 
   await reportFill(active, { filled, missed, done: true, pageCount: 1 });
+}
+
+/** Build a board driver for single-page apply forms; `loginBlocker` is the
+ * board-specific blocker message reported on a login wall. */
+export function singlePageDriver(loginBlocker: string) {
+  return (active: ActiveFill, ctx: DriverContext): Promise<void> =>
+    runSinglePageFill(active, ctx, loginBlocker);
 }

@@ -10,7 +10,7 @@ import {
   mockFetch,
   PORTUGUESE_FIXTURE_NAME,
   renderReadySiteData,
-} from './siteDataFixture';
+} from '../../test/siteDataFixture';
 
 installSiteDataSpecLifecycle();
 

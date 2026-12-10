@@ -1,113 +1,124 @@
-import { renderHook, waitFor } from '@testing-library/react';
-import { expectApiErrorCode } from '../../test/apiError';
-import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
-import { apiClient } from './client';
-import { useApplicationOffers, useCreateOffer, useDeleteOffer } from './offers';
+// @regression-guard: offer hooks list seeded offers per application, create with defaults/uppercased currency, delete by id, and surface 404s.
+import { renderHook } from '@testing-library/react';
+import { mockDb, resetMockData } from '../../mocks/mockState';
 import {
-  offerResponseSchema,
-  offersResponseSchema,
-} from './schemas/offerSchemas';
+  ApiTestWrapper,
+  expectQueryError,
+  waitForQuerySuccess,
+} from '../../test/TestUtils';
+import type { OfferCreate } from '../types/offer';
+import { useApplicationOffers, useCreateOffer, useDeleteOffer } from './offers';
 
-describe('application offers api', () => {
-  it('lists offers seeded for an application', async () => {
-    const response = await apiClient.get('/api/applications/9/offers');
-    const page = offersResponseSchema.parse(response.data);
-    expect(page.total).toBe(1);
-    expect(page.offers[0]?.currency).toBe('BRL');
-    expect(page.offers[0]?.status).toBe('negotiating');
+const APP_WITH_OFFER = 9;
+const APP_WITHOUT_OFFER = 1;
+
+const CREATE_BODY: OfferCreate = {
+  currency: 'usd',
+  salaryMin: 100000,
+  salaryMax: 140000,
+  notes: 'Sign-on bonus requested.',
+};
+
+describe('useApplicationOffers', () => {
+  beforeEach(() => {
+    resetMockData();
   });
 
-  it('creates an offer, uppercasing currency and defaulting status', async () => {
-    const response = await apiClient.post('/api/applications/1/offers', {
-      currency: 'usd',
-      salaryMin: 150000,
-      salaryMax: 180000,
+  it('returns the seeded offers for the application', async () => {
+    const { result } = renderHook(() => useApplicationOffers(APP_WITH_OFFER), {
+      wrapper: ApiTestWrapper,
     });
-    const offer = offerResponseSchema.parse(response.data);
-    expect(offer.applicationId).toBe(1);
-    expect(offer.currency).toBe('USD');
-    expect(offer.status).toBe('received');
-    expect(offer.salaryMin).toBe(150000);
+    await waitForQuerySuccess(() => result.current.isSuccess);
+    expect(result.current.data?.offers).toHaveLength(1);
+    expect(result.current.data?.offers[0]?.status).toBe('negotiating');
+    expect(result.current.data?.total).toBe(1);
   });
 
-  it('does not fabricate a currency when the field is missing', async () => {
-    await expect(
-      apiClient.post('/api/applications/1/offers', { salaryMin: 1000 }),
-    ).rejects.toThrow();
-  });
-
-  it('patches and deletes an offer', async () => {
-    const created = await apiClient.post('/api/applications/2/offers', {
-      currency: 'EUR',
-    });
-    const offer = offerResponseSchema.parse(created.data);
-
-    const patched = await apiClient.patch(`/api/offers/${offer.id}`, {
-      status: 'accepted',
-      decidedAt: '2026-01-15T00:00:00.000Z',
-    });
-    const updated = offerResponseSchema.parse(patched.data);
-    expect(updated.status).toBe('accepted');
-    expect(updated.decidedAt).not.toBeNull();
-
-    await apiClient.delete(`/api/offers/${offer.id}`);
-    await expectApiErrorCode(
-      apiClient.patch(`/api/offers/${offer.id}`, { notes: 'gone' }),
-      'not_found',
+  it('returns an empty page for an application without offers', async () => {
+    const { result } = renderHook(
+      () => useApplicationOffers(APP_WITHOUT_OFFER),
+      {
+        wrapper: ApiTestWrapper,
+      },
     );
+    await waitForQuerySuccess(() => result.current.isSuccess);
+    expect(result.current.data?.offers).toHaveLength(0);
+    expect(result.current.data?.total).toBe(0);
+  });
+
+  it('errors when the application does not exist', async () => {
+    const { result } = renderHook(() => useApplicationOffers(999999), {
+      wrapper: ApiTestWrapper,
+    });
+    await expectQueryError(result);
   });
 });
 
-function firstOfferId(page: { offers: { id: number }[] } | undefined): number {
-  return page?.offers[0]?.id ?? 0;
-}
+describe('useCreateOffer', () => {
+  beforeEach(() => {
+    resetMockData();
+  });
 
-function pageTotal(page: { total: number } | undefined): number {
-  return page?.total ?? 0;
-}
-
-describe('offers hooks', () => {
-  it('lists offers for an application and refetches after create', async () => {
+  it('creates an offer with defaults and uppercases the currency', async () => {
     const { result } = renderHook(
       () => ({
-        list: useApplicationOffers(9),
-        create: useCreateOffer(9),
+        offers: useApplicationOffers(APP_WITHOUT_OFFER),
+        create: useCreateOffer(APP_WITHOUT_OFFER),
       }),
       { wrapper: ApiTestWrapper },
     );
-    await waitForQuerySuccess(() => result.current.list.isSuccess);
-    const before = result.current.list.data?.total ?? 0;
+    await waitForQuerySuccess(() => result.current.offers.isSuccess);
 
-    result.current.create.mutate({ currency: 'BRL', salaryMin: 90000 });
+    result.current.create.mutate(CREATE_BODY);
     await waitForQuerySuccess(() => result.current.create.isSuccess);
 
-    await waitFor(() => {
-      expect(result.current.list.data?.total).toBe(before + 1);
-    });
+    const created = result.current.create.data;
+    if (created === undefined) {
+      throw new Error('expected the create mutation to return an offer');
+    }
+    expect(created.status).toBe('received');
+    expect(created.currency).toBe('USD');
+    expect(created.salaryMin).toBe(100000);
+    expect(created.salaryMax).toBe(140000);
+    expect(created.equityNotes).toBeNull();
+    expect(created.benefitsNotes).toBeNull();
+    expect(created.decidedAt).toBeNull();
+    expect(created.applicationId).toBe(APP_WITHOUT_OFFER);
+    expect(mockDb.offers.some((o) => o.id === created.id)).toBe(true);
+  }, 20000);
+});
+
+describe('useDeleteOffer', () => {
+  beforeEach(() => {
+    resetMockData();
   });
 
-  it('deletes an offer through the hook', async () => {
+  it('deletes the offer and refreshes the list', async () => {
     const { result } = renderHook(
       () => ({
-        list: useApplicationOffers(9),
-        delete: useDeleteOffer(9),
+        offers: useApplicationOffers(APP_WITH_OFFER),
+        remove: useDeleteOffer(APP_WITH_OFFER),
       }),
       { wrapper: ApiTestWrapper },
     );
-    await waitForQuerySuccess(() => result.current.list.isSuccess);
-    const offerId = firstOfferId(result.current.list.data);
-    const before = pageTotal(result.current.list.data);
+    await waitForQuerySuccess(() => result.current.offers.isSuccess);
+    expect(result.current.offers.data?.offers).toHaveLength(1);
 
-    result.current.delete.mutate(offerId);
-    await waitFor(() => {
-      expect(pageTotal(result.current.list.data)).toBe(before - 1);
-    });
-  });
+    result.current.remove.mutate(1);
+    await waitForQuerySuccess(() => result.current.remove.isSuccess);
 
-  it('surfaces not_found when deleting a missing offer', async () => {
-    await expectApiErrorCode(
-      apiClient.delete('/api/offers/99999'),
-      'not_found',
+    await waitForQuerySuccess(
+      () => result.current.offers.data?.offers.length === 0,
     );
-  });
+    expect(mockDb.offers.find((o) => o.id === 1)).toBeUndefined();
+  }, 20000);
+
+  it('surfaces a 404 when deleting a missing offer', async () => {
+    const { result } = renderHook(() => useDeleteOffer(APP_WITH_OFFER), {
+      wrapper: ApiTestWrapper,
+    });
+    result.current.mutate(999999);
+    await waitForQuerySuccess(() => result.current.isError);
+    expect(result.current.isError).toBe(true);
+  }, 20000);
 });

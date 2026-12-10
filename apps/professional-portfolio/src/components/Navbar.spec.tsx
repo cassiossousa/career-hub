@@ -1,3 +1,4 @@
+// @regression-guard: navbar renders all navigation items and navigates on click
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';

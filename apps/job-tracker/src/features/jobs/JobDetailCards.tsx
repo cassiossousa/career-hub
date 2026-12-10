@@ -1,4 +1,5 @@
-import { Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { StatusChip } from '@career-hub/ui/components';
+import { Card, CardContent, Stack, Typography } from '@mui/material';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { JobAgeBadge } from '../../components/JobAgeBadge/JobAgeBadge';
 import { MatchPanel } from '../../components/MatchPanel/MatchPanel';
@@ -11,29 +12,19 @@ function JobChips({ job }: { job: Job }) {
   const { messages } = useTranslation();
   return (
     <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
-      <Chip
-        label={messages.jobs.levels[job.level]}
-        size="small"
-        variant="outlined"
-      />
-      <Chip
-        label={messages.jobs.areas[job.area]}
-        size="small"
-        variant="outlined"
-      />
-      <Chip label={job.location} size="small" variant="outlined" />
+      <StatusChip label={messages.jobs.levels[job.level]} variant="outlined" />
+      <StatusChip label={messages.jobs.areas[job.area]} variant="outlined" />
+      <StatusChip label={job.location} variant="outlined" />
       {job.remote && (
-        <Chip
+        <StatusChip
           label={messages.jobs.remote}
-          size="small"
           color="primary"
           variant="outlined"
         />
       )}
       {isJobStale(job) && (
-        <Chip
+        <StatusChip
           label={messages.jobs.possiblyExpired}
-          size="small"
           color="warning"
           variant="outlined"
         />

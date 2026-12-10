@@ -26,8 +26,8 @@ const INGESTION_FAILURES: Partial<Record<Job['source'], string>> = {
 
 function mockIngestionRun(source: Job['source']): IngestionRun {
   const now = new Date().toISOString();
-  const error = INGESTION_FAILURES[source];
-  const ok = error === undefined;
+  const error = INGESTION_FAILURES[source] ?? null;
+  const ok = error === null;
   return {
     id: mockDb.nextIngestionRunId++,
     startedAt: now,
@@ -39,7 +39,7 @@ function mockIngestionRun(source: Job['source']): IngestionRun {
     inserted: ok ? 3 : 0,
     updated: ok ? 22 : 0,
     failed: 0,
-    error: error ?? null,
+    error,
   };
 }
 

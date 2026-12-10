@@ -1,7 +1,35 @@
-import { spawnSync } from 'node:child_process';
+// @regression-guard: check-case-sensitivity fails on case-colliding tracked paths and passes on clean trees.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { makeFixtureRepo } from './gitRepoFixture';
 import { findRepoRoot } from './repoRoot';
+
+/** Throwaway git repo for this spec - never touches the real index. */
+function makeFixtureRepo() {
+  const dir = mkdtempSync(path.join(tmpdir(), 'gate-repo-'));
+  const run = (args: string[]) =>
+    execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+  run(['init', '-b', 'main']);
+  run(['config', 'user.email', 'gate-spec@example.com']);
+  run(['config', 'user.name', 'gate-spec']);
+  return {
+    dir,
+    run,
+    write(file: string, content = 'export {};\n') {
+      const full = path.join(dir, file);
+      mkdirSync(path.dirname(full), { recursive: true });
+      writeFileSync(full, content);
+    },
+    commit(message = 'fixture') {
+      run(['add', '-A']);
+      run(['commit', '-m', message]);
+    },
+    dispose() {
+      rmSync(dir, { recursive: true, force: true });
+    },
+  };
+}
 
 // check-case-sensitivity wraps git-detect-case-change --check (the gate
 // keeps its npm script name; the tool replaced scripts/check-case-sensitivity.mjs).

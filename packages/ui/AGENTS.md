@@ -25,6 +25,7 @@ Shared component library consumed by both apps. Every rule in the root `AGENTS.m
 - jscpd clone scanning, knip dead-code analysis, same lint-staged/prettier/oxlint/biome fast gates.
 - **Mutation:** `stryker.config.mjs` + `stryker.core.config.mjs`; `check-mutation-diff`/`check-mutation-core` delegate to the root `scripts/check-mutation-*.mjs` via the `scripts/mutation-targets.mjs` registry. Scope is `components/` only - the sole directory with Jest specs; extend the registry globs when `theme/`/`testkit/` gain tests.
 - App imports go through the `exports` subpaths above - never deep-import internal files (`@career-hub/ui/components/Foo`).
+- **almost-apply caveat:** it runs React 19 types while siblings use 18. `@career-hub/ui/components` does NOT yet typecheck under React 19 (`GlobalStyles` JSX incompatibility in `PdfViewer`/`ResumePdfViewer`) - almost-apply may only import `@career-hub/ui/theme` until that is fixed. Do not add `components` imports there.
 
 ## Bug & regression fixes
 

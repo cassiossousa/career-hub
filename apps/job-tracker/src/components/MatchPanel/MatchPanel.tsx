@@ -1,4 +1,5 @@
-import { Button, Chip, Stack, Typography } from '@mui/material';
+import { StatusChip } from '@career-hub/ui/components';
+import { Button, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { useTranslation } from '../../i18n/Provider';
@@ -26,12 +27,11 @@ function AlgorithmScoreChip({
   const label = messages.match.algorithms[algorithm];
 
   if (result === undefined) {
-    return <Chip label={label} size="small" variant="outlined" />;
+    return <StatusChip label={label} variant="outlined" />;
   }
   return (
-    <Chip
+    <StatusChip
       label={`${label}: ${result.score}%`}
-      size="small"
       color={matchScoreColor(result.score)}
       variant="outlined"
     />

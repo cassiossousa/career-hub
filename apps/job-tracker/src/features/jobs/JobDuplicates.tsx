@@ -1,4 +1,5 @@
-import { Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { StatusChip } from '@career-hub/ui/components';
+import { Card, CardContent, Stack, Typography } from '@mui/material';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobDuplicates, useJobs } from '../../services/api/jobs';
 import type { Job } from '../../services/types/job';
@@ -34,10 +35,9 @@ export function JobDuplicates() {
               sx={{ flexWrap: 'wrap', gap: 0.5 }}
             >
               {group.jobIds.map((jobId) => (
-                <Chip
+                <StatusChip
                   key={jobId}
                   label={jobLabel(jobsById.get(jobId), jobId)}
-                  size="small"
                   variant="outlined"
                 />
               ))}

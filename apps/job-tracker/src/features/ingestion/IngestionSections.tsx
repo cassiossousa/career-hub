@@ -1,7 +1,6 @@
-import { ToggleChip } from '@career-hub/ui/components';
+import { EmptyState, StatusChip, ToggleChip } from '@career-hub/ui/components';
 import {
   Button,
-  Chip,
   Stack,
   Table,
   TableBody,
@@ -11,7 +10,6 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { EmptyState } from '../../components/AsyncStatus/AsyncStatus';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobStats } from '../../services/api/jobs';
@@ -142,11 +140,7 @@ function RunRow({
       <TableCell>{formatTimestamp(run.startedAt, locale)}</TableCell>
       <TableCell>{sourceLabel}</TableCell>
       <TableCell>
-        <Chip
-          size="small"
-          color={STATUS_COLORS[run.status]}
-          label={statusLabel}
-        />
+        <StatusChip color={STATUS_COLORS[run.status]} label={statusLabel} />
       </TableCell>
       <TableCell align="right">{run.fetched}</TableCell>
       <TableCell align="right">{run.inserted}</TableCell>

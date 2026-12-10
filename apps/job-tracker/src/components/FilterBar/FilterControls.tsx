@@ -8,7 +8,14 @@ import {
 import { useTranslation } from '../../i18n/Provider';
 import { JOB_AREAS, JOB_LEVELS } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
-import { ageOptions, EnumSelect, NullableNumberSelect } from './FilterSelects';
+import { EnumSelect, NullableNumberSelect } from './FilterSelects';
+
+const ageOptions = [
+  { value: 1, key: 'oneDay' },
+  { value: 7, key: 'sevenDays' },
+  { value: 30, key: 'thirtyDays' },
+  { value: 90, key: 'ninetyDays' },
+] as const;
 
 export function SearchFilter() {
   const { messages } = useTranslation();

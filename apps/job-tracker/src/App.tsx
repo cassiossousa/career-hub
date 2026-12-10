@@ -1,10 +1,11 @@
+import { EmptyState } from '@career-hub/ui/components';
 import { CssBaseline } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
 import { Suspense, useState } from 'react';
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom';
 import { appRoutes } from './app/routes';
 import { appThemes } from './app/theme';
-import { EmptyState, LoadingState } from './components/AsyncStatus/AsyncStatus';
+import { LoadingState } from './components/AsyncStatus/AsyncStatus';
 import { Layout } from './components/Layout/Layout';
 import { ManualJobForm } from './components/ManualJobForm/ManualJobForm';
 import { useTranslation } from './i18n/Provider';

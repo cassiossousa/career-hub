@@ -1,25 +1,16 @@
-import DeleteIcon from '@mui/icons-material/Delete';
-import {
-  IconButton,
-  TableCell,
-  TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { TableCell, TableRow, TextField, Typography } from '@mui/material';
+import { DeleteRowButton } from '../../components/DeleteRowButton/DeleteRowButton';
 import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
-import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
-import {
-  FACT_KEY_MAX_LENGTH,
-  FACT_VALUE_MAX_LENGTH,
-  type FactRowDraft,
-} from '../../services/facts';
+import { FACT_KEY_MAX_LENGTH, type FactRowDraft } from '../../services/facts';
 import {
   FACT_CATEGORIES,
   FACT_SENSITIVITIES,
   type FactCategory,
   type FactSensitivity,
 } from '../../services/types/facts';
+
+const FACT_VALUE_MAX_LENGTH = 2000;
 
 interface FactRowProps {
   row: FactRowDraft;
@@ -129,28 +120,6 @@ function FactSensitivityCell({ ctx }: { ctx: FactCellContext }) {
   );
 }
 
-function FactDeleteCell({
-  row,
-  index,
-  disabled,
-  onRemove,
-}: Pick<FactRowProps, 'row' | 'index' | 'disabled' | 'onRemove'>) {
-  const { messages } = useTranslation();
-  return (
-    <IconButton
-      aria-label={interpolate(messages.common.deleteItem, {
-        item: row.key.trim() === '' ? `${index + 1}` : row.key.trim(),
-      })}
-      disabled={disabled}
-      onClick={onRemove}
-      size="small"
-      data-agent-id={`icon-button-delete-${index}`}
-    >
-      <DeleteIcon fontSize="small" />
-    </IconButton>
-  );
-}
-
 export function FactRow({
   row,
   index,
@@ -175,11 +144,12 @@ export function FactRow({
         <FactSensitivityCell ctx={ctx} />
       </TableCell>
       <TableCell align="right">
-        <FactDeleteCell
-          row={row}
+        <DeleteRowButton
+          item={row.key}
           index={index}
           disabled={disabled}
-          onRemove={onRemove}
+          onClick={onRemove}
+          data-agent-id={`icon-button-delete-${index}`}
         />
       </TableCell>
     </TableRow>

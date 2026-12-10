@@ -33,14 +33,6 @@
       "to": "scripts/chunk-files.mjs"
     },
     {
-      "from": "gates/guard-hook.mjs",
-      "to": "scripts/guard-hook.mjs"
-    },
-    {
-      "from": "gates/guard-hook.spec.mjs",
-      "to": "scripts/guard-hook.spec.mjs"
-    },
-    {
       "from": "gates/context-hook.mjs",
       "to": "scripts/context-hook.mjs"
     },
@@ -63,10 +55,6 @@
     {
       "from": "hooks/lint-staged.config.mjs",
       "to": "lint-staged.config.mjs"
-    },
-    {
-      "from": "hooks/devin/hooks.v1.json",
-      "to": ".devin/hooks.v1.json"
     },
     {
       "from": "hooks/devin/config.json",

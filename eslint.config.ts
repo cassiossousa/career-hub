@@ -18,7 +18,6 @@ import {
   EXTERNAL_CONTRACT_RULES,
   PRUNE_RULES,
   VENDORED_STANDARDS_FILES,
-  VENDORED_STANDARDS_RULES_OFF,
 } from './eslintShared';
 import { specRules, specSyntaxRules } from './eslintSpecRules';
 import { toolingRules } from './eslintToolingRules';
@@ -165,10 +164,6 @@ const eslintConfig = defineConfig([
   // the rule is replaced per file, not merged.
   ...specSyntaxRules,
   {
-    files: VENDORED_STANDARDS_FILES,
-    rules: VENDORED_STANDARDS_RULES_OFF,
-  },
-  {
     files: ['apps/*/src/i18n/locales/*.ts'],
     rules: { 'check-file/filename-naming-convention': 'off' },
   },
@@ -203,6 +198,10 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // dev-standards submodule - vendored source of truth, not repo code.
     '.standards/**',
+    // Vendored gate files (the .standards-sync.json lockfile) are upstream-
+    // owned bytes the drift gate rejects local edits to - ESLint ignores
+    // them entirely, same contract as the oxlint --ignore-patterns.
+    ...VENDORED_STANDARDS_FILES,
     '**/dist/**',
     '**/build/**',
     '**/.vercel/**',

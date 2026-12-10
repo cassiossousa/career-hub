@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "069cddc1e45f6dd86adbcbf3e9504be14824657a",
+  "submoduleSha": "3cbfd25b764f3e6f60a792257f138288f039aaaf",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -48,8 +48,8 @@
     "scripts/check-vocabulary.mjs": "dbd33ceddbc8bace17d2313c6589900bc5276207df3548577fd4a9c1959094a5",
     "scripts/check-vocabulary.spec.mjs": "16441cce2dc854afa371fcfb8d0f0f3d6b0c78010d2d90496f73fe350a4f0354",
     "scripts/chunk-files.mjs": "e58a8dbd2bea4c16972adeb91c2bcdaf58bba23c0eddf79b19fcea5dd89a2c56",
-    "scripts/confirm-allowlist.mjs": "5ded99ef46721af161d6a1ad348d802fa3699d1fd5a2744372b0d31cc09d18d7",
-    "scripts/confirm-allowlist.spec.mjs": "486fd69fb932e5627ab723dfa2a3da3c46786ffcfe48bd7cdfc8bc2965aa8815",
+    "scripts/confirm-allowlist.mjs": "5ea55550a44ba6d552e2c71277fa4c416e3246c63c137ae4f3c9ec77cd14b12e",
+    "scripts/confirm-allowlist.spec.mjs": "2d628266db02645f06c4b981202d913575c9f9b09fcd8a51f4b02fb4f01e768e",
     "scripts/context-hook-fixture.mjs": "8587aae944fbf9d5b493b4fbfb75cfc96d38cbca70e5c7b9fcf7674457992711",
     "scripts/context-hook-stop.spec.mjs": "2d405f4cb6192b7396fe58f973af69b261a63355ca526e0f6a08664b13146b50",
     "scripts/context-hook.mjs": "00d0b99d2ce31e6a7bf478614ce49248f0c241ead6f06d0bcafcc42a3693c0ec",
@@ -58,7 +58,7 @@
     "scripts/diff-coverage-diff.mjs": "194ab644d072a8f8d6d9d507e9a9569d60db9d54c5f0b225e24e26007d719712",
     "scripts/diff-coverage-fixtures.mjs": "6a53c4faf64f7ec9cf9a7fb601f69ecc3c42b687459c8d3ff27a8fa075daad0b",
     "scripts/gate-config.mjs": "5fd735204d90c0bc77b093fa43ff9bcfbad10c496b648eafeaa596374290899a",
-    "scripts/gate-exemptions.mjs": "7e431080d3cd72b5e664b0da31dfaeba34e645bbbed78d126083a96943c5fa99",
+    "scripts/gate-exemptions.mjs": "4db863567b3fde94df428416feaba3e2c3eb02d8d4aaece0047592f36dc92a28",
     "scripts/logger.mjs": "4fe9159dc1b3670cd3761a9e68bdddd78b9104455ba7175ed344a9c924a460e4",
     "scripts/new-code/allowlist.mjs": "1df4e980710cfb5bdff3d78413ff9c6d34437ffa614a84e735bec658261952dd",
     "scripts/new-code/allowlist.spec.mjs": "8d660bec10535c3042fa80338a404276214507994b9f8b02d3dfcbeb08ae558a",

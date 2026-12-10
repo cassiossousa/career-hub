@@ -122,8 +122,10 @@ export const COMPLEXITY_BRAKE_RULES: Linter.RulesRecord = {
 };
 
 // Files vendored from dev-standards (the .standards-sync.json lockfile) are
-// canonical upstream bytes - the drift gate rejects local edits, so consumer
-// style brakes cannot be fixed downstream; upstream owns their lint hygiene.
+// canonical upstream bytes - the drift gate rejects local edits, so ESLint
+// ignores them outright (see eslint.config.ts globalIgnores) and the
+// repo-wide oxlint sweep skips them via --ignore-pattern; upstream owns
+// their lint hygiene.
 export const VENDORED_STANDARDS_FILES = Object.keys(
   JSON.parse(
     readFileSync(
@@ -132,13 +134,3 @@ export const VENDORED_STANDARDS_FILES = Object.keys(
     ),
   ).files,
 );
-
-export const VENDORED_STANDARDS_RULES_OFF: Linter.RulesRecord = {
-  ...Object.fromEntries(
-    Object.keys(COMPLEXITY_BRAKE_RULES).map((rule) => [rule, 'off' as const]),
-  ),
-  'max-lines': 'off',
-  'no-unused-vars': 'off',
-  '@typescript-eslint/no-unused-vars': 'off',
-  '@cassioss/unicode-guard': 'off',
-};

@@ -66,21 +66,39 @@ jobs:
       matrix:
         include:
           # job-tracker's core is ~100 files / thousands of mutants - one job
-          # took ~3h, so it runs as 4 parallel shards. Other workspaces omit
+          # took ~3h, so it runs as 10 parallel shards. Other workspaces omit
           # `shard` entirely so their required check names stay unchanged;
           # the step defaults them to 1/1 (unsharded).
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 1/4
+            shard: 1/10
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 2/4
+            shard: 2/10
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 3/4
+            shard: 3/10
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 4/4
+            shard: 4/10
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 5/10
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 6/10
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 7/10
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 8/10
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 9/10
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 10/10
           - workspace: professional-portfolio
             dir: apps/professional-portfolio
           - workspace: almost-apply

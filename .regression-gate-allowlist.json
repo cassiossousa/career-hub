@@ -2,6 +2,19 @@
   {
     "path": "apps/professional-portfolio/src/main.tsx",
     "reason": "Vite entrypoint that mounts the app; no spec imports it directly - render behavior is covered transitively by component specs.",
+    "category": "entrypoint",
+    "scope": "test-mapping"
+  },
+  {
+    "path": "scripts/check-dependency-versions.mjs",
+    "reason": "Vendored dev-standards file; dev-standards@ec652a0 change is formatter-only (import order/wrapping). Behavior covered by existing check-dependency-versions.spec.mjs.",
+    "category": "covered-elsewhere",
+    "scope": "test-mapping"
+  },
+  {
+    "path": "scripts/check-vocabulary.mjs",
+    "reason": "Vendored dev-standards file; dev-standards@ec652a0 change is formatter-only (import order). Behavior covered by existing check-vocabulary.spec.mjs.",
+    "category": "covered-elsewhere",
     "scope": "test-mapping"
   }
 ]

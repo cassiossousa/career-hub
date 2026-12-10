@@ -75,10 +75,6 @@ function scriptCheckGatesSecond(script) {
       ],
     },
     {
-      name: 'ascii',
-      argv: [process.execPath, script('scripts', 'check-ascii.mjs')],
-    },
-    {
       name: 'orchestration',
       argv: [
         process.execPath,

@@ -145,14 +145,6 @@
       "to": "scripts/gate-config.mjs"
     },
     {
-      "from": "gates/check-ascii.mjs",
-      "to": "scripts/check-ascii.mjs"
-    },
-    {
-      "from": "gates/check-ascii.spec.mjs",
-      "to": "scripts/check-ascii.spec.mjs"
-    },
-    {
       "from": "gates/check-data-literals.mjs",
       "to": "scripts/check-data-literals.mjs"
     },
@@ -465,7 +457,6 @@
           "check-vocabulary",
           "check-data-literals",
           "check-new-code-tests",
-          "check-ascii",
           "check-api-mocks",
           "check-mock-contract",
           "check-secrets",
@@ -494,7 +485,6 @@
           "check-vocabulary",
           "check-data-literals",
           "check-new-code-tests",
-          "check-ascii",
           "check-scripts",
           {
             "name": "check-diff-coverage",

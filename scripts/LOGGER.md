@@ -77,7 +77,6 @@ The following scripts have been updated to use the logger:
 - `run-script-plan.mjs`
 - `script-runner.mjs`
 - `check-diff-coverage.mjs`
-- `check-ascii.mjs`
 - `check-tree.mjs`
 - `check-environment-variables.mjs`
 - `check-new-code-tests.mjs`

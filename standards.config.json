@@ -245,6 +245,26 @@
       "to": "scripts/semver-lite.spec.mjs"
     },
     {
+      "from": "gates/repo-scan.mjs",
+      "to": "scripts/repo-scan.mjs"
+    },
+    {
+      "from": "gates/check-gate-exemptions.mjs",
+      "to": "scripts/check-gate-exemptions.mjs"
+    },
+    {
+      "from": "gates/check-gate-exemptions.spec.mjs",
+      "to": "scripts/check-gate-exemptions.spec.mjs"
+    },
+    {
+      "from": "gates/confirm-allowlist.mjs",
+      "to": "scripts/confirm-allowlist.mjs"
+    },
+    {
+      "from": "gates/confirm-allowlist.spec.mjs",
+      "to": "scripts/confirm-allowlist.spec.mjs"
+    },
+    {
       "from": "gates/new-code/allowlist.mjs",
       "to": "scripts/new-code/allowlist.mjs"
     },
@@ -425,9 +445,6 @@
         "eslintToolingRules.ts"
       ],
       "ignore": [
-        "**/coverage/**",
-        "**/dist/**",
-        "**/node_modules/**",
         "**/test-results/**",
         "**/playwright-report/**",
         "**/services/api/generated/**",
@@ -464,7 +481,9 @@
           "check-dependency-versions",
           "check-vocabulary",
           "check-data-literals",
+          "check-gate-exemptions",
           "check-new-code-tests",
+          "confirm-allowlist",
           "check-api-mocks",
           "check-mock-contract",
           "check-secrets",
@@ -492,7 +511,9 @@
           "check-dependency-versions",
           "check-vocabulary",
           "check-data-literals",
+          "check-gate-exemptions",
           "check-new-code-tests",
+          "confirm-allowlist",
           "check-scripts",
           {
             "name": "check-diff-coverage",
@@ -512,15 +533,13 @@
         ".memlab",
         ".lighthouseci",
         "entrypoints",
-        "contract",
-        "content"
+        "contract"
       ],
       "infrastructureScripts": [
         "analyze-bundle.mjs",
         "audit-bundle-budget.mjs",
         "check-mutation-core.mjs",
         "check-mutation-diff.mjs",
-        "mutation-targets.mjs",
         "package-vercel.mjs"
       ]
     },

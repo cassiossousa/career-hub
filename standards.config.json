@@ -237,6 +237,14 @@
       "to": "scripts/vocabulary-ast.mjs"
     },
     {
+      "from": "gates/semver-lite.mjs",
+      "to": "scripts/semver-lite.mjs"
+    },
+    {
+      "from": "gates/semver-lite.spec.mjs",
+      "to": "scripts/semver-lite.spec.mjs"
+    },
+    {
       "from": "gates/new-code/allowlist.mjs",
       "to": "scripts/new-code/allowlist.mjs"
     },

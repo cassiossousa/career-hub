@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   longRunningJob,
   nodeJob,
@@ -38,6 +41,16 @@ const MUTATION_CORE_SCRIPT = 'scripts/check-mutation-core.mjs';
 const PLAYWRIGHT_CLI = ['@playwright', 'test', 'cli.js'];
 const BUNDLE_BUDGET_SCRIPT = 'scripts/audit-bundle-budget.mjs';
 
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// Vendored dev-standards files are canonical upstream bytes - the drift gate
+// rejects local edits, so the repo-wide oxlint sweep must skip them; upstream
+// owns their lint hygiene. Mirrors the ESLint exemption in eslint.config.ts.
+const VENDORED_IGNORE_ARGS = Object.keys(
+  JSON.parse(readFileSync(path.join(ROOT, '.standards-sync.json'), 'utf8'))
+    .files ?? {},
+).flatMap((file) => ['--ignore-pattern', file]);
+
 export const SCRIPT_PLANS = {
   ...LINT_PLANS,
   'check-fast': [
@@ -45,7 +58,15 @@ export const SCRIPT_PLANS = {
       'oxlint',
       'repo-wide',
       ['oxlint', 'bin', 'oxlint'],
-      ['--deny-warnings', '-D', 'correctness', '-D', 'suspicious', '.'],
+      [
+        '--deny-warnings',
+        '-D',
+        'correctness',
+        '-D',
+        'suspicious',
+        ...VENDORED_IGNORE_ARGS,
+        '.',
+      ],
     ),
     toolJob(
       'biome',

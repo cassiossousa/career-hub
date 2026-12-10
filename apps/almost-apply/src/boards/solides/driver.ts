@@ -69,7 +69,7 @@ async function fillPage(args: FillPageArgs): Promise<PageOutcome> {
   return 'filled';
 }
 
-/** Drive the Sólides /curriculo wizard; never clicks submit-like buttons. */
+/** Drive the Solides /curriculo wizard; never clicks submit-like buttons. */
 export async function runSolidesFill(
   active: ActiveFill,
   ctx: DriverContext,

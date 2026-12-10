@@ -17,6 +17,8 @@ import {
   COMPLEXITY_BRAKE_RULES,
   EXTERNAL_CONTRACT_RULES,
   PRUNE_RULES,
+  VENDORED_STANDARDS_FILES,
+  VENDORED_STANDARDS_RULES_OFF,
 } from './eslintShared';
 import { specRules, specSyntaxRules } from './eslintSpecRules';
 import { toolingRules } from './eslintToolingRules';
@@ -162,6 +164,10 @@ const eslintConfig = defineConfig([
   // specSyntaxRules must stay last among the no-restricted-syntax blocks:
   // the rule is replaced per file, not merged.
   ...specSyntaxRules,
+  {
+    files: VENDORED_STANDARDS_FILES,
+    rules: VENDORED_STANDARDS_RULES_OFF,
+  },
   {
     files: ['apps/*/src/i18n/locales/*.ts'],
     rules: { 'check-file/filename-naming-convention': 'off' },

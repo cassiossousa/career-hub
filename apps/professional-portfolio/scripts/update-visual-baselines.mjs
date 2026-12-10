@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 //   1. host platform (win32 locally) via `playwright test visual --update-snapshots`
 //   2. linux inside mcr.microsoft.com/playwright:v1.65.1-noble - the same image
 //      CI's e2e job runs in (baselines are only valid in their environment).
-// See AGENTS.md §3 for the baseline rules.
+// See AGENTS.md #3 for the baseline rules.
 //
 // Usage: node apps/professional-portfolio/scripts/update-visual-baselines.mjs [--local-only]
 

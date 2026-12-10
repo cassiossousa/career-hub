@@ -1,5 +1,5 @@
 /**
- * Wizard navigation for the Sólides application flow: next-page detection
+ * Wizard navigation for the Solides application flow: next-page detection
  * and login-wall detection. Houses the never-submit invariant -
  * findNextButton excludes submit-like controls by design.
  */

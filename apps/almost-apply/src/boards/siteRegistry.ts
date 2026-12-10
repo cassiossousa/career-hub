@@ -48,7 +48,7 @@ export const SITE_REGISTRY: readonly SiteEntry[] = [
     pathPattern: /^\/curriculo/,
     driver: 'solides',
     // The wizard's last section exposes "Enviar candidatura"; intermediate
-    // pages only have "Avançar". The spec identifies the limit control for
+    // pages only have "Avancar". The spec identifies the limit control for
     // exclusion/verification - advance-path verify covers early pages.
     defaultSpec: {
       labelPattern: 'enviar|candidat|finalizar|concluir|submit',

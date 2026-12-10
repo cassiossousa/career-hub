@@ -174,7 +174,7 @@ test.describe('almost-apply fill flow', () => {
 
     // Fields with no backend answer stay empty - critically, the secondary
     // email must NOT receive the primary address, and sensitive fields the
-    // plan cannot answer (RG, CEP, address, CNH, indicação) stay untouched.
+    // plan cannot answer (RG, CEP, address, CNH, indicacao) stay untouched.
     for (const id of [
       'email-secundario',
       'resumo',
@@ -211,7 +211,7 @@ test.describe('almost-apply fill flow', () => {
     });
     expect(photoFiles).toBe(1);
 
-    // The driver advanced through "Avançar" into the final review step -
+    // The driver advanced through "Avancar" into the final review step -
     // the last section is visible and holds only the submit-like control.
     const lastStepVisible = await wizardPage.evaluate(() => {
       const steps = document.querySelectorAll('.aa-step');

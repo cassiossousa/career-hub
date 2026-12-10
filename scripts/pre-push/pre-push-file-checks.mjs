@@ -1,6 +1,7 @@
 // File-scoped check planning for pre-push-check.mjs: which fast tools run
 // against each changed file, in check mode only (lint-staged already
 // autofixed at commit time).
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chunkFiles } from '../chunk-files.mjs';
@@ -21,6 +22,20 @@ const TOOL_IGNORED_PATHS = {
   oxlint: ['src/services/api/generated/'],
   biome: ['src/services/api/generated/'],
 };
+
+// Files vendored from dev-standards are canonical upstream bytes - the drift
+// gate polices them, so fast file checks skip them (same rule as
+// lint-staged.config.mjs).
+const VENDORED_FILES = (() => {
+  try {
+    const lockfile = JSON.parse(
+      readFileSync(path.join(ROOT, '.standards-sync.json'), 'utf8'),
+    );
+    return new Set(Object.keys(lockfile?.files ?? {}));
+  } catch {
+    return new Set();
+  }
+})();
 
 function fileTools(root) {
   const nm = (...parts) => path.join(root, 'node_modules', ...parts);
@@ -121,7 +136,10 @@ function groupToolFiles(files) {
 
 export function planFileChecks(files, root = ROOT) {
   const tools = fileTools(root);
-  return [...groupToolFiles(files)].flatMap(([key, toolFiles]) => {
+  const lintableFiles = files.filter(
+    (file) => !VENDORED_FILES.has(file.replaceAll('\\', '/')),
+  );
+  return [...groupToolFiles(lintableFiles)].flatMap(([key, toolFiles]) => {
     const [scope, tool] = key.split('\0');
     return jobsForTool({ tool, toolFiles, tools, root, scope });
   });

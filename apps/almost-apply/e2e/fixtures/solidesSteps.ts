@@ -1,8 +1,8 @@
 import type { WizardStep } from './wizardDom';
 
 /**
- * Sólides-like `/curriculo` sections mirroring the real tabbed page observed
- * live (Sobre -> Experiências -> Habilidades -> Outras -> Revisão): combobox
+ * Solides-like `/curriculo` sections mirroring the real tabbed page observed
+ * live (Sobre -> Experiencias -> Habilidades -> Outras -> Revisao): combobox
  * dropdowns for demographics/address, radios for yes/no questions, a file
  * input for the photo, and NEVER_FILL fields (video, social links) that must
  * stay empty. Fields without backend slots are reported honestly as missed.
@@ -144,7 +144,7 @@ export const SOLIDES_STEPS: WizardStep[] = [
   },
   {
     // Final review step: no fields, only the submit-like control. The driver
-    // must advance INTO this step via "Avançar" and then stop - never submit.
+    // must advance INTO this step via "Avancar" and then stop - never submit.
     title: 'Revisão final',
     fields: [],
   },

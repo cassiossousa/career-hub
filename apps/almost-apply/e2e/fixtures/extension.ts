@@ -33,7 +33,7 @@ export const test = base.extend<ExtensionFixtures>({
         `--load-extension=${EXTENSION_DIR}`,
         // chrome.tabs.create navigations are browser-initiated and bypass
         // context.route - map the board domain to NOTFOUND so tests can
-        // never reach the real Sólides (route.fulfill still wins for
+        // never reach the real Solides (route.fulfill still wins for
         // Playwright-initiated navigations).
         '--host-resolver-rules=MAP *.vagas.solides.com.br ~NOTFOUND,MAP vagas.solides.com.br ~NOTFOUND',
       ],

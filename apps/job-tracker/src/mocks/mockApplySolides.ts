@@ -19,7 +19,7 @@ function solidesVacancyId(parsed: URL, segments: string[]): string | null {
   return vacancyId;
 }
 
-/** Sólides vaga page -> /curriculo wizard URL, or null when unparseable. */
+/** Solides vaga page -> /curriculo wizard URL, or null when unparseable. */
 function solidesCurriculoUrl(jobUrl: string): string | null {
   try {
     const parsed = new URL(jobUrl);
@@ -34,7 +34,7 @@ function solidesCurriculoUrl(jobUrl: string): string | null {
   return null;
 }
 
-/** Mirrors backend `apply_url_for`: Sólides vaga pages -> /curriculo wizard. */
+/** Mirrors backend `apply_url_for`: Solides vaga pages -> /curriculo wizard. */
 export function mockApplyUrl(run: ApplyRun): string {
   const job = mockDb.jobs.find((j) => j.id === run.jobId);
   const jobUrl = job?.url ?? '';

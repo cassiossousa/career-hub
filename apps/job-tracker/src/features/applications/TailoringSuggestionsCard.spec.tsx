@@ -76,6 +76,6 @@ describe('TailoringSuggestionsCard', () => {
       await screen.findByRole('button', { name: /AI-tailored draft/ }),
     );
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent?.length).toBeGreaterThan(0);
+    expect(alert).toHaveTextContent(/\S/);
   });
 });

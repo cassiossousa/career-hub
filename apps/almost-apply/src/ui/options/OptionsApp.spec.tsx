@@ -2,7 +2,7 @@
 
 import { act } from 'react';
 import { SETTINGS_KEY } from '../../api/settings';
-import { mockBrowserState } from '../../testkit/browserMock';
+import { mockBrowserState } from '../../testkit/browser.mock';
 import { installFetchStub } from '../../testkit/fetchStub';
 import {
   buttonByText,
@@ -54,6 +54,7 @@ describe('OptionsApp', () => {
       buttonByText(container, 'Save')?.dispatchEvent(
         new MouseEvent('click', { bubbles: true }),
       );
+      await Promise.resolve();
     });
     await flushAsync();
     expect(mockBrowserState.ui.local.get(SETTINGS_KEY)).toEqual({
@@ -72,6 +73,7 @@ describe('OptionsApp', () => {
       buttonByText(container, 'Test connection')?.dispatchEvent(
         new MouseEvent('click', { bubbles: true }),
       );
+      await Promise.resolve();
     });
     await flushAsync();
     expect(container.textContent).toContain('Connected - 0 recent runs.');

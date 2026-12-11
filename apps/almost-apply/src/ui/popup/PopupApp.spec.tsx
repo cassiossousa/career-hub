@@ -2,7 +2,7 @@
 
 import { act } from 'react';
 import { SETTINGS_KEY } from '../../api/settings';
-import { mockBrowserState } from '../../testkit/browserMock';
+import { mockBrowserState } from '../../testkit/browser.mock';
 import {
   buttonByText,
   installUiSpecBrowserLifecycle,

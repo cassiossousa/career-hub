@@ -1,4 +1,6 @@
-/** Shared jsdom setup for the fill-engine specs. */
+/** Shared jsdom setup for the fill-engine specs. The sendMessage/report
+ * contract (SentReport, ReportMessage, BrowserMock, driverReports) lives in
+ * ./boundedFillE2e with the harness that consumes it. */
 
 import { act, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -14,31 +16,7 @@ import {
   type SiteEntry,
   type SubmitBoundarySpec,
 } from '../boards/siteRegistry';
-import { mockBrowserState } from './browserMock';
-
-export interface SentReport {
-  done?: boolean;
-  pageCount?: number;
-  blocker?: string;
-  filled?: Array<{ key: string; label: string }>;
-  missed?: Array<{ key: string; label: string; reason?: string }>;
-}
-
-export interface ReportMessage {
-  type: string;
-  runId: number;
-  report: SentReport;
-}
-
-export interface BrowserMock {
-  browser: {
-    runtime: {
-      sendMessage: jest.MockedFunction<
-        (message: ReportMessage) => Promise<void>
-      >;
-    };
-  };
-}
+import { mockBrowserState } from './browser.mock';
 
 export type FormField = ApplyRun['formFields'][number];
 export type ProposedAnswer = ApplyRun['proposedAnswers'][string];
@@ -129,12 +107,6 @@ export function testGrant(
   spec: SubmitBoundarySpec = { labelPattern: 'aa-spec-boundary-none' },
 ): FillGrant {
   return { permit: issueFillPermit('spec'), spec };
-}
-
-export function driverReports(
-  sendMessage: BrowserMock['browser']['runtime']['sendMessage'],
-): SentReport[] {
-  return sendMessage.mock.calls.map(([message]) => message.report);
 }
 
 /** Per-test DOM reset shared by driver specs (fake timers included). */

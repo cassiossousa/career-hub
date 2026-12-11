@@ -21,7 +21,7 @@ module.exports = {
   moduleNameMapper: {
     // 'wxt/browser' resolves to the shared testkit mock for every spec -
     // specs needing a custom shape still override with their own jest.mock.
-    '^wxt/browser$': '<rootDir>/src/testkit/browserMock.ts',
+    '^wxt/browser$': '<rootDir>/src/testkit/browser.mock.ts',
     // Pin React to this workspace's nested v19 copy - the hoisted root
     // react is v18 and a second copy breaks the hooks dispatcher.
     '^react-dom$': '<rootDir>/node_modules/react-dom',

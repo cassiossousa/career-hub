@@ -18,20 +18,16 @@ async function renderJobListLoaded() {
   });
 }
 
-function seedJob(index: number) {
-  const job = seedJobs[index];
-  if (!job) throw new Error(`missing seed job at index ${index}`);
-  return job;
-}
-
 function salaryJob(
   id: number,
   title: string,
   salaryMin: number | null,
   salaryMax: number | null,
 ) {
+  const seed = seedJobs[0];
+  if (!seed) throw new Error('missing seed job at index 0');
   return {
-    ...seedJob(0),
+    ...seed,
     id,
     title,
     salaryMin,
@@ -236,7 +232,7 @@ describe('JobList sorting and states', () => {
     );
     renderWithProviders(<JobList />);
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent?.length).toBeGreaterThan(0);
+    expect(alert).toHaveTextContent(/\S/);
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
 });

@@ -35,7 +35,7 @@ describe('ApplyArtifactPreview', () => {
       await screen.findByRole('button', { name: /retry/i }),
     ).toBeInTheDocument();
     const alert = screen.getByRole('alert');
-    expect(alert.textContent?.length).toBeGreaterThan(0);
+    expect(alert).toHaveTextContent(/\S/);
   });
 
   it('calls onClose from the close button', async () => {

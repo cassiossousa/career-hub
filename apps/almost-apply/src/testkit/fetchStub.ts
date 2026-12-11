@@ -37,24 +37,14 @@ export function installFetchStub(): FetchStub {
   }> = [];
   const originalFetch = globalThis.fetch;
 
-  const stub = jest.fn((input: FetchInput) => {
+  const stub = jest.fn((input: FetchInput): Promise<Response> => {
     const url = requestUrl(input);
     const route = routes.find((r) => url.includes(r.match));
     if (route === undefined) {
       return Promise.reject(new Error(`unstubbed fetch: ${url}`));
     }
     return route.respond();
-  }) as unknown as FetchStub;
-
-  stub.respond = (match, body, status = 200) => {
-    routes.push({
-      match,
-      respond: () => Promise.resolve(jsonResponse(body, status)),
-    });
-  };
-  stub.respondWith = (match, impl) => {
-    routes.push({ match, respond: () => Promise.resolve(impl()) });
-  };
+  });
 
   beforeEach(() => {
     routes.length = 0;
@@ -65,5 +55,15 @@ export function installFetchStub(): FetchStub {
     globalThis.fetch = originalFetch;
   });
 
-  return stub;
+  return Object.assign(stub, {
+    respond(match: string, body: unknown, status = 200): void {
+      routes.push({
+        match,
+        respond: () => Promise.resolve(jsonResponse(body, status)),
+      });
+    },
+    respondWith(match: string, impl: () => Promise<Response> | Response): void {
+      routes.push({ match, respond: () => Promise.resolve(impl()) });
+    },
+  });
 }

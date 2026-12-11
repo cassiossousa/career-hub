@@ -168,7 +168,7 @@ describe('ResumeEditor locked and error states', () => {
     const alerts = await screen.findAllByRole('alert');
     expect(
       alerts.some((alert) =>
-        /can no longer be edited/i.test(alert.textContent ?? ''),
+        /can no longer be edited/i.test(alert.textContent),
       ),
     ).toBe(true);
   });

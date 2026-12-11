@@ -1,6 +1,6 @@
 /** Shared report assertions for driver specs. */
 
-import type { SentReport } from './specHelpers';
+import type { SentReport } from './boundedFillE2e';
 
 export function filledKeys(sent: SentReport[]): string[] {
   return sent.flatMap((r) => (r.filled ?? []).map((f) => f.key));

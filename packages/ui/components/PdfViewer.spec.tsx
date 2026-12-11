@@ -33,13 +33,14 @@ describe('PdfViewer', () => {
   });
 
   it('does not render a button without a print label', () => {
-    render(
+    const { container } = render(
       <PdfViewer>
         <p>Document body</p>
       </PdfViewer>,
     );
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(container).toHaveTextContent('Document body');
+    expect(container.querySelectorAll('button')).toHaveLength(0);
   });
 
   it('replaces the single page with paged content when provided', () => {
@@ -49,7 +50,7 @@ describe('PdfViewer', () => {
       </PdfViewer>,
     );
 
-    expect(screen.getByTestId('paged')).toBeInTheDocument();
+    expect(screen.getByTestId('paged')).toHaveTextContent('Paged body');
     expect(screen.queryByText('Ignored')).not.toBeInTheDocument();
     expect(
       document.querySelector('.resume-print-page'),

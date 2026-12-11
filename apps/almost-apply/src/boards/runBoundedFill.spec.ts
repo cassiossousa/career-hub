@@ -4,10 +4,10 @@
  */
 
 import type { ActiveFill } from '../api/activeFill';
+import type { SentReport } from '../testkit/boundedFillE2e';
 import {
   installDomSpecLifecycle,
   makeActiveFill,
-  type SentReport,
 } from '../testkit/specHelpers';
 import { BOUNDARIES_KEY } from './boundaryStore';
 

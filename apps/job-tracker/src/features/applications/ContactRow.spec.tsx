@@ -79,6 +79,7 @@ describe('LinkedContactRows', () => {
       screen.queryByRole('link', { name: 'LinkedIn' }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /@/ })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
   });
 
   it('detaches the contact when the unlink button is clicked', async () => {
@@ -103,7 +104,9 @@ describe('LinkedContactRows', () => {
         onDetach={jest.fn()}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Unlink' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Unlink' })).toHaveAttribute(
+      'disabled',
+    );
   });
 });
 
@@ -126,12 +129,12 @@ describe('LinkExistingForm', () => {
     const user = userEvent.setup();
     renderWithProviders(<AttachHarness onDone={jest.fn()} />);
     const link = screen.getByRole('button', { name: 'Link' });
-    expect(link).toBeDisabled();
+    expect(link).toHaveAttribute('disabled');
     await user.click(screen.getByRole('combobox'));
     await user.click(
       await screen.findByRole('option', { name: /Beatriz Lima/ }),
     );
-    expect(link).toBeEnabled();
+    expect(link).not.toHaveAttribute('disabled');
   });
 
   it('attaches the selected contact and calls onDone', async () => {
@@ -155,7 +158,7 @@ describe('LinkExistingForm', () => {
     const onDone = jest.fn();
     renderWithProviders(<AttachHarness onDone={onDone} />);
     await user.click(screen.getByRole('button', { name: /cancel/i }));
-    expect(onDone).toHaveBeenCalled();
+    expect(onDone).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -169,6 +172,7 @@ describe('ContactsMutationError', () => {
       />,
     );
     expect(container).toBeEmptyDOMElement();
+    expect(container.innerHTML).toBe('');
   });
 
   it.each([
@@ -176,7 +180,9 @@ describe('ContactsMutationError', () => {
     { attachError: false, detachError: true, createError: false },
     { attachError: false, detachError: false, createError: true },
   ])('renders an error when any flag is set: %o', (flags) => {
-    renderWithProviders(<ContactsMutationError {...flags} />);
-    expect(screen.getByText('An error occurred.')).toBeInTheDocument();
+    const { container } = renderWithProviders(
+      <ContactsMutationError {...flags} />,
+    );
+    expect(container.textContent).toBe('An error occurred.');
   });
 });

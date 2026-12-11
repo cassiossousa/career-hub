@@ -105,5 +105,6 @@ describe('FilterBar', () => {
     renderWithProviders(<FilterBar />);
     await user.click(screen.getByRole('button', { name: /reset/i }));
     expect(useFilterStore.getState().location).toBeUndefined();
+    expect(screen.getByLabelText(/location/i)).toHaveValue('');
   });
 });

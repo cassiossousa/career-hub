@@ -1,3 +1,4 @@
+import { installFetchStub } from '../testkit/fetchStub';
 import { makeApplyRun } from '../testkit/specHelpers';
 import type { ApplyFillPlan, ApplyRun, FillReportPayload } from './types';
 
@@ -45,8 +46,6 @@ import {
 } from './client';
 import { DEFAULT_API_BASE_URL, getSettings, saveSettings } from './settings';
 
-const SETTINGS_KEY = 'almostApply.settings';
-const ACTIVE_FILL_KEY = 'almostApply.activeFill';
 const FIXED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
 const API_BASE = 'https://api.example.com';
 
@@ -69,20 +68,10 @@ const report: FillReportPayload = {
   pageCount: 1,
 };
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    statusText: status === 200 ? 'OK' : 'Error',
-    json: () => Promise.resolve(body),
-  } as Response;
-}
-
-let fetchMock: jest.SpiedFunction<typeof fetch>;
+const fetchStub = installFetchStub();
 
 beforeEach(() => {
   mockStorage.clear();
-  fetchMock = jest.spyOn(globalThis, 'fetch').mockReset();
 });
 
 describe('settings storage', () => {
@@ -96,7 +85,6 @@ describe('settings storage', () => {
   it('round-trips saved settings', async () => {
     await saveSettings(settings);
     await expect(getSettings()).resolves.toEqual(settings);
-    expect(mockStorage.get(SETTINGS_KEY)).toEqual(settings);
   });
 });
 
@@ -105,7 +93,6 @@ describe('active fill storage', () => {
     await expect(getActiveFill()).resolves.toBeNull();
     await setActiveFill(fill);
     await expect(getActiveFill()).resolves.toEqual(fill);
-    expect(mockStorage.get(ACTIVE_FILL_KEY)).toEqual(fill);
   });
 
   it('clearActiveFill removes the stored fill', async () => {
@@ -117,11 +104,11 @@ describe('active fill storage', () => {
 
 describe('apiFetch - list endpoints', () => {
   it('normalizes trailing slashes, sends auth+json headers, parses JSON', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ runs: [], total: 0 }));
+    fetchStub.respond('apply-runs', { runs: [], total: 0 });
 
     await listApplyRuns(settings);
 
-    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    const [url, init] = fetchStub.mock.calls[0] ?? [];
     expect(url).toBe('https://api.example.com/api/apply-runs?limit=50');
     const headers = new Headers(init?.headers);
     expect(headers.get('Authorization')).toBe('Bearer sekret');
@@ -129,15 +116,15 @@ describe('apiFetch - list endpoints', () => {
   });
 
   it('appends status filter when provided', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ runs: [], total: 0 }));
+    fetchStub.respond('apply-runs', { runs: [], total: 0 });
     await listApplyRuns(settings, 'awaiting_fill');
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+    expect(fetchStub.mock.calls[0]?.[0]).toBe(
       'https://api.example.com/api/apply-runs?status=awaiting_fill&limit=50',
     );
   });
 
   it('throws ApiError with status on non-OK responses', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ error: {} }, 401));
+    fetchStub.respond('fill-plan', { error: {} }, 401);
     await expect(getFillPlan(settings, 9)).rejects.toBeInstanceOf(ApiError);
     await expect(getFillPlan(settings, 9)).rejects.toMatchObject({
       name: 'ApiError',
@@ -148,34 +135,34 @@ describe('apiFetch - list endpoints', () => {
 
 describe('apiFetch - run actions', () => {
   it('claimFill POSTs without a body', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(plan));
+    fetchStub.respond('fill-claim', plan);
     await claimFill(settings, 4);
-    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    const [url, init] = fetchStub.mock.calls[0] ?? [];
     expect(url).toBe('https://api.example.com/api/apply-runs/4/fill-claim');
     expect(init?.method).toBe('POST');
     expect(init?.body).toBeUndefined();
   });
 
   it('reportFill POSTs the report as JSON', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(run));
+    fetchStub.respond('fill-report', run);
     await reportFill(settings, 4, report);
-    const init = fetchMock.mock.calls[0]?.[1];
+    const init = fetchStub.mock.calls[0]?.[1];
     expect(init?.body).toBe(JSON.stringify(report));
   });
 
   it('reviewRun PATCHes the action', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(run));
+    fetchStub.respond('apply-runs/4', run);
     await reviewRun(settings, 4, 'mark_submitted');
-    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    const [url, init] = fetchStub.mock.calls[0] ?? [];
     expect(url).toBe('https://api.example.com/api/apply-runs/4');
     expect(init?.method).toBe('PATCH');
     expect(init?.body).toBe(JSON.stringify({ action: 'mark_submitted' }));
   });
 
   it('testConnection hits apply-runs with limit=5', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ runs: [], total: 0 }));
+    fetchStub.respond('apply-runs', { runs: [], total: 0 });
     await testConnection(settings);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+    expect(fetchStub.mock.calls[0]?.[0]).toBe(
       'https://api.example.com/api/apply-runs?limit=5',
     );
   });

@@ -48,12 +48,16 @@ describe('ManualJobForm', () => {
   it('is closed by default', () => {
     renderWithProviders(<ManualJobForm />);
     expect(screen.queryByText('Add Job Manually')).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('dialog')).toHaveLength(0);
+    expect(useUIStore.getState().isManualJobFormOpen).toBe(false);
   });
 
   it('has no axe violations while open', async () => {
     useUIStore.getState().openManualJobForm();
     renderWithProviders(<ManualJobForm />);
     expect(await screen.findByText('Add Job Manually')).toBeInTheDocument();
+    expect(document.getElementById('manual-job-form')).not.toBeNull();
+    expect(useUIStore.getState().isManualJobFormOpen).toBe(true);
     // The dialog renders in a portal - audit the whole document.
     await expectNoA11yViolations(document.body);
   });

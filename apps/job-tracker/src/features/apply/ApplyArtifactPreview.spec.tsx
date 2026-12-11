@@ -24,6 +24,9 @@ describe('ApplyArtifactPreview', () => {
     expect(
       await screen.findByText(/Senior Frontend Engineer/),
     ).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      /Senior Frontend Engineer/,
+    );
   });
 
   it('shows an error alert when the artifact is missing', async () => {
@@ -31,6 +34,8 @@ describe('ApplyArtifactPreview', () => {
     expect(
       await screen.findByRole('button', { name: /retry/i }),
     ).toBeInTheDocument();
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent(/\S/);
   });
 
   it('calls onClose from the close button', async () => {

@@ -20,7 +20,7 @@ function renderCard(
 
 describe('TailoringSuggestionsCard', () => {
   it('renders deterministic guidance for the application match', async () => {
-    renderCard(1, false);
+    const { container } = renderCard(1, false);
     expect(
       await screen.findByRole('heading', { name: 'Tailoring suggestions' }),
     ).toBeInTheDocument();
@@ -30,6 +30,9 @@ describe('TailoringSuggestionsCard', () => {
     expect(
       screen.getByText('Keep dates, employers and facts unchanged'),
     ).toBeInTheDocument();
+    expect(container.textContent).toContain(
+      'Keep dates, employers and facts unchanged',
+    );
   });
 
   it('hides the tailor button when the application has no resume', () => {
@@ -37,6 +40,9 @@ describe('TailoringSuggestionsCard', () => {
     expect(
       screen.queryByRole('button', { name: /AI-tailored draft/ }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Tailoring suggestions' }),
+    ).toHaveTextContent('Tailoring suggestions');
   });
 
   it('previews an AI draft and loads it into the editor', async () => {
@@ -69,6 +75,7 @@ describe('TailoringSuggestionsCard', () => {
     await user.click(
       await screen.findByRole('button', { name: /AI-tailored draft/ }),
     );
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/\S/);
   });
 });

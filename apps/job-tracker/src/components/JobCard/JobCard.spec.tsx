@@ -42,11 +42,15 @@ describe('JobCard', () => {
   it('keeps the location chip when it adds information', () => {
     renderWithProviders(<JobCard job={seedJob(1)} />);
     expect(screen.getByText('São Paulo')).toBeInTheDocument();
+    expect(screen.queryAllByRole('button', { name: 'São Paulo' })).toHaveLength(
+      0,
+    );
   });
 
   it('does not render a remote chip for non-remote jobs', () => {
     renderWithProviders(<JobCard job={seedJob(1)} />);
     expect(screen.queryByText('Remote')).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('button', { name: 'Remote' })).toHaveLength(0);
   });
 
   it('links to the external job posting in a new tab', () => {
@@ -74,9 +78,9 @@ describe('JobCard', () => {
 
   it('renders without action area when not clickable', () => {
     renderWithProviders(<JobCard job={seedJob(1)} />);
-    expect(
-      document.querySelector('.MuiCardActionArea-root'),
-    ).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.MuiCardActionArea-root')).toHaveLength(
+      0,
+    );
   });
 
   it('toggles the level filter from the level chip', async () => {

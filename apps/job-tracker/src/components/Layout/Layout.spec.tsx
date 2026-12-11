@@ -19,6 +19,10 @@ describe('Layout', () => {
   it('renders navigation and language switcher', () => {
     renderLayout();
     expect(screen.getByText('content')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
+      'href',
+      routePaths.dashboard,
+    );
     expect(
       screen.getByRole('button', { name: /switch to portuguese/i }),
     ).toBeInTheDocument();

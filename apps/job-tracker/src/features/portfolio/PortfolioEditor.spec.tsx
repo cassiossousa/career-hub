@@ -23,14 +23,21 @@ describe('PortfolioEditor', () => {
     await waitFor(() => {
       expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
     });
-    expect(screen.getByLabelText(/headline/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/full name/i)).toHaveValue('Cassio Sousa');
+    expect(screen.getByLabelText(/headline/i)).toHaveValue(
+      'Senior Frontend Engineer',
+    );
   });
 
   it('does not render a Skills section', async () => {
     renderWithProviders(<PortfolioEditor />);
     await screen.findByLabelText(/full name/i);
-    expect(screen.queryByRole('button', { name: /^skills$/i })).toBeNull();
-    expect(screen.queryByRole('button', { name: /skill groups/i })).toBeNull();
+    expect(screen.queryAllByRole('button', { name: /^skills$/i })).toHaveLength(
+      0,
+    );
+    expect(
+      screen.queryAllByRole('button', { name: /skill groups/i }),
+    ).toHaveLength(0);
   });
 
   it('shows entry counts on collapsed experience and projects sections', async () => {
@@ -38,10 +45,10 @@ describe('PortfolioEditor', () => {
     await screen.findByLabelText(/full name/i);
     expect(
       screen.getByRole('button', { name: /experience \(1\)/i }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute('aria-expanded', 'false');
     expect(
       screen.getByRole('button', { name: /projects \(1\)/i }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('renders the languages section with label fields for the document locale', async () => {
@@ -65,13 +72,17 @@ describe('PortfolioEditor', () => {
     renderWithProviders(<PortfolioEditor />);
     await screen.findByLabelText(/full name/i);
     await user.click(screen.getByRole('tab', { name: /preview/i }));
+    expect(screen.getByRole('tab', { name: /preview/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     expect(
       await screen.findByRole('heading', { name: 'Cassio Sousa' }),
     ).toBeInTheDocument();
     expect(
       await screen.findByText('Frontend: React, TypeScript'),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Backend:/)).toBeNull();
+    expect(screen.queryAllByText(/Backend:/)).toHaveLength(0);
   });
 
   it('opens the preview tab from the ?view=preview route', async () => {
@@ -101,7 +112,7 @@ describe('PortfolioEditor', () => {
     });
     expect(
       await screen.findByDisplayValue('Engenheiro Frontend Sênior'),
-    ).toBeInTheDocument();
+    ).toHaveValue('Engenheiro Frontend Sênior');
   });
 });
 
@@ -112,7 +123,7 @@ describe('PortfolioEditor locale and save states', () => {
     });
     expect(
       await screen.findByDisplayValue('Senior Frontend Engineer'),
-    ).toBeInTheDocument();
+    ).toHaveValue('Senior Frontend Engineer');
   });
 
   it('updates the URL when switching the document locale', async () => {
@@ -125,7 +136,7 @@ describe('PortfolioEditor locale and save states', () => {
     await user.click(await screen.findByRole('option', { name: /português/i }));
     expect(
       await screen.findByDisplayValue('Engenheiro Frontend Sênior'),
-    ).toBeInTheDocument();
+    ).toHaveValue('Engenheiro Frontend Sênior');
   });
 
   it('saves edited basics and shows success feedback', async () => {
@@ -138,6 +149,7 @@ describe('PortfolioEditor locale and save states', () => {
     await waitFor(() => {
       expect(screen.getByText('Saved')).toBeInTheDocument();
     });
+    expect(screen.getByLabelText(/full name/i)).toHaveValue('Updated Name');
   });
 
   it('edits all basics fields before saving', async () => {

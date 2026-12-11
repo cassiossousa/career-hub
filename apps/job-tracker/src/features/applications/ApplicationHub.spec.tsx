@@ -25,6 +25,7 @@ describe('ApplicationHub', () => {
   it('shows the not-found state for a non-numeric id', () => {
     renderHub('abc');
     expect(screen.getByText('Page not found.')).toBeInTheDocument();
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
   });
 
   it('lists seeded interviews on the interviews tab', async () => {
@@ -32,6 +33,7 @@ describe('ApplicationHub', () => {
     expect(await screen.findByText(/Screening/)).toBeInTheDocument();
     expect(screen.getByText('Video call')).toBeInTheDocument();
     expect(screen.getByText('Completed')).toBeInTheDocument();
+    expect(screen.getByText(/Went well/)).toHaveTextContent('design systems');
   });
 
   it('shows the empty state on the interviews tab when none exist', async () => {
@@ -39,6 +41,7 @@ describe('ApplicationHub', () => {
     expect(
       await screen.findByText('No interviews scheduled yet.'),
     ).toBeInTheDocument();
+    expect(screen.queryAllByRole('button', { name: 'Delete' })).toHaveLength(0);
   });
 
   it('lists linked contacts with the primary marker', async () => {
@@ -60,9 +63,10 @@ describe('ApplicationHub', () => {
     expect(
       await screen.findByDisplayValue(/Frontend Developer - Cassio Sousa/),
     ).toBeInTheDocument();
-    expect(
-      screen.getByDisplayValue(/I am excited to apply/),
-    ).toBeInTheDocument();
+    const body = screen.getByDisplayValue(/I am excited to apply/);
+    expect((body as HTMLTextAreaElement).value).toMatch(
+      /I am excited to apply/,
+    );
   });
 
   it('renders the activity timeline newest first', async () => {

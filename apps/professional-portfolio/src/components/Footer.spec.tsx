@@ -41,7 +41,12 @@ describe('Footer', () => {
       </TranslationProvider>,
     );
 
-    expect(screen.getByText(/Content last updated/)).toBeInTheDocument();
+    const expectedDate = new Intl.DateTimeFormat('en', {
+      dateStyle: 'long',
+    }).format(new Date('2026-12-02T17:19:01.000Z'));
+    expect(screen.getByText(/Content last updated/)).toHaveTextContent(
+      expectedDate,
+    );
   });
 
   it('omits the freshness line when contentUpdatedAt is absent', () => {
@@ -51,6 +56,8 @@ describe('Footer', () => {
       </TranslationProvider>,
     );
 
-    expect(screen.queryByText(/Content last updated/)).not.toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).not.toHaveTextContent(
+      /Content last updated/,
+    );
   });
 });

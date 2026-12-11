@@ -64,15 +64,19 @@ describe('ApplyRunReview actions', () => {
     await waitFor(() => {
       expect(screen.getByText('Skipped')).toBeInTheDocument();
     });
+    expect(screen.queryAllByRole('button', { name: /^reject$/i })).toHaveLength(
+      0,
+    );
   });
 
   it('offers retry and manual fill for needs_human runs', async () => {
     renderReview(routePaths.applyRun('3'));
     expect(await screen.findByText(/captcha required/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
-    expect(
-      await screen.findByRole('link', { name: /fill manually/i }),
-    ).toBeInTheDocument();
+    const manualLink = await screen.findByRole('link', {
+      name: /fill manually/i,
+    });
+    expect(manualLink).toHaveAttribute('href', expect.any(String));
   });
 
   it('hands a ready run to the extension and shows the awaiting state', async () => {
@@ -90,7 +94,7 @@ describe('ApplyRunReview actions', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /open application/i }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute('href', expect.stringMatching(/^https?:\/\//));
   });
 
   it('marks a filled run as submitted', async () => {
@@ -102,7 +106,7 @@ describe('ApplyRunReview actions', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(/form is filled.*submit it yourself/i),
-    ).toBeInTheDocument();
+    ).toHaveTextContent(/submit it yourself/i);
 
     await markSubmitted(user);
   });
@@ -110,5 +114,8 @@ describe('ApplyRunReview actions', () => {
   it('shows not-found for an invalid id', () => {
     renderReview('/apply/abc');
     expect(screen.getByText('Apply run not found.')).toBeInTheDocument();
+    expect(
+      screen.queryAllByRole('button', { name: /approve|reject/i }),
+    ).toHaveLength(0);
   });
 });

@@ -36,9 +36,9 @@ function Harness({ initial = [] as Option[] }: { initial?: Option[] }) {
 describe('OptionGroup', () => {
   it('renders the group label and every option', () => {
     render(<Harness />);
-    expect(screen.getByText('Pick options')).toBeInTheDocument();
+    expect(screen.getByText('Pick options')).toBeVisible();
     for (const option of OPTIONS) {
-      expect(getOption(option)).toBeInTheDocument();
+      expect(getOption(option)).not.toBeChecked();
     }
   });
 

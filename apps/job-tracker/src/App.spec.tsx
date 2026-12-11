@@ -19,6 +19,10 @@ describe('App', () => {
   it('renders the not-found state for unknown routes', () => {
     window.history.pushState({}, '', '/definitely-not-a-route');
     render(<App />, { wrapper: ProvidersWrapper });
-    expect(screen.getByText('Page not found.')).toBeInTheDocument();
+    const notFound = screen.getByText('Page not found.');
+    expect(notFound).toBeInTheDocument();
+    expect(document.getElementById('main-content')).toHaveTextContent(
+      'Page not found.',
+    );
   });
 });

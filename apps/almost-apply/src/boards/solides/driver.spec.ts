@@ -1,18 +1,20 @@
 /** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
 // jscpd:ignore-start - spec boilerplate (imports, jest.mock) must live in each spec file.
 import type { ActiveFill } from '../../api/activeFill';
-import { filledKeys } from '../../testkit/fillReportAssertions';
 import {
   type BrowserMock,
-  defaultSpecFor,
   driverReports,
+  type ReportMessage,
+  type SentReport,
+} from '../../testkit/boundedFillE2e';
+import { filledKeys } from '../../testkit/fillReportAssertions';
+import {
+  defaultSpecFor,
   installCssEscape,
   makeActiveFill,
   makeFormField,
-  type ReportMessage,
   resetDriverSpecDom,
   restoreDriverSpecDom,
-  type SentReport,
   siteEntryFor,
 } from '../../testkit/specHelpers';
 import { runSolidesFill } from './driver';

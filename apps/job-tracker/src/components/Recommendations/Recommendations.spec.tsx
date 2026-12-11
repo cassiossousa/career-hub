@@ -31,6 +31,7 @@ describe('Recommendations', () => {
       ).toBeInTheDocument();
     });
     expectJobTitlesRendered();
+    expect(screen.getAllByRole('button').length).toBeGreaterThan(0);
   });
 
   it('navigates to the job detail page when a card is clicked', async () => {
@@ -95,6 +96,10 @@ describe('Recommendations', () => {
     expect(
       await screen.findByText('No recommended jobs at the moment.'),
     ).toBeInTheDocument();
+    expect(useFilterStore.getState().search).toBe('no-such-job-xyz');
+    expect(screen.queryAllByRole('link', { name: /view all/i })).toHaveLength(
+      0,
+    );
   });
 
   it('shows an empty state when there are no matches', async () => {
@@ -103,5 +108,8 @@ describe('Recommendations', () => {
     expect(
       await screen.findByText('No recommended jobs at the moment.'),
     ).toBeInTheDocument();
+    expect(screen.queryAllByRole('link', { name: /view all/i })).toHaveLength(
+      0,
+    );
   });
 });

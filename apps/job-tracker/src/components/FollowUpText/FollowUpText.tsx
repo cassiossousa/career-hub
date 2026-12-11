@@ -33,10 +33,7 @@ export function FollowUpText({
     ? new Date(application.followUpAt).toLocaleString(locale)
     : new Date(application.followUpAt).toLocaleDateString(locale);
   return (
-    <Typography
-      variant={variant}
-      color={overdue ? 'warning.main' : 'text.secondary'}
-    >
+    <Typography variant={variant} color={overdue ? 'warning' : 'textSecondary'}>
       {messages.applications.followUp}: {formatted}
     </Typography>
   );

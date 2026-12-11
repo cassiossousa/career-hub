@@ -1,7 +1,7 @@
 ---
 area: job-tracker-app
 paths: apps/job-tracker/
-last-reviewed: 3ccbe7a63c705cf96c88f0ca0d5e0640959ce234
+last-reviewed: ed5ca2770f9d1236172514f621aaa193154f3cff
 ---
 
 # apps/job-tracker
@@ -13,11 +13,11 @@ Personal job-application tracker SPA: applications pipeline (saved â†’ applied â
 ## Layout
 
 - `src/features/` - `applications`, `dashboard`, `ingestion`, `jobs`, `portfolio`, `resumes`, `settings`, `skills`.
-- `src/services/api/` - dependency-free `apiClient` XHR wrapper; generated OpenAPI types at `src/services/api/generated/openapi.ts` (NEVER hand-edit); `src/services/types/*` re-exports generated component types so contract drift surfaces as `tsc` errors.
+- `src/services/api/` - dependency-free `apiClient` XHR wrapper (now uses shared `apiFetch.ts` module for typed fetch with error handling); generated OpenAPI types at `src/services/api/generated/openapi.ts` (NEVER hand-edit); `src/services/types/*` re-exports generated component types so contract drift surfaces as `tsc` errors. Committed in major refactor: extracted `apiFetch.ts` (shared typed fetch wrapper with envelope parsing, error handling, and request abort support) and consolidated API service specs - many old specs deleted and services refactored to use the new fetch layer.
 - `src/mocks/` - MSW `browser.ts`/`server.ts`/`handlers.ts`/`data.ts` (fabricated demo data).
 - `src/store/` - zustand `filterStore`, `uiStore`, `persistedState`.
 - `src/app/env.ts` `resolveDataMode()` + `src/app/storage.ts` (sole Web Storage module).
-- `src/i18n/` - `Provider.tsx` mounts `TranslationProvider` with a module-level config from `@career-hub/i18n` (see `i18n-package.md`); plural leaves in `types/i18n.ts` are typed `PluralMessage` and components compose `interpolate(resolvePlural(msg, count, locale), ...)` - never hand-roll count ternaries. `dictionaries.spec.ts` consumes `@career-hub/i18n/testkit`'s `describeLocaleContract`.
+- `src/i18n/` - `Provider.tsx` mounts `TranslationProvider` with a module-level config from `@career-hub/i18n` (see `i18n-package.md`); plural leaves in `types/i18n.ts` are typed `PluralMessage` and components compose `interpolate(resolvePlural(msg, count, locale), ...)` - never hand-roll count ternaries. `dictionaries.spec.ts` consumes `@career-hub/i18n/testkit`'s `describeLocaleContract`. Committed in major refactor: `src/i18n/messages/` directory deleted (all message files moved to `locales/` structure) - dictionaries now live directly in `locales/en.ts` and `locales/pt-BR.ts` with nested message objects; `interpolate.ts` and `plural.ts` helpers added.
 - `contract/openapi.json` - committed copy of the backend's openapi.json.
 
 ## Data mode - the safety boundary (read before touching env/API config)

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "2c97421ccc78840612959f3073fe7df47c1c2221",
+  "submoduleSha": "c66de223b972b4f812c723cc4ed5c5fdc812aaf6",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -14,6 +14,7 @@
     ".agents/skills/prune-dead-code/SKILL.md": "f16e901acdc299e7d8aa8525d5f1e7dd1be95c0cf9a730f3046bddbb67dc9c23",
     ".agents/skills/review-council/SKILL.md": "8a58dd4c0950d1b1fa72f91da12870dcfb5e2b964d65e9ede2a603f0a7e321c9",
     ".devin/config.json": "427825e78ce977d433540f7efb960e44e3823671150069d4d4d61e487eca882e",
+    ".devin/hooks.v1.example.json": "3db3f830f65dca0313392267c70c1909d216cef66bb24c9a29d2ac0dbc9ac04c",
     ".husky/commit-msg": "28a616e5cb4c46b5b3119b320c4aae6a4de9c8cc634e712fedbff6aa752aa148",
     ".husky/pre-commit": "ae4820bc49544cd9ef5e2d0347425f8af129b132e2bd0eb8944311e57f9b29fc",
     ".husky/pre-push": "38601ad93a87f00b51e09459c1ebb747d05a9f90e8dc8d7367cff95d2a0457ec",
@@ -39,6 +40,10 @@
     "scripts/check-environment-variables.spec.mjs": "d24e3d3c41acee95890e18c96aa84c7167ca2ef525e1107a6e28fddafd3ee9b1",
     "scripts/check-gate-lib.mjs": "a60864e1921b07f7c5e00141af9dd5f4ebba0a5c4c3643be62205f29a1c97a35",
     "scripts/check-gate-lib.spec.mjs": "1195955e67256c5c07ad014af0c1809818dd9a0e6ec1d510bb3ce3e9038a86c2",
+    "scripts/check-mutation-floor.mjs": "b2eea2f48958f122da882e616f17d0783dde6d6f600ed88eb82189837d597952",
+    "scripts/check-mutation-floor.spec.mjs": "6c089bd1adeb597728d4d81360f118952eaf5738e58ec9815ea5f7553a25bdc4",
+    "scripts/check-regression-guards.mjs": "5c2dd35f1c98e5a615f2fda8489852ef5cc1aebba9186e58bc93f732419d1dbe",
+    "scripts/check-regression-guards.spec.mjs": "7b0c25335dca7d0806deb14334b266ed80063608df4e5adbe2b2f2dcfe23bcd3",
     "scripts/check-script-orchestration.mjs": "2efeecfa29c21f1a938f73b78290d258965f1dc7e3a0b9c766d7458f89e2b557",
     "scripts/check-script-orchestration.spec.mjs": "e5f924c154b16d6fa09cb8ea190c894d060908419ffa8b4792a5f39f9e415846",
     "scripts/check-supply-chain.mjs": "65445ae1e7aa6ddf3fcfd88eb8ade0c4059152464944e9c4cc0883efd9f011fb",

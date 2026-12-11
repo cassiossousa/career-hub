@@ -9,7 +9,9 @@ export default {
     configFile: 'jest.config.cjs',
   },
   mutate: ['src/**/*.{ts,tsx}', '!src/**/*.{test,spec}.{ts,tsx}'],
-  reporters: ['clear-text', 'progress'],
+  // json feeds check-mutation-floor (per-file score gate in
+  // check-mutation-diff); clear-text/progress stay for humans.
+  reporters: ['clear-text', 'progress', 'json'],
   ignorePatterns: [
     'e2e/**',
     'test-results/**',

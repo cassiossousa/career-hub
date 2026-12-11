@@ -7,13 +7,16 @@
  * the repo (or a fixture repo, for tests). `--dry-run` prints the resolved
  * mutate targets and exits without spawning Stryker.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import {
   coreFileMatcher,
   resolveMutationWorkspace,
   shardFiles,
 } from './mutation-targets.mjs';
+import { resolveRootArg } from './repo-root.mjs';
 import { runStryker } from './run-stryker.mjs';
 
 const log = createLogger('check-mutation-diff');
@@ -80,3 +83,26 @@ runStryker(workspaceRoot, targets.join(','), {
   ignoreStatic: true,
   extraArgs,
 });
+
+// Stryker's aggregate threshold lets a weakly-tested file hide in a green
+// run; the floor gate scores each diff target on its own. Only meaningful
+// when Stryker itself passed - a failed run already reported its reason.
+if (process.exitCode === 0) {
+  const floor = gateConfig(resolveRootArg()).mutationFloor ?? {};
+  const floorResult = spawnSync(
+    process.execPath,
+    [
+      fileURLToPath(new URL('./check-mutation-floor.mjs', import.meta.url)),
+      '--report',
+      `${workspaceRoot}/reports/mutation/mutation.json`,
+      '--targets',
+      targets.join(','),
+      '--min-score',
+      String(floor.minScore ?? 80),
+      '--min-mutants',
+      String(floor.minMutants ?? 10),
+    ],
+    { stdio: 'inherit' },
+  );
+  process.exitCode = floorResult.status ?? 1;
+}

@@ -61,6 +61,10 @@
       "to": ".devin/config.json"
     },
     {
+      "from": "hooks/devin/hooks.v1.example.json",
+      "to": ".devin/hooks.v1.example.json"
+    },
+    {
       "from": "config/commitlint.config.mjs",
       "to": "commitlint.config.mjs"
     },
@@ -191,6 +195,22 @@
     {
       "from": "gates/check-gate-lib.spec.mjs",
       "to": "scripts/check-gate-lib.spec.mjs"
+    },
+    {
+      "from": "gates/check-mutation-floor.mjs",
+      "to": "scripts/check-mutation-floor.mjs"
+    },
+    {
+      "from": "gates/check-mutation-floor.spec.mjs",
+      "to": "scripts/check-mutation-floor.spec.mjs"
+    },
+    {
+      "from": "gates/check-regression-guards.mjs",
+      "to": "scripts/check-regression-guards.mjs"
+    },
+    {
+      "from": "gates/check-regression-guards.spec.mjs",
+      "to": "scripts/check-regression-guards.spec.mjs"
     },
     {
       "from": "gates/check-supply-chain.mjs",
@@ -358,6 +378,10 @@
     "fragments": []
   },
   "gateConfig": {
+    "mutationFloor": {
+      "minScore": 80,
+      "minMutants": 10
+    },
     "dependencyVersions": {
       "allowlist": {
         "@types/react": "almost-apply (WXT) runs React 19; the SPAs stay on React 18",
@@ -443,6 +467,7 @@
           "check-dependency-versions",
           "check-vocabulary",
           "check-data-literals",
+          "check-regression-guards",
           "confirm-allowlist",
           "check-api-mocks",
           "check-mock-contract",
@@ -471,6 +496,7 @@
           "check-dependency-versions",
           "check-vocabulary",
           "check-data-literals",
+          "check-regression-guards",
           "confirm-allowlist",
           "check-scripts",
           "check-standards-drift",

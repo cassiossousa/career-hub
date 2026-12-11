@@ -22,18 +22,28 @@ export function defaultApiRepoSource(repoRoot, apiRelativePath) {
 const VALUE_FLAGS = new Map([
   ['--from', 'from'],
   ['--api-repo', 'apiRepo'],
+  ['--app-root', 'appRoot'],
+]);
+
+const INLINE_VALUE_FLAGS = new Map([
+  ['--from', 'from'],
+  ['--api-repo', 'apiRepo'],
+  ['--app-root', 'appRoot'],
 ]);
 
 export function parseContractSyncArgs(argv) {
-  const args = { check: false, from: null, apiRepo: null };
+  const args = { check: false, from: null, apiRepo: null, appRoot: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const key = VALUE_FLAGS.get(arg);
+    const inline = INLINE_VALUE_FLAGS.get(arg.split('=')[0]);
     if (arg === '--check') {
       args.check = true;
     } else if (key) {
       i += 1;
       args[key] = argv[i];
+    } else if (inline && arg.includes('=')) {
+      args[inline] = arg.slice(arg.indexOf('=') + 1);
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }

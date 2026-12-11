@@ -14,9 +14,10 @@
  *   node scripts/sync-slot-rules.mjs --from <path>   # sync from an explicit file
  *   node scripts/sync-slot-rules.mjs --api-repo <path-to-job-tracker-api>
  *   node scripts/sync-slot-rules.mjs --check         # verify committed copy is fresh
+ *   node scripts/sync-slot-rules.mjs --app-root <dir> # point the target at a fixture tree
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import {
   appRoots,
   defaultApiRepoSource,
@@ -24,8 +25,6 @@ import {
   resolveContractSource,
 } from '../../../scripts/job-tracker-api-source.mjs';
 
-const { appRoot: APP_ROOT, repoRoot: REPO_ROOT } = appRoots(import.meta.url);
-const TARGET = join(APP_ROOT, 'src', 'fill', 'rules.json');
 // The contract lives in the backend domain layer - the path is part of the
 // contract, so --api-repo only swaps the checkout root, not the suffix.
 const RELATIVE_IN_API_REPO = join(
@@ -34,9 +33,17 @@ const RELATIVE_IN_API_REPO = join(
   'domain',
   'apply_slot_rules.json',
 );
-const DEFAULT_SOURCE = defaultApiRepoSource(REPO_ROOT, RELATIVE_IN_API_REPO);
 
 const args = parseContractSyncArgs(process.argv.slice(2));
+// --app-root points the sync target at a fixture tree (falsification specs);
+// REPO_ROOT stays the real checkout so the default sibling-repo source and
+// any tooling paths keep resolving.
+const { appRoot: DEFAULT_APP_ROOT, repoRoot: REPO_ROOT } = appRoots(
+  import.meta.url,
+);
+const APP_ROOT = args.appRoot ? resolve(args.appRoot) : DEFAULT_APP_ROOT;
+const TARGET = join(APP_ROOT, 'src', 'fill', 'rules.json');
+const DEFAULT_SOURCE = defaultApiRepoSource(REPO_ROOT, RELATIVE_IN_API_REPO);
 const source = resolveContractSource(args, {
   apiRelativePath: RELATIVE_IN_API_REPO,
   defaultSource: DEFAULT_SOURCE,

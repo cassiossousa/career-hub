@@ -384,3 +384,107 @@ Still repo-local (monorepo- or app-coupled): `scripts/pre-push/`,
 app-local `apps/*/scripts/` gates. Effectiveness verdicts above apply
 regardless of provenance; future gate edits belong upstream in
 dev-standards when the gate is vendored.
+
+## 14. Gate-efficacy study - 2026-12-11
+
+Method: every documented efficacy claim (AGENTS.md anti-patterns, suite
+wiring in `standards.config.json`, this file's verdicts) was checked
+against four evidence classes - spec/falsification coverage, wiring
+reachability (suites, pre-push, lint-staged, CI), git fire-history
+(touch counts per gate over ~4 weeks), and rule→gate mapping. Findings
+are classified D1-D8 (doc-claims-unenforced, enforced-but-undocumented,
+weak/missing falsification, dead weight, overlap, placement violation,
+cost outlier, doc drift). The mechanical inventory now lives in
+`scripts/gate-inventory.mjs` (deterministic reporter, fitness command
+for the `gate-efficacy` hill in `.agents/hills/`).
+
+### What the evidence showed
+
+**Spec coverage is genuinely good.** Every `check-*`/gate `.mjs` in both
+`dev-standards/gates/` and career-hub `scripts/` (+ `pre-push/`,
+`new-code/`, `i18n/`, `tree-rules/`) carries a co-located spec with real
+falsification cases - spot-checked `check-mutation-diff` (git-cwd failure
+path, shard subsetting), `check-diff-coverage` (16 tests),
+`check-regression-guards` (13 tests incl. baseline ratchet). The 13
+spec-less top-level scripts and 16 spec-less dev-standards files are all
+helpers/libs (`walk`, `logger`, `gate-config`, `repo-scan`, diff-coverage
+internals) - consistent with the "every gate has a spec" rule; helpers
+are exempt by design.
+
+**Wiring is enforced, not just documented.** `check-script-triggers`
+mechanically requires every `check-*` script to appear in a verify suite,
+CI, pre-push, or lint-staged - or be named in its `MANUAL_SCRIPTS`
+exemption list. No dead gates found; the few unwired scripts
+(`check-test`, `check-analyze-bundle`, `check-audit-runtime`,
+`check-export-snapshot`, `check-test-changed`) are declared manual and are
+developer tooling, not merge gates.
+
+**Two real falsification gaps found and fixed:**
+
+- `check-visual-baseline-drift` (CI PR gate) had NO spec and hardcoded
+  `origin/main...HEAD` with no fixture path. Added
+  `check-visual-baseline-drift.spec.ts` (jest, git-fixture repo with a
+  synthetic `refs/remotes/origin/main`) covering fail / baseline-updated /
+  `no-visual-change` escape / spec-file-skip / no-change paths. Gate
+  manually falsified on all paths before the spec was written.
+- `sync-slot-rules` (pre-push contract gate) had NO spec and no way to
+  point at a fixture tree. Added `--app-root` support (shared
+  `job-tracker-api-source.mjs` parser now accepts `--app-root` and
+  `--flag=value` forms) plus `apps/almost-apply/src/test/
+syncSlotRules.spec.ts` (stale/missing/fresh/unknown-arg). The sibling
+  `sync-api-contract` got the same `--app-root` target override; its
+  `--check` spec is still deferred because it must run the
+  openapi-typescript codegen - noted as remaining D3.
+
+**Incidental spec bug fixed:** `job-tracker-api-source.spec.mjs` asserted
+the monorepo checkout directory is literally named `career-hub` - fails
+in any differently-named worktree. Now asserts the structural
+app→repo-root relationship. 10/10 green.
+
+### Mismatch taxonomy results
+
+- **D1 doc-claims-unenforced (3, accepted as judgment rules):**
+  prop-drilling >6 props, single-use helpers, and "every gate carries
+  tests" for _new_ scripts have no mechanical enforcer. The first two
+  are inherently judgment calls; the third is partially covered by
+  `check-regression-guards` (annotation) + diff-coverage floors, but no
+  gate fails when a new `check-*.mjs` lands without a spec. Candidate
+  upstream gate if wanted.
+- **D2 enforced-but-undocumented:** none material - suite steps all
+  trace to docs or are self-evident infrastructure.
+- **D3 weak/missing falsification:** the two gates above (fixed) +
+  `sync-api-contract --check` (flag added, spec deferred on codegen dep).
+- **D4 dead weight:** none. Orphan-classified scripts are helpers,
+  manual exempt tools, or data modules (`tree-rules/*` consumed by
+  `check-tree`).
+- **D5 overlap:** none new. The env-var split (eslint-plugin-env-example
+  for undeclared reads + script for documented-but-unreferenced) is
+  already documented and complementary.
+- **D6 placement:** `check-mutation-floor` is vendored into career-hub
+  `scripts/` with spec but intentionally NOT wired into suites (per
+  dev-standards-only directive); it lives in dev-standards'
+  `profiles.json` standard profile for consumers that opt in. All other
+  repo-local gates are genuinely app/API-coupled (contract syncs,
+  visual baselines, scaffolds) - correctly placed.
+- **D7 cost outlier:** Stryker mutation CI shards remain the long pole
+  (pending/long-running in recent runs) - feeds the `gate-times` /
+  `test-coverage` hills, not a correctness issue.
+- **D8 doc drift (fixed + one open):** this pass already corrected the
+  `check-vocabulary` name typo, pre-push count, and supply-chain wiring
+  claims. Open: the AGENTS.md exempt-by-category list names
+  `audit-runtime.mjs` and `lighthouse-run.mjs`, but the actual files are
+  `run-runtime-audit.mjs` and `run-lighthouse-audit.mjs` - the exemption
+  _intent_ is clear but the filenames are stale.
+
+### Verdict changes this pass
+
+| Gate                          | Before                               | After                                              |
+| ----------------------------- | ------------------------------------ | -------------------------------------------------- |
+| `check-visual-baseline-drift` | wired, no spec (D3)                  | keep - spec added, falsified                       |
+| `sync-slot-rules`             | wired, no spec, no fixture path (D3) | keep - `--app-root` + spec                         |
+| `sync-api-contract`           | wired, no spec (D3)                  | keep - `--app-root` added; `--check` spec deferred |
+| `job-tracker-api-source` spec | worktree-name brittle                | fixed - structural assertion                       |
+
+No gate was weakened, removed, or re-verdicted downward. The
+`gate-efficacy` hill (`.agents/hills/gate-efficacy.md`) now owns ongoing
+measurement via `scripts/gate-inventory.mjs`.

@@ -28,7 +28,6 @@ test('repoGates returns every expected gate on the real tree', () => {
     'mock-contract',
     'vocab',
     'data-literals',
-    'new-code-tests',
     'orchestration',
     'script-triggers',
     'clones (jscpd)',

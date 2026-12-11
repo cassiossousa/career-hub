@@ -1,14 +1,8 @@
 [
   {
     "path": "apps/professional-portfolio/src/main.tsx",
-    "reason": "Vite entrypoint that mounts the app; no spec imports it directly - render behavior is covered transitively by component specs.",
+    "reason": "Vite entrypoint that mounts the app; jest collectCoverageFrom excludes it, so no coverage artifact can ever measure it.",
     "category": "entrypoint",
-    "scope": "test-mapping"
-  },
-  {
-    "path": "orchestrators/script-plan-scopes.mjs",
-    "reason": "Lint-scope data module; orchestrators/script-plan-definitions.spec.mjs imports TOOLING_LINT_TARGETS and asserts every target exists on disk.",
-    "category": "covered-elsewhere",
-    "scope": "test-mapping"
+    "scope": "diff-coverage"
   }
 ]

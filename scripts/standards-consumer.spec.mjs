@@ -36,13 +36,16 @@ test('verify:* npm scripts delegate to the runner', () => {
 test('push suite is the verify-push step set', () => {
   assert.equal(VERIFY_SUITES.push, VERIFY_PUSH_STEPS);
   assert.ok(VERIFY_PUSH_STEPS.length < VERIFY_ALL_STEPS.length);
+  // The coverage ratchet is CI-only: it lives in suite `all` and no
+  // longer appears in `push` (or anywhere local/pre-push).
   const pushOnly = VERIFY_PUSH_STEPS.filter(
     (s) => !VERIFY_ALL_STEPS.some((a) => a.name === s.name),
   );
   assert.deepEqual(
     pushOnly.map((s) => s.name),
-    ['check-diff-coverage'],
+    [],
   );
+  assert.ok(!VERIFY_PUSH_STEPS.some((s) => s.name === 'check-diff-coverage'));
 });
 
 test('parallel suite marks output-consuming steps with prerequisites', () => {
@@ -52,13 +55,22 @@ test('parallel suite marks output-consuming steps with prerequisites', () => {
   );
   assert.deepEqual(bundle.dependsOn, [build.id]);
 
-  const pushScripts = VERIFY_PUSH_STEPS.find(
-    (step) => step.name === 'check-scripts',
-  );
-  const pushCoverage = VERIFY_PUSH_STEPS.find(
+  // check-diff-coverage consumes every coverage artifact, so it must
+  // wait on all coverage producers plus the V8 scripts run.
+  const coverage = VERIFY_ALL_STEPS.find(
     (step) => step.name === 'check-diff-coverage',
   );
-  assert.deepEqual(pushCoverage.dependsOn, [pushScripts.id]);
+  const depNames = coverage.dependsOn.map(
+    (id) => VERIFY_ALL_STEPS.find((s) => s.id === id)?.name,
+  );
+  const coverageStep = 'check-coverage';
+  assert.deepEqual(depNames.toSorted(), [
+    coverageStep,
+    coverageStep,
+    coverageStep,
+    coverageStep,
+    'check-scripts',
+  ]);
 });
 
 test('runStep executes a real quick script and captures its result', async () => {

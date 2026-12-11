@@ -1,0 +1,4079 @@
+{
+  "version": 1,
+  "files": {
+    "apps/almost-apply/src/api/activeFill.ts": {
+      "lines": {
+        "covered": 10,
+        "total": 10
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/almost-apply/src/api/client.ts": {
+      "lines": {
+        "covered": 37,
+        "total": 37
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/almost-apply/src/api/settings.ts": {
+      "lines": {
+        "covered": 12,
+        "total": 12
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/almost-apply/src/boards/boundary.ts": {
+      "lines": {
+        "covered": 78,
+        "total": 78
+      },
+      "branches": {
+        "covered": 23,
+        "total": 23
+      }
+    },
+    "apps/almost-apply/src/boards/boundaryStore.ts": {
+      "lines": {
+        "covered": 29,
+        "total": 29
+      },
+      "branches": {
+        "covered": 9,
+        "total": 9
+      }
+    },
+    "apps/almost-apply/src/boards/claimGuard.ts": {
+      "lines": {
+        "covered": 16,
+        "total": 16
+      },
+      "branches": {
+        "covered": 5,
+        "total": 5
+      }
+    },
+    "apps/almost-apply/src/boards/greenhouse/driver.ts": {
+      "lines": {
+        "covered": 4,
+        "total": 4
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/almost-apply/src/boards/lever/driver.ts": {
+      "lines": {
+        "covered": 4,
+        "total": 4
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/almost-apply/src/boards/runBoundedFill.ts": {
+      "lines": {
+        "covered": 44,
+        "total": 44
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/almost-apply/src/boards/singlePage.ts": {
+      "lines": {
+        "covered": 42,
+        "total": 42
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/almost-apply/src/boards/siteRegistry.ts": {
+      "lines": {
+        "covered": 67,
+        "total": 67
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/almost-apply/src/boards/solides/driver.ts": {
+      "lines": {
+        "covered": 72,
+        "total": 72
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "apps/almost-apply/src/boards/workable/driver.ts": {
+      "lines": {
+        "covered": 4,
+        "total": 4
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/almost-apply/src/fill/actions.ts": {
+      "lines": {
+        "covered": 111,
+        "total": 111
+      },
+      "branches": {
+        "covered": 33,
+        "total": 41
+      }
+    },
+    "apps/almost-apply/src/fill/answers.ts": {
+      "lines": {
+        "covered": 122,
+        "total": 122
+      },
+      "branches": {
+        "covered": 38,
+        "total": 45
+      }
+    },
+    "apps/almost-apply/src/fill/combobox.ts": {
+      "lines": {
+        "covered": 40,
+        "total": 40
+      },
+      "branches": {
+        "covered": 10,
+        "total": 13
+      }
+    },
+    "apps/almost-apply/src/fill/fields.ts": {
+      "lines": {
+        "covered": 127,
+        "total": 128
+      },
+      "branches": {
+        "covered": 50,
+        "total": 54
+      }
+    },
+    "apps/almost-apply/src/fill/nativeValue.ts": {
+      "lines": {
+        "covered": 15,
+        "total": 15
+      },
+      "branches": {
+        "covered": 4,
+        "total": 6
+      }
+    },
+    "apps/almost-apply/src/fill/navigation.ts": {
+      "lines": {
+        "covered": 31,
+        "total": 31
+      },
+      "branches": {
+        "covered": 15,
+        "total": 15
+      }
+    },
+    "apps/almost-apply/src/fill/normalize.ts": {
+      "lines": {
+        "covered": 6,
+        "total": 6
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/almost-apply/src/fill/slots.ts": {
+      "lines": {
+        "covered": 53,
+        "total": 53
+      },
+      "branches": {
+        "covered": 21,
+        "total": 26
+      }
+    },
+    "apps/almost-apply/src/messaging/client.ts": {
+      "lines": {
+        "covered": 6,
+        "total": 6
+      },
+      "branches": {
+        "covered": 3,
+        "total": 4
+      }
+    },
+    "apps/almost-apply/src/messaging/report.ts": {
+      "lines": {
+        "covered": 14,
+        "total": 14
+      },
+      "branches": {
+        "covered": 5,
+        "total": 6
+      }
+    },
+    "apps/almost-apply/src/testkit/boundedFillE2e.ts": {
+      "lines": {
+        "covered": 45,
+        "total": 45
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/almost-apply/src/testkit/browserMock.ts": {
+      "lines": {
+        "covered": 34,
+        "total": 34
+      },
+      "branches": {
+        "covered": 1,
+        "total": 2
+      }
+    },
+    "apps/almost-apply/src/testkit/fakeIdentity.ts": {
+      "lines": {
+        "covered": 146,
+        "total": 147
+      },
+      "branches": {
+        "covered": 16,
+        "total": 18
+      }
+    },
+    "apps/almost-apply/src/testkit/fillReportAssertions.ts": {
+      "lines": {
+        "covered": 34,
+        "total": 34
+      },
+      "branches": {
+        "covered": 3,
+        "total": 7
+      }
+    },
+    "apps/almost-apply/src/testkit/greenhouseForm.ts": {
+      "lines": {
+        "covered": 96,
+        "total": 96
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/almost-apply/src/testkit/leverActiveFill.ts": {
+      "lines": {
+        "covered": 49,
+        "total": 49
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/almost-apply/src/testkit/leverFormDom.ts": {
+      "lines": {
+        "covered": 206,
+        "total": 206
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/almost-apply/src/testkit/specHelpers.ts": {
+      "lines": {
+        "covered": 143,
+        "total": 143
+      },
+      "branches": {
+        "covered": 9,
+        "total": 12
+      }
+    },
+    "apps/almost-apply/src/testkit/workableForm.ts": {
+      "lines": {
+        "covered": 106,
+        "total": 106
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/almost-apply/src/ui/MountRoot.tsx": {
+      "lines": {
+        "covered": 17,
+        "total": 17
+      },
+      "branches": {
+        "covered": 0,
+        "total": 1
+      }
+    },
+    "apps/almost-apply/src/ui/options/BoundaryCard.tsx": {
+      "lines": {
+        "covered": 2,
+        "total": 78
+      },
+      "branches": {
+        "covered": 0,
+        "total": 4
+      }
+    },
+    "apps/almost-apply/src/ui/options/BoundarySettings.tsx": {
+      "lines": {
+        "covered": 81,
+        "total": 84
+      },
+      "branches": {
+        "covered": 4,
+        "total": 14
+      }
+    },
+    "apps/almost-apply/src/ui/options/OptionsApp.tsx": {
+      "lines": {
+        "covered": 121,
+        "total": 121
+      },
+      "branches": {
+        "covered": 2,
+        "total": 4
+      }
+    },
+    "apps/almost-apply/src/ui/options/boundaryOptions.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 54
+      },
+      "branches": {
+        "covered": 0,
+        "total": 17
+      }
+    },
+    "apps/almost-apply/src/ui/options/optionsFlow.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 20
+      },
+      "branches": {
+        "covered": 0,
+        "total": 5
+      }
+    },
+    "apps/almost-apply/src/ui/options/optionsSaves.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 53
+      },
+      "branches": {
+        "covered": 0,
+        "total": 4
+      }
+    },
+    "apps/almost-apply/src/ui/popup/PopupApp.tsx": {
+      "lines": {
+        "covered": 73,
+        "total": 73
+      },
+      "branches": {
+        "covered": 5,
+        "total": 10
+      }
+    },
+    "apps/almost-apply/src/ui/popup/RunViews.tsx": {
+      "lines": {
+        "covered": 114,
+        "total": 119
+      },
+      "branches": {
+        "covered": 9,
+        "total": 11
+      }
+    },
+    "apps/almost-apply/src/ui/popup/runActions.ts": {
+      "lines": {
+        "covered": 50,
+        "total": 51
+      },
+      "branches": {
+        "covered": 2,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/App.tsx": {
+      "lines": {
+        "covered": 47,
+        "total": 47
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/app/mockApi.ts": {
+      "lines": {
+        "covered": 10,
+        "total": 10
+      },
+      "branches": {
+        "covered": 5,
+        "total": 5
+      }
+    },
+    "apps/job-tracker/src/app/routePaths.ts": {
+      "lines": {
+        "covered": 25,
+        "total": 25
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/app/routes.ts": {
+      "lines": {
+        "covered": 102,
+        "total": 102
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/app/saveFeedback.ts": {
+      "lines": {
+        "covered": 11,
+        "total": 11
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/app/storage.ts": {
+      "lines": {
+        "covered": 29,
+        "total": 29
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/app/theme.ts": {
+      "lines": {
+        "covered": 5,
+        "total": 5
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/app/useClipboard.ts": {
+      "lines": {
+        "covered": 23,
+        "total": 23
+      },
+      "branches": {
+        "covered": 0,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/app/useDocumentDraft.ts": {
+      "lines": {
+        "covered": 29,
+        "total": 29
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/app/useDocumentForm.ts": {
+      "lines": {
+        "covered": 9,
+        "total": 9
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/app/useUnsavedChangesGuard.ts": {
+      "lines": {
+        "covered": 19,
+        "total": 19
+      },
+      "branches": {
+        "covered": 5,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/components/AccordionSection/AccordionSection.tsx": {
+      "lines": {
+        "covered": 42,
+        "total": 42
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/components/ApplicationPipeline/ApplicationPipeline.tsx": {
+      "lines": {
+        "covered": 96,
+        "total": 96
+      },
+      "branches": {
+        "covered": 6,
+        "total": 11
+      }
+    },
+    "apps/job-tracker/src/components/ApplicationPipeline/PipelineItemRow.tsx": {
+      "lines": {
+        "covered": 101,
+        "total": 101
+      },
+      "branches": {
+        "covered": 7,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/components/ApplicationStatusChip/ApplicationStatusChip.tsx": {
+      "lines": {
+        "covered": 20,
+        "total": 20
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/ApplicationStatusSelect/ApplicationStatusSelect.tsx": {
+      "lines": {
+        "covered": 20,
+        "total": 20
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/components/ApplyRunStatusChip/ApplyRunStatusChip.tsx": {
+      "lines": {
+        "covered": 24,
+        "total": 24
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/AsyncStatus/AsyncStatus.tsx": {
+      "lines": {
+        "covered": 14,
+        "total": 14
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/AsyncStatus/QueryStatus.tsx": {
+      "lines": {
+        "covered": 48,
+        "total": 48
+      },
+      "branches": {
+        "covered": 10,
+        "total": 11
+      }
+    },
+    "apps/job-tracker/src/components/ConfirmDialog/ConfirmDialog.tsx": {
+      "lines": {
+        "covered": 24,
+        "total": 24
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/components/DashboardStats/DashboardStats.tsx": {
+      "lines": {
+        "covered": 59,
+        "total": 59
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/components/DeleteRowButton/DeleteRowButton.tsx": {
+      "lines": {
+        "covered": 24,
+        "total": 24
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/components/DocumentEditorLayout/DocumentEditorLayout.tsx": {
+      "lines": {
+        "covered": 60,
+        "total": 60
+      },
+      "branches": {
+        "covered": 3,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/components/EditableRowsTable/EditableRowsTable.tsx": {
+      "lines": {
+        "covered": 76,
+        "total": 76
+      },
+      "branches": {
+        "covered": 2,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/components/EditorForm/EditorForm.tsx": {
+      "lines": {
+        "covered": 29,
+        "total": 29
+      },
+      "branches": {
+        "covered": 8,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/BasicsEditor.tsx": {
+      "lines": {
+        "covered": 34,
+        "total": 34
+      },
+      "branches": {
+        "covered": 1,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/BasicsLinkFields.tsx": {
+      "lines": {
+        "covered": 106,
+        "total": 106
+      },
+      "branches": {
+        "covered": 0,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/BasicsLinksEditor.tsx": {
+      "lines": {
+        "covered": 54,
+        "total": 54
+      },
+      "branches": {
+        "covered": 3,
+        "total": 5
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/CertificationEditor.tsx": {
+      "lines": {
+        "covered": 60,
+        "total": 60
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/EducationEditor.tsx": {
+      "lines": {
+        "covered": 75,
+        "total": 75
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/EntryControls.tsx": {
+      "lines": {
+        "covered": 44,
+        "total": 44
+      },
+      "branches": {
+        "covered": 5,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/EntryEditorsFixture.tsx": {
+      "lines": {
+        "covered": 115,
+        "total": 115
+      },
+      "branches": {
+        "covered": 2,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/EntryFields.tsx": {
+      "lines": {
+        "covered": 75,
+        "total": 75
+      },
+      "branches": {
+        "covered": 13,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/EntryList.tsx": {
+      "lines": {
+        "covered": 69,
+        "total": 69
+      },
+      "branches": {
+        "covered": 6,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/EntryReorder.tsx": {
+      "lines": {
+        "covered": 89,
+        "total": 89
+      },
+      "branches": {
+        "covered": 16,
+        "total": 18
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/ExperienceEditor.tsx": {
+      "lines": {
+        "covered": 69,
+        "total": 69
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/ExperienceParts.tsx": {
+      "lines": {
+        "covered": 106,
+        "total": 106
+      },
+      "branches": {
+        "covered": 3,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/LanguageEditor.tsx": {
+      "lines": {
+        "covered": 32,
+        "total": 32
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/PortfolioLanguagesEditor.tsx": {
+      "lines": {
+        "covered": 110,
+        "total": 115
+      },
+      "branches": {
+        "covered": 0,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/ProjectEditor.tsx": {
+      "lines": {
+        "covered": 108,
+        "total": 108
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/SkillGroupsEditor.tsx": {
+      "lines": {
+        "covered": 82,
+        "total": 82
+      },
+      "branches": {
+        "covered": 7,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/StringListEditor.tsx": {
+      "lines": {
+        "covered": 51,
+        "total": 51
+      },
+      "branches": {
+        "covered": 11,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/StringListEditorParts.tsx": {
+      "lines": {
+        "covered": 100,
+        "total": 100
+      },
+      "branches": {
+        "covered": 8,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/StringListInputsEditor.tsx": {
+      "lines": {
+        "covered": 88,
+        "total": 88
+      },
+      "branches": {
+        "covered": 6,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/components/EntryEditors/entryEditorShared.ts": {
+      "lines": {
+        "covered": 24,
+        "total": 24
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/components/EnumSelectField/EnumSelectField.tsx": {
+      "lines": {
+        "covered": 24,
+        "total": 24
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/components/FilterBar/FilterBar.tsx": {
+      "lines": {
+        "covered": 71,
+        "total": 71
+      },
+      "branches": {
+        "covered": 11,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/components/FilterBar/FilterControls.tsx": {
+      "lines": {
+        "covered": 160,
+        "total": 160
+      },
+      "branches": {
+        "covered": 11,
+        "total": 15
+      }
+    },
+    "apps/job-tracker/src/components/FilterBar/FilterSelects.tsx": {
+      "lines": {
+        "covered": 49,
+        "total": 49
+      },
+      "branches": {
+        "covered": 4,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/components/FollowUpText/FollowUpText.tsx": {
+      "lines": {
+        "covered": 23,
+        "total": 23
+      },
+      "branches": {
+        "covered": 8,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/components/FormCard/FormCard.tsx": {
+      "lines": {
+        "covered": 11,
+        "total": 11
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/JobAgeBadge/JobAgeBadge.tsx": {
+      "lines": {
+        "covered": 26,
+        "total": 26
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/components/JobCard/JobCard.tsx": {
+      "lines": {
+        "covered": 45,
+        "total": 45
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/components/JobCard/JobCardChips.tsx": {
+      "lines": {
+        "covered": 135,
+        "total": 135
+      },
+      "branches": {
+        "covered": 21,
+        "total": 23
+      }
+    },
+    "apps/job-tracker/src/components/JobCard/jobCardChipHelpers.ts": {
+      "lines": {
+        "covered": 43,
+        "total": 43
+      },
+      "branches": {
+        "covered": 11,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/components/Layout/Layout.tsx": {
+      "lines": {
+        "covered": 127,
+        "total": 127
+      },
+      "branches": {
+        "covered": 9,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/components/LocaleSelect/LocaleSelect.tsx": {
+      "lines": {
+        "covered": 18,
+        "total": 18
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/components/ManualJobForm/ManualJobForm.tsx": {
+      "lines": {
+        "covered": 122,
+        "total": 122
+      },
+      "branches": {
+        "covered": 7,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/components/ManualJobForm/ManualJobFormFields.tsx": {
+      "lines": {
+        "covered": 144,
+        "total": 144
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/components/ManualJobForm/manualJobFormDraft.ts": {
+      "lines": {
+        "covered": 84,
+        "total": 84
+      },
+      "branches": {
+        "covered": 17,
+        "total": 21
+      }
+    },
+    "apps/job-tracker/src/components/MatchPanel/MatchBreakdown.tsx": {
+      "lines": {
+        "covered": 181,
+        "total": 184
+      },
+      "branches": {
+        "covered": 12,
+        "total": 21
+      }
+    },
+    "apps/job-tracker/src/components/MatchPanel/MatchPanel.tsx": {
+      "lines": {
+        "covered": 79,
+        "total": 79
+      },
+      "branches": {
+        "covered": 13,
+        "total": 13
+      }
+    },
+    "apps/job-tracker/src/components/PortfolioQueryGate/PortfolioQueryGate.tsx": {
+      "lines": {
+        "covered": 22,
+        "total": 22
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/components/Recommendations/Recommendations.tsx": {
+      "lines": {
+        "covered": 79,
+        "total": 79
+      },
+      "branches": {
+        "covered": 6,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/components/SalaryBenchmarkCard/SalaryBenchmarkBody.tsx": {
+      "lines": {
+        "covered": 77,
+        "total": 77
+      },
+      "branches": {
+        "covered": 9,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/components/SalaryBenchmarkCard/SalaryBenchmarkCard.tsx": {
+      "lines": {
+        "covered": 40,
+        "total": 40
+      },
+      "branches": {
+        "covered": 9,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/components/SalaryBenchmarkCard/SalaryBenchmarkSections.tsx": {
+      "lines": {
+        "covered": 137,
+        "total": 137
+      },
+      "branches": {
+        "covered": 7,
+        "total": 13
+      }
+    },
+    "apps/job-tracker/src/components/Sidebar/Sidebar.tsx": {
+      "lines": {
+        "covered": 125,
+        "total": 131
+      },
+      "branches": {
+        "covered": 8,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/components/UnsavedChangesDialog/UnsavedChangesDialog.tsx": {
+      "lines": {
+        "covered": 5,
+        "total": 17
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/features/applications/AdvanceApplicationDialog.tsx": {
+      "lines": {
+        "covered": 55,
+        "total": 55
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationBoard.tsx": {
+      "lines": {
+        "covered": 145,
+        "total": 145
+      },
+      "branches": {
+        "covered": 12,
+        "total": 15
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationCard.tsx": {
+      "lines": {
+        "covered": 35,
+        "total": 35
+      },
+      "branches": {
+        "covered": 1,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationCardActions.tsx": {
+      "lines": {
+        "covered": 56,
+        "total": 56
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationCardNotes.tsx": {
+      "lines": {
+        "covered": 84,
+        "total": 84
+      },
+      "branches": {
+        "covered": 8,
+        "total": 11
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationCardParts.tsx": {
+      "lines": {
+        "covered": 78,
+        "total": 88
+      },
+      "branches": {
+        "covered": 4,
+        "total": 5
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationHub.tsx": {
+      "lines": {
+        "covered": 105,
+        "total": 105
+      },
+      "branches": {
+        "covered": 9,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationHubFixture.tsx": {
+      "lines": {
+        "covered": 33,
+        "total": 33
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationList.tsx": {
+      "lines": {
+        "covered": 45,
+        "total": 45
+      },
+      "branches": {
+        "covered": 2,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationListBulk.tsx": {
+      "lines": {
+        "covered": 124,
+        "total": 124
+      },
+      "branches": {
+        "covered": 4,
+        "total": 5
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationListOverlays.tsx": {
+      "lines": {
+        "covered": 113,
+        "total": 118
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationListToolbar.tsx": {
+      "lines": {
+        "covered": 110,
+        "total": 110
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationListViews.tsx": {
+      "lines": {
+        "covered": 67,
+        "total": 93
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationTable.tsx": {
+      "lines": {
+        "covered": 41,
+        "total": 41
+      },
+      "branches": {
+        "covered": 4,
+        "total": 5
+      }
+    },
+    "apps/job-tracker/src/features/applications/ApplicationTableCells.tsx": {
+      "lines": {
+        "covered": 130,
+        "total": 130
+      },
+      "branches": {
+        "covered": 11,
+        "total": 13
+      }
+    },
+    "apps/job-tracker/src/features/applications/ContactCreateForm.tsx": {
+      "lines": {
+        "covered": 138,
+        "total": 138
+      },
+      "branches": {
+        "covered": 11,
+        "total": 13
+      }
+    },
+    "apps/job-tracker/src/features/applications/ContactRow.tsx": {
+      "lines": {
+        "covered": 124,
+        "total": 124
+      },
+      "branches": {
+        "covered": 22,
+        "total": 23
+      }
+    },
+    "apps/job-tracker/src/features/applications/CoverLetterForm.tsx": {
+      "lines": {
+        "covered": 145,
+        "total": 145
+      },
+      "branches": {
+        "covered": 13,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/features/applications/DraftPreviewDialog.tsx": {
+      "lines": {
+        "covered": 75,
+        "total": 75
+      },
+      "branches": {
+        "covered": 10,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/features/applications/EntityLinks.tsx": {
+      "lines": {
+        "covered": 20,
+        "total": 20
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubActivity.tsx": {
+      "lines": {
+        "covered": 84,
+        "total": 86
+      },
+      "branches": {
+        "covered": 13,
+        "total": 20
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubContacts.tsx": {
+      "lines": {
+        "covered": 132,
+        "total": 132
+      },
+      "branches": {
+        "covered": 13,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubCoverLetter.tsx": {
+      "lines": {
+        "covered": 32,
+        "total": 32
+      },
+      "branches": {
+        "covered": 5,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubInterviews.tsx": {
+      "lines": {
+        "covered": 95,
+        "total": 95
+      },
+      "branches": {
+        "covered": 6,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubItemUi.tsx": {
+      "lines": {
+        "covered": 73,
+        "total": 73
+      },
+      "branches": {
+        "covered": 8,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubOffers.tsx": {
+      "lines": {
+        "covered": 87,
+        "total": 87
+      },
+      "branches": {
+        "covered": 8,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubOverview.tsx": {
+      "lines": {
+        "covered": 59,
+        "total": 71
+      },
+      "branches": {
+        "covered": 9,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubOverviewEditor.tsx": {
+      "lines": {
+        "covered": 40,
+        "total": 40
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubResume.tsx": {
+      "lines": {
+        "covered": 2,
+        "total": 3
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/applications/HubUi.tsx": {
+      "lines": {
+        "covered": 58,
+        "total": 58
+      },
+      "branches": {
+        "covered": 4,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/applications/InterviewForm.tsx": {
+      "lines": {
+        "covered": 160,
+        "total": 160
+      },
+      "branches": {
+        "covered": 8,
+        "total": 11
+      }
+    },
+    "apps/job-tracker/src/features/applications/NotesTextField.tsx": {
+      "lines": {
+        "covered": 16,
+        "total": 16
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/features/applications/OfferForm.tsx": {
+      "lines": {
+        "covered": 146,
+        "total": 146
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/features/applications/OverviewEditorParts.tsx": {
+      "lines": {
+        "covered": 108,
+        "total": 108
+      },
+      "branches": {
+        "covered": 26,
+        "total": 26
+      }
+    },
+    "apps/job-tracker/src/features/applications/ResumeEditor.tsx": {
+      "lines": {
+        "covered": 137,
+        "total": 137
+      },
+      "branches": {
+        "covered": 31,
+        "total": 35
+      }
+    },
+    "apps/job-tracker/src/features/applications/ResumeForm.tsx": {
+      "lines": {
+        "covered": 122,
+        "total": 123
+      },
+      "branches": {
+        "covered": 13,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/features/applications/ResumeFormSections.tsx": {
+      "lines": {
+        "covered": 97,
+        "total": 97
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/applications/StatusAdvanceControl.tsx": {
+      "lines": {
+        "covered": 50,
+        "total": 50
+      },
+      "branches": {
+        "covered": 4,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/features/applications/TailoringSuggestionsCard.tsx": {
+      "lines": {
+        "covered": 57,
+        "total": 57
+      },
+      "branches": {
+        "covered": 4,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/applications/TailoringSuggestionsContent.tsx": {
+      "lines": {
+        "covered": 93,
+        "total": 93
+      },
+      "branches": {
+        "covered": 11,
+        "total": 13
+      }
+    },
+    "apps/job-tracker/src/features/applications/applicationActions.ts": {
+      "lines": {
+        "covered": 22,
+        "total": 22
+      },
+      "branches": {
+        "covered": 12,
+        "total": 13
+      }
+    },
+    "apps/job-tracker/src/features/applications/applicationAdvance.ts": {
+      "lines": {
+        "covered": 85,
+        "total": 85
+      },
+      "branches": {
+        "covered": 11,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/features/applications/applicationListState.ts": {
+      "lines": {
+        "covered": 42,
+        "total": 42
+      },
+      "branches": {
+        "covered": 1,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/features/applications/exportApplications.ts": {
+      "lines": {
+        "covered": 44,
+        "total": 44
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/applications/offerDraft.ts": {
+      "lines": {
+        "covered": 37,
+        "total": 37
+      },
+      "branches": {
+        "covered": 4,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/features/applications/resumeSeedDocument.ts": {
+      "lines": {
+        "covered": 41,
+        "total": 41
+      },
+      "branches": {
+        "covered": 14,
+        "total": 15
+      }
+    },
+    "apps/job-tracker/src/features/applications/useApplicationIdParam.ts": {
+      "lines": {
+        "covered": 5,
+        "total": 5
+      },
+      "branches": {
+        "covered": 5,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/applications/useResumePreviewLabels.ts": {
+      "lines": {
+        "covered": 28,
+        "total": 28
+      },
+      "branches": {
+        "covered": 2,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyAnswerActions.tsx": {
+      "lines": {
+        "covered": 70,
+        "total": 70
+      },
+      "branches": {
+        "covered": 12,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyAnswerField.tsx": {
+      "lines": {
+        "covered": 128,
+        "total": 128
+      },
+      "branches": {
+        "covered": 18,
+        "total": 19
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyArtifactPreview.tsx": {
+      "lines": {
+        "covered": 66,
+        "total": 66
+      },
+      "branches": {
+        "covered": 11,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyArtifactsCard.tsx": {
+      "lines": {
+        "covered": 40,
+        "total": 40
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyFieldGroups.tsx": {
+      "lines": {
+        "covered": 65,
+        "total": 65
+      },
+      "branches": {
+        "covered": 10,
+        "total": 11
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyQueue.tsx": {
+      "lines": {
+        "covered": 133,
+        "total": 133
+      },
+      "branches": {
+        "covered": 9,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyReviewCard.tsx": {
+      "lines": {
+        "covered": 14,
+        "total": 14
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyRunActionButtons.tsx": {
+      "lines": {
+        "covered": 114,
+        "total": 114
+      },
+      "branches": {
+        "covered": 20,
+        "total": 20
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyRunActions.tsx": {
+      "lines": {
+        "covered": 91,
+        "total": 91
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyRunOutcome.tsx": {
+      "lines": {
+        "covered": 20,
+        "total": 20
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyRunReview.tsx": {
+      "lines": {
+        "covered": 25,
+        "total": 25
+      },
+      "branches": {
+        "covered": 8,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyRunReviewBody.tsx": {
+      "lines": {
+        "covered": 84,
+        "total": 84
+      },
+      "branches": {
+        "covered": 11,
+        "total": 11
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyRunReviewFixture.tsx": {
+      "lines": {
+        "covered": 46,
+        "total": 46
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyRunReviewParts.tsx": {
+      "lines": {
+        "covered": 78,
+        "total": 78
+      },
+      "branches": {
+        "covered": 6,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplySalaryChip.tsx": {
+      "lines": {
+        "covered": 21,
+        "total": 21
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/features/apply/ApplyTailoringCard.tsx": {
+      "lines": {
+        "covered": 14,
+        "total": 14
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/apply/applyRunReviewState.ts": {
+      "lines": {
+        "covered": 82,
+        "total": 82
+      },
+      "branches": {
+        "covered": 4,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/dashboard/Dashboard.tsx": {
+      "lines": {
+        "covered": 21,
+        "total": 21
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/dashboard/FollowUpsCard.tsx": {
+      "lines": {
+        "covered": 125,
+        "total": 125
+      },
+      "branches": {
+        "covered": 10,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/features/facts/FactRow.tsx": {
+      "lines": {
+        "covered": 114,
+        "total": 114
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/features/facts/FactsEditor.tsx": {
+      "lines": {
+        "covered": 38,
+        "total": 38
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/features/facts/FactsForm.tsx": {
+      "lines": {
+        "covered": 102,
+        "total": 102
+      },
+      "branches": {
+        "covered": 4,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/facts/FactsTable.tsx": {
+      "lines": {
+        "covered": 45,
+        "total": 45
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/ingestion/IngestionDashboard.tsx": {
+      "lines": {
+        "covered": 87,
+        "total": 87
+      },
+      "branches": {
+        "covered": 7,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/features/ingestion/IngestionSections.tsx": {
+      "lines": {
+        "covered": 128,
+        "total": 128
+      },
+      "branches": {
+        "covered": 13,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/features/jobs/JobDetail.tsx": {
+      "lines": {
+        "covered": 151,
+        "total": 164
+      },
+      "branches": {
+        "covered": 11,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/features/jobs/JobDetailActionRows.tsx": {
+      "lines": {
+        "covered": 134,
+        "total": 134
+      },
+      "branches": {
+        "covered": 14,
+        "total": 15
+      }
+    },
+    "apps/job-tracker/src/features/jobs/JobDetailCards.tsx": {
+      "lines": {
+        "covered": 104,
+        "total": 104
+      },
+      "branches": {
+        "covered": 8,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/features/jobs/JobDuplicates.tsx": {
+      "lines": {
+        "covered": 40,
+        "total": 40
+      },
+      "branches": {
+        "covered": 4,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/jobs/JobList.tsx": {
+      "lines": {
+        "covered": 104,
+        "total": 104
+      },
+      "branches": {
+        "covered": 12,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/features/jobs/JobListParts.tsx": {
+      "lines": {
+        "covered": 125,
+        "total": 125
+      },
+      "branches": {
+        "covered": 12,
+        "total": 16
+      }
+    },
+    "apps/job-tracker/src/features/portfolio/PortfolioEditor.tsx": {
+      "lines": {
+        "covered": 96,
+        "total": 96
+      },
+      "branches": {
+        "covered": 5,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/features/portfolio/PortfolioForm.tsx": {
+      "lines": {
+        "covered": 152,
+        "total": 152
+      },
+      "branches": {
+        "covered": 8,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/features/portfolio/PortfolioFormSections.tsx": {
+      "lines": {
+        "covered": 137,
+        "total": 147
+      },
+      "branches": {
+        "covered": 10,
+        "total": 15
+      }
+    },
+    "apps/job-tracker/src/features/portfolio/portfolioSkillData.ts": {
+      "lines": {
+        "covered": 25,
+        "total": 25
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/settings/FiltersForm.tsx": {
+      "lines": {
+        "covered": 69,
+        "total": 69
+      },
+      "branches": {
+        "covered": 5,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/features/settings/FiltersFormFields.tsx": {
+      "lines": {
+        "covered": 86,
+        "total": 86
+      },
+      "branches": {
+        "covered": 6,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/features/settings/SettingsEditor.tsx": {
+      "lines": {
+        "covered": 58,
+        "total": 58
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/skills/GroupsForm.tsx": {
+      "lines": {
+        "covered": 114,
+        "total": 114
+      },
+      "branches": {
+        "covered": 10,
+        "total": 11
+      }
+    },
+    "apps/job-tracker/src/features/skills/GroupsTable.tsx": {
+      "lines": {
+        "covered": 64,
+        "total": 64
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/features/skills/LabelsForm.tsx": {
+      "lines": {
+        "covered": 107,
+        "total": 107
+      },
+      "branches": {
+        "covered": 3,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/features/skills/LabelsTable.tsx": {
+      "lines": {
+        "covered": 97,
+        "total": 97
+      },
+      "branches": {
+        "covered": 11,
+        "total": 11
+      }
+    },
+    "apps/job-tracker/src/features/skills/NameFieldCell.tsx": {
+      "lines": {
+        "covered": 19,
+        "total": 19
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/features/skills/SkillsEditor.tsx": {
+      "lines": {
+        "covered": 103,
+        "total": 103
+      },
+      "branches": {
+        "covered": 9,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/features/skills/SkillsForm.tsx": {
+      "lines": {
+        "covered": 87,
+        "total": 87
+      },
+      "branches": {
+        "covered": 6,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/features/skills/SkillsTable.tsx": {
+      "lines": {
+        "covered": 118,
+        "total": 118
+      },
+      "branches": {
+        "covered": 6,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/features/skills/documentForm.ts": {
+      "lines": {
+        "covered": 3,
+        "total": 3
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/features/skills/saveFlow.ts": {
+      "lines": {
+        "covered": 31,
+        "total": 31
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/i18n/Provider.tsx": {
+      "lines": {
+        "covered": 19,
+        "total": 19
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/dictionaries.ts": {
+      "lines": {
+        "covered": 8,
+        "total": 8
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/interpolate.ts": {
+      "lines": {
+        "covered": 5,
+        "total": 5
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/localeStorageKey.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/en.ts": {
+      "lines": {
+        "covered": 12,
+        "total": 12
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/en/applications.ts": {
+      "lines": {
+        "covered": 168,
+        "total": 168
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/en/core.ts": {
+      "lines": {
+        "covered": 97,
+        "total": 97
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/en/jobs.ts": {
+      "lines": {
+        "covered": 158,
+        "total": 158
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/en/resumes.ts": {
+      "lines": {
+        "covered": 144,
+        "total": 144
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/en/tools.ts": {
+      "lines": {
+        "covered": 197,
+        "total": 197
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/pt-BR.ts": {
+      "lines": {
+        "covered": 12,
+        "total": 12
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/pt-BR/applications.ts": {
+      "lines": {
+        "covered": 166,
+        "total": 166
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/pt-BR/core.ts": {
+      "lines": {
+        "covered": 98,
+        "total": 98
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/pt-BR/jobs.ts": {
+      "lines": {
+        "covered": 156,
+        "total": 156
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/pt-BR/resumes.ts": {
+      "lines": {
+        "covered": 146,
+        "total": 146
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/locales/pt-BR/tools.ts": {
+      "lines": {
+        "covered": 199,
+        "total": 199
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/i18n/plural.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/handlers.ts": {
+      "lines": {
+        "covered": 40,
+        "total": 40
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/mockApplications.ts": {
+      "lines": {
+        "covered": 104,
+        "total": 104
+      },
+      "branches": {
+        "covered": 24,
+        "total": 28
+      }
+    },
+    "apps/job-tracker/src/mocks/mockApplyActions.ts": {
+      "lines": {
+        "covered": 80,
+        "total": 86
+      },
+      "branches": {
+        "covered": 14,
+        "total": 23
+      }
+    },
+    "apps/job-tracker/src/mocks/mockApplyDrain.ts": {
+      "lines": {
+        "covered": 101,
+        "total": 101
+      },
+      "branches": {
+        "covered": 15,
+        "total": 19
+      }
+    },
+    "apps/job-tracker/src/mocks/mockApplyReview.ts": {
+      "lines": {
+        "covered": 85,
+        "total": 86
+      },
+      "branches": {
+        "covered": 12,
+        "total": 25
+      }
+    },
+    "apps/job-tracker/src/mocks/mockApplyRoutes.ts": {
+      "lines": {
+        "covered": 122,
+        "total": 122
+      },
+      "branches": {
+        "covered": 9,
+        "total": 20
+      }
+    },
+    "apps/job-tracker/src/mocks/mockApplySolides.ts": {
+      "lines": {
+        "covered": 19,
+        "total": 41
+      },
+      "branches": {
+        "covered": 5,
+        "total": 17
+      }
+    },
+    "apps/job-tracker/src/mocks/mockContacts.ts": {
+      "lines": {
+        "covered": 98,
+        "total": 98
+      },
+      "branches": {
+        "covered": 8,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/mocks/mockCoverLetter.ts": {
+      "lines": {
+        "covered": 57,
+        "total": 57
+      },
+      "branches": {
+        "covered": 6,
+        "total": 13
+      }
+    },
+    "apps/job-tracker/src/mocks/mockFacts.ts": {
+      "lines": {
+        "covered": 53,
+        "total": 53
+      },
+      "branches": {
+        "covered": 4,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/mocks/mockIngestion.ts": {
+      "lines": {
+        "covered": 57,
+        "total": 57
+      },
+      "branches": {
+        "covered": 14,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/mocks/mockInterviews.ts": {
+      "lines": {
+        "covered": 58,
+        "total": 58
+      },
+      "branches": {
+        "covered": 0,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/mocks/mockJobStats.ts": {
+      "lines": {
+        "covered": 31,
+        "total": 31
+      },
+      "branches": {
+        "covered": 6,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/mocks/mockJobs.ts": {
+      "lines": {
+        "covered": 123,
+        "total": 123
+      },
+      "branches": {
+        "covered": 33,
+        "total": 37
+      }
+    },
+    "apps/job-tracker/src/mocks/mockMatch.ts": {
+      "lines": {
+        "covered": 148,
+        "total": 148
+      },
+      "branches": {
+        "covered": 24,
+        "total": 43
+      }
+    },
+    "apps/job-tracker/src/mocks/mockMatchCore.ts": {
+      "lines": {
+        "covered": 76,
+        "total": 76
+      },
+      "branches": {
+        "covered": 28,
+        "total": 31
+      }
+    },
+    "apps/job-tracker/src/mocks/mockOffers.ts": {
+      "lines": {
+        "covered": 55,
+        "total": 55
+      },
+      "branches": {
+        "covered": 2,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/mocks/mockPortfolio.ts": {
+      "lines": {
+        "covered": 46,
+        "total": 46
+      },
+      "branches": {
+        "covered": 5,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/mocks/mockResumes.ts": {
+      "lines": {
+        "covered": 113,
+        "total": 113
+      },
+      "branches": {
+        "covered": 7,
+        "total": 11
+      }
+    },
+    "apps/job-tracker/src/mocks/mockSalaryBenchmark.ts": {
+      "lines": {
+        "covered": 33,
+        "total": 33
+      },
+      "branches": {
+        "covered": 9,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/mocks/mockSalaryBenchmarkCore.ts": {
+      "lines": {
+        "covered": 145,
+        "total": 146
+      },
+      "branches": {
+        "covered": 34,
+        "total": 51
+      }
+    },
+    "apps/job-tracker/src/mocks/mockShared.ts": {
+      "lines": {
+        "covered": 38,
+        "total": 38
+      },
+      "branches": {
+        "covered": 9,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/mocks/mockSkillGroups.ts": {
+      "lines": {
+        "covered": 120,
+        "total": 120
+      },
+      "branches": {
+        "covered": 10,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/mocks/mockSkills.ts": {
+      "lines": {
+        "covered": 85,
+        "total": 85
+      },
+      "branches": {
+        "covered": 7,
+        "total": 17
+      }
+    },
+    "apps/job-tracker/src/mocks/mockState.ts": {
+      "lines": {
+        "covered": 65,
+        "total": 65
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/applicationEvents.ts": {
+      "lines": {
+        "covered": 51,
+        "total": 51
+      },
+      "branches": {
+        "covered": 8,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/applyRunsAutofill.ts": {
+      "lines": {
+        "covered": 70,
+        "total": 70
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/applyRunsReview.ts": {
+      "lines": {
+        "covered": 159,
+        "total": 159
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/applyTemplateFields.ts": {
+      "lines": {
+        "covered": 81,
+        "total": 81
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/jobsAggregated.ts": {
+      "lines": {
+        "covered": 127,
+        "total": 127
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/jobsCore.ts": {
+      "lines": {
+        "covered": 137,
+        "total": 137
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/jobsEdgeCases.ts": {
+      "lines": {
+        "covered": 120,
+        "total": 120
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedApplications.ts": {
+      "lines": {
+        "covered": 111,
+        "total": 111
+      },
+      "branches": {
+        "covered": 9,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedApplyRuns.ts": {
+      "lines": {
+        "covered": 20,
+        "total": 20
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedApplyTemplate.ts": {
+      "lines": {
+        "covered": 42,
+        "total": 42
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedContacts.ts": {
+      "lines": {
+        "covered": 49,
+        "total": 49
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedCoverLetters.ts": {
+      "lines": {
+        "covered": 23,
+        "total": 23
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedIngestionRuns.ts": {
+      "lines": {
+        "covered": 39,
+        "total": 39
+      },
+      "branches": {
+        "covered": 10,
+        "total": 10
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedInterviews.ts": {
+      "lines": {
+        "covered": 66,
+        "total": 66
+      },
+      "branches": {
+        "covered": 6,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedJobs.ts": {
+      "lines": {
+        "covered": 8,
+        "total": 8
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedOffers.ts": {
+      "lines": {
+        "covered": 17,
+        "total": 17
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedPortfolio.ts": {
+      "lines": {
+        "covered": 91,
+        "total": 91
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedProfileFacts.ts": {
+      "lines": {
+        "covered": 22,
+        "total": 22
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedResume.ts": {
+      "lines": {
+        "covered": 46,
+        "total": 46
+      },
+      "branches": {
+        "covered": 3,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedShared.ts": {
+      "lines": {
+        "covered": 91,
+        "total": 91
+      },
+      "branches": {
+        "covered": 14,
+        "total": 14
+      }
+    },
+    "apps/job-tracker/src/mocks/seeds/seedSkills.ts": {
+      "lines": {
+        "covered": 63,
+        "total": 63
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/mocks/server.ts": {
+      "lines": {
+        "covered": 3,
+        "total": 3
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/apiFetch.ts": {
+      "lines": {
+        "covered": 55,
+        "total": 55
+      },
+      "branches": {
+        "covered": 5,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/services/api/applications.ts": {
+      "lines": {
+        "covered": 89,
+        "total": 89
+      },
+      "branches": {
+        "covered": 12,
+        "total": 13
+      }
+    },
+    "apps/job-tracker/src/services/api/applyRuns.ts": {
+      "lines": {
+        "covered": 70,
+        "total": 70
+      },
+      "branches": {
+        "covered": 5,
+        "total": 5
+      }
+    },
+    "apps/job-tracker/src/services/api/client.ts": {
+      "lines": {
+        "covered": 65,
+        "total": 65
+      },
+      "branches": {
+        "covered": 12,
+        "total": 16
+      }
+    },
+    "apps/job-tracker/src/services/api/contacts.ts": {
+      "lines": {
+        "covered": 54,
+        "total": 54
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/services/api/coverLetters.ts": {
+      "lines": {
+        "covered": 30,
+        "total": 30
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/facts.ts": {
+      "lines": {
+        "covered": 33,
+        "total": 33
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/ingestion.ts": {
+      "lines": {
+        "covered": 31,
+        "total": 31
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/services/api/interviews.ts": {
+      "lines": {
+        "covered": 30,
+        "total": 30
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/jobs.ts": {
+      "lines": {
+        "covered": 100,
+        "total": 100
+      },
+      "branches": {
+        "covered": 18,
+        "total": 18
+      }
+    },
+    "apps/job-tracker/src/services/api/match.ts": {
+      "lines": {
+        "covered": 57,
+        "total": 57
+      },
+      "branches": {
+        "covered": 9,
+        "total": 9
+      }
+    },
+    "apps/job-tracker/src/services/api/offers.ts": {
+      "lines": {
+        "covered": 31,
+        "total": 31
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/pagination.ts": {
+      "lines": {
+        "covered": 5,
+        "total": 5
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/portfolio.ts": {
+      "lines": {
+        "covered": 16,
+        "total": 16
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/resumeTailoring.ts": {
+      "lines": {
+        "covered": 24,
+        "total": 24
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/resumes.ts": {
+      "lines": {
+        "covered": 24,
+        "total": 24
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/salaryBenchmark.ts": {
+      "lines": {
+        "covered": 39,
+        "total": 39
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/applicationSchemas.ts": {
+      "lines": {
+        "covered": 34,
+        "total": 34
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/applySchemas.ts": {
+      "lines": {
+        "covered": 53,
+        "total": 53
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/contactSchemas.ts": {
+      "lines": {
+        "covered": 26,
+        "total": 26
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/coverLetterSchemas.ts": {
+      "lines": {
+        "covered": 11,
+        "total": 11
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/factSchemas.ts": {
+      "lines": {
+        "covered": 19,
+        "total": 19
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/ingestionSchemas.ts": {
+      "lines": {
+        "covered": 22,
+        "total": 22
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/interviewSchemas.ts": {
+      "lines": {
+        "covered": 24,
+        "total": 24
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/jobSchemas.ts": {
+      "lines": {
+        "covered": 60,
+        "total": 60
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/matchSchemas.ts": {
+      "lines": {
+        "covered": 32,
+        "total": 32
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/offerSchemas.ts": {
+      "lines": {
+        "covered": 23,
+        "total": 23
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/portfolioSchemas.ts": {
+      "lines": {
+        "covered": 98,
+        "total": 98
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/resumeSchemas.ts": {
+      "lines": {
+        "covered": 36,
+        "total": 36
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/salaryBenchmarkSchemas.ts": {
+      "lines": {
+        "covered": 45,
+        "total": 45
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/skillSchemas.ts": {
+      "lines": {
+        "covered": 34,
+        "total": 34
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/schemas/tailoringSchemas.ts": {
+      "lines": {
+        "covered": 28,
+        "total": 28
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/api/skills.ts": {
+      "lines": {
+        "covered": 85,
+        "total": 85
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/applicationStaleness.ts": {
+      "lines": {
+        "covered": 26,
+        "total": 26
+      },
+      "branches": {
+        "covered": 7,
+        "total": 8
+      }
+    },
+    "apps/job-tracker/src/services/applyReview.ts": {
+      "lines": {
+        "covered": 41,
+        "total": 41
+      },
+      "branches": {
+        "covered": 14,
+        "total": 15
+      }
+    },
+    "apps/job-tracker/src/services/facts.ts": {
+      "lines": {
+        "covered": 68,
+        "total": 68
+      },
+      "branches": {
+        "covered": 21,
+        "total": 21
+      }
+    },
+    "apps/job-tracker/src/services/filterResult.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/services/jobMeta.ts": {
+      "lines": {
+        "covered": 23,
+        "total": 23
+      },
+      "branches": {
+        "covered": 15,
+        "total": 15
+      }
+    },
+    "apps/job-tracker/src/services/portfolioSkillGroups.ts": {
+      "lines": {
+        "covered": 39,
+        "total": 39
+      },
+      "branches": {
+        "covered": 15,
+        "total": 17
+      }
+    },
+    "apps/job-tracker/src/services/resumePreview.ts": {
+      "lines": {
+        "covered": 127,
+        "total": 127
+      },
+      "branches": {
+        "covered": 53,
+        "total": 55
+      }
+    },
+    "apps/job-tracker/src/services/resumePreviewFixture.ts": {
+      "lines": {
+        "covered": 32,
+        "total": 32
+      },
+      "branches": {
+        "covered": 0,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/services/resumePreviewPeriod.ts": {
+      "lines": {
+        "covered": 33,
+        "total": 33
+      },
+      "branches": {
+        "covered": 20,
+        "total": 23
+      }
+    },
+    "apps/job-tracker/src/services/salaryFormat.ts": {
+      "lines": {
+        "covered": 18,
+        "total": 18
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/job-tracker/src/services/skillGroups.ts": {
+      "lines": {
+        "covered": 50,
+        "total": 50
+      },
+      "branches": {
+        "covered": 14,
+        "total": 15
+      }
+    },
+    "apps/job-tracker/src/services/skillLabels.ts": {
+      "lines": {
+        "covered": 55,
+        "total": 55
+      },
+      "branches": {
+        "covered": 12,
+        "total": 12
+      }
+    },
+    "apps/job-tracker/src/services/skillRows.ts": {
+      "lines": {
+        "covered": 54,
+        "total": 54
+      },
+      "branches": {
+        "covered": 17,
+        "total": 18
+      }
+    },
+    "apps/job-tracker/src/services/skillSpecFixture.ts": {
+      "lines": {
+        "covered": 10,
+        "total": 10
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "apps/job-tracker/src/services/types/application.ts": {
+      "lines": {
+        "covered": 47,
+        "total": 47
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/applyRun.ts": {
+      "lines": {
+        "covered": 43,
+        "total": 43
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/facts.ts": {
+      "lines": {
+        "covered": 14,
+        "total": 14
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/ingestion.ts": {
+      "lines": {
+        "covered": 5,
+        "total": 5
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/interview.ts": {
+      "lines": {
+        "covered": 12,
+        "total": 12
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/job.ts": {
+      "lines": {
+        "covered": 53,
+        "total": 53
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/match.ts": {
+      "lines": {
+        "covered": 9,
+        "total": 9
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/offer.ts": {
+      "lines": {
+        "covered": 7,
+        "total": 7
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/portfolio.ts": {
+      "lines": {
+        "covered": 14,
+        "total": 14
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/salaryBenchmark.ts": {
+      "lines": {
+        "covered": 6,
+        "total": 6
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/services/types/tailoring.ts": {
+      "lines": {
+        "covered": 8,
+        "total": 8
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/job-tracker/src/store/filterStore.ts": {
+      "lines": {
+        "covered": 71,
+        "total": 71
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "apps/job-tracker/src/store/persistedState.ts": {
+      "lines": {
+        "covered": 6,
+        "total": 6
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/job-tracker/src/store/uiStore.ts": {
+      "lines": {
+        "covered": 37,
+        "total": 37
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "apps/job-tracker/src/types/locale.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/app/App.tsx": {
+      "lines": {
+        "covered": 91,
+        "total": 91
+      },
+      "branches": {
+        "covered": 3,
+        "total": 4
+      }
+    },
+    "apps/professional-portfolio/src/app/routePaths.ts": {
+      "lines": {
+        "covered": 13,
+        "total": 13
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/app/storage.ts": {
+      "lines": {
+        "covered": 18,
+        "total": 18
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/components/BulletList.tsx": {
+      "lines": {
+        "covered": 15,
+        "total": 15
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "apps/professional-portfolio/src/components/Footer.tsx": {
+      "lines": {
+        "covered": 78,
+        "total": 78
+      },
+      "branches": {
+        "covered": 4,
+        "total": 5
+      }
+    },
+    "apps/professional-portfolio/src/components/LanguageSwitcher.tsx": {
+      "lines": {
+        "covered": 23,
+        "total": 23
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/components/Navbar.tsx": {
+      "lines": {
+        "covered": 82,
+        "total": 82
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/professional-portfolio/src/components/NavbarSections.tsx": {
+      "lines": {
+        "covered": 112,
+        "total": 112
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "apps/professional-portfolio/src/components/ProjectTechnologies.tsx": {
+      "lines": {
+        "covered": 13,
+        "total": 13
+      },
+      "branches": {
+        "covered": 0,
+        "total": 1
+      }
+    },
+    "apps/professional-portfolio/src/features/home/Home.tsx": {
+      "lines": {
+        "covered": 27,
+        "total": 27
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "apps/professional-portfolio/src/features/projects/ProjectDetails.tsx": {
+      "lines": {
+        "covered": 98,
+        "total": 98
+      },
+      "branches": {
+        "covered": 9,
+        "total": 9
+      }
+    },
+    "apps/professional-portfolio/src/features/projects/Projects.tsx": {
+      "lines": {
+        "covered": 99,
+        "total": 99
+      },
+      "branches": {
+        "covered": 9,
+        "total": 10
+      }
+    },
+    "apps/professional-portfolio/src/features/resume/Resume.tsx": {
+      "lines": {
+        "covered": 33,
+        "total": 33
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/features/resume/ResumeDocument.tsx": {
+      "lines": {
+        "covered": 24,
+        "total": 24
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/features/work-experience/WorkExperience.tsx": {
+      "lines": {
+        "covered": 10,
+        "total": 10
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/features/work-experience/WorkExperienceList.tsx": {
+      "lines": {
+        "covered": 59,
+        "total": 59
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "apps/professional-portfolio/src/i18n/Provider.tsx": {
+      "lines": {
+        "covered": 18,
+        "total": 18
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/i18n/dictionaries.ts": {
+      "lines": {
+        "covered": 9,
+        "total": 9
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "apps/professional-portfolio/src/i18n/localeStorageKey.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/i18n/locales/en.ts": {
+      "lines": {
+        "covered": 63,
+        "total": 63
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/i18n/locales/pt-BR.ts": {
+      "lines": {
+        "covered": 64,
+        "total": 64
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/services/portfolio/siteData.ts": {
+      "lines": {
+        "covered": 103,
+        "total": 103
+      },
+      "branches": {
+        "covered": 24,
+        "total": 30
+      }
+    },
+    "apps/professional-portfolio/src/services/portfolio/siteDataNormalize.ts": {
+      "lines": {
+        "covered": 105,
+        "total": 105
+      },
+      "branches": {
+        "covered": 54,
+        "total": 54
+      }
+    },
+    "apps/professional-portfolio/src/services/portfolio/siteMappers.ts": {
+      "lines": {
+        "covered": 54,
+        "total": 54
+      },
+      "branches": {
+        "covered": 17,
+        "total": 18
+      }
+    },
+    "apps/professional-portfolio/src/services/resume/resumeDocument.ts": {
+      "lines": {
+        "covered": 54,
+        "total": 54
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "apps/professional-portfolio/src/services/skills.ts": {
+      "lines": {
+        "covered": 114,
+        "total": 114
+      },
+      "branches": {
+        "covered": 13,
+        "total": 14
+      }
+    },
+    "apps/professional-portfolio/src/test/env.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/test/fetchMock.ts": {
+      "lines": {
+        "covered": 6,
+        "total": 6
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/test/portfolioSiteDataMock.ts": {
+      "lines": {
+        "covered": 13,
+        "total": 13
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/test/portfolioSiteFixture.ts": {
+      "lines": {
+        "covered": 77,
+        "total": 77
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/test/siteDataFixture.ts": {
+      "lines": {
+        "covered": 189,
+        "total": 191
+      },
+      "branches": {
+        "covered": 7,
+        "total": 8
+      }
+    },
+    "apps/professional-portfolio/src/test/svgMock.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "apps/professional-portfolio/src/types/i18n.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "orchestrators/script-plan-definitions.mjs": {
+      "lines": {
+        "covered": 194,
+        "total": 194
+      }
+    },
+    "orchestrators/script-plan-lint.mjs": {
+      "lines": {
+        "covered": 35,
+        "total": 35
+      }
+    },
+    "orchestrators/script-plan-scopes.mjs": {
+      "lines": {
+        "covered": 39,
+        "total": 39
+      }
+    },
+    "packages/i18n/CreateTranslationProvider.tsx": {
+      "lines": {
+        "covered": 33,
+        "total": 33
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "packages/i18n/plural.ts": {
+      "lines": {
+        "covered": 12,
+        "total": 12
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "packages/ui/components/AppErrorBoundary.tsx": {
+      "lines": {
+        "covered": 32,
+        "total": 32
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "packages/ui/components/Feedback.tsx": {
+      "lines": {
+        "covered": 114,
+        "total": 114
+      },
+      "branches": {
+        "covered": 26,
+        "total": 26
+      }
+    },
+    "packages/ui/components/FlagIcon.tsx": {
+      "lines": {
+        "covered": 21,
+        "total": 21
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "packages/ui/components/LanguageSwitcher.tsx": {
+      "lines": {
+        "covered": 62,
+        "total": 62
+      },
+      "branches": {
+        "covered": 8,
+        "total": 8
+      }
+    },
+    "packages/ui/components/OptionGroup.tsx": {
+      "lines": {
+        "covered": 34,
+        "total": 34
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "packages/ui/components/PdfViewer.tsx": {
+      "lines": {
+        "covered": 63,
+        "total": 63
+      },
+      "branches": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/PagedPages.tsx": {
+      "lines": {
+        "covered": 90,
+        "total": 90
+      },
+      "branches": {
+        "covered": 7,
+        "total": 11
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/PagedResume.tsx": {
+      "lines": {
+        "covered": 70,
+        "total": 70
+      },
+      "branches": {
+        "covered": 8,
+        "total": 9
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/PagedResumePdfViewer.tsx": {
+      "lines": {
+        "covered": 9,
+        "total": 9
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/ResumePdfBlocks.tsx": {
+      "lines": {
+        "covered": 86,
+        "total": 86
+      },
+      "branches": {
+        "covered": 5,
+        "total": 6
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/ResumePdfHeader.tsx": {
+      "lines": {
+        "covered": 60,
+        "total": 60
+      },
+      "branches": {
+        "covered": 7,
+        "total": 7
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/ResumePdfPrimitives.tsx": {
+      "lines": {
+        "covered": 63,
+        "total": 63
+      },
+      "branches": {
+        "covered": 11,
+        "total": 11
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/ResumePdfSections.tsx": {
+      "lines": {
+        "covered": 146,
+        "total": 146
+      },
+      "branches": {
+        "covered": 23,
+        "total": 23
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/ResumePdfViewer.tsx": {
+      "lines": {
+        "covered": 14,
+        "total": 14
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/ViewerSpecFixture.tsx": {
+      "lines": {
+        "covered": 68,
+        "total": 68
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/pagedLayout.ts": {
+      "lines": {
+        "covered": 90,
+        "total": 90
+      },
+      "branches": {
+        "covered": 15,
+        "total": 19
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/pagination.ts": {
+      "lines": {
+        "covered": 55,
+        "total": 56
+      },
+      "branches": {
+        "covered": 29,
+        "total": 32
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/specFixtures.ts": {
+      "lines": {
+        "covered": 11,
+        "total": 11
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "packages/ui/components/ResumePdfViewer/types.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 2
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "packages/ui/components/SkipLink.tsx": {
+      "lines": {
+        "covered": 34,
+        "total": 34
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "packages/ui/components/StatusChip.tsx": {
+      "lines": {
+        "covered": 5,
+        "total": 5
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "packages/ui/components/ThemeModeToggle.tsx": {
+      "lines": {
+        "covered": 39,
+        "total": 39
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "packages/ui/components/ToggleChip.tsx": {
+      "lines": {
+        "covered": 14,
+        "total": 14
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "packages/ui/components/printPage.ts": {
+      "lines": {
+        "covered": 40,
+        "total": 40
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "packages/ui/pdf/schema.ts": {
+      "lines": {
+        "covered": 68,
+        "total": 68
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "scripts/check-script-triggers.mjs": {
+      "lines": {
+        "covered": 187,
+        "total": 193
+      }
+    },
+    "scripts/check-workspace-install.mjs": {
+      "lines": {
+        "covered": 123,
+        "total": 123
+      }
+    },
+    "scripts/export-portfolio-snapshot.mjs": {
+      "lines": {
+        "covered": 57,
+        "total": 172
+      }
+    },
+    "scripts/i18n/access-paths.mjs": {
+      "lines": {
+        "covered": 81,
+        "total": 86
+      }
+    },
+    "scripts/i18n/check-translation-usage.mjs": {
+      "lines": {
+        "covered": 79,
+        "total": 90
+      }
+    },
+    "scripts/i18n/dictionary-leaves.mjs": {
+      "lines": {
+        "covered": 73,
+        "total": 74
+      }
+    },
+    "scripts/i18n/dictionary-resolve.mjs": {
+      "lines": {
+        "covered": 209,
+        "total": 209
+      }
+    },
+    "scripts/i18n/usage-bindings.mjs": {
+      "lines": {
+        "covered": 127,
+        "total": 133
+      }
+    },
+    "scripts/i18n/usage-walk.mjs": {
+      "lines": {
+        "covered": 115,
+        "total": 124
+      }
+    },
+    "scripts/job-tracker-api-source.mjs": {
+      "lines": {
+        "covered": 41,
+        "total": 41
+      }
+    },
+    "scripts/mutation-targets.mjs": {
+      "lines": {
+        "covered": 178,
+        "total": 183
+      }
+    },
+    "scripts/pre-push/pre-push-check.mjs": {
+      "lines": {
+        "covered": 107,
+        "total": 175
+      }
+    },
+    "scripts/pre-push/pre-push-file-checks.mjs": {
+      "lines": {
+        "covered": 124,
+        "total": 126
+      }
+    },
+    "scripts/pre-push/pre-push-gates.mjs": {
+      "lines": {
+        "covered": 178,
+        "total": 178
+      }
+    },
+    "scripts/run-stryker.mjs": {
+      "lines": {
+        "covered": 25,
+        "total": 44
+      }
+    },
+    "scripts/tree-rules/_root.mjs": {
+      "lines": {
+        "covered": 53,
+        "total": 53
+      }
+    },
+    "scripts/tree-rules/almost-apply.mjs": {
+      "lines": {
+        "covered": 39,
+        "total": 39
+      }
+    },
+    "scripts/tree-rules/i18n.mjs": {
+      "lines": {
+        "covered": 6,
+        "total": 6
+      }
+    },
+    "scripts/tree-rules/job-tracker.mjs": {
+      "lines": {
+        "covered": 48,
+        "total": 48
+      }
+    },
+    "scripts/tree-rules/professional-portfolio.mjs": {
+      "lines": {
+        "covered": 42,
+        "total": 42
+      }
+    },
+    "scripts/tree-rules/ui.mjs": {
+      "lines": {
+        "covered": 6,
+        "total": 6
+      }
+    }
+  }
+}

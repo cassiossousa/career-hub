@@ -1,7 +1,7 @@
 ---
 hill: a11y-e2e
 area: e2e/visual specs, both apps
-last-measured: 2026-12-02 @ baseline-2026-12-02
+last-measured: 2026-12-11 @ 7e0f793
 ---
 
 # Accessibility, keyboard & UI resilience
@@ -67,3 +67,4 @@ install chromium` once per machine. Docker required for linux baselines,
 | Date       | HEAD    | Metric before→after         | Change                                                                                                                                                                                | Outcome                                                                                |
 | ---------- | ------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | 2026-12-02 | 2b1f445 | playwright 25 pass / 5 fail | a11y heading-level test hit 30s timeout (flake under parallel load); smoke projects-nav fail; 3 visual baseline mismatches (work-experience/home, content drift since baseline regen) | attempt-failed: visual baselines need regen ritual; a11y timeout needs retry/isolation |
+| 2026-12-11 | 7e0f793 | playwright 43 pass / 0 fail (portfolio 31 + job-tracker 12) | adopted WCAG 2.5.1/2.5.7 gesture-alternative rule into ui-ux-guidelines §9 (item 11); audited all drag impls - EntryReorder has keyboard reorder, ApplicationBoard drag has status-select alternative, no violations; prior baseline/flake fails now green | improved: attempt-failed -> passing |

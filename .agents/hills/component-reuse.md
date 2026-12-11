@@ -1,7 +1,7 @@
 ---
 hill: component-reuse
 area: repo-wide shared UI primitives (packages/ui + all apps)
-last-measured: dd50adc @ 2026-12-09
+last-measured: 7e0f793 @ 2026-12-11
 ---
 
 # Component reuse / net-negative LOC
@@ -74,3 +74,4 @@ Local. No browsers, Docker, or sibling repo needed.
 | ---------- | ------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
 | 2026-12-09 | (base)  | 77,802 LOC / 19 ui-component import sites               | baseline recorded for reuse epic                                                                                                                                                     | measured       |
 | 2026-12-09 | dd50adc | 77,802 → 77,792 LOC / 19 → 35 ui-component import sites | 11 reuse chunks landed (feedback primitives, StatusChip, apiFetch factory, DeleteRowButton, EnumSelectField delegation, single-page driver factory, e2e browser mock, getJsonOrNull) | hill improving |
+| 2026-12-11 | 7e0f793 | 77,792 → 77,087 LOC / 35 → 56 ui-component import sites | re-measured; merged twin walkMjs/walkSpecs walkers in scripts/gate-inventory.mjs into one walkFiles (−9 LOC, output verified identical); remaining delta from parallel reuse-epic chunks | improved |

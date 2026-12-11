@@ -1,7 +1,7 @@
 ---
 area: portfolio-app
 paths: apps/professional-portfolio/
-last-reviewed: 3ccbe7a63c705cf96c88f0ca0d5e0640959ce234
+last-reviewed: ed5ca2770f9d1236172514f621aaa193154f3cff
 ---
 
 # apps/professional-portfolio
@@ -12,9 +12,9 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 
 ## Layout & boundaries
 
-- `src/app/` - theme, `routePaths` constants, wiring. `src/app/storage.ts` is the ONLY Web Storage module (raw access throws when storage disabled).
+- `src/app/` - wiring. `src/app/storage.ts` is the ONLY Web Storage module (raw access throws when storage disabled). Committed in major refactor: `src/app/theme.ts` deleted (theme moved to app-level in `App.tsx`), `src/app/routePaths.ts` deleted (routes now inline in components).
 - `src/features/<domain>/` - `home`, `projects`, `resume`, `work-experience`. Feature isolation is enforced twice: `check-architecture` (dependency-cruiser) AND `src/architecture.spec.ts` (no sibling-feature imports; `src/components/` can't import features/services).
-- `src/services/`, `src/i18n/` (Provider mounts `TranslationProvider` with a module-level config from `@career-hub/i18n`; `dictionaries.spec.ts` uses its `/testkit` `describeLocaleContract` - see `i18n-package.md`), `src/types/`, `src/test/` - shared infrastructure.
+- `src/services/`, `src/i18n/` (Provider mounts `TranslationProvider` with a module-level config from `@career-hub/i18n`; `dictionaries.spec.ts` uses its `/testkit` `describeLocaleContract` - see `i18n-package.md`), `src/types/`, `src/test/` - shared infrastructure. Committed in major refactor: i18n structure changed to match job-tracker (dictionaries in `locales/en.ts` and `locales/pt-BR.ts` with nested message objects).
 - Content comes from job-tracker-api: `GET /api/portfolio/site` (per-locale documents, camelCased, `projects` excluded - GitHub owns projects) + `GET /api/github/projects`. `src/data/portfolio.snapshot.<locale>.json` (one per locale, each `{locale, generatedAt, document, projects}`) is the committed fallback - regenerate with `npm run check-export-snapshot` (env `API_URL`; `--check` diffs content ignoring `generatedAt`). The export script also guards against mojibake (`assertCleanUnicode` rejects UTF-8-as-cp1252 lead-byte pairs and U+FFFD before writing). The old MDX pipeline (`content/`, `services/content.ts`, `services/github.ts`, `services/projects/*`, `services/work-experience/*`, `services/portfolio/languages.*`) is DELETED. Committed in `e42baae`: snapshots regenerated after README frontmatter fix (invalid YAML had silently disabled frontmatter parsing for the GitHub projects feed; the career-hub card changed from TailwindCSS to Material UI and the repo title is now `career-hub`).
 - `src/services/portfolio/siteData.ts` is a `useSyncExternalStore` store: the snapshot is the SYNCHRONOUS baseline - `status` is only `'loading' | 'ready'` (no `'error'`; content is never unavailable), `getSnapshot` must return a stable per-locale reference (memoized `snapshotStates`). State carries `source` (`'api'|'snapshot'|'mixed'`) and `asOf` (`generatedAt` when any snapshot section serves, `null` when fully API). `document` is NON-NULLABLE `SiteDocument` - `resolveDocument` falls back to a committed `EMPTY_SITE_DOCUMENT` shape, so "content unavailable" is not a reachable state (the `errors.contentUnavailable` i18n key and `ContentUnavailable` component were deleted for this reason). `siteMappers.ts` maps `SiteDocument.experience` → roles for `WorkExperience`/`Resume`.
 - `main.tsx` `AppFooter` reads `asOf` and passes it to `components/Footer` (`contentUpdatedAt` prop → "Content last updated {date}" via `footer.contentUpdated` i18n key, `Intl.DateTimeFormat(locale, {dateStyle:'long'})`, hidden in print) - components can't import services, so the prop is drilled from the entry.

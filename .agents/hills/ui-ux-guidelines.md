@@ -1,7 +1,7 @@
 ---
 hill: ui-ux-guidelines
 area: .agents/skills/ui-ux-guidelines + all UI surfaces
-last-measured: 2026-12-02 @ baseline-2026-12-02
+last-measured: fe4cb06 @ 2026-12-11
 ---
 
 # UI/UX guidelines - improve the skill AND execute it
@@ -57,3 +57,4 @@ Local.
 | Date       | HEAD    | Metric before→after | Change                                         | Outcome  |
 | ---------- | ------- | ------------------- | ---------------------------------------------- | -------- |
 | 2026-12-02 | 2b1f445 | hill registered     | not executed this loop - deferred to next loop | deferred |
+| 2026-12-11 | fe4cb06 | +1 rule, 0 violations | added WCAG 2.5.1/2.5.7 gesture-alternative rule (SKILL.md §9 item 11, cited); executed it: audited all drag/gesture impls repo-wide - EntryReorder keyboard reorder OK, ApplicationBoard drag has status-select path, no violations; fitness grep sweep (outline:none/tabIndex/aria-hidden) clean - all hits are skip-link targets or decorative aria-hidden | climbed |

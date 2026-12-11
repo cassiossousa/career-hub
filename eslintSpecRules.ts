@@ -134,6 +134,32 @@ export const specRules = [
       'jest/no-focused-tests': 'error',
     },
   },
+  {
+    // Anti-test-theater gate (plugin >=0.0.6): error severity straight
+    // from recommended. e2e specs drive a real browser - Playwright
+    // locators/assertions are the behavior check there, so the Jest-
+    // shaped rules stay off. wxt/browser is almost-apply's real browser
+    // boundary, not an internal module.
+    files: ['**/*.spec.*', '**/*.test.*'],
+    ignores: ['apps/*/e2e/**', '**/.stryker-tmp/**'],
+    rules: {
+      '@cassioss/no-weak-assertions': 'error',
+      '@cassioss/no-internal-module-mocks': [
+        'error',
+        { allow: ['wxt/browser'] },
+      ],
+    },
+  },
+  {
+    // The plugin's recommended block still marks e2e specs 'error' - turn
+    // both rules fully off there rather than relying on the warn block's
+    // ignores, which only narrow that block.
+    files: ['apps/*/e2e/**/*.spec.*', 'apps/*/e2e/**/*.test.*'],
+    rules: {
+      '@cassioss/no-weak-assertions': 'off',
+      '@cassioss/no-internal-module-mocks': 'off',
+    },
+  },
 ];
 
 // Split in two: specSyntaxRules must stay AFTER the storage

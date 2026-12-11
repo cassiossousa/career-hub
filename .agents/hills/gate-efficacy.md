@@ -1,0 +1,71 @@
+---
+hill: gate-efficacy
+area: repo-wide gates (vendored dev-standards + repo-local scripts + hooks + consumed ESLint rules)
+last-measured: a2ba33a + study commits (2026-12-11)
+---
+
+# Hill: gate efficacy
+
+Every enforcement surface does what the docs claim: wired into a reachable
+tier, carrying falsification coverage, and documented. The metric is the
+count of inventory rows that violate that contract.
+
+## Baseline (2026-12-11 study)
+
+Measured by `node scripts/gate-inventory.mjs` plus manual adjudication of
+each non-`ok` row (helpers, exempt-by-category manual tools, and data
+modules are not gates). Full evidence: `docs/tooling-effectiveness.md` §14.
+
+- Inventory rows: ~95 script files across `scripts/`, `orchestrators/`,
+  `apps/*/scripts/`; dev-standards `gates/` mirrors the same set upstream.
+- Wired gates missing falsification specs found and fixed this loop:
+  `check-visual-baseline-drift` (CI PR gate), `sync-slot-rules` (pre-push
+  contract gate). `sync-api-contract --check` gained `--app-root` but its
+  spec still needs the openapi-typescript codegen - deferred.
+- Residual NO-SPEC rows are all adjudicated non-gates: `tree-rules/*`
+  data modules (covered via `check-tree`), exempt-by-category manual
+  tools (`run-runtime-audit`, `update-visual-baselines`, `run-memlab-check`),
+  and shared libs/helpers.
+- Unenforced-by-design doc rules (no mechanical gate exists): prop-drilling
+  >6 props, single-use helpers, new-gate spec existence.
+
+## Fitness command
+
+```sh
+node scripts/gate-inventory.mjs
+```
+
+Regenerates the full inventory table (file, script name, spec coverage,
+wiring surface, verdict). Deterministic: filesystem + config reads only.
+
+## Target
+
+Every row that is a real gate (not a helper/lib/data module/exempt manual
+tool) reaches verdict `ok`: wired AND spec-covered AND documented. Each
+loop should drive `NO-SPEC`-on-a-real-gate and `orphan`-on-a-real-gate
+counts to zero and keep them there; `spec-unwired` rows are reviewed for
+helper-vs-gate misclassification.
+
+## Integrity rules
+
+- **Never weaken a gate to make the inventory green.** Adding a spec must
+  exercise real detection (pass case + falsification case); exempting a
+  file requires the AGENTS.md exempt-by-category criteria, not convenience.
+- **The reporter is not a gate.** `gate-inventory.mjs` exits 0 always;
+  do not wire it into verify suites as a pass/fail check.
+- **Vendored files stay canonical.** Spec/wiring fixes for vendored gates
+  land in dev-standards first, then submodule bump + `standards:sync`.
+- **Fixture flags are the sanctioned testability path.** `--root`,
+  `--app-root`, `--api-repo`, `--from` exist so gates can be falsified
+  without touching the real tree; prefer extending them over mocking.
+
+## Environment
+
+`local` - filesystem + git-config reads only; no network, browsers, or
+sibling repos required for the inventory itself.
+
+## Loop log
+
+| date       | HEAD SHA | metric before→after                          | change                                                        | outcome  |
+| ---------- | -------- | -------------------------------------------- | ------------------------------------------------------------- | -------- |
+| 2026-12-11 | a2ba33a  | 2 real gates NO-SPEC → 0                     | visual-baseline-drift + sync-slot-rules specs; --app-root flags | improved |

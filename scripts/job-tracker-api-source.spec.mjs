@@ -24,6 +24,7 @@ test('parseContractSyncArgs defaults to a write sync', () => {
     check: false,
     from: null,
     apiRepo: null,
+    appRoot: null,
   });
 });
 
@@ -36,7 +37,23 @@ test('parseContractSyncArgs reads --check, --from, and --api-repo', () => {
       '--api-repo',
       REPO_ROOT_ARG,
     ]),
-    { check: true, from: 'spec.json', apiRepo: REPO_ROOT_ARG },
+    {
+      check: true,
+      from: 'spec.json',
+      apiRepo: REPO_ROOT_ARG,
+      appRoot: null,
+    },
+  );
+});
+
+test('parseContractSyncArgs reads --app-root in both flag forms', () => {
+  assert.equal(
+    parseContractSyncArgs(['--app-root', 'fixture']).appRoot,
+    'fixture',
+  );
+  assert.equal(
+    parseContractSyncArgs(['--app-root=fixture']).appRoot,
+    'fixture',
   );
 });
 
@@ -72,7 +89,13 @@ test('appRoots resolves app and monorepo roots from a scripts/ module', () => {
     new URL('../apps/job-tracker/scripts/x.mjs', import.meta.url).href,
   );
   assert.ok(posix(appRoot).endsWith('apps/job-tracker'));
-  assert.ok(posix(repoRoot).endsWith('career-hub'));
+  // repoRoot is the monorepo root - two levels above the app dir. Assert the
+  // structural relationship, not the checkout's directory name (worktrees
+  // may be named anything).
+  assert.equal(
+    posix(repoRoot),
+    posix(appRoot).slice(0, -'/apps/job-tracker'.length),
+  );
 });
 
 test('defaultApiRepoSource points at the sibling job-tracker-api checkout', () => {

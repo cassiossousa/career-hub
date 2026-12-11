@@ -149,6 +149,10 @@
       "to": "scripts/gate-config.mjs"
     },
     {
+      "from": "gates/git-env.mjs",
+      "to": "scripts/git-env.mjs"
+    },
+    {
       "from": "gates/check-data-literals.mjs",
       "to": "scripts/check-data-literals.mjs"
     },

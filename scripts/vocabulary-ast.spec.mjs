@@ -1,5 +1,5 @@
-// Tests for scripts/vocabAst.mjs - run with
-// `node --test scripts/vocabAst.spec.mjs`.
+// Tests for scripts/vocabulary-ast.mjs - run with
+// `node --test scripts/vocabulary-ast.spec.mjs`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import ts from 'typescript';

@@ -50,6 +50,7 @@
     "check-prettier": "prettier --check .",
     "check-production-dependencies": "npm audit --omit=dev --audit-level=high",
     "check-react-bundle-size": "node apps/professional-portfolio/scripts/check-react-bundle-size.mjs",
+    "check-regression-guards": "node scripts/check-regression-guards.mjs",
     "confirm-allowlist": "node scripts/confirm-allowlist.mjs",
     "check-script-orchestration": "node scripts/check-script-orchestration.mjs",
     "check-script-triggers": "node scripts/check-script-triggers.mjs",

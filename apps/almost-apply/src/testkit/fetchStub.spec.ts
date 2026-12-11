@@ -1,3 +1,4 @@
+// @regression-guard: installFetchStub routes registered URLs and rejects unstubbed fetches
 import { installFetchStub, jsonResponse } from './fetchStub';
 
 const fetchStub = installFetchStub();

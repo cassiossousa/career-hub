@@ -45,13 +45,17 @@ function activeFor(opts: {
   });
 }
 
+function emailFillFixture(): { field: DomField; active: ActiveFill } {
+  return {
+    field: textField('E-mail'),
+    active: activeFor({ slots: { email: 'a@b.c' } }),
+  };
+}
+
 describe('fillFields', () => {
   it('fills a field whose label matches a canonical slot', async () => {
-    const field = textField('E-mail');
-    const { filled, missed } = await runFill(
-      field,
-      activeFor({ slots: { email: 'a@b.c' } }),
-    );
+    const { field, active } = emailFillFixture();
+    const { filled, missed } = await runFill(field, active);
     expect((field.element as HTMLInputElement).value).toBe('a@b.c');
     expect(filled).toEqual([{ key: 'E-mail', label: 'E-mail' }]);
     expect(missed).toEqual([]);
@@ -138,15 +142,13 @@ describe('fillFields', () => {
     expect(missed[0]?.reason).toBe('no fill authorization');
   });
 
-  it('reports fill error when the DOM write fails', async () => {
-    const field = textField('E-mail');
+  it('reports fill error when event dispatch fails after the value write', async () => {
+    const { field, active } = emailFillFixture();
     jest.spyOn(field.element, 'dispatchEvent').mockImplementation(() => {
       throw new Error('dom write failed');
     });
-    const { missed } = await runFill(
-      field,
-      activeFor({ slots: { email: 'a@b.c' } }),
-    );
+    const { missed } = await runFill(field, active);
+    expect((field.element as HTMLInputElement).value).toBe('a@b.c');
     expect(missed).toEqual([
       { key: 'E-mail', label: 'E-mail', reason: 'fill error' },
     ]);

@@ -46,7 +46,6 @@ describe('FollowUpText', () => {
   it('renders nothing when the application has no follow-up date', () => {
     const { container } = renderFollowUp(baseApplication);
     expect(container).toBeEmptyDOMElement();
-    expect(container.innerHTML).toBe('');
   });
 
   it('renders the follow-up label with a future date', () => {

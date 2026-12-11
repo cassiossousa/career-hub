@@ -46,8 +46,6 @@ import {
 } from './client';
 import { DEFAULT_API_BASE_URL, getSettings, saveSettings } from './settings';
 
-const SETTINGS_KEY = 'almostApply.settings';
-const ACTIVE_FILL_KEY = 'almostApply.activeFill';
 const FIXED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
 const API_BASE = 'https://api.example.com';
 
@@ -87,7 +85,6 @@ describe('settings storage', () => {
   it('round-trips saved settings', async () => {
     await saveSettings(settings);
     await expect(getSettings()).resolves.toEqual(settings);
-    expect(mockStorage.get(SETTINGS_KEY)).toEqual(settings);
   });
 });
 
@@ -96,7 +93,6 @@ describe('active fill storage', () => {
     await expect(getActiveFill()).resolves.toBeNull();
     await setActiveFill(fill);
     await expect(getActiveFill()).resolves.toEqual(fill);
-    expect(mockStorage.get(ACTIVE_FILL_KEY)).toEqual(fill);
   });
 
   it('clearActiveFill removes the stored fill', async () => {

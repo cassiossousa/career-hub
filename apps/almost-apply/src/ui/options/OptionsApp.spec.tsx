@@ -1,8 +1,7 @@
 /** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
 
 import { act } from 'react';
-import { SETTINGS_KEY } from '../../api/settings';
-import { mockBrowserState } from '../../testkit/browser.mock';
+import { getSettings, saveSettings } from '../../api/settings';
 import { installFetchStub } from '../../testkit/fetchStub';
 import {
   buttonByText,
@@ -15,8 +14,8 @@ import { App } from './OptionsApp';
 installUiSpecBrowserLifecycle();
 const fetchStub = installFetchStub();
 
-function seedSettings(apiBaseUrl: string, apiKey: string): void {
-  mockBrowserState.ui.local.set(SETTINGS_KEY, { apiBaseUrl, apiKey });
+async function seedSettings(apiBaseUrl: string, apiKey: string): Promise<void> {
+  await saveSettings({ apiBaseUrl, apiKey });
 }
 
 async function flushAsync(): Promise<void> {
@@ -33,7 +32,7 @@ afterEach(() => {
 
 describe('OptionsApp', () => {
   it('loads saved settings into the fields', async () => {
-    seedSettings('https://saved.example.com', 'jt_saved');
+    await seedSettings('https://saved.example.com', 'jt_saved');
     const { container, unmount } = await renderAndFlush(<App />);
     const inputs = [...container.querySelectorAll('input')];
     expect(inputs[0]?.value).toBe('https://saved.example.com');
@@ -42,7 +41,7 @@ describe('OptionsApp', () => {
   });
 
   it('saves the field values to extension storage', async () => {
-    seedSettings('', '');
+    await seedSettings('', '');
     const { container, unmount } = await renderAndFlush(<App />);
     const inputs = [...container.querySelectorAll('input')];
     await act(async () => {
@@ -57,7 +56,7 @@ describe('OptionsApp', () => {
       await Promise.resolve();
     });
     await flushAsync();
-    expect(mockBrowserState.ui.local.get(SETTINGS_KEY)).toEqual({
+    await expect(getSettings()).resolves.toEqual({
       apiBaseUrl: 'https://new.example.com',
       apiKey: 'jt_new',
     });
@@ -66,7 +65,7 @@ describe('OptionsApp', () => {
   });
 
   it('reports the connection result after testing', async () => {
-    seedSettings('https://x', 'k');
+    await seedSettings('https://x', 'k');
     fetchStub.respond('apply-runs', { runs: [], total: 0 });
     const { container, unmount } = await renderAndFlush(<App />);
     await act(async () => {

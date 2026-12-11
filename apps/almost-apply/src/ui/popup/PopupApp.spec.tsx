@@ -1,7 +1,7 @@
 /** @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom */
 
 import { act } from 'react';
-import { SETTINGS_KEY } from '../../api/settings';
+import { saveSettings } from '../../api/settings';
 import { mockBrowserState } from '../../testkit/browser.mock';
 import {
   buttonByText,
@@ -13,11 +13,8 @@ import { App } from './PopupApp';
 
 installUiSpecBrowserLifecycle();
 
-function seedSettings(apiKey: string): void {
-  mockBrowserState.ui.local.set(SETTINGS_KEY, {
-    apiBaseUrl: 'https://x',
-    apiKey,
-  });
+async function seedSettings(apiKey: string): Promise<void> {
+  await saveSettings({ apiBaseUrl: 'https://x', apiKey });
 }
 
 function stubListRuns(runs: unknown, error?: Error): void {
@@ -41,7 +38,7 @@ describe('PopupApp', () => {
   });
 
   it('lists interesting runs and filters out submitted ones', async () => {
-    seedSettings('k');
+    await seedSettings('k');
     stubListRuns([
       makeApplyRun({ id: 1 }),
       makeApplyRun({ id: 2, status: 'submitted' }),
@@ -53,7 +50,7 @@ describe('PopupApp', () => {
   });
 
   it('shows the error state when listing runs fails', async () => {
-    seedSettings('k');
+    await seedSettings('k');
     stubListRuns([], new Error('list exploded'));
     const { container, unmount } = await renderAndFlush(<App />);
     expect(container.textContent).toContain('list exploded');
@@ -61,7 +58,7 @@ describe('PopupApp', () => {
   });
 
   it('claim action sends aa:claim and closes the popup', async () => {
-    seedSettings('k');
+    await seedSettings('k');
     const sent: Array<Record<string, unknown>> = [];
     mockBrowserState.ui.sendMessageHandler = (message) => {
       sent.push(message);

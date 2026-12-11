@@ -2,13 +2,11 @@ import type { Application, ApplicationStatus } from './types/application';
 
 /**
  * Days without a status change before an in-flight application is "stale".
- * @public - exported for specs/e2e; used internally.
  */
 export const STALE_APPLICATION_THRESHOLD_DAYS = 21;
 
 /**
  * Days without a status change before an in-flight application shows a "quiet" hint.
- * @public - exported for specs/e2e; used internally.
  */
 export const QUIET_APPLICATION_THRESHOLD_DAYS = 14;
 

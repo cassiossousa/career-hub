@@ -3,7 +3,7 @@
  * label resolution, kind classification, and extractFields.
  */
 
-/** @public - exported for specs; consumed via the FieldKind type. */
+/** The closed set of DOM field kinds extractFields can classify. */
 export const DOM_FIELD_KINDS = [
   'text',
   'textarea',

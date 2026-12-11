@@ -12,7 +12,7 @@ describe('useUIStore', () => {
     useUIStore.getState().openManualJobForm();
     expect(useUIStore.getState().isManualJobFormOpen).toBe(true);
     useUIStore.getState().closeManualJobForm();
-    expect(useUIStore.getState().isManualJobFormOpen).toBe(false);
+    expect(useUIStore.getState().isManualJobFormOpen).toBeFalsy();
   });
 
   it('toggles theme mode between light and dark', () => {

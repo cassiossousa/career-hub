@@ -16,15 +16,20 @@ function fieldOf(element: HTMLElement, label = ''): DomField {
   return { element, kind: 'text', label, key: '' };
 }
 
+function recordInputChangeEvents(input: HTMLInputElement): string[] {
+  const seen: string[] = [];
+  input.addEventListener('input', () => seen.push('input'));
+  input.addEventListener('change', () => seen.push('change'));
+  return seen;
+}
+
 installDomSpecLifecycle();
 
 describe('fillField - text-like inputs', () => {
   it('sets a text input via the native setter and fires input+change', async () => {
     const input = document.createElement('input');
     document.body.appendChild(input);
-    const seen: string[] = [];
-    input.addEventListener('input', () => seen.push('input'));
-    input.addEventListener('change', () => seen.push('change'));
+    const seen = recordInputChangeEvents(input);
 
     expect(await fill(fieldOf(input), 'hello')).toBe('filled');
     expect(input.value).toBe('hello');
@@ -34,9 +39,11 @@ describe('fillField - text-like inputs', () => {
   it('returns filled without rewriting when the value already matches', async () => {
     const input = document.createElement('input');
     input.value = 'same';
-    const spy = jest.spyOn(input, 'dispatchEvent');
+    const seen = recordInputChangeEvents(input);
+
     expect(await fill(fieldOf(input), 'same')).toBe('filled');
-    expect(spy).not.toHaveBeenCalled();
+    expect(input.value).toBe('same');
+    expect(seen).toEqual([]);
   });
 });
 

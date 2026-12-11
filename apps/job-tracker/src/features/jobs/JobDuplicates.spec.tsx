@@ -13,7 +13,7 @@ describe('JobDuplicates', () => {
     await new Promise((resolve) => {
       setTimeout(resolve, 50);
     });
-    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(0);
+    expect(container.querySelector('.MuiCard-root')).toBeNull();
   });
 
   it('lists duplicate clusters with resolved job labels', async () => {

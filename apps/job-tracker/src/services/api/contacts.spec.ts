@@ -78,7 +78,7 @@ describe('contacts api', () => {
     result.current.detach.mutate(2);
     await waitForQuerySuccess(() => !result.current.detach.isPending);
     await waitFor(() => {
-      expect(result.current.linked.data).toHaveLength(0);
+      expect(result.current.linked.data).toEqual([]);
     });
   });
 

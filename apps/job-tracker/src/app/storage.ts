@@ -34,7 +34,7 @@ export function storageSetJson(key: string, value: unknown) {
   storageSetItem(key, JSON.stringify(value));
 }
 
-/** @public - exported for specs (storage.ts is the sole Web Storage module). */
+/** Deletes a storage key; no-ops when storage is unavailable. */
 export function storageRemoveItem(key: string) {
   ignoreStorageError(() => {
     localStorage.removeItem(key);

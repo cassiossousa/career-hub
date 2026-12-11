@@ -45,9 +45,12 @@ describe('getBoundaryOverrides', () => {
     await expect(getBoundaryOverrides()).resolves.toEqual({});
   });
 
-  it('ignores malformed stored values', async () => {
+  it('ignores a malformed string stored value', async () => {
     mockStorage.set(BOUNDARIES_KEY, 'garbage');
     await expect(getBoundaryOverrides()).resolves.toEqual({});
+  });
+
+  it('ignores malformed stored object values', async () => {
     mockStorage.set(BOUNDARIES_KEY, { solides: 'nope', greenhouse: 42 });
     await expect(getBoundaryOverrides()).resolves.toEqual({});
   });

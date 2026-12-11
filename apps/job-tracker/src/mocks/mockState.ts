@@ -118,7 +118,7 @@ function buildDb(): MockDb {
 
 export const mockDb: MockDb = buildDb();
 
-/** @public - exported for specs/e2e; used internally. */
+/** Rebuilds the in-memory mock DB from the seed fixtures. */
 export function resetMockData() {
   Object.assign(mockDb, buildDb());
 }

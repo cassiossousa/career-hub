@@ -6,7 +6,7 @@ export const routePaths = {
   resume: '/resume',
 } as const;
 
-/** @public - exported for specs/e2e; used internally. */
+/** Unauthenticated route paths - e2e iterates this list for coverage. */
 export const publicRoutePaths = [
   routePaths.home,
   routePaths.workExperience,

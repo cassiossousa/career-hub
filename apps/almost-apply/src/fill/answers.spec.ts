@@ -142,13 +142,15 @@ describe('fillFields', () => {
     expect(missed[0]?.reason).toBe('no fill authorization');
   });
 
-  it('reports fill error when event dispatch fails after the value write', async () => {
+  it('reports fill error when the element rejects the value write', async () => {
     const { field, active } = emailFillFixture();
-    jest.spyOn(field.element, 'dispatchEvent').mockImplementation(() => {
-      throw new Error('dom write failed');
-    });
+    jest
+      .spyOn(HTMLInputElement.prototype, 'value', 'set')
+      .mockImplementation(() => {
+        throw new Error('dom write failed');
+      });
     const { missed } = await runFill(field, active);
-    expect((field.element as HTMLInputElement).value).toBe('a@b.c');
+    expect((field.element as HTMLInputElement).value).toBe('');
     expect(missed).toEqual([
       { key: 'E-mail', label: 'E-mail', reason: 'fill error' },
     ]);

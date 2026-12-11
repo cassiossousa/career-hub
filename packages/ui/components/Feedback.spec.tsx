@@ -85,7 +85,7 @@ describe('ErrorState', () => {
     expect(screen.getAllByText('Boom')).toHaveLength(1);
 
     rerender(<ErrorState message="Boom" detail="Boom" />);
-    expect(screen.getAllByText('Boom')).toHaveLength(1);
+    expect(screen.queryAllByText('Boom')).toHaveLength(1);
   });
 });
 

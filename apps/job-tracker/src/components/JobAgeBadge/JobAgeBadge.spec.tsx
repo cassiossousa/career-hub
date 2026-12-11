@@ -16,24 +16,28 @@ describe('JobAgeBadge', () => {
       <JobAgeBadge job={jobWithPostedAt(null)} />,
     );
     expect(container).toBeEmptyDOMElement();
+    expect(container.innerHTML).toBe('');
   });
 
   it('shows Today for a job posted today', () => {
     renderWithProviders(
       <JobAgeBadge job={jobWithPostedAt(new Date().toISOString())} />,
     );
-    expect(screen.getByText('Today')).toBeInTheDocument();
+    const chip = screen.getByText('Today').closest('.MuiChip-root');
+    expect(chip).toHaveClass('MuiChip-colorSuccess');
   });
 
   it('shows days ago for recent jobs', () => {
     const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString();
     renderWithProviders(<JobAgeBadge job={jobWithPostedAt(threeDaysAgo)} />);
-    expect(screen.getByText('3d ago')).toBeInTheDocument();
+    const chip = screen.getByText('3d ago').closest('.MuiChip-root');
+    expect(chip).toHaveClass('MuiChip-colorSuccess');
   });
 
   it('shows weeks ago for jobs older than a week', () => {
     const twentyDaysAgo = new Date(Date.now() - 20 * 86400000).toISOString();
     renderWithProviders(<JobAgeBadge job={jobWithPostedAt(twentyDaysAgo)} />);
-    expect(screen.getByText('2w ago')).toBeInTheDocument();
+    const chip = screen.getByText('2w ago').closest('.MuiChip-root');
+    expect(chip).toHaveClass('MuiChip-colorWarning');
   });
 });

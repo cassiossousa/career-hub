@@ -7,12 +7,39 @@
  */
 import type { ActiveFill } from '../api/activeFill';
 import { runBoundedFill } from '../boards/runBoundedFill';
-import { mockBrowserState } from './browserMock';
-import {
-  installCssEscape,
-  mockVisibleRects,
-  type SentReport,
-} from './specHelpers';
+import { mockBrowserState } from './browser.mock';
+import { installCssEscape, mockVisibleRects } from './specHelpers';
+
+export interface SentReport {
+  done?: boolean;
+  pageCount?: number;
+  blocker?: string;
+  filled?: Array<{ key: string; label: string }>;
+  missed?: Array<{ key: string; label: string; reason?: string }>;
+}
+
+export interface ReportMessage {
+  type: string;
+  runId: number;
+  report: SentReport;
+}
+
+export interface BrowserMock {
+  browser: {
+    runtime: {
+      sendMessage: jest.MockedFunction<
+        (message: ReportMessage) => Promise<void>
+      >;
+    };
+  };
+}
+
+/** Extracts the report payloads from a sendMessage mock's call list. */
+export function driverReports(
+  sendMessage: BrowserMock['browser']['runtime']['sendMessage'],
+): SentReport[] {
+  return sendMessage.mock.calls.map(([message]) => message.report);
+}
 
 export interface SentMessage {
   type: string;

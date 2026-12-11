@@ -3,11 +3,13 @@
 import type { ActiveFill } from '../api/activeFill';
 import {
   type BrowserMock,
-  defaultSpecFor,
   driverReports,
+  type ReportMessage,
+} from '../testkit/boundedFillE2e';
+import {
+  defaultSpecFor,
   installCssEscape,
   makeActiveFill,
-  type ReportMessage,
   resetDriverSpecDom,
   restoreDriverSpecDom,
   siteEntryFor,

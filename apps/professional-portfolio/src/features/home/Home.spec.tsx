@@ -1,12 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { TranslationProvider } from '../../i18n/Provider';
-import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
+import {
+  installSiteDataSpecLifecycle,
+  mockFetch,
+} from '../../test/siteDataFixture';
 import { Home } from './Home';
 
-jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
+installSiteDataSpecLifecycle();
 
 describe('Home', () => {
-  it('renders the hero content from the site document', () => {
+  it('renders the hero content from the site document', async () => {
+    mockFetch();
     render(
       <TranslationProvider>
         <Home />
@@ -14,8 +18,11 @@ describe('Home', () => {
     );
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Fixture Person' }),
-    ).toBeInTheDocument();
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Fixture Person',
+      }),
+    ).toHaveTextContent('Fixture Person');
     expect(
       screen.getByRole('heading', { level: 2, name: 'Fixture Headline' }),
     ).toBeInTheDocument();

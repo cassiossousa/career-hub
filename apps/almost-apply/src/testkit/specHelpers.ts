@@ -1,4 +1,6 @@
-/** Shared jsdom setup for the fill-engine specs. */
+/** Shared jsdom setup for the fill-engine specs. The sendMessage/report
+ * contract (SentReport, ReportMessage, BrowserMock, driverReports) lives in
+ * ./boundedFillE2e with the harness that consumes it. */
 
 import { act, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -14,30 +16,7 @@ import {
   type SiteEntry,
   type SubmitBoundarySpec,
 } from '../boards/siteRegistry';
-
-export interface SentReport {
-  done?: boolean;
-  pageCount?: number;
-  blocker?: string;
-  filled?: Array<{ key: string; label: string }>;
-  missed?: Array<{ key: string; label: string; reason?: string }>;
-}
-
-export interface ReportMessage {
-  type: string;
-  runId: number;
-  report: SentReport;
-}
-
-export interface BrowserMock {
-  browser: {
-    runtime: {
-      sendMessage: jest.MockedFunction<
-        (message: ReportMessage) => Promise<void>
-      >;
-    };
-  };
-}
+import { mockBrowserState } from './browser.mock';
 
 export type FormField = ApplyRun['formFields'][number];
 export type ProposedAnswer = ApplyRun['proposedAnswers'][string];
@@ -130,12 +109,6 @@ export function testGrant(
   return { permit: issueFillPermit('spec'), spec };
 }
 
-export function driverReports(
-  sendMessage: BrowserMock['browser']['runtime']['sendMessage'],
-): SentReport[] {
-  return sendMessage.mock.calls.map(([message]) => message.report);
-}
-
 /** Per-test DOM reset shared by driver specs (fake timers included). */
 export function resetDriverSpecDom(path: string): void {
   jest.useFakeTimers();
@@ -158,6 +131,22 @@ export function installDomSpecLifecycle(): void {
   beforeEach(() => {
     mockVisibleRects();
     document.body.innerHTML = '';
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+}
+
+/** Per-test reset for the wxt/browser fake's UI mode: clears the storage
+ * Maps, the sendMessage handler, and the permissions result without
+ * requiring the bounded-fill harness. */
+export function installUiSpecBrowserLifecycle(): void {
+  beforeEach(() => {
+    mockBrowserState.ui.local.clear();
+    mockBrowserState.ui.session.clear();
+    mockBrowserState.ui.sendMessageHandler = null;
+    mockBrowserState.ui.permissionsResult = true;
+    jest.clearAllMocks();
   });
   afterEach(() => {
     jest.restoreAllMocks();

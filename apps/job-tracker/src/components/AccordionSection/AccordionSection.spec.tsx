@@ -17,6 +17,10 @@ describe('AccordionSection', () => {
     expect(screen.getByText(BODY_TEXT)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Collapse' }));
     expect(screen.queryByText(BODY_TEXT)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Summary/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 
   it('expands a collapsed section from the summary', async () => {
@@ -28,7 +32,10 @@ describe('AccordionSection', () => {
     );
 
     expect(screen.queryByText(BODY_TEXT)).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Summary/ }));
+    const summary = screen.getByRole('button', { name: /Summary/ });
+    expect(summary).toHaveAttribute('aria-expanded', 'false');
+    await user.click(summary);
     expect(screen.getByText(BODY_TEXT)).toBeInTheDocument();
+    expect(summary).toHaveAttribute('aria-expanded', 'true');
   });
 });

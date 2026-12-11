@@ -2,6 +2,11 @@
 // jscpd:ignore-start - spec boilerplate (imports, jest.mock) must live in each spec file.
 import type { ActiveFill } from '../../api/activeFill';
 import {
+  type BrowserMock,
+  driverReports,
+  type ReportMessage,
+} from '../../testkit/boundedFillE2e';
+import {
   expectBlockedFillReport,
   expectDoneFillReport,
   expectFieldValue,
@@ -14,12 +19,9 @@ import {
   installGreenhouseLocationOptions,
 } from '../../testkit/greenhouseForm';
 import {
-  type BrowserMock,
   defaultSpecFor,
-  driverReports,
   installCssEscape,
   makeActiveFill,
-  type ReportMessage,
   resetDriverSpecDom,
   restoreDriverSpecDom,
   siteEntryFor,

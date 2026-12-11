@@ -54,7 +54,7 @@ describe('OverviewSaveRow', () => {
     render(<OverviewSaveRow {...baseProps} />, { wrapper: ProvidersWrapper });
 
     const button = screen.getByRole('button', { name: 'Save changes' });
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('disabled');
   });
 
   it('enables save when dirty and fires onSave', () => {
@@ -63,7 +63,7 @@ describe('OverviewSaveRow', () => {
     });
 
     const button = screen.getByRole('button', { name: 'Save changes' });
-    expect(button).toBeEnabled();
+    expect(button).not.toHaveAttribute('disabled');
     fireEvent.click(button);
     expect(baseProps.onSave).toHaveBeenCalledTimes(1);
   });
@@ -73,17 +73,21 @@ describe('OverviewSaveRow', () => {
       wrapper: ProvidersWrapper,
     });
 
-    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Save changes' }),
+    ).toHaveAttribute('disabled');
   });
 
   it('shows the saved confirmation only after a save', () => {
-    const { rerender } = render(<OverviewSaveRow {...baseProps} dirty />, {
-      wrapper: ProvidersWrapper,
-    });
+    const { container, rerender } = render(
+      <OverviewSaveRow {...baseProps} dirty />,
+      { wrapper: ProvidersWrapper },
+    );
     expect(screen.queryByText('Saved')).not.toBeInTheDocument();
 
     rerender(<OverviewSaveRow {...baseProps} dirty savedFlash />);
     expect(screen.getByText('Saved')).toBeInTheDocument();
+    expect(container.textContent).toContain('Saved');
   });
 });
 

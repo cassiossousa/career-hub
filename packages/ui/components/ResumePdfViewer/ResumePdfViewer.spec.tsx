@@ -92,7 +92,7 @@ describe('ResumePdfViewer', () => {
   });
 
   it('omits sections whose data is missing or empty', () => {
-    render(
+    const { container } = render(
       <ResumePdfViewer
         document={{
           schemaVersion: 1,
@@ -104,30 +104,27 @@ describe('ResumePdfViewer', () => {
       />,
     );
 
-    expect(
-      screen.getByRole('heading', { name: 'Bare Bones' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bare Bones' })).toBeVisible();
     expect(screen.queryByText('Summary')).not.toBeInTheDocument();
     expect(screen.queryByText('Experience')).not.toBeInTheDocument();
     expect(screen.queryByText('Projects')).not.toBeInTheDocument();
     expect(screen.queryByText('Education')).not.toBeInTheDocument();
     expect(screen.queryByText('Certifications')).not.toBeInTheDocument();
-    expect(screen.getByText('Languages')).toBeInTheDocument();
-    expect(screen.getByText('English')).toBeInTheDocument();
+    expect(container).toHaveTextContent('Languages');
+    expect(container).toHaveTextContent('English');
   });
 });
 
 describe('ResumePdfViewer - print and rendering', () => {
   it('renders no print button without a printLabel', () => {
-    render(
+    const { container } = render(
       <ResumePdfViewer
         document={FULL_DOCUMENT}
         labels={RESUME_PDF_SPEC_LABELS}
       />,
     );
-    expect(
-      screen.queryByRole('button', { name: /pdf/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: SAMPLE_NAME })).toBeVisible();
+    expect(container.querySelectorAll('button')).toHaveLength(0);
   });
 
   it('renders one continuous page', () => {
@@ -182,13 +179,12 @@ describe('ResumePdfViewer - print and rendering', () => {
       basics: { ...FULL_DOCUMENT.basics, injectedField: 'INJECTED-BASICS' },
     });
 
-    render(
+    const { container } = render(
       <ResumePdfViewer document={document} labels={RESUME_PDF_SPEC_LABELS} />,
     );
 
     expect(screen.queryByText(/INJECTED/)).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: SAMPLE_NAME }),
-    ).toBeInTheDocument();
+    expect(container).toHaveTextContent(SAMPLE_NAME);
+    expect(container).not.toHaveTextContent('INJECTED');
   });
 });

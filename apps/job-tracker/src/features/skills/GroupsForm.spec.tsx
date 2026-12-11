@@ -121,10 +121,10 @@ describe('GroupsForm', () => {
     renderWithProviders(<GroupsForm groups={GROUPS} />);
     expect(
       screen.getByRole('button', { name: 'Delete frontend' }),
-    ).toBeDisabled();
+    ).toHaveAttribute('disabled');
     expect(
       screen.getByRole('button', { name: 'Delete backend' }),
-    ).toBeDisabled();
+    ).toHaveAttribute('disabled');
   });
 
   it('surfaces an API error when the save fails', async () => {

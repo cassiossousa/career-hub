@@ -55,6 +55,9 @@ describe('ApplicationPipeline rendering', () => {
     });
     renderWithProviders(<ApplicationPipeline />);
     expect(await screen.findByText(/no applications/i)).toBeInTheDocument();
+    expect(screen.queryAllByRole('button', { name: /advance/i })).toHaveLength(
+      0,
+    );
   });
 });
 

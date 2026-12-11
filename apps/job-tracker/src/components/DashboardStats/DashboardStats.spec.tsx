@@ -8,25 +8,46 @@ describe('DashboardStats', () => {
   it('renders stat cards from the API', async () => {
     renderWithProviders(<DashboardStats />);
     await waitFor(() => {
-      expect(screen.getByText('Total Jobs')).toBeInTheDocument();
+      expect(screen.getByText('Total Jobs').parentElement).toHaveTextContent(
+        /\d/,
+      );
     });
     expect(screen.getByText('Jobs This Month')).toBeInTheDocument();
     expect(screen.getByText('Jobs Today')).toBeInTheDocument();
     expect(screen.getByText('Jobs This Week')).toBeInTheDocument();
   });
 
-  it('shows an error state with retry when the request fails', async () => {
+  it('shows an error state and recovers stats when retry succeeds', async () => {
+    let calls = 0;
     server.use(
-      http.get('/api/jobs/stats', () =>
-        HttpResponse.json(
-          { error: { code: 'UPSTREAM', message: 'Stats unavailable' } },
-          { status: 500 },
-        ),
-      ),
+      http.get('/api/jobs/stats', () => {
+        calls += 1;
+        if (calls === 1) {
+          return HttpResponse.json(
+            { error: { code: 'UPSTREAM', message: 'Stats unavailable' } },
+            { status: 500 },
+          );
+        }
+        return HttpResponse.json({
+          total: 7,
+          bySource: {},
+          byLevel: {},
+          byArea: {},
+          filtered: {},
+          applicationsByStatus: {},
+          jobsByAge: { '<1d': 2 },
+        });
+      }),
     );
     renderWithProviders(<DashboardStats />);
-    expect(await screen.findByText('Stats unavailable')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Stats unavailable',
+    );
     fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Total Jobs').parentElement).toHaveTextContent('7');
+    expect(screen.getByText('Jobs Today').parentElement).toHaveTextContent('2');
   });
 });

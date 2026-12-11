@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { apiClient } from '../../services/api/client';
+import { HttpResponse, http } from 'msw';
+import { server } from '../../mocks/server';
 import {
   linkExistingContact,
   renderEmptyCoverLetter,
@@ -34,12 +35,18 @@ describe('ApplicationHub contacts, cover letter, and errors', () => {
 
     await linkExistingContact(user);
     expect(await screen.findByText('Rafael Nunes')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Unlink' })).toHaveLength(1);
   });
 
   it('shows an error state with retry when the application fails to load', async () => {
-    jest
-      .spyOn(apiClient, 'get')
-      .mockImplementation(() => Promise.reject(new Error('Server exploded')));
+    server.use(
+      http.get('/api/applications/1', () =>
+        HttpResponse.json(
+          { error: { code: 'UPSTREAM', message: 'Server exploded' } },
+          { status: 500 },
+        ),
+      ),
+    );
     renderHub('1');
     expect(
       (await screen.findAllByText('Server exploded')).length,
@@ -48,9 +55,14 @@ describe('ApplicationHub contacts, cover letter, and errors', () => {
   });
 
   it('surfaces an error when linking a contact fails', async () => {
-    jest
-      .spyOn(apiClient, 'post')
-      .mockImplementation(() => Promise.reject(new Error('Link failed')));
+    server.use(
+      http.post('/api/applications/:id/contacts/:contactId', () =>
+        HttpResponse.json(
+          { error: { code: 'UPSTREAM', message: 'Link failed' } },
+          { status: 500 },
+        ),
+      ),
+    );
     const user = userEvent.setup();
     renderHub('3', 'contacts');
     await screen.findByText('No contacts linked to this application yet.');
@@ -63,16 +75,23 @@ describe('ApplicationHub contacts, cover letter, and errors', () => {
   });
 
   it('surfaces an error when saving a cover letter fails', async () => {
-    jest
-      .spyOn(apiClient, 'put')
-      .mockImplementation(() => Promise.reject(new Error('Save failed')));
+    server.use(
+      http.put('/api/applications/2/cover-letter', () =>
+        HttpResponse.json(
+          { error: { code: 'UPSTREAM', message: 'Save failed' } },
+          { status: 500 },
+        ),
+      ),
+    );
     const user = userEvent.setup();
     await renderEmptyCoverLetter();
 
     await typeCoverLetterBody(user);
     await user.click(screen.getByRole('button', { name: 'Save cover letter' }));
 
-    expect(await screen.findByText('An error occurred.')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'An error occurred.',
+    );
   });
 
   it('validates, saves, and deletes a cover letter', async () => {
@@ -94,5 +113,6 @@ describe('ApplicationHub contacts, cover letter, and errors', () => {
         screen.getByText('No cover letter yet - write one below.'),
       ).toBeInTheDocument();
     });
+    expect(screen.getByLabelText('Body')).toHaveValue('');
   });
 });

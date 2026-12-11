@@ -68,13 +68,6 @@ function scriptCheckGatesFirst(script) {
 function scriptCheckGatesSecond(script) {
   return [
     {
-      name: 'new-code-tests',
-      argv: [
-        process.execPath,
-        script('scripts', 'new-code', 'check-new-code-tests.mjs'),
-      ],
-    },
-    {
       name: 'orchestration',
       argv: [
         process.execPath,

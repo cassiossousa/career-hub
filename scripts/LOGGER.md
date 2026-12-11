@@ -79,7 +79,6 @@ The following scripts have been updated to use the logger:
 - `check-diff-coverage.mjs`
 - `check-tree.mjs`
 - `check-environment-variables.mjs`
-- `check-new-code-tests.mjs`
 - `pre-push-check.mjs`
 - `check-gate-lib.mjs` (accepts optional logger parameter)
 

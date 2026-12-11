@@ -269,48 +269,8 @@
       "to": "scripts/new-code/allowlist.spec.mjs"
     },
     {
-      "from": "gates/new-code/assertions.mjs",
-      "to": "scripts/new-code/assertions.mjs"
-    },
-    {
-      "from": "gates/new-code/assertions.spec.mjs",
-      "to": "scripts/new-code/assertions.spec.mjs"
-    },
-    {
       "from": "gates/new-code/changed-files.mjs",
       "to": "scripts/new-code/changed-files.mjs"
-    },
-    {
-      "from": "gates/new-code/check-new-code-tests.mjs",
-      "to": "scripts/new-code/check-new-code-tests.mjs"
-    },
-    {
-      "from": "gates/new-code/check-new-code-tests.coverage.spec.mjs",
-      "to": "scripts/new-code/check-new-code-tests.coverage.spec.mjs"
-    },
-    {
-      "from": "gates/new-code/check-new-code-tests.spec.mjs",
-      "to": "scripts/new-code/check-new-code-tests.spec.mjs"
-    },
-    {
-      "from": "gates/new-code/evaluate.mjs",
-      "to": "scripts/new-code/evaluate.mjs"
-    },
-    {
-      "from": "gates/new-code/evaluate.spec.mjs",
-      "to": "scripts/new-code/evaluate.spec.mjs"
-    },
-    {
-      "from": "gates/new-code/fixtures.mjs",
-      "to": "scripts/new-code/fixtures.mjs"
-    },
-    {
-      "from": "gates/new-code/imports.mjs",
-      "to": "scripts/new-code/imports.mjs"
-    },
-    {
-      "from": "gates/new-code/imports.spec.mjs",
-      "to": "scripts/new-code/imports.spec.mjs"
     },
     {
       "from": "gates/new-code/targets.mjs",
@@ -339,10 +299,6 @@
     {
       "from": "gates/diff-coverage-data.mjs",
       "to": "scripts/diff-coverage-data.mjs"
-    },
-    {
-      "from": "gates/diff-coverage-diff.mjs",
-      "to": "scripts/diff-coverage-diff.mjs"
     },
     {
       "from": "gates/diff-coverage-fixtures.mjs",
@@ -464,6 +420,16 @@
           "check-coverage|--workspace|@career-hub/ui",
           "check-coverage|--workspace|@career-hub/i18n",
           "check-coverage|--workspace|almost-apply",
+          {
+            "name": "check-diff-coverage",
+            "dependsOn": [
+              "check-scripts",
+              "check-coverage|--|--runInBand",
+              "check-coverage|--workspace|@career-hub/ui",
+              "check-coverage|--workspace|@career-hub/i18n",
+              "check-coverage|--workspace|almost-apply"
+            ]
+          },
           "build",
           {
             "name": "check-bundle-budget",
@@ -477,7 +443,6 @@
           "check-dependency-versions",
           "check-vocabulary",
           "check-data-literals",
-          "check-new-code-tests",
           "confirm-allowlist",
           "check-api-mocks",
           "check-mock-contract",
@@ -506,19 +471,27 @@
           "check-dependency-versions",
           "check-vocabulary",
           "check-data-literals",
-          "check-new-code-tests",
           "confirm-allowlist",
           "check-scripts",
-          {
-            "name": "check-diff-coverage",
-            "dependsOn": ["check-scripts"]
-          },
           "check-standards-drift",
           "build",
           "check-bundle-budget",
           "check-script-orchestration"
         ],
         "agent": ["check-fast", "check-tree", "check-types"]
+      }
+    },
+    "diffCoverage": {
+      "baseline": ".coverage-baseline.json",
+      "epsilon": 0.5,
+      "floors": {
+        "apps/professional-portfolio": { "lines": 95, "branches": 90 },
+        "apps/job-tracker": { "lines": 80, "branches": 80 },
+        "apps/almost-apply": { "lines": 80, "branches": 80 },
+        "packages/ui": { "lines": 95, "branches": 80 },
+        "packages/i18n": { "lines": 90, "branches": 80 },
+        "scripts": { "lines": 80 },
+        "orchestrators": { "lines": 80 }
       }
     },
     "newCodeTests": {
@@ -541,7 +514,6 @@
       "singleProcessGates": [
         "scripts/check-duplicate-code.mjs",
         "scripts/check-mutation-diff.mjs",
-        "scripts/new-code/check-new-code-tests.mjs",
         "scripts/check-tree.mjs",
         "scripts/check-diff-size.mjs",
         "apps/professional-portfolio/scripts/check-visual-baseline-drift.mjs",

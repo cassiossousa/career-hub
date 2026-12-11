@@ -46,26 +46,21 @@ describe('sync-slot-rules', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
+  const runCheck = () =>
+    runSync([`--app-root=${dir}`, `--from=${source}`, '--check']);
+
   it('fails --check when the committed copy is stale', () => {
     writeFileSync(
       path.join(dir, 'src', 'fill', 'rules.json'),
       '{"rules":[]}\n',
     );
-    const result = runSync([
-      `--app-root=${dir}`,
-      `--from=${source}`,
-      '--check',
-    ]);
+    const result = runCheck();
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('stale');
   });
 
   it('fails --check when the committed copy is missing', () => {
-    const result = runSync([
-      `--app-root=${dir}`,
-      `--from=${source}`,
-      '--check',
-    ]);
+    const result = runCheck();
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('missing');
   });

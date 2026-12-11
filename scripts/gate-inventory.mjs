@@ -14,27 +14,22 @@ import { invokedAsScript } from './script-cli.mjs';
 const SCRIPT_EXT = '.mjs';
 const SPEC_EXTS = ['.spec.mjs', '.spec.ts', '.spec.tsx'];
 
-function walkMjs(dir) {
+function walk(dir, keep) {
   if (!existsSync(dir)) return [];
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walkMjs(full));
-    else if (entry.name.endsWith(SCRIPT_EXT)) out.push(full);
-  }
-  return out.toSorted();
-}
-
-function walkSpecs(dir) {
-  if (!existsSync(dir)) return [];
-  const out = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walkSpecs(full));
-    else if (SPEC_EXTS.some((ext) => entry.name.endsWith(ext))) out.push(full);
+    if (entry.isDirectory()) out.push(...walk(full, keep));
+    else if (keep(entry.name)) out.push(full);
   }
   return out;
 }
+
+const walkMjs = (dir) =>
+  walk(dir, (name) => name.endsWith(SCRIPT_EXT)).toSorted();
+
+const walkSpecs = (dir) =>
+  walk(dir, (name) => SPEC_EXTS.some((ext) => name.endsWith(ext)));
 
 // A spec "covers" a script when it sits next to it (<name>.spec.*) or when
 // a spec file references the script by filename (the job-tracker

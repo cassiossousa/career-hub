@@ -36,20 +36,19 @@ function withRepo(
   fn: (dir: string) => void,
 ) {
   const dir = mkdtempSync(path.join(tmpdir(), 'visual-baseline-drift-'));
+  const writeFiles = (entries: Record<string, string>) => {
+    for (const [name, content] of Object.entries(entries)) {
+      const file = path.join(dir, name);
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, content);
+    }
+  };
   try {
     git(dir, ['init', '-q', '-b', 'main']);
-    for (const [name, content] of Object.entries(files)) {
-      const file = path.join(dir, name);
-      mkdirSync(path.dirname(file), { recursive: true });
-      writeFileSync(file, content);
-    }
+    writeFiles(files);
     commitAll(dir, 'base');
     git(dir, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
-    for (const [name, content] of Object.entries(headFiles)) {
-      const file = path.join(dir, name);
-      mkdirSync(path.dirname(file), { recursive: true });
-      writeFileSync(file, content);
-    }
+    writeFiles(headFiles);
     commitAll(dir, message);
     fn(dir);
   } finally {
@@ -123,15 +122,10 @@ describe('check-visual-baseline-drift', () => {
   });
 
   it('passes when no visual-affecting files changed', () => {
-    withRepo(
-      {},
-      { 'docs/notes.md': 'hello\n' },
-      'docs',
-      (dir) => {
-        const result = runGate(dir);
-        expect(result.status).toBe(0);
-        expect(result.stdout).toContain('skipped');
-      },
-    );
+    withRepo({}, { 'docs/notes.md': 'hello\n' }, 'docs', (dir) => {
+      const result = runGate(dir);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain('skipped');
+    });
   });
 });

@@ -2,13 +2,17 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { routePaths as resumePaths } from '../../app/routePaths';
 import { TranslationProvider } from '../../i18n/Provider';
-import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
+import {
+  installSiteDataSpecLifecycle,
+  mockFetch,
+} from '../../test/siteDataFixture';
 import { Resume } from './Resume';
 
-jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
+installSiteDataSpecLifecycle();
 
 describe('Resume', () => {
-  it('renders the resume in the route and prints only the document', () => {
+  it('renders the resume in the route and prints only the document', async () => {
+    mockFetch();
     render(
       <MemoryRouter initialEntries={[resumePaths.resume]}>
         <TranslationProvider>
@@ -20,11 +24,11 @@ describe('Resume', () => {
     );
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         level: 2,
         name: 'Fixture Person',
       }),
-    ).toBeInTheDocument();
+    ).toHaveTextContent('Fixture Person');
     expect(screen.queryByTitle('Resume')).not.toBeInTheDocument();
 
     const print = jest.spyOn(window, 'print').mockImplementation(() => {});

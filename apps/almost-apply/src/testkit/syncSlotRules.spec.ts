@@ -1,3 +1,4 @@
+// @regression-guard: sync-slot-rules --check fails on stale/missing slot rules and passes after sync, via the --app-root fixture flag.
 import { spawnSync } from 'node:child_process';
 import {
   mkdirSync,

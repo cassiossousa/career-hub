@@ -27,7 +27,7 @@ modules are not gates). Full evidence: `docs/tooling-effectiveness.md` §14.
   tools (`run-runtime-audit`, `update-visual-baselines`, `run-memlab-check`),
   and shared libs/helpers.
 - Unenforced-by-design doc rules (no mechanical gate exists): prop-drilling
-  >6 props, single-use helpers, new-gate spec existence.
+  > 6 props, single-use helpers, new-gate spec existence.
 
 ## Fitness command
 
@@ -66,6 +66,6 @@ sibling repos required for the inventory itself.
 
 ## Loop log
 
-| date       | HEAD SHA | metric before→after                          | change                                                        | outcome  |
-| ---------- | -------- | -------------------------------------------- | ------------------------------------------------------------- | -------- |
-| 2026-12-11 | a2ba33a  | 2 real gates NO-SPEC → 0                     | visual-baseline-drift + sync-slot-rules specs; --app-root flags | improved |
+| date       | HEAD SHA | metric before→after      | change                                                          | outcome  |
+| ---------- | -------- | ------------------------ | --------------------------------------------------------------- | -------- |
+| 2026-12-11 | a2ba33a  | 2 real gates NO-SPEC → 0 | visual-baseline-drift + sync-slot-rules specs; --app-root flags | improved |

@@ -1,3 +1,4 @@
+// @regression-guard: check-visual-baseline-drift fails on uncommitted visual-surface changes, passes when baselines are fresh, and honors the no-visual-change commit-marker escape hatch.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

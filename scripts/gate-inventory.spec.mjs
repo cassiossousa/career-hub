@@ -1,3 +1,4 @@
+// @regression-guard: gate-inventory classifies scripts as ok/spec-unwired/orphan/NO-SPEC against package wiring and spec coverage.
 // Tests for scripts/gate-inventory.mjs - run with
 // `node --test scripts/gate-inventory.spec.mjs`.
 import assert from 'node:assert/strict';

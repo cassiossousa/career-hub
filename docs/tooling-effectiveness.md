@@ -445,7 +445,7 @@ app→repo-root relationship. 10/10 green.
 
 - **D1 doc-claims-unenforced (3, accepted as judgment rules):**
   prop-drilling >6 props, single-use helpers, and "every gate carries
-  tests" for *new* scripts have no mechanical enforcer. The first two
+  tests" for _new_ scripts have no mechanical enforcer. The first two
   are inherently judgment calls; the third is partially covered by
   `check-regression-guards` (annotation) + diff-coverage floors, but no
   gate fails when a new `check-*.mjs` lands without a spec. Candidate
@@ -474,16 +474,16 @@ app→repo-root relationship. 10/10 green.
   claims. Open: the AGENTS.md exempt-by-category list names
   `audit-runtime.mjs` and `lighthouse-run.mjs`, but the actual files are
   `run-runtime-audit.mjs` and `run-lighthouse-audit.mjs` - the exemption
-  *intent* is clear but the filenames are stale.
+  _intent_ is clear but the filenames are stale.
 
 ### Verdict changes this pass
 
-| Gate | Before | After |
-| ---- | ------ | ----- |
-| `check-visual-baseline-drift` | wired, no spec (D3) | keep - spec added, falsified |
-| `sync-slot-rules` | wired, no spec, no fixture path (D3) | keep - `--app-root` + spec |
-| `sync-api-contract` | wired, no spec (D3) | keep - `--app-root` added; `--check` spec deferred |
-| `job-tracker-api-source` spec | worktree-name brittle | fixed - structural assertion |
+| Gate                          | Before                               | After                                              |
+| ----------------------------- | ------------------------------------ | -------------------------------------------------- |
+| `check-visual-baseline-drift` | wired, no spec (D3)                  | keep - spec added, falsified                       |
+| `sync-slot-rules`             | wired, no spec, no fixture path (D3) | keep - `--app-root` + spec                         |
+| `sync-api-contract`           | wired, no spec (D3)                  | keep - `--app-root` added; `--check` spec deferred |
+| `job-tracker-api-source` spec | worktree-name brittle                | fixed - structural assertion                       |
 
 No gate was weakened, removed, or re-verdicted downward. The
 `gate-efficacy` hill (`.agents/hills/gate-efficacy.md`) now owns ongoing

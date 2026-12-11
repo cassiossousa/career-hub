@@ -40,6 +40,8 @@
     "scripts/check-environment-variables.spec.mjs": "d24e3d3c41acee95890e18c96aa84c7167ca2ef525e1107a6e28fddafd3ee9b1",
     "scripts/check-gate-lib.mjs": "a60864e1921b07f7c5e00141af9dd5f4ebba0a5c4c3643be62205f29a1c97a35",
     "scripts/check-gate-lib.spec.mjs": "1195955e67256c5c07ad014af0c1809818dd9a0e6ec1d510bb3ce3e9038a86c2",
+    "scripts/check-mutation-floor.mjs": "b2eea2f48958f122da882e616f17d0783dde6d6f600ed88eb82189837d597952",
+    "scripts/check-mutation-floor.spec.mjs": "6c089bd1adeb597728d4d81360f118952eaf5738e58ec9815ea5f7553a25bdc4",
     "scripts/check-regression-guards.mjs": "5c2dd35f1c98e5a615f2fda8489852ef5cc1aebba9186e58bc93f732419d1dbe",
     "scripts/check-regression-guards.spec.mjs": "7b0c25335dca7d0806deb14334b266ed80063608df4e5adbe2b2f2dcfe23bcd3",
     "scripts/check-script-orchestration.mjs": "2efeecfa29c21f1a938f73b78290d258965f1dc7e3a0b9c766d7458f89e2b557",

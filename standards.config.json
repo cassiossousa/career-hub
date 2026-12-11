@@ -197,6 +197,14 @@
       "to": "scripts/check-gate-lib.spec.mjs"
     },
     {
+      "from": "gates/check-mutation-floor.mjs",
+      "to": "scripts/check-mutation-floor.mjs"
+    },
+    {
+      "from": "gates/check-mutation-floor.spec.mjs",
+      "to": "scripts/check-mutation-floor.spec.mjs"
+    },
+    {
       "from": "gates/check-regression-guards.mjs",
       "to": "scripts/check-regression-guards.mjs"
     },
@@ -370,6 +378,10 @@
     "fragments": []
   },
   "gateConfig": {
+    "mutationFloor": {
+      "minScore": 80,
+      "minMutants": 10
+    },
     "dependencyVersions": {
       "allowlist": {
         "@types/react": "almost-apply (WXT) runs React 19; the SPAs stay on React 18",

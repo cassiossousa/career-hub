@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser';
 
-const SETTINGS_KEY = 'almostApply.settings';
+/** @public - exported for specs; read/written via getSettings/saveSettings. */
+export const SETTINGS_KEY = 'almostApply.settings';
 
 export const DEFAULT_API_BASE_URL = 'http://localhost:8000';
 

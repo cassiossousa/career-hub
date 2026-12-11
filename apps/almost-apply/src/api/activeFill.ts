@@ -1,7 +1,8 @@
 import { browser } from 'wxt/browser';
 import type { ApplyFillPlan } from './types';
 
-const ACTIVE_FILL_KEY = 'almostApply.activeFill';
+/** @public - exported for specs; read/written via get/set/clearActiveFill. */
+export const ACTIVE_FILL_KEY = 'almostApply.activeFill';
 
 export interface ActiveFill {
   runId: number;

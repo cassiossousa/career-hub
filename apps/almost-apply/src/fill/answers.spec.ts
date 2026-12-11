@@ -9,20 +9,8 @@ import {
   makeActiveFill,
   testGrant,
 } from '../testkit/specHelpers';
-import * as fieldActions from './actions';
 import { fillFields } from './answers';
 import type { DomField } from './fields';
-
-// jscpd:ignore-start - jest.mock must live in each spec file (hoisted per-module).
-jest.mock('./actions', () => {
-  const actual = jest.requireActual<typeof fieldActions>('./actions');
-  return { ...actual, fillField: jest.fn(actual.fillField) };
-});
-// jscpd:ignore-end
-
-const fillFieldMock = fieldActions.fillField as jest.MockedFunction<
-  typeof fieldActions.fillField
->;
 
 installDomSpecLifecycle();
 
@@ -152,7 +140,9 @@ describe('fillFields', () => {
 
   it('reports fill error when the DOM write fails', async () => {
     const field = textField('E-mail');
-    fillFieldMock.mockResolvedValueOnce('failed');
+    jest.spyOn(field.element, 'dispatchEvent').mockImplementation(() => {
+      throw new Error('dom write failed');
+    });
     const { missed } = await runFill(
       field,
       activeFor({ slots: { email: 'a@b.c' } }),

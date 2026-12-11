@@ -14,6 +14,7 @@ import {
   type SiteEntry,
   type SubmitBoundarySpec,
 } from '../boards/siteRegistry';
+import { mockBrowserState } from './browserMock';
 
 export interface SentReport {
   done?: boolean;
@@ -158,6 +159,22 @@ export function installDomSpecLifecycle(): void {
   beforeEach(() => {
     mockVisibleRects();
     document.body.innerHTML = '';
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+}
+
+/** Per-test reset for the wxt/browser fake's UI mode: clears the storage
+ * Maps, the sendMessage handler, and the permissions result without
+ * requiring the bounded-fill harness. */
+export function installUiSpecBrowserLifecycle(): void {
+  beforeEach(() => {
+    mockBrowserState.ui.local.clear();
+    mockBrowserState.ui.session.clear();
+    mockBrowserState.ui.sendMessageHandler = null;
+    mockBrowserState.ui.permissionsResult = true;
+    jest.clearAllMocks();
   });
   afterEach(() => {
     jest.restoreAllMocks();

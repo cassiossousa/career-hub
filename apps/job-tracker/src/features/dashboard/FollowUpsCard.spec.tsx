@@ -39,7 +39,10 @@ describe('FollowUpsCard', () => {
     renderWithProviders(<FollowUpsCard />);
     expect(
       await screen.findByText('No follow-ups due. Nice and quiet.'),
-    ).toBeInTheDocument();
+    ).toHaveTextContent('No follow-ups due');
+    expect(
+      screen.queryAllByRole('link', { name: 'Frontend Developer' }),
+    ).toHaveLength(0);
   });
 
   it('lists due applications with job title, company, and detail link', async () => {

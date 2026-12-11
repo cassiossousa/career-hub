@@ -66,7 +66,12 @@ export const projectsFixture: GithubProject[] = [
     demoUrl: 'https://fixture.example.com',
     stars: 42,
     technologies: ['React', 'TypeScript'],
-    summary: ['Fixture summary bullet'],
+    summary: [
+      'Fixture summary bullet',
+      'Fixture summary bullet two',
+      'Fixture summary bullet three',
+      'Fixture summary bullet four',
+    ],
     highlights: ['Fixture highlight'],
     topics: ['featured', 'resume'],
     featured: true,

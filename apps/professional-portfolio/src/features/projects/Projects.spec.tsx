@@ -53,6 +53,11 @@ describe('Projects', () => {
     mockFetch();
     renderProjects();
 
-    expect(await screen.findByText('Fixture summary bullet')).toBeVisible();
+    const card = await screen.findByRole('article');
+    const bullets = within(card).getByRole('list');
+    expect(within(bullets).getAllByRole('listitem')).toHaveLength(3);
+    expect(
+      within(bullets).queryByText('Fixture summary bullet four'),
+    ).not.toBeInTheDocument();
   });
 });

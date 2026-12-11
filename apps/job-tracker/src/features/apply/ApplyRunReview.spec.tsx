@@ -26,16 +26,20 @@ describe('ApplyRunReview', () => {
   });
 
   it('shows tailoring suggestions from the match score', async () => {
-    renderReview(routePaths.applyRun('1'));
+    const { container } = renderReview(routePaths.applyRun('1'));
     expect(
       await screen.findByRole('heading', { name: 'Tailoring suggestions' }),
     ).toBeInTheDocument();
     expect(await screen.findByText(/Match score: \d+%/)).toBeInTheDocument();
+    expect(container).toHaveTextContent(/Match score: \d+%/);
   });
 
   it('hides tailoring suggestions on terminal runs', async () => {
     renderReview(routePaths.applyRun('2'));
-    await screen.findByRole('heading', { name: 'Apply run review' });
+    const heading = await screen.findByRole('heading', {
+      name: 'Apply run review',
+    });
+    expect(heading).toHaveTextContent('Apply run review');
     expect(
       screen.queryByRole('heading', { name: 'Tailoring suggestions' }),
     ).not.toBeInTheDocument();
@@ -49,6 +53,7 @@ describe('ApplyRunReview', () => {
     expect(
       screen.getByRole('button', { name: 'cover_letter.txt' }),
     ).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /\.txt$/ })).toHaveLength(2);
   });
 
   it('edits an answer then approves', async () => {
@@ -91,6 +96,12 @@ describe('ApplyRunReview', () => {
     );
 
     await expectMotivationRegenerated();
+    const regenerated = await screen.findByDisplayValue(
+      /excited about this opportunity|aligns closely|strong fit/i,
+    );
+    expect((regenerated as HTMLTextAreaElement).value).toMatch(
+      /excited about this opportunity|aligns closely|strong fit/i,
+    );
   });
 
   it('regenerates a single AI answer without losing unsaved edits', async () => {
@@ -103,6 +114,8 @@ describe('ApplyRunReview', () => {
     );
 
     await expectMotivationRegenerated();
-    expect(screen.getByDisplayValue('draft@example.com')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('draft@example.com')).toHaveValue(
+      'draft@example.com',
+    );
   });
 });

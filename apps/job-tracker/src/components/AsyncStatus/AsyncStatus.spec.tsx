@@ -9,11 +9,17 @@ import { LoadingState, SkeletonGrid } from './AsyncStatus';
 describe('AsyncStatus', () => {
   it('LoadingState names its status region from the locale', () => {
     renderWithProviders(<LoadingState />);
-    expect(screen.getByLabelText(en.common.loading)).toBeInTheDocument();
+    expect(screen.getByLabelText(en.common.loading)).toHaveAttribute(
+      'aria-label',
+      en.common.loading,
+    );
   });
 
   it('SkeletonGrid labels its region from the locale', () => {
     renderWithProviders(<SkeletonGrid count={1} />);
-    expect(screen.getByLabelText(en.common.loading)).toBeInTheDocument();
+    expect(screen.getByLabelText(en.common.loading)).toHaveAttribute(
+      'aria-label',
+      en.common.loading,
+    );
   });
 });

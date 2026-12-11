@@ -91,7 +91,8 @@ describe('SkillsTable', () => {
     await user.click(screen.getAllByRole('combobox')[1] as HTMLElement);
     expect(
       await screen.findByRole('option', { name: 'Legacy group' }),
-    ).toBeInTheDocument();
+    ).toHaveTextContent('Legacy group');
+    expect(screen.getAllByRole('option')).toHaveLength(3);
   });
 
   it('shows localized group labels instead of raw names', async () => {
@@ -100,10 +101,10 @@ describe('SkillsTable', () => {
     await user.click(screen.getAllByRole('combobox')[0] as HTMLElement);
     expect(
       await screen.findByRole('option', { name: 'Client' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('option', { name: 'frontend' }),
-    ).not.toBeInTheDocument();
+    ).toHaveTextContent('Client');
+    expect(screen.queryAllByRole('option', { name: 'frontend' })).toHaveLength(
+      0,
+    );
   });
 
   it('adds a row seeded with the first group', async () => {
@@ -137,7 +138,9 @@ describe('SkillsTable', () => {
 
   it('disables editing when disabled', () => {
     renderTable({ disabled: true });
-    expect(skillInput(1)).toBeDisabled();
-    expect(screen.getByRole('button', { name: /add skill/i })).toBeDisabled();
+    expect(skillInput(1)).toHaveAttribute('disabled');
+    expect(screen.getByRole('button', { name: /add skill/i })).toHaveAttribute(
+      'disabled',
+    );
   });
 });

@@ -74,6 +74,7 @@ describe('ResumeEditor', () => {
     expect(
       within(preview).getByText(/Led migration to React/),
     ).toBeInTheDocument();
+    expect(preview).toHaveTextContent('Frontend: React, TypeScript');
   });
 
   it('updates the preview as the document is edited', async () => {
@@ -88,6 +89,7 @@ describe('ResumeEditor', () => {
     if (!docSummary) throw new Error('expected summary field');
     fireEvent.change(docSummary, { target: { value: 'Brand new summary' } });
     expect(within(preview).getByText('Brand new summary')).toBeInTheDocument();
+    expect(preview).toHaveTextContent('Brand new summary');
   });
 
   it('saves the seeded resume', async () => {
@@ -152,7 +154,9 @@ describe('ResumeEditor locked and error states', () => {
     expect(
       await screen.findByText(/already been submitted/i),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute(
+      'disabled',
+    );
   });
 
   it('shows the locked error when saving a now-locked resume', async () => {
@@ -161,9 +165,12 @@ describe('ResumeEditor locked and error states', () => {
     const saveButton = await screen.findByRole('button', { name: 'Save' });
     await apiClient.patch('/api/applications/3', { status: 'applied' });
     await user.click(saveButton);
+    const alerts = await screen.findAllByRole('alert');
     expect(
-      await screen.findByText(/can no longer be edited/i),
-    ).toBeInTheDocument();
+      alerts.some((alert) =>
+        /can no longer be edited/i.test(alert.textContent ?? ''),
+      ),
+    ).toBe(true);
   });
 
   it('falls back to empty basics when the portfolio has no documents', async () => {
@@ -190,6 +197,7 @@ describe('ResumeEditor locked and error states', () => {
   it('shows not-found for an invalid id', () => {
     renderEditor(routePaths.applicationDetail('abc'));
     expect(screen.getByText('Page not found.')).toBeInTheDocument();
+    expect(screen.queryAllByRole('button', { name: 'Save' })).toHaveLength(0);
   });
 
   it('shows an error state when loading fails', async () => {

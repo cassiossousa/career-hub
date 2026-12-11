@@ -8,7 +8,9 @@ describe('DashboardStats', () => {
   it('renders stat cards from the API', async () => {
     renderWithProviders(<DashboardStats />);
     await waitFor(() => {
-      expect(screen.getByText('Total Jobs')).toBeInTheDocument();
+      expect(screen.getByText('Total Jobs').parentElement).toHaveTextContent(
+        /\d/,
+      );
     });
     expect(screen.getByText('Jobs This Month')).toBeInTheDocument();
     expect(screen.getByText('Jobs Today')).toBeInTheDocument();
@@ -25,7 +27,9 @@ describe('DashboardStats', () => {
       ),
     );
     renderWithProviders(<DashboardStats />);
-    expect(await screen.findByText('Stats unavailable')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Stats unavailable',
+    );
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /retry/i }));
   });

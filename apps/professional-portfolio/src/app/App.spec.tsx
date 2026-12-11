@@ -43,6 +43,9 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { name: 'Fixture Person' }),
     ).toBeInTheDocument();
+    expect(document.getElementById('main-content')).toHaveTextContent(
+      'Fixture Person',
+    );
   });
 
   it('renders the work experience route', async () => {
@@ -51,6 +54,9 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { name: 'Work Experience' }),
     ).toBeInTheDocument();
+    expect(document.getElementById('main-content')).toHaveTextContent(
+      'Work Experience',
+    );
   });
 
   it('toggles the theme and persists the choice', async () => {
@@ -72,9 +78,10 @@ describe('App', () => {
     storageSetItem(THEME_STORAGE_KEY, 'dark');
     renderApp();
 
-    expect(
-      await screen.findByRole('button', { name: 'Switch to light mode' }),
-    ).toBeInTheDocument();
+    const toggle = await screen.findByRole('button', {
+      name: 'Switch to light mode',
+    });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('falls back to the system theme for an invalid stored value', async () => {
@@ -84,7 +91,7 @@ describe('App', () => {
     await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'Switch to dark mode' }),
-      ).toBeInTheDocument();
+      ).toHaveAttribute('aria-pressed', 'false');
     });
   });
 });

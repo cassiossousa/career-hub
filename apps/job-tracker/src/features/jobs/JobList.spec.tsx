@@ -85,9 +85,7 @@ describe('JobList', () => {
 
     await user.click(screen.getByRole('button', { name: 'Salary range only' }));
 
-    await waitFor(() => {
-      expect(screen.getByText('Job openings (1)')).toBeInTheDocument();
-    });
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
     expect(screen.getByText('Salary Range Role')).toBeInTheDocument();
     expect(screen.queryByText('Single Salary Role')).not.toBeInTheDocument();
     expect(screen.queryByText('Equal Salary Role')).not.toBeInTheDocument();
@@ -104,7 +102,9 @@ describe('JobList', () => {
     });
     await user.click(screen.getByRole('button', { name: /clear filters/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Job openings \(\d+\)/)).toBeInTheDocument();
+      expect(
+        screen.getAllByRole('heading', { level: 3 }).length,
+      ).toBeGreaterThan(0);
     });
   });
 
@@ -200,9 +200,8 @@ describe('JobList sorting and states', () => {
   it('shows the unreachable error state on network failure', async () => {
     server.use(http.get('/api/jobs', () => HttpResponse.error()));
     renderWithProviders(<JobList />);
-    expect(
-      await screen.findByText(/Could not reach the API server/),
-    ).toBeInTheDocument();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Could not reach the API server');
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
 
@@ -214,10 +213,14 @@ describe('JobList sorting and states', () => {
       }),
     );
     renderWithProviders(<JobList />);
-    expect(await screen.findByLabelText('Loading...')).toBeInTheDocument();
+    const spinner = await screen.findByLabelText('Loading...');
+    expect(spinner).toHaveAttribute('aria-label', 'Loading...');
     await waitFor(() => {
-      expect(screen.getByText('No jobs found.')).toBeInTheDocument();
+      expect(
+        screen.getByText('No jobs found.').parentElement?.textContent,
+      ).toContain('No jobs found');
     });
+    expect(screen.getByText('No jobs found.')).toBeInTheDocument();
   });
 
   it('surfaces an error state when the API returns malformed JSON', async () => {
@@ -232,7 +235,8 @@ describe('JobList sorting and states', () => {
       ),
     );
     renderWithProviders(<JobList />);
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent?.length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
 });

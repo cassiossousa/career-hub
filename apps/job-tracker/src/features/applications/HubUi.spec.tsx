@@ -13,17 +13,21 @@ describe('HubUi helpers', () => {
 
 describe('HubUi components', () => {
   it('FieldRow renders its children', () => {
-    renderWithProviders(
+    const { container } = renderWithProviders(
       <FieldRow>
         <span>field content</span>
       </FieldRow>,
     );
     expect(screen.getByText('field content')).toBeInTheDocument();
+    expect(container.textContent).toBe('field content');
   });
 
   it('MetaText renders the metadata string', () => {
-    renderWithProviders(<MetaText text="Round 2 | 45 min" />);
+    const { container } = renderWithProviders(
+      <MetaText text="Round 2 | 45 min" />,
+    );
     expect(screen.getByText('Round 2 | 45 min')).toBeInTheDocument();
+    expect(container.textContent).toBe('Round 2 | 45 min');
   });
 
   it('AddItemButton fires onClick with its label', async () => {

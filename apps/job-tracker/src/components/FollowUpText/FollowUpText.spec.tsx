@@ -45,7 +45,7 @@ const OVERDUE = { followUpAt: '2020-01-15T10:00:00.000Z' };
 describe('FollowUpText', () => {
   it('renders nothing when the application has no follow-up date', () => {
     const { container } = renderFollowUp(baseApplication);
-    expect(container).toBeEmptyDOMElement();
+    expect(container.innerHTML).toBe('');
   });
 
   it('renders the follow-up label with a future date', () => {

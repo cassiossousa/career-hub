@@ -479,6 +479,9 @@
           "check-script-orchestration"
         ],
         "agent": ["check-fast", "check-tree", "check-types"]
+      },
+      "stepTimeouts": {
+        "check-diff-coverage": 900000
       }
     },
     "diffCoverage": {

@@ -63,11 +63,12 @@ test('parallel suite marks output-consuming steps with prerequisites', () => {
   const depNames = coverage.dependsOn.map(
     (id) => VERIFY_ALL_STEPS.find((s) => s.id === id)?.name,
   );
+  const coverageStep = 'check-coverage';
   assert.deepEqual(depNames.toSorted(), [
-    'check-coverage',
-    'check-coverage',
-    'check-coverage',
-    'check-coverage',
+    coverageStep,
+    coverageStep,
+    coverageStep,
+    coverageStep,
     'check-scripts',
   ]);
 });

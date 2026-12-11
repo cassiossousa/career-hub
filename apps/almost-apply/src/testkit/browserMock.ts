@@ -16,14 +16,17 @@
  */
 import type { BoundedFillHarness, SentMessage } from './boundedFillE2e';
 
+type SendMessageHandler = (
+  message: SentMessage & Record<string, unknown>,
+) => unknown;
+
 export interface UiBrowserState {
   /** storage.local backing store for UI-level specs. */
   readonly local: Map<string, unknown>;
   /** storage.session backing store (activeFill lives here). */
   readonly session: Map<string, unknown>;
   /** Per-test aa:* message router; null resolves undefined. */
-  sendMessageHandler:
-    ((message: SentMessage & Record<string, unknown>) => unknown) | null;
+  sendMessageHandler: SendMessageHandler | null;
   /** Result for browser.permissions.request. */
   permissionsResult: boolean;
 }
@@ -71,7 +74,13 @@ export const browser = {
         return Promise.resolve(undefined);
       }
       const handler = mockBrowserState.ui.sendMessageHandler;
-      return Promise.resolve(handler === null ? undefined : handler(message));
+      // SentMessage is an interface (no index signature); the handler
+      // contract wants the wider record shape real messages satisfy.
+      return Promise.resolve(
+        handler === null
+          ? undefined
+          : handler(message as SentMessage & Record<string, unknown>),
+      );
     }),
     openOptionsPage: jest.fn(() => Promise.resolve()),
   },

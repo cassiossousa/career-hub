@@ -12,20 +12,25 @@ import {
 describe('LoadingState', () => {
   it('exposes a polite status region named by the visible label', () => {
     render(<LoadingState label="Fetching jobs" ariaLabel="Loading" />);
-    expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.getByText('Fetching jobs')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.getByText('Fetching jobs')).toBeVisible();
   });
 
   it('falls back to ariaLabel when no visible label is given', () => {
     render(<LoadingState ariaLabel="Loading jobs" />);
-    expect(screen.getByLabelText('Loading jobs')).toBeInTheDocument();
+    expect(screen.getByLabelText('Loading jobs')).toHaveAttribute(
+      'aria-label',
+      'Loading jobs',
+    );
   });
 
   it('hides the label row when label is an empty string', () => {
     const { container } = render(<LoadingState label="" ariaLabel="Loading" />);
-    expect(
-      container.querySelector('.MuiTypography-root'),
-    ).not.toBeInTheDocument();
+    expect(container.querySelector('.MuiTypography-root')).toBeNull();
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-label',
+      'Loading',
+    );
   });
 });
 
@@ -58,8 +63,8 @@ describe('ErrorState', () => {
         retryLabel="Retry"
       />,
     );
-    expect(screen.getByText('Jobs')).toBeInTheDocument();
-    expect(screen.getByText('stack trace')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('stack trace');
+    expect(screen.getByText('Jobs')).toBeVisible();
   });
 
   it('omits subject and does not duplicate detail equal to message', () => {
@@ -103,9 +108,11 @@ describe('EmptyState', () => {
         action={<button type="button">Add</button>}
       />,
     );
-    expect(screen.getByText('Nothing here')).toBeInTheDocument();
-    expect(screen.getByText('Add something')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument();
+    expect(screen.getByText('Nothing here')).toBeVisible();
+    expect(screen.getByText('Add something')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Add' })).toHaveTextContent(
+      'Add',
+    );
   });
 
   it('renders no empty wrappers for absent icon and action', () => {

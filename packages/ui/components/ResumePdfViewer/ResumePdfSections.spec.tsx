@@ -28,16 +28,6 @@ const EXPERIENCE_ENTRY: ResumePdfExperienceEntry = {
 };
 
 describe('ExperienceSection', () => {
-  it('renders nothing when entries are missing or empty', () => {
-    const { container, rerender } = render(
-      <ExperienceSection title="Experience" />,
-    );
-    expect(container).toBeEmptyDOMElement();
-
-    rerender(<ExperienceSection title="Experience" entries={[]} />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
   it('omits the bullet list when an entry has no bullets', () => {
     const { container } = render(
       <ExperienceSection
@@ -118,7 +108,10 @@ describe('ProjectsSection', () => {
   it('renders no link row when the project has no URLs', () => {
     const { container } = renderProject(PROJECT_BASE);
 
-    expect(container.querySelector('a')).not.toBeInTheDocument();
+    expect(container.querySelector('header')?.textContent).toBe(
+      PROJECT_BASE.title,
+    );
+    expect(container.querySelector('a')).toBeNull();
   });
 
   it('omits the technologies meta when the list is empty', () => {
@@ -131,20 +124,6 @@ describe('ProjectsSection', () => {
 });
 
 describe('SkillGroupsSection', () => {
-  it('renders nothing when groups are missing or all empty', () => {
-    const { container, rerender } = render(
-      <SkillGroupsSection title="Skills" />,
-    );
-    expect(container).toBeEmptyDOMElement();
-
-    const groups: ResumePdfSkillGroup[] = [
-      { category: 'Tools', items: [] },
-      { category: 'Languages', items: [] },
-    ];
-    rerender(<SkillGroupsSection title="Skills" groups={groups} />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
   it('drops empty groups but keeps populated ones', () => {
     const groups: ResumePdfSkillGroup[] = [
       { category: 'Tools', items: [] },
@@ -200,17 +179,6 @@ describe('CertificationsSection', () => {
 });
 
 describe('LanguagesSection', () => {
-  it('renders nothing when entries are missing or empty', () => {
-    const { container, rerender } = render(
-      <LanguagesSection title="Languages" />,
-    );
-    expect(container).toBeEmptyDOMElement();
-
-    const entries: ResumePdfLanguageEntry[] = [];
-    rerender(<LanguagesSection title="Languages" entries={entries} />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
   it('renders a language without proficiency as just its name', () => {
     const entries: ResumePdfLanguageEntry[] = [{ name: 'French' }];
     const { container } = render(

@@ -24,7 +24,7 @@ export function LoadingState({ label, ariaLabel }: LoadingStateProps) {
       sx={{ display: 'flex', justifyContent: 'center', p: 3 }}
     >
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <CircularProgress size={20} aria-label={label ?? ariaLabel} />
+        <CircularProgress size={20} aria-label={label || ariaLabel} />
         {label !== undefined && label !== '' && (
           <Typography variant="body2" color="text.secondary">
             {label}

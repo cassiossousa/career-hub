@@ -77,11 +77,7 @@ describe('sync-slot-rules', () => {
     const target = path.join(dir, 'src', 'fill', 'rules.json');
     expect(readFileSync(target, 'utf8')).toBe(CONTRACT);
 
-    const check = runSync([
-      `--app-root=${dir}`,
-      `--from=${source}`,
-      '--check',
-    ]);
+    const check = runSync([`--app-root=${dir}`, `--from=${source}`, '--check']);
     expect(check.status).toBe(0);
     expect(check.stdout).toContain('up to date');
   });

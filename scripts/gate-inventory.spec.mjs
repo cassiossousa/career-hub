@@ -36,9 +36,7 @@ function fixture(files, pkgScripts = {}) {
 }
 
 function byFile(root) {
-  return Object.fromEntries(
-    collectInventory(root).map((r) => [r.file, r]),
-  );
+  return Object.fromEntries(collectInventory(root).map((r) => [r.file, r]));
 }
 
 test('classifies wired+spec, wired-no-spec, spec-only, and orphan scripts', () => {
@@ -72,8 +70,7 @@ test('spec coverage matches co-located specs and filename references', () => {
     'scripts/co-located.mjs': '',
     'scripts/co-located.spec.mjs': '',
     'apps/demo/scripts/remote-gate.mjs': '',
-    'apps/demo/src/test/remoteGate.spec.ts':
-      "appScript('remote-gate.mjs');\n",
+    'apps/demo/src/test/remoteGate.spec.ts': "appScript('remote-gate.mjs');\n",
   });
   try {
     const rows = byFile(root);

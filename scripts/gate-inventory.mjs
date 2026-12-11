@@ -22,7 +22,7 @@ function walkMjs(dir) {
     if (entry.isDirectory()) out.push(...walkMjs(full));
     else if (entry.name.endsWith(SCRIPT_EXT)) out.push(full);
   }
-  return out.sort();
+  return out.toSorted();
 }
 
 function walkSpecs(dir) {
@@ -31,8 +31,7 @@ function walkSpecs(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...walkSpecs(full));
-    else if (SPEC_EXTS.some((ext) => entry.name.endsWith(ext)))
-      out.push(full);
+    else if (SPEC_EXTS.some((ext) => entry.name.endsWith(ext))) out.push(full);
   }
   return out;
 }
@@ -59,16 +58,15 @@ function specCoverage(scriptPath, specContents) {
   return null;
 }
 
+function suiteStepName(step) {
+  return typeof step === 'string' ? step.split('|')[0] : step?.name;
+}
+
 function suiteSteps(config) {
   const suites = config?.gateConfig?.verify?.suites ?? {};
-  const names = new Set();
-  for (const steps of Object.values(suites)) {
-    for (const step of steps) {
-      const name = typeof step === 'string' ? step.split('|')[0] : step?.name;
-      if (name) names.add(name);
-    }
-  }
-  return names;
+  return new Set(
+    Object.values(suites).flat().map(suiteStepName).filter(Boolean),
+  );
 }
 
 // Text presence in wiring surfaces: verify suites, CI workflows, pre-push
@@ -121,10 +119,8 @@ function pkgScriptFiles(root) {
   }
 }
 
-export function collectInventory(root) {
-  const surfaces = wiringSurfaces(root);
-  const pkgScripts = pkgScriptFiles(root);
-  const specFiles = [
+function readSpecFiles(root) {
+  return [
     ...walkSpecs(path.join(root, 'scripts')),
     ...walkSpecs(path.join(root, 'orchestrators')),
     ...walkSpecs(path.join(root, 'apps')),
@@ -136,42 +132,70 @@ export function collectInventory(root) {
       return { file, text: '' };
     }
   });
-  const dirs = [
+}
+
+function workspaceScriptDirs(root, workspace) {
+  const base = path.join(root, workspace);
+  if (!existsSync(base)) return [];
+  return readdirSync(base)
+    .filter((n) => statSync(path.join(base, n)).isDirectory())
+    .map((n) => path.join(base, n, 'scripts'));
+}
+
+function scriptDirs(root) {
+  return [
     path.join(root, 'scripts'),
     path.join(root, 'orchestrators'),
-    ...['apps', 'packages']
-      .flatMap((d) => {
-        const base = path.join(root, d);
-        return existsSync(base)
-          ? readdirSync(base)
-              .filter((n) => statSync(path.join(base, n)).isDirectory())
-              .map((n) => path.join(base, n, 'scripts'))
-          : [];
-      }),
+    ...workspaceScriptDirs(root, 'apps'),
+    ...workspaceScriptDirs(root, 'packages'),
   ];
+}
+
+function pkgScriptNameFor(rel, file, pkgScripts) {
+  return [...pkgScripts.entries()].find(
+    ([, target]) =>
+      target.replaceAll('\\', '/') === rel ||
+      target.endsWith(`/${path.basename(file)}`),
+  )?.[0];
+}
+
+function verdictFor(spec, wired) {
+  if (spec && wired) return 'ok';
+  if (spec) return 'spec-unwired';
+  return wired ? 'NO-SPEC' : 'orphan';
+}
+
+function inventoryRow(file, ctx) {
+  const rel = path.relative(ctx.root, file).replaceAll('\\', '/');
+  const base = path.basename(file, SCRIPT_EXT);
+  if (base.endsWith('.spec')) return null;
+  const spec = specCoverage(file, ctx.specFiles);
+  const pkgName = pkgScriptNameFor(rel, file, ctx.pkgScripts);
+  const wired = isWired(base, pkgName, ctx.surfaces);
+  return {
+    file: rel,
+    script: pkgName ?? base,
+    spec: spec ? path.relative(ctx.root, spec).replaceAll('\\', '/') : null,
+    wired,
+    verdict: verdictFor(spec, wired),
+  };
+}
+
+export function collectInventory(root) {
+  const ctx = {
+    root,
+    surfaces: wiringSurfaces(root),
+    pkgScripts: pkgScriptFiles(root),
+    specFiles: readSpecFiles(root),
+  };
   const rows = [];
-  for (const dir of dirs) {
+  for (const dir of scriptDirs(root)) {
     for (const file of walkMjs(dir)) {
-      const rel = path.relative(root, file).replaceAll('\\', '/');
-      const base = path.basename(file, SCRIPT_EXT);
-      if (base.endsWith('.spec')) continue;
-      const spec = specCoverage(file, specFiles);
-      const pkgName = [...pkgScripts.entries()].find(
-        ([, target]) =>
-          target.replaceAll('\\', '/') === rel ||
-          target.endsWith(`/${path.basename(file)}`),
-      )?.[0];
-      const wired = isWired(base, pkgName, surfaces);
-      rows.push({
-        file: rel,
-        script: pkgName ?? base,
-        spec: spec ? path.relative(root, spec).replaceAll('\\', '/') : null,
-        wired,
-        verdict: spec && wired ? 'ok' : spec ? 'spec-unwired' : wired ? 'NO-SPEC' : 'orphan',
-      });
+      const row = inventoryRow(file, ctx);
+      if (row) rows.push(row);
     }
   }
-  return rows.sort((a, b) => a.file.localeCompare(b.file));
+  return rows.toSorted((a, b) => a.file.localeCompare(b.file));
 }
 
 function renderMarkdown(rows) {

@@ -8,12 +8,12 @@ describe('JobDuplicates', () => {
     const { container } = renderWithProviders(<JobDuplicates />);
     // Give both queries a chance to resolve; the card must stay absent.
     await waitFor(() => {
-      expect(container.querySelector('.MuiCard-root')).toBeNull();
+      expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(0);
     });
     await new Promise((resolve) => {
       setTimeout(resolve, 50);
     });
-    expect(container.querySelector('.MuiCard-root')).toBeNull();
+    expect(container.querySelectorAll('.MuiCard-root')).toHaveLength(0);
   });
 
   it('lists duplicate clusters with resolved job labels', async () => {

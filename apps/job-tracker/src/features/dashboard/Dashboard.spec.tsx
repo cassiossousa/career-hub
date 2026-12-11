@@ -6,10 +6,12 @@ describe('Dashboard', () => {
   it('renders stats, filters, recommendations and pipeline', async () => {
     renderWithProviders(<Dashboard />);
     await waitFor(() => {
-      expect(screen.getByText('Total Jobs')).toBeInTheDocument();
+      expect(screen.getByText('Total Jobs').parentElement).toHaveTextContent(
+        /\d/,
+      );
     });
     await waitFor(() => {
-      expect(screen.getByText('Application Pipeline')).toBeInTheDocument();
+      expect(screen.getAllByRole('tab').length).toBeGreaterThan(0);
     });
   });
 });

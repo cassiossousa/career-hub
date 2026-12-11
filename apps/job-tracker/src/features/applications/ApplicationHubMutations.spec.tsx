@@ -13,6 +13,7 @@ describe('ApplicationHub mutations', () => {
     await waitFor(() => {
       expect(screen.getByText('Saved')).toBeInTheDocument();
     });
+    expect(screen.getByLabelText('Notes')).toHaveValue('Called the recruiter.');
   });
 
   it('requires a reason before marking an application as no response', async () => {
@@ -27,6 +28,7 @@ describe('ApplicationHub mutations', () => {
     expect(
       await screen.findByText('No response', { selector: '.MuiChip-label' }),
     ).toBeInTheDocument();
+    expect(statusSelect).toHaveTextContent('No response');
   });
 
   it('validates, creates, and deletes an offer', async () => {
@@ -69,7 +71,7 @@ describe('ApplicationHub mutations', () => {
     const submit = screen.getByRole('button', {
       name: 'Schedule interview',
     });
-    expect(submit).toBeDisabled();
+    expect(submit).toHaveAttribute('disabled');
 
     fireEvent.change(screen.getByLabelText('Date & time'), {
       target: { value: '2030-01-01T10:00' },
@@ -87,5 +89,6 @@ describe('ApplicationHub mutations', () => {
         screen.getByText('No interviews scheduled yet.'),
       ).toBeInTheDocument();
     });
+    expect(screen.queryAllByRole('button', { name: 'Delete' })).toHaveLength(0);
   });
 });

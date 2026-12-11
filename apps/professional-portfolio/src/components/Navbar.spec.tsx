@@ -42,10 +42,16 @@ describe('Navbar', () => {
   });
 
   it('renders the theme toggle only when theme props are provided', () => {
-    renderNavbar();
+    const first = renderNavbar();
     expect(
       screen.queryByRole('button', { name: 'Switch to dark mode' }),
     ).not.toBeInTheDocument();
+    first.unmount();
+
+    renderNavbar({ themeMode: 'light', onToggleTheme: jest.fn() });
+    expect(
+      screen.getByRole('button', { name: 'Switch to dark mode' }),
+    ).toHaveAttribute('aria-pressed', 'false');
   });
 });
 

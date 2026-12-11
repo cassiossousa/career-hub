@@ -30,10 +30,22 @@ function renderFollowUp(
   );
 }
 
+function renderedClassName(
+  application: Application,
+  props?: { respectTerminalStatuses?: boolean },
+) {
+  const view = renderFollowUp(application, props);
+  const className = screen.getByText(/Follow-up:/).getAttribute('class');
+  view.unmount();
+  return className;
+}
+
+const OVERDUE = { followUpAt: '2020-01-15T10:00:00.000Z' };
+
 describe('FollowUpText', () => {
   it('renders nothing when the application has no follow-up date', () => {
     const { container } = renderFollowUp(baseApplication);
-    expect(container).toBeEmptyDOMElement();
+    expect(container.innerHTML).toBe('');
   });
 
   it('renders the follow-up label with a future date', () => {
@@ -41,7 +53,7 @@ describe('FollowUpText', () => {
       ...baseApplication,
       followUpAt: '2999-01-15T10:00:00.000Z',
     });
-    expect(screen.getByText(/Follow-up:/)).toBeInTheDocument();
+    expect(screen.getByText(/Follow-up:/)).toHaveTextContent('2999');
   });
 
   it('renders an overdue follow-up for a non-terminal status', () => {
@@ -49,31 +61,33 @@ describe('FollowUpText', () => {
       ...baseApplication,
       followUpAt: '2020-01-15T10:00:00.000Z',
     });
-    expect(screen.getByText(/Follow-up:/)).toBeInTheDocument();
+    expect(screen.getByText(/Follow-up:/)).toHaveTextContent('2020');
   });
 
   it('suppresses the overdue styling for terminal statuses when respected', () => {
-    renderFollowUp(
-      {
-        ...baseApplication,
-        status: 'rejected',
-        followUpAt: '2020-01-15T10:00:00.000Z',
-      },
+    const terminalClass = renderedClassName(
+      { ...baseApplication, status: 'rejected', ...OVERDUE },
       { respectTerminalStatuses: true },
     );
-    expect(screen.getByText(/Follow-up:/)).toBeInTheDocument();
+    const overdueClass = renderedClassName({
+      ...baseApplication,
+      ...OVERDUE,
+    });
+    expect(terminalClass).not.toBe(overdueClass);
   });
 
   it('still marks terminal-status follow-ups overdue when not respected', () => {
-    renderFollowUp(
-      {
-        ...baseApplication,
-        status: 'withdrawn',
-        followUpAt: '2020-01-15T10:00:00.000Z',
-      },
+    const terminalClass = renderedClassName(
+      { ...baseApplication, status: 'withdrawn', ...OVERDUE },
       { respectTerminalStatuses: false },
     );
-    expect(screen.getByText(/Follow-up:/)).toBeInTheDocument();
+    const overdueClass = renderedClassName({
+      ...baseApplication,
+      ...OVERDUE,
+    });
+    expect(terminalClass).toBe(overdueClass);
+    renderFollowUp({ ...baseApplication, ...OVERDUE });
+    expect(screen.getByText(/Follow-up:/)).toHaveTextContent('2020');
   });
 
   it('includes the time when includeTime is set', () => {

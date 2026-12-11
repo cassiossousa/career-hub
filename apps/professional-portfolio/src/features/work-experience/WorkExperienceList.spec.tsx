@@ -25,8 +25,13 @@ describe('WorkExperienceList', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Work Experience' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Undated Co')).toBeInTheDocument();
-    expect(screen.getByText('Dated Co')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Undated Co' }),
+    ).toHaveTextContent('Undated Co');
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Dated Co' }),
+    ).toHaveTextContent('Dated Co');
+    expect(screen.getByText('undated period')).toBeInTheDocument();
   });
 
   it('renders role bullets without requiring the card to expand', () => {

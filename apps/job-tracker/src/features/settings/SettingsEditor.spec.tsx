@@ -16,7 +16,7 @@ describe('SettingsEditor', () => {
   it('renders the profile filters form from the portfolio', async () => {
     renderWithProviders(<SettingsEditor />);
     expect(await screen.findByText('Profile job filters')).toBeInTheDocument();
-    expect(screen.getByLabelText(/remote only/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/remote only/i)).not.toBeChecked();
     expect(screen.getByLabelText(/locations/i)).toBeInTheDocument();
   });
 
@@ -47,9 +47,8 @@ describe('SettingsEditor', () => {
     expect(
       await screen.findByText(/create your portfolio document first/i),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: /open portfolio/i }),
-    ).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: /open portfolio/i });
+    expect(link).toHaveAttribute('href', '/portfolio');
   });
 
   it('shows the empty state when the portfolio has no documents', async () => {
@@ -69,5 +68,8 @@ describe('SettingsEditor', () => {
     expect(
       await screen.findByText(/create your portfolio document first/i),
     ).toBeInTheDocument();
+    expect(screen.queryAllByRole('button', { name: /^save$/i })).toHaveLength(
+      0,
+    );
   });
 });

@@ -12,6 +12,9 @@ describe('SalaryBenchmarkCard', () => {
     expect(screen.getByText('Suggested ask')).toBeInTheDocument();
     expect(screen.getByText(/Recommended ask/)).toBeInTheDocument();
     expect(screen.getByText('Sources')).toBeInTheDocument();
+    expect(
+      screen.getByText('Suggested ask').closest('.MuiCard-root'),
+    ).toHaveTextContent(/R\$/);
   });
 
   it('copies the suggested midpoint to the clipboard', async () => {

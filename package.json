@@ -45,7 +45,6 @@
     "check-mock-contract": "node apps/job-tracker/scripts/check-mock-contract.mjs",
     "check-mutation-core": "node scripts/run-script-plan.mjs check-mutation-core",
     "check-mutation-diff": "node scripts/run-script-plan.mjs check-mutation-diff",
-
     "check-package-vercel": "node scripts/package-vercel.mjs",
     "check-prettier": "prettier --check .",
     "check-production-dependencies": "npm audit --omit=dev --audit-level=high",
@@ -97,7 +96,7 @@
   "devDependencies": {
     "@babel/core": "7.29.13",
     "@biomejs/biome": "2.6.9",
-    "@cassioss/eslint-plugin": "0.0.5",
+    "@cassioss/eslint-plugin": "0.0.8",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@eslint-react/eslint-plugin": "5.30.7",

@@ -1,10 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { TranslationProvider } from '../../i18n/Provider';
-import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
+import {
+  installSiteDataSpecLifecycle,
+  mockFetch,
+} from '../../test/siteDataFixture';
 import { Projects } from './Projects';
 
-jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
+installSiteDataSpecLifecycle();
 
 function renderProjects() {
   render(
@@ -17,17 +20,16 @@ function renderProjects() {
 }
 
 describe('Projects', () => {
-  it('lists only featured or resume-tagged projects with links and metadata', () => {
+  it('lists only featured or resume-tagged projects with links and metadata', async () => {
+    mockFetch();
     renderProjects();
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Projects' }),
     ).toBeInTheDocument();
-
-    expect(screen.getByRole('link', { name: 'Fixture App' })).toHaveAttribute(
-      'href',
-      '/projects/fixture-app',
-    );
+    expect(
+      await screen.findByRole('link', { name: 'Fixture App' }),
+    ).toHaveAttribute('href', '/projects/fixture-app');
     expect(screen.queryByText('Fixture Lib')).not.toBeInTheDocument();
 
     expect(screen.getByText('React')).toBeInTheDocument();
@@ -47,9 +49,15 @@ describe('Projects', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders at most three summary bullets per project', () => {
+  it('renders at most three summary bullets per project', async () => {
+    mockFetch();
     renderProjects();
 
-    expect(screen.getByText('Fixture summary bullet')).toBeInTheDocument();
+    const card = await screen.findByRole('article');
+    const bullets = within(card).getByRole('list');
+    expect(within(bullets).getAllByRole('listitem')).toHaveLength(3);
+    expect(
+      within(bullets).queryByText('Fixture summary bullet four'),
+    ).not.toBeInTheDocument();
   });
 });

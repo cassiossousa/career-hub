@@ -41,12 +41,18 @@ describe('JobDetail', () => {
     await waitFor(() => {
       expect(screen.getByText('Frontend Developer')).toBeInTheDocument();
     });
-    expect(screen.getByRole('button', { name: /back/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /back/i })).toHaveAttribute(
+      'data-agent-id',
+      'button-back',
+    );
   });
 
   it('shows not-found for an invalid id', () => {
     renderDetail(routePaths.jobDetail('abc'));
     expect(screen.getByText('Job not found.')).toBeInTheDocument();
+    expect(
+      screen.queryAllByRole('button', { name: /mark as applied/i }),
+    ).toHaveLength(0);
   });
 
   it('shows the existing application status for tracked jobs', async () => {
@@ -54,9 +60,11 @@ describe('JobDetail', () => {
     expect(
       await screen.findByText('Applied', {}, { timeout: 8000 }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: /view application/i }),
-    ).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: /view application/i });
+    expect(link).toHaveAttribute(
+      'href',
+      expect.stringContaining('/applications/'),
+    );
   });
 
   it('shows an error state when the job request fails', async () => {
@@ -69,7 +77,9 @@ describe('JobDetail', () => {
       ),
     );
     renderDetail(routePaths.jobDetail('1'));
-    expect(await screen.findByText('Job unavailable')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Job unavailable',
+    );
   });
 
   it('creates an application via mark-as-applied', async () => {
@@ -86,7 +96,9 @@ describe('JobDetail', () => {
     );
     await waitFor(
       () => {
-        expect(screen.getByText('Applied')).toBeInTheDocument();
+        expect(
+          screen.getAllByText('Applied', { selector: '.MuiChip-label' }).length,
+        ).toBeGreaterThan(0);
       },
       { timeout: 5000 },
     );
@@ -130,8 +142,10 @@ describe('JobDetail', () => {
         { name: 'Apply run review' },
         { timeout: 8000 },
       ),
-    ).toBeInTheDocument();
-    expect(await screen.findByText(/generic checklist/i)).toBeInTheDocument();
+    ).toHaveTextContent('Apply run review');
+    expect(await screen.findByText(/generic checklist/i)).toHaveTextContent(
+      /generic checklist/i,
+    );
   }, 15000);
 
   it('hides the almost-apply action for non-saved applications', async () => {
@@ -140,5 +154,8 @@ describe('JobDetail', () => {
     expect(
       screen.queryByRole('button', { name: /almost apply/i }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getAllByText('Applied', { selector: '.MuiChip-label' }).length,
+    ).toBeGreaterThan(0);
   });
 });

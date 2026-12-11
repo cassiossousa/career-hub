@@ -1,12 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { TranslationProvider } from '../../i18n/Provider';
-import { mockPortfolioSiteData } from '../../test/portfolioSiteDataMock';
+import {
+  installSiteDataSpecLifecycle,
+  mockFetch,
+} from '../../test/siteDataFixture';
 import { WorkExperience } from './WorkExperience';
 
-jest.mock('../../services/portfolio/siteData', () => mockPortfolioSiteData());
+installSiteDataSpecLifecycle();
 
 describe('WorkExperience', () => {
-  it('renders roles newest first with company, title, and bullets', () => {
+  it('renders roles newest first with company, title, and bullets', async () => {
+    mockFetch();
     render(
       <TranslationProvider>
         <WorkExperience />
@@ -17,11 +21,11 @@ describe('WorkExperience', () => {
       screen.getByRole('heading', { level: 1, name: 'Work Experience' }),
     ).toBeInTheDocument();
 
-    const older = screen.getByText('Older Corp');
+    const older = await screen.findByText('Older Corp');
     const newer = screen.getByText('Newer Corp');
     expect(
       newer.compareDocumentPosition(older) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
     expect(screen.getByText('Senior Developer')).toBeInTheDocument();
     expect(screen.getByText(/Remote \|/)).toBeInTheDocument();

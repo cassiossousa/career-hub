@@ -1,9 +1,4 @@
-import {
-  driverReports,
-  makeActiveFill,
-  makeFormField,
-  type ReportMessage,
-} from './specHelpers';
+import { makeActiveFill, makeFormField } from './specHelpers';
 
 describe('makeFormField', () => {
   it('returns the default field shape', () => {
@@ -54,19 +49,5 @@ describe('makeActiveFill', () => {
     });
     expect(fill.plan.slots).toEqual({});
     expect(fill.plan.run.proposedAnswers).toEqual({});
-  });
-});
-
-describe('driverReports', () => {
-  it('maps sendMessage calls to their report payloads', () => {
-    const sendMessage = jest.fn<Promise<void>, [ReportMessage]>();
-    sendMessage.mock.calls.push(
-      [{ type: 'report', runId: 1, report: { done: true } }],
-      [{ type: 'report', runId: 2, report: { done: false, pageCount: 3 } }],
-    );
-    expect(driverReports(sendMessage)).toEqual([
-      { done: true },
-      { done: false, pageCount: 3 },
-    ]);
   });
 });

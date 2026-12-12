@@ -15,6 +15,7 @@
  *   node scripts/sync-api-contract.mjs --from <path|url>
  *   node scripts/sync-api-contract.mjs --api-repo <path-to-job-tracker-api>
  *   node scripts/sync-api-contract.mjs --check         # verify committed artifacts are fresh
+ *   node scripts/sync-api-contract.mjs --app-root <dir> # point targets at a fixture tree
  */
 import {
   mkdirSync,
@@ -24,7 +25,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { LONG_RUNNING_JOB_TIMEOUT_MS } from '../../../orchestrators/script-orchestrator.mjs';
 import {
   appRoots,
@@ -38,16 +39,10 @@ import {
   runPipeline,
 } from '../../../scripts/script-runner.mjs';
 
-const { appRoot: APP_ROOT, repoRoot: REPO_ROOT } = appRoots(import.meta.url);
-const SPEC_TARGET = join(APP_ROOT, 'contract', 'openapi.json');
-const TYPES_TARGET = join(
-  APP_ROOT,
-  'src',
-  'services',
-  'api',
-  'generated',
-  'openapi.ts',
+const { appRoot: DEFAULT_APP_ROOT, repoRoot: REPO_ROOT } = appRoots(
+  import.meta.url,
 );
+
 const DEFAULT_SPEC_SOURCE = defaultApiRepoSource(REPO_ROOT, 'openapi.json');
 
 const resolveSpecPath = (args) =>
@@ -55,6 +50,13 @@ const resolveSpecPath = (args) =>
     apiRelativePath: 'openapi.json',
     defaultSource: DEFAULT_SPEC_SOURCE,
   });
+
+function appTargets(appRoot) {
+  return {
+    spec: join(appRoot, 'contract', 'openapi.json'),
+    types: join(appRoot, 'src', 'services', 'api', 'generated', 'openapi.ts'),
+  };
+}
 
 async function loadSpec(source) {
   if (/^https?:\/\//.test(source)) {
@@ -145,6 +147,11 @@ function diffBytes(label, expectedPath, actual) {
 
 async function main() {
   const args = parseContractSyncArgs(process.argv.slice(2));
+  // --app-root points the sync targets at a fixture tree (falsification
+  // specs); REPO_ROOT stays the real checkout so the codegen CLIs and the
+  // default sibling-repo source keep resolving.
+  const appRoot = args.appRoot ? resolve(args.appRoot) : DEFAULT_APP_ROOT;
+  const { spec: SPEC_TARGET, types: TYPES_TARGET } = appTargets(appRoot);
   const source = resolveSpecPath(args);
   const spec = await loadSpec(source);
 
@@ -176,8 +183,8 @@ async function main() {
       rmSync(tmp, { recursive: true, force: true });
     }
   } else {
-    mkdirSync(join(APP_ROOT, 'contract'), { recursive: true });
-    mkdirSync(join(APP_ROOT, 'src', 'services', 'api', 'generated'), {
+    mkdirSync(join(appRoot, 'contract'), { recursive: true });
+    mkdirSync(join(appRoot, 'src', 'services', 'api', 'generated'), {
       recursive: true,
     });
     writeFileSync(SPEC_TARGET, spec);

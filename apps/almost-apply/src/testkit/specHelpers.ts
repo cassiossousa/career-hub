@@ -1,6 +1,6 @@
 /** Shared jsdom setup for the fill-engine specs. The sendMessage/report
- * contract (SentReport, ReportMessage, BrowserMock, driverReports) lives in
- * ./boundedFillE2e with the harness that consumes it. */
+ * contract types (SentReport, SentMessage, BoundedFillHarness) live in
+ * ./browser.mock; the harness and report helpers live in ./boundedFillE2e. */
 
 import { act, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';

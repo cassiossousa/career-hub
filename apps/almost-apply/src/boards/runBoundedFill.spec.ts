@@ -4,7 +4,7 @@
  */
 
 import type { ActiveFill } from '../api/activeFill';
-import type { SentReport } from '../testkit/boundedFillE2e';
+import type { SentReport } from '../testkit/browser.mock';
 import {
   installDomSpecLifecycle,
   makeActiveFill,

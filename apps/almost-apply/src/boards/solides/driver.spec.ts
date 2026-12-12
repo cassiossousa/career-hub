@@ -5,8 +5,8 @@ import {
   type BrowserMock,
   driverReports,
   type ReportMessage,
-  type SentReport,
 } from '../../testkit/boundedFillE2e';
+import type { SentReport } from '../../testkit/browser.mock';
 import { filledKeys } from '../../testkit/fillReportAssertions';
 import {
   defaultSpecFor,

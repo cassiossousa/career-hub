@@ -5,6 +5,7 @@
   "type": "module",
   "main": "./theme/index.ts",
   "scripts": {
+    "check-architecture": "depcruise . --exclude \"node_modules|dist|coverage|reports\" -c ../../config/dependency-cruiser.cjs",
     "check-coverage": "jest --coverage",
     "check-mutation-core": "node ../../scripts/check-mutation-core.mjs packages/ui",
     "check-mutation-diff": "node ../../scripts/check-mutation-diff.mjs packages/ui",

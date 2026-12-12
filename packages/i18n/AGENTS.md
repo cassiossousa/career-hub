@@ -22,6 +22,7 @@ Like `packages/ui`, this package ships no build output - it is `private`, unpubl
 - ESLint `strictTypeChecked` + shared rules apply (covered by the `packages/*` globs in `eslint.config.ts`).
 - Jest via `npm run check-test --workspace @career-hub/i18n`; coverage via `npm run check-coverage --workspace @career-hub/i18n`. Coverage floor is package-wide `global` in `jest.config.cjs` - raise it as coverage improves, never lower it to pass.
 - jscpd clone scanning covers `packages/i18n` (root `check:clones`); knip dead-code analysis covers the workspace.
+- `check-architecture` (dependency-cruiser over the package tree, cycles forbidden) runs inside `verify-all`/`verify-push`.
 - No Stryker/mutation coverage yet (same posture as `apps/almost-apply`) - extend `scripts/mutation-targets.mjs` when that changes.
 
 ## Bug & regression fixes

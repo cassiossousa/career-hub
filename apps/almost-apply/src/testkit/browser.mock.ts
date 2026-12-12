@@ -14,7 +14,28 @@
  * All jest.fn callbacks dereference state at call time (tests), never at
  * module-eval time.
  */
-import type { BoundedFillHarness, SentMessage } from './boundedFillE2e';
+import type { ActiveFill } from '../api/activeFill';
+
+export interface SentReport {
+  done?: boolean;
+  pageCount?: number;
+  blocker?: string;
+  filled?: Array<{ key: string; label: string }>;
+  missed?: Array<{ key: string; label: string; reason?: string }>;
+}
+
+export interface SentMessage {
+  type: string;
+  report?: SentReport;
+}
+
+export interface BoundedFillHarness {
+  readonly messages: SentMessage[];
+  readonly storage: Map<string, unknown>;
+  activeFill: ActiveFill | null;
+  reports(): SentReport[];
+  reset(): void;
+}
 
 type SendMessageHandler = (
   message: SentMessage & Record<string, unknown>,

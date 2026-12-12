@@ -8,7 +8,10 @@
  * mutate targets and exits without spawning Stryker.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import {
@@ -68,6 +71,23 @@ function hasCodeChange(file) {
   return diff.split(/\r?\n/).some(isCodeDiffLine);
 }
 
+// Type-only modules (export type/interface, import type) transpile to an
+// empty `export {};` - Stryker instruments 0 mutants, finds no covering
+// tests, and exits with "No tests were executed". They carry no runtime
+// behavior to mutate, so they are never valid diff targets.
+function emitsRuntimeCode(file) {
+  const source = readFileSync(path.join(workspaceRoot, file), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    fileName: file,
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ESNext,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+  });
+  return outputText.replaceAll('export {};', '').trim() !== '';
+}
+
 const changedFiles = execFileSync(
   'git',
   ['diff', '--name-only', '--diff-filter=ACMRT', 'origin/main'],
@@ -84,6 +104,7 @@ const changedFiles = execFileSync(
   // only files inside the workspace's mutation surface.
   .map((file) => file.slice(`${workspaceDir}/`.length))
   .filter(inCoreScope)
+  .filter(emitsRuntimeCode)
   .filter(hasCodeChange);
 
 const targets = shard ? shardFiles(changedFiles, shard) : changedFiles;

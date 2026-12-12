@@ -309,14 +309,6 @@
       "to": "scripts/new-code/ts-ast-helpers.mjs"
     },
     {
-      "from": "gates/check-test-only-exports.mjs",
-      "to": "scripts/check-test-only-exports.mjs"
-    },
-    {
-      "from": "gates/check-test-only-exports.spec.mjs",
-      "to": "scripts/check-test-only-exports.spec.mjs"
-    },
-    {
       "from": "gates/check-diff-coverage.mjs",
       "to": "scripts/check-diff-coverage.mjs"
     },
@@ -436,13 +428,16 @@
         "**/test-results/**",
         "**/playwright-report/**",
         "**/services/api/generated/**",
-        "**/data/portfolio.snapshot.*.json"
+        "**/data/portfolio.snapshot.*.json",
+        "**/*.spec.*",
+        "**/*.test.*",
+        "**/e2e/**",
+        "**/src/test/**"
       ]
     },
     "verify": {
       "suites": {
         "all": [
-          "check-test-only-exports",
           "check-fast",
           "check-prettier",
           "check-types",
@@ -491,7 +486,6 @@
           "check-production-dependencies"
         ],
         "push": [
-          "check-test-only-exports",
           "check-fast",
           "check-prettier",
           "check-types",

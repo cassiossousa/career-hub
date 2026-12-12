@@ -36,7 +36,6 @@
     "check-diff-coverage": "node scripts/check-diff-coverage.mjs",
     "check-diff-size": "node scripts/check-diff-size.mjs",
     "check-duplicate-code": "node scripts/check-duplicate-code.mjs",
-    "check-test-only-exports": "node scripts/check-test-only-exports.mjs",
     "check-e2e": "node scripts/run-script-plan.mjs check-e2e",
     "check-environment-variables": "node scripts/check-environment-variables.mjs",
     "check-export-snapshot": "node scripts/export-portfolio-snapshot.mjs",

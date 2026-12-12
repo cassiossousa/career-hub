@@ -2,9 +2,22 @@ import AxeBuilder from '@axe-core/playwright';
 import { expectNoHorizontalOverflow, test } from '@career-hub/ui/e2e';
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { routePaths } from '../src/app/routePaths';
 import { LOCALE_STORAGE_KEY } from '../src/i18n/localeStorageKey';
 import { LOCALES } from '../src/types/locale';
-import { publicRoutePaths } from './routeCoverage';
+
+/** Unauthenticated route paths - this spec iterates the list for coverage. */
+const publicRoutePaths = [
+  routePaths.dashboard,
+  routePaths.jobs,
+  routePaths.applications,
+  routePaths.portfolio,
+  routePaths.skills,
+  routePaths.facts,
+  routePaths.apply,
+  routePaths.settings,
+  routePaths.ingestion,
+] as const;
 
 const VIEWPORTS = [
   { name: 'mobile-360', width: 360, height: 800 },

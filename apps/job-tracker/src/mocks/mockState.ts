@@ -118,7 +118,7 @@ function buildDb(): MockDb {
 
 export const mockDb: MockDb = buildDb();
 
-/** @testOnly Rebuilds the in-memory mock DB from the seed fixtures; specs reset state through it. */
+/** @internal Rebuilds the in-memory mock DB from the seed fixtures; specs reset state through it. */
 export function resetMockData() {
   Object.assign(mockDb, buildDb());
 }

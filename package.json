@@ -55,6 +55,7 @@
     "check-script-triggers": "node scripts/check-script-triggers.mjs",
     "check-scripts": "node scripts/run-script-plan.mjs check-scripts",
     "check-secrets": "secretlint \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,md,mdx,yml,yaml,css,html,env,example}\"",
+    "check-single-use-files": "node scripts/check-single-use-files.mjs",
     "check-standards-drift": "node .standards/sync/sync-standards.mjs check",
     "lint-staged": "lint-staged",
     "check-supply-chain": "node scripts/check-supply-chain.mjs",

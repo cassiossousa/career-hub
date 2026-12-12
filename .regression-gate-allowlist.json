@@ -1,8 +1,0 @@
-[
-  {
-    "path": "apps/professional-portfolio/src/main.tsx",
-    "reason": "Vite entrypoint that mounts the app; jest collectCoverageFrom excludes it, so no coverage artifact can ever measure it.",
-    "category": "entrypoint",
-    "scope": "diff-coverage"
-  }
-]

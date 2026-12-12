@@ -214,4 +214,58 @@ export const agentRules = [
       ],
     },
   },
+  {
+    // Ambient wall-clock reads are banned in deterministic core modules -
+    // domain logic, app config, stores, i18n, and pdf/theme must take time
+    // as an argument so specs and SSR stay deterministic. `new Date(value)`
+    // stays legal: it constructs from data, it does not read the clock.
+    // Presentation layers (components/, features/, mocks/, ui/) legitimately
+    // render relative time and are out of scope. The two allowlisted
+    // services files capture a single render-time reference at module load
+    // by design - impure Date calls are not allowed during render.
+    files: [
+      'apps/*/src/services/**/*.{ts,tsx}',
+      'apps/*/src/app/**/*.{ts,tsx}',
+      'apps/*/src/store/**/*.{ts,tsx}',
+      'apps/*/src/types/**/*.{ts,tsx}',
+      'apps/*/src/i18n/**/*.{ts,tsx}',
+      'apps/almost-apply/src/api/**/*.{ts,tsx}',
+      'apps/almost-apply/src/boards/**/*.{ts,tsx}',
+      'apps/almost-apply/src/fill/**/*.{ts,tsx}',
+      'apps/almost-apply/src/messaging/**/*.{ts,tsx}',
+      'packages/i18n/**/*.{ts,tsx}',
+      'packages/ui/theme/**/*.{ts,tsx}',
+      'packages/ui/pdf/**/*.{ts,tsx}',
+    ],
+    ignores: [
+      '**/*.spec.*',
+      '**/*.test.*',
+      '**/test/**',
+      '**/testkit/**',
+      // Documented render-time-reference seams - see the file comments.
+      'apps/job-tracker/src/services/applicationStaleness.ts',
+      'apps/job-tracker/src/services/jobMeta.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+          message:
+            'Date.now() is banned in deterministic core modules - inject the timestamp instead.',
+        },
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message:
+            'new Date() reads the ambient clock - inject the timestamp instead (new Date(value) stays legal).',
+        },
+        {
+          selector: "CallExpression[callee.name='Date']",
+          message:
+            'Date() reads the ambient clock - inject the timestamp instead.',
+        },
+      ],
+    },
+  },
 ];

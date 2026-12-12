@@ -82,6 +82,9 @@ export const SCRIPT_PLANS = {
   'check-architecture': [
     npmJob(ARCH_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE),
     npmJob(ARCH_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),
+    npmJob(ARCH_SCRIPT, ALMOST_APPLY_SCOPE, 'almost-apply'),
+    npmJob(ARCH_SCRIPT, UI_SCOPE, UI_WORKSPACE),
+    npmJob(ARCH_SCRIPT, I18N_SCOPE, I18N_WORKSPACE),
   ],
   'check-bundle-budget': [
     nodeJob('bundle budget', PORTFOLIO_SCOPE, BUNDLE_BUDGET_SCRIPT, [

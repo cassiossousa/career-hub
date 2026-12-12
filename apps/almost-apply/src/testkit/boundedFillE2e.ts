@@ -7,16 +7,21 @@
  */
 import type { ActiveFill } from '../api/activeFill';
 import { runBoundedFill } from '../boards/runBoundedFill';
-import { mockBrowserState } from './browser.mock';
+import {
+  type BoundedFillHarness,
+  mockBrowserState,
+  type SentMessage,
+  type SentReport,
+} from './browser.mock';
 import { installCssEscape, mockVisibleRects } from './specHelpers';
 
-export interface SentReport {
-  done?: boolean;
-  pageCount?: number;
-  blocker?: string;
-  filled?: Array<{ key: string; label: string }>;
-  missed?: Array<{ key: string; label: string; reason?: string }>;
-}
+// Harness contract types live in ./browser.mock (the jest moduleNameMapper
+// target that stores the harness) so the mock never imports back here.
+export type {
+  BoundedFillHarness,
+  SentMessage,
+  SentReport,
+} from './browser.mock';
 
 export interface ReportMessage {
   type: string;
@@ -39,19 +44,6 @@ export function driverReports(
   sendMessage: BrowserMock['browser']['runtime']['sendMessage'],
 ): SentReport[] {
   return sendMessage.mock.calls.map(([message]) => message.report);
-}
-
-export interface SentMessage {
-  type: string;
-  report?: SentReport;
-}
-
-export interface BoundedFillHarness {
-  readonly messages: SentMessage[];
-  readonly storage: Map<string, unknown>;
-  activeFill: ActiveFill | null;
-  reports(): SentReport[];
-  reset(): void;
 }
 
 export function createBoundedFillHarness(): BoundedFillHarness {

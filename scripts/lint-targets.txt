@@ -28,5 +28,4 @@ tsconfig.json
 .oxlintrc.json
 .prettierignore
 .prettierrc
-.regression-gate-allowlist.json
 .secretlintrc.json

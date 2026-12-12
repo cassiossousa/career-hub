@@ -329,6 +329,14 @@
       "to": "scripts/check-script-orchestration.spec.mjs"
     },
     {
+      "from": "gates/check-single-use-files.mjs",
+      "to": "scripts/check-single-use-files.mjs"
+    },
+    {
+      "from": "gates/check-single-use-files.spec.mjs",
+      "to": "scripts/check-single-use-files.spec.mjs"
+    },
+    {
       "from": "agents/skills/code-comment-style/",
       "to": ".agents/skills/code-comment-style/"
     },
@@ -471,6 +479,7 @@
           "check-supply-chain",
           "check-standards-drift",
           "check-script-orchestration",
+          "check-single-use-files",
           "check-production-dependencies"
         ],
         "push": [
@@ -498,7 +507,8 @@
           "check-standards-drift",
           "build",
           "check-bundle-budget",
-          "check-script-orchestration"
+          "check-script-orchestration",
+          "check-single-use-files"
         ],
         "agent": ["check-fast", "check-tree", "check-types"]
       },

@@ -42,6 +42,32 @@ function isMutatableSource(file) {
 
 const inCoreScope = coreFileMatcher(workspace);
 
+// A file whose diff vs origin/main touches only comments/blank lines
+// produces identical mutants and an identical score - running Stryker on
+// it measures nothing and lets pre-existing weak coverage fail the floor
+// for a JSDoc edit. A +/- line counts as code unless its trimmed content
+// is empty or starts a comment (`//`, `/*`, `*`). Code lines inside block
+// comments never start with `*` in this codebase's prettier style, and a
+// real code line can never start with `//` or `/*`, so the filter only
+// ever skips true comment-only diffs.
+const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
+const DIFF_CODE_LINE = /^[+-](?!\+\+|--)/;
+
+function isCodeDiffLine(line) {
+  if (!DIFF_CODE_LINE.test(line)) return false;
+  const content = line.slice(1);
+  return content.trim() !== '' && !COMMENT_LINE.test(content);
+}
+
+function hasCodeChange(file) {
+  const diff = execFileSync(
+    'git',
+    ['diff', '--unified=0', '--diff-filter=ACMRT', 'origin/main', '--', file],
+    { encoding: 'utf8' },
+  );
+  return diff.split(/\r?\n/).some(isCodeDiffLine);
+}
+
 const changedFiles = execFileSync(
   'git',
   ['diff', '--name-only', '--diff-filter=ACMRT', 'origin/main'],
@@ -57,7 +83,8 @@ const changedFiles = execFileSync(
   // the repo-root-relative prefix git reports down to that dir, then keep
   // only files inside the workspace's mutation surface.
   .map((file) => file.slice(`${workspaceDir}/`.length))
-  .filter(inCoreScope);
+  .filter(inCoreScope)
+  .filter(hasCodeChange);
 
 const targets = shard ? shardFiles(changedFiles, shard) : changedFiles;
 

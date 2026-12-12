@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expectMainLandmarks, test } from '@career-hub/ui/e2e';
 import { expect } from '@playwright/test';
-import { publicRoutePaths, routePaths } from '../src/app/routePaths';
+import { routePaths } from '../src/app/routePaths';
+import { publicRoutePaths } from './routeCoverage';
 
 // Router navigations can lag on a loaded dev server; give URL assertions room.
 const URL_TIMEOUT = { timeout: 15_000 } as const;

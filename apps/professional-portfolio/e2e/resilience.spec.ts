@@ -1,7 +1,7 @@
 import { test } from '@career-hub/ui/e2e';
 import { expect, type Page } from '@playwright/test';
-import { publicRoutePaths } from '../src/app/routePaths';
 import { LOCALE_STORAGE_KEY } from '../src/i18n/localeStorageKey';
+import { publicRoutePaths } from './routeCoverage';
 
 // Router navigations can lag on a loaded dev server; give URL assertions room.
 const URL_TIMEOUT = { timeout: 15_000 } as const;

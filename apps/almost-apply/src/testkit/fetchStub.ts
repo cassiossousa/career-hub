@@ -1,5 +1,5 @@
 /**
- * Route-table fetch stub for specs. Lives outside spec globs so
+ * Route-table fetch stub for unit tests. Lives outside spec globs so
  * no-direct-fetch-stub does not apply; specs call installFetchStub() and
  * register routes with stub.respond(match, body, status?). Any fetch whose
  * URL matches no route rejects loudly - silent passthrough or catch-all

@@ -14,7 +14,7 @@ export function storageSetItem(key: string, value: string) {
   }
 }
 
-/** @public - exported for specs (storage.ts is the sole Web Storage module). */
+/** @internal Deletes a storage key; specs exercise removal directly. */
 export function storageRemoveItem(key: string) {
   try {
     localStorage.removeItem(key);

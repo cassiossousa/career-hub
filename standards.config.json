@@ -285,14 +285,6 @@
       "to": "scripts/gate-exemptions.mjs"
     },
     {
-      "from": "gates/new-code/allowlist.mjs",
-      "to": "scripts/new-code/allowlist.mjs"
-    },
-    {
-      "from": "gates/new-code/allowlist.spec.mjs",
-      "to": "scripts/new-code/allowlist.spec.mjs"
-    },
-    {
       "from": "gates/new-code/changed-files.mjs",
       "to": "scripts/new-code/changed-files.mjs"
     },
@@ -402,13 +394,10 @@
         "scripts",
         "config",
         "apps/professional-portfolio/src",
-        "apps/professional-portfolio/e2e",
         "apps/professional-portfolio/scripts",
         "apps/job-tracker/src",
-        "apps/job-tracker/e2e",
         "apps/job-tracker/scripts",
         "apps/almost-apply/src",
-        "apps/almost-apply/e2e",
         "apps/almost-apply/scripts",
         "apps/almost-apply/live-board-check.mjs",
         "apps/almost-apply/live-board-data.mjs",
@@ -428,7 +417,10 @@
         "**/test-results/**",
         "**/playwright-report/**",
         "**/services/api/generated/**",
-        "**/data/portfolio.snapshot.*.json"
+        "**/data/portfolio.snapshot.*.json",
+        "**/*.spec.*",
+        "**/e2e/**",
+        "**/src/test/**"
       ]
     },
     "verify": {

@@ -11,5 +11,3 @@ export type ResumeDocument = Wire<Schemas['ResumeDocument']>;
 
 /** GET response: persisted resume = document fields + server metadata. */
 export type Resume = Wire<Schemas['ResumeResponse']>;
-
-export type ResumeListPage = Wire<Schemas['ResumeListResponse']>;

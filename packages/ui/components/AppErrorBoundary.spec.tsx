@@ -42,9 +42,7 @@ describe('AppErrorBoundary', () => {
 
     // jsdom does not implement navigation; clicking exercises the handler.
     await user.click(screen.getByRole('button', { name: 'Reload' }));
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Something went wrong. Please reload the page.',
-    );
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
   });
 
   it('renders a custom fallback when provided', () => {

@@ -12,16 +12,3 @@ export const routePaths = {
   settings: '/settings',
   ingestion: '/ingestion',
 } as const;
-
-/** @public - exported for specs/e2e; used internally. */
-export const publicRoutePaths = [
-  routePaths.dashboard,
-  routePaths.jobs,
-  routePaths.applications,
-  routePaths.portfolio,
-  routePaths.skills,
-  routePaths.facts,
-  routePaths.apply,
-  routePaths.settings,
-  routePaths.ingestion,
-] as const;

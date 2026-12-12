@@ -66,12 +66,12 @@ describe('useNotesFollowUpDraft', () => {
     act(() => {
       result.current.setFollowUpDraft('2024-05-01T09:00');
     });
-    expect(result.current.dirty).toBe(true);
+    expect(result.current).toMatchObject({ dirty: true });
 
     act(() => {
       result.current.setFollowUpDraft('');
     });
-    expect(result.current.dirty).toBe(false);
+    expect(result.current).toMatchObject({ dirty: false });
   });
 
   it('does not flag dirty for whitespace-only note edits', () => {
@@ -108,7 +108,7 @@ describe('useNotesFollowUpDraft', () => {
     act(() => {
       result.current.setNotesDraft('Same');
     });
-    expect(result.current.buildUpdate()).toEqual({});
+    expect(result.current.buildUpdate()).toStrictEqual({});
   });
 
   it('serializes a changed follow-up to ISO and clears it to null', () => {

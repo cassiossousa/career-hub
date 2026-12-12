@@ -21,7 +21,7 @@ import { usePortfolioSiteData } from '../services/portfolio/siteData';
 import { routePaths } from './routePaths';
 import { storageGetItem, storageSetItem } from './storage';
 
-/** @public - exported for specs; used internally. */
+/** @internal localStorage key for the persisted theme mode; specs seed it, prod reads it in-module. */
 export const THEME_STORAGE_KEY = 'portfolio-theme';
 
 const appThemes: Record<ThemeMode, ReturnType<typeof createTheme>> = {

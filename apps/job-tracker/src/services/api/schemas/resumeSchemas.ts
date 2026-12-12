@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import type {
-  Resume,
-  ResumeDocument,
-  ResumeListPage,
-} from '@/services/types/resume';
+import type { Resume, ResumeDocument } from '@/services/types/resume';
 import {
   certificationEntrySchema,
   educationEntrySchema,
@@ -46,9 +42,3 @@ const resumeSchema = z.object({
 }) satisfies z.ZodType<Resume>;
 
 export const resumeResponseSchema = resumeSchema;
-
-/** @public - exported for specs validating the standalone list endpoint. */
-export const resumesResponseSchema = z.object({
-  resumes: z.array(resumeSchema),
-  total: z.number(),
-}) satisfies z.ZodType<ResumeListPage>;

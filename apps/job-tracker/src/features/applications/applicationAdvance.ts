@@ -17,7 +17,7 @@ export interface UndoEntry {
   data: ApplicationUpdate;
 }
 
-/** @public - exported for specs/e2e; used internally. */
+/** @internal The mutateAsync signature of the application-update mutation; specs type mock mutations through it. */
 export type MutateAsync = ReturnType<
   typeof useUpdateApplication
 >['mutateAsync'];

@@ -5,8 +5,7 @@
  * spacing={2}/`{1}` -> 16px/8px between entries).
  */
 
-/** Gap between top-level blocks on the same page (Stack spacing={3}). */
-/** @public - exported for specs/e2e; used internally. */
+/** @internal Gap between top-level blocks on the same page (Stack spacing={3}); specs assert pagination math through it. */
 export const PAGE_BLOCK_GAP_PX = 24;
 
 export interface PageUnit {

@@ -1,5 +1,5 @@
 /**
- * Synthetic identity generators for tests and e2e fixtures.
+ * Synthetic identity generators for unit tests and e2e fixtures.
  *
  * Plausibility mirrors the checks Brazilian forms actually run: CPF mod-11
  * plus Receita Federal's all-same-digit reserved numbers, ANATEL's 67 DDDs and

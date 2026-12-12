@@ -1,7 +1,7 @@
 import type { DataMode } from './env';
 import { storageGetItem, storageSetItem } from './storage';
 
-/** @public - exported for specs/e2e; used internally. */
+/** @internal localStorage key overriding the demo-data mode ('on'/'off'); specs seed it, prod reads it in-module. */
 export const MOCK_API_STORAGE_KEY = 'job-tracker-mock-api';
 
 interface MockApiEnv {

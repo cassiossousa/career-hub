@@ -102,7 +102,7 @@ export function defaultSpecFor(siteId: string): SubmitBoundarySpec {
   return spec;
 }
 
-/** A live fill grant for specs that exercise the fill layer directly. */
+/** Mints a live FillGrant bypassing authorizePageFill for direct fill-layer coverage. */
 export function testGrant(
   spec: SubmitBoundarySpec = { labelPattern: 'aa-spec-boundary-none' },
 ): FillGrant {

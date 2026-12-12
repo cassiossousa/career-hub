@@ -13,7 +13,7 @@ export type LabelEntry =
 
 /**
  * Trims label values and drops blank locales (mirrors the backend cleaner).
- * @public - exported for specs/e2e; used internally.
+ * @internal
  */
 export function cleanLabelMap(
   labels: Readonly<Record<string, string>>,

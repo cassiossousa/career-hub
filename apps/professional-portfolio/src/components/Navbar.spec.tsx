@@ -96,6 +96,6 @@ describe('Navbar mobile menu', () => {
     const lastResumeLink = resumeLinks.at(-1);
     if (!lastResumeLink) throw new Error('expected a Resume link');
     await user.click(lastResumeLink);
-    expect(menuButton).toHaveAttribute(ARIA_EXPANDED, 'false');
+    expect(menuButton.getAttribute(ARIA_EXPANDED)).toBe('false');
   });
 });

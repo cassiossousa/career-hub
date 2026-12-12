@@ -36,12 +36,26 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // Monorepo-wide file-length gate - same 240 physical lines as the
-    // backend's pylint too-many-lines. Applies to every linted file:
-    // src, specs, scripts, e2e. No per-file disables; split instead.
+    // Monorepo-wide file-length gate - relaxed from 240 to 400 physical
+    // lines: the tight cap was the #1 driver of *Parts.tsx / *Fixture.tsx /
+    // *.hooks.spec.tsx splits that exist only to satisfy the rule. Test
+    // surfaces are exempt entirely below - spec files legitimately run long.
     rules: {
-      'max-lines': ['error', { max: 240 }],
+      'max-lines': ['error', { max: 400 }],
     },
+  },
+  {
+    // Test surfaces carry no file-length ceiling: AAA specs, e2e flows, and
+    // testkit fixtures are longer by nature, and splitting them produced
+    // single-use helper files rather than reusable code.
+    files: [
+      '**/*.spec.*',
+      '**/*.test.*',
+      '**/e2e/**',
+      '**/src/test/**',
+      '**/testkit/**',
+    ],
+    rules: { 'max-lines': 'off' },
   },
   {
     files: APP_SOURCE_FILES,

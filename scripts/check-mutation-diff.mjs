@@ -8,7 +8,10 @@
  * mutate targets and exits without spawning Stryker.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
 import {
@@ -42,6 +45,49 @@ function isMutatableSource(file) {
 
 const inCoreScope = coreFileMatcher(workspace);
 
+// A file whose diff vs origin/main touches only comments/blank lines
+// produces identical mutants and an identical score - running Stryker on
+// it measures nothing and lets pre-existing weak coverage fail the floor
+// for a JSDoc edit. A +/- line counts as code unless its trimmed content
+// is empty or starts a comment (`//`, `/*`, `*`). Code lines inside block
+// comments never start with `*` in this codebase's prettier style, and a
+// real code line can never start with `//` or `/*`, so the filter only
+// ever skips true comment-only diffs.
+const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
+const DIFF_CODE_LINE = /^[+-](?!\+\+|--)/;
+
+function isCodeDiffLine(line) {
+  if (!DIFF_CODE_LINE.test(line)) return false;
+  const content = line.slice(1);
+  return content.trim() !== '' && !COMMENT_LINE.test(content);
+}
+
+function hasCodeChange(file) {
+  const diff = execFileSync(
+    'git',
+    ['diff', '--unified=0', '--diff-filter=ACMRT', 'origin/main', '--', file],
+    { encoding: 'utf8' },
+  );
+  return diff.split(/\r?\n/).some(isCodeDiffLine);
+}
+
+// Type-only modules (export type/interface, import type) transpile to an
+// empty `export {};` - Stryker instruments 0 mutants, finds no covering
+// tests, and exits with "No tests were executed". They carry no runtime
+// behavior to mutate, so they are never valid diff targets.
+function emitsRuntimeCode(file) {
+  const source = readFileSync(path.join(workspaceRoot, file), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    fileName: file,
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ESNext,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+  });
+  return outputText.replaceAll('export {};', '').trim() !== '';
+}
+
 const changedFiles = execFileSync(
   'git',
   ['diff', '--name-only', '--diff-filter=ACMRT', 'origin/main'],
@@ -57,7 +103,9 @@ const changedFiles = execFileSync(
   // the repo-root-relative prefix git reports down to that dir, then keep
   // only files inside the workspace's mutation surface.
   .map((file) => file.slice(`${workspaceDir}/`.length))
-  .filter(inCoreScope);
+  .filter(inCoreScope)
+  .filter(emitsRuntimeCode)
+  .filter(hasCodeChange);
 
 const targets = shard ? shardFiles(changedFiles, shard) : changedFiles;
 

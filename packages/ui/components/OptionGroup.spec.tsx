@@ -58,7 +58,7 @@ describe('OptionGroup', () => {
 
     await user.click(getOption(ALPHA));
     expect(getOption(ALPHA)).not.toBeChecked();
-    expect(getOption(GAMMA)).toBeChecked();
+    expect(getOption(GAMMA)).toHaveProperty('checked', true);
   });
 
   it('has no axe violations', async () => {

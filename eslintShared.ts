@@ -20,7 +20,7 @@ export const APP_SOURCE_FILES = [
 ];
 
 // Rule overrides for names and contracts this repo does not own: Playwright
-// resolves snapshots by spec+platform suffix, Devin reads
+// resolves snapshots by filename+platform suffix, Devin reads
 // .devin/hooks.v1.json by name, .agents/hills/ files are date/loop-numbered
 // by the hill-climb convention, and MUI TypographyVariants keys are fixed
 // variant names - renaming any of them breaks the owning tool or API.

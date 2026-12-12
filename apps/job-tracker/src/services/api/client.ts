@@ -19,7 +19,7 @@ interface ApiResponse<T> {
   data: T;
 }
 
-export class ApiErrorWrapper extends Error {
+class ApiErrorWrapper extends Error {
   code: string;
   details?: unknown;
 
@@ -32,7 +32,7 @@ export class ApiErrorWrapper extends Error {
 }
 
 /** The request never reached the server (DNS, offline, CORS, aborted). */
-export class UnreachableError extends Error {
+class UnreachableError extends Error {
   constructor() {
     super('Network request failed');
     this.name = 'UnreachableError';

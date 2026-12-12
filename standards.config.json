@@ -309,6 +309,14 @@
       "to": "scripts/new-code/ts-ast-helpers.mjs"
     },
     {
+      "from": "gates/check-test-only-exports.mjs",
+      "to": "scripts/check-test-only-exports.mjs"
+    },
+    {
+      "from": "gates/check-test-only-exports.spec.mjs",
+      "to": "scripts/check-test-only-exports.spec.mjs"
+    },
+    {
       "from": "gates/check-diff-coverage.mjs",
       "to": "scripts/check-diff-coverage.mjs"
     },
@@ -434,6 +442,7 @@
     "verify": {
       "suites": {
         "all": [
+          "check-test-only-exports",
           "check-fast",
           "check-prettier",
           "check-types",
@@ -482,6 +491,7 @@
           "check-production-dependencies"
         ],
         "push": [
+          "check-test-only-exports",
           "check-fast",
           "check-prettier",
           "check-types",

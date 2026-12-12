@@ -1,7 +1,7 @@
 import type { Skill, SkillGroupDefinition } from '../../services/types/skills';
 import { daysAgo, SKILL_REACT_NATIVE } from './seedShared';
 
-/** Skill-group names used by the seed fixtures. */
+/** @internal Skill-group names used by the seed fixtures; specs assert groupings through it. */
 export const SEED_SKILL_GROUP_NAMES = [
   'frontend',
   'backend',

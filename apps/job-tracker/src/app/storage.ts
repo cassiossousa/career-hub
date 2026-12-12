@@ -34,7 +34,7 @@ export function storageSetJson(key: string, value: unknown) {
   storageSetItem(key, JSON.stringify(value));
 }
 
-/** Deletes a storage key; no-ops when storage is unavailable. */
+/** @internal Deletes a storage key; specs exercise removal directly. */
 export function storageRemoveItem(key: string) {
   ignoreStorageError(() => {
     localStorage.removeItem(key);

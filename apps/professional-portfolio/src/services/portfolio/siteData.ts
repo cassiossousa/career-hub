@@ -207,7 +207,7 @@ export function usePortfolioSiteData(locale: Locale): PortfolioSiteDataState {
   );
 }
 
-/** Test hook: drop cached state so specs start clean. */
+/** @testOnly Test hook: drop cached state so specs start clean. */
 export function resetPortfolioSiteDataCache(): void {
   states.clear();
   inflight = null;

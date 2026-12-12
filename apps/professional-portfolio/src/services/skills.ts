@@ -2,7 +2,7 @@ import type { Translation } from '../types/i18n';
 
 export type SkillCategory = keyof Omit<Translation['skills'], 'title'>;
 
-/** Skill names grouped by category (i18n resume content model). */
+/** @internal Skill names grouped by category (i18n resume content model); the spec asserts the model through it. */
 export const skills: Record<SkillCategory, string[]> = {
   frontend: [
     'React',

@@ -9,7 +9,7 @@ import { browser } from 'wxt/browser';
 import { normalizeSpec } from './boundary';
 import type { SiteEntry, SubmitBoundarySpec } from './siteRegistry';
 
-/** Storage key for the almostApply.boundaries override map. */
+/** @internal Storage key for the almostApply.boundaries override map; specs seed overrides through it. */
 export const BOUNDARIES_KEY = 'almostApply.boundaries';
 
 export type BoundaryOverrides = Record<string, SubmitBoundarySpec>;

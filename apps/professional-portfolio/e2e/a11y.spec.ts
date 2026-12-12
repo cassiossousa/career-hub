@@ -5,7 +5,8 @@ import {
   test,
 } from '@career-hub/ui/e2e';
 import { expect } from '@playwright/test';
-import { publicRoutePaths, routePaths } from '../src/app/routePaths';
+import { routePaths } from '../src/app/routePaths';
+import { publicRoutePaths } from './routeCoverage';
 
 test.describe('deep accessibility', () => {
   test('every public route exposes landmarks and exactly one h1', async ({

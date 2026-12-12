@@ -12,16 +12,3 @@ export const routePaths = {
   settings: '/settings',
   ingestion: '/ingestion',
 } as const;
-
-/** Unauthenticated route paths - e2e iterates this list for coverage. */
-export const publicRoutePaths = [
-  routePaths.dashboard,
-  routePaths.jobs,
-  routePaths.applications,
-  routePaths.portfolio,
-  routePaths.skills,
-  routePaths.facts,
-  routePaths.apply,
-  routePaths.settings,
-  routePaths.ingestion,
-] as const;

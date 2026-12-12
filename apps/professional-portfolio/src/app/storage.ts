@@ -14,7 +14,7 @@ export function storageSetItem(key: string, value: string) {
   }
 }
 
-/** Deletes a storage key; no-ops when storage is unavailable. */
+/** @internal Deletes a storage key; specs exercise removal directly. */
 export function storageRemoveItem(key: string) {
   try {
     localStorage.removeItem(key);

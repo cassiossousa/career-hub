@@ -1,6 +1,6 @@
 import type { Job } from './types/job';
 
-/** Days after which a job posting is considered stale. */
+/** @internal Days after which a job posting is considered stale; specs assert the threshold through it. */
 export const JOB_STALE_AFTER_DAYS = 14;
 
 const renderedAtMs = Date.now();

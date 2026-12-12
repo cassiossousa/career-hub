@@ -3,7 +3,7 @@
  * label resolution, kind classification, and extractFields.
  */
 
-/** The closed set of DOM field kinds extractFields can classify. */
+/** @internal The closed set of DOM field kinds extractFields can classify; specs assert membership through it. */
 export const DOM_FIELD_KINDS = [
   'text',
   'textarea',

@@ -78,6 +78,7 @@ export function MetaText({ text }: { text: string }) {
 
 /**
  * Outlined button that reveals a create form.
+ * @internal Hub-panel variant (outlined, no icon); EntryControls.AddItemButton is the text+icon variant.
  */
 export function AddItemButton({
   label,

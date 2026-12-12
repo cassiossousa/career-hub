@@ -47,7 +47,7 @@ const resumeSchema = z.object({
 
 export const resumeResponseSchema = resumeSchema;
 
-/** Response envelope for the standalone resumes list endpoint. */
+/** @internal Response envelope for the standalone resumes list endpoint; specs validate it directly. */
 export const resumesResponseSchema = z.object({
   resumes: z.array(resumeSchema),
   total: z.number(),

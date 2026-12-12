@@ -2,9 +2,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { expectNoHorizontalOverflow, test } from '@career-hub/ui/e2e';
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { publicRoutePaths } from '../src/app/routePaths';
 import { LOCALE_STORAGE_KEY } from '../src/i18n/localeStorageKey';
 import { LOCALES } from '../src/types/locale';
+import { publicRoutePaths } from './routeCoverage';
 
 const VIEWPORTS = [
   { name: 'mobile-360', width: 360, height: 800 },

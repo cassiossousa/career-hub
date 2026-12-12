@@ -107,9 +107,14 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 5. **`prefers-reduced-motion`:** disable non-essential animation; never convey info by motion alone. Sources: WCAG 2.3.3 (AAA but best practice), Atlassian accessibility.
 6. **Don't rely on hover for critical content** - touch/keyboard users can't hover. Sources: WCAG 1.4.13, NN/g.
 7. **Target size ≥24px; spacing between targets.** WCAG 2.5.8.
-8. **Language of page declared** (`<html lang>`); language changes marked (`lang` attr). WCAG 3.1.1/3.1.2.
-9. **Motion/animation:** keep purposeful animations 100-500ms; ease, don't bounce excessively. Source: NN/g error rubric (animation timing), M3 motion.
-10. **Test with keyboard-only navigation and a screen reader (or axe/Lighthouse) before claiming done.** Sources: repo `audit:deep` precedent, WCAG.
+8. **Pointer alternatives for drag and multipoint gestures:** any drag
+   interaction must have a single-pointer/keyboard path to the same
+   outcome (e.g. status `<select>`, arrow-key reorder), and any
+   multipoint/path gesture must have a single-pointer alternative.
+   Sources: WCAG 2.5.1/2.5.7.
+9. **Language of page declared** (`<html lang>`); language changes marked (`lang` attr). WCAG 3.1.1/3.1.2.
+10. **Motion/animation:** keep purposeful animations 100-500ms; ease, don't bounce excessively. Source: NN/g error rubric (animation timing), M3 motion.
+11. **Test with keyboard-only navigation and a screen reader (or axe/Lighthouse) before claiming done.** Sources: repo `audit:deep` precedent, WCAG.
 
 ## 10. Content, Microcopy & i18n
 

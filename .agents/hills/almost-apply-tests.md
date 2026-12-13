@@ -6,7 +6,13 @@ last-measured: 2026-12-02 @ baseline-2026-12-02
 
 # almost-apply test coverage
 
-## Baseline (2026-12-02)
+## Baseline (2026-12-02) - SUPERSEDED paths
+
+> Paths below are historical: `src/lib/*` and `src/driver/*` were
+> reorganized into `src/fill/`, `src/boards/`, `src/api/`, `src/messaging/`
+> and the workspace now has a full Jest project inside `verify-all`
+> (`check-coverage --workspace almost-apply`) plus Stryker mutation gates
+> (`stryker.core.config.mjs`, break 50). See loop log for current state.
 
 1 suite / 7 tests (`src/lib/optionsFlow.spec.ts`). Untested:
 `src/lib/fillEngine.ts` (329 ln - field extraction, canonical-slot

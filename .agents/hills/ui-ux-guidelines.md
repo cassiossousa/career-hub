@@ -46,7 +46,7 @@ npm run check-test --workspace professional-portfolio   # component specs incl. 
   `a11y-e2e` hill - same-PR rule, `no-visual-change` marker for
   pixel-neutral refactors).
 - i18n: all user-facing strings via dictionaries (en + pt-BR +
-  `types/i18n.ts` in sync) - `check:i18n` gates dead keys.
+  `types/i18n.ts` in sync) - `check-translation-usage` gates dead keys.
 
 ## Environment
 

@@ -14,7 +14,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Docs-only diffs (every changed file is *.md/*.mdx or under docs/) cannot
+  # affect build, tests, or bundles - heavy jobs skip and report "skipped",
+  # which satisfies required checks. Anything else runs the full pipeline.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.detect.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect docs-only change
+        id: detect
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docs_only=false
+          changed=""
+          if [ "$EVENT" = "pull_request" ]; then
+            # Full fetch so the merge-base for the three-dot diff exists.
+            git fetch origin "$BASE_REF" >/dev/null 2>&1 || true
+            changed="$(git diff --name-only "origin/$BASE_REF...HEAD" 2>/dev/null || true)"
+            if [ -z "$changed" ]; then
+              changed="$(git diff --name-only "$BEFORE" "$SHA" 2>/dev/null || true)"
+            fi
+          elif [ "$EVENT" = "push" ] && [ -n "${BEFORE:-}" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            changed="$(git diff --name-only "$BEFORE" "$SHA" 2>/dev/null || true)"
+          fi
+          if [ -n "$changed" ]; then
+            non_docs="$(printf '%s\n' "$changed" | grep -vE '(\.mdx?$|^docs/)' || true)"
+            if [ -z "$non_docs" ]; then docs_only=true; fi
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$docs_only"
+          printf '%s\n' "$changed" | head -50
+
+  # `!cancelled()` (a status function) suppresses the implicit success()
+  # requirement, so a failed `changes` job still runs the full pipeline -
+  # detection failure must fail closed, never skip required checks.
   test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -73,7 +119,8 @@ jobs:
   # origin/main`, which is empty on a main push. The per-workspace cache
   # below still warms across pushes within a PR via restore-keys.
   mutation:
-    if: github.event_name == 'pull_request'
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -139,14 +186,18 @@ jobs:
   # per-shard job names embed i/n, so resharding would otherwise require a
   # ruleset update every time.
   mutation-gate:
-    needs: mutation
-    if: ${{ always() && github.event_name == 'pull_request' }}
+    needs: [changes, mutation]
+    if: ${{ always() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
+    # always() keeps this aggregate alive when a shard fails; docs-only PRs
+    # skip it entirely, which reports "skipped" for the required check.
     runs-on: ubuntu-latest
     steps:
       - name: Verify all mutation shards passed
         run: test "${{ needs.mutation.result }}" = "success"
 
   workspace-install:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -165,6 +216,8 @@ jobs:
         run: npm run check-workspace-install -- ${{ matrix.workspace }}
 
   e2e:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     # Visual-regression baselines are generated in this exact image, so CI and
     # baseline environments must stay in lockstep (see AGENTS.md §3).

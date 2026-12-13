@@ -488,3 +488,59 @@ app→repo-root relationship. 10/10 green.
 No gate was weakened, removed, or re-verdicted downward. The
 `gate-efficacy` hill (`.agents/hills/gate-efficacy.md`) now owns ongoing
 measurement via `scripts/gate-inventory.mjs`.
+
+## 15. Ninth pass - module-boundary & determinism coverage (2026-12-12)
+
+A 20-item proposal of large-monorepo ESLint rules and repo/CI gates was
+dispositioned against §1-§14. ~70% was already covered; four genuine gaps
+were closed. Per-item verdicts:
+
+| Proposal area                                                                                              | Verdict                                                                                                                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1 deep/relative cross-package imports                                                                     | Covered - `no-relative-import-paths` (depth ≤2, `@/` alias), `@career-hub/ui` `exports` map; verified zero deep/`../../../` cross-workspace specifiers                                                                                                                     |
+| A2 one-way layering (shared ↛ features/apps)                                                               | Covered for portfolio + job-tracker (`architecture.spec.ts`); **extended to almost-apply** (`src/architecture.spec.ts`: engine dirs ↛ `ui/`, `ui/` ↛ `fill/`)                                                                                                              |
+| A3 cross-feature / lateral coupling                                                                        | Covered for the two `features/` apps; almost-apply has no `features/` dir - its layering spec covers the equivalent invariant                                                                                                                                              |
+| A4 circular dependencies                                                                                   | **Extended** - depcruise `no-circular` previously ran only on portfolio + job-tracker; now all five workspaces (`check-architecture` plan + per-workspace scripts)                                                                                                         |
+| A5 explicit direct dependencies                                                                            | Covered by knip unlisted-dependency reporting + `check-workspace-install` (Vercel install simulation); no new gate needed                                                                                                                                                  |
+| B1-B6 floating/misused promises, require-await, consistent-type-imports, no-non-null-assertion, no-console | Already ON via `strictTypeChecked` + `eslintAgentRules.ts` (verified against installed configs; non-null assertion is stricter than proposed - specs included)                                                                                                             |
+| B7 `Date.now()`/`Math.random()` outside seams                                                              | `Math.random`/`crypto` already banned repo-wide; **added ambient-clock ban** (`Date.now()`, `new Date()`, `Date()`) scoped to deterministic core via `no-restricted-syntax` - `new Date(value)` constructors stay legal; two documented render-time-seam files allowlisted |
+| C1 single-consumer helper gate                                                                             | Adopted upstream first: dev-standards PR #31/#32 landed `check-single-use-files` (replaced `check-test-only-exports`), vendored + wired into `verify-all`/`verify-push` before this pass                                                                                   |
+| C2 zero-test-only-exports                                                                                  | Superseded upstream by `check-single-use-files`; knip `--production` covers the production-import requirement - deliberately not vendored                                                                                                                                  |
+| C3 differential mutation                                                                                   | Already exists (`check-mutation-diff` on PRs, `check-mutation-core` floors)                                                                                                                                                                                                |
+| C4 monotonic baseline/ratchet                                                                              | Covered - bundle delta ratchet, `data-literals-baseline.txt`, Stryker floors, coverage floors, `check-diff-coverage`, `confirm-allowlist`                                                                                                                                  |
+| C5 bundle budget                                                                                           | Already exists (`audit-bundle-budget` per-app gzip + >5 kB delta ratchet)                                                                                                                                                                                                  |
+| C6 dependency version consistency                                                                          | Already exists (`check-dependency-versions` + allowlist)                                                                                                                                                                                                                   |
+| C7 contract/generated drift                                                                                | Already exists (`check-api-mocks`, `check-mock-contract`, `check-api-contract`, `sync-slot-rules`)                                                                                                                                                                         |
+| C8 affected-scope fast feedback                                                                            | Already exists - `verify-agent`/`verify-push`/`verify-all` three-tier model matches the proposal exactly                                                                                                                                                                   |
+
+### Changes landed this pass
+
+- `check-architecture` (dependency-cruiser `no-circular`) extended from 2
+  to all 5 workspaces: `apps/almost-apply` (`entrypoints` + `src`),
+  `packages/ui`, `packages/i18n` gained `check-architecture` scripts and
+  plan legs in `orchestrators/script-plan-definitions.mjs`. First run on
+  almost-apply caught **two real cycles** in `src/testkit/`
+  (`browser.mock.ts` ↔ `boundedFillE2e.ts` via a type-only back-edge);
+  fixed by moving the harness contract types (`SentReport`,
+  `SentMessage`, `BoundedFillHarness`) into `browser.mock.ts` - the mock
+  no longer imports the harness module.
+- New `apps/almost-apply/src/architecture.spec.ts` (Jest, reuses
+  `@career-hub/ui/testkit` source-scan helpers): engine dirs
+  (`api`/`boards`/`fill`/`messaging`) never import `ui/`; `ui/` never
+  imports `fill/`. Falsified with a temporary violating import.
+- ESLint `no-restricted-syntax` block in `eslintAgentRules.ts`: ambient
+  clock reads banned in deterministic core (`apps/*/src/{services,app,
+store,types,i18n}`, almost-apply `api`/`boards`/`fill`/`messaging`,
+  `packages/i18n`, `packages/ui/{theme,pdf}`). Only 2 pre-existing sites
+  (`applicationStaleness.ts`, `jobMeta.ts`) - both are documented
+  render-time-reference seams, allowlisted with pointers to their
+  comments. `new Date(value)` constructors verified legal via probe.
+- No new npm dependencies were needed - every adopted item uses existing
+  tooling (depcruise, ESLint core selectors, vendored gates).
+
+**Rejected on merit:** `eslint-plugin-import-x`/`import` plugin
+(residuals covered by existing plugins + knip), `check-test-only-exports`
+vendoring (superseded upstream; knip `--production` covers), matcher/style
+ESLint rules (the proposal's own warning - repo already relaxed
+`max-lines` and exempted spec surfaces for exactly this reason; the
+`@cassioss` plugin dropped matcher-heuristic spec rules in #26).

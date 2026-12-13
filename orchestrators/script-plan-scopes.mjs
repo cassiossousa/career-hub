@@ -16,6 +16,7 @@ export const UI_WORKSPACE = '@career-hub/ui';
 export const I18N_SCOPE = 'packages/i18n';
 export const I18N_WORKSPACE = '@career-hub/i18n';
 export const ALMOST_APPLY_SCOPE = 'apps/almost-apply';
+export const ALMOST_APPLY_WORKSPACE = ALMOST_APPLY_SCOPE.slice('apps/'.length);
 export const TOOLING_SCOPE = 'repo-tooling';
 
 // Non-source lint targets (doc/agent dirs + root-level files) live in

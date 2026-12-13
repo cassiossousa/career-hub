@@ -5,6 +5,7 @@
   "type": "module",
   "main": "./index.ts",
   "scripts": {
+    "check-architecture": "depcruise . --exclude \"node_modules|dist|coverage\" -c ../../config/dependency-cruiser.cjs",
     "check-coverage": "jest --coverage",
     "check-test": "jest"
   },

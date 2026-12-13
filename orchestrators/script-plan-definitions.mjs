@@ -10,6 +10,7 @@ import {
 import { LINT_PLANS } from './script-plan-lint.mjs';
 import {
   ALMOST_APPLY_SCOPE,
+  ALMOST_APPLY_WORKSPACE,
   I18N_SCOPE,
   I18N_WORKSPACE,
   JOB_TRACKER_SCOPE,
@@ -82,6 +83,9 @@ export const SCRIPT_PLANS = {
   'check-architecture': [
     npmJob(ARCH_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE),
     npmJob(ARCH_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),
+    npmJob(ARCH_SCRIPT, ALMOST_APPLY_SCOPE, ALMOST_APPLY_WORKSPACE),
+    npmJob(ARCH_SCRIPT, UI_SCOPE, UI_WORKSPACE),
+    npmJob(ARCH_SCRIPT, I18N_SCOPE, I18N_WORKSPACE),
   ],
   'check-bundle-budget': [
     nodeJob('bundle budget', PORTFOLIO_SCOPE, BUNDLE_BUDGET_SCRIPT, [
@@ -130,7 +134,9 @@ export const SCRIPT_PLANS = {
     ),
     longRunningJob(npmJob(TEST_SCRIPT, UI_SCOPE, UI_WORKSPACE)),
     longRunningJob(npmJob(TEST_SCRIPT, I18N_SCOPE, I18N_WORKSPACE)),
-    longRunningJob(npmJob(TEST_SCRIPT, ALMOST_APPLY_SCOPE, 'almost-apply')),
+    longRunningJob(
+      npmJob(TEST_SCRIPT, ALMOST_APPLY_SCOPE, ALMOST_APPLY_WORKSPACE),
+    ),
   ],
   [COVERAGE_SCRIPT]: [
     {
@@ -176,7 +182,9 @@ export const SCRIPT_PLANS = {
     ),
   ],
   [E2E_SCRIPT]: [
-    longRunningJob(npmJob(BUILD_SCRIPT, ALMOST_APPLY_SCOPE, 'almost-apply')),
+    longRunningJob(
+      npmJob(BUILD_SCRIPT, ALMOST_APPLY_SCOPE, ALMOST_APPLY_WORKSPACE),
+    ),
     longRunningJob(
       toolJob('e2e portfolio', PORTFOLIO_SCOPE, PLAYWRIGHT_CLI, [
         'test',

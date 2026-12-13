@@ -773,18 +773,8 @@
     },
     "apps/job-tracker/src/components/EntryEditors/ExperienceEditor.tsx": {
       "lines": {
-        "covered": 69,
-        "total": 69
-      },
-      "branches": {
-        "covered": 0,
-        "total": 0
-      }
-    },
-    "apps/job-tracker/src/components/EntryEditors/ExperienceParts.tsx": {
-      "lines": {
-        "covered": 106,
-        "total": 106
+        "covered": 169,
+        "total": 169
       },
       "branches": {
         "covered": 3,
@@ -833,22 +823,12 @@
     },
     "apps/job-tracker/src/components/EntryEditors/StringListEditor.tsx": {
       "lines": {
-        "covered": 51,
-        "total": 51
+        "covered": 147,
+        "total": 147
       },
       "branches": {
-        "covered": 11,
-        "total": 14
-      }
-    },
-    "apps/job-tracker/src/components/EntryEditors/StringListEditorParts.tsx": {
-      "lines": {
-        "covered": 100,
-        "total": 100
-      },
-      "branches": {
-        "covered": 8,
-        "total": 10
+        "covered": 19,
+        "total": 24
       }
     },
     "apps/job-tracker/src/components/EntryEditors/StringListInputsEditor.tsx": {
@@ -953,22 +933,12 @@
     },
     "apps/job-tracker/src/components/JobCard/JobCardChips.tsx": {
       "lines": {
-        "covered": 135,
-        "total": 135
+        "covered": 174,
+        "total": 174
       },
       "branches": {
-        "covered": 21,
-        "total": 23
-      }
-    },
-    "apps/job-tracker/src/components/JobCard/jobCardChipHelpers.ts": {
-      "lines": {
-        "covered": 43,
-        "total": 43
-      },
-      "branches": {
-        "covered": 11,
-        "total": 12
+        "covered": 32,
+        "total": 35
       }
     },
     "apps/job-tracker/src/components/Layout/Layout.tsx": {
@@ -1133,12 +1103,12 @@
     },
     "apps/job-tracker/src/features/applications/ApplicationCard.tsx": {
       "lines": {
-        "covered": 35,
-        "total": 35
+        "covered": 110,
+        "total": 120
       },
       "branches": {
-        "covered": 1,
-        "total": 2
+        "covered": 5,
+        "total": 7
       }
     },
     "apps/job-tracker/src/features/applications/ApplicationCardActions.tsx": {
@@ -1159,16 +1129,6 @@
       "branches": {
         "covered": 8,
         "total": 11
-      }
-    },
-    "apps/job-tracker/src/features/applications/ApplicationCardParts.tsx": {
-      "lines": {
-        "covered": 78,
-        "total": 88
-      },
-      "branches": {
-        "covered": 4,
-        "total": 5
       }
     },
     "apps/job-tracker/src/features/applications/ApplicationHub.tsx": {
@@ -1703,12 +1663,12 @@
     },
     "apps/job-tracker/src/features/apply/ApplyRunReviewBody.tsx": {
       "lines": {
-        "covered": 84,
-        "total": 84
+        "covered": 156,
+        "total": 156
       },
       "branches": {
-        "covered": 11,
-        "total": 11
+        "covered": 17,
+        "total": 18
       }
     },
     "apps/job-tracker/src/features/apply/ApplyRunReviewFixture.tsx": {
@@ -1719,16 +1679,6 @@
       "branches": {
         "covered": 0,
         "total": 0
-      }
-    },
-    "apps/job-tracker/src/features/apply/ApplyRunReviewParts.tsx": {
-      "lines": {
-        "covered": 78,
-        "total": 78
-      },
-      "branches": {
-        "covered": 6,
-        "total": 7
       }
     },
     "apps/job-tracker/src/features/apply/ApplySalaryChip.tsx": {
@@ -1883,22 +1833,12 @@
     },
     "apps/job-tracker/src/features/jobs/JobList.tsx": {
       "lines": {
-        "covered": 104,
-        "total": 104
+        "covered": 222,
+        "total": 222
       },
       "branches": {
-        "covered": 12,
-        "total": 14
-      }
-    },
-    "apps/job-tracker/src/features/jobs/JobListParts.tsx": {
-      "lines": {
-        "covered": 125,
-        "total": 125
-      },
-      "branches": {
-        "covered": 12,
-        "total": 16
+        "covered": 24,
+        "total": 30
       }
     },
     "apps/job-tracker/src/features/portfolio/PortfolioEditor.tsx": {

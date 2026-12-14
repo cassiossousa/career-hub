@@ -30,26 +30,18 @@ const DRIVERS: Record<
   greenhouse: runGreenhouseFill,
 };
 
-async function getActiveFill(): Promise<ActiveFill | null> {
-  // storage.session is trusted-context only - ask the background.
-  const active: unknown = await browser.runtime.sendMessage({
-    type: 'aa:get-active-fill',
-  });
-  return active as ActiveFill | null;
-}
-
-function blockerSpecMessage(siteId: string): string {
-  return `no submit boundary defined for ${siteId} - autofill blocked`;
-}
-
 /** Entry point for every content script; safe to call on any page. */
 export async function runBoundedFill(): Promise<void> {
   // Cheap gate first: non-application pages never even message the bg.
   const entry = resolveSiteForUrl(window.location.href);
   if (!entry) return;
 
-  const active = await getActiveFill();
-  if (!active) return;
+  // storage.session is trusted-context only - ask the background.
+  const response: unknown = await browser.runtime.sendMessage({
+    type: 'aa:get-active-fill',
+  });
+  if (!response) return;
+  const active = response as ActiveFill;
 
   // The fill only runs on the exact host the plan points at.
   let targetHost: string;
@@ -69,7 +61,7 @@ export async function runBoundedFill(): Promise<void> {
       filled: [],
       missed: [],
       done: false,
-      blocker: blockerSpecMessage(entry.siteId),
+      blocker: `no submit boundary defined for ${entry.siteId} - autofill blocked`,
       pageCount: 0,
     });
     return;

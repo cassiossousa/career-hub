@@ -10,6 +10,8 @@ import {
 } from '../../test/TestUtils';
 import { ResumeEditor } from './ResumeEditor';
 
+const TAILORED_RESUME_TITLE = 'Tailored Resume';
+
 function renderEditor(route: string) {
   return renderWithProviders(
     <Routes>
@@ -18,16 +20,6 @@ function renderEditor(route: string) {
     { route },
   );
 }
-
-const ALL_SECTIONS = [
-  'Summary',
-  'Experience',
-  'Projects',
-  'Technical Skills',
-  'Education',
-  'Certifications',
-  'Languages',
-];
 
 async function expandSections(
   user: ReturnType<typeof userEvent.setup>,
@@ -38,11 +30,22 @@ async function expandSections(
   }
 }
 
+async function saveResume(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Save' }));
+  expect(await screen.findByText('Saved')).toBeInTheDocument();
+}
+
+function expectVisibleValues(values: string[]) {
+  for (const value of values) {
+    expect(screen.getAllByText(value).length).toBeGreaterThan(0);
+  }
+}
+
 describe('ResumeEditor', () => {
   it('seeds a new resume from the portfolio for a saved application', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));
-    expect(await screen.findByText('Tailored Resume')).toBeInTheDocument();
+    expect(await screen.findByText(TAILORED_RESUME_TITLE)).toBeInTheDocument();
     expect(
       screen.getByText(/pre-filled from your portfolio/i),
     ).toBeInTheDocument();
@@ -92,11 +95,11 @@ describe('ResumeEditor', () => {
     expect(preview).toHaveTextContent('Brand new summary');
   });
 
-  it('saves the seeded resume', async () => {
+  it('edits seeded fields across sections and saves', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));
-    await screen.findByText('Tailored Resume');
-    await expandSections(user, ALL_SECTIONS);
+    await screen.findByText(TAILORED_RESUME_TITLE);
+    await expandSections(user, ['Summary', 'Experience', 'Projects']);
 
     fireEvent.change(screen.getByLabelText(/full name/i), {
       target: { value: 'Edited Name' },
@@ -115,6 +118,15 @@ describe('ResumeEditor', () => {
       target: { value: 'Edited Project' },
     });
 
+    await saveResume(user);
+  }, 60000);
+
+  it('adds skill items and education entries and saves', async () => {
+    const user = userEvent.setup();
+    renderEditor(routePaths.applicationDetail('3'));
+    await screen.findByText(TAILORED_RESUME_TITLE);
+    await expandSections(user, ['Technical Skills', 'Education']);
+
     const listInputs = screen.getAllByLabelText('Add item');
     const skillGroupItems = listInputs.at(-1);
     if (!skillGroupItems) throw new Error('expected skill group items input');
@@ -128,6 +140,18 @@ describe('ResumeEditor', () => {
     fireEvent.change(screen.getByLabelText(/degree/i), {
       target: { value: 'BSc' },
     });
+
+    expectVisibleValues(['Python', 'MIT', 'BSc']);
+
+    await saveResume(user);
+  }, 60000);
+
+  it('adds certification and language entries and saves', async () => {
+    const user = userEvent.setup();
+    renderEditor(routePaths.applicationDetail('3'));
+    await screen.findByText(TAILORED_RESUME_TITLE);
+    await expandSections(user, ['Certifications', 'Languages']);
+
     await user.click(
       screen.getByRole('button', { name: /add certification/i }),
     );
@@ -142,9 +166,9 @@ describe('ResumeEditor', () => {
       target: { value: 'Spanish' },
     });
 
-    const saveButton = await screen.findByRole('button', { name: 'Save' });
-    await user.click(saveButton);
-    expect(await screen.findByText('Saved')).toBeInTheDocument();
+    expectVisibleValues(['AWS SA', 'Spanish']);
+
+    await saveResume(user);
   }, 60000);
 });
 
@@ -187,7 +211,7 @@ describe('ResumeEditor locked and error states', () => {
       200,
     );
     renderEditor(routePaths.applicationDetail('3'));
-    expect(await screen.findByText('Tailored Resume')).toBeInTheDocument();
+    expect(await screen.findByText(TAILORED_RESUME_TITLE)).toBeInTheDocument();
     const user = userEvent.setup();
     await expandSections(user, ['Summary']);
     const summaryFields = await screen.findAllByLabelText(/summary/i);

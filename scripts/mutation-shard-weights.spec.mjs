@@ -182,6 +182,28 @@ function cliRun(fixture, reports, extra = []) {
   return runRepoScript(SCRIPT, [...args, ...extra]);
 }
 
+// Runs the CLI against a temp fixture and always cleans up. `extra` receives
+// the fixture so callers can reference fixture.out in flag values.
+function cliScenario(
+  files,
+  reports,
+  extra = (f) => ['--write', '--out', f.out],
+) {
+  const fixture = cliFixture(files);
+  try {
+    const result = cliRun(fixture, reports, extra(fixture));
+    let written;
+    try {
+      written = JSON.parse(readFileSync(fixture.out, 'utf8'));
+    } catch {
+      written = undefined;
+    }
+    return { result, out: fixture.out, written };
+  } finally {
+    fixture.cleanup();
+  }
+}
+
 test('CLI: unknown workspace fails with usage', () => {
   const result = runRepoScript(SCRIPT, ['apps/nope']);
   assert.notEqual(result.status, 0);
@@ -189,81 +211,60 @@ test('CLI: unknown workspace fails with usage', () => {
 });
 
 test('CLI: no --write prints the hint and writes nothing', () => {
-  const fixture = cliFixture({ [REPORT_NAME]: almostApplyReport() });
-  try {
-    const result = cliRun(fixture, [REPORT_NAME], ['--out', fixture.out]);
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout + result.stderr, /Pass --write/);
-    assert.throws(() => readFileSync(fixture.out));
-  } finally {
-    fixture.cleanup();
-  }
+  const { result, out } = cliScenario(
+    { [REPORT_NAME]: almostApplyReport() },
+    [REPORT_NAME],
+    (f) => ['--out', f.out],
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout + result.stderr, /Pass --write/);
+  assert.throws(() => readFileSync(out));
 });
 
 test('CLI: --write --out merges into the given weights file', () => {
   const existing = JSON.stringify({
     'apps/job-tracker': { files: { 'src/x.ts': 7 }, meta: {} },
   });
-  const fixture = cliFixture({
-    [REPORT_NAME]: almostApplyReport(),
-    [OUT_NAME]: existing,
-  });
-  try {
-    const result = cliRun(
-      fixture,
-      [REPORT_NAME],
-      ['--write', '--out', fixture.out],
-    );
-    assert.equal(result.status, 0, result.stderr);
-    const written = JSON.parse(readFileSync(fixture.out, 'utf8'));
-    assert.equal(written['apps/job-tracker'].files['src/x.ts'], 7);
-    assert.ok(written[WORKSPACE].files['src/api/client.ts'] > 0);
-  } finally {
-    fixture.cleanup();
-  }
+  const { result, written } = cliScenario(
+    {
+      [REPORT_NAME]: almostApplyReport(),
+      [OUT_NAME]: existing,
+    },
+    [REPORT_NAME],
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(written['apps/job-tracker'].files['src/x.ts'], 7);
+  assert.ok(written[WORKSPACE].files['src/api/client.ts'] > 0);
 });
 
 test('CLI: repeatable --report merges reports, first wins per file', () => {
-  const fixture = cliFixture({
-    'r1.json': almostApplyReport([mutant()], 'src/api/a.ts'),
-    'r2.json': almostApplyReport(
-      [mutant(), mutant(), mutant()],
-      'src/api/a.ts',
-    ),
-  });
-  try {
-    const result = cliRun(
-      fixture,
-      ['r1.json', 'r2.json'],
-      ['--write', '--out', fixture.out],
-    );
-    assert.equal(result.status, 0, result.stderr);
-    const written = JSON.parse(readFileSync(fixture.out, 'utf8'));
-    // r1's single-mutant entry wins over r2's triple.
-    assert.equal(written[WORKSPACE].files['src/api/a.ts'], 1);
-  } finally {
-    fixture.cleanup();
-  }
+  const { result, written } = cliScenario(
+    {
+      'r1.json': almostApplyReport([mutant()], 'src/api/a.ts'),
+      'r2.json': almostApplyReport(
+        [mutant(), mutant(), mutant()],
+        'src/api/a.ts',
+      ),
+    },
+    ['r1.json', 'r2.json'],
+  );
+  assert.equal(result.status, 0, result.stderr);
+  // r1's single-mutant entry wins over r2's triple.
+  assert.equal(written[WORKSPACE].files['src/api/a.ts'], 1);
 });
 
 test('CLI: report with no in-scope mutants warns and writes nothing', () => {
-  const fixture = cliFixture({
-    [REPORT_NAME]: JSON.stringify(
-      reportWith({ 'src/ui/button.tsx': sourceEntry([mutant()]) }),
-    ),
-  });
-  try {
-    const result = cliRun(
-      fixture,
-      [REPORT_NAME],
-      ['--write', '--out', fixture.out],
-    );
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout + result.stderr, /no in-scope mutants/);
-    assert.throws(() => readFileSync(fixture.out));
-  } finally {
-    fixture.cleanup();
-  }
+  const { result, out } = cliScenario(
+    {
+      [REPORT_NAME]: JSON.stringify(
+        reportWith({ 'src/ui/button.tsx': sourceEntry([mutant()]) }),
+      ),
+    },
+    [REPORT_NAME],
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout + result.stderr, /no in-scope mutants/);
+  assert.throws(() => readFileSync(out));
 });
 
 test('CLI: missing report exits nonzero with guidance', () => {

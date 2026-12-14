@@ -12,12 +12,6 @@ import {
   type SubmitBoundarySpec,
 } from './siteRegistry';
 
-function hostMatches(hosts: readonly string[], host: string): boolean {
-  return hosts.some((pattern) =>
-    pattern.startsWith('.') ? host.endsWith(pattern) : host === pattern,
-  );
-}
-
 /** Resolve the registry entry for a URL; null on non-application pages. */
 export function resolveSiteForUrl(url: string): SiteEntry | null {
   let parsed: URL;
@@ -27,7 +21,12 @@ export function resolveSiteForUrl(url: string): SiteEntry | null {
     return null;
   }
   for (const entry of SITE_REGISTRY) {
-    if (!hostMatches(entry.hosts, parsed.host)) continue;
+    const hostOk = entry.hosts.some((pattern) =>
+      pattern.startsWith('.')
+        ? parsed.host.endsWith(pattern)
+        : parsed.host === pattern,
+    );
+    if (!hostOk) continue;
     if (!entry.pathPattern.test(parsed.pathname)) continue;
     return entry;
   }
@@ -54,47 +53,32 @@ export function normalizeSpec(
   return Object.keys(normalized).length === 0 ? null : normalized;
 }
 
-function labelMatches(spec: SubmitBoundarySpec, el: HTMLElement): boolean {
-  if (!spec.labelPattern) return true;
-  try {
-    return new RegExp(spec.labelPattern, 'i').test(controlText(el));
-  } catch {
-    return false;
-  }
-}
-
-function selectorMatches(spec: SubmitBoundarySpec, el: HTMLElement): boolean {
-  if (!spec.selector) return true;
-  try {
-    return el.matches(spec.selector);
-  } catch {
-    return false;
-  }
-}
-
 /** True when `el` is the site's submit-limit control per the spec. */
 export function isBoundaryControl(
   spec: SubmitBoundarySpec,
   el: HTMLElement,
 ): boolean {
-  return selectorMatches(spec, el) && labelMatches(spec, el);
+  let selectorOk = true;
+  if (spec.selector) {
+    try {
+      selectorOk = el.matches(spec.selector);
+    } catch {
+      selectorOk = false;
+    }
+  }
+  let labelOk = true;
+  if (spec.labelPattern) {
+    try {
+      labelOk = new RegExp(spec.labelPattern, 'i').test(controlText(el));
+    } catch {
+      labelOk = false;
+    }
+  }
+  return selectorOk && labelOk;
 }
 
 const BOUNDARY_CANDIDATE_SELECTOR =
   'button, a[role="button"], input[type="submit"], [role="button"]';
-
-function boundaryCandidates(root: ParentNode, spec: SubmitBoundarySpec) {
-  if (spec.selector) {
-    try {
-      return Array.from(root.querySelectorAll<HTMLElement>(spec.selector));
-    } catch {
-      return [] as HTMLElement[];
-    }
-  }
-  return Array.from(
-    root.querySelectorAll<HTMLElement>(BOUNDARY_CANDIDATE_SELECTOR),
-  );
-}
 
 /**
  * First visible element identified as the submit-limit control, or null.
@@ -105,7 +89,21 @@ export function findBoundaryControl(
   root: ParentNode,
   spec: SubmitBoundarySpec,
 ): HTMLElement | null {
-  for (const el of boundaryCandidates(root, spec)) {
+  let candidates: HTMLElement[];
+  if (spec.selector) {
+    try {
+      candidates = Array.from(
+        root.querySelectorAll<HTMLElement>(spec.selector),
+      );
+    } catch {
+      candidates = [];
+    }
+  } else {
+    candidates = Array.from(
+      root.querySelectorAll<HTMLElement>(BOUNDARY_CANDIDATE_SELECTOR),
+    );
+  }
+  for (const el of candidates) {
     if (isVisible(el) && isBoundaryControl(spec, el)) return el;
   }
   return null;

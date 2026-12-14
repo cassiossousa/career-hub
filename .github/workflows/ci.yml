@@ -136,30 +136,40 @@ jobs:
           - workspace: job-tracker
             dir: apps/job-tracker
             shard: 1/7
+            report: job-tracker-1
           - workspace: job-tracker
             dir: apps/job-tracker
             shard: 2/7
+            report: job-tracker-2
           - workspace: job-tracker
             dir: apps/job-tracker
             shard: 3/7
+            report: job-tracker-3
           - workspace: job-tracker
             dir: apps/job-tracker
             shard: 4/7
+            report: job-tracker-4
           - workspace: job-tracker
             dir: apps/job-tracker
             shard: 5/7
+            report: job-tracker-5
           - workspace: job-tracker
             dir: apps/job-tracker
             shard: 6/7
+            report: job-tracker-6
           - workspace: job-tracker
             dir: apps/job-tracker
             shard: 7/7
+            report: job-tracker-7
           - workspace: professional-portfolio
             dir: apps/professional-portfolio
+            report: professional-portfolio
           - workspace: almost-apply
             dir: apps/almost-apply
+            report: almost-apply
           - workspace: '@career-hub/ui'
             dir: packages/ui
+            report: career-hub-ui
 
     steps:
       - uses: actions/checkout@v7
@@ -190,7 +200,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: mutation-report-${{ matrix.workspace }}-${{ strategy.job-index }}
+          name: mutation-report-${{ matrix.report }}
           path: ${{ matrix.dir }}/reports/*.json
           retention-days: 90
           if-no-files-found: warn

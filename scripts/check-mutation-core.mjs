@@ -7,6 +7,7 @@
 import { createLogger } from './logger.mjs';
 import {
   expandCoreFiles,
+  logShardSummary,
   resolveMutationWorkspace,
   shardFiles,
 } from './mutation-targets.mjs';
@@ -17,10 +18,10 @@ const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs, shard } =
   resolveMutationWorkspace('check-mutation-core.mjs');
 
 // Sharded runs expand the core globs to an explicit file subset - the glob
-// string itself cannot express "every nth file".
-const targets = shard
-  ? shardFiles(expandCoreFiles(workspaceDir, workspace), shard)
-  : null;
+// string itself cannot express "every nth file". Files are assigned by
+// estimated cost (mutation-shard-weights.json + LOC fallback), not count.
+const coreFiles = shard ? expandCoreFiles(workspaceDir, workspace) : null;
+const targets = coreFiles ? shardFiles(coreFiles, shard, workspaceDir) : null;
 
 if (shard && targets.length === 0) {
   log.info(`Shard ${shard.index}/${shard.total} has no core files - skipping.`);
@@ -32,6 +33,9 @@ if (dryRun) {
     `Mutation targets (${workspaceDir}${shard ? `, shard ${shard.index}/${shard.total}` : ''}): ` +
       (targets ? `${targets.length} files` : workspace.coreGlobs),
   );
+  if (coreFiles) {
+    logShardSummary(log, coreFiles, shard.total, workspaceDir);
+  }
   process.exit(0);
 }
 

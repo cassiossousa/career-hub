@@ -3,10 +3,7 @@ import { Alert, Button, Stack } from '@mui/material';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
-import {
-  type FormFeedback,
-  useDocumentDraft,
-} from '../../app/useDocumentDraft';
+import { useDocumentDraft } from '../../app/useDocumentDraft';
 import { DocumentEditorLayout } from '../../components/DocumentEditorLayout/DocumentEditorLayout';
 import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';
@@ -30,18 +27,6 @@ interface ResumeFormProps {
 
 type ResumeMessages = ReturnType<typeof useTranslation>['messages'];
 
-function reportResumeSubmitError(
-  error: unknown,
-  lockedText: string,
-  setFeedback: (feedback: FormFeedback | null) => void,
-) {
-  if (isApiError(error) && error.code === 'resume_locked') {
-    setFeedback({ type: 'error', text: lockedText });
-    return;
-  }
-  setFeedback({ type: 'error', text: errorMessage(error) });
-}
-
 function useResumeSubmit({
   applicationId,
   draft,
@@ -64,11 +49,14 @@ function useResumeSubmit({
         onSaved();
       },
       onError: (error) => {
-        reportResumeSubmitError(
-          error,
-          messages.resumes.lockedError,
-          draft.setFeedback,
-        );
+        if (isApiError(error) && error.code === 'resume_locked') {
+          draft.setFeedback({
+            type: 'error',
+            text: messages.resumes.lockedError,
+          });
+          return;
+        }
+        draft.setFeedback({ type: 'error', text: errorMessage(error) });
       },
     });
   };

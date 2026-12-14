@@ -138,12 +138,6 @@ function ResumeEditorHeader({
   );
 }
 
-function resumeFormKey(phase: ReadyPhase): string {
-  const resumePart = phase.resume?.id ?? 'draft';
-  const docPart = phase.hasDraft ? 'tailored' : 'base';
-  return `${phase.applicationId}-${resumePart}-${docPart}`;
-}
-
 function ResumeEditorReady({
   embedded,
   phase,
@@ -164,7 +158,7 @@ function ResumeEditorReady({
         />
       )}
       <ResumeForm
-        key={resumeFormKey(phase)}
+        key={`${phase.applicationId}-${phase.resume?.id ?? 'draft'}-${phase.hasDraft ? 'tailored' : 'base'}`}
         applicationId={phase.applicationId}
         initial={phase.initial}
         locked={phase.locked}

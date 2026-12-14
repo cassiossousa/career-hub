@@ -4,7 +4,10 @@ import { fillFields } from '../../fill/answers';
 import type { DomField } from '../../fill/fields';
 import { extractFields } from '../../fill/fields';
 import { findNextButton, hasLoginWall } from '../../fill/navigation';
-import { reportFill } from '../../messaging/report';
+import {
+  reportFill,
+  reportSubmitBoundaryBlocker,
+} from '../../messaging/report';
 import { authorizePageFill, isBoundaryControl } from '../boundary';
 import type { DriverContext } from '../siteRegistry';
 
@@ -16,21 +19,6 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function waitForFields(): Promise<DomField[]> {
-  for (let attempt = 0; attempt < MAX_SETTLE_TRIES; attempt += 1) {
-    const fields = extractFields();
-    if (fields.length > 0) return fields;
-    await sleep(PAGE_SETTLE_MS);
-  }
-  return extractFields();
-}
-
-function boundaryBlocker(ctx: DriverContext): string {
-  return `submit boundary not found on ${ctx.entry.siteId} - refusing to fill`;
-}
-
-/** Fill one wizard page when its submit boundary verifies; returns false
- * when the run must stop (blocker reported). */
 /** Outcome of one wizard page: 'blocked' already reported the blocker;
  * 'empty' means no fields (wizard over -> done); 'filled' means continue. */
 type PageOutcome = 'filled' | 'empty' | 'blocked';
@@ -43,20 +31,27 @@ interface FillPageArgs {
   pageCount: number;
 }
 
+/** Fill one wizard page when its submit boundary verifies; returns 'blocked'
+ * when the run must stop (blocker already reported), 'empty' when the wizard
+ * is over, 'filled' to continue. */
 async function fillPage(args: FillPageArgs): Promise<PageOutcome> {
   const { active, ctx, filled, missed, pageCount } = args;
-  const fields = await waitForFields();
+  let fields: DomField[] = [];
+  for (let attempt = 0; attempt < MAX_SETTLE_TRIES; attempt += 1) {
+    fields = extractFields();
+    if (fields.length > 0) break;
+    await sleep(PAGE_SETTLE_MS);
+  }
+  if (fields.length === 0) fields = extractFields();
   if (fields.length === 0) return 'empty';
   // Hard gate: the submit limit must be identifiable before any write.
   const permit = authorizePageFill(ctx.entry, ctx.spec, document);
   if (!permit) {
-    await reportFill(active, {
-      filled,
-      missed,
-      done: false,
-      blocker: boundaryBlocker(ctx),
-      pageCount,
-    });
+    await reportSubmitBoundaryBlocker(
+      active,
+      { filled, missed, pageCount },
+      ctx.entry.siteId,
+    );
     return 'blocked';
   }
   await fillFields(fields, {

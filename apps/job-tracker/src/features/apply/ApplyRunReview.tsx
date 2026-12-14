@@ -5,14 +5,10 @@ import { useTranslation } from '../../i18n/Provider';
 import { useApplyRun } from '../../services/api/applyRuns';
 import { ApplyRunReviewBody } from './ApplyRunReviewBody';
 
-function parseRunId(raw: string | undefined): number | null {
-  const parsed = raw === undefined ? Number.NaN : Number.parseInt(raw, 10);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}
-
 export function ApplyRunReview() {
   const { id } = useParams<{ id: string }>();
-  const runId = parseRunId(id);
+  const parsed = id === undefined ? Number.NaN : Number.parseInt(id, 10);
+  const runId = Number.isInteger(parsed) && parsed > 0 ? parsed : null;
   const { messages } = useTranslation();
   const runQuery = useApplyRun(runId ?? 0, { enabled: runId !== null });
 

@@ -23,25 +23,6 @@ interface SkillsEditorData {
   groupLabels: SkillGroupLabels[];
 }
 
-function toSkillsData(
-  skillsPage: { skills: Skill[] } | undefined,
-  groupsPage: { groups: SkillGroupDefinition[] } | undefined,
-  labelsPage: { groups: SkillGroupLabels[] } | undefined,
-): SkillsEditorData | undefined {
-  if (
-    skillsPage === undefined ||
-    groupsPage === undefined ||
-    labelsPage === undefined
-  ) {
-    return undefined;
-  }
-  return {
-    skills: skillsPage.skills,
-    groups: groupsPage.groups,
-    groupLabels: labelsPage.groups,
-  };
-}
-
 function useSkillsEditorData() {
   const skillsQuery = useSkills();
   const groupsQuery = useSkillGroups();
@@ -49,11 +30,16 @@ function useSkillsEditorData() {
   const queries = [skillsQuery, groupsQuery, groupLabelsQuery];
   const pending = queries.some((query) => query.isLoading);
   const failed = queries.find((query) => query.isError);
-  const data = toSkillsData(
-    skillsQuery.data,
-    groupsQuery.data,
-    groupLabelsQuery.data,
-  );
+  const data =
+    skillsQuery.data === undefined ||
+    groupsQuery.data === undefined ||
+    groupLabelsQuery.data === undefined
+      ? undefined
+      : {
+          skills: skillsQuery.data.skills,
+          groups: groupsQuery.data.groups,
+          groupLabels: groupLabelsQuery.data.groups,
+        };
   const retry = () => {
     void skillsQuery.refetch();
     void groupsQuery.refetch();

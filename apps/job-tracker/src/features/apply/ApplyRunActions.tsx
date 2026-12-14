@@ -23,10 +23,6 @@ const FILL_STATUSES = new Set<ApplyRun['status']>([
   'filled',
 ]);
 
-function showsManualLink(run: ApplyRun, manualUrl: string | undefined) {
-  return MANUAL_LINK_STATUSES.has(run.status) && manualUrl !== undefined;
-}
-
 function ManualApplyLink({
   run,
   manualUrl,
@@ -35,7 +31,7 @@ function ManualApplyLink({
   manualUrl: string | undefined;
 }) {
   const { messages } = useTranslation();
-  if (!showsManualLink(run, manualUrl) || manualUrl === undefined) {
+  if (!MANUAL_LINK_STATUSES.has(run.status) || manualUrl === undefined) {
     return null;
   }
   const r = messages.apply.review;
@@ -63,24 +59,8 @@ interface ApplyRunActionsProps extends ActionCallbacks {
   redraftDisabled: boolean;
 }
 
-function statusHints(
-  run: ApplyRun,
-  reviewable: boolean,
-  review: ReturnType<typeof useTranslation>['messages']['apply']['review'],
-): string[] {
-  const hints: Array<[boolean, string]> = [
-    [reviewable, review.approveHint],
-    [run.status === 'ready_for_review', review.fillWithExtensionHint],
-    [run.status === 'awaiting_fill', review.awaitingFillHint],
-    [run.status === 'filling', review.fillingHint],
-    [run.status === 'filled', review.filledHint],
-    [run.status === 'approved', review.approvedHint],
-  ];
-  return hints.filter(([show]) => show).map(([, text]) => text);
-}
-
-function actionCallbacks(props: ApplyRunActionsProps): ActionCallbacks {
-  return {
+function ActionButtonRow(props: ApplyRunActionsProps) {
+  const callbacks: ActionCallbacks = {
     onSave: props.onSave,
     onApprove: props.onApprove,
     onMarkSubmitted: props.onMarkSubmitted,
@@ -89,10 +69,6 @@ function actionCallbacks(props: ApplyRunActionsProps): ActionCallbacks {
     onRedraft: props.onRedraft,
     onFillWithExtension: props.onFillWithExtension,
   };
-}
-
-function ActionButtonRow(props: ApplyRunActionsProps) {
-  const callbacks = actionCallbacks(props);
   return (
     <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
       <EditableButtons
@@ -122,16 +98,25 @@ function ActionButtonRow(props: ApplyRunActionsProps) {
 
 export function ApplyRunActions(props: ApplyRunActionsProps) {
   const { messages } = useTranslation();
+  const review = messages.apply.review;
+  const hints: Array<[boolean, string]> = [
+    [props.reviewable, review.approveHint],
+    [props.run.status === 'ready_for_review', review.fillWithExtensionHint],
+    [props.run.status === 'awaiting_fill', review.awaitingFillHint],
+    [props.run.status === 'filling', review.fillingHint],
+    [props.run.status === 'filled', review.filledHint],
+    [props.run.status === 'approved', review.approvedHint],
+  ];
   return (
     <Stack spacing={1}>
       <ActionButtonRow {...props} />
-      {statusHints(props.run, props.reviewable, messages.apply.review).map(
-        (text) => (
+      {hints
+        .filter(([show]) => show)
+        .map(([, text]) => (
           <Typography key={text} variant="caption" color="text.secondary">
             {text}
           </Typography>
-        ),
-      )}
+        ))}
     </Stack>
   );
 }

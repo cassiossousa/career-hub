@@ -20,19 +20,16 @@ export function beginSubmit(
   setFeedback(null);
 }
 
-function hasRowChanges(changes: RowChanges): boolean {
-  return Object.values(changes).some(
-    (list) => Array.isArray(list) && list.length > 0,
-  );
-}
-
 /** Shows the saved confirmation and returns true when there is nothing to save. */
 export function savedIfUnchanged(
   changes: RowChanges,
   setFeedback: (feedback: FormFeedback | null) => void,
   savedText: string,
 ): boolean {
-  if (hasRowChanges(changes)) return false;
+  const hasChanges = Object.values(changes).some(
+    (list) => Array.isArray(list) && list.length > 0,
+  );
+  if (hasChanges) return false;
   setFeedback({ type: 'success', text: savedText });
   return true;
 }

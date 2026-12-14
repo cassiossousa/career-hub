@@ -18,13 +18,6 @@ interface FiltersFormProps {
   filters: PortfolioFilters;
 }
 
-function parseLocations(text: string): string[] {
-  return text
-    .split(',')
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
-}
-
 interface FiltersSubmitArgs {
   locale: string;
   content: PortfolioContent;
@@ -53,7 +46,10 @@ function buildFiltersSubmit({
     setFeedback(null);
     const next: PortfolioFilters = {
       ...draft,
-      locations: parseLocations(locationsText),
+      locations: locationsText
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0),
     };
     upsert(
       { locale, ...content, filters: next },

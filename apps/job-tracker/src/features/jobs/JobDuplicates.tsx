@@ -2,12 +2,6 @@ import { StatusChip } from '@career-hub/ui/components';
 import { Card, CardContent, Stack, Typography } from '@mui/material';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobDuplicates, useJobs } from '../../services/api/jobs';
-import type { Job } from '../../services/types/job';
-
-function jobLabel(job: Job | undefined, jobId: number): string {
-  if (job === undefined) return `#${jobId}`;
-  return `${job.title} - ${job.company}`;
-}
 
 export function JobDuplicates() {
   const { messages } = useTranslation();
@@ -34,13 +28,20 @@ export function JobDuplicates() {
               direction="row"
               sx={{ flexWrap: 'wrap', gap: 0.5 }}
             >
-              {group.jobIds.map((jobId) => (
-                <StatusChip
-                  key={jobId}
-                  label={jobLabel(jobsById.get(jobId), jobId)}
-                  variant="outlined"
-                />
-              ))}
+              {group.jobIds.map((jobId) => {
+                const job = jobsById.get(jobId);
+                return (
+                  <StatusChip
+                    key={jobId}
+                    label={
+                      job === undefined
+                        ? `#${jobId}`
+                        : `${job.title} - ${job.company}`
+                    }
+                    variant="outlined"
+                  />
+                );
+              })}
             </Stack>
           ))}
         </Stack>

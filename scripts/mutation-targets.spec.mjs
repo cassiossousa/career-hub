@@ -72,7 +72,7 @@ test('partitionFiles isolates a dominant file instead of round-robining it', () 
 test('estimateFileWeight prefers the committed weight over estimates', () => {
   const entry = {
     files: { 'src/a.ts': 42 },
-    meta: { mutantsPerLine: 0.5, coverFilesPerMutant: 2 },
+    meta: { mutantsPerLine: 0.5, coverTestsPerMutant: 2 },
   };
   assert.equal(estimateFileWeight('src/a.ts', entry, 100), 42);
 });
@@ -80,9 +80,9 @@ test('estimateFileWeight prefers the committed weight over estimates', () => {
 test('estimateFileWeight falls back to LOC x density for unreported files', () => {
   const entry = {
     files: {},
-    meta: { mutantsPerLine: 0.5, coverFilesPerMutant: 2 },
+    meta: { mutantsPerLine: 0.5, coverTestsPerMutant: 2 },
   };
-  // 100 LOC * 0.5 mutants/line * (1 + 2 covering files) = 150
+  // 100 LOC * 0.5 mutants/line * (1 + 2 covering spec tests) = 150
   assert.equal(estimateFileWeight('src/new.ts', entry, 100), 150);
 });
 

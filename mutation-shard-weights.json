@@ -1,28 +1,120 @@
 {
-  "apps/professional-portfolio": {
+  "apps/almost-apply": {
     "files": {
-      "src/app/storage.ts": 50,
-      "src/i18n/dictionaries.ts": 5,
-      "src/services/portfolio/siteData.ts": 252,
-      "src/services/portfolio/siteDataFixture.ts": 191,
-      "src/services/portfolio/siteDataNormalize.ts": 18,
-      "src/services/portfolio/siteMappers.ts": 312,
-      "src/services/resume/resumeDocument.ts": 102,
-      "src/services/skills.ts": 235
+      "src/api/activeFill.ts": 10,
+      "src/api/client.ts": 92,
+      "src/api/settings.ts": 35,
+      "src/boards/boundary.ts": 736,
+      "src/boards/boundaryStore.ts": 213,
+      "src/boards/claimGuard.ts": 18,
+      "src/boards/runBoundedFill.ts": 106,
+      "src/boards/singlePage.ts": 130,
+      "src/boards/solides/driver.ts": 203,
+      "src/fill/actions.ts": 951,
+      "src/fill/answers.ts": 1198,
+      "src/fill/combobox.ts": 240,
+      "src/fill/fields.ts": 1844,
+      "src/fill/nativeValue.ts": 155,
+      "src/fill/navigation.ts": 348,
+      "src/fill/normalize.ts": 72,
+      "src/fill/slots.ts": 466,
+      "src/messaging/client.ts": 32,
+      "src/messaging/report.ts": 67
     },
     "meta": {
-      "mutantsPerLine": 0.336627,
-      "coverFilesPerMutant": 2.887464
+      "mutantsPerLine": 0.552632,
+      "coverFilesPerMutant": 3.852041
+    }
+  },
+  "apps/job-tracker": {
+    "files": {
+      "src/app/storage.ts": 141,
+      "src/i18n/dictionaries.ts": 54,
+      "src/i18n/interpolate.ts": 63,
+      "src/services/api/apiFetch.ts": 655,
+      "src/services/api/applications.ts": 385,
+      "src/services/api/applyRuns.ts": 159,
+      "src/services/api/client.ts": 1289,
+      "src/services/api/contacts.ts": 122,
+      "src/services/api/coverLetters.ts": 40,
+      "src/services/api/facts.ts": 34,
+      "src/services/api/ingestion.ts": 29,
+      "src/services/api/interviews.ts": 52,
+      "src/services/api/jobs.ts": 1023,
+      "src/services/api/match.ts": 197,
+      "src/services/api/offers.ts": 56,
+      "src/services/api/pagination.ts": 63,
+      "src/services/api/portfolio.ts": 24,
+      "src/services/api/resumeTailoring.ts": 26,
+      "src/services/api/resumes.ts": 33,
+      "src/services/api/salaryBenchmark.ts": 123,
+      "src/services/api/skills.ts": 143,
+      "src/services/applicationStaleness.ts": 75,
+      "src/services/applyReview.ts": 286,
+      "src/services/facts.ts": 292,
+      "src/services/filterResult.ts": 30,
+      "src/services/jobMeta.ts": 294,
+      "src/services/portfolioSkillGroups.ts": 153,
+      "src/services/resumePreview.ts": 688,
+      "src/services/resumePreviewFixture.ts": 39,
+      "src/services/resumePreviewPeriod.ts": 313,
+      "src/services/salaryFormat.ts": 69,
+      "src/services/skillGroups.ts": 415,
+      "src/services/skillLabels.ts": 184,
+      "src/services/skillRows.ts": 268,
+      "src/services/types/application.ts": 25,
+      "src/store/filterStore.ts": 157,
+      "src/store/persistedState.ts": 20,
+      "src/store/uiStore.ts": 48
+    },
+    "meta": {
+      "mutantsPerLine": 0.306406,
+      "coverFilesPerMutant": 3.159151
+    }
+  },
+  "apps/professional-portfolio": {
+    "files": {
+      "src/app/storage.ts": 55,
+      "src/i18n/dictionaries.ts": 5,
+      "src/services/portfolio/siteData.ts": 738,
+      "src/services/portfolio/siteDataNormalize.ts": 18,
+      "src/services/portfolio/siteMappers.ts": 387,
+      "src/services/resume/resumeDocument.ts": 102,
+      "src/services/skills.ts": 238
+    },
+    "meta": {
+      "mutantsPerLine": 0.313253,
+      "coverFilesPerMutant": 3.857143
     }
   },
   "packages/ui": {
     "files": {
+      "components/AppErrorBoundary.tsx": 28,
       "components/Feedback.tsx": 154,
-      "components/StatusChip.tsx": 6
+      "components/FlagIcon.tsx": 15,
+      "components/LanguageSwitcher.tsx": 38,
+      "components/OptionGroup.tsx": 28,
+      "components/PdfViewer.tsx": 72,
+      "components/ResumePdfViewer/PagedPages.tsx": 94,
+      "components/ResumePdfViewer/PagedResume.tsx": 134,
+      "components/ResumePdfViewer/PagedResumePdfViewer.tsx": 3,
+      "components/ResumePdfViewer/ResumePdfBlocks.tsx": 255,
+      "components/ResumePdfViewer/ResumePdfHeader.tsx": 78,
+      "components/ResumePdfViewer/ResumePdfPrimitives.tsx": 172,
+      "components/ResumePdfViewer/ResumePdfSections.tsx": 270,
+      "components/ResumePdfViewer/ResumePdfViewer.tsx": 12,
+      "components/ResumePdfViewer/ViewerSpecFixture.tsx": 8,
+      "components/ResumePdfViewer/pagedLayout.ts": 360,
+      "components/ResumePdfViewer/pagination.ts": 377,
+      "components/SkipLink.tsx": 34,
+      "components/StatusChip.tsx": 6,
+      "components/ThemeModeToggle.tsx": 18,
+      "components/ToggleChip.tsx": 10,
+      "pdf/schema.ts": 21
     },
     "meta": {
-      "mutantsPerLine": 0.276292,
-      "coverFilesPerMutant": 1
+      "mutantsPerLine": 0.218071,
+      "coverFilesPerMutant": 2
     }
   }
 }

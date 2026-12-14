@@ -473,7 +473,10 @@ app→repo-root relationship. 10/10 green.
   cost-balanced (`mutation-shard-weights.json` + LPT bin-packing in
   `mutation-targets.mjs`; regenerate weights with the `mutation:weights`
   npm script after core-surface changes), which attacks the imbalance
-  half of the pole; per-shard runtime is unchanged.
+  half of the pole; per-shard runtime is unchanged. CI uploads each
+  shard's `reports/*.json` as a `mutation-report-*` artifact, so real
+  weights come from `gh run download <run> -n mutation-report-<ws>` +
+  repeated `--report` flags rather than a local 3h unsharded run.
 - **D8 doc drift (fixed + one open):** this pass already corrected the
   `check-vocabulary` name typo, pre-push count, and supply-chain wiring
   claims. Open: the AGENTS.md exempt-by-category list names

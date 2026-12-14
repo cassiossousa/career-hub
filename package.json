@@ -45,6 +45,7 @@
     "check-mock-contract": "node apps/job-tracker/scripts/check-mock-contract.mjs",
     "check-mutation-core": "node scripts/run-script-plan.mjs check-mutation-core",
     "check-mutation-diff": "node scripts/run-script-plan.mjs check-mutation-diff",
+    "mutation:weights": "node scripts/mutation-shard-weights.mjs",
     "check-package-vercel": "node scripts/package-vercel.mjs",
     "check-prettier": "prettier --check .",
     "check-production-dependencies": "npm audit --omit=dev --audit-level=high",

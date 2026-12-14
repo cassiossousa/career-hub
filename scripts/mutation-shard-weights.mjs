@@ -1,0 +1,278 @@
+#!/usr/bin/env node
+/**
+ * Generates mutation-shard-weights.json - per-file cost weights
+ * that mutation-targets.mjs uses to balance `--shard i/n` assignments by
+ * estimated time instead of file count.
+ *
+ * Weight model (Stryker runs coverageAnalysis: 'perTest', so a mutant
+ * costs one runner slot plus one Jest file run per covering spec file):
+ *
+ *   weight(file) = mutants(file) + sum over mutants of coveringSpecFiles
+ *
+ * `coveredBy` holds test ids; report.testFiles maps each spec file to its
+ * test ids, so the join yields the distinct spec files a mutant triggers.
+ * Static mutants are excluded - the gates pass --ignoreStatic. Test ids
+ * are only unique within one report, so each report is reduced
+ * independently and file weights merge first-wins.
+ *
+ * Sources, in precedence order (first report wins per file):
+ *   <workspace>/reports/mutation/mutation.json      (full core run)
+ *   <workspace>/reports/stryker-incremental.json    (accumulated diff/core runs)
+ * `--report <path>` restricts to a single explicit report.
+ *
+ * Files absent from every report get no entry; mutation-targets.mjs
+ * estimates them at runtime as LOC x meta density. Regenerate with:
+ *
+ *   node scripts/mutation-shard-weights.mjs <workspaceDir> --write
+ *
+ * The committed JSON carries no timestamps - dev-standards determinism.
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createLogger } from './logger.mjs';
+import { coreFileMatcher, MUTATION_WORKSPACES } from './mutation-targets.mjs';
+import { argValue, invokedAsScript } from './script-cli.mjs';
+
+const log = createLogger('mutation-shard-weights');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WEIGHTS_PATH = path.join(ROOT, 'mutation-shard-weights.json');
+
+const SOURCE_EXTENSIONS = /\.(ts|tsx)$/;
+
+function isWeightableFile(rel) {
+  return (
+    SOURCE_EXTENSIONS.test(rel) &&
+    !rel.endsWith('.d.ts') &&
+    !/\.(spec|test)\.(ts|tsx)$/.test(rel)
+  );
+}
+
+function sourceLines(source) {
+  return typeof source === 'string' ? source.split(/\r?\n/).length : 0;
+}
+
+/** Maps every test id in report.testFiles to its spec file path. */
+function buildTestIdIndex(report) {
+  const index = new Map();
+  const pairs = Object.entries(report?.testFiles ?? {}).flatMap(
+    ([specFile, entry]) =>
+      (entry?.tests ?? []).map((test) => [test?.id, specFile]),
+  );
+  for (const [id, specFile] of pairs) {
+    if (id !== undefined) index.set(String(id), specFile);
+  }
+  return index;
+}
+
+function coveringSpecFiles(mutant, testIdIndex) {
+  const files = new Set();
+  for (const id of mutant?.coveredBy ?? []) {
+    const specFile = testIdIndex.get(String(id));
+    if (specFile !== undefined) files.add(specFile);
+  }
+  return files.size;
+}
+
+function median(values) {
+  if (values.length === 0) return 0;
+  const sorted = [...values].toSorted((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? sorted[mid]
+    : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function roundDensity(value) {
+  return Number(value.toFixed(6));
+}
+
+function countedMutants(entry) {
+  return (entry?.mutants ?? []).filter((m) => m?.static !== true);
+}
+
+function mutantWeight(mutants, testIdIndex) {
+  const coverTotal = mutants.reduce(
+    (sum, mutant) => sum + coveringSpecFiles(mutant, testIdIndex),
+    0,
+  );
+  return { weight: mutants.length + coverTotal, coverTotal };
+}
+
+function collectFileWeight(rel, entry, acc) {
+  if (!isWeightableFile(rel) || rel in acc.files) return;
+  const mutants = countedMutants(entry);
+  if (mutants.length === 0) return;
+
+  const { weight, coverTotal } = mutantWeight(mutants, acc.testIdIndex);
+  acc.files[rel] = weight;
+
+  const loc = sourceLines(entry?.source);
+  if (loc > 0) {
+    acc.density.mutantsPerLine.push(mutants.length / loc);
+    acc.density.coverPerMutant.push(coverTotal / mutants.length);
+  }
+}
+
+function collectReportFiles(report, files, density) {
+  const acc = { files, density, testIdIndex: buildTestIdIndex(report) };
+  for (const [rel, entry] of Object.entries(report.files ?? {})) {
+    collectFileWeight(rel, entry, acc);
+  }
+}
+
+/**
+ * Reduces Stryker JSON reports to { files, meta }. `files` maps
+ * workspace-relative source paths to integer weights; `meta` carries the
+ * density ratios mutation-targets.mjs needs to estimate unreported files.
+ * Accepts one report or an array; earlier reports win per file.
+ */
+export function extractWeights(reports) {
+  const list = Array.isArray(reports) ? reports : [reports];
+  const files = {};
+  const density = { mutantsPerLine: [], coverPerMutant: [] };
+  for (const report of list) {
+    if (report != null) collectReportFiles(report, files, density);
+  }
+  return {
+    files: Object.fromEntries(
+      Object.entries(files).toSorted(([a], [b]) => (a < b ? -1 : 1)),
+    ),
+    meta: {
+      mutantsPerLine: roundDensity(median(density.mutantsPerLine)),
+      coverFilesPerMutant: roundDensity(median(density.coverPerMutant)),
+    },
+  };
+}
+
+function defaultReportPaths(workspaceDir) {
+  return [
+    path.join(ROOT, workspaceDir, 'reports/mutation/mutation.json'),
+    path.join(ROOT, workspaceDir, 'reports/stryker-incremental.json'),
+  ];
+}
+
+function loadReport(reportPath) {
+  if (!existsSync(reportPath)) return null;
+  try {
+    return JSON.parse(readFileSync(reportPath, 'utf8'));
+  } catch (error) {
+    log.error(`Cannot parse report ${reportPath}: ${error}`);
+    process.exit(1);
+  }
+}
+
+function readWeightsFile() {
+  if (!existsSync(WEIGHTS_PATH)) return {};
+  try {
+    return JSON.parse(readFileSync(WEIGHTS_PATH, 'utf8'));
+  } catch (error) {
+    log.error(`Cannot parse ${WEIGHTS_PATH}: ${error}`);
+    process.exit(1);
+  }
+}
+
+function writeWeightsFile(data) {
+  const sorted = Object.fromEntries(
+    Object.entries(data).toSorted(([a], [b]) => (a < b ? -1 : 1)),
+  );
+  writeFileSync(WEIGHTS_PATH, `${JSON.stringify(sorted, null, 2)}\n`);
+}
+
+function resolveReports(workspaceDir) {
+  const explicitReport = argValue('--report');
+  const reportPaths = explicitReport
+    ? [path.resolve(explicitReport)]
+    : defaultReportPaths(workspaceDir);
+  const foundPaths = reportPaths.filter((p) => existsSync(p));
+  if (foundPaths.length === 0) {
+    log.error(
+      `No Stryker report found for ${workspaceDir}. Run an unsharded ` +
+        'check-mutation-core (or any mutation run - the incremental ' +
+        'report accumulates) first, or pass --report <path>.',
+    );
+    return null;
+  }
+  return { reports: foundPaths.map(loadReport), foundPaths };
+}
+
+// Only the workspace's declared mutation surface is shardable - diff
+// runs leave reports full of out-of-scope files (features/, ui/) whose
+// weights would never be looked up and would skew the density meta.
+function scopeReportsToCore(reports, workspace) {
+  const inCoreScope = coreFileMatcher(workspace);
+  return reports.map((report) => ({
+    ...report,
+    files: Object.fromEntries(
+      Object.entries(report.files ?? {}).filter(([rel]) => inCoreScope(rel)),
+    ),
+  }));
+}
+
+function printSummary(workspaceDir, extracted, foundPaths) {
+  const entries = Object.entries(extracted.files);
+  const totalWeight = entries.reduce((sum, [, w]) => sum + w, 0);
+  log.info(
+    `${workspaceDir}: ${entries.length} weighted files, ` +
+      `total weight ${totalWeight}, meta ${JSON.stringify(extracted.meta)} ` +
+      `(sources: ${foundPaths.join(', ')})`,
+  );
+  const top = entries.toSorted((a, b) => b[1] - a[1]).slice(0, 10);
+  for (const [rel, weight] of top) {
+    log.info(`  ${weight}\t${rel}`);
+  }
+}
+
+function persistEntry(workspaceDir, extracted) {
+  const hasData =
+    Object.keys(extracted.files).length > 0 ||
+    extracted.meta.mutantsPerLine > 0;
+  if (!hasData) {
+    log.warn(
+      `${workspaceDir}: reports contain no in-scope mutants - nothing to write.`,
+    );
+    return 0;
+  }
+  const data = readWeightsFile();
+  data[workspaceDir] = extracted;
+  writeWeightsFile(data);
+  log.info(`Wrote ${WEIGHTS_PATH}`);
+  return 0;
+}
+
+const USAGE =
+  'Usage: node scripts/mutation-shard-weights.mjs <workspaceDir> ' +
+  '[--report <path>] [--write]\n';
+
+function resolveWorkspace(argv) {
+  const workspaceDir = argv[2];
+  const workspace = MUTATION_WORKSPACES[workspaceDir];
+  if (!workspaceDir || workspaceDir.startsWith('--') || !workspace) {
+    log.error(
+      `${USAGE}Known workspaces: ${Object.keys(MUTATION_WORKSPACES).join(', ')}`,
+    );
+    process.exit(1);
+  }
+  return { workspaceDir, workspace };
+}
+
+export function run(argv = process.argv) {
+  const { workspaceDir, workspace } = resolveWorkspace(argv);
+  const resolved = resolveReports(workspaceDir);
+  if (resolved === null) return 1;
+
+  const extracted = extractWeights(
+    scopeReportsToCore(resolved.reports, workspace),
+  );
+  printSummary(workspaceDir, extracted, resolved.foundPaths);
+
+  if (!argv.includes('--write')) {
+    log.info('Pass --write to merge into mutation-shard-weights.json.');
+    return 0;
+  }
+  return persistEntry(workspaceDir, extracted);
+}
+
+if (invokedAsScript(import.meta.url)) {
+  process.exitCode = run();
+}

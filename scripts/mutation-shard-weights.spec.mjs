@@ -1,0 +1,131 @@
+// Tests for scripts/mutation-shard-weights.mjs - run with
+// `node --test scripts/mutation-shard-weights.spec.mjs`.
+// Covers report -> weight reduction: coveredBy/spec-file join, static
+// mutant exclusion, density meta, and first-wins multi-report merge.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { extractWeights } from './mutation-shard-weights.mjs';
+
+const FILE_A = 'src/a.ts';
+const FILE_B = 'src/b.ts';
+
+function mutant(overrides = {}) {
+  return {
+    id: '1',
+    mutatorName: 'BooleanLiteral',
+    replacement: 'true',
+    status: 'Killed',
+    static: false,
+    coveredBy: [],
+    location: { start: { line: 1, column: 0 } },
+    ...overrides,
+  };
+}
+
+function sourceEntry(mutants, lines = 10) {
+  return {
+    language: 'typescript',
+    source: Array.from({ length: lines }, () => 'x').join('\n'),
+    mutants,
+  };
+}
+
+function reportWith(files, testFiles = {}) {
+  return { files, testFiles };
+}
+
+test('weight = mutants + distinct covering spec files per mutant', () => {
+  const report = reportWith(
+    {
+      [FILE_A]: sourceEntry([
+        mutant({ coveredBy: ['0', '1'] }), // both in spec-a
+        mutant({ coveredBy: ['2'] }), // spec-b
+        mutant({ coveredBy: [] }), // uncovered -> overhead only
+      ]),
+    },
+    {
+      'src/a.spec.ts': { tests: [{ id: '0' }, { id: '1' }] },
+      'src/b.spec.ts': { tests: [{ id: '2' }] },
+    },
+  );
+  const { files } = extractWeights(report);
+  // 3 mutants + (1 + 1 + 0) covering spec files = 5
+  assert.equal(files[FILE_A], 5);
+});
+
+test('static mutants are excluded from weight and density stats', () => {
+  const report = reportWith(
+    {
+      [FILE_A]: sourceEntry([
+        mutant({ static: true, coveredBy: ['0'] }),
+        mutant({ coveredBy: ['0'] }),
+      ]),
+    },
+    { 'src/a.spec.ts': { tests: [{ id: '0' }] } },
+  );
+  const { files } = extractWeights(report);
+  assert.equal(files[FILE_A], 2); // 1 mutant + 1 covering file
+});
+
+test('spec/test/d.ts files and empty-mutant files get no weight entry', () => {
+  const report = reportWith({
+    'src/a.spec.ts': { mutants: [mutant()] },
+    'src/b.test.tsx': { mutants: [mutant()] },
+    'src/c.d.ts': { mutants: [mutant()] },
+    'src/d.ts': { mutants: [] },
+    'src/e.ts': { mutants: [mutant()] },
+  });
+  const { files } = extractWeights(report);
+  assert.deepEqual(Object.keys(files), ['src/e.ts']);
+});
+
+test('meta carries median density ratios for LOC fallback', () => {
+  // A: 20 LOC, 4 mutants, 5 cover runs -> 0.2 mutants/LOC, 1.25 covers.
+  // B: 10 LOC, 1 mutant, 1 cover -> 0.1, 1. Medians of pairs are midpoints.
+  const report = reportWith(
+    {
+      [FILE_A]: sourceEntry(
+        [
+          mutant({ coveredBy: ['0', '1', '2', '3'] }),
+          mutant({ coveredBy: ['0', '1', '2', '3'] }),
+          mutant({ coveredBy: ['0', '1'] }),
+          mutant({ coveredBy: [] }),
+        ],
+        20,
+      ),
+      [FILE_B]: sourceEntry([mutant({ coveredBy: ['4'] })], 10),
+    },
+    {
+      's1.spec.ts': { tests: [{ id: '0' }, { id: '1' }] },
+      's2.spec.ts': { tests: [{ id: '2' }, { id: '3' }] },
+      's3.spec.ts': { tests: [{ id: '4' }] },
+    },
+  );
+  const { meta, files } = extractWeights(report);
+  assert.equal(meta.mutantsPerLine, 0.15);
+  assert.equal(meta.coverFilesPerMutant, 1.125);
+  // A weight: 4 mutants + (2 + 2 + 1 + 0) covering files = 9.
+  assert.equal(files[FILE_A], 9);
+  assert.equal(files[FILE_B], 2);
+});
+
+test('earlier reports win per file across a report list', () => {
+  const first = reportWith({
+    [FILE_A]: { mutants: [mutant()] },
+  });
+  const second = reportWith({
+    [FILE_A]: { mutants: [mutant(), mutant(), mutant()] },
+    [FILE_B]: { mutants: [mutant()] },
+  });
+  const { files } = extractWeights([first, second]);
+  assert.equal(files[FILE_A], 1); // first report's entry kept
+  assert.equal(files[FILE_B], 1); // second report fills the gap
+});
+
+test('unresolvable coveredBy ids still count the mutant overhead', () => {
+  const report = reportWith({
+    [FILE_A]: { mutants: [mutant({ coveredBy: ['999'] })] },
+  });
+  const { files } = extractWeights(report);
+  assert.equal(files[FILE_A], 1);
+});

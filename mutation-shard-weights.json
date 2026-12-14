@@ -1,0 +1,28 @@
+{
+  "apps/professional-portfolio": {
+    "files": {
+      "src/app/storage.ts": 50,
+      "src/i18n/dictionaries.ts": 5,
+      "src/services/portfolio/siteData.ts": 252,
+      "src/services/portfolio/siteDataFixture.ts": 191,
+      "src/services/portfolio/siteDataNormalize.ts": 18,
+      "src/services/portfolio/siteMappers.ts": 312,
+      "src/services/resume/resumeDocument.ts": 102,
+      "src/services/skills.ts": 235
+    },
+    "meta": {
+      "mutantsPerLine": 0.336627,
+      "coverFilesPerMutant": 2.887464
+    }
+  },
+  "packages/ui": {
+    "files": {
+      "components/Feedback.tsx": 154,
+      "components/StatusChip.tsx": 6
+    },
+    "meta": {
+      "mutantsPerLine": 0.276292,
+      "coverFilesPerMutant": 1
+    }
+  }
+}

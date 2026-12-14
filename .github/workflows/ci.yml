@@ -127,7 +127,10 @@ jobs:
       matrix:
         include:
           # job-tracker's core is ~100 files / thousands of mutants - one job
-          # took ~3h, so it runs as 7 parallel shards. Other workspaces omit
+          # took ~3h, so it runs as 7 parallel shards. Shards are assigned by
+          # estimated cost (mutation-shard-weights.json, regenerated
+          # via `npm run mutation:weights`), not file count, so the count can
+          # be tuned independently of the file total. Other workspaces omit
           # `shard` entirely so their required check names stay unchanged;
           # the step defaults them to 1/1 (unsharded).
           - workspace: job-tracker

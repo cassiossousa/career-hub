@@ -52,26 +52,24 @@ function SaveFactButton({
   const upsertFact = useUpsertProfileFact();
   const [factSaved, setFactSaved] = useState(false);
 
-  const saveFact = () => {
-    upsertFact.mutate(
-      {
-        key: 'salary_expectation',
-        fact: { category: 'compensation', value: midValue },
-      },
-      {
-        onSuccess: () => {
-          setFactSaved(true);
-        },
-      },
-    );
-  };
-
   return (
     <Button
       size="small"
       variant="contained"
       disabled={upsertFact.isPending || factSaved}
-      onClick={saveFact}
+      onClick={() => {
+        upsertFact.mutate(
+          {
+            key: 'salary_expectation',
+            fact: { category: 'compensation', value: midValue },
+          },
+          {
+            onSuccess: () => {
+              setFactSaved(true);
+            },
+          },
+        );
+      }}
       data-agent-id="button-use-benchmark-fact"
     >
       {messages.salaryBenchmark.useAsFact}

@@ -154,13 +154,6 @@ function LayoutMain({ children }: { children: React.ReactNode }) {
   );
 }
 
-function languageOptionsFor(nav: Translation['navigation']) {
-  return createLanguageOptions<Locale>([
-    { flag: 'us', value: 'en', ariaLabel: nav.switchToEnglish },
-    { flag: 'br', value: 'pt-BR', ariaLabel: nav.switchToPortuguese },
-  ]);
-}
-
 export function Layout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const theme = useTheme();
@@ -194,7 +187,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         themeLightLabel={nav.switchToLightMode}
         themeDarkLabel={nav.switchToDarkMode}
         locale={locale}
-        languageOptions={languageOptionsFor(nav)}
+        languageOptions={createLanguageOptions<Locale>([
+          { flag: 'us', value: 'en', ariaLabel: nav.switchToEnglish },
+          { flag: 'br', value: 'pt-BR', ariaLabel: nav.switchToPortuguese },
+        ])}
         onLocaleChange={onLocaleChange}
       />
       <Sidebar open={mobileOpen} onClose={handleDrawerToggle} />

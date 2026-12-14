@@ -12,8 +12,6 @@ import type {
   SalaryConfidenceTier,
 } from '../../services/types/salaryBenchmark';
 
-type Messages = ReturnType<typeof useTranslation>['messages'];
-
 const CONFIDENCE_COLORS: Record<
   SalaryConfidenceTier,
   'success' | 'info' | 'warning' | 'default'
@@ -35,16 +33,6 @@ function formatSalaryRange(
   const low = `${formatSalaryValue(min, currency)}${suffix}`;
   if (min === max) return low;
   return `${low} \u2013 ${formatSalaryValue(max, currency)}${suffix}`;
-}
-
-function periodSuffix(messages: Messages, period: SalaryPeriod): string {
-  const labels: Partial<Record<SalaryPeriod, string>> = {
-    annual: messages.salaryBenchmark.periodAnnual,
-    monthly: messages.salaryBenchmark.periodMonthly,
-    hourly: messages.salaryBenchmark.periodHourly,
-  };
-  const label = labels[period];
-  return label === undefined ? '' : ` ${label}`;
 }
 
 function ConfidenceChip({ tier }: { tier: SalaryConfidenceTier }) {
@@ -114,7 +102,13 @@ function SuggestedAsk({
   midValue: string | null;
 }) {
   const { messages } = useTranslation();
-  const suffix = periodSuffix(messages, benchmark.suggestedPeriod);
+  const periodLabels: Partial<Record<SalaryPeriod, string>> = {
+    annual: messages.salaryBenchmark.periodAnnual,
+    monthly: messages.salaryBenchmark.periodMonthly,
+    hourly: messages.salaryBenchmark.periodHourly,
+  };
+  const periodLabel = periodLabels[benchmark.suggestedPeriod];
+  const suffix = periodLabel === undefined ? '' : ` ${periodLabel}`;
   const suggestedRange = formatSalaryRange(
     benchmark.suggestedMin,
     benchmark.suggestedMax,

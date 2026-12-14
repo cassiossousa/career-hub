@@ -65,9 +65,6 @@ export function NullableNumberSelect({
   'data-agent-id': agentId,
 }: NullableNumberSelectProps) {
   const labelId = useId();
-  const handleChange = (e: { target: { value: unknown } }) => {
-    onChange(e.target.value === '' ? undefined : Number(e.target.value));
-  };
 
   return (
     <FormControl size="small" sx={{ minWidth }}>
@@ -76,7 +73,9 @@ export function NullableNumberSelect({
         labelId={labelId}
         value={value ?? ''}
         label={label}
-        onChange={handleChange}
+        onChange={(e) => {
+          onChange(e.target.value === '' ? undefined : Number(e.target.value));
+        }}
         data-agent-id={agentId}
       >
         <MenuItem value="">{allLabel}</MenuItem>

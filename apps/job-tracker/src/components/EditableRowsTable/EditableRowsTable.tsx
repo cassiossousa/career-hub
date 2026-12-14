@@ -142,18 +142,6 @@ export function EditableRowsTable<T extends object>({
 }: EditableRowsTableProps<T>) {
   const keys = useListKeys(rows.length);
 
-  const updateAt = (index: number, patch: Partial<T>) => {
-    onChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
-  };
-
-  const removeAt = (index: number) => {
-    onChange(rows.filter((_, i) => i !== index));
-  };
-
-  const addRow = () => {
-    onChange([...rows, createRow()]);
-  };
-
   return (
     <Stack spacing={1.5} data-agent-id={agentId}>
       <RowsContent
@@ -164,10 +152,22 @@ export function EditableRowsTable<T extends object>({
         emptyText={emptyText}
         headerCells={headerCells}
         renderRow={renderRow}
-        onUpdate={updateAt}
-        onRemove={removeAt}
+        onUpdate={(index, patch) => {
+          onChange(
+            rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+          );
+        }}
+        onRemove={(index) => {
+          onChange(rows.filter((_, i) => i !== index));
+        }}
       />
-      <AddRowButton disabled={disabled} addLabel={addLabel} onAdd={addRow} />
+      <AddRowButton
+        disabled={disabled}
+        addLabel={addLabel}
+        onAdd={() => {
+          onChange([...rows, createRow()]);
+        }}
+      />
     </Stack>
   );
 }

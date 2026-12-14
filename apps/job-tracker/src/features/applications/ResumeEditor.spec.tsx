@@ -28,6 +28,17 @@ async function expandSections(
   }
 }
 
+async function saveResume(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Save' }));
+  expect(await screen.findByText('Saved')).toBeInTheDocument();
+}
+
+function expectVisibleValues(values: string[]) {
+  for (const value of values) {
+    expect(screen.getAllByText(value).length).toBeGreaterThan(0);
+  }
+}
+
 describe('ResumeEditor', () => {
   it('seeds a new resume from the portfolio for a saved application', async () => {
     const user = userEvent.setup();
@@ -105,9 +116,7 @@ describe('ResumeEditor', () => {
       target: { value: 'Edited Project' },
     });
 
-    const saveButton = await screen.findByRole('button', { name: 'Save' });
-    await user.click(saveButton);
-    expect(await screen.findByText('Saved')).toBeInTheDocument();
+    await saveResume(user);
   }, 60000);
 
   it('adds skill items and education entries and saves', async () => {
@@ -130,13 +139,9 @@ describe('ResumeEditor', () => {
       target: { value: 'BSc' },
     });
 
-    for (const value of ['Python', 'MIT', 'BSc']) {
-      expect(screen.getAllByText(value).length).toBeGreaterThan(0);
-    }
+    expectVisibleValues(['Python', 'MIT', 'BSc']);
 
-    const saveButton = await screen.findByRole('button', { name: 'Save' });
-    await user.click(saveButton);
-    expect(await screen.findByText('Saved')).toBeInTheDocument();
+    await saveResume(user);
   }, 60000);
 
   it('adds certification and language entries and saves', async () => {
@@ -159,13 +164,9 @@ describe('ResumeEditor', () => {
       target: { value: 'Spanish' },
     });
 
-    for (const value of ['AWS SA', 'Spanish']) {
-      expect(screen.getAllByText(value).length).toBeGreaterThan(0);
-    }
+    expectVisibleValues(['AWS SA', 'Spanish']);
 
-    const saveButton = await screen.findByRole('button', { name: 'Save' });
-    await user.click(saveButton);
-    expect(await screen.findByText('Saved')).toBeInTheDocument();
+    await saveResume(user);
   }, 60000);
 });
 

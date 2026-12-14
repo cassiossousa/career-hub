@@ -1,4 +1,3 @@
-// @regression-guard: engine dirs never import ui/ and ui/ never imports fill/
 import path from 'node:path';
 import {
   isInside,

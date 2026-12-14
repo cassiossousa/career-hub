@@ -1,4 +1,3 @@
-// @regression-guard: formatSalaryValue groups BRL with dots, other currencies with commas, and falls back to the currency code.
 import { formatSalaryValue } from './salaryFormat';
 
 describe('formatSalaryValue', () => {

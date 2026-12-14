@@ -1,4 +1,3 @@
-// @regression-guard: contact rows render links/primary state, link-existing select attaches via the API, and mutation errors surface.
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useAttachContact } from '../../services/api/contacts';

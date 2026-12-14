@@ -1,4 +1,3 @@
-// @regression-guard: MatchPanel renders per-algorithm score chips plus the hybrid breakdown, the portfolio-required notice on uniform not_found, and error alerts on failures.
 import { screen } from '@testing-library/react';
 import { routePaths } from '../../app/routePaths';
 import { mockApiJson, renderWithProviders } from '../../test/TestUtils';

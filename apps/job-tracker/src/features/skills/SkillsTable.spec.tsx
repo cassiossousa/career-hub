@@ -1,4 +1,3 @@
-// @regression-guard: SkillsTable edits row names/groups, keeps legacy group options, and emits row add/remove patches.
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { SkillRowDraft } from '../../services/skillRows';

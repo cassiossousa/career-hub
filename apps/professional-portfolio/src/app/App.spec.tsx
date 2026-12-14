@@ -1,4 +1,3 @@
-// @regression-guard: App wires theme persistence, locale provider, error boundary, skip link, and route table.
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';

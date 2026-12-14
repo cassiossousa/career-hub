@@ -1,4 +1,3 @@
-// @regression-guard: shared MSW helpers (ageInDays, or/orEmpty fallbacks, pageOf pagination clamps, 422 JSON) keep handler behavior stable.
 import {
   ageInDays,
   or,

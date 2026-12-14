@@ -1,4 +1,3 @@
-// @regression-guard: salary benchmark hooks hit the job/application endpoints with the provided query params.
 import { renderHook } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { buildSalaryBenchmark } from '../../mocks/mockSalaryBenchmarkCore';

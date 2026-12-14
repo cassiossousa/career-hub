@@ -1,4 +1,3 @@
-// @regression-guard: applySkillGroupChange no-ops on nullish groups, 422s on unknown groups, and reassigns skills to existing groups.
 import type { Skill } from '../services/types/skills';
 import { applySkillGroupChange } from './mockSkillGroups';
 import { resetMockData } from './mockState';

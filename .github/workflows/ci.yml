@@ -201,7 +201,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: mutation-report-${{ matrix.report }}
-          path: ${{ matrix.dir }}/reports/*.json
+          path: ${{ matrix.dir }}/reports/**/*.json
           retention-days: 90
           if-no-files-found: warn
 

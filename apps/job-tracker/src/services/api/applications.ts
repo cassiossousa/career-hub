@@ -37,7 +37,10 @@ export interface ApplicationsQueryFilter {
   offset?: number | undefined;
 }
 
-function applicationsParams(filter: ApplicationsQueryFilter): URLSearchParams {
+export function useApplications(
+  filter: ApplicationsQueryFilter = {},
+  options?: Omit<UseQueryOptions<ApplicationListPage>, 'queryKey' | 'queryFn'>,
+) {
   const {
     limit = JOBS_PAGE_SIZE,
     offset = 0,
@@ -56,14 +59,6 @@ function applicationsParams(filter: ApplicationsQueryFilter): URLSearchParams {
   for (const [key, value] of pairs) {
     if (value) params.set(key, String(value));
   }
-  return params;
-}
-
-export function useApplications(
-  filter: ApplicationsQueryFilter = {},
-  options?: Omit<UseQueryOptions<ApplicationListPage>, 'queryKey' | 'queryFn'>,
-) {
-  const params = applicationsParams(filter);
 
   return useApiQuery(
     [...APPLICATIONS_QUERY_KEY, filter],

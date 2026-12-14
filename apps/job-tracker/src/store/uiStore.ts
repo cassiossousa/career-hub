@@ -19,9 +19,6 @@ interface UIState {
 /** @internal localStorage key for the persisted UI state; specs seed state through it. */
 export const UI_STORAGE_KEY = 'job-tracker-ui';
 
-const loadState = (): Partial<z.infer<typeof persistedUiStateSchema>> =>
-  loadPersistedState(UI_STORAGE_KEY, persistedUiStateSchema);
-
 const saveState = (state: UIState) => {
   savePersistedState(UI_STORAGE_KEY, {
     isManualJobFormOpen: state.isManualJobFormOpen,
@@ -30,7 +27,10 @@ const saveState = (state: UIState) => {
 };
 
 export const useUIStore = create<UIState>((set, get) => {
-  const initialState = loadState();
+  const initialState = loadPersistedState(
+    UI_STORAGE_KEY,
+    persistedUiStateSchema,
+  );
 
   return {
     isManualJobFormOpen: initialState.isManualJobFormOpen ?? false,

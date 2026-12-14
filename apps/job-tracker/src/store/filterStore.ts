@@ -41,9 +41,6 @@ type PersistedFilterState = z.infer<typeof persistedFilterStateSchema>;
 /** @internal localStorage key for the persisted filter state; e2e and specs seed it through it. */
 export const FILTERS_STORAGE_KEY = 'job-tracker-filters';
 
-const loadState = (): Partial<PersistedFilterState> =>
-  loadPersistedState(FILTERS_STORAGE_KEY, persistedFilterStateSchema);
-
 const saveState = (state: PersistedFilterState) => {
   savePersistedState(FILTERS_STORAGE_KEY, state);
 };
@@ -59,7 +56,10 @@ const CLEARED_FILTERS: PersistedFilterState = {
 };
 
 export const useFilterStore = create<FilterState>((set, get) => {
-  const initialState = loadState();
+  const initialState = loadPersistedState(
+    FILTERS_STORAGE_KEY,
+    persistedFilterStateSchema,
+  );
   const update = (patch: Partial<FilterState>) => {
     set(patch);
     saveState(get());

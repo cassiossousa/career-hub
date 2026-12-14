@@ -19,16 +19,6 @@ function renderEditor(route: string) {
   );
 }
 
-const ALL_SECTIONS = [
-  'Summary',
-  'Experience',
-  'Projects',
-  'Technical Skills',
-  'Education',
-  'Certifications',
-  'Languages',
-];
-
 async function expandSections(
   user: ReturnType<typeof userEvent.setup>,
   names: string[],
@@ -92,11 +82,11 @@ describe('ResumeEditor', () => {
     expect(preview).toHaveTextContent('Brand new summary');
   });
 
-  it('saves the seeded resume', async () => {
+  it('edits seeded fields across sections and saves', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));
     await screen.findByText('Tailored Resume');
-    await expandSections(user, ALL_SECTIONS);
+    await expandSections(user, ['Summary', 'Experience', 'Projects']);
 
     fireEvent.change(screen.getByLabelText(/full name/i), {
       target: { value: 'Edited Name' },
@@ -115,6 +105,17 @@ describe('ResumeEditor', () => {
       target: { value: 'Edited Project' },
     });
 
+    const saveButton = await screen.findByRole('button', { name: 'Save' });
+    await user.click(saveButton);
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
+  }, 60000);
+
+  it('adds skill items and education entries and saves', async () => {
+    const user = userEvent.setup();
+    renderEditor(routePaths.applicationDetail('3'));
+    await screen.findByText('Tailored Resume');
+    await expandSections(user, ['Technical Skills', 'Education']);
+
     const listInputs = screen.getAllByLabelText('Add item');
     const skillGroupItems = listInputs.at(-1);
     if (!skillGroupItems) throw new Error('expected skill group items input');
@@ -128,6 +129,22 @@ describe('ResumeEditor', () => {
     fireEvent.change(screen.getByLabelText(/degree/i), {
       target: { value: 'BSc' },
     });
+
+    for (const value of ['Python', 'MIT', 'BSc']) {
+      expect(screen.getAllByText(value).length).toBeGreaterThan(0);
+    }
+
+    const saveButton = await screen.findByRole('button', { name: 'Save' });
+    await user.click(saveButton);
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
+  }, 60000);
+
+  it('adds certification and language entries and saves', async () => {
+    const user = userEvent.setup();
+    renderEditor(routePaths.applicationDetail('3'));
+    await screen.findByText('Tailored Resume');
+    await expandSections(user, ['Certifications', 'Languages']);
+
     await user.click(
       screen.getByRole('button', { name: /add certification/i }),
     );
@@ -141,6 +158,10 @@ describe('ResumeEditor', () => {
     fireEvent.change(newLanguageField, {
       target: { value: 'Spanish' },
     });
+
+    for (const value of ['AWS SA', 'Spanish']) {
+      expect(screen.getAllByText(value).length).toBeGreaterThan(0);
+    }
 
     const saveButton = await screen.findByRole('button', { name: 'Save' });
     await user.click(saveButton);

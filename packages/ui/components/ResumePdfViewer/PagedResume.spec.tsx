@@ -68,10 +68,11 @@ describe('PagedResume rendering', () => {
 
     const pages = document.querySelectorAll(PAGE_SELECTOR);
     expect(pages.length).toBeGreaterThan(1);
-    // The section title renders once - continuations use the bare variant.
-    expect(document.body.textContent.match(/Experience/g) ?? []).toHaveLength(
-      1,
-    );
+    // The section title renders once, before the first entry -
+    // continuations use the bare variant and never repeat it.
+    const text = document.body.textContent ?? '';
+    expect(text.match(/Experience/g) ?? []).toHaveLength(1);
+    expect(text.indexOf('Experience')).toBeLessThan(text.indexOf('Alpha'));
     // Every entry still lands on some page.
     for (const company of ['Alpha', 'Beta', 'Gamma', 'Delta']) {
       expect(document.body.textContent).toContain(company);

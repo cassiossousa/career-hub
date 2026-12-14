@@ -96,7 +96,7 @@ describe('buildResumePdfBlocks', () => {
     expect(sections).toHaveLength(1);
 
     const slice = sections[0]?.renderSlice(0, 1, true);
-    const { container } = render(<>{slice}</>);
+    const { container } = render(slice);
 
     expect(container.textContent).toContain('Alpha');
     expect(container.textContent).not.toContain('Beta');
@@ -131,13 +131,13 @@ describe('buildResumePdfBlocks', () => {
   });
 });
 
-describe('buildResumePdfBlocks - header', () => {
-  function renderHeader(document: ResumePdfDocument) {
-    const { blocks } = buildResumePdfBlocks(document, LABELS);
-    const header = blocks.find((b) => b.key === 'header');
-    return render(<>{header?.node}</>);
-  }
+function renderHeader(document: ResumePdfDocument) {
+  const { blocks } = buildResumePdfBlocks(document, LABELS);
+  const header = blocks.find((b) => b.key === 'header');
+  return render(header?.node);
+}
 
+describe('buildResumePdfBlocks - header', () => {
   it('joins headline and subtitle with a dash, skipping missing parts', () => {
     const document: ResumePdfDocument = {
       ...minimalDocument(),

@@ -382,6 +382,9 @@
     "fragments": []
   },
   "gateConfig": {
+    "singleUseFiles": {
+      "namePattern": "(?:helpers?|utils?|fixtures?|factories|parts|shared|common|hooks?|mocks?|stubs?)\\.[cm]?[jt]sx?$"
+    },
     "mutationFloor": {
       "minScore": 80,
       "minMutants": 10

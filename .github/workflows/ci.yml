@@ -190,7 +190,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: mutation-report-${{ matrix.workspace }}-${{ matrix.shard || 'na' }}
+          name: mutation-report-${{ matrix.workspace }}-${{ strategy.job-index }}
           path: ${{ matrix.dir }}/reports/*.json
           retention-days: 90
           if-no-files-found: warn

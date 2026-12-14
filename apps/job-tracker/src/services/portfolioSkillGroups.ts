@@ -21,6 +21,16 @@ function tagsOf<T>(
   return (list ?? []).flatMap((item) => pick(item) ?? []);
 }
 
+function contentTags(content: PortfolioSkillContent): string[] {
+  return [
+    ...tagsOf(content.summarySkills, (tag) => [tag]),
+    ...tagsOf(content.experience, (entry) =>
+      (entry.bullets ?? []).flatMap((bullet) => bullet.skills ?? []),
+    ),
+    ...tagsOf(content.projects, (project) => project.technologies),
+  ];
+}
+
 function collectCatalogTag(
   tag: string,
   catalogByKey: ReadonlyMap<string, Skill>,
@@ -44,15 +54,8 @@ export function derivePortfolioSkillGroups(
     catalog.map((skill) => [skillNameKey(skill.name), skill] as const),
   );
   const itemsByCategory = new Map<string, Map<string, string>>();
-  const tags = [
-    ...tagsOf(content.summarySkills, (tag) => [tag]),
-    ...tagsOf(content.experience, (entry) =>
-      (entry.bullets ?? []).flatMap((bullet) => bullet.skills ?? []),
-    ),
-    ...tagsOf(content.projects, (project) => project.technologies),
-  ];
 
-  for (const tag of tags) {
+  for (const tag of contentTags(content)) {
     collectCatalogTag(tag, catalogByKey, itemsByCategory);
   }
 

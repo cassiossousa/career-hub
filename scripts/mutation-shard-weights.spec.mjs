@@ -37,7 +37,7 @@ function reportWith(files, testFiles = {}) {
   return { files, testFiles };
 }
 
-test('weight = mutants + distinct covering spec files per mutant', () => {
+test('weight = mutants + covering spec test runs per mutant', () => {
   const report = reportWith(
     {
       [FILE_A]: sourceEntry([
@@ -52,8 +52,28 @@ test('weight = mutants + distinct covering spec files per mutant', () => {
     },
   );
   const { files } = extractWeights(report);
-  // 3 mutants + (1 + 1 + 0) covering spec files = 5
-  assert.equal(files[FILE_A], 5);
+  // 3 mutants + (2 + 1 + 0) covering spec tests = 6
+  assert.equal(files[FILE_A], 6);
+});
+
+test('larger covering specs cost more than smaller ones', () => {
+  // Same mutant count and same spec-file count, but spec-big has 9 tests
+  // vs spec-small's 1 - the weight must follow test count, not file count.
+  const report = reportWith(
+    {
+      [FILE_A]: sourceEntry([mutant({ coveredBy: ['s0'] })]),
+      [FILE_B]: sourceEntry([mutant({ coveredBy: ['b0'] })]),
+    },
+    {
+      'src/small.spec.ts': { tests: [{ id: 's0' }] },
+      'src/big.spec.ts': {
+        tests: Array.from({ length: 9 }, (_, i) => ({ id: `b${i}` })),
+      },
+    },
+  );
+  const { files } = extractWeights(report);
+  assert.equal(files[FILE_A], 2); // 1 mutant + 1 covering test
+  assert.equal(files[FILE_B], 10); // 1 mutant + 9 covering tests
 });
 
 test('static mutants are excluded from weight and density stats', () => {
@@ -83,8 +103,8 @@ test('spec/test/d.ts files and empty-mutant files get no weight entry', () => {
 });
 
 test('meta carries median density ratios for LOC fallback', () => {
-  // A: 20 LOC, 4 mutants, 5 cover runs -> 0.2 mutants/LOC, 1.25 covers.
-  // B: 10 LOC, 1 mutant, 1 cover -> 0.1, 1. Medians of pairs are midpoints.
+  // A: 20 LOC, 4 mutants, 10 cover-test runs -> 0.2 mutants/LOC, 2.5 tests.
+  // B: 10 LOC, 1 mutant, 1 cover test -> 0.1, 1. Medians of pairs are midpoints.
   const report = reportWith(
     {
       [FILE_A]: sourceEntry(
@@ -106,9 +126,9 @@ test('meta carries median density ratios for LOC fallback', () => {
   );
   const { meta, files } = extractWeights(report);
   assert.equal(meta.mutantsPerLine, 0.15);
-  assert.equal(meta.coverFilesPerMutant, 1.125);
-  // A weight: 4 mutants + (2 + 2 + 1 + 0) covering files = 9.
-  assert.equal(files[FILE_A], 9);
+  assert.equal(meta.coverTestsPerMutant, 1.75);
+  // A weight: 4 mutants + (4 + 4 + 2 + 0) covering spec tests = 14.
+  assert.equal(files[FILE_A], 14);
   assert.equal(files[FILE_B], 2);
 });
 

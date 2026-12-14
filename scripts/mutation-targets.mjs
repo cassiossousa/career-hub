@@ -113,7 +113,7 @@ export function parseShard(value) {
 
 let weightsCache;
 
-const META_KEYS = ['mutantsPerLine', 'coverFilesPerMutant'];
+const META_KEYS = ['mutantsPerLine', 'coverTestsPerMutant'];
 
 function sanitizeMeta(meta) {
   for (const key of META_KEYS) {
@@ -151,7 +151,7 @@ function countLines(text) {
 }
 
 /**
- * Three-tier file cost estimate, in "covering spec-file runs" units:
+ * Three-tier file cost estimate, in "covering spec-test runs" units:
  * 1. committed report weight (mutation-shard-weights.json)
  * 2. LOC x workspace density ratios for files added since the last
  *    weights regeneration
@@ -161,7 +161,7 @@ function densityEstimate(meta, loc) {
   if (!meta || meta.mutantsPerLine <= 0 || loc <= 0) return null;
   return Math.max(
     1,
-    Math.ceil(loc * meta.mutantsPerLine * (1 + meta.coverFilesPerMutant)),
+    Math.ceil(loc * meta.mutantsPerLine * (1 + meta.coverTestsPerMutant)),
   );
 }
 

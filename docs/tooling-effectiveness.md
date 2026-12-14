@@ -378,6 +378,7 @@ pre-push and verify suites and fails on any drift or submodule-pin mismatch.
 Still repo-local (monorepo- or app-coupled): `scripts/pre-push/`,
 `scripts/check-script-triggers.mjs`, `scripts/tree-rules/`, `scripts/i18n/`,
 `scripts/mutation-targets.mjs`, `scripts/check-mutation-*.mjs`,
+`scripts/mutation-shard-weights.mjs` + `mutation-shard-weights.json`,
 `scripts/run-stryker.mjs`, `scripts/analyze-bundle.mjs`,
 `scripts/audit-bundle-budget.mjs`, `scripts/check-workspace-install.mjs`,
 `scripts/export-portfolio-snapshot.mjs`, `scripts/package-vercel.mjs`, and the
@@ -468,7 +469,14 @@ app→repo-root relationship. 10/10 green.
   visual baselines, scaffolds) - correctly placed.
 - **D7 cost outlier:** Stryker mutation CI shards remain the long pole
   (pending/long-running in recent runs) - feeds the `gate-times` /
-  `test-coverage` hills, not a correctness issue.
+  `test-coverage` hills, not a correctness issue. Shard assignment is now
+  cost-balanced (`mutation-shard-weights.json` + LPT bin-packing in
+  `mutation-targets.mjs`; regenerate weights with the `mutation:weights`
+  npm script after core-surface changes), which attacks the imbalance
+  half of the pole; per-shard runtime is unchanged. CI uploads each
+  shard's `reports/*.json` as a `mutation-report-*` artifact, so real
+  weights come from `gh run download <run> -n mutation-report-<ws>` +
+  repeated `--report` flags rather than a local 3h unsharded run.
 - **D8 doc drift (fixed + one open):** this pass already corrected the
   `check-vocabulary` name typo, pre-push count, and supply-chain wiring
   claims. Open: the AGENTS.md exempt-by-category list names

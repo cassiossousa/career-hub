@@ -77,20 +77,6 @@ function SkillGroupFields({
   );
 }
 
-function useSkillGroupOptions(
-  groups: { name: string }[] | undefined,
-  value: SkillGroup[] | undefined,
-) {
-  return useMemo(() => {
-    const names = (groups ?? []).map((group) => group.name);
-    // Keep a selectable option for legacy categories missing from the catalog.
-    for (const group of value ?? []) {
-      if (!names.includes(group.category)) names.push(group.category);
-    }
-    return names;
-  }, [groups, value]);
-}
-
 export function SkillGroupsEditor({
   value,
   onChange,
@@ -102,7 +88,15 @@ export function SkillGroupsEditor({
   const groupsQuery = useSkillGroups();
   const groupLabelsQuery = useSkillGroupLabels();
   const groupLabels = groupLabelsQuery.data?.groups ?? [];
-  const groupOptions = useSkillGroupOptions(groupsQuery.data?.groups, value);
+  const groupOptions = useMemo(() => {
+    const catalogGroups = groupsQuery.data?.groups;
+    const names = (catalogGroups ?? []).map((group) => group.name);
+    // Keep a selectable option for legacy categories missing from the catalog.
+    for (const group of value ?? []) {
+      if (!names.includes(group.category)) names.push(group.category);
+    }
+    return names;
+  }, [groupsQuery.data?.groups, value]);
 
   return (
     <EntryList<SkillGroup>

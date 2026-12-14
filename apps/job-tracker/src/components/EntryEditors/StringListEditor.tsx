@@ -24,20 +24,17 @@ export interface StringListEditorProps {
   'data-agent-id'?: string | undefined;
 }
 
-function textToStringList(text: string): string[] {
-  return text
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
-}
-
 function canonicalizeListItems(
   source: string,
   suggestions: readonly string[] | undefined,
 ): string[] {
-  return textToStringList(source).map((item) =>
-    suggestions === undefined ? item : canonicalSkillName(item, suggestions),
-  );
+  return source
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0)
+    .map((item) =>
+      suggestions === undefined ? item : canonicalSkillName(item, suggestions),
+    );
 }
 
 function filterToSuggestions(
@@ -234,28 +231,27 @@ export function StringListEditor({
     setDraft('');
   };
 
-  const remove = (index: number) => {
-    onChange((items ?? []).filter((_, i) => i !== index));
-  };
-
   const existingKeys = new Set((items ?? []).map(skillNameKey));
   const options =
     suggestions?.filter((name) => !existingKeys.has(skillNameKey(name))) ?? [];
 
-  const commitDraft = () => {
-    commit(draft);
-  };
-
   return (
     <Stack spacing={1} data-agent-id={agentId}>
       <Typography variant="subtitle2">{label}</Typography>
-      <StringListChips items={items} onRemove={remove} />
+      <StringListChips
+        items={items}
+        onRemove={(index) => {
+          onChange((items ?? []).filter((_, i) => i !== index));
+        }}
+      />
       <StringListAddControls
         suggestions={suggestions}
         options={options}
         draft={draft}
         onDraftChange={setDraft}
-        onCommitDraft={commitDraft}
+        onCommitDraft={() => {
+          commit(draft);
+        }}
         onPick={commit}
       />
     </Stack>

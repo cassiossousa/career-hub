@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
 import { PagedResume } from './PagedResume';
-import { RESUME_PDF_SPEC_LABELS } from './specFixtures';
 import type { ResumePdfDocument } from './types';
+import { RESUME_PDF_SPEC_LABELS } from './ViewerSpecFixture';
 
 function experienceEntry(company: string) {
   return {

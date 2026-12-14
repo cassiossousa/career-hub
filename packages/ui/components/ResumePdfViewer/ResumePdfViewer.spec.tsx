@@ -2,10 +2,25 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resumePdfDocumentSchema } from '../../pdf/schema';
-import { PagedResumePdfViewer } from './PagedResumePdfViewer';
-import { ResumePdfViewer } from './ResumePdfViewer';
-import { RESUME_PDF_SPEC_LABELS } from './specFixtures';
-import { FULL_DOCUMENT, SAMPLE_NAME } from './ViewerSpecFixture';
+import { PagedResumePdfViewer, ResumePdfViewer } from './ResumePdfViewer';
+import {
+  FULL_DOCUMENT,
+  RESUME_PDF_SPEC_LABELS,
+  RESUME_PROJECT_LAYOUT_SPEC_LABELS,
+  SAMPLE_NAME,
+} from './ViewerSpecFixture';
+
+function renderColumnsLayout(paged = false) {
+  const Viewer = paged ? PagedResumePdfViewer : ResumePdfViewer;
+  render(
+    <Viewer
+      document={FULL_DOCUMENT}
+      labels={RESUME_PDF_SPEC_LABELS}
+      projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
+      defaultProjectLayout="columns"
+    />,
+  );
+}
 
 describe('ResumePdfViewer', () => {
   it('renders the header with name, title line, location and links', () => {
@@ -152,6 +167,48 @@ describe('ResumePdfViewer - print and rendering', () => {
     expect(pages.length).toBeGreaterThanOrEqual(1);
     expect(pages[0]?.textContent).toContain(SAMPLE_NAME);
     expect(pages[0]?.textContent).toContain('Analytical Engines');
+  });
+
+  it('renders no layout toggle without projectLayoutLabels', () => {
+    render(
+      <ResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('group', { name: 'Projects layout' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('switches projects to a two-column grid when the columns option is picked', async () => {
+    const user = userEvent.setup();
+    render(
+      <ResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+        projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
+      />,
+    );
+
+    expect(document.querySelector('.MuiGrid-container')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Two columns' }));
+
+    expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
+  });
+
+  it('honors defaultProjectLayout on first render', () => {
+    renderColumnsLayout();
+
+    expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
+  });
+
+  it('applies the columns layout in the paged viewer', () => {
+    renderColumnsLayout(true);
+
+    expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
   });
 
   it('invokes the browser print dialog when the print label is clicked', async () => {

@@ -2,6 +2,7 @@ import type {
   ResumePdfDocument,
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
+  ResumeProjectLayoutLabels,
 } from '@career-hub/ui/components';
 import {
   PagedResumePdfViewer,
@@ -19,6 +20,7 @@ interface DocumentEditorLayoutProps {
   previewTitle: string;
   previewDocument: ResumePdfDocument;
   previewLabels: ResumePdfViewerLabels;
+  projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
   printLabel?: string | undefined;
   previewMode: ResumePdfViewerMode;
   children: ReactNode;
@@ -29,6 +31,7 @@ interface PreviewPaneProps {
   previewTitle: string;
   previewDocument: ResumePdfDocument;
   previewLabels: ResumePdfViewerLabels;
+  projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
   printLabel?: string | undefined;
   previewMode: ResumePdfViewerMode;
 }
@@ -37,9 +40,16 @@ function PreviewPane({
   previewTitle,
   previewDocument,
   previewLabels,
+  projectLayoutLabels,
   printLabel,
   previewMode,
 }: PreviewPaneProps) {
+  const viewerProps = {
+    document: previewDocument,
+    labels: previewLabels,
+    printLabel,
+    projectLayoutLabels,
+  };
   return (
     <Box
       component="aside"
@@ -58,17 +68,9 @@ function PreviewPane({
         {previewTitle}
       </Typography>
       {previewMode === 'multi-page' ? (
-        <PagedResumePdfViewer
-          document={previewDocument}
-          labels={previewLabels}
-          printLabel={printLabel}
-        />
+        <PagedResumePdfViewer {...viewerProps} />
       ) : (
-        <ResumePdfViewer
-          document={previewDocument}
-          labels={previewLabels}
-          printLabel={printLabel}
-        />
+        <ResumePdfViewer {...viewerProps} />
       )}
     </Box>
   );
@@ -81,6 +83,7 @@ export function DocumentEditorLayout({
   previewTitle,
   previewDocument,
   previewLabels,
+  projectLayoutLabels,
   printLabel,
   previewMode,
   children,
@@ -105,6 +108,7 @@ export function DocumentEditorLayout({
         previewTitle={previewTitle}
         previewDocument={previewDocument}
         previewLabels={previewLabels}
+        projectLayoutLabels={projectLayoutLabels}
         printLabel={printLabel}
         previewMode={previewMode}
       />

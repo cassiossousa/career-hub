@@ -121,6 +121,33 @@ describe('ProjectsSection', () => {
       PROJECT_BASE.title,
     );
   });
+
+  it('keeps project entries in a single-column stack by default', () => {
+    const { container } = render(
+      <ProjectsSection
+        title="Projects"
+        entries={[PROJECT_BASE, { ...PROJECT_BASE, title: 'Second' }]}
+        {...PROJECT_LABELS}
+      />,
+    );
+
+    expect(container.querySelector('.MuiGrid-container')).toBeNull();
+    expect(container.querySelectorAll('article')).toHaveLength(2);
+  });
+
+  it('lays project entries out in a two-column grid when layout is columns', () => {
+    const { container } = render(
+      <ProjectsSection
+        title="Projects"
+        entries={[PROJECT_BASE, { ...PROJECT_BASE, title: 'Second' }]}
+        layout="columns"
+        {...PROJECT_LABELS}
+      />,
+    );
+
+    expect(container.querySelector('.MuiGrid-container')).not.toBeNull();
+    expect(container.querySelectorAll('.MuiGrid-grid-sm-6')).toHaveLength(2);
+  });
 });
 
 describe('SkillGroupsSection', () => {

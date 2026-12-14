@@ -35,6 +35,7 @@ export function ResumeDocument({
       document={pdfDocument}
       labels={labels}
       printLabel={printLabel}
+      projectLayoutLabels={t.resume.projectLayout}
       pageSx={{
         mx: 'auto',
         maxWidth: 768,

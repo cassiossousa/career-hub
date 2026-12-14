@@ -17,6 +17,11 @@ export const resumes = {
       repository: 'Repository',
       demo: 'Demo',
       downloadPdf: 'Download PDF',
+      projectLayout: {
+        group: 'Projects layout',
+        single: 'Single column',
+        columns: 'Two columns',
+      },
     },
     sections: {
       basics: 'Basics',

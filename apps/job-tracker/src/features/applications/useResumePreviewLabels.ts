@@ -1,4 +1,7 @@
-import type { ResumePdfViewerLabels } from '@career-hub/ui/components';
+import type {
+  ResumePdfViewerLabels,
+  ResumeProjectLayoutLabels,
+} from '@career-hub/ui/components';
 import { useMemo } from 'react';
 import { useSkillGroupLabels } from '../../services/api/skills';
 import type { ResumePreviewCopy } from '../../services/resumePreview';
@@ -8,6 +11,7 @@ import type { Translation } from '../../types/i18n';
 interface ResumePreviewLabels {
   copy: ResumePreviewCopy;
   labels: ResumePdfViewerLabels;
+  projectLayoutLabels: ResumeProjectLayoutLabels;
 }
 
 /** Localized copy + viewer labels shared by every resume PDF preview. */
@@ -33,6 +37,7 @@ function buildResumePreviewLabels(
       repository: messages.resumes.preview.repository,
       demo: messages.resumes.preview.demo,
     },
+    projectLayoutLabels: messages.resumes.preview.projectLayout,
   };
 }
 

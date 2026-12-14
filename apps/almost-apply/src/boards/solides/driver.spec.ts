@@ -114,7 +114,12 @@ function expectLoginWallReport(submitSpy: jest.Mock): void {
   const [call] = sendMessage.mock.calls;
   expect(call?.[0]).toMatchObject({ type: 'aa:report', runId: 7 });
   const [report] = driverReports(sendMessage);
-  expect(report).toMatchObject({ done: false, pageCount: 0 });
+  expect(report).toMatchObject({
+    done: false,
+    pageCount: 0,
+    filled: [],
+    missed: [],
+  });
   expect(report?.blocker).toContain('login required');
   expect(submitSpy).not.toHaveBeenCalled();
 }
@@ -235,5 +240,119 @@ describe('runSolidesFill - combobox fields', () => {
     expect(
       document.querySelector('[role="listbox"]')?.hasAttribute('hidden'),
     ).toBe(false);
+  });
+});
+
+describe('runSolidesFill - settle edge cases', () => {
+  it('retries until late-mounted fields appear, then fills once', async () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    setTimeout(() => {
+      (document.getElementById('app') as HTMLElement).innerHTML = `
+        <form>
+          <label for="emp">Empresa</label>
+          <input id="emp" name="emp" />
+          <button type="button">Enviar</button>
+        </form>`;
+    }, 2500);
+
+    await drive(
+      fillFor({
+        formFields: [makeFormField({ key: 'empresa', label: 'Empresa' })],
+        proposedAnswers: {
+          empresa: { value: 'Acme Corp', source: 'resume', confidence: 0.9 },
+        },
+      }),
+    );
+
+    const sent = driverReports(sendMessage);
+    expect(sent).toHaveLength(2);
+    expect(sent[0]?.done).toBe(false);
+    expect(sent.at(-1)).toMatchObject({ done: true, pageCount: 1 });
+    expect(sent[0]?.filled.map((f) => f.label)).toContain('Empresa');
+    expect(document.querySelector<HTMLInputElement>('#emp')?.value).toBe(
+      'Acme Corp',
+    );
+  });
+
+  it('waits out the settle budget before declaring the wizard empty', async () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const run = runSolidesFill(fillFor(), CTX);
+    await jest.advanceTimersByTimeAsync(8_999);
+    expect(sendMessage).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(501);
+    await run;
+    const sent = driverReports(sendMessage);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ done: true, pageCount: 1 });
+  });
+
+  it('treats a fields-less page as end-of-wizard even with a next button', async () => {
+    const nextSpy = jest.fn();
+    showPage('<button class="next" type="button">Próximo</button>', nextSpy);
+
+    await drive(fillFor());
+
+    const sent = driverReports(sendMessage);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ done: true, pageCount: 1 });
+    expect(nextSpy).not.toHaveBeenCalled();
+    expect(document.querySelector('button.next')).not.toBeNull();
+  });
+
+  it('never advances through a next-like control that is the submit boundary', async () => {
+    const boundarySpy = jest.fn();
+    document.body.innerHTML = `
+      <form>
+        <label for="emp">Empresa</label>
+        <input id="emp" name="emp" />
+        <button type="button" id="limit">Continuar e enviar</button>
+      </form>`;
+    document.getElementById('limit')?.addEventListener('click', boundarySpy);
+
+    await drive(
+      fillFor({
+        formFields: [makeFormField({ key: 'empresa', label: 'Empresa' })],
+        proposedAnswers: {
+          empresa: { value: 'Acme', source: 'resume', confidence: 0.9 },
+        },
+      }),
+    );
+
+    const sent = driverReports(sendMessage);
+    expect(sent.at(-1)).toMatchObject({ done: true, pageCount: 1 });
+    expect(boundarySpy).not.toHaveBeenCalled();
+  });
+
+  it('waits the full post-click settle before reading the next page', async () => {
+    showPage(FIRST_PAGE, () => {
+      document.body.innerHTML = `
+        <form>
+          <label for="cidade">Cidade</label>
+          <input id="cidade" name="cidade" />
+          <button type="button">Enviar</button>
+        </form>`;
+    });
+
+    const run = runSolidesFill(
+      fillFor({ slots: { email: 'a@b.c', location: 'São Paulo' } }),
+      CTX,
+    );
+    await jest.advanceTimersByTimeAsync(1_000);
+    // The click swaps the DOM synchronously; the settle sleep delays the
+    // page-2 read, so nothing from page 2 may be reported or filled yet.
+    expect(driverReports(sendMessage).some((r) => r.pageCount === 2)).toBe(
+      false,
+    );
+    expect(document.querySelector<HTMLInputElement>('#cidade')?.value).toBe('');
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(
+      driverReports(sendMessage).some(
+        (r) => r.pageCount === 2 && r.done === false,
+      ),
+    ).toBe(true);
+    expect(document.querySelector<HTMLInputElement>('#cidade')?.value).toBe(
+      'São Paulo',
+    );
+    await run;
   });
 });

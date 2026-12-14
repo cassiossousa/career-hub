@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # CI never launches Puppeteer's Chrome - the memlab audit is a manual deep
+  # gate and e2e uses Playwright. Skipping the postinstall download avoids
+  # flaky 429s from chrome-for-testing storage during npm ci.
+  PUPPETEER_SKIP_DOWNLOAD: '1'
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

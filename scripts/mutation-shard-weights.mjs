@@ -5,15 +5,18 @@
  * estimated time instead of file count.
  *
  * Weight model (Stryker runs coverageAnalysis: 'perTest', so a mutant
- * costs one runner slot plus one Jest file run per covering spec file):
+ * costs one runner slot plus one Jest file run per covering spec file,
+ * and a spec file's runtime grows with its test count):
  *
- *   weight(file) = mutants(file) + sum over mutants of coveringSpecFiles
+ *   weight(file) = mutants(file) + sum over mutants of covering spec tests
  *
  * `coveredBy` holds test ids; report.testFiles maps each spec file to its
- * test ids, so the join yields the distinct spec files a mutant triggers.
- * Static mutants are excluded - the gates pass --ignoreStatic. Test ids
- * are only unique within one report, so each report is reduced
- * independently and file weights merge first-wins.
+ * tests, so the join yields the distinct spec files a mutant triggers,
+ * weighted by each spec's test count - a closer proxy for spec runtime
+ * than counting files equally. Static mutants are excluded - the gates
+ * pass --ignoreStatic. Test ids are only unique within one report, so
+ * each report is reduced independently and file weights merge
+ * first-wins.
  *
  * Sources, in precedence order (first report wins per file):
  *   <workspace>/reports/mutation/mutation.json      (full core run)
@@ -67,13 +70,30 @@ function buildTestIdIndex(report) {
   return index;
 }
 
+/** Spec file -> its test count; the runtime proxy for one spec run. */
+function buildSpecTestCounts(report) {
+  const counts = new Map();
+  for (const [specFile, entry] of Object.entries(report?.testFiles ?? {})) {
+    counts.set(specFile, (entry?.tests ?? []).length);
+  }
+  return counts;
+}
+
 function coveringSpecFiles(mutant, testIdIndex) {
   const files = new Set();
   for (const id of mutant?.coveredBy ?? []) {
     const specFile = testIdIndex.get(String(id));
     if (specFile !== undefined) files.add(specFile);
   }
-  return files.size;
+  return files;
+}
+
+function coveringSpecTestCost(mutant, testIdIndex, specTestCounts) {
+  let cost = 0;
+  for (const specFile of coveringSpecFiles(mutant, testIdIndex)) {
+    cost += specTestCounts.get(specFile) ?? 1;
+  }
+  return cost;
 }
 
 function median(values) {
@@ -93,9 +113,10 @@ function countedMutants(entry) {
   return (entry?.mutants ?? []).filter((m) => m?.static !== true);
 }
 
-function mutantWeight(mutants, testIdIndex) {
+function mutantWeight(mutants, testIdIndex, specTestCounts) {
   const coverTotal = mutants.reduce(
-    (sum, mutant) => sum + coveringSpecFiles(mutant, testIdIndex),
+    (sum, mutant) =>
+      sum + coveringSpecTestCost(mutant, testIdIndex, specTestCounts),
     0,
   );
   return { weight: mutants.length + coverTotal, coverTotal };
@@ -106,7 +127,11 @@ function collectFileWeight(rel, entry, acc) {
   const mutants = countedMutants(entry);
   if (mutants.length === 0) return;
 
-  const { weight, coverTotal } = mutantWeight(mutants, acc.testIdIndex);
+  const { weight, coverTotal } = mutantWeight(
+    mutants,
+    acc.testIdIndex,
+    acc.specTestCounts,
+  );
   acc.files[rel] = weight;
 
   const loc = sourceLines(entry?.source);
@@ -117,7 +142,12 @@ function collectFileWeight(rel, entry, acc) {
 }
 
 function collectReportFiles(report, files, density) {
-  const acc = { files, density, testIdIndex: buildTestIdIndex(report) };
+  const acc = {
+    files,
+    density,
+    testIdIndex: buildTestIdIndex(report),
+    specTestCounts: buildSpecTestCounts(report),
+  };
   for (const [rel, entry] of Object.entries(report.files ?? {})) {
     collectFileWeight(rel, entry, acc);
   }
@@ -142,7 +172,7 @@ export function extractWeights(reports) {
     ),
     meta: {
       mutantsPerLine: roundDensity(median(density.mutantsPerLine)),
-      coverFilesPerMutant: roundDensity(median(density.coverPerMutant)),
+      coverTestsPerMutant: roundDensity(median(density.coverPerMutant)),
     },
   };
 }

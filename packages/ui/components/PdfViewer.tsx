@@ -79,7 +79,7 @@ function PagedContent({ children }: { children: ReactNode }) {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 'px',
+        gap: '24px',
         '@media print': { gap: 0 },
       }}
     >
@@ -108,7 +108,7 @@ function SinglePage({
       // would replace the whole '@media print' key).
       sx={[
         {
-          width: '%',
+          width: '100%',
           p: { xs: 2.5, sm: 4 },
         },
         resumePrintPageSx,

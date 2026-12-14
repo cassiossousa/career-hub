@@ -168,7 +168,9 @@ describe('ResumePdfViewer - print and rendering', () => {
     expect(pages[0]?.textContent).toContain(SAMPLE_NAME);
     expect(pages[0]?.textContent).toContain('Analytical Engines');
   });
+});
 
+describe('ResumePdfViewer - project layout toggle', () => {
   it('renders no layout toggle without projectLayoutLabels', () => {
     render(
       <ResumePdfViewer
@@ -199,6 +201,37 @@ describe('ResumePdfViewer - print and rendering', () => {
     expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
   });
 
+  it('marks the active layout option and exposes stable agent ids', async () => {
+    const user = userEvent.setup();
+    render(
+      <ResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+        projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
+      />,
+    );
+
+    const group = screen.getByRole('group', { name: 'Projects layout' });
+    expect(group).toHaveAttribute('data-agent-id', 'project-layout-controls');
+    expect(getComputedStyle(group).alignItems).toBe('center');
+
+    const single = screen.getByRole('button', { name: 'Single column' });
+    const columns = screen.getByRole('button', { name: 'Two columns' });
+    expect(single).toHaveAttribute('data-agent-id', 'project-layout-single');
+    expect(columns).toHaveAttribute('data-agent-id', 'project-layout-columns');
+    expect(single).toHaveAttribute('aria-pressed', 'true');
+    expect(single).toHaveClass('MuiButton-contained');
+    expect(columns).toHaveAttribute('aria-pressed', 'false');
+    expect(columns).toHaveClass('MuiButton-outlined');
+
+    await user.click(columns);
+
+    expect(single).toHaveAttribute('aria-pressed', 'false');
+    expect(single).toHaveClass('MuiButton-outlined');
+    expect(columns).toHaveAttribute('aria-pressed', 'true');
+    expect(columns).toHaveClass('MuiButton-contained');
+  });
+
   it('honors defaultProjectLayout on first render', () => {
     renderColumnsLayout();
 
@@ -210,7 +243,9 @@ describe('ResumePdfViewer - print and rendering', () => {
 
     expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
   });
+});
 
+describe('ResumePdfViewer - print and document contract', () => {
   it('invokes the browser print dialog when the print label is clicked', async () => {
     const print = jest.spyOn(window, 'print').mockImplementation(() => {});
     const user = userEvent.setup();

@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
+import { act } from 'react';
 import { PagedResume } from './PagedResume';
 import type { ResumePdfDocument } from './types';
 import { RESUME_PDF_SPEC_LABELS } from './ViewerSpecFixture';
@@ -15,6 +16,7 @@ function experienceEntry(company: string) {
 
 const PAGED_NAME = 'Paged Person';
 const NEW_NAME = 'New Person';
+const PAGE_SELECTOR = '.resume-print-page';
 
 const DOCUMENT: ResumePdfDocument = {
   schemaVersion: 1,
@@ -30,7 +32,9 @@ const DOCUMENT: ResumePdfDocument = {
 };
 
 function renderPaged(document: ResumePdfDocument = DOCUMENT) {
-  render(<PagedResume document={document} labels={RESUME_PDF_SPEC_LABELS} />);
+  return render(
+    <PagedResume document={document} labels={RESUME_PDF_SPEC_LABELS} />,
+  );
 }
 
 describe('PagedResume rendering', () => {
@@ -41,7 +45,7 @@ describe('PagedResume rendering', () => {
   it('measures the document and renders it inside A4 page papers', () => {
     renderPaged();
 
-    const pages = document.querySelectorAll('.resume-print-page');
+    const pages = document.querySelectorAll(PAGE_SELECTOR);
     expect(pages.length).toBeGreaterThanOrEqual(1);
     expect(pages[0]?.textContent).toContain(PAGED_NAME);
     expect(pages[0]?.textContent).toContain('Alpha');
@@ -62,7 +66,7 @@ describe('PagedResume rendering', () => {
 
     renderPaged();
 
-    const pages = document.querySelectorAll('.resume-print-page');
+    const pages = document.querySelectorAll(PAGE_SELECTOR);
     expect(pages.length).toBeGreaterThan(1);
     // The section title renders once - continuations use the bare variant.
     expect(document.body.textContent.match(/Experience/g) ?? []).toHaveLength(
@@ -72,6 +76,49 @@ describe('PagedResume rendering', () => {
     for (const company of ['Alpha', 'Beta', 'Gamma', 'Delta']) {
       expect(document.body.textContent).toContain(company);
     }
+  });
+
+  it('renders fixed A4 chrome on each page', () => {
+    renderPaged();
+
+    const page = document.querySelector(PAGE_SELECTOR) as HTMLElement;
+    const style = getComputedStyle(page);
+    expect(style.width).toBe('210mm');
+    expect(style.minHeight).toBe('297mm');
+    expect(style.paddingTop).toBe('14mm');
+  });
+
+  it('re-packs pages when the viewport resizes', () => {
+    let probeHeight = 1000;
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.hasAttribute('data-pdf-probe')) return probeHeight;
+        return 100;
+      });
+    const addListener = jest.spyOn(window, 'addEventListener');
+
+    renderPaged();
+
+    expect(addListener).toHaveBeenCalledWith('resize', expect.any(Function));
+    const pagesBefore = document.querySelectorAll(PAGE_SELECTOR).length;
+
+    probeHeight = 150;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    const pagesAfter = document.querySelectorAll(PAGE_SELECTOR).length;
+    expect(pagesAfter).toBeGreaterThan(pagesBefore);
+  });
+
+  it('removes the resize listener on unmount', () => {
+    const removeListener = jest.spyOn(window, 'removeEventListener');
+    const { unmount } = renderPaged();
+
+    unmount();
+
+    expect(removeListener).toHaveBeenCalledWith('resize', expect.any(Function));
   });
 });
 
@@ -96,6 +143,9 @@ describe('PagedResume updates', () => {
       />,
     );
 
+    // The updated document must be re-measured into real pages again,
+    // not left stuck on the hidden measuring pass.
+    expect(document.querySelector(PAGE_SELECTOR)).not.toBeNull();
     expect(document.body.textContent).toContain(NEW_NAME);
     expect(document.body.textContent).not.toContain(PAGED_NAME);
   });

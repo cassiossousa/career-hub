@@ -111,18 +111,27 @@ function MeasuringPass({
   );
 }
 
+// chunksForPage only emits section chunks with every field set; block
+// chunks carry none of them, so the optionality on Chunk is per-kind.
+type SectionChunk = Chunk & {
+  section: number;
+  start: number;
+  count: number;
+  titled: boolean;
+};
+
+function isSectionChunk(chunk: Chunk): chunk is SectionChunk {
+  return chunk.type === 'section';
+}
+
 function renderSectionChunk(
-  chunk: Chunk,
+  chunk: SectionChunk,
   sections: ResumePdfDocumentBlocks['sections'],
 ): ReactNode {
-  const section = sections[chunk.section ?? -1];
+  const section = sections[chunk.section];
   return (
     <Fragment key={chunk.key}>
-      {section?.renderSlice(
-        chunk.start ?? 0,
-        chunk.count ?? 0,
-        !(chunk.titled ?? false),
-      )}
+      {section?.renderSlice(chunk.start, chunk.count, !chunk.titled)}
     </Fragment>
   );
 }
@@ -131,10 +140,10 @@ function renderChunk(
   chunk: Chunk,
   sections: ResumePdfDocumentBlocks['sections'],
 ): ReactNode {
-  if (chunk.type === 'block') {
-    return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
+  if (isSectionChunk(chunk)) {
+    return renderSectionChunk(chunk, sections);
   }
-  return renderSectionChunk(chunk, sections);
+  return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
 }
 
 function PagedPages({

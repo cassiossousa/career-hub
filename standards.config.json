@@ -1,9 +1,6 @@
 {
   "version": 1,
   "submodulePath": ".standards",
-  "contextHook": {
-    "scoutSkill": "hub-context-scout"
-  },
   "lintStaged": {
     "ignore": ["src/services/api/generated/"]
   },
@@ -33,22 +30,6 @@
       "to": "scripts/chunk-files.mjs"
     },
     {
-      "from": "gates/context-hook.mjs",
-      "to": "scripts/context-hook.mjs"
-    },
-    {
-      "from": "gates/context-hook.spec.mjs",
-      "to": "scripts/context-hook.spec.mjs"
-    },
-    {
-      "from": "gates/context-hook-stop.spec.mjs",
-      "to": "scripts/context-hook-stop.spec.mjs"
-    },
-    {
-      "from": "gates/context-hook-fixture.mjs",
-      "to": "scripts/context-hook-fixture.mjs"
-    },
-    {
       "from": "hooks/husky/",
       "to": ".husky/"
     },
@@ -59,10 +40,6 @@
     {
       "from": "hooks/devin/config.json",
       "to": ".devin/config.json"
-    },
-    {
-      "from": "hooks/devin/hooks.v1.example.json",
-      "to": ".devin/hooks.v1.example.json"
     },
     {
       "from": "config/commitlint.config.mjs",
@@ -383,6 +360,7 @@
   },
   "gateConfig": {
     "singleUseFiles": {
+      "scopeDirs": ["scripts", "orchestrators"],
       "namePattern": "(?:helpers?|utils?|fixtures?|factories|parts|shared|common|hooks?|mocks?|stubs?)\\.[cm]?[jt]sx?$"
     },
     "mutationFloor": {

@@ -79,17 +79,6 @@ function resolveDocument(
   return documents[locale] ?? documents.en ?? fallback ?? EMPTY_SITE_DOCUMENT;
 }
 
-interface GithubProjectsResponse {
-  projects: GithubProject[];
-}
-
-function normalizeGithubProjectsResponse(
-  value: unknown,
-): GithubProjectsResponse | null {
-  const projects = normalizeProjectsPayload(value);
-  return projects === null ? null : { projects };
-}
-
 async function fetchSection<T>(
   route: string,
   normalize: (value: unknown) => T | null,
@@ -103,23 +92,30 @@ async function fetchSection<T>(
   }
 }
 
-function sectionSource(servedByApi: boolean): PortfolioSiteDataSource {
-  return servedByApi ? 'api' : 'snapshot';
+async function refreshFromApi(): Promise<void> {
+  const [apiSite, apiProjects] = await Promise.all([
+    fetchSection('/api/portfolio/site', normalizeSitePayload),
+    fetchSection('/api/github/projects', (value) => {
+      const projects = normalizeProjectsPayload(value);
+      return projects === null ? null : { projects };
+    }),
+  ]);
+
+  const source = combinedSource(apiSite !== null, apiProjects !== null);
+  publishReadyStates(
+    apiSite ?? snapshotDocuments,
+    apiProjects?.projects ?? snapshotProjects ?? [],
+    source,
+    source === 'api' ? null : SNAPSHOT_AS_OF,
+  );
 }
 
 function combinedSource(
   docFromApi: boolean,
   projectsFromApi: boolean,
 ): PortfolioSiteDataSource {
-  const docSource = sectionSource(docFromApi);
-  const projectSource = sectionSource(projectsFromApi);
-  return docSource === projectSource ? docSource : 'mixed';
-}
-
-function apiProjectsOrSnapshot(
-  apiProjects: GithubProjectsResponse | null,
-): GithubProject[] {
-  return apiProjects?.projects ?? snapshotProjects ?? [];
+  if (docFromApi !== projectsFromApi) return 'mixed';
+  return docFromApi ? 'api' : 'snapshot';
 }
 
 function publishReadyStates(
@@ -142,68 +138,40 @@ function publishReadyStates(
   for (const listener of listeners) listener();
 }
 
-async function refreshFromApi(): Promise<void> {
-  const [apiSite, apiProjects] = await Promise.all([
-    fetchSection('/api/portfolio/site', normalizeSitePayload),
-    fetchSection('/api/github/projects', normalizeGithubProjectsResponse),
-  ]);
-
-  const source = combinedSource(apiSite !== null, apiProjects !== null);
-  publishReadyStates(
-    apiSite ?? snapshotDocuments,
-    apiProjectsOrSnapshot(apiProjects),
-    source,
-    source === 'api' ? null : SNAPSHOT_AS_OF,
-  );
-}
-
-function load(): Promise<void> {
-  if (inflight !== null) return inflight;
-
-  inflight = refreshFromApi();
-  return inflight;
-}
-
-function subscribe(locale: string, onStoreChange: () => void): () => void {
-  listeners.add(onStoreChange);
-  if (!states.has(locale) && inflight === null) {
-    void load();
-  }
-  return () => {
-    listeners.delete(onStoreChange);
-  };
-}
-
 // getSnapshot must return a stable reference - build the fallback state
 // once per locale instead of allocating on every call.
 const snapshotStates = new Map<string, PortfolioSiteDataState>();
 
-function snapshotState(locale: string): PortfolioSiteDataState {
-  let state = snapshotStates.get(locale);
-  if (state === undefined) {
-    state = {
-      status: 'loading',
-      source: 'snapshot',
-      asOf: SNAPSHOT_AS_OF,
-      document: resolveDocument(snapshotDocuments, locale),
-      projects: snapshotProjects ?? [],
-    };
-    snapshotStates.set(locale, state);
-  }
-  return state;
-}
-
-function getSnapshot(locale: string): PortfolioSiteDataState {
-  // The committed snapshot is the synchronous baseline - content is never
-  // unavailable; the API load only upgrades `source`/`asOf` when it lands.
-  return states.get(locale) ?? snapshotState(locale);
-}
-
 /** Portfolio site content: API first, committed snapshot per section. */
 export function usePortfolioSiteData(locale: Locale): PortfolioSiteDataState {
   return useSyncExternalStore(
-    (onStoreChange) => subscribe(locale, onStoreChange),
-    () => getSnapshot(locale),
+    (onStoreChange) => {
+      listeners.add(onStoreChange);
+      if (!states.has(locale) && inflight === null) {
+        inflight = refreshFromApi();
+      }
+      return () => {
+        listeners.delete(onStoreChange);
+      };
+    },
+    () => {
+      // The committed snapshot is the synchronous baseline - content is
+      // never unavailable; the API load only upgrades source/asOf.
+      const state = states.get(locale);
+      if (state !== undefined) return state;
+      let snapshot = snapshotStates.get(locale);
+      if (snapshot === undefined) {
+        snapshot = {
+          status: 'loading',
+          source: 'snapshot',
+          asOf: SNAPSHOT_AS_OF,
+          document: resolveDocument(snapshotDocuments, locale),
+          projects: snapshotProjects ?? [],
+        };
+        snapshotStates.set(locale, snapshot);
+      }
+      return snapshot;
+    },
   );
 }
 

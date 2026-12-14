@@ -101,13 +101,6 @@ function skillSortKey(name: string): string {
   return name.trim().toLowerCase();
 }
 
-function bySkillName(a: string, b: string): number {
-  const keyA = skillSortKey(a);
-  const keyB = skillSortKey(b);
-  if (keyA === keyB) return 0;
-  return keyA < keyB ? -1 : 1;
-}
-
 type MentionedSkillSink = (category: SkillCategory, name: string) => void;
 
 function collectRoleSkills(
@@ -161,9 +154,12 @@ export function collectSkillGroups(
   return (Object.keys(skills) as SkillCategory[]).map<SkillGroup>(
     (category) => ({
       category,
-      items: [...(mentioned.get(category)?.values() ?? [])].toSorted(
-        bySkillName,
-      ),
+      items: [...(mentioned.get(category)?.values() ?? [])].toSorted((a, b) => {
+        const keyA = skillSortKey(a);
+        const keyB = skillSortKey(b);
+        if (keyA === keyB) return 0;
+        return keyA < keyB ? -1 : 1;
+      }),
     }),
   );
 }

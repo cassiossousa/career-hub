@@ -1,7 +1,6 @@
 import { Box, Container, Link, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { useTranslation } from '../i18n/Provider';
-import type { Locale } from '../types/i18n';
 
 const currentYear = new Date().getFullYear();
 const SECONDARY_TEXT_SX = { color: 'text.secondary' } as const;
@@ -9,16 +8,6 @@ const SECONDARY_TEXT_SX = { color: 'text.secondary' } as const;
 interface FooterProps {
   /** ISO timestamp of the committed snapshot backing the site content. */
   contentUpdatedAt?: string | null;
-}
-
-function formatContentDate(
-  value: string | null,
-  locale: Locale,
-): string | null {
-  if (value === null) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(date);
 }
 
 function FooterLink({ href, children }: { href: string; children: ReactNode }) {
@@ -66,7 +55,11 @@ function FooterNav() {
 
 function FooterMeta({ contentUpdatedAt }: { contentUpdatedAt: string | null }) {
   const { locale, messages: t } = useTranslation();
-  const formattedDate = formatContentDate(contentUpdatedAt, locale);
+  const date = contentUpdatedAt === null ? null : new Date(contentUpdatedAt);
+  const formattedDate =
+    date !== null && !Number.isNaN(date.getTime())
+      ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(date)
+      : null;
 
   return (
     <Stack spacing={0.5} sx={{ textAlign: { xs: 'left', md: 'right' } }}>

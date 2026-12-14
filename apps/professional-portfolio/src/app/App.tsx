@@ -29,10 +29,6 @@ const appThemes: Record<ThemeMode, ReturnType<typeof createTheme>> = {
   dark: createBrandedTheme('dark'),
 };
 
-function initialThemeMode(): ThemeMode {
-  return parseThemeMode(storageGetItem(THEME_STORAGE_KEY)) ?? systemThemeMode();
-}
-
 function SkipToContent() {
   const { messages } = useTranslation();
   return (
@@ -97,13 +93,10 @@ function AppShell({
 }
 
 export function App() {
-  const [themeMode, setThemeMode] = useState<ThemeMode>(initialThemeMode);
-
-  const toggleThemeMode = () => {
-    const next: ThemeMode = themeMode === 'dark' ? 'light' : 'dark';
-    storageSetItem(THEME_STORAGE_KEY, next);
-    setThemeMode(next);
-  };
+  const [themeMode, setThemeMode] = useState<ThemeMode>(
+    () =>
+      parseThemeMode(storageGetItem(THEME_STORAGE_KEY)) ?? systemThemeMode(),
+  );
 
   return (
     <ThemeProvider theme={appThemes[themeMode]}>
@@ -117,7 +110,14 @@ export function App() {
       <TranslationProvider>
         <SkipToContent />
         <AppErrorBoundary>
-          <AppShell themeMode={themeMode} onToggleTheme={toggleThemeMode} />
+          <AppShell
+            themeMode={themeMode}
+            onToggleTheme={() => {
+              const next: ThemeMode = themeMode === 'dark' ? 'light' : 'dark';
+              storageSetItem(THEME_STORAGE_KEY, next);
+              setThemeMode(next);
+            }}
+          />
         </AppErrorBoundary>
       </TranslationProvider>
     </ThemeProvider>

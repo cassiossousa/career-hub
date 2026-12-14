@@ -65,15 +65,17 @@ npm-workspaces monorepo for a personal career presence: a public portfolio SPA, 
 ## Workspace Structure
 
 - `apps/professional-portfolio` contains the React/Vite portfolio website.
-- `apps/job-tracker` contains the React/Vite job tracker app (work in progress).
+- `apps/job-tracker` contains the React/Vite job tracker app.
 - `apps/professional-portfolio/src/data` holds the committed per-locale
   content snapshots used as the offline fallback.
 - `scripts` contains repository maintenance and gate tooling.
 - `apps/*` and `packages/*` are npm workspace boundaries (shared `ui` and
   `i18n` packages live under `packages/`).
 - Repo-specific ESLint rules (`@cassioss/max-leaf-conditions`,
-  `@cassioss/no-lint-suppressions`, `@cassioss/no-number-suffix`,
-  `@cassioss/no-filename-number-suffix`) ship from the published
+  `@cassioss/no-boolean-dispatch`, `@cassioss/no-lint-suppressions`,
+  `@cassioss/no-number-suffix`, `@cassioss/no-filename-number-suffix`,
+  `@cassioss/no-undeclared-env-var`, `@cassioss/no-dynamic-env-var`,
+  `@cassioss/unicode-guard`) ship from the published
   `@cassioss/eslint-plugin` package (source: `cassiossousa/eslint`), spread
   into the root flat config alongside the `env-example` env-var wiring. The
   filename-suffix `allow` entries (Playwright snapshots, `.devin/hooks.v1.json`,
@@ -103,10 +105,16 @@ lives in a separate repository.
 - Type-safe codebase with TypeScript
 - Linting with ESLint, Oxlint, and Biome; custom rules ship from
   `@cassioss/eslint-plugin`
-- `npm run verify-all` runs lint, formatting, type, test, build, dead-code, React-bloat, and architecture checks
+- `npm run verify-all` runs the full gate suite: fast checks (oxlint, Biome,
+  Prettier, secretlint), types, typed ESLint, Jest coverage floors, build,
+  bundle budget, dead-code (knip), architecture (dependency-cruiser), and
+  the repo invariant gates (duplicate code, vocabulary, data literals,
+  regression guards, env vars, API mocks, standards drift, and more).
 - Plugin development lives in the separate `cassiossousa/eslint` repo
 - Pre-commit hooks fix and format staged files with Oxlint, Biome, and Prettier.
-- Pre-push hooks run TypeScript, Knip, React-bloat, and architecture checks.
+- Pre-push hooks run the `verify-push` suite - fast file-scoped checks plus
+  repo gates (types, tree, dead-code, duplicate code, bundle budget, and more)
+  within a small time budget; typed ESLint, Jest, and audits stay in CI.
 - Pull-request CI runs incremental Stryker mutation tests on changed source files.
 
 ## Demo

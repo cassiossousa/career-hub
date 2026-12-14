@@ -1,6 +1,6 @@
 # Agent context - career-hub
 
-npm workspaces monorepo for a personal career presence: a public portfolio SPA, a job-tracker SPA, a browser extension, and shared packages (`ui`, `i18n`). Backend API lives in the sibling repo `job-tracker-api` (FastAPI + Postgres). This index is auto-injected into agent sessions; freshness is tracked per file via the `last-reviewed` frontmatter SHA.
+npm workspaces monorepo for a personal career presence: a public portfolio SPA, a job-tracker SPA, a browser extension, and shared packages (`ui`, `i18n`). Backend API lives in the sibling repo `job-tracker-api` (FastAPI + Postgres). This index is NOT auto-injected (the `.devin/hooks.v1.json` lifecycle wiring was removed) - read it plus the relevant area file at session start; freshness is tracked per file via the `last-reviewed` frontmatter SHA.
 
 ## Area files
 

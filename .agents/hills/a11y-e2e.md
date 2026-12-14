@@ -26,7 +26,7 @@ last-measured: 2026-12-11 @ 7e0f793
 npx playwright test --config apps/professional-portfolio/playwright.config.ts
 npx playwright test --config apps/job-tracker/playwright.config.ts
 # deep gate (memlab + lighthouse) needs build + chromium:
-npm run audit:deep
+npm run check-audit-runtime
 ```
 
 ## Target
@@ -60,7 +60,7 @@ criterion was added in the loop log.
 
 Playwright Chromium (chromium-1255 present locally) + `npx playwright
 install chromium` once per machine. Docker required for linux baselines,
-`audit:deep` memlab, and the container half of `update:visual-baselines`.
+`check-audit-runtime` memlab, and the container half of `fix-visual-baselines`.
 
 ## Loop log
 

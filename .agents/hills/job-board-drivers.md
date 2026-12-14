@@ -56,7 +56,8 @@ doing" guess; record the inspected URL + DOM evidence in the loop log.
 - Driver selection is data-driven where possible (per-board module under
   `src/boards/<board>/`, one `<board>.content.ts` entrypoint per board
   dispatched by host/path via the boundary registry; scaffold with
-  `node apps/almost-apply/scripts/new-board.mjs <kebab-name>`).
+  `npm run scaffold-board --workspace almost-apply -- <kebab-name>`
+  (script: `apps/almost-apply/scripts/scaffold-board.mjs`).
 
 ## Environment
 

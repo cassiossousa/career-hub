@@ -12,7 +12,9 @@ Largest non-generated files: `apps/job-tracker/src/mocks/handlers.ts`
 1,911 ln, `apps/job-tracker/src/mocks/data.ts` 1,844 ln.
 `src/services/api/generated/openapi.ts` is 8,446 ln but generated/exempt.
 The backend enforces a 250-physical-line module cap (pylint
-`too-many-lines`); the frontend has NO equivalent gate.
+`too-many-lines`); the frontend caps non-test files at 400 physical
+lines via ESLint `max-lines` (`eslint.config.ts`) - spec/test/e2e
+exempt.
 
 ## Fitness command
 
@@ -42,7 +44,7 @@ user/gate-change decision, not an agent default.
 - Splitting files does NOT count - only net global line reduction.
 - Don't split files artificially to hit a number - splits must follow
   domain boundaries (per-feature fixtures, per-resource handlers).
-- `check:api-mocks` requires every call site to have a handler - moving
+- `check-api-mocks` requires every call site to have a handler - moving
   handlers between files must preserve the exports the checker scans.
 - Generated files (`services/api/generated/**`) are exempt by convention.
 

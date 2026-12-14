@@ -198,24 +198,35 @@ jobs:
       - name: Verify all mutation shards passed
         run: test "${{ needs.mutation.result }}" = "success"
 
+  # Matrix legs must still RUN on docs-only diffs: a job-level `if` skip
+  # never materializes the per-leg check runs ("workspace-install (x)"),
+  # so the required contexts would report "expected" forever and block
+  # merge. Gate the steps instead - the job succeeds in seconds.
   workspace-install:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
         workspace: [professional-portfolio, job-tracker, almost-apply]
 
     steps:
+      - name: Docs-only change - install check not applicable
+        if: needs.changes.outputs.docs_only == 'true'
+        run: echo "docs-only diff; workspace install check skipped"
+
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.docs_only != 'true'
 
       - uses: actions/setup-node@v7
+        if: needs.changes.outputs.docs_only != 'true'
         with:
           node-version: 24
           cache: npm
 
       - run: npm ci
+        if: needs.changes.outputs.docs_only != 'true'
       - name: Check workspace install
+        if: needs.changes.outputs.docs_only != 'true'
         run: npm run check-workspace-install -- ${{ matrix.workspace }}
 
   e2e:

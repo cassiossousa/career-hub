@@ -20,8 +20,10 @@ Portfolio branch hotspots: `services/portfolio/siteMappers.ts` 47.4%,
 `services/portfolio/siteData.ts` 70%, `features/work-experience/
 WorkExperience.tsx` 0%, `features/resume/Resume.tsx` 50%.
 
-Mutation gates riding along: portfolio core break ≥ 85 (last ~92%),
-job-tracker diff break ≥ 60 (last 83.15%), ui core break ≥ 50 (last 53.80%).
+Mutation gates riding along: portfolio core break 80 (`stryker.core.config.mjs`
+`{high:90, low:70, break:80}`, baseline 80.35), job-tracker core break 60,
+ui core break 50 (last 53.80%), almost-apply core break 50 (onboarded
+`6d0a586`, now inside `verify-all` coverage + mutation registry).
 
 ## Fitness command
 

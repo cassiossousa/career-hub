@@ -1,4 +1,3 @@
-// @regression-guard: check-case-sensitivity fails on case-colliding tracked paths and passes on clean trees.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

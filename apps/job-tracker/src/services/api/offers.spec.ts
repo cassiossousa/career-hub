@@ -1,4 +1,3 @@
-// @regression-guard: offer hooks list seeded offers per application, create with defaults/uppercased currency, delete by id, and surface 404s.
 import { renderHook } from '@testing-library/react';
 import { mockDb, resetMockData } from '../../mocks/mockState';
 import {

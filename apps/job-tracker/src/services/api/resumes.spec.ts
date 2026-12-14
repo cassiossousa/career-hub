@@ -1,4 +1,3 @@
-// @regression-guard: resume hooks fetch the per-application resume (404 -> null) under a scoped query key, and the upsert invalidates exactly that key.
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';

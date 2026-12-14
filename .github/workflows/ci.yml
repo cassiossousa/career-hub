@@ -184,6 +184,16 @@ jobs:
         run: npm run check-mutation-diff --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard || '1/1' }}
       - name: Run core mutation tests
         run: npm run check-mutation-core --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard || '1/1' }}
+      # Reports feed scripts/mutation-shard-weights.mjs - shard artifacts are
+      # merged with repeatable --report flags to rebalance --shard i/n.
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report-${{ matrix.workspace }}-${{ matrix.shard || 'na' }}
+          path: ${{ matrix.dir }}/reports/*.json
+          retention-days: 90
+          if-no-files-found: warn
 
   # Single stable required check for the whole mutation matrix - the
   # per-shard job names embed i/n, so resharding would otherwise require a

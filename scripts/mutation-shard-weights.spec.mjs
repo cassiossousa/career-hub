@@ -1,3 +1,4 @@
+// @regression-guard: report->weight reduction and CLI merge/write paths stay honest for shard balancing.
 // Tests for scripts/mutation-shard-weights.mjs - run with
 // `node --test scripts/mutation-shard-weights.spec.mjs`.
 // Covers report -> weight reduction: coveredBy/spec-file join, static

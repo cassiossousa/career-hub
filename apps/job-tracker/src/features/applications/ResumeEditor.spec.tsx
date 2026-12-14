@@ -10,6 +10,8 @@ import {
 } from '../../test/TestUtils';
 import { ResumeEditor } from './ResumeEditor';
 
+const TAILORED_RESUME_TITLE = 'Tailored Resume';
+
 function renderEditor(route: string) {
   return renderWithProviders(
     <Routes>
@@ -43,7 +45,7 @@ describe('ResumeEditor', () => {
   it('seeds a new resume from the portfolio for a saved application', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));
-    expect(await screen.findByText('Tailored Resume')).toBeInTheDocument();
+    expect(await screen.findByText(TAILORED_RESUME_TITLE)).toBeInTheDocument();
     expect(
       screen.getByText(/pre-filled from your portfolio/i),
     ).toBeInTheDocument();
@@ -96,7 +98,7 @@ describe('ResumeEditor', () => {
   it('edits seeded fields across sections and saves', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));
-    await screen.findByText('Tailored Resume');
+    await screen.findByText(TAILORED_RESUME_TITLE);
     await expandSections(user, ['Summary', 'Experience', 'Projects']);
 
     fireEvent.change(screen.getByLabelText(/full name/i), {
@@ -122,7 +124,7 @@ describe('ResumeEditor', () => {
   it('adds skill items and education entries and saves', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));
-    await screen.findByText('Tailored Resume');
+    await screen.findByText(TAILORED_RESUME_TITLE);
     await expandSections(user, ['Technical Skills', 'Education']);
 
     const listInputs = screen.getAllByLabelText('Add item');
@@ -147,7 +149,7 @@ describe('ResumeEditor', () => {
   it('adds certification and language entries and saves', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));
-    await screen.findByText('Tailored Resume');
+    await screen.findByText(TAILORED_RESUME_TITLE);
     await expandSections(user, ['Certifications', 'Languages']);
 
     await user.click(
@@ -209,7 +211,7 @@ describe('ResumeEditor locked and error states', () => {
       200,
     );
     renderEditor(routePaths.applicationDetail('3'));
-    expect(await screen.findByText('Tailored Resume')).toBeInTheDocument();
+    expect(await screen.findByText(TAILORED_RESUME_TITLE)).toBeInTheDocument();
     const user = userEvent.setup();
     await expandSections(user, ['Summary']);
     const summaryFields = await screen.findAllByLabelText(/summary/i);

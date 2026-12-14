@@ -107,6 +107,8 @@ export const specRules = [
             'expectApiErrorCode',
             'expectQueryError',
             'expectContentViolation',
+            'saveResume',
+            'expectVisibleValues',
             'expectNoA11yViolations',
             'waitForQuerySuccess',
             'saveAndExpectSuccess',

@@ -3,8 +3,11 @@
 // Covers report -> weight reduction: coveredBy/spec-file join, static
 // mutant exclusion, density meta, and first-wins multi-report merge.
 import assert from 'node:assert/strict';
+import { readFileSync, rmSync } from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import { extractWeights } from './mutation-shard-weights.mjs';
+import { makeTmpRoot, runRepoScript } from './spec-helpers.mjs';
 
 const FILE_A = 'src/a.ts';
 const FILE_B = 'src/b.ts';
@@ -128,4 +131,127 @@ test('unresolvable coveredBy ids still count the mutant overhead', () => {
   });
   const { files } = extractWeights(report);
   assert.equal(files[FILE_A], 1);
+});
+
+// --- CLI coverage: run/resolveReports/persistEntry via spawned process ---
+
+const SCRIPT = 'scripts/mutation-shard-weights.mjs';
+const WORKSPACE = 'apps/almost-apply';
+const OUT_NAME = 'weights.json';
+const REPORT_NAME = 'report.json';
+
+function almostApplyReport(mutants = [mutant()], file = 'src/api/client.ts') {
+  return JSON.stringify(reportWith({ [file]: sourceEntry(mutants) }));
+}
+
+function cliFixture(files) {
+  const root = makeTmpRoot('mutation-weights-cli-', files);
+  return {
+    root,
+    out: path.join(root, OUT_NAME),
+    cleanup: () => rmSync(root, { recursive: true, force: true }),
+  };
+}
+
+// Builds `node mutation-shard-weights.mjs <workspace> --report r1 ... <extra>`.
+function cliRun(fixture, reports, extra = []) {
+  const args = [WORKSPACE];
+  for (const rel of reports) {
+    args.push('--report', path.join(fixture.root, rel));
+  }
+  return runRepoScript(SCRIPT, [...args, ...extra]);
+}
+
+test('CLI: unknown workspace fails with usage', () => {
+  const result = runRepoScript(SCRIPT, ['apps/nope']);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Known workspaces:/);
+});
+
+test('CLI: no --write prints the hint and writes nothing', () => {
+  const fixture = cliFixture({ [REPORT_NAME]: almostApplyReport() });
+  try {
+    const result = cliRun(fixture, [REPORT_NAME], ['--out', fixture.out]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout + result.stderr, /Pass --write/);
+    assert.throws(() => readFileSync(fixture.out));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test('CLI: --write --out merges into the given weights file', () => {
+  const existing = JSON.stringify({
+    'apps/job-tracker': { files: { 'src/x.ts': 7 }, meta: {} },
+  });
+  const fixture = cliFixture({
+    [REPORT_NAME]: almostApplyReport(),
+    [OUT_NAME]: existing,
+  });
+  try {
+    const result = cliRun(
+      fixture,
+      [REPORT_NAME],
+      ['--write', '--out', fixture.out],
+    );
+    assert.equal(result.status, 0, result.stderr);
+    const written = JSON.parse(readFileSync(fixture.out, 'utf8'));
+    assert.equal(written['apps/job-tracker'].files['src/x.ts'], 7);
+    assert.ok(written[WORKSPACE].files['src/api/client.ts'] > 0);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test('CLI: repeatable --report merges reports, first wins per file', () => {
+  const fixture = cliFixture({
+    'r1.json': almostApplyReport([mutant()], 'src/api/a.ts'),
+    'r2.json': almostApplyReport(
+      [mutant(), mutant(), mutant()],
+      'src/api/a.ts',
+    ),
+  });
+  try {
+    const result = cliRun(
+      fixture,
+      ['r1.json', 'r2.json'],
+      ['--write', '--out', fixture.out],
+    );
+    assert.equal(result.status, 0, result.stderr);
+    const written = JSON.parse(readFileSync(fixture.out, 'utf8'));
+    // r1's single-mutant entry wins over r2's triple.
+    assert.equal(written[WORKSPACE].files['src/api/a.ts'], 1);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test('CLI: report with no in-scope mutants warns and writes nothing', () => {
+  const fixture = cliFixture({
+    [REPORT_NAME]: JSON.stringify(
+      reportWith({ 'src/ui/button.tsx': sourceEntry([mutant()]) }),
+    ),
+  });
+  try {
+    const result = cliRun(
+      fixture,
+      [REPORT_NAME],
+      ['--write', '--out', fixture.out],
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout + result.stderr, /no in-scope mutants/);
+    assert.throws(() => readFileSync(fixture.out));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test('CLI: missing report exits nonzero with guidance', () => {
+  const result = runRepoScript(SCRIPT, [
+    WORKSPACE,
+    '--report',
+    '/nonexistent/report.json',
+  ]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /No Stryker report found/);
 });

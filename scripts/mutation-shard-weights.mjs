@@ -18,7 +18,9 @@
  * Sources, in precedence order (first report wins per file):
  *   <workspace>/reports/mutation/mutation.json      (full core run)
  *   <workspace>/reports/stryker-incremental.json    (accumulated diff/core runs)
- * `--report <path>` restricts to a single explicit report.
+ * `--report <path>` (repeatable) restricts to explicit reports; shard
+ * CI artifacts can be merged by passing each shard's mutation.json.
+ * `--out <path>` overrides the committed weights file (used by specs).
  *
  * Files absent from every report get no entry; mutation-targets.mjs
  * estimates them at runtime as LOC x meta density. Regenerate with:
@@ -162,27 +164,41 @@ function loadReport(reportPath) {
   }
 }
 
-function readWeightsFile() {
-  if (!existsSync(WEIGHTS_PATH)) return {};
+function readWeightsFile(outPath) {
+  if (!existsSync(outPath)) return {};
   try {
-    return JSON.parse(readFileSync(WEIGHTS_PATH, 'utf8'));
+    return JSON.parse(readFileSync(outPath, 'utf8'));
   } catch (error) {
-    log.error(`Cannot parse ${WEIGHTS_PATH}: ${error}`);
+    log.error(`Cannot parse ${outPath}: ${error}`);
     process.exit(1);
   }
 }
 
-function writeWeightsFile(data) {
+function writeWeightsFile(data, outPath) {
   const sorted = Object.fromEntries(
     Object.entries(data).toSorted(([a], [b]) => (a < b ? -1 : 1)),
   );
-  writeFileSync(WEIGHTS_PATH, `${JSON.stringify(sorted, null, 2)}\n`);
+  writeFileSync(outPath, `${JSON.stringify(sorted, null, 2)}\n`);
 }
 
-function resolveReports(workspaceDir) {
-  const explicitReport = argValue('--report');
-  const reportPaths = explicitReport
-    ? [path.resolve(explicitReport)]
+// Collects every --report/--report=<path> occurrence; argValue only sees
+// the first, and shard artifacts need all of them merged.
+function reportArgs(argv) {
+  const values = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--report') values.push(argv[i + 1]);
+    else if (arg.startsWith('--report=')) {
+      values.push(arg.slice('--report='.length));
+    }
+  }
+  return values.filter((v) => typeof v === 'string' && v.length > 0);
+}
+
+function resolveReports(argv, workspaceDir) {
+  const explicitReports = reportArgs(argv);
+  const reportPaths = explicitReports.length
+    ? explicitReports.map((p) => path.resolve(p))
     : defaultReportPaths(workspaceDir);
   const foundPaths = reportPaths.filter((p) => existsSync(p));
   if (foundPaths.length === 0) {
@@ -223,7 +239,7 @@ function printSummary(workspaceDir, extracted, foundPaths) {
   }
 }
 
-function persistEntry(workspaceDir, extracted) {
+function persistEntry(workspaceDir, extracted, outPath) {
   const hasData =
     Object.keys(extracted.files).length > 0 ||
     extracted.meta.mutantsPerLine > 0;
@@ -233,16 +249,16 @@ function persistEntry(workspaceDir, extracted) {
     );
     return 0;
   }
-  const data = readWeightsFile();
+  const data = readWeightsFile(outPath);
   data[workspaceDir] = extracted;
-  writeWeightsFile(data);
-  log.info(`Wrote ${WEIGHTS_PATH}`);
+  writeWeightsFile(data, outPath);
+  log.info(`Wrote ${outPath}`);
   return 0;
 }
 
 const USAGE =
   'Usage: node scripts/mutation-shard-weights.mjs <workspaceDir> ' +
-  '[--report <path>] [--write]\n';
+  '[--report <path>]... [--write] [--out <path>]\n';
 
 function resolveWorkspace(argv) {
   const workspaceDir = argv[2];
@@ -258,7 +274,7 @@ function resolveWorkspace(argv) {
 
 export function run(argv = process.argv) {
   const { workspaceDir, workspace } = resolveWorkspace(argv);
-  const resolved = resolveReports(workspaceDir);
+  const resolved = resolveReports(argv, workspaceDir);
   if (resolved === null) return 1;
 
   const extracted = extractWeights(
@@ -267,10 +283,14 @@ export function run(argv = process.argv) {
   printSummary(workspaceDir, extracted, resolved.foundPaths);
 
   if (!argv.includes('--write')) {
-    log.info('Pass --write to merge into mutation-shard-weights.json.');
+    log.info(
+      `Pass --write to merge into ${argValue('--out') ?? 'mutation-shard-weights.json'}.`,
+    );
     return 0;
   }
-  return persistEntry(workspaceDir, extracted);
+  const outArg = argValue('--out');
+  const outPath = outArg ? path.resolve(outArg) : WEIGHTS_PATH;
+  return persistEntry(workspaceDir, extracted, outPath);
 }
 
 if (invokedAsScript(import.meta.url)) {

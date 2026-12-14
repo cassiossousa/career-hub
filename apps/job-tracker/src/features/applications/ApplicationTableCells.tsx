@@ -21,14 +21,6 @@ const EMPTY_CELL = '-';
 
 const renderedAtMs = Date.now();
 
-function isFollowUpOverdue(application: Application): boolean {
-  return (
-    application.followUpAt != null &&
-    new Date(application.followUpAt).getTime() <= renderedAtMs &&
-    !TERMINAL_APPLICATION_STATUSES.has(application.status)
-  );
-}
-
 function SelectCell({
   checked,
   ariaLabel,
@@ -90,12 +82,6 @@ function CompanyCell({
   );
 }
 
-function formatDate(value: string | null, locale: string): string {
-  return value === null
-    ? EMPTY_CELL
-    : new Date(value).toLocaleDateString(locale);
-}
-
 function DateCell({
   value,
   locale,
@@ -111,7 +97,9 @@ function DateCell({
         variant="body2"
         color={overdue === true ? 'warning.main' : 'text.primary'}
       >
-        {formatDate(value, locale)}
+        {value === null
+          ? EMPTY_CELL
+          : new Date(value).toLocaleDateString(locale)}
       </Typography>
     </TableCell>
   );
@@ -209,6 +197,10 @@ export function ApplicationTableRow({
   onRequestAdvance,
 }: ApplicationTableRowProps) {
   const { locale, messages } = useTranslation();
+  const followUpOverdue =
+    app.followUpAt != null &&
+    new Date(app.followUpAt).getTime() <= renderedAtMs &&
+    !TERMINAL_APPLICATION_STATUSES.has(app.status);
   return (
     <TableRow hover selected={rowSelected}>
       <SelectCell
@@ -225,7 +217,7 @@ export function ApplicationTableRow({
       <DateCell
         value={app.followUpAt}
         locale={locale}
-        overdue={isFollowUpOverdue(app)}
+        overdue={followUpOverdue}
       />
       <DateCell value={app.statusChangedAt} locale={locale} />
       <NotesCell notes={app.notes} />

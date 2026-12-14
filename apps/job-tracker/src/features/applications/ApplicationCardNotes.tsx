@@ -16,15 +16,6 @@ function NotesEditForm({
   const updateMutation = useUpdateApplication();
   const [notesDraft, setNotesDraft] = useState(application.notes ?? '');
 
-  const saveNotes = () => {
-    const trimmed = notesDraft.trim();
-    updateMutation.mutate({
-      id: application.id,
-      data: { notes: trimmed === '' ? null : trimmed },
-    });
-    onDone();
-  };
-
   const cancel = () => {
     setNotesDraft(application.notes ?? '');
     onDone();
@@ -39,7 +30,17 @@ function NotesEditForm({
         onChange={setNotesDraft}
         data-agent-id="notes-text-field-notes"
       />
-      <NotesFormActions onSave={saveNotes} onCancel={cancel} />
+      <NotesFormActions
+        onSave={() => {
+          const trimmed = notesDraft.trim();
+          updateMutation.mutate({
+            id: application.id,
+            data: { notes: trimmed === '' ? null : trimmed },
+          });
+          onDone();
+        }}
+        onCancel={cancel}
+      />
     </Stack>
   );
 }

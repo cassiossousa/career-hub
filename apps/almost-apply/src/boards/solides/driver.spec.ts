@@ -79,6 +79,22 @@ const PAGE_3_REVIEW = `
     <button type="button" id="submit">Enviar candidatura</button>
   </div>`;
 
+const EMPRESA_FORM = `
+  <form>
+    <label for="emp">Empresa</label>
+    <input id="emp" name="emp" />
+    <button type="button">Enviar</button>
+  </form>`;
+
+function proposedAnswerFill(value = 'Acme Corp'): ActiveFill {
+  return fillFor({
+    formFields: [makeFormField({ key: 'empresa', label: 'Empresa' })],
+    proposedAnswers: {
+      empresa: { value, source: 'resume', confidence: 0.9 },
+    },
+  });
+}
+
 /** Render a page and wire its ".next" button to swap in the next page. */
 function showPage(html: string, onNext?: () => void): void {
   document.body.innerHTML = html;
@@ -184,21 +200,9 @@ describe('runSolidesFill - bounds and fallbacks', () => {
   });
 
   it('falls back to proposedAnswers when no slot matches', async () => {
-    showPage(`
-      <form>
-        <label for="emp">Empresa</label>
-        <input id="emp" name="emp" />
-        <button type="button">Enviar</button>
-      </form>`);
+    showPage(EMPRESA_FORM);
 
-    await drive(
-      fillFor({
-        formFields: [makeFormField({ key: 'empresa', label: 'Empresa' })],
-        proposedAnswers: {
-          empresa: { value: 'Acme Corp', source: 'resume', confidence: 0.9 },
-        },
-      }),
-    );
+    await drive(proposedAnswerFill());
 
     const sent = driverReports(sendMessage);
     expect(sent.at(-1)).toMatchObject({ done: true, pageCount: 1 });
@@ -247,28 +251,16 @@ describe('runSolidesFill - settle edge cases', () => {
   it('retries until late-mounted fields appear, then fills once', async () => {
     document.body.innerHTML = '<div id="app"></div>';
     setTimeout(() => {
-      (document.getElementById('app') as HTMLElement).innerHTML = `
-        <form>
-          <label for="emp">Empresa</label>
-          <input id="emp" name="emp" />
-          <button type="button">Enviar</button>
-        </form>`;
+      (document.getElementById('app') as HTMLElement).innerHTML = EMPRESA_FORM;
     }, 2500);
 
-    await drive(
-      fillFor({
-        formFields: [makeFormField({ key: 'empresa', label: 'Empresa' })],
-        proposedAnswers: {
-          empresa: { value: 'Acme Corp', source: 'resume', confidence: 0.9 },
-        },
-      }),
-    );
+    await drive(proposedAnswerFill());
 
     const sent = driverReports(sendMessage);
     expect(sent).toHaveLength(2);
     expect(sent[0]?.done).toBe(false);
     expect(sent.at(-1)).toMatchObject({ done: true, pageCount: 1 });
-    expect(sent[0]?.filled.map((f) => f.label)).toContain('Empresa');
+    expect((sent[0]?.filled ?? []).map((f) => f.label)).toContain('Empresa');
     expect(document.querySelector<HTMLInputElement>('#emp')?.value).toBe(
       'Acme Corp',
     );
@@ -309,14 +301,7 @@ describe('runSolidesFill - settle edge cases', () => {
       </form>`;
     document.getElementById('limit')?.addEventListener('click', boundarySpy);
 
-    await drive(
-      fillFor({
-        formFields: [makeFormField({ key: 'empresa', label: 'Empresa' })],
-        proposedAnswers: {
-          empresa: { value: 'Acme', source: 'resume', confidence: 0.9 },
-        },
-      }),
-    );
+    await drive(proposedAnswerFill('Acme'));
 
     const sent = driverReports(sendMessage);
     expect(sent.at(-1)).toMatchObject({ done: true, pageCount: 1 });

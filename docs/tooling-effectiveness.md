@@ -405,8 +405,7 @@ for the `gate-efficacy` hill in `.agents/hills/`).
 `dev-standards/gates/` and career-hub `scripts/` (+ `pre-push/`,
 `new-code/`, `i18n/`, `tree-rules/`) carries a co-located spec with real
 falsification cases - spot-checked `check-mutation-diff` (git-cwd failure
-path, shard subsetting), `check-diff-coverage` (16 tests),
-`check-regression-guards` (13 tests incl. baseline ratchet). The 13
+path, shard subsetting), `check-diff-coverage` (16 tests). The 13
 spec-less top-level scripts and 16 spec-less dev-standards files are all
 helpers/libs (`walk`, `logger`, `gate-config`, `repo-scan`, diff-coverage
 internals) - consistent with the "every gate has a spec" rule; helpers
@@ -447,9 +446,9 @@ app→repo-root relationship. 10/10 green.
 - **D1 doc-claims-unenforced (3, accepted as judgment rules):**
   prop-drilling >6 props, single-use helpers, and "every gate carries
   tests" for _new_ scripts have no mechanical enforcer. The first two
-  are inherently judgment calls; the third is partially covered by
-  `check-regression-guards` (annotation) + diff-coverage floors, but no
-  gate fails when a new `check-*.mjs` lands without a spec. Candidate
+  are inherently judgment calls; the third is covered only by
+  diff-coverage floors on changed files - no gate fails when a new
+  `check-*.mjs` lands without a spec. Candidate
   upstream gate if wanted.
 - **D2 enforced-but-undocumented:** none material - suite steps all
   trace to docs or are self-evident infrastructure.

@@ -1,4 +1,3 @@
-// @regression-guard: en/pt-BR dictionaries expose identical keys, placeholders, and non-empty leaves
 import {
   describeLocaleContract,
   flattenLeaves,

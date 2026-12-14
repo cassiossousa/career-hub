@@ -1,4 +1,3 @@
-// @regression-guard: eventsForApp caches per-application timelines and pushAppEvent appends incrementing-id events.
 import { eventsForApp, pushAppEvent, resetMockData } from './mockState';
 
 describe('mockState', () => {

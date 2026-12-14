@@ -1,4 +1,3 @@
-// @regression-guard: GroupsForm validates group rows, batches create/rename/delete mutations, and resyncs feedback on save.
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockDb } from '../../mocks/mockState';

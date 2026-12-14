@@ -1,4 +1,3 @@
-// @regression-guard: driverReports extracts report payloads from sendMessage calls
 import { driverReports, type ReportMessage } from './boundedFillE2e';
 
 describe('driverReports', () => {

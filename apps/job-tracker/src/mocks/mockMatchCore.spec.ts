@@ -1,4 +1,3 @@
-// @regression-guard: computeMatch produces bounded scores for seeded jobs across full/minimal/empty docs and resolves algorithm + null fields safely.
 import type { ResumeDocument } from '../services/types/resume';
 import { computeMatch } from './mockMatchCore';
 import { seedJobs } from './seeds/seedJobs';

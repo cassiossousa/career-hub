@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "5bab281e81924eb36b60bf8ea6e7d94b162e45c4",
+  "submoduleSha": "fea9e0d494a70ac3659adeaaa6f0c1b8ab0632df",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -41,8 +41,6 @@
     "scripts/check-gate-lib.spec.mjs": "1195955e67256c5c07ad014af0c1809818dd9a0e6ec1d510bb3ce3e9038a86c2",
     "scripts/check-mutation-floor.mjs": "e9527ff89cab56779999afab8524e4645bceb2dc85f3d1450da8e4bcac9c5a2b",
     "scripts/check-mutation-floor.spec.mjs": "ce3d8859513792d687aa36e8b1599903d603ba0f1b90e64aca8a58b5e16b103e",
-    "scripts/check-regression-guards.mjs": "5c2dd35f1c98e5a615f2fda8489852ef5cc1aebba9186e58bc93f732419d1dbe",
-    "scripts/check-regression-guards.spec.mjs": "7b0c25335dca7d0806deb14334b266ed80063608df4e5adbe2b2f2dcfe23bcd3",
     "scripts/check-script-orchestration.mjs": "2efeecfa29c21f1a938f73b78290d258965f1dc7e3a0b9c766d7458f89e2b557",
     "scripts/check-script-orchestration.spec.mjs": "e5f924c154b16d6fa09cb8ea190c894d060908419ffa8b4792a5f39f9e415846",
     "scripts/check-single-use-files.mjs": "cad7493f6dabedf8cefd3073594d52f744aebfafc020e3d5509a4b022a342061",

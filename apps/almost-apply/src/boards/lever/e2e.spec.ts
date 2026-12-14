@@ -2,7 +2,6 @@
  * @jest-environment @stryker-mutator/jest-runner/jest-env/jsdom
  * @jest-environment-options {"url":"https://jobs.lever.co/leverdemo31341/44bb4814-7712-4d02-868a-733a5f82e3db/apply"}
  */
-// @regression-guard: runBoundedFill resolves Lever, verifies the boundary, fills, and reports done end-to-end.
 // End-to-end spec: drives runBoundedFill - the real content-script
 // orchestration (site resolution -> boundary verify -> driver dispatch
 // -> aa:report) - against the inspected Lever apply DOM. The driver spec

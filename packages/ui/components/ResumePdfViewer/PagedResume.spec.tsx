@@ -89,6 +89,37 @@ describe('PagedResume rendering', () => {
     expect(style.paddingTop).toBe('14mm');
   });
 
+  it('scales pages down to fit a container narrower than A4', () => {
+    // jsdom reports 0 widths; stub a narrow container so the scaler must
+    // zoom the fixed-width pages instead of letting them reflow.
+    jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockReturnValue(397);
+
+    renderPaged();
+
+    const scaled = document.querySelector('[data-pdf-pages]');
+    expect(scaled).not.toBeNull();
+    const scale = Number(scaled?.getAttribute('data-pdf-scale') ?? '1');
+    // 397px container vs ~793.7px A4 width -> roughly half scale.
+    expect(scale).toBeGreaterThan(0.4);
+    expect(scale).toBeLessThan(0.55);
+    // Pages keep their true A4 width - scaling is visual, not reflow.
+    const page = document.querySelector(PAGE_SELECTOR) as HTMLElement;
+    expect(getComputedStyle(page).width).toBe('210mm');
+  });
+
+  it('does not scale pages when the container fits A4', () => {
+    jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockReturnValue(1200);
+
+    renderPaged();
+
+    const scaled = document.querySelector('[data-pdf-pages]');
+    expect(scaled?.getAttribute('data-pdf-scale')).toBe('1');
+  });
+
   it('re-packs pages when the viewport resizes', () => {
     let probeHeight = 1000;
     jest

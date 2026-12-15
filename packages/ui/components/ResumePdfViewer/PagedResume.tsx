@@ -34,6 +34,8 @@ const PAGE_WIDTH_SX = '210mm';
 const PAGE_MIN_HEIGHT_SX = '297mm';
 const PAGE_PADDING_SX = '14mm';
 const PAGE_CONTENT_HEIGHT_SX = '269mm';
+/** 210mm expressed in CSS px at 96dpi - the unzoomed page layout width. */
+const PAGE_WIDTH_PX = (210 * 96) / 25.4;
 
 const pagedPrintGlobalStyles = {
   '@page': { size: 'A4', margin: '0' },
@@ -43,8 +45,9 @@ const pagedMeasureBoxSx = {
   visibility: 'hidden',
   height: 0,
   overflow: 'hidden',
+  // No maxWidth: measurement must always run at true A4 width. Letting the
+  // probe shrink to the viewport reflows text taller and over-paginates.
   width: PAGE_WIDTH_SX,
-  maxWidth: '100%',
   p: PAGE_PADDING_SX,
   boxSizing: 'border-box',
   fontFamily: 'system-ui, sans-serif',
@@ -146,6 +149,39 @@ function renderChunk(
   return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
 }
 
+/**
+ * Scale factor that fits the fixed A4 page width into the available
+ * container. Pages always lay out at true 210mm (so measurement, fonts,
+ * and pagination match print); `zoom` only shrinks the rendered result.
+ */
+function useFitScale() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const update = () => {
+      const width = container.clientWidth;
+      setScale(width > 0 ? Math.min(1, width / PAGE_WIDTH_PX) : 1);
+    };
+    update();
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(update);
+      observer.observe(container);
+      return () => {
+        observer.disconnect();
+      };
+    }
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  return { containerRef, scale };
+}
+
 function PagedPages({
   pages,
   units,
@@ -155,27 +191,45 @@ function PagedPages({
   units: ResumePageUnit[];
   sections: ResumePdfDocumentBlocks['sections'];
 }) {
+  const { containerRef, scale } = useFitScale();
   const lastIndex = pages.length - 1;
   return (
     <>
       <GlobalStyles styles={pagedPrintGlobalStyles} />
-      {pages.map((pageUnits, pageIndex) => (
-        <Paper
-          key={`page-${pageUnits[0]}-${pageUnits[pageUnits.length - 1]}`}
-          className={RESUME_PRINT_CLASS}
-          component="article"
-          variant="outlined"
-          square
-          elevation={0}
-          sx={pagedPageSx(pageIndex === lastIndex)}
+      <Box ref={containerRef} sx={{ width: '100%' }}>
+        <Box
+          data-pdf-pages
+          data-pdf-scale={scale}
+          sx={{
+            width: PAGE_WIDTH_SX,
+            mx: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            // Mirrors PagedContent's screen/print gap rhythm.
+            gap: '24px',
+            zoom: scale,
+            '@media print': { zoom: 1, gap: 0 },
+          }}
         >
-          <Stack spacing={3}>
-            {chunksForPage(pageUnits, units).map((chunk) =>
-              renderChunk(chunk, sections),
-            )}
-          </Stack>
-        </Paper>
-      ))}
+          {pages.map((pageUnits, pageIndex) => (
+            <Paper
+              key={`page-${pageUnits[0]}-${pageUnits[pageUnits.length - 1]}`}
+              className={RESUME_PRINT_CLASS}
+              component="article"
+              variant="outlined"
+              square
+              elevation={0}
+              sx={pagedPageSx(pageIndex === lastIndex)}
+            >
+              <Stack spacing={3}>
+                {chunksForPage(pageUnits, units).map((chunk) =>
+                  renderChunk(chunk, sections),
+                )}
+              </Stack>
+            </Paper>
+          ))}
+        </Box>
+      </Box>
     </>
   );
 }

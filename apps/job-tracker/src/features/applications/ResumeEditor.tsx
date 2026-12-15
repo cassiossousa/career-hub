@@ -2,6 +2,7 @@ import { EmptyState } from '@career-hub/ui/components';
 import { Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
+import { MatchCard } from '../../components/MatchPanel/MatchCard';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplication } from '../../services/api/applications';
 import { type JobSummary, useJobSummaries } from '../../services/api/jobs';
@@ -156,6 +157,10 @@ function ResumeEditorReady({
   return (
     <Stack spacing={3}>
       <ResumeEditorHeader embedded={embedded} phase={phase} />
+      <MatchCard
+        jobId={phase.application.jobId}
+        applicationId={phase.applicationId}
+      />
       {!phase.locked && (
         <TailoringSuggestionsCard
           applicationId={phase.applicationId}

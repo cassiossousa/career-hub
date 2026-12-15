@@ -11,7 +11,9 @@ import type { MatchAlgorithm, MatchBaselineKind } from '@/services/types/match';
 const componentNames: Record<string, string> = {
   keyword: 'Keyword',
   tfidf: 'TF-IDF',
+  ['bm25']: 'BM25',
   skill_coverage: 'Skill coverage',
+  phrases: 'Skill phrases',
 };
 
 export const jobs = {

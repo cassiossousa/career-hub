@@ -235,3 +235,13 @@ describe('ResumeEditor locked and error states', () => {
     await expectErrorWithRetry('Application unavailable');
   });
 });
+
+describe('ResumeEditor match score', () => {
+  it('shows the ATS match score for the application resume', async () => {
+    renderEditor(routePaths.applicationDetail('3'));
+    expect(
+      await screen.findByRole('heading', { name: 'Match Analysis' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/Hybrid: \d+%/)).toBeInTheDocument();
+  });
+});

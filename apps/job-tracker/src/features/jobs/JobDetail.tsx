@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
+import { MatchCard } from '../../components/MatchPanel/MatchCard';
 import { SalaryBenchmarkCard } from '../../components/SalaryBenchmarkCard/SalaryBenchmarkCard';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -16,7 +17,7 @@ import { useJob } from '../../services/api/jobs';
 import type { Application } from '../../services/types/application';
 import type { Job } from '../../services/types/job';
 import { type JobActions, JobInfoCard } from './JobDetailActionRows';
-import { AppliedConfirmDialog, MatchCard } from './JobDetailCards';
+import { AppliedConfirmDialog } from './JobDetailCards';
 
 interface JobActionDeps {
   job: Job;
@@ -169,7 +170,7 @@ function JobDetailContent({
         jobId={job.id}
         applicationId={existingApplication?.id}
       />
-      <MatchCard job={job} applicationId={existingApplication?.id} />
+      <MatchCard jobId={job.id} applicationId={existingApplication?.id} />
       <AppliedConfirmDialog
         open={confirmApplied}
         onConfirm={actions.markAsApplied}

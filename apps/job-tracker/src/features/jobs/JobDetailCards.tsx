@@ -1,8 +1,7 @@
 import { StatusChip } from '@career-hub/ui/components';
-import { Card, CardContent, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { JobAgeBadge } from '../../components/JobAgeBadge/JobAgeBadge';
-import { MatchPanel } from '../../components/MatchPanel/MatchPanel';
 import { useTranslation } from '../../i18n/Provider';
 import { isFilteredResult } from '../../services/filterResult';
 import { formatJobSalary, isJobStale } from '../../services/jobMeta';
@@ -84,26 +83,6 @@ export function JobHeader({ job }: { job: Job }) {
         {job.description}
       </Typography>
     </>
-  );
-}
-
-export function MatchCard({
-  job,
-  applicationId,
-}: {
-  job: Job;
-  applicationId: number | undefined;
-}) {
-  const { messages } = useTranslation();
-  return (
-    <Card>
-      <CardContent>
-        <Typography component="h2" variant="h6" gutterBottom>
-          {messages.match.title}
-        </Typography>
-        <MatchPanel jobId={job.id} applicationId={applicationId} />
-      </CardContent>
-    </Card>
   );
 }
 

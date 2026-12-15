@@ -188,7 +188,7 @@ jobs:
           cache: npm
 
       - name: Cache Stryker incremental report
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ matrix.dir }}/reports/stryker-incremental.json
           key: mutation-${{ matrix.workspace }}-${{ matrix.shard || 'na' }}-${{ github.sha }}

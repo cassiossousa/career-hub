@@ -19,6 +19,7 @@ export const skills: Record<SkillCategory, string[]> = {
     'Redux Toolkit',
     'Tailwind',
     'QRCode',
+    'WXT',
   ],
 
   backend: [
@@ -32,7 +33,14 @@ export const skills: Record<SkillCategory, string[]> = {
     'Spring Boot',
   ],
 
-  databases: ['PostgreSQL', 'MongoDB', 'Redis', 'DynamoDB', 'Elasticsearch'],
+  relationalDatabaseSystems: ['PostgreSQL'],
+
+  nonRelationalDatabaseSystems: [
+    'MongoDB',
+    'Redis',
+    'DynamoDB',
+    'Elasticsearch',
+  ],
 
   distributed: ['Kafka', 'RabbitMQ', 'GraphQL'],
 
@@ -58,8 +66,14 @@ export const skills: Record<SkillCategory, string[]> = {
 const extraSkillCategories: Record<string, SkillCategory> = {
   Svelte: 'frontend',
   ExtJS: 'frontend',
+  HTML5: 'frontend',
+  CSS3: 'frontend',
   Scala: 'backend',
   'Play Framework': 'backend',
+  Spring: 'backend',
+  Hibernate: 'backend',
+  Kotlin: 'backend',
+  'Django REST Framework': 'backend',
 };
 
 const skillNameAliases: Record<string, string> = {

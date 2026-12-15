@@ -1,12 +1,13 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-05T07:44:22.605Z",
+  "generatedAt": "2026-12-15T20:54:26.573Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
       "headline": "Senior Software Engineer",
       "subtitle": "Frontend Architecture, Large-Scale Web Platforms",
       "location": null,
+      "pronouns": null,
       "links": [
         {
           "kind": "github",
@@ -17,6 +18,11 @@
           "kind": "linkedin",
           "url": "https://linkedin.com/in/cassiossousa",
           "label": "linkedin.com/in/cassiossousa"
+        },
+        {
+          "kind": "website",
+          "url": "https://professional-portfolio-mu-gray.vercel.app/",
+          "label": "Portfolio"
         }
       ]
     },
@@ -44,8 +50,8 @@
             "skills": []
           },
           {
-            "text": "Used Cursor, Claude and AI-assisted development tools for implementation, debugging, and problem-solving.",
-            "skills": ["Cursor", "Claude"]
+            "text": "Implemented features and resolved production issues across the Svelte, Scala, and Play Framework stack.",
+            "skills": []
           },
           {
             "text": "Collaborated with a distributed engineering team across the United States, Vietnam, and Brazil in a fast-paced startup environment.",
@@ -66,11 +72,15 @@
             "skills": ["Angular"]
           },
           {
-            "text": "Designed and implemented user-facing web features for internal platforms used across Santander's global operations.",
+            "text": "Built backend microservices with Java, Spring and Spring Boot for Santander internal platforms.",
+            "skills": ["Java", "Spring", "Spring Boot"]
+          },
+          {
+            "text": "Designed and implemented user-facing web features for internal platforms used across Santander’s global operations.",
             "skills": ["TypeScript"]
           },
           {
-            "text": "Led migration of a large-scale incident analysis platform to Santander's ALMA observability stack, integrating dashboards, alerts, and real-time telemetry.",
+            "text": "Led migration of a large-scale incident analysis platform to Santander’s ALMA observability stack, integrating dashboards, alerts, and real-time telemetry.",
             "skills": ["Grafana"]
           },
           {
@@ -78,7 +88,7 @@
             "skills": ["Grafana"]
           },
           {
-            "text": "Championed automated testing, CI pipelines, and code quality practices across multiple teams.",
+            "text": "Promoted automated testing, CI pipelines, and code quality practices across multiple teams.",
             "skills": ["CI/CD", "Jest"]
           }
         ]
@@ -136,6 +146,10 @@
           {
             "text": "Improved onboarding work, increasing user registration conversion by 30%.",
             "skills": []
+          },
+          {
+            "text": "Used DynamoDB for the design system's data layer and persisted user preferences.",
+            "skills": ["DynamoDB"]
           }
         ]
       },
@@ -147,6 +161,10 @@
         "end": "2021-02",
         "present": false,
         "bullets": [
+          {
+            "text": "Developed backend microservices for Loggi One using Kotlin and Django REST Framework.",
+            "skills": ["Kotlin", "Django REST Framework"]
+          },
           {
             "text": "Built high-traffic logistics platforms serving over 2 million users.",
             "skills": ["React"]
@@ -192,6 +210,10 @@
           {
             "text": "Collaborated with Product and Design teams in an agile environment.",
             "skills": []
+          },
+          {
+            "text": "Worked with MongoDB for content storage and querying in the education platforms.",
+            "skills": ["MongoDB"]
           }
         ]
       },
@@ -210,6 +232,10 @@
           {
             "text": "Worked on Signatus, a digital contract management platform.",
             "skills": []
+          },
+          {
+            "text": "Built the Signatus backend with Java and Hibernate.",
+            "skills": ["Java", "Hibernate"]
           },
           {
             "text": "Collaborated with backend teams integrating financial and regulatory systems.",
@@ -234,7 +260,15 @@
       },
       {
         "category": "backend",
-        "items": ["Play Framework", "Python", "Scala"]
+        "items": ["Play Framework", "Python", "Scala", "Hibernate"]
+      },
+      {
+        "category": "relational-database-systems",
+        "items": ["PostgreSQL"]
+      },
+      {
+        "category": "non-relational-database-systems",
+        "items": ["MongoDB", "Redis", "DynamoDB", "Elasticsearch"]
       },
       {
         "category": "distributed",
@@ -247,10 +281,6 @@
       {
         "category": "testing",
         "items": ["Cypress", "Datadog", "Grafana", "Jest"]
-      },
-      {
-        "category": "ai",
-        "items": ["Claude", "Cursor"]
       }
     ],
     "languages": [
@@ -271,18 +301,29 @@
   "projects": [
     {
       "slug": "career-hub",
-      "title": "professional-portfolio",
-      "description": "Developer portfolio built with React, TypeScript, Vite, and Material UI. Content is served by the job-tracker API, with committed per-locale snapshots as the offline fallback.",
+      "title": "career-hub",
+      "description": "npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content is served by the job-tracker API, with committed per-locale snapshots as the offline fallback.",
       "repoUrl": "https://github.com/cassiossousa/career-hub",
       "demoUrl": "https://professional-portfolio-mu-gray.vercel.app",
       "stars": null,
-      "technologies": ["React", "TypeScript", "Material UI", "Vite", "Jest"],
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Material UI",
+        "Vite",
+        "Jest",
+        "ESLint",
+        "WXT"
+      ],
       "summary": [
-        "Developer portfolio built with React, TypeScript, and Vite",
-        "Automatically generates a resume filled with highlighted GitHub projects' metadata",
-        "Browser-based resume printing and PDF export"
+        "npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared packages, and custom ESLint rules from `@cassioss/eslint-plugin`.",
+        "Built a developer portfolio with React, TypeScript, and Vite.",
+        "Implemented automatic resume generation from project metadata stored in repositories.",
+        "Added a browser-printable resume that can be saved as PDF."
       ],
       "highlights": [
+        "Custom ESLint rules in a dedicated workspace",
+        "npm-workspaces monorepo with shared packages",
         "Automated resume generation",
         "Accessible, responsive UI",
         "GitHub-driven project metadata"
@@ -311,6 +352,28 @@
       ],
       "topics": ["featured"],
       "category": "backend",
+      "featured": true
+    },
+    {
+      "slug": "eslint",
+      "title": "@cassioss/eslint-plugin",
+      "description": "Opinionated ESLint rules for flat config, based on gates and protections used in other repositories to guide agentic coding.",
+      "repoUrl": "https://github.com/cassiossousa/eslint",
+      "demoUrl": null,
+      "stars": 1,
+      "technologies": ["ESLint", "TypeScript", "Jest"],
+      "summary": [
+        "Opinionated ESLint rules for flat config, distilled from gates used to guide agentic coding.",
+        "Ships a self-contained recommended config covering complexity, dispatch, suppression, naming, and env-var hygiene.",
+        "Each rule is documented with examples and covered by Jest RuleTester specs."
+      ],
+      "highlights": [
+        "Self-contained `configs.recommended` flat-config array",
+        "Parser-agnostic filename rules via a stub parser",
+        "Env-var rules share AST read detection with dynamic-key warnings"
+      ],
+      "topics": ["featured", "open-source", "resume"],
+      "category": "tooling",
       "featured": true
     },
     {

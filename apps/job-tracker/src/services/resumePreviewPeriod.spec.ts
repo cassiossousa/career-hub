@@ -68,6 +68,7 @@ describe('resumePreviewPeriod', () => {
         presentLabel: 'Present',
       });
       expect(result).toContain('2024');
+      expect(result).not.toContain(' - ');
     });
 
     it('handles invalid date strings', () => {

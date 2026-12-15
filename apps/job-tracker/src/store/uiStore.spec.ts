@@ -1,4 +1,4 @@
-import { storageRemoveItem } from '../app/storage';
+import { storageGetJson, storageRemoveItem } from '../app/storage';
 import { UI_STORAGE_KEY, useUIStore } from './uiStore';
 
 describe('useUIStore', () => {
@@ -21,5 +21,26 @@ describe('useUIStore', () => {
     expect(useUIStore.getState().themeMode).not.toBe(initial);
     useUIStore.getState().toggleThemeMode();
     expect(useUIStore.getState().themeMode).toBe(initial);
+  });
+
+  it('persists form-open and theme changes to storage', () => {
+    const initialTheme = useUIStore.getState().themeMode;
+
+    useUIStore.getState().openManualJobForm();
+    expect(storageGetJson(UI_STORAGE_KEY)).toMatchObject({
+      isManualJobFormOpen: true,
+      themeMode: initialTheme,
+    });
+
+    useUIStore.getState().toggleThemeMode();
+    expect(storageGetJson(UI_STORAGE_KEY)).toMatchObject({
+      isManualJobFormOpen: true,
+      themeMode: initialTheme === 'dark' ? 'light' : 'dark',
+    });
+
+    useUIStore.getState().closeManualJobForm();
+    expect(storageGetJson(UI_STORAGE_KEY)).toMatchObject({
+      isManualJobFormOpen: false,
+    });
   });
 });

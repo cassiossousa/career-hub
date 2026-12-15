@@ -85,6 +85,16 @@ describe('diffLabelEdits', () => {
     });
   });
 
+  it('emits an update when only some label locales differ', () => {
+    const edits: LabelEdits = {
+      'skill:1': { en: 'React', 'pt-BR': 'Diferente' },
+    };
+    expect(diffLabelEdits(entries, edits)).toEqual({
+      skillUpdates: [{ id: 1, labels: { en: 'React', 'pt-BR': 'Diferente' } }],
+      groupUpdates: [],
+    });
+  });
+
   it('detects skill and group changes with cleaned maps', () => {
     const edits: LabelEdits = {
       'skill:1': { en: '  React.js ', 'pt-BR': '  ' },

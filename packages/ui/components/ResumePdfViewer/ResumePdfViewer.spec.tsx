@@ -2,10 +2,25 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resumePdfDocumentSchema } from '../../pdf/schema';
-import { PagedResumePdfViewer } from './PagedResumePdfViewer';
-import { ResumePdfViewer } from './ResumePdfViewer';
-import { RESUME_PDF_SPEC_LABELS } from './specFixtures';
-import { FULL_DOCUMENT, SAMPLE_NAME } from './ViewerSpecFixture';
+import { PagedResumePdfViewer, ResumePdfViewer } from './ResumePdfViewer';
+import {
+  FULL_DOCUMENT,
+  RESUME_PDF_SPEC_LABELS,
+  RESUME_PROJECT_LAYOUT_SPEC_LABELS,
+  SAMPLE_NAME,
+} from './ViewerSpecFixture';
+
+function renderColumnsLayout(paged = false) {
+  const Viewer = paged ? PagedResumePdfViewer : ResumePdfViewer;
+  render(
+    <Viewer
+      document={FULL_DOCUMENT}
+      labels={RESUME_PDF_SPEC_LABELS}
+      projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
+      defaultProjectLayout="columns"
+    />,
+  );
+}
 
 describe('ResumePdfViewer', () => {
   it('renders the header with name, title line, location and links', () => {
@@ -153,7 +168,84 @@ describe('ResumePdfViewer - print and rendering', () => {
     expect(pages[0]?.textContent).toContain(SAMPLE_NAME);
     expect(pages[0]?.textContent).toContain('Analytical Engines');
   });
+});
 
+describe('ResumePdfViewer - project layout toggle', () => {
+  it('renders no layout toggle without projectLayoutLabels', () => {
+    render(
+      <ResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('group', { name: 'Projects layout' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('switches projects to a two-column grid when the columns option is picked', async () => {
+    const user = userEvent.setup();
+    render(
+      <ResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+        projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
+      />,
+    );
+
+    expect(document.querySelector('.MuiGrid-container')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Two columns' }));
+
+    expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
+  });
+
+  it('marks the active layout option and exposes stable agent ids', async () => {
+    const user = userEvent.setup();
+    render(
+      <ResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+        projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
+      />,
+    );
+
+    const group = screen.getByRole('group', { name: 'Projects layout' });
+    expect(group).toHaveAttribute('data-agent-id', 'project-layout-controls');
+    expect(getComputedStyle(group).alignItems).toBe('center');
+
+    const single = screen.getByRole('button', { name: 'Single column' });
+    const columns = screen.getByRole('button', { name: 'Two columns' });
+    expect(single).toHaveAttribute('data-agent-id', 'project-layout-single');
+    expect(columns).toHaveAttribute('data-agent-id', 'project-layout-columns');
+    expect(single).toHaveAttribute('aria-pressed', 'true');
+    expect(single).toHaveClass('MuiButton-contained');
+    expect(columns).toHaveAttribute('aria-pressed', 'false');
+    expect(columns).toHaveClass('MuiButton-outlined');
+
+    await user.click(columns);
+
+    expect(single).toHaveAttribute('aria-pressed', 'false');
+    expect(single).toHaveClass('MuiButton-outlined');
+    expect(columns).toHaveAttribute('aria-pressed', 'true');
+    expect(columns).toHaveClass('MuiButton-contained');
+  });
+
+  it('honors defaultProjectLayout on first render', () => {
+    renderColumnsLayout();
+
+    expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
+  });
+
+  it('applies the columns layout in the paged viewer', () => {
+    renderColumnsLayout(true);
+
+    expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
+  });
+});
+
+describe('ResumePdfViewer - print and document contract', () => {
   it('invokes the browser print dialog when the print label is clicked', async () => {
     const print = jest.spyOn(window, 'print').mockImplementation(() => {});
     const user = userEvent.setup();

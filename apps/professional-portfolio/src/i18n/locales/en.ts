@@ -47,6 +47,11 @@ export const dictionary = {
     educationTitle: 'Education',
     certificationsTitle: 'Certifications',
     languagesTitle: 'Languages',
+    projectLayout: {
+      group: 'Projects layout',
+      single: 'Single column',
+      columns: 'Two columns',
+    },
   },
 
   footer: {

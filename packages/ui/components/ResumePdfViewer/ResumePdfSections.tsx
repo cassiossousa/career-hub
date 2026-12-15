@@ -1,11 +1,12 @@
-import { Link, Stack, Typography } from '@mui/material';
-import { Fragment } from 'react';
+import { Stack, Typography } from '@mui/material';
 import {
   BulletList,
   type EntrySectionProps,
   ResumeEntry,
   ResumeEntrySection,
+  type ResumeLinkItem,
   ResumePdfSection,
+  SeparatedLinkList,
 } from './ResumePdfPrimitives';
 import type {
   ResumePdfCertificationEntry,
@@ -14,6 +15,7 @@ import type {
   ResumePdfLanguageEntry,
   ResumePdfProjectEntry,
   ResumePdfSkillGroup,
+  ResumeProjectLayout,
 } from './types';
 
 export function ExperienceSection(
@@ -36,18 +38,16 @@ export function ExperienceSection(
   );
 }
 
-function ProjectLink({ href, label }: { href: string; label: string }) {
-  return (
-    <Link
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      color="inherit"
-      variant="caption"
-    >
-      {label}
-    </Link>
-  );
+function projectLinkItems(
+  entry: ResumePdfProjectEntry,
+  repositoryLabel: string,
+  demoLabel: string,
+): ResumeLinkItem[] {
+  const items: ResumeLinkItem[] = [];
+  if (entry.repoUrl)
+    items.push({ href: entry.repoUrl, label: repositoryLabel });
+  if (entry.demoUrl) items.push({ href: entry.demoUrl, label: demoLabel });
+  return items;
 }
 
 function ProjectLinks({
@@ -59,28 +59,10 @@ function ProjectLinks({
   repositoryLabel: string;
   demoLabel: string;
 }) {
-  const links = [
-    entry.repoUrl ? { href: entry.repoUrl, label: repositoryLabel } : null,
-    entry.demoUrl ? { href: entry.demoUrl, label: demoLabel } : null,
-  ].filter((link) => link !== null);
-  if (links.length === 0) return null;
   return (
-    <Stack
-      direction="row"
-      spacing={1}
-      sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-    >
-      {links.map((link, index) => (
-        <Fragment key={link.href}>
-          {index > 0 ? (
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              -
-            </Typography>
-          ) : null}
-          <ProjectLink href={link.href} label={link.label} />
-        </Fragment>
-      ))}
-    </Stack>
+    <SeparatedLinkList
+      items={projectLinkItems(entry, repositoryLabel, demoLabel)}
+    />
   );
 }
 
@@ -118,18 +100,21 @@ export function ProjectsSection({
   repositoryLabel,
   demoLabel,
   bare,
+  layout = 'single',
 }: {
   title: string;
   entries?: ResumePdfProjectEntry[] | undefined;
   repositoryLabel: string;
   demoLabel: string;
   bare?: boolean | undefined;
+  layout?: ResumeProjectLayout | undefined;
 }) {
   return (
     <ResumeEntrySection
       title={title}
       entries={entries}
       bare={bare}
+      columns={layout === 'columns' ? 2 : 1}
       entryKey={(entry) => entry.title}
       renderEntry={(entry) => (
         <ProjectEntry

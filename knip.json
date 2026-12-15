@@ -58,7 +58,6 @@
       "entry": [
         "testkit/**/*.{ts,tsx}",
         "components/ResumePdfViewer/ViewerSpecFixture.tsx",
-        "components/ResumePdfViewer/specFixtures.ts",
         "stryker.core.config.mjs"
       ]
     },

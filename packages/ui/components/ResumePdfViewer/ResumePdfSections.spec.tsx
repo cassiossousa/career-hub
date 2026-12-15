@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import {
   CertificationsSection,
   EducationSection,
@@ -121,6 +121,33 @@ describe('ProjectsSection', () => {
       PROJECT_BASE.title,
     );
   });
+
+  it('keeps project entries in a single-column stack by default', () => {
+    const { container } = render(
+      <ProjectsSection
+        title="Projects"
+        entries={[PROJECT_BASE, { ...PROJECT_BASE, title: 'Second' }]}
+        {...PROJECT_LABELS}
+      />,
+    );
+
+    expect(container.querySelector('.MuiGrid-container')).toBeNull();
+    expect(container.querySelectorAll('article')).toHaveLength(2);
+  });
+
+  it('lays project entries out in a two-column grid when layout is columns', () => {
+    const { container } = render(
+      <ProjectsSection
+        title="Projects"
+        entries={[PROJECT_BASE, { ...PROJECT_BASE, title: 'Second' }]}
+        layout="columns"
+        {...PROJECT_LABELS}
+      />,
+    );
+
+    expect(container.querySelector('.MuiGrid-container')).not.toBeNull();
+    expect(container.querySelectorAll('.MuiGrid-grid-sm-6')).toHaveLength(2);
+  });
 });
 
 describe('SkillGroupsSection', () => {
@@ -135,6 +162,21 @@ describe('SkillGroupsSection', () => {
 
     expect(container.textContent).toContain('Languages: English');
     expect(container.textContent).not.toContain('Tools');
+  });
+
+  it('renders nothing when every group is empty or groups are missing', () => {
+    const { container, rerender } = render(
+      <SkillGroupsSection
+        title="Skills"
+        groups={[{ category: 'Tools', items: [] }]}
+      />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByText('Skills')).not.toBeInTheDocument();
+
+    rerender(<SkillGroupsSection title="Skills" groups={undefined} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
 
@@ -160,6 +202,17 @@ describe('EducationSection', () => {
 
     expect(container.querySelector('header')?.textContent).not.toContain('|');
     expect(container.textContent).not.toContain('Correspondence');
+  });
+
+  it('renders the period in the entry meta when present', () => {
+    const { container } = render(
+      <EducationSection
+        title="Education"
+        entries={[{ ...base, period: '1830s' }]}
+      />,
+    );
+
+    expect(container.textContent).toContain('1830s');
   });
 });
 
@@ -187,5 +240,17 @@ describe('LanguagesSection', () => {
 
     expect(container.textContent).toContain('French');
     expect(container.textContent).not.toContain('-');
+  });
+
+  it('renders nothing when entries are empty or missing', () => {
+    const { container, rerender } = render(
+      <LanguagesSection title="Languages" entries={[]} />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByText('Languages')).not.toBeInTheDocument();
+
+    rerender(<LanguagesSection title="Languages" entries={undefined} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

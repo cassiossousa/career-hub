@@ -1,4 +1,4 @@
-import { Box, Divider, Stack, Typography } from '@mui/material';
+import { Box, Divider, Grid, Link, Stack, Typography } from '@mui/material';
 import { Fragment, type ReactNode } from 'react';
 
 export function ResumePdfSection({
@@ -20,6 +20,56 @@ export function ResumePdfSection({
         <Divider />
       </Stack>
       {children}
+    </Stack>
+  );
+}
+
+export interface ResumeLinkItem {
+  href: string;
+  label: string;
+}
+
+/** Row of caption links separated by a dash; renders nothing when empty. */
+export function SeparatedLinkList({
+  items,
+  centered = false,
+}: {
+  items: ResumeLinkItem[];
+  centered?: boolean | undefined;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        ...(centered ? { justifyContent: 'center' } : {}),
+      }}
+    >
+      {items.map((item, index) => (
+        <Fragment key={`${item.label}-${item.href}`}>
+          {index > 0 ? (
+            <Typography
+              component="span"
+              variant="caption"
+              sx={{ color: 'text.secondary' }}
+            >
+              -
+            </Typography>
+          ) : null}
+          <Link
+            href={item.href}
+            target="_blank"
+            rel="noreferrer"
+            color="inherit"
+            variant="caption"
+          >
+            {item.label}
+          </Link>
+        </Fragment>
+      ))}
     </Stack>
   );
 }
@@ -76,10 +126,51 @@ export function ResumeEntry({
   );
 }
 
+interface ResumeEntryListProps<T> {
+  entries: T[];
+  spacing: number;
+  /** 2 lays entries out in a responsive two-column grid (one column on xs). */
+  columns?: 1 | 2 | undefined;
+  entryKey: (entry: T) => string;
+  renderEntry: (entry: T) => ReactNode;
+}
+
+function ResumeEntryList<T>({
+  entries,
+  spacing,
+  columns,
+  entryKey,
+  renderEntry,
+}: ResumeEntryListProps<T>) {
+  if (columns !== 2) {
+    return (
+      <Stack spacing={spacing}>
+        {entries.map((entry) => (
+          <Fragment key={entryKey(entry)}>{renderEntry(entry)}</Fragment>
+        ))}
+      </Stack>
+    );
+  }
+  return (
+    <Grid container spacing={spacing}>
+      {entries.map((entry) => (
+        <Grid
+          key={entryKey(entry)}
+          size={{ xs: 12, sm: 6 }}
+          sx={{ display: 'flex' }}
+        >
+          {renderEntry(entry)}
+        </Grid>
+      ))}
+    </Grid>
+  );
+}
+
 export function ResumeEntrySection<T>({
   title,
   entries,
   spacing = 2,
+  columns,
   entryKey,
   renderEntry,
   bare = false,
@@ -87,6 +178,8 @@ export function ResumeEntrySection<T>({
   title: string;
   entries?: T[] | undefined;
   spacing?: number;
+  /** 2 lays entries out in a responsive two-column grid (one column on xs). */
+  columns?: 1 | 2 | undefined;
   entryKey: (entry: T) => string;
   renderEntry: (entry: T) => ReactNode;
   /** Renders only the entries - used when a section continues on a later page. */
@@ -94,11 +187,13 @@ export function ResumeEntrySection<T>({
 }) {
   if (!entries?.length) return null;
   const list = (
-    <Stack spacing={spacing}>
-      {entries.map((entry) => (
-        <Fragment key={entryKey(entry)}>{renderEntry(entry)}</Fragment>
-      ))}
-    </Stack>
+    <ResumeEntryList
+      entries={entries}
+      spacing={spacing}
+      columns={columns}
+      entryKey={entryKey}
+      renderEntry={renderEntry}
+    />
   );
   if (bare) return list;
   return <ResumePdfSection title={title}>{list}</ResumePdfSection>;

@@ -24,11 +24,28 @@ export type ResumePdfLanguageEntry = NonNullable<
   ResumePdfDocument['languages']
 >[number];
 
-export const RESUME_PDF_VIEWER_MODES = ['one-page', 'multi-page'] as const;
-export type ResumePdfViewerMode = (typeof RESUME_PDF_VIEWER_MODES)[number];
+export type ResumePdfViewerMode = 'one-page' | 'multi-page';
+export type ResumePdfBlockKind = 'block' | 'section';
 
-export const RESUME_PDF_BLOCK_KINDS = ['block', 'section'] as const;
-export type ResumePdfBlockKind = (typeof RESUME_PDF_BLOCK_KINDS)[number];
+export const RESUME_PROJECT_LAYOUTS = ['single', 'columns'] as const;
+export type ResumeProjectLayout = (typeof RESUME_PROJECT_LAYOUTS)[number];
+
+export interface ResumeProjectLayoutLabels {
+  /** Accessible name for the layout switcher group. */
+  group: string;
+  single: string;
+  columns: string;
+}
+
+/** Chrome props shared by the continuous and paged resume viewers. */
+export interface ResumeViewerChromeProps {
+  /** When set, renders a print/PDF button above the page. */
+  printLabel?: string | undefined;
+  /** Initial projects layout; the switcher appears when labels are given. */
+  defaultProjectLayout?: ResumeProjectLayout | undefined;
+  /** When set, renders the single/columns projects layout switcher. */
+  projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
+}
 
 export interface ResumePdfViewerLabels {
   summary: string;

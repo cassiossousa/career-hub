@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
 import { ResumePdfViewer } from './ResumePdfViewer';
-import { RESUME_PDF_SPEC_LABELS } from './specFixtures';
-import { FULL_DOCUMENT, renderDocumentTwice } from './ViewerSpecFixture';
+import {
+  FULL_DOCUMENT,
+  RESUME_PDF_SPEC_LABELS,
+  renderDocumentTwice,
+} from './ViewerSpecFixture';
 
 describe('ResumePdfViewer - print CSS', () => {
   it('keeps the print chrome resets when pageSx adds its own print overrides', () => {

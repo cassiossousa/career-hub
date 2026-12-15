@@ -57,13 +57,17 @@ const projects: GithubProject[] = [
   },
 ];
 
+function renderResumeDocument() {
+  return render(
+    <TranslationProvider>
+      <ResumeDocument document={document} roles={roles} projects={projects} />
+    </TranslationProvider>,
+  );
+}
+
 describe('ResumeDocument', () => {
   it('renders resume sections, experience, projects, and languages', () => {
-    render(
-      <TranslationProvider>
-        <ResumeDocument document={document} roles={roles} projects={projects} />
-      </TranslationProvider>,
-    );
+    renderResumeDocument();
 
     expect(
       screen.getByRole('heading', { level: 2, name: 'Fixture Person' }),
@@ -90,5 +94,20 @@ describe('ResumeDocument', () => {
     ).toContain('https://github.com/example/portfolio');
     expect(screen.getByText('Portuguese - Native')).toBeInTheDocument();
     expect(screen.getByText('English - Fluent')).toBeInTheDocument();
+  });
+
+  it('renders the projects layout switcher', () => {
+    renderResumeDocument();
+
+    expect(
+      screen.getByRole('group', { name: 'Projects layout' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Single column' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Two columns' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 });

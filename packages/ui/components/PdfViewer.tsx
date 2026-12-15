@@ -17,6 +17,8 @@ import {
 export interface PdfViewerProps {
   /** When set, renders a print/PDF button above the page. */
   printLabel?: string | undefined;
+  /** Extra controls rendered next to the print button (hidden when printing). */
+  controls?: ReactNode;
   /**
    * Single-page content rendered inside the A4-styled paper, spaced like
    * the resume document sections.
@@ -40,19 +42,33 @@ export interface PdfViewerProps {
  * `@media print`, so only the document reaches the page. Domain viewers
  * (e.g. `ResumePdfViewer`) supply the content.
  */
-function PrintButton({ label }: { label: string }) {
+function ViewerControls({
+  printLabel,
+  controls,
+}: {
+  printLabel?: string | undefined;
+  controls?: ReactNode;
+}) {
+  if (!printLabel && !controls) return null;
   return (
-    <Stack direction="row" sx={{ mb: 1, justifyContent: 'flex-start' }}>
-      <Button
-        variant="outlined"
-        size="small"
-        onClick={() => {
-          window.print();
-        }}
-        data-agent-id="button"
-      >
-        {label}
-      </Button>
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{ mb: 1, justifyContent: 'flex-start', alignItems: 'center' }}
+    >
+      {printLabel ? (
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={() => {
+            window.print();
+          }}
+          data-agent-id="button"
+        >
+          {printLabel}
+        </Button>
+      ) : null}
+      {controls}
     </Stack>
   );
 }
@@ -63,7 +79,7 @@ function PagedContent({ children }: { children: ReactNode }) {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 'px',
+        gap: '24px',
         '@media print': { gap: 0 },
       }}
     >
@@ -92,7 +108,7 @@ function SinglePage({
       // would replace the whole '@media print' key).
       sx={[
         {
-          width: '%',
+          width: '100%',
           p: { xs: 2.5, sm: 4 },
         },
         resumePrintPageSx,
@@ -106,6 +122,7 @@ function SinglePage({
 
 export function PdfViewer({
   printLabel,
+  controls,
   children,
   pagedContent,
   pageSx,
@@ -113,7 +130,7 @@ export function PdfViewer({
   return (
     <>
       <GlobalStyles styles={resumePrintGlobalStyles} />
-      {printLabel ? <PrintButton label={printLabel} /> : null}
+      <ViewerControls printLabel={printLabel} controls={controls} />
       {pagedContent ? (
         <PagedContent>{pagedContent}</PagedContent>
       ) : (

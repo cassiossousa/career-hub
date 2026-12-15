@@ -1,4 +1,7 @@
-import type { ResumePdfViewerLabels } from '@career-hub/ui/components';
+import type {
+  ResumePdfViewerLabels,
+  ResumeProjectLayoutLabels,
+} from '@career-hub/ui/components';
 import { PagedResumePdfViewer } from '@career-hub/ui/components';
 import { Alert, Box, Button, Stack, TextField } from '@mui/material';
 import type { useDocumentDraft } from '../../app/useDocumentDraft';
@@ -224,16 +227,19 @@ export function TabPanel({
 export function PortfolioPreviewPanel({
   previewDocument,
   previewLabels,
+  projectLayoutLabels,
   printLabel,
 }: {
   previewDocument: ReturnType<typeof toPortfolioPdfDocument>;
   previewLabels: ResumePdfViewerLabels;
+  projectLayoutLabels: ResumeProjectLayoutLabels;
   printLabel: string;
 }) {
   return (
     <PagedResumePdfViewer
       document={previewDocument}
       labels={previewLabels}
+      projectLayoutLabels={projectLayoutLabels}
       printLabel={printLabel}
     />
   );

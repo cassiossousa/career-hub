@@ -49,6 +49,11 @@ const pt: Translation = {
     educationTitle: 'Formação',
     certificationsTitle: 'Certificações',
     languagesTitle: 'Idiomas',
+    projectLayout: {
+      group: 'Layout dos projetos',
+      single: 'Coluna única',
+      columns: 'Duas colunas',
+    },
   },
 
   footer: {

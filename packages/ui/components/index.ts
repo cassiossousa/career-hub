@@ -26,16 +26,10 @@ export type {
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
   ResumePdfViewerProps,
+  ResumeProjectLayout,
+  ResumeProjectLayoutLabels,
 } from './ResumePdfViewer';
-export {
-  PagedResumePdfViewer,
-  RESUME_PDF_BLOCK_KINDS,
-  RESUME_PDF_VIEWER_MODES,
-  RESUME_PRINT_CLASS,
-  ResumePdfViewer,
-  resumePrintGlobalStyles,
-  resumePrintPageSx,
-} from './ResumePdfViewer';
+export { PagedResumePdfViewer, ResumePdfViewer } from './ResumePdfViewer';
 export type { SkipLinkProps } from './SkipLink';
 export { SkipLink } from './SkipLink';
 export type { StatusChipColor, StatusChipProps } from './StatusChip';

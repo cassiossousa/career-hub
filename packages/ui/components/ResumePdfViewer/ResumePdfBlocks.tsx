@@ -1,7 +1,6 @@
-import { Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
-import { ResumePdfHeader } from './ResumePdfHeader';
-import { ResumePdfSection } from './ResumePdfPrimitives';
+import { ResumePdfSection, SeparatedLinkList } from './ResumePdfPrimitives';
 import {
   CertificationsSection,
   EducationSection,
@@ -11,10 +10,48 @@ import {
   SkillGroupsSection,
 } from './ResumePdfSections';
 import type {
+  ResumePdfBasics,
   ResumePdfBlockKind,
   ResumePdfDocument,
   ResumePdfViewerLabels,
+  ResumeProjectLayout,
 } from './types';
+
+const secondaryTextSx = { color: 'text.secondary' } as const;
+
+function ResumePdfHeader({ basics }: { basics: ResumePdfBasics }) {
+  const title = [basics.headline, basics.subtitle]
+    .filter((part): part is string => Boolean(part))
+    .join(' - ');
+  return (
+    <Stack
+      component="header"
+      spacing={1}
+      sx={{ alignItems: 'center', textAlign: 'center' }}
+    >
+      <Typography component="h2" variant="h5">
+        {basics.fullName}
+      </Typography>
+      {title ? (
+        <Typography component="p" variant="body2" sx={secondaryTextSx}>
+          {title}
+        </Typography>
+      ) : null}
+      {basics.location ? (
+        <Typography variant="caption" sx={secondaryTextSx}>
+          {basics.location}
+        </Typography>
+      ) : null}
+      <SeparatedLinkList
+        centered
+        items={basics.links.map((link) => ({
+          href: link.url,
+          label: link.label,
+        }))}
+      />
+    </Stack>
+  );
+}
 
 export interface ResumePdfDocumentBlock {
   key: string;
@@ -90,10 +127,16 @@ function addSummary(
   });
 }
 
+export interface ResumePdfBlockOptions {
+  /** Projects section layout; defaults to a single-column stack. */
+  projectLayout?: ResumeProjectLayout | undefined;
+}
+
 function addCareerSections(
   build: BlockBuild,
   document: ResumePdfDocument,
   labels: ResumePdfViewerLabels,
+  options: ResumePdfBlockOptions,
 ): void {
   addEntries(build, document.experience, 16, (slice, bare) => (
     <ExperienceSection title={labels.experience} entries={slice} bare={bare} />
@@ -105,6 +148,7 @@ function addCareerSections(
       repositoryLabel={labels.repository}
       demoLabel={labels.demo}
       bare={bare}
+      layout={options.projectLayout}
     />
   ));
 }
@@ -168,11 +212,12 @@ function addLanguages(
 export function buildResumePdfBlocks(
   document: ResumePdfDocument,
   labels: ResumePdfViewerLabels,
+  options: ResumePdfBlockOptions = {},
 ): ResumePdfDocumentBlocks {
   const build: BlockBuild = { blocks: [], sections: [] };
   addHeader(build, document);
   addSummary(build, document, labels);
-  addCareerSections(build, document, labels);
+  addCareerSections(build, document, labels, options);
   addSkillGroups(build, document, labels);
   addEducationSections(build, document, labels);
   addLanguages(build, document, labels);

@@ -1,5 +1,7 @@
-import { Box, GlobalStyles, Stack } from '@mui/material';
+import { Box, GlobalStyles, Paper, Stack } from '@mui/material';
 import {
+  Fragment,
+  type ReactNode,
   type RefObject,
   useEffect,
   useLayoutEffect,
@@ -7,13 +9,10 @@ import {
   useRef,
   useState,
 } from 'react';
+import { RESUME_PRINT_CLASS } from '../printPage';
 import {
-  PagedPages,
-  pagedMeasureBoxSx,
-  pagedPrintGlobalStyles,
-  pagedProbeBoxSx,
-} from './PagedPages';
-import {
+  type Chunk,
+  chunksForPage,
   measureUnits,
   type PagedLayout,
   type ResumePageUnit,
@@ -22,8 +21,69 @@ import { packPageUnits } from './pagination';
 import {
   buildResumePdfBlocks,
   type ResumePdfDocumentBlock,
+  type ResumePdfDocumentBlocks,
 } from './ResumePdfBlocks';
-import type { ResumePdfDocument, ResumePdfViewerLabels } from './types';
+import type {
+  ResumePdfDocument,
+  ResumePdfViewerLabels,
+  ResumeProjectLayout,
+} from './types';
+
+/** A4 at 96dpi: 210x297mm; 14mm padding leaves a 269mm content area. */
+const PAGE_WIDTH_SX = '210mm';
+const PAGE_MIN_HEIGHT_SX = '297mm';
+const PAGE_PADDING_SX = '14mm';
+const PAGE_CONTENT_HEIGHT_SX = '269mm';
+
+const pagedPrintGlobalStyles = {
+  '@page': { size: 'A4', margin: '0' },
+} as const;
+
+const pagedMeasureBoxSx = {
+  visibility: 'hidden',
+  height: 0,
+  overflow: 'hidden',
+  width: PAGE_WIDTH_SX,
+  maxWidth: '100%',
+  p: PAGE_PADDING_SX,
+  boxSizing: 'border-box',
+  fontFamily: 'system-ui, sans-serif',
+  fontSize: 13,
+  lineHeight: 1.5,
+} as const;
+
+const pagedProbeBoxSx = {
+  height: PAGE_CONTENT_HEIGHT_SX,
+  visibility: 'hidden',
+  position: 'absolute',
+  pointerEvents: 'none',
+} as const;
+
+function pagedPageSx(isLast: boolean) {
+  return {
+    boxSizing: 'border-box',
+    fontFamily: 'system-ui, sans-serif',
+    fontSize: 13,
+    lineHeight: 1.5,
+    width: PAGE_WIDTH_SX,
+    maxWidth: '100%',
+    minHeight: PAGE_MIN_HEIGHT_SX,
+    p: PAGE_PADDING_SX,
+    '@media print': {
+      width: PAGE_WIDTH_SX,
+      maxWidth: 'none',
+      height: PAGE_MIN_HEIGHT_SX,
+      minHeight: 0,
+      m: 0,
+      border: 0,
+      boxShadow: 'none',
+      pageBreakAfter: isLast ? 'auto' : 'always',
+      breakInside: 'avoid',
+      WebkitBoxDecorationBreak: 'clone',
+      boxDecorationBreak: 'clone',
+    },
+  } as const;
+}
 
 function MeasuringPass({
   blocks,
@@ -47,6 +107,75 @@ function MeasuringPass({
           ))}
         </Stack>
       </Box>
+    </>
+  );
+}
+
+// chunksForPage only emits section chunks with every field set; block
+// chunks carry none of them, so the optionality on Chunk is per-kind.
+type SectionChunk = Chunk & {
+  section: number;
+  start: number;
+  count: number;
+  titled: boolean;
+};
+
+function isSectionChunk(chunk: Chunk): chunk is SectionChunk {
+  return chunk.type === 'section';
+}
+
+function renderSectionChunk(
+  chunk: SectionChunk,
+  sections: ResumePdfDocumentBlocks['sections'],
+): ReactNode {
+  const section = sections[chunk.section];
+  return (
+    <Fragment key={chunk.key}>
+      {section?.renderSlice(chunk.start, chunk.count, !chunk.titled)}
+    </Fragment>
+  );
+}
+
+function renderChunk(
+  chunk: Chunk,
+  sections: ResumePdfDocumentBlocks['sections'],
+): ReactNode {
+  if (isSectionChunk(chunk)) {
+    return renderSectionChunk(chunk, sections);
+  }
+  return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
+}
+
+function PagedPages({
+  pages,
+  units,
+  sections,
+}: {
+  pages: number[][];
+  units: ResumePageUnit[];
+  sections: ResumePdfDocumentBlocks['sections'];
+}) {
+  const lastIndex = pages.length - 1;
+  return (
+    <>
+      <GlobalStyles styles={pagedPrintGlobalStyles} />
+      {pages.map((pageUnits, pageIndex) => (
+        <Paper
+          key={`page-${pageUnits[0]}-${pageUnits[pageUnits.length - 1]}`}
+          className={RESUME_PRINT_CLASS}
+          component="article"
+          variant="outlined"
+          square
+          elevation={0}
+          sx={pagedPageSx(pageIndex === lastIndex)}
+        >
+          <Stack spacing={3}>
+            {chunksForPage(pageUnits, units).map((chunk) =>
+              renderChunk(chunk, sections),
+            )}
+          </Stack>
+        </Paper>
+      ))}
     </>
   );
 }
@@ -98,13 +227,15 @@ function usePagedLayout(blocks: ResumePdfDocumentBlock[]) {
 export function PagedResume({
   document,
   labels,
+  projectLayout,
 }: {
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
+  projectLayout?: ResumeProjectLayout | undefined;
 }) {
   const { blocks, sections } = useMemo(
-    () => buildResumePdfBlocks(document, labels),
-    [document, labels],
+    () => buildResumePdfBlocks(document, labels, { projectLayout }),
+    [document, labels, projectLayout],
   );
   const { measureRef, probeRef, current } = usePagedLayout(blocks);
 

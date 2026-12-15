@@ -1,8 +1,30 @@
 import { render } from '@testing-library/react';
-import { PagedResumePdfViewer } from './PagedResumePdfViewer';
-import { ResumePdfViewer } from './ResumePdfViewer';
-import { RESUME_PDF_SPEC_LABELS } from './specFixtures';
-import type { ResumePdfDocument } from './types';
+import { PagedResumePdfViewer, ResumePdfViewer } from './ResumePdfViewer';
+import type {
+  ResumePdfDocument,
+  ResumePdfViewerLabels,
+  ResumeProjectLayoutLabels,
+} from './types';
+
+/** Shared label fixture for the ResumePdfViewer/PagedResume specs. */
+export const RESUME_PDF_SPEC_LABELS: ResumePdfViewerLabels = {
+  summary: 'Summary',
+  experience: 'Experience',
+  projects: 'Projects',
+  skillGroups: 'Skills',
+  education: 'Education',
+  certifications: 'Certifications',
+  languages: 'Languages',
+  repository: 'Repository',
+  demo: 'Demo',
+};
+
+/** Shared layout-toggle labels for the resume viewer specs. */
+export const RESUME_PROJECT_LAYOUT_SPEC_LABELS: ResumeProjectLayoutLabels = {
+  group: 'Projects layout',
+  single: 'Single column',
+  columns: 'Two columns',
+};
 
 export const SAMPLE_NAME = 'Ada Lovelace';
 

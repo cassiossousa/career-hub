@@ -16,7 +16,33 @@ describe('match api', () => {
     ]);
     for (const entry of result.current) {
       expect(entry.result?.score).toBeGreaterThanOrEqual(0);
+      expect(entry.result?.algorithm).toBe(entry.algorithm);
       expect(entry.isError).toBe(false);
+    }
+  });
+
+  it('passes applicationId through to per-algorithm requests', async () => {
+    const { result } = renderHook(
+      () => useJobMatchAllAlgorithms(1, { applicationId: 1 }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(() =>
+      result.current.every((entry) => entry.result !== undefined),
+    );
+    for (const entry of result.current) {
+      expect(entry.result?.baseline?.kind).toBe('resume');
+    }
+  });
+
+  it('reports per-algorithm errors for a missing job', async () => {
+    const { result } = renderHook(() => useJobMatchAllAlgorithms(99999), {
+      wrapper: ApiTestWrapper,
+    });
+    await waitForQuerySuccess(() =>
+      result.current.every((entry) => entry.isError),
+    );
+    for (const entry of result.current) {
+      expect(entry.result).toBeUndefined();
     }
   });
 
@@ -45,5 +71,16 @@ describe('match api', () => {
       'resume',
     );
     expect(result.current.data?.results[0]?.result.algorithm).toBe('keyword');
+  });
+
+  it('caches rank results per job id set', async () => {
+    const { result } = renderHook(
+      () => ({ one: useRankJobs([1]), two: useRankJobs([2]) }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(() => result.current.one.isSuccess);
+    await waitForQuerySuccess(() => result.current.two.isSuccess);
+    expect(result.current.one.data?.results.map((r) => r.jobId)).toEqual([1]);
+    expect(result.current.two.data?.results.map((r) => r.jobId)).toEqual([2]);
   });
 });

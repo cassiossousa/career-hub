@@ -3,7 +3,11 @@ import { HttpResponse, http } from 'msw';
 import { seedApplications } from '../../mocks/seeds/seedApplications';
 import { seedJobs } from '../../mocks/seeds/seedJobs';
 import { server } from '../../mocks/server';
-import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
+import {
+  ApiTestWrapper,
+  mockApiCaptureJson,
+  waitForQuerySuccess,
+} from '../../test/TestUtils';
 import type { Application, ApplicationListPage } from '../types/application';
 import {
   useApplications,
@@ -39,6 +43,30 @@ describe('applications api', () => {
     expect(apps.length).toBe(
       seedApplications.filter((a) => a.status === 'saved').length,
     );
+  });
+
+  it('sends every configured filter param', async () => {
+    const capture = mockApiCaptureJson('get', '/api/applications', {
+      applications: [],
+      total: 0,
+    });
+    const { result } = renderHook(
+      () =>
+        useApplications({
+          status: 'applied',
+          jobId: 3,
+          followUp: 'due',
+          tag: 'referral',
+        }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(() => result.current.isSuccess);
+
+    const query = new URL(capture.requestUrl()).searchParams;
+    expect(query.get('status')).toBe('applied');
+    expect(query.get('jobId')).toBe('3');
+    expect(query.get('followUp')).toBe('due');
+    expect(query.get('tag')).toBe('referral');
   });
 
   it('creates an application and refetches the list', async () => {
@@ -136,7 +164,7 @@ describe('useApplicationTracker job resolution', () => {
     await waitFor(() => {
       expect(result.current.companyForJob(app.jobId)).toBe(job.company);
       expect(result.current.titleForJob(app.jobId)).toBe(job.title);
-      expect(result.current.summaryForJob(app.jobId)).not.toBeNull();
+      expect(result.current.summaryForJob(app.jobId)?.title).toBe(job.title);
     });
   });
 

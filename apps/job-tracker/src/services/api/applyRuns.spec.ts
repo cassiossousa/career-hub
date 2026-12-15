@@ -4,15 +4,18 @@ import { expectApiErrorCode } from '../../test/apiError';
 import {
   ApiTestWrapper,
   expectQueryError,
+  mockApiCaptureJson,
   mockApiJson,
   waitForQuerySuccess,
 } from '../../test/TestUtils';
 import type { ApplyRun } from '../types/applyRun';
 import {
   useApplyArtifact,
+  useApplyFillPlan,
   useApplyRun,
   useApplyRuns,
   useEnqueueApplyRun,
+  useLatestApplyRun,
   useReviewApplyRun,
 } from './applyRuns';
 import { apiClient } from './client';
@@ -125,6 +128,65 @@ describe('apply runs api', () => {
     await waitForQuerySuccess(() => result.current.isSuccess);
     expect(result.current.data?.contentType).toBe('text/plain');
     expect(result.current.data?.text).toContain('Cassio');
+  });
+
+  it('sends status and application_id filter params', async () => {
+    const capture = mockApiCaptureJson('get', '/api/apply-runs', {
+      runs: [],
+      total: 0,
+    });
+    const { result } = renderHook(
+      () => useApplyRuns({ status: 'queued', applicationId: 7 }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(() => result.current.isSuccess);
+
+    const search = new URL(capture.requestUrl()).searchParams;
+    expect(search.get('status')).toBe('queued');
+    expect(search.get('application_id')).toBe('7');
+  });
+
+  it('requests a single latest run for an application', async () => {
+    const capture = mockApiCaptureJson('get', '/api/apply-runs', {
+      runs: [],
+      total: 0,
+    });
+    const { result } = renderHook(() => useLatestApplyRun(7), {
+      wrapper: ApiTestWrapper,
+    });
+    await waitForQuerySuccess(() => result.current.isSuccess);
+
+    const query = new URL(capture.requestUrl()).searchParams;
+    expect(query.get('application_id')).toBe('7');
+    expect(query.get('limit')).toBe('1');
+  });
+
+  it('caches fill plans per run id', async () => {
+    const { result } = renderHook(
+      () => ({ first: useApplyFillPlan(1), second: useApplyFillPlan(2) }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(
+      () => result.current.first.isSuccess && result.current.second.isSuccess,
+    );
+    expect(result.current.first.data?.run.id).toBe(1);
+    expect(result.current.second.data?.run.id).toBe(2);
+  });
+
+  it('caches artifacts per run and name', async () => {
+    const { result } = renderHook(
+      () => ({
+        resume: useApplyArtifact(1, 'resume.txt'),
+        letter: useApplyArtifact(1, 'cover_letter.txt'),
+      }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(
+      () => result.current.resume.isSuccess && result.current.letter.isSuccess,
+    );
+    expect(result.current.resume.data?.text).not.toBe(
+      result.current.letter.data?.text,
+    );
   });
 
   it('surfaces a 404 for a missing run', async () => {

@@ -78,6 +78,22 @@ export function mockApiJson(
   );
 }
 
+/** Mocks a JSON endpoint and exposes the last request URL for assertions. */
+export function mockApiCaptureJson(
+  method: MockMethod,
+  path: string,
+  body: Parameters<typeof HttpResponse.json>[0],
+): { requestUrl: () => string } {
+  let requestUrl = '';
+  server.use(
+    mockMethodHandlers[method](path, ({ request }) => {
+      requestUrl = request.url;
+      return HttpResponse.json(body);
+    }),
+  );
+  return { requestUrl: () => requestUrl };
+}
+
 export async function expectErrorWithRetry(message: string) {
   expect(await screen.findByText(message)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /retry/i }));

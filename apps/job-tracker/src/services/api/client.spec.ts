@@ -25,6 +25,7 @@ describe('apiClient', () => {
     if (!isApiError(error)) {
       throw new Error('expected ApiError');
     }
+    expect(error.name).toBe('ApiError');
     expect(error.code).toBe('not_found');
     expect(error.message).toBe('Job not found');
   });
@@ -66,6 +67,10 @@ describe('apiClient error handling', () => {
     const error: unknown = await captureError(apiClient.get('/api/jobs'));
     expect(isApiError(error)).toBe(false);
     expect(isUnreachableError(error)).toBe(true);
+    if (isUnreachableError(error)) {
+      expect(error.name).toBe('UnreachableError');
+      expect(error.message).toBe('Network request failed');
+    }
   });
 
   it('rejects with a plain Error on non-envelope HTTP errors', async () => {

@@ -7,6 +7,14 @@ import {
 } from './applicationStaleness';
 import type { Application } from './types/application';
 
+const NON_IN_FLIGHT_STATUSES = [
+  'saved',
+  'offer',
+  'rejected',
+  'withdrawn',
+  'no_response',
+] as const;
+
 const NOW = new Date('2025-06-15T12:00:00.000Z');
 
 function makeApp(overrides: Partial<Application> = {}): Application {
@@ -43,17 +51,18 @@ describe('isStaleApplication', () => {
     });
     expect(isStaleApplication(app, NOW)).toBe(false);
   });
+});
 
-  it.each(['saved', 'offer', 'rejected', 'withdrawn', 'no_response'] as const)(
-    'never flags %s applications',
-    (status) => {
-      const app = makeApp({
-        status,
-        statusChangedAt: daysAgoIso(365),
-      });
-      expect(isStaleApplication(app, NOW)).toBe(false);
-    },
-  );
+describe('non-in-flight statuses', () => {
+  it.each(NON_IN_FLIGHT_STATUSES)('never flags %s applications', (status) => {
+    const stale = makeApp({ status, statusChangedAt: daysAgoIso(365) });
+    const quietWindow = makeApp({
+      status,
+      statusChangedAt: daysAgoIso(QUIET_APPLICATION_THRESHOLD_DAYS),
+    });
+    expect(isStaleApplication(stale, NOW)).toBe(false);
+    expect(isQuietApplication(quietWindow, NOW)).toBe(false);
+  });
 });
 
 describe('isQuietApplication', () => {
@@ -67,6 +76,13 @@ describe('isQuietApplication', () => {
   it('does not flag applications already stale', () => {
     const app = makeApp({
       statusChangedAt: daysAgoIso(STALE_APPLICATION_THRESHOLD_DAYS),
+    });
+    expect(isQuietApplication(app, NOW)).toBe(false);
+  });
+
+  it('does not flag in-flight applications below the quiet threshold', () => {
+    const app = makeApp({
+      statusChangedAt: daysAgoIso(QUIET_APPLICATION_THRESHOLD_DAYS - 1),
     });
     expect(isQuietApplication(app, NOW)).toBe(false);
   });

@@ -3,6 +3,7 @@ import {
   hasExplicitSalaryRange,
   isJobStale,
   JOB_STALE_AFTER_DAYS,
+  matchScoreColor,
 } from './jobMeta';
 import type { Job } from './types/job';
 
@@ -51,6 +52,22 @@ describe('isJobStale', () => {
     ).toISOString();
     expect(isJobStale(makeJob({ lastSeenAt: old }))).toBe(true);
   });
+
+  it('is not stale at exactly the threshold', async () => {
+    // renderedAtMs is captured at module load, so pin Date.now() before a
+    // fresh import for an exact-boundary age.
+    jest.useFakeTimers().setSystemTime(new Date('2025-01-01T00:00:00Z'));
+    try {
+      jest.resetModules();
+      const { isJobStale: freshIsJobStale } = await import('./jobMeta');
+      const boundary = new Date(
+        Date.now() - JOB_STALE_AFTER_DAYS * 86400000,
+      ).toISOString();
+      expect(freshIsJobStale(makeJob({ lastSeenAt: boundary }))).toBe(false);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
 
 describe('formatJobSalary', () => {
@@ -85,6 +102,19 @@ describe('formatJobSalary', () => {
 
     expect(equalBounds).toBe(singleBound);
     expect(equalBounds).not.toContain('-');
+  });
+});
+
+describe('matchScoreColor', () => {
+  it.each([
+    [90, 'success'],
+    [80, 'success'],
+    [79, 'warning'],
+    [50, 'warning'],
+    [49, 'error'],
+    [0, 'error'],
+  ])('maps score %i to %s', (score, expected) => {
+    expect(matchScoreColor(score)).toBe(expected);
   });
 });
 

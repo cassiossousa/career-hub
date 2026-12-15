@@ -26,6 +26,17 @@ const buildRow = (key: string, value: string, isNew: boolean) => ({
   isNew,
 });
 
+const factRow = (
+  overrides: Partial<Parameters<typeof diffFactRows>[1][number]>,
+) => ({
+  key: 'email',
+  category: 'preferences' as const,
+  value: 'a@b.c',
+  sensitivity: 'normal' as const,
+  isNew: false,
+  ...overrides,
+});
+
 describe('normalizeFactKey / isValidFactKey', () => {
   it('trims and lowercases keys', () => {
     expect(normalizeFactKey('  Work_Auth ')).toBe('work_auth');
@@ -38,6 +49,11 @@ describe('normalizeFactKey / isValidFactKey', () => {
     expect(isValidFactKey('Has-Dash')).toBe(false);
     expect(isValidFactKey('has space')).toBe(false);
     expect(isValidFactKey('')).toBe(false);
+  });
+
+  it('enforces the key length limit at the boundary', () => {
+    expect(isValidFactKey('a'.repeat(64))).toBe(true);
+    expect(isValidFactKey('a'.repeat(65))).toBe(false);
   });
 });
 
@@ -182,5 +198,61 @@ describe('diffFactRows', () => {
     // The blank key row is ignored, but the original email is deleted since it's not in rows
     expect(changes.deletes).toEqual(['email']);
     expect(changes.upserts).toEqual([]);
+  });
+});
+
+describe('diffFactRows rowChanged fields', () => {
+  it('upserts when only category or sensitivity changes', () => {
+    const changes = diffFactRows(
+      [fact('email', 'a@b.c')],
+      [factRow({ category: 'identity', sensitivity: 'pii' })],
+    );
+    expect(changes.upserts).toEqual([
+      {
+        key: 'email',
+        fact: {
+          category: 'identity',
+          value: 'a@b.c',
+          sensitivity: 'pii',
+        },
+      },
+    ]);
+    expect(changes.deletes).toEqual([]);
+  });
+
+  it('does not upsert when only value whitespace differs', () => {
+    const changes = diffFactRows(
+      [fact('email', 'a@b.c')],
+      [factRow({ value: '  a@b.c  ' })],
+    );
+    expect(changes).toEqual({ upserts: [], deletes: [] });
+  });
+
+  it('trims whitespace from upserted values', () => {
+    const changes = diffFactRows([], [factRow({ value: '  a@b.c  ' })]);
+    expect(changes.upserts).toEqual([
+      {
+        key: 'email',
+        fact: {
+          category: 'preferences',
+          value: 'a@b.c',
+          sensitivity: 'normal',
+        },
+      },
+    ]);
+  });
+
+  it('still diffs a keyed row whose value is empty', () => {
+    const changes = diffFactRows([], [factRow({ value: '' })]);
+    expect(changes.upserts).toEqual([
+      {
+        key: 'email',
+        fact: {
+          category: 'preferences',
+          value: '',
+          sensitivity: 'normal',
+        },
+      },
+    ]);
   });
 });

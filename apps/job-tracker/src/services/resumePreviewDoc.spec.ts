@@ -1,5 +1,10 @@
 import { toResumePdfDocument } from './resumePreview';
-import { copy, FULL_NAME, makeDoc } from './resumePreviewFixture';
+import {
+  copy,
+  FULL_NAME,
+  makeDoc,
+  resumeExperience,
+} from './resumePreviewFixture';
 
 describe('toResumePdfDocument', () => {
   it('maps basics and filters out empty links', () => {
@@ -48,9 +53,7 @@ describe('toResumePdfDocument', () => {
 
   it('keeps an empty-string experience location verbatim', () => {
     const doc = makeDoc({
-      experience: [
-        { company: 'Acme', role: 'Dev', location: '', start: '2021-03' },
-      ],
+      experience: [resumeExperience({ location: '' })],
     });
 
     const result = toResumePdfDocument(doc, 'en', copy);
@@ -61,58 +64,47 @@ describe('toResumePdfDocument', () => {
   it('filters experience entries whose fields and bullets are all blank', () => {
     const doc = makeDoc({
       experience: [
-        {
+        resumeExperience({
           company: '   ',
           role: '',
+          location: '',
           start: '',
           end: null,
           bullets: [{ text: '   ' }],
-        },
-        { company: 'Acme', role: 'Dev', start: '2021-03' },
-      ],
-    });
-
-    const result = toResumePdfDocument(doc, 'en', copy);
-
-    expect(result.experience).toHaveLength(1);
-    expect(result.experience?.[0]?.company).toBe('Acme');
-  });
-
-  it('filters a fully blank experience entry with no bullets array', () => {
-    const doc = makeDoc({
-      experience: [
-        {
+        }),
+        resumeExperience({
           company: '',
           role: ' ',
+          location: '',
           start: '',
           end: null,
-          bullets: undefined,
-        },
+        }),
+        resumeExperience({}),
       ],
     });
 
-    const result = toResumePdfDocument(doc, 'en', copy);
+    const filtered = toResumePdfDocument(doc, 'en', copy);
 
-    expect(result.experience).toEqual([]);
+    expect(filtered.experience?.map((entry) => entry.company)).toEqual([
+      'Acme',
+    ]);
   });
 
   it('keeps an experience entry when any bullet has real text', () => {
     const doc = makeDoc({
       experience: [
-        {
-          company: 'Acme',
-          role: 'Dev',
-          start: '2021-03',
+        resumeExperience({
           end: null,
           bullets: [{ text: '   ' }, { text: 'Shipped it' }],
-        },
+        }),
       ],
     });
 
-    const result = toResumePdfDocument(doc, 'en', copy);
+    const result = toResumePdfDocument(doc, 'pt-BR', copy);
 
-    expect(result.experience).toHaveLength(1);
-    expect(result.experience?.[0]?.bullets).toEqual(['Shipped it']);
+    expect(result.experience?.map((entry) => entry.bullets)).toEqual([
+      ['Shipped it'],
+    ]);
   });
 
   it('formats experience periods and uses the present label', () => {

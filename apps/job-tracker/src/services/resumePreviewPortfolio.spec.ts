@@ -3,6 +3,16 @@ import { toPortfolioPdfDocument } from './resumePreview';
 import { copy, FULL_NAME } from './resumePreviewFixture';
 import type { PortfolioContent } from './types/portfolio';
 
+function portfolioBasics(): PortfolioContent['basics'] {
+  return {
+    fullName: FULL_NAME,
+    headline: 'Engineer',
+    subtitle: '',
+    location: 'Remote',
+    links: [],
+  };
+}
+
 describe('toPortfolioPdfDocument', () => {
   const PORTFOLIO_CONTENT: PortfolioContent = {
     basics: {
@@ -37,13 +47,7 @@ describe('toPortfolioPdfDocument', () => {
 
   it('resolves portfolio language labels per locale', () => {
     const content: PortfolioContent = {
-      basics: {
-        fullName: FULL_NAME,
-        headline: 'Engineer',
-        subtitle: '',
-        location: 'Remote',
-        links: [],
-      },
+      basics: portfolioBasics(),
       languages: [
         {
           language: 'portuguese',
@@ -71,13 +75,7 @@ describe('toPortfolioPdfDocument', () => {
 
   it('humanizes enum language fields when labels are blank', () => {
     const content: PortfolioContent = {
-      basics: {
-        fullName: FULL_NAME,
-        headline: 'Engineer',
-        subtitle: '',
-        location: 'Remote',
-        links: [],
-      },
+      basics: portfolioBasics(),
       languages: [
         {
           language: 'portuguese',
@@ -96,27 +94,19 @@ describe('toPortfolioPdfDocument', () => {
 
   it('ignores labels for locales outside the requested fallback chain', () => {
     const content: PortfolioContent = {
-      basics: {
-        fullName: FULL_NAME,
-        headline: 'Engineer',
-        subtitle: '',
-        location: 'Remote',
-        links: [],
-      },
+      basics: portfolioBasics(),
       languages: [
         {
-          language: 'portuguese',
-          proficiency: 'native',
-          labels: { 'pt-BR': { name: 'Português', proficiency: 'Nativo' } },
+          language: 'spanish',
+          proficiency: 'b2',
+          labels: { 'pt-BR': { name: 'Espanhol', proficiency: 'B2' } },
         },
       ],
     };
 
     const result = toPortfolioPdfDocument(content, 'fr', copy);
 
-    expect(result.languages).toEqual([
-      { name: 'Portuguese', proficiency: 'Native' },
-    ]);
+    expect(result.languages).toEqual([{ name: 'Spanish', proficiency: 'B2' }]);
   });
 
   it('returns a pure schema object and is deterministic', () => {

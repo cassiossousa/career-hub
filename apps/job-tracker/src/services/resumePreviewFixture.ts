@@ -45,6 +45,16 @@ export function periodAt(
 
 export type EduEntry = NonNullable<ResumePdfDocument['education']>[number];
 
+export type ResumeExperience = NonNullable<
+  ResumeDocument['experience']
+>[number];
+
+export function resumeExperience(
+  overrides: Partial<ResumeExperience> = {},
+): ResumeExperience {
+  return { company: 'Acme', role: 'Dev', start: '2021-03', ...overrides };
+}
+
 export function highlightsAt(
   projects: { highlights?: string[] }[] | undefined,
   index: number,

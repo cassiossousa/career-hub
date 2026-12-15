@@ -5,19 +5,31 @@ import { PdfViewer } from './PdfViewer';
 const BODY_TEXT = 'Document body';
 const PAGE_SELECTOR = '.resume-print-page';
 
+function renderBodyViewer() {
+  render(
+    <PdfViewer>
+      <p>{BODY_TEXT}</p>
+    </PdfViewer>,
+  );
+  return document.querySelector(PAGE_SELECTOR);
+}
+
+function renderPagedViewer() {
+  render(
+    <PdfViewer pagedContent={<div data-testid="paged">Paged body</div>}>
+      <p>Ignored</p>
+    </PdfViewer>,
+  );
+}
+
 describe('PdfViewer', () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
   it('renders children inside a print page', () => {
-    render(
-      <PdfViewer>
-        <p>{BODY_TEXT}</p>
-      </PdfViewer>,
-    );
+    const page = renderBodyViewer();
 
-    const page = document.querySelector(PAGE_SELECTOR);
     expect(page).toBeInTheDocument();
     expect(page?.textContent).toContain(BODY_TEXT);
   });
@@ -84,11 +96,7 @@ describe('PdfViewer', () => {
   });
 
   it('stacks paged content in a column with screen gaps', () => {
-    render(
-      <PdfViewer pagedContent={<div data-testid="paged">Paged body</div>}>
-        <p>Ignored</p>
-      </PdfViewer>,
-    );
+    renderPagedViewer();
 
     const wrapper = screen.getByTestId('paged').parentElement;
     const style = getComputedStyle(wrapper as Element);
@@ -98,13 +106,8 @@ describe('PdfViewer', () => {
   });
 
   it('sizes the single page to full width', () => {
-    render(
-      <PdfViewer>
-        <p>{BODY_TEXT}</p>
-      </PdfViewer>,
-    );
+    const page = renderBodyViewer();
 
-    const page = document.querySelector(PAGE_SELECTOR);
     expect(getComputedStyle(page as Element).width).toBe('100%');
   });
 
@@ -122,11 +125,7 @@ describe('PdfViewer', () => {
   });
 
   it('replaces the single page with paged content when provided', () => {
-    render(
-      <PdfViewer pagedContent={<div data-testid="paged">Paged body</div>}>
-        <p>Ignored</p>
-      </PdfViewer>,
-    );
+    renderPagedViewer();
 
     expect(screen.getByTestId('paged')).toHaveTextContent('Paged body');
     expect(screen.queryByText('Ignored')).not.toBeInTheDocument();

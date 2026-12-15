@@ -1,5 +1,13 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
+import { mockDb, resetMockData } from '../../mocks/mockState';
+import {
+  ApiTestWrapper,
+  fetchProbeCount,
+  mockApiCaptureJson,
+  mockFetchProbe,
+  useFetchProbe,
+  waitForQuerySuccess,
+} from '../../test/TestUtils';
 import { isApiError } from './client';
 import {
   useApplicationContacts,
@@ -116,5 +124,54 @@ describe('contacts api', () => {
     });
     const error = result.current.error;
     expect(isApiError(error) && error.code).toBe('conflict');
+  });
+});
+
+describe('contacts api invalidation', () => {
+  beforeEach(() => {
+    resetMockData();
+    mockFetchProbe();
+  });
+
+  it('creating a contact refreshes only the directory query', async () => {
+    const { result } = renderHook(
+      () => ({
+        directory: useContacts(),
+        create: useCreateContact(),
+        probe: useFetchProbe(),
+      }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(
+      () =>
+        result.current.directory.isSuccess && result.current.probe.isSuccess,
+    );
+    const seeded = result.current.directory.data?.total ?? 0;
+
+    result.current.create.mutate({ name: 'Spec Recruiter' });
+    await waitForQuerySuccess(() => result.current.create.isSuccess);
+    await waitForQuerySuccess(
+      () => (result.current.directory.data?.total ?? 0) === seeded + 1,
+    );
+    expect(fetchProbeCount()).toBe(1);
+  });
+
+  it('omits the query string when primary is not set', async () => {
+    const contact = mockDb.contacts[1];
+    if (contact === undefined) {
+      throw new Error('expected a seeded contact');
+    }
+    const capture = mockApiCaptureJson(
+      'post',
+      '/api/applications/3/contacts/2',
+      { applicationId: 3, contact, isPrimary: false },
+    );
+    const { result } = renderHook(() => useAttachContact(3), {
+      wrapper: ApiTestWrapper,
+    });
+
+    result.current.mutate({ contactId: 2 });
+    await waitForQuerySuccess(() => result.current.isSuccess);
+    expect(capture.requestUrl()).not.toContain('?');
   });
 });

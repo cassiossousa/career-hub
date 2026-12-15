@@ -5,6 +5,8 @@ import type { ReactElement, ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { TranslationProvider } from '../i18n/Provider';
 import { server } from '../mocks/server';
+import type { ResponseParser } from '../services/api/apiFetch';
+import { getJson, useApiQuery } from '../services/api/apiFetch';
 
 export function createTestQueryClient() {
   return new QueryClient({
@@ -92,6 +94,31 @@ export function mockApiCaptureJson(
     }),
   );
   return { requestUrl: () => requestUrl };
+}
+
+const probeParser: ResponseParser<unknown> = { parse: (data) => data };
+let fetchProbeHits = 0;
+
+/** Counts requests to the probe endpoint; resets on each install. */
+export function mockFetchProbe() {
+  fetchProbeHits = 0;
+  server.use(
+    http.get('/api/fetch-probe', () => {
+      fetchProbeHits += 1;
+      return HttpResponse.json({ ok: true });
+    }),
+  );
+}
+
+export function fetchProbeCount(): number {
+  return fetchProbeHits;
+}
+
+/** Unrelated query used to detect over-broad cache invalidation. */
+export function useFetchProbe() {
+  return useApiQuery(['fetch-probe'], () =>
+    getJson('/api/fetch-probe', probeParser),
+  );
 }
 
 export async function expectErrorWithRetry(message: string) {

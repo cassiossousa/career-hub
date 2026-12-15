@@ -91,6 +91,21 @@ describe('salaryBenchmark api', () => {
     expect(bareUrl).not.toContain('period=');
   });
 
+  it('caches each benchmark under its own key', async () => {
+    const { result } = renderHook(
+      () => ({
+        annual: useSalaryBenchmarkJob(1, { period: 'annual' }),
+        bare: useSalaryBenchmarkJob(2),
+      }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(
+      () => result.current.annual.isSuccess && result.current.bare.isSuccess,
+    );
+    expect(result.current.annual.data?.jobId).toBe(1);
+    expect(result.current.bare.data?.jobId).toBe(2);
+  });
+
   it('hits the applications endpoint for application benchmarks', async () => {
     const requestedUrls: string[] = [];
     server.use(

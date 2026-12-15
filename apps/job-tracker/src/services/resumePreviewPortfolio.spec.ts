@@ -80,7 +80,7 @@ describe('toPortfolioPdfDocument', () => {
       },
       languages: [
         {
-          language: 'pt_br',
+          language: 'portuguese',
           proficiency: 'native_speaker',
           labels: { en: { name: '', proficiency: '' } },
         },
@@ -90,7 +90,7 @@ describe('toPortfolioPdfDocument', () => {
     const result = toPortfolioPdfDocument(content, 'en', copy);
 
     expect(result.languages).toEqual([
-      { name: 'Pt br', proficiency: 'Native speaker' },
+      { name: 'Portuguese', proficiency: 'Native speaker' },
     ]);
   });
 

@@ -64,7 +64,7 @@ describe('toResumePdfDocument', () => {
         {
           company: '   ',
           role: '',
-          start: null,
+          start: '',
           end: null,
           bullets: [{ text: '   ' }],
         },
@@ -81,7 +81,13 @@ describe('toResumePdfDocument', () => {
   it('filters a fully blank experience entry with no bullets array', () => {
     const doc = makeDoc({
       experience: [
-        { company: '', role: ' ', start: null, end: null, bullets: undefined },
+        {
+          company: '',
+          role: ' ',
+          start: '',
+          end: null,
+          bullets: undefined,
+        },
       ],
     });
 

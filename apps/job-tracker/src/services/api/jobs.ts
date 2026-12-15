@@ -170,16 +170,6 @@ export function useJobSummariesFor(
   }, [summaries, queries, missing]);
 }
 
-function jobMatchesSearch(
-  job: Pick<Job, 'title' | 'company' | 'location'>,
-  query: string,
-): boolean {
-  if (query === '') return true;
-  return [job.title, job.company, job.location].some((field) =>
-    field.toLowerCase().includes(query),
-  );
-}
-
 /** Client-side title/company/location search over a fetched job page. */
 export function useVisibleJobs(
   jobs: JobListPage['jobs'] | undefined,
@@ -187,7 +177,14 @@ export function useVisibleJobs(
 ): Job[] | undefined {
   const query = search?.trim().toLowerCase() ?? '';
   return useMemo(
-    () => jobs?.filter((job) => jobMatchesSearch(job, query)),
+    () =>
+      jobs?.filter((job) =>
+        query === ''
+          ? true
+          : [job.title, job.company, job.location].some((field) =>
+              field.toLowerCase().includes(query),
+            ),
+      ),
     [jobs, query],
   );
 }

@@ -41,11 +41,6 @@ function useCoverLetterDrafts(seed: ReturnType<typeof seedCoverLetterDraft>) {
   };
 }
 
-function trimmedSubject(subjectDraft: string): string | null {
-  const trimmed = subjectDraft.trim();
-  return trimmed === '' ? null : trimmed;
-}
-
 function createCoverLetterSave(
   drafts: ReturnType<typeof useCoverLetterDrafts>,
   upsertMutation: ReturnType<typeof useUpsertCoverLetter>,
@@ -56,9 +51,10 @@ function createCoverLetterSave(
       return;
     }
     drafts.setBodyError(false);
+    const subject = drafts.subjectDraft.trim();
     upsertMutation.mutate({
       locale: drafts.localeDraft,
-      subject: trimmedSubject(drafts.subjectDraft),
+      subject: subject === '' ? null : subject,
       bodyText: drafts.bodyDraft,
     });
   };

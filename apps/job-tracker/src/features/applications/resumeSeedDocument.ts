@@ -14,21 +14,6 @@ function orEmpty<T>(value: T[] | null | undefined): T[] {
   return value ?? [];
 }
 
-function resumeToDocument(resume: Resume): ResumeDocument {
-  return {
-    locale: resume.locale,
-    summary: resume.summary,
-    basics: resume.basics,
-    experience: orEmpty(resume.experience),
-    education: orEmpty(resume.education),
-    certifications: orEmpty(resume.certifications),
-    languages: orEmpty(resume.languages),
-    projects: orEmpty(resume.projects),
-    skillGroups: orEmpty(resume.skillGroups),
-    schemaVersion: resume.schemaVersion,
-  };
-}
-
 function portfolioBasics(content: PortfolioContent | undefined) {
   return content?.basics ?? { fullName: '', links: [] };
 }
@@ -41,15 +26,6 @@ function portfolioSummary(
     return content.summary;
   }
   return basics.headline ?? '';
-}
-
-function seededLanguages(
-  content: PortfolioContent | undefined,
-  locale: string,
-) {
-  return orEmpty(content?.languages).map((entry) =>
-    toPortfolioLanguage(entry, locale),
-  );
 }
 
 function seedDocumentFromPortfolio(
@@ -67,7 +43,9 @@ function seedDocumentFromPortfolio(
     projects: orEmpty(content?.projects),
     education: [],
     certifications: [],
-    languages: seededLanguages(content, locale),
+    languages: orEmpty(content?.languages).map((entry) =>
+      toPortfolioLanguage(entry, locale),
+    ),
   };
 }
 
@@ -78,6 +56,19 @@ export function initialResumeDocument(
   locale: Locale,
 ): ResumeDocument {
   if (draftDocument !== null) return draftDocument;
-  if (resume !== null) return resumeToDocument(resume);
+  if (resume !== null) {
+    return {
+      locale: resume.locale,
+      summary: resume.summary,
+      basics: resume.basics,
+      experience: orEmpty(resume.experience),
+      education: orEmpty(resume.education),
+      certifications: orEmpty(resume.certifications),
+      languages: orEmpty(resume.languages),
+      projects: orEmpty(resume.projects),
+      skillGroups: orEmpty(resume.skillGroups),
+      schemaVersion: resume.schemaVersion,
+    };
+  }
   return seedDocumentFromPortfolio(documents, locale);
 }

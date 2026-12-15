@@ -49,23 +49,17 @@ function compensationFields(
   return data;
 }
 
-function timingFields(
-  draft: OfferDraft,
-): Pick<OfferCreate, 'decidedAt' | 'notes'> {
-  const data: Pick<OfferCreate, 'decidedAt' | 'notes'> = {};
+export function buildOfferCreate(draft: OfferDraft): OfferCreate {
+  const timing: Pick<OfferCreate, 'decidedAt' | 'notes'> = {};
   if (draft.decidedAt !== '') {
-    data.decidedAt = new Date(draft.decidedAt).toISOString();
+    timing.decidedAt = new Date(draft.decidedAt).toISOString();
   }
   const notes = draft.notes.trim();
-  if (notes !== '') data.notes = notes;
-  return data;
-}
-
-export function buildOfferCreate(draft: OfferDraft): OfferCreate {
+  if (notes !== '') timing.notes = notes;
   return {
     currency: draft.currency.trim().toUpperCase(),
     status: draft.status,
     ...compensationFields(draft),
-    ...timingFields(draft),
+    ...timing,
   };
 }

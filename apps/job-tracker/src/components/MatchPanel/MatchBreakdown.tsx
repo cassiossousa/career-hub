@@ -13,27 +13,14 @@ import type { Locale } from '../../types/locale';
 const MAX_TERMS = 12;
 const MAX_REQUIREMENTS = 20;
 
-function tierFor(score: number, matched: boolean): RequirementClassification {
-  if (!matched) return 'unproven';
-  if (score >= 80) return 'proven';
-  if (score >= 50) return 'equivalent';
-  return 'partial';
-}
-
-function localeName(
-  locale: string | null,
-  locales: Record<Locale, string>,
-): string | null {
-  if (locale === null) return null;
-  return locale in locales ? locales[locale as Locale] : locale;
-}
-
 function ScoreHeader({ result }: { result: MatchResult }) {
   const { messages } = useTranslation();
-  const baselineLocale = localeName(
-    result.baseline.locale,
-    messages.common.locales,
-  );
+  const baselineLocale =
+    result.baseline.locale === null
+      ? null
+      : result.baseline.locale in messages.common.locales
+        ? messages.common.locales[result.baseline.locale as Locale]
+        : result.baseline.locale;
   return (
     <Box>
       <Typography variant="subtitle2" gutterBottom>
@@ -119,6 +106,13 @@ function TermChipGroup({
       </Stack>
     </Box>
   );
+}
+
+function tierFor(score: number, matched: boolean): RequirementClassification {
+  if (!matched) return 'unproven';
+  if (score >= 80) return 'proven';
+  if (score >= 50) return 'equivalent';
+  return 'partial';
 }
 
 function tierChipColor(tier: RequirementClassification) {

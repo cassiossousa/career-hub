@@ -56,13 +56,17 @@ interface ReviewAlert {
   text: string;
 }
 
-function reviewAlertEntries(
-  run: ApplyRun,
-  review: ReturnType<typeof useApplyRunReview>['reviewMutation'],
-  redraft: ReturnType<typeof useApplyRunReview>['redraftMutation'],
-  messages: ReturnType<typeof useTranslation>['messages'],
-): ReviewAlert[] {
-  return [
+function ReviewAlerts({
+  run,
+  review,
+  redraft,
+}: {
+  run: ApplyRun;
+  review: ReturnType<typeof useApplyRunReview>['reviewMutation'];
+  redraft: ReturnType<typeof useApplyRunReview>['redraftMutation'];
+}) {
+  const { messages } = useTranslation();
+  const alerts: ReviewAlert[] = [
     {
       id: 'run-error',
       show: run.error !== null,
@@ -88,19 +92,7 @@ function reviewAlertEntries(
       text: messages.apply.review.genericNotice,
     },
   ];
-}
-
-function ReviewAlerts({
-  run,
-  review,
-  redraft,
-}: {
-  run: ApplyRun;
-  review: ReturnType<typeof useApplyRunReview>['reviewMutation'];
-  redraft: ReturnType<typeof useApplyRunReview>['redraftMutation'];
-}) {
-  const { messages } = useTranslation();
-  return reviewAlertEntries(run, review, redraft, messages)
+  return alerts
     .filter((alert) => alert.show)
     .map((alert) => (
       <Alert key={alert.id} severity={alert.severity}>

@@ -11,23 +11,10 @@ import {
   type InterviewOutcome,
 } from '../../services/types/interview';
 import { FieldRow, MutationFormActions } from './HubUi';
-import type { InterviewCreateInput } from './interviewFormDraft';
 import { NotesTextField } from './NotesTextField';
 
 type CreateInterviewMutation = ReturnType<typeof useCreateInterview>;
 
-function interviewCreatePayload(input: InterviewCreateInput): InterviewCreate {
-  const data: InterviewCreate = {
-    scheduledAt: new Date(input.scheduledAt).toISOString(),
-    mode: input.mode,
-    outcome: input.outcome,
-  };
-  if (input.durationMs !== null) data.durationMinutes = input.durationMs;
-  if (input.roundLabel.trim() !== '') data.roundLabel = input.roundLabel.trim();
-  if (input.location.trim() !== '') data.location = input.location.trim();
-  if (input.notes.trim() !== '') data.notes = input.notes.trim();
-  return data;
-}
 type InterviewsMessages = ReturnType<
   typeof useTranslation
 >['messages']['applicationHub']['interviews'];
@@ -98,18 +85,19 @@ function useInterviewForm(
 
   const submit = () => {
     if (!valid) return;
-    createMutation.mutate(
-      interviewCreatePayload({
-        scheduledAt: fields.scheduledAt,
-        mode: fields.mode,
-        outcome: fields.outcome,
-        durationMs,
-        roundLabel: fields.roundLabel,
-        location: fields.location,
-        notes: fields.notes,
-      }),
-      { onSuccess: onDone },
-    );
+    const data: InterviewCreate = {
+      scheduledAt: new Date(fields.scheduledAt).toISOString(),
+      mode: fields.mode,
+      outcome: fields.outcome,
+    };
+    if (durationMs !== null) data.durationMinutes = durationMs;
+    const roundLabel = fields.roundLabel.trim();
+    if (roundLabel !== '') data.roundLabel = roundLabel;
+    const location = fields.location.trim();
+    if (location !== '') data.location = location;
+    const notes = fields.notes.trim();
+    if (notes !== '') data.notes = notes;
+    createMutation.mutate(data, { onSuccess: onDone });
   };
 
   return { ...fields, valid, submit };

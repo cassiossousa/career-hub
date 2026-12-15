@@ -46,7 +46,7 @@
     },
     "apps/almost-apply": {
       "entry": [
-        "entrypoints/**/*.{ts,tsx}",
+        "entrypoints/**/*.{ts,tsx}!",
         "e2e/**/*.ts",
         "live-*.mjs",
         "scripts/*.mjs",

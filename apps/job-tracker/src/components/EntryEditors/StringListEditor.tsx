@@ -208,16 +208,13 @@ function StringListAddControls({
   );
 }
 
-export function StringListEditor({
-  label,
-  items,
-  onChange,
-  suggestions,
-  restrictToSuggestions,
-  'data-agent-id': agentId,
-}: StringListEditorProps) {
+function useStringListCommit(
+  items: string[] | undefined,
+  onChange: (items: string[]) => void,
+  suggestions: readonly string[] | undefined,
+  restrictToSuggestions: boolean | undefined,
+) {
   const [draft, setDraft] = useState('');
-
   const commit = (source: string) => {
     const parsed = canonicalizeListItems(source, suggestions);
     const allowed = filterToSuggestions(
@@ -226,11 +223,26 @@ export function StringListEditor({
       restrictToSuggestions,
     );
     if (allowed.length === 0) return;
-    const merged = [...(items ?? []), ...allowed];
-    onChange([...new Set(merged)]);
+    onChange([...new Set([...(items ?? []), ...allowed])]);
     setDraft('');
   };
+  return { draft, setDraft, commit };
+}
 
+export function StringListEditor({
+  label,
+  items,
+  onChange,
+  suggestions,
+  restrictToSuggestions,
+  'data-agent-id': agentId,
+}: StringListEditorProps) {
+  const { draft, setDraft, commit } = useStringListCommit(
+    items,
+    onChange,
+    suggestions,
+    restrictToSuggestions,
+  );
   const existingKeys = new Set((items ?? []).map(skillNameKey));
   const options =
     suggestions?.filter((name) => !existingKeys.has(skillNameKey(name))) ?? [];

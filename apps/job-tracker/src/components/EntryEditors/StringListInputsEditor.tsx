@@ -102,25 +102,26 @@ function StringListRows({
   );
 }
 
+function moveListItem<T>(list: T[], from: number, to: number): T[] | null {
+  const item = list[from];
+  if (item === undefined || from === to) return null;
+  const next = [...list];
+  next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
 function useStringListReorder(
   list: string[],
   onChange: (items: string[]) => void,
   reorderLabel: string,
   disabled: boolean | undefined,
 ) {
-  return useReorderControls(
-    list.length,
-    (from, to) => {
-      const item = list[from];
-      if (item === undefined || from === to) return;
-      const next = [...list];
-      next.splice(from, 1);
-      next.splice(to, 0, item);
-      onChange(next);
-    },
-    reorderLabel,
-    disabled,
-  );
+  const moveItem = (from: number, to: number) => {
+    const next = moveListItem(list, from, to);
+    if (next !== null) onChange(next);
+  };
+  return useReorderControls(list.length, moveItem, reorderLabel, disabled);
 }
 
 export function StringListInputsEditor({

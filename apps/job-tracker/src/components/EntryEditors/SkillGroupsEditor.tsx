@@ -101,10 +101,7 @@ export function SkillGroupsEditor({
   return (
     <EntryList<SkillGroup>
       items={value}
-      createItem={() => ({
-        category: groupOptions[0] ?? '',
-        items: [],
-      })}
+      createItem={() => ({ category: groupOptions[0] ?? '', items: [] })}
       onChange={onChange}
       addLabel={t.add}
       disabled={disabled}

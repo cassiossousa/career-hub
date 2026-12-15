@@ -49,10 +49,6 @@ function normalizeLink(value: unknown): SiteLink | null {
   };
 }
 
-function normalizeBasicsLinks(value: unknown): SiteLink[] {
-  return normalizeList(value, normalizeLink);
-}
-
 function normalizeBasics(value: unknown): SiteDocument['basics'] | null {
   if (!isRecord(value) || typeof value.fullName !== 'string') return null;
   return {
@@ -60,7 +56,7 @@ function normalizeBasics(value: unknown): SiteDocument['basics'] | null {
     headline: optionalString(value.headline),
     subtitle: optionalString(value.subtitle),
     location: optionalString(value.location),
-    links: normalizeBasicsLinks(value.links),
+    links: normalizeList(value.links, normalizeLink),
   };
 }
 

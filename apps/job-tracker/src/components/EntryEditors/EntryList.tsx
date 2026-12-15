@@ -54,14 +54,6 @@ function updateEntryManyAt<T extends object>(
   );
 }
 
-function removeEntryAt<T extends object>(
-  list: T[],
-  onChange: (items: T[]) => void,
-  index: number,
-) {
-  onChange(list.filter((_, i) => i !== index));
-}
-
 interface EntryListItemProps<T extends object> {
   item: T;
   index: number;
@@ -135,7 +127,7 @@ export function EntryList<T extends object>({
             updateEntryManyAt(list, onChange, index, patch);
           }}
           onRemove={() => {
-            removeEntryAt(list, onChange, index);
+            onChange(list.filter((_, i) => i !== index));
           }}
         />
       ))}

@@ -30,10 +30,6 @@ const STATUS_COLORS: Record<
   failed: 'error',
 };
 
-function formatTimestamp(iso: string, locale: string): string {
-  return new Date(iso).toLocaleString(locale);
-}
-
 interface SourceCountsProps {
   selectedSource: JobSource | null;
   onSourceChange: (source: JobSource | null) => void;
@@ -137,7 +133,7 @@ function RunRow({
 }) {
   return (
     <TableRow>
-      <TableCell>{formatTimestamp(run.startedAt, locale)}</TableCell>
+      <TableCell>{new Date(run.startedAt).toLocaleString(locale)}</TableCell>
       <TableCell>{sourceLabel}</TableCell>
       <TableCell>
         <StatusChip color={STATUS_COLORS[run.status]} label={statusLabel} />

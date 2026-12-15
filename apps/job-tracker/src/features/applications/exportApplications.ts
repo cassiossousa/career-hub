@@ -3,11 +3,6 @@ import type {
   ApplicationStatus,
 } from '../../services/types/application';
 
-function csvCell(value: string | number | null): string {
-  const text = value === null ? '' : String(value);
-  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
-
 function downloadFile(filename: string, content: string, mime: string): void {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
@@ -43,7 +38,10 @@ export function exportApplicationsCsv(
       app.createdAt,
       app.notes,
     ]
-      .map(csvCell)
+      .map((value) => {
+        const text = value === null ? '' : String(value);
+        return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+      })
       .join(','),
   );
   downloadFile(

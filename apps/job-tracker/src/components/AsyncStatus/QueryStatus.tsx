@@ -2,22 +2,7 @@ import { ErrorState, errorMessage } from '@career-hub/ui/components';
 import type { ReactNode } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import { isApiError, isUnreachableError } from '../../services/api/client';
-import type { Translation } from '../../types/i18n';
 import { LoadingState } from './AsyncStatus';
-
-function describeQueryError(
-  error: unknown,
-  messages: Translation,
-): { message: string; detail?: string } {
-  const detail = errorMessage(error);
-  if (isApiError(error) && error.code.toLowerCase() === 'unauthorized') {
-    return { message: messages.common.errors.unauthorized, detail };
-  }
-  if (isUnreachableError(error)) {
-    return { message: messages.common.errors.unreachable, detail };
-  }
-  return { message: detail };
-}
 
 interface QueryErrorAlertProps {
   error: unknown;
@@ -31,7 +16,13 @@ export function QueryErrorAlert({
   onRetry,
 }: QueryErrorAlertProps) {
   const { messages } = useTranslation();
-  const { message, detail } = describeQueryError(error, messages);
+  const detail = errorMessage(error);
+  let message = detail;
+  if (isApiError(error) && error.code.toLowerCase() === 'unauthorized') {
+    message = messages.common.errors.unauthorized;
+  } else if (isUnreachableError(error)) {
+    message = messages.common.errors.unreachable;
+  }
 
   return (
     <ErrorState

@@ -22,17 +22,16 @@ function useBasicsLinkOps(
   const removeLink = (index: number) => {
     onLinksChange(links.filter((_, i) => i !== index));
   };
-  const moveLink = (from: number, to: number) => {
-    const item = links[from];
-    if (item === undefined || from === to) return;
-    const next = [...links];
-    next.splice(from, 1);
-    next.splice(to, 0, item);
-    onLinksChange(next);
-  };
   const reorder = useReorderControls(
     links.length,
-    moveLink,
+    (from, to) => {
+      const item = links[from];
+      if (item === undefined || from === to) return;
+      const next = [...links];
+      next.splice(from, 1);
+      next.splice(to, 0, item);
+      onLinksChange(next);
+    },
     reorderLabel,
     disabled,
   );

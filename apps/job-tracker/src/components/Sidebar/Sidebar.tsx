@@ -189,11 +189,6 @@ export function Sidebar({
   const { openManualJobForm } = useUIStore();
   const nav = messages.navigation;
 
-  const toggleMockData = () => {
-    setMockApiEnabled(!mockEnabled);
-    window.location.reload();
-  };
-
   return (
     <Box
       component="nav"
@@ -209,7 +204,10 @@ export function Sidebar({
             onClose();
           }}
           mockEnabled={mockEnabled}
-          onToggleMock={toggleMockData}
+          onToggleMock={() => {
+            setMockApiEnabled(!mockEnabled);
+            window.location.reload();
+          }}
           mockLabel={nav.mockData}
           mockOnText={nav.mockDataOn}
           mockOffText={nav.mockDataOff}

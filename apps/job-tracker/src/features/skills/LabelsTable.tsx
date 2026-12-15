@@ -17,15 +17,6 @@ import { LOCALES, type Locale } from '../../types/locale';
 
 const LABEL_MAX_LENGTH = 100;
 
-const fallbackLabel = (
-  entry: LabelEntry,
-  locale: Locale,
-  groupLabels: readonly SkillGroupLabels[],
-) => {
-  if (entry.kind === 'skill') return entry.name;
-  return skillGroupDisplayName(entry.group, groupLabels, locale);
-};
-
 interface LabelTableRowProps {
   row: LabelEntry;
   groupLabels: readonly SkillGroupLabels[];
@@ -59,7 +50,11 @@ function LabelLocaleCell({
         size="small"
         fullWidth
         value={row.labels[loc] ?? ''}
-        placeholder={fallbackLabel(row, loc, groupLabels)}
+        placeholder={
+          row.kind === 'skill'
+            ? row.name
+            : skillGroupDisplayName(row.group, groupLabels, loc)
+        }
         disabled={disabled}
         slotProps={{
           htmlInput: {

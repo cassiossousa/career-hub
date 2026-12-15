@@ -87,15 +87,6 @@ function boundFieldValue<T>(entry: T, field: keyof T & string): ListScalar {
     : undefined;
 }
 
-function boundFieldParsed<T extends object>(
-  spec: BoundFieldSpec<T>,
-  v: string,
-): ListScalar {
-  if (spec.num) return v === '' ? null : Number(v);
-  if (spec.nul) return emptyToNull(v);
-  return v;
-}
-
 interface BoundFieldProps<T extends object> {
   spec: BoundFieldSpec<T>;
   entry: T;
@@ -123,7 +114,16 @@ function BoundField<T extends object>({
       fullWidth={spec.fw}
       sx={spec.sx}
       onValue={(v) => {
-        update(spec.f, boundFieldParsed(spec, v));
+        update(
+          spec.f,
+          spec.num
+            ? v === ''
+              ? null
+              : Number(v)
+            : spec.nul
+              ? emptyToNull(v)
+              : v,
+        );
       }}
     />
   );

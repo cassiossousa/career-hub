@@ -17,18 +17,6 @@ interface ApplyAnswerActionsProps {
   onRedraft: ((key: string) => void) | undefined;
 }
 
-type ApplySources = ReturnType<
-  typeof useTranslation
->['messages']['apply']['sources'];
-
-function answerCaption(
-  proposed: ProposedAnswer | undefined,
-  sources: ApplySources,
-): string {
-  if (proposed === undefined || proposed.source === 'manual') return '';
-  return `${sources[proposed.source]} | ${Math.round(proposed.confidence * 100)}%`;
-}
-
 interface CopyFieldButtonProps {
   value: string;
   fieldLabel: string;
@@ -107,7 +95,10 @@ export function ApplyAnswerActions({
 }: ApplyAnswerActionsProps) {
   const { messages } = useTranslation();
   const { copy, copied } = useClipboard();
-  const caption = answerCaption(proposed, messages.apply.sources);
+  const caption =
+    proposed === undefined || proposed.source === 'manual'
+      ? ''
+      : `${messages.apply.sources[proposed.source]} | ${Math.round(proposed.confidence * 100)}%`;
   const canCopy = value.trim() !== '' && field.kind !== 'file';
 
   return (

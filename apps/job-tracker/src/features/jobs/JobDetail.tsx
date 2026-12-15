@@ -29,39 +29,22 @@ interface JobActionDeps {
   navigate: ReturnType<typeof useNavigate>;
 }
 
-function enqueueRunOrOpenApplication(
-  applicationId: number,
-  enqueueApply: JobActionDeps['enqueueApply'],
-  navigate: JobActionDeps['navigate'],
-) {
-  enqueueApply(applicationId, {
-    onSuccess: (run) => {
-      void navigate(routePaths.applyRun(String(run.id)));
-    },
-    onError: () => {
-      void navigate(routePaths.applicationDetail(String(applicationId)));
-    },
-  });
-}
-
-function saveJobForLater(deps: JobActionDeps) {
-  deps.createApplication(
-    { jobId: deps.job.id, status: 'saved' },
-    { onError: deps.onCreateError },
-  );
-}
-
 function almostApplyJob(deps: JobActionDeps) {
   deps.createApplication(
     { jobId: deps.job.id, status: 'saved' },
     {
       onError: deps.onCreateError,
       onSuccess: (application) => {
-        enqueueRunOrOpenApplication(
-          application.id,
-          deps.enqueueApply,
-          deps.navigate,
-        );
+        deps.enqueueApply(application.id, {
+          onSuccess: (run) => {
+            void deps.navigate(routePaths.applyRun(String(run.id)));
+          },
+          onError: () => {
+            void deps.navigate(
+              routePaths.applicationDetail(String(application.id)),
+            );
+          },
+        });
       },
     },
   );
@@ -121,7 +104,10 @@ function useJobActions(
     isUpdating,
     isEnqueuePending,
     saveForLater: () => {
-      saveJobForLater(deps);
+      deps.createApplication(
+        { jobId: deps.job.id, status: 'saved' },
+        { onError: deps.onCreateError },
+      );
     },
     almostApply: () => {
       almostApplyJob(deps);

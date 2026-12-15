@@ -77,15 +77,15 @@ function AdvanceDialog({
   onCancel: () => void;
 }) {
   const { messages, locale } = useTranslation();
-  const bulkLabelFor = (count: number): string =>
-    interpolate(
-      resolvePlural(messages.applications.bulkAdvanceLabel, count, locale),
-      { count: String(count) },
-    );
   return (
     <AdvanceApplicationDialog
       open={pendingAdvance !== null}
-      title={dialogTitle(pendingAdvance, titleFor, bulkLabelFor)}
+      title={dialogTitle(pendingAdvance, titleFor, (count) =>
+        interpolate(
+          resolvePlural(messages.applications.bulkAdvanceLabel, count, locale),
+          { count: String(count) },
+        ),
+      )}
       target={pendingAdvance?.target ?? 'rejected'}
       onConfirm={onConfirm}
       onCancel={onCancel}

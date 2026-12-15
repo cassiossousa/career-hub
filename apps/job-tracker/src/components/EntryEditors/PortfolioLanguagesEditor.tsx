@@ -15,10 +15,6 @@ import { EntryList } from './EntryList';
 import type { EntryUpdater } from './entryEditorShared';
 import { fieldFixed, fieldFlex } from './entryEditorShared';
 
-function humanizeEnum(value: string): string {
-  return value.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
-}
-
 interface UpdateLanguageLabelArgs {
   update: EntryUpdater<PortfolioLanguage>;
   entry: PortfolioLanguage;
@@ -79,7 +75,7 @@ function LanguageSelectRow({
         >
           {LANGUAGE_NAMES.map((name) => (
             <MenuItem key={name} value={name}>
-              {humanizeEnum(name)}
+              {name.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}
             </MenuItem>
           ))}
         </Select>

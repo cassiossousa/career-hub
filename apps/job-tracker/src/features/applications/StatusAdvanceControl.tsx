@@ -53,22 +53,20 @@ export function StatusAdvanceControl({
     null,
   );
 
-  const requestStatus = (target: ApplicationStatus) => {
-    if (target === application.status) return;
-    if (TERMINAL_APPLICATION_STATUSES.has(target)) {
-      setPendingTarget(target);
-      return;
-    }
-    const data = buildAdvanceUpdate(application, target);
-    if (data !== null) applyUpdate(data);
-  };
-
   return (
     <>
       <ApplicationStatusSelect
         value={application.status}
         sx={{ maxWidth: 240 }}
-        onChange={requestStatus}
+        onChange={(target) => {
+          if (target === application.status) return;
+          if (TERMINAL_APPLICATION_STATUSES.has(target)) {
+            setPendingTarget(target);
+            return;
+          }
+          const data = buildAdvanceUpdate(application, target);
+          if (data !== null) applyUpdate(data);
+        }}
         data-agent-id="application-status-select"
       />
       <AdvanceTargetDialog

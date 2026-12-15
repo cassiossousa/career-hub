@@ -12,14 +12,6 @@ export interface ActionCallbacks {
   onFillWithExtension: () => void;
 }
 
-function canMarkSubmitted(run: ApplyRun): boolean {
-  return run.status === 'approved' || run.status === 'filled';
-}
-
-function canReject(run: ApplyRun, reviewable: boolean): boolean {
-  return reviewable || run.status === 'needs_human';
-}
-
 interface DecisionButtonsProps {
   run: ApplyRun;
   reviewable: boolean;
@@ -144,7 +136,7 @@ function RunDecisionButtons({
   const r = useReviewLabels();
   return (
     <>
-      {canMarkSubmitted(run) && (
+      {(run.status === 'approved' || run.status === 'filled') && (
         <RunActionButton
           label={r.markSubmitted}
           variant="contained"
@@ -153,7 +145,7 @@ function RunDecisionButtons({
           data-agent-id="run-action-button-mark-submitted"
         />
       )}
-      {canReject(run, reviewable) && (
+      {(reviewable || run.status === 'needs_human') && (
         <RunActionButton
           label={r.reject}
           color="error"

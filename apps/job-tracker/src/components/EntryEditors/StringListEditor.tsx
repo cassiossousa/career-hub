@@ -24,20 +24,17 @@ export interface StringListEditorProps {
   'data-agent-id'?: string | undefined;
 }
 
-function textToStringList(text: string): string[] {
-  return text
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
-}
-
 function canonicalizeListItems(
   source: string,
   suggestions: readonly string[] | undefined,
 ): string[] {
-  return textToStringList(source).map((item) =>
-    suggestions === undefined ? item : canonicalSkillName(item, suggestions),
-  );
+  return source
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0)
+    .map((item) =>
+      suggestions === undefined ? item : canonicalSkillName(item, suggestions),
+    );
 }
 
 function filterToSuggestions(
@@ -211,16 +208,13 @@ function StringListAddControls({
   );
 }
 
-export function StringListEditor({
-  label,
-  items,
-  onChange,
-  suggestions,
-  restrictToSuggestions,
-  'data-agent-id': agentId,
-}: StringListEditorProps) {
+function useStringListCommit(
+  items: string[] | undefined,
+  onChange: (items: string[]) => void,
+  suggestions: readonly string[] | undefined,
+  restrictToSuggestions: boolean | undefined,
+) {
   const [draft, setDraft] = useState('');
-
   const commit = (source: string) => {
     const parsed = canonicalizeListItems(source, suggestions);
     const allowed = filterToSuggestions(
@@ -229,33 +223,47 @@ export function StringListEditor({
       restrictToSuggestions,
     );
     if (allowed.length === 0) return;
-    const merged = [...(items ?? []), ...allowed];
-    onChange([...new Set(merged)]);
+    onChange([...new Set([...(items ?? []), ...allowed])]);
     setDraft('');
   };
+  return { draft, setDraft, commit };
+}
 
-  const remove = (index: number) => {
-    onChange((items ?? []).filter((_, i) => i !== index));
-  };
-
+export function StringListEditor({
+  label,
+  items,
+  onChange,
+  suggestions,
+  restrictToSuggestions,
+  'data-agent-id': agentId,
+}: StringListEditorProps) {
+  const { draft, setDraft, commit } = useStringListCommit(
+    items,
+    onChange,
+    suggestions,
+    restrictToSuggestions,
+  );
   const existingKeys = new Set((items ?? []).map(skillNameKey));
   const options =
     suggestions?.filter((name) => !existingKeys.has(skillNameKey(name))) ?? [];
 
-  const commitDraft = () => {
-    commit(draft);
-  };
-
   return (
     <Stack spacing={1} data-agent-id={agentId}>
       <Typography variant="subtitle2">{label}</Typography>
-      <StringListChips items={items} onRemove={remove} />
+      <StringListChips
+        items={items}
+        onRemove={(index) => {
+          onChange((items ?? []).filter((_, i) => i !== index));
+        }}
+      />
       <StringListAddControls
         suggestions={suggestions}
         options={options}
         draft={draft}
         onDraftChange={setDraft}
-        onCommitDraft={commitDraft}
+        onCommitDraft={() => {
+          commit(draft);
+        }}
         onPick={commit}
       />
     </Stack>

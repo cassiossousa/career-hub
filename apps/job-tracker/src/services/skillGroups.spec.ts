@@ -17,6 +17,7 @@ describe('skill group names', () => {
     expect(isValidSkillGroupName(DATA_GROUP)).toBe(true);
     expect(isValidSkillGroupName('data engineering')).toBe(false);
     expect(isValidSkillGroupName('Data')).toBe(false);
+    expect(isValidSkillGroupName('a'.repeat(50))).toBe(true);
     expect(isValidSkillGroupName('a'.repeat(51))).toBe(false);
   });
 });
@@ -36,6 +37,15 @@ describe('skillGroupDisplayName', () => {
     expect(skillGroupDisplayName('cloud', labels, 'pt-BR')).toBe('Nuvem');
     expect(skillGroupDisplayName(DATA_GROUP, labels, 'en')).toBe(
       'Data engineering',
+    );
+  });
+
+  it('treats a blank stored label as missing and humanizes the slug', () => {
+    const blankLabels: SkillGroupLabels[] = [
+      { group: 'frontend', labels: { en: '   ' } },
+    ];
+    expect(skillGroupDisplayName('frontend', blankLabels, 'en')).toBe(
+      'Frontend',
     );
   });
 });

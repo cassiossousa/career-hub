@@ -69,6 +69,56 @@ describe('toPortfolioPdfDocument', () => {
     });
   });
 
+  it('humanizes enum language fields when labels are blank', () => {
+    const content: PortfolioContent = {
+      basics: {
+        fullName: FULL_NAME,
+        headline: 'Engineer',
+        subtitle: '',
+        location: 'Remote',
+        links: [],
+      },
+      languages: [
+        {
+          language: 'pt_br',
+          proficiency: 'native_speaker',
+          labels: { en: { name: '', proficiency: '' } },
+        },
+      ],
+    };
+
+    const result = toPortfolioPdfDocument(content, 'en', copy);
+
+    expect(result.languages).toEqual([
+      { name: 'Pt br', proficiency: 'Native speaker' },
+    ]);
+  });
+
+  it('ignores labels for locales outside the requested fallback chain', () => {
+    const content: PortfolioContent = {
+      basics: {
+        fullName: FULL_NAME,
+        headline: 'Engineer',
+        subtitle: '',
+        location: 'Remote',
+        links: [],
+      },
+      languages: [
+        {
+          language: 'portuguese',
+          proficiency: 'native',
+          labels: { 'pt-BR': { name: 'Português', proficiency: 'Nativo' } },
+        },
+      ],
+    };
+
+    const result = toPortfolioPdfDocument(content, 'fr', copy);
+
+    expect(result.languages).toEqual([
+      { name: 'Portuguese', proficiency: 'Native' },
+    ]);
+  });
+
   it('returns a pure schema object and is deterministic', () => {
     const first = toPortfolioPdfDocument(PORTFOLIO_CONTENT, 'en', copy);
     const second = toPortfolioPdfDocument(PORTFOLIO_CONTENT, 'en', copy);

@@ -70,6 +70,51 @@ describe('derivePortfolioSkillGroups grouping behavior', () => {
     ]);
   });
 
+  it('breaks group-order ties alphabetically by category', () => {
+    const unorderedCatalog = [
+      makeSkill({ id: 10, name: 'Zeta', group: 'zzz-group' }),
+      makeSkill({ id: 11, name: 'Alpha', group: 'aaa-group' }),
+    ];
+    const result = derivePortfolioSkillGroups(
+      {
+        experience: [
+          {
+            company: 'Acme',
+            role: 'Engineer',
+            start: '2020-01',
+            bullets: [{ text: 'Did things', skills: ['Zeta', 'Alpha'] }],
+          },
+        ],
+      },
+      unorderedCatalog,
+      [],
+    );
+    expect(result.map((group) => group.category)).toEqual([
+      'aaa-group',
+      'zzz-group',
+    ]);
+  });
+
+  it('sorts items within a group by normalized name, not tag order', () => {
+    const result = derivePortfolioSkillGroups(
+      {
+        experience: [
+          {
+            company: 'Acme',
+            role: 'Engineer',
+            start: '2020-01',
+            bullets: [{ text: 'Did things', skills: ['TypeScript', 'React'] }],
+          },
+        ],
+      },
+      catalog,
+      GROUP_ORDER,
+    );
+    expect(result).toEqual([
+      { category: 'frontend', items: ['React', 'TypeScript'] },
+    ]);
+  });
+
   it('orders groups by the catalog order and unknown groups last', () => {
     const customCatalog = [
       makeSkill({ id: 5, name: 'dbt', group: DATA_GROUP }),
@@ -161,6 +206,18 @@ describe('derivePortfolioSkillGroups edge cases', () => {
         ],
       },
       catalog,
+      GROUP_ORDER,
+    );
+    expect(result).toEqual([]);
+  });
+
+  it('ignores fallback-array placeholders when a source list is absent', () => {
+    const placeholderCatalog = [
+      makeSkill({ id: 20, name: 'Stryker was here', group: 'frontend' }),
+    ];
+    const result = derivePortfolioSkillGroups(
+      { summarySkills: undefined, experience: undefined, projects: undefined },
+      placeholderCatalog,
       GROUP_ORDER,
     );
     expect(result).toEqual([]);

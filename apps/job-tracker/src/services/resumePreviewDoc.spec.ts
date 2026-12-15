@@ -28,6 +28,87 @@ describe('toResumePdfDocument', () => {
     ]);
   });
 
+  it('drops empty-string basics fields instead of passing them through', () => {
+    const doc = makeDoc({
+      basics: {
+        fullName: FULL_NAME,
+        headline: '',
+        subtitle: '',
+        location: '',
+        links: [],
+      },
+    });
+
+    const result = toResumePdfDocument(doc, 'en', copy);
+
+    expect(result.basics.headline).toBeUndefined();
+    expect(result.basics.subtitle).toBeUndefined();
+    expect(result.basics.location).toBeUndefined();
+  });
+
+  it('keeps an empty-string experience location verbatim', () => {
+    const doc = makeDoc({
+      experience: [
+        { company: 'Acme', role: 'Dev', location: '', start: '2021-03' },
+      ],
+    });
+
+    const result = toResumePdfDocument(doc, 'en', copy);
+
+    expect(result.experience?.[0]?.location).toBe('');
+  });
+
+  it('filters experience entries whose fields and bullets are all blank', () => {
+    const doc = makeDoc({
+      experience: [
+        {
+          company: '   ',
+          role: '',
+          start: null,
+          end: null,
+          bullets: [{ text: '   ' }],
+        },
+        { company: 'Acme', role: 'Dev', start: '2021-03' },
+      ],
+    });
+
+    const result = toResumePdfDocument(doc, 'en', copy);
+
+    expect(result.experience).toHaveLength(1);
+    expect(result.experience?.[0]?.company).toBe('Acme');
+  });
+
+  it('filters a fully blank experience entry with no bullets array', () => {
+    const doc = makeDoc({
+      experience: [
+        { company: '', role: ' ', start: null, end: null, bullets: undefined },
+      ],
+    });
+
+    const result = toResumePdfDocument(doc, 'en', copy);
+
+    expect(result.experience).toEqual([]);
+  });
+
+  it('keeps an experience entry when any bullet has real text', () => {
+    const doc = makeDoc({
+      experience: [
+        {
+          company: 'Acme',
+          role: 'Dev',
+          start: '2021-03',
+          end: null,
+          bullets: [{ text: '   ' }, { text: 'Shipped it' }],
+        },
+      ],
+    });
+
+    const result = toResumePdfDocument(doc, 'en', copy);
+
+    expect(result.experience).toHaveLength(1);
+    expect(result.experience?.[0]?.bullets).toEqual(['Shipped it']);
+  });
+
   it('formats experience periods and uses the present label', () => {
     const doc = makeDoc({
       experience: [

@@ -91,6 +91,23 @@ describe('toResumePdfDocument sections', () => {
     expect(highlightsAt(result.projects, 2)).toEqual([]);
   });
 
+  it('falls back to summary when highlights is an empty array', () => {
+    const doc = makeDoc({
+      projects: [
+        {
+          slug: 'a',
+          title: 'Empty highlights',
+          summary: 'Fallback summary',
+          highlights: [],
+        },
+      ],
+    });
+
+    const result = toResumePdfDocument(doc, 'en', copy);
+
+    expect(highlightsAt(result.projects, 0)).toEqual(['Fallback summary']);
+  });
+
   it('resolves skill group labels and defaults missing items', () => {
     const doc = makeDoc({
       skillGroups: [

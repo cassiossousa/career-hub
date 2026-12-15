@@ -69,7 +69,9 @@ describe('derivePortfolioSkillGroups grouping behavior', () => {
       { category: 'databases', items: ['PostgreSQL'] },
     ]);
   });
+});
 
+describe('derivePortfolioSkillGroups ordering', () => {
   it('breaks group-order ties alphabetically by category', () => {
     const unorderedCatalog = [
       makeSkill({ id: 10, name: 'Zeta', group: 'zzz-group' }),

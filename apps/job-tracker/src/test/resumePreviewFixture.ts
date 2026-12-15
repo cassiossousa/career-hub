@@ -1,6 +1,6 @@
 import type { ResumePdfDocument } from '@career-hub/ui/components';
-import type { ResumePreviewCopy } from './resumePreview';
-import type { ResumeDocument } from './types/resume';
+import type { ResumePreviewCopy } from '../services/resumePreview';
+import type { ResumeDocument } from '../services/types/resume';
 
 export const FULL_NAME = 'Cassio Sousa';
 

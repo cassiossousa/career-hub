@@ -30,7 +30,7 @@ describe('match api', () => {
       result.current.every((entry) => entry.result !== undefined),
     );
     for (const entry of result.current) {
-      expect(entry.result?.baseline?.kind).toBe('resume');
+      expect(entry.result?.baseline.kind).toBe('resume');
     }
   });
 

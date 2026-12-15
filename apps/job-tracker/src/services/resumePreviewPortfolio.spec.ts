@@ -1,6 +1,6 @@
 import { resumePdfDocumentSchema } from '@career-hub/ui/pdf';
+import { copy, FULL_NAME } from '../test/resumePreviewFixture';
 import { toPortfolioPdfDocument } from './resumePreview';
-import { copy, FULL_NAME } from './resumePreviewFixture';
 import type { PortfolioContent } from './types/portfolio';
 
 function portfolioBasics(): PortfolioContent['basics'] {

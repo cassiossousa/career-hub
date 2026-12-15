@@ -120,7 +120,9 @@ describe('apply runs api', () => {
     expect(result.current.review.data?.status).toBe('submitted');
     expect(result.current.review.data?.submittedAt).not.toBeNull();
   });
+});
 
+describe('apply runs api query and artifact hooks', () => {
   it('fetches an artifact preview', async () => {
     const { result } = renderHook(() => useApplyArtifact(1, 'resume.txt'), {
       wrapper: ApiTestWrapper,

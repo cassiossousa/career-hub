@@ -67,10 +67,11 @@ describe('apiClient error handling', () => {
     const error: unknown = await captureError(apiClient.get('/api/jobs'));
     expect(isApiError(error)).toBe(false);
     expect(isUnreachableError(error)).toBe(true);
-    if (isUnreachableError(error)) {
-      expect(error.name).toBe('UnreachableError');
-      expect(error.message).toBe('Network request failed');
+    if (!isUnreachableError(error)) {
+      throw new Error('expected UnreachableError');
     }
+    expect(error.name).toBe('UnreachableError');
+    expect(error.message).toBe('Network request failed');
   });
 
   it('rejects with a plain Error on non-envelope HTTP errors', async () => {

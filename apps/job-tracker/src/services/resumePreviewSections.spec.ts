@@ -1,12 +1,12 @@
 import { resumePdfDocumentSchema } from '@career-hub/ui/pdf';
-import { toResumePdfDocument } from './resumePreview';
 import {
   copy,
   type EduEntry,
   highlightsAt,
   makeDoc,
   periodAt,
-} from './resumePreviewFixture';
+} from '../test/resumePreviewFixture';
+import { toResumePdfDocument } from './resumePreview';
 
 function expectEducationPeriods(education: EduEntry[] | undefined): void {
   const [noDates, withDates] = education ?? [];

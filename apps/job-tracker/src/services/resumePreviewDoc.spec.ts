@@ -1,10 +1,10 @@
-import { toResumePdfDocument } from './resumePreview';
 import {
   copy,
   FULL_NAME,
   makeDoc,
   resumeExperience,
-} from './resumePreviewFixture';
+} from '../test/resumePreviewFixture';
+import { toResumePdfDocument } from './resumePreview';
 
 describe('toResumePdfDocument', () => {
   it('maps basics and filters out empty links', () => {
@@ -106,7 +106,9 @@ describe('toResumePdfDocument', () => {
       ['Shipped it'],
     ]);
   });
+});
 
+describe('toResumePdfDocument experience periods', () => {
   it('formats experience periods and uses the present label', () => {
     const doc = makeDoc({
       experience: [

@@ -140,7 +140,9 @@ export const jobs = {
     componentNames: {
       keyword: 'Palavras-chave',
       tfidf: 'TF-IDF',
+      ['bm25']: 'BM25',
       skill_coverage: 'Cobertura de habilidades',
+      phrases: 'Frases de habilidades',
     },
   },
 

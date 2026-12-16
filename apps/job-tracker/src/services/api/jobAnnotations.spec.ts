@@ -1,7 +1,9 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { seedJobs } from '../../mocks/seeds/seedJobs';
+import { expectApiErrorCode } from '../../test/apiError';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import type { JobFilter } from '../types/job';
+import { apiClient } from './client';
 import {
   useAddJobNote,
   useDeleteJobNote,
@@ -141,5 +143,45 @@ describe('job notes', () => {
     await waitFor(() => {
       expect(result.current.notes.data?.notes).toHaveLength(0);
     });
+  });
+});
+
+describe('annotation error paths', () => {
+  it('returns not_found for annotation calls on a missing job or note', async () => {
+    await expectApiErrorCode(
+      apiClient.put('/api/jobs/999999/favorite'),
+      'not_found',
+    );
+    await expectApiErrorCode(
+      apiClient.delete('/api/jobs/999999/favorite'),
+      'not_found',
+    );
+    await expectApiErrorCode(
+      apiClient.post('/api/jobs/999999/discard'),
+      'not_found',
+    );
+    await expectApiErrorCode(
+      apiClient.post('/api/jobs/999999/restore'),
+      'not_found',
+    );
+    await expectApiErrorCode(
+      apiClient.get('/api/jobs/999999/notes'),
+      'not_found',
+    );
+    await expectApiErrorCode(
+      apiClient.post('/api/jobs/999999/notes', { body: 'note' }),
+      'not_found',
+    );
+    await expectApiErrorCode(
+      apiClient.delete('/api/notes/999999'),
+      'not_found',
+    );
+  });
+
+  it('rejects an empty note body', async () => {
+    await expectApiErrorCode(
+      apiClient.post(`/api/jobs/${plainSeed.id}/notes`, { body: '   ' }),
+      'validation_error',
+    );
   });
 });

@@ -156,7 +156,7 @@ function renderChunk(
  * and pagination match print); `zoom` only shrinks the rendered result.
  * Non-positive widths (hidden or not-yet-laid-out containers) stay at 1.
  */
-export function fitScaleForWidth(containerWidthPx: number): number {
+function fitScaleForWidth(containerWidthPx: number): number {
   return containerWidthPx > 0
     ? Math.min(1, containerWidthPx / PAGE_WIDTH_PX)
     : 1;

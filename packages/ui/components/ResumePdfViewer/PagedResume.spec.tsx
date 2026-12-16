@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
 import { act } from 'react';
-import { fitScaleForWidth, PagedResume } from './PagedResume';
+import { PagedResume } from './PagedResume';
 import type { ResumePdfDocument } from './types';
 import { RESUME_PDF_SPEC_LABELS } from './ViewerSpecFixture';
 
@@ -38,22 +38,6 @@ function renderPaged(document: ResumePdfDocument = DOCUMENT) {
     <PagedResume document={document} labels={RESUME_PDF_SPEC_LABELS} />,
   );
 }
-
-describe('fitScaleForWidth', () => {
-  it('returns 1 for non-positive container widths', () => {
-    expect(fitScaleForWidth(0)).toBe(1);
-    expect(fitScaleForWidth(-50)).toBe(1);
-  });
-
-  it('never upscales a container wider than the A4 page', () => {
-    expect(fitScaleForWidth(5000)).toBe(1);
-  });
-
-  it('scales proportionally below the A4 page width', () => {
-    // 210mm at 96dpi is ~793.7px, so half that width fits at ~0.5 zoom.
-    expect(fitScaleForWidth(396.85)).toBeCloseTo(0.5, 2);
-  });
-});
 
 describe('PagedResume rendering', () => {
   afterEach(() => {

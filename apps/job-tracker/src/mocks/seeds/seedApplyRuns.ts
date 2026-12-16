@@ -14,10 +14,10 @@ export const seedApplyArtifacts: Record<
 > = {
   '1:resume.txt': {
     contentType: CONTENT_TYPE_TEXT_PLAIN,
-    text: 'Cassio Sousa\nSenior Frontend Engineer\n\nSUMMARY\n\nBuilds fast, accessible web apps.\n\nEXPERIENCE\n\nSenior Frontend Engineer - Vetta Bank\n- Led migration to React 19\n',
+    text: 'Ada Lovelace\nSenior Frontend Engineer\n\nSUMMARY\n\nBuilds fast, accessible web apps.\n\nEXPERIENCE\n\nSenior Frontend Engineer - Vetta Bank\n- Led migration to React 19\n',
   },
   '1:cover_letter.txt': {
     contentType: CONTENT_TYPE_TEXT_PLAIN,
-    text: 'Dear Waymark team,\n\nI am excited to apply for the Junior Frontend Developer role.\n\nCassio',
+    text: 'Dear Waymark team,\n\nI am excited to apply for the Junior Frontend Developer role.\n\nAda',
   },
 };

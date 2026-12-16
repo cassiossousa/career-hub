@@ -2,7 +2,7 @@ import type { ResumePdfDocument } from '@career-hub/ui/components';
 import type { ResumePreviewCopy } from '../services/resumePreview';
 import type { ResumeDocument } from '../services/types/resume';
 
-export const FULL_NAME = 'Cassio Sousa';
+export const FULL_NAME = 'Ada Lovelace';
 
 export const copy: ResumePreviewCopy = {
   presentLabel: 'Present',

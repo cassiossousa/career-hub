@@ -25,7 +25,7 @@ export async function clickFirstDelete(
 }
 
 export const basics: PortfolioBasics = {
-  fullName: 'Cassio Sousa',
+  fullName: 'Ada Lovelace',
   headline: 'Senior Frontend Engineer',
   subtitle: 'React | TypeScript',
   location: 'Remote',

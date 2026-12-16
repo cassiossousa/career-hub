@@ -15,7 +15,11 @@ describe('toResumePdfDocument', () => {
         subtitle: 'Subtitle',
         location: 'Remote',
         links: [
-          { kind: 'github', url: 'https://github.com/cassio', label: null },
+          {
+            kind: 'github',
+            url: 'https://github.com/ada-lovelace',
+            label: null,
+          },
           { kind: 'website', url: '   ', label: 'Site' },
           { kind: 'email', url: 'mailto:a@b.c', label: 'Mail' },
         ],
@@ -28,7 +32,7 @@ describe('toResumePdfDocument', () => {
     expect(result.basics.headline).toBe('Engineer');
     expect(result.basics.subtitle).toBe('Subtitle');
     expect(result.basics.links).toEqual([
-      { label: 'GitHub', url: 'https://github.com/cassio' },
+      { label: 'GitHub', url: 'https://github.com/ada-lovelace' },
       { label: 'Mail', url: 'mailto:a@b.c' },
     ]);
   });

@@ -7,7 +7,7 @@ import { assertCleanUnicode } from './export-portfolio-snapshot.mjs';
 
 test('accepts clean Portuguese and English text', () => {
   assertCleanUnicode({
-    name: 'Cássio dos Santos Sousa',
+    name: 'José da Silva',
     city: 'São Paulo, Brasil',
     adjective: 'dinâmica',
     word: 'Ação e coração',
@@ -21,7 +21,7 @@ test('accepts plain ASCII and nested structures', () => {
 });
 
 test('rejects UTF-8 read as cp1252 (Ã + continuation char)', () => {
-  assert.throws(() => assertCleanUnicode({ name: 'CÃ¡ssio' }), /mojibake/);
+  assert.throws(() => assertCleanUnicode({ name: 'JosÃ©' }), /mojibake/);
 });
 
 test('rejects mojibake inside nested arrays and objects', () => {
@@ -37,7 +37,7 @@ test('rejects U+FFFD replacement characters', () => {
 
 test('reports the JSON path of the offending value', () => {
   assert.throws(
-    () => assertCleanUnicode({ basics: { fullName: 'CÃ¡ssio' } }),
+    () => assertCleanUnicode({ basics: { fullName: 'JosÃ©' } }),
     /basics\.fullName/,
   );
 });

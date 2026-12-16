@@ -93,8 +93,8 @@ export const seedApplyRunsReview: ApplyRun[] = [
       }),
     ],
     proposedAnswers: {
-      first_name: { value: 'Cassio', source: 'resume', confidence: 0.9 },
-      last_name: { value: 'Sousa', source: 'resume', confidence: 0.9 },
+      first_name: { value: 'Ada', source: 'resume', confidence: 0.9 },
+      last_name: { value: 'Lovelace', source: 'resume', confidence: 0.9 },
       email: { value: PERSON_EMAIL, source: 'fact', confidence: 1 },
       phone: { value: PERSON_PHONE, source: 'fact', confidence: 1 },
       work_authorization: { value: 'Yes', source: 'fact', confidence: 1 },
@@ -106,7 +106,7 @@ export const seedApplyRunsReview: ApplyRun[] = [
         confidence: 1,
       },
       linkedin_url: {
-        value: 'https://linkedin.com/in/cassiosousa',
+        value: 'https://linkedin.com/in/ada-lovelace',
         source: 'fact',
         confidence: 1,
       },

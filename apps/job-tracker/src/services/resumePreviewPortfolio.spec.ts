@@ -20,7 +20,7 @@ describe('toPortfolioPdfDocument', () => {
       headline: 'Engineer',
       subtitle: '',
       location: 'Remote',
-      links: [{ kind: 'github', url: 'https://github.com/cassio' }],
+      links: [{ kind: 'github', url: 'https://github.com/ada-lovelace' }],
     },
     experience: [{ company: 'Acme', role: 'Dev', start: '2021-03', end: null }],
     skillGroups: [{ category: 'frontend', items: ['React'] }],
@@ -32,7 +32,7 @@ describe('toPortfolioPdfDocument', () => {
 
     expect(result.basics.fullName).toBe(FULL_NAME);
     expect(result.basics.links).toEqual([
-      { label: 'GitHub', url: 'https://github.com/cassio' },
+      { label: 'GitHub', url: 'https://github.com/ada-lovelace' },
     ]);
     expect(result.experience?.[0]?.period).toBe('Mar 2021 - Present');
     expect(result.skillGroups).toEqual([

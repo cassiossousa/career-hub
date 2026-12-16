@@ -17,7 +17,7 @@ export function renderReview(
 }
 
 export type User = ReturnType<typeof userEvent.setup>;
-export const DEMO_EMAIL = 'cassio@example.com';
+export const DEMO_EMAIL = 'ada@example.com';
 
 /** Renders run 1 (ready_for_review) and waits for its answers to load. */
 export async function renderReadyRun(): Promise<User> {

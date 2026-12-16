@@ -26,7 +26,7 @@ describe('ApplyRunReview actions', () => {
     renderReview(`/apply/${run.id}`);
 
     expect(await screen.findByText(/generic checklist/i)).toBeInTheDocument();
-    expect(await screen.findByDisplayValue('Cassio Sousa')).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Ada Lovelace')).toBeInTheDocument();
   }, 15000);
 
   it('copies an answer to the clipboard', async () => {

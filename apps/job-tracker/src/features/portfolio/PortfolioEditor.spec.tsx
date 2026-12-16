@@ -23,7 +23,7 @@ describe('PortfolioEditor', () => {
     await waitFor(() => {
       expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
     });
-    expect(screen.getByLabelText(/full name/i)).toHaveValue('Cassio Sousa');
+    expect(screen.getByLabelText(/full name/i)).toHaveValue('Ada Lovelace');
     expect(screen.getByLabelText(/headline/i)).toHaveValue(
       'Senior Frontend Engineer',
     );
@@ -77,7 +77,7 @@ describe('PortfolioEditor', () => {
       'true',
     );
     expect(
-      await screen.findByRole('heading', { name: 'Cassio Sousa' }),
+      await screen.findByRole('heading', { name: 'Ada Lovelace' }),
     ).toBeInTheDocument();
     expect(
       await screen.findByText('Frontend: React, TypeScript'),
@@ -94,7 +94,7 @@ describe('PortfolioEditor', () => {
       await screen.findByRole('tab', { name: /preview/i }),
     ).toHaveAttribute('aria-selected', 'true');
     expect(
-      await screen.findByRole('heading', { name: 'Cassio Sousa' }),
+      await screen.findByRole('heading', { name: 'Ada Lovelace' }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /^edit$/i }));

@@ -54,7 +54,7 @@ describe('apply runs api', () => {
     await waitForQuerySuccess(() => result.current.isSuccess);
     expect(result.current.data?.formFields.length).toBeGreaterThan(0);
     expect(result.current.data?.proposedAnswers.email?.value).toBe(
-      'cassio@example.com',
+      'ada@example.com',
     );
   });
 
@@ -129,7 +129,7 @@ describe('apply runs api query and artifact hooks', () => {
     });
     await waitForQuerySuccess(() => result.current.isSuccess);
     expect(result.current.data?.contentType).toBe('text/plain');
-    expect(result.current.data?.text).toContain('Cassio');
+    expect(result.current.data?.text).toContain('Ada');
   });
 
   it('sends status and application_id filter params', async () => {

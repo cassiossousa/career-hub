@@ -18,7 +18,7 @@ export const enContent: PortfolioContent = {
       { kind: 'github', url: 'https://github.com/cassiossousa', label: null },
       {
         kind: 'linkedin',
-        url: 'https://linkedin.com/in/cassiossousa',
+        url: 'https://linkedin.com/in/ada-lovelace',
         label: null,
       },
     ],

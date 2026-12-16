@@ -61,7 +61,7 @@ describe('ApplicationHub', () => {
   it('shows the cover letter body for applications that have one', async () => {
     renderHub('1', 'coverLetter');
     expect(
-      await screen.findByDisplayValue(/Frontend Developer - Cassio Sousa/),
+      await screen.findByDisplayValue(/Frontend Developer - Ada Lovelace/),
     ).toBeInTheDocument();
     const body = screen.getByDisplayValue(/I am excited to apply/);
     expect((body as HTMLTextAreaElement).value).toMatch(

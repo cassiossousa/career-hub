@@ -66,7 +66,7 @@ describe('ResumeEditor', () => {
       name: 'Preview',
     });
     expect(
-      within(preview).getByRole('heading', { name: 'Cassio Sousa' }),
+      within(preview).getByRole('heading', { name: 'Ada Lovelace' }),
     ).toBeInTheDocument();
     expect(
       within(preview).getByRole('heading', { name: 'Experience' }),

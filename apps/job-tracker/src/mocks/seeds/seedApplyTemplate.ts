@@ -21,7 +21,7 @@ export const genericApplyTemplate: Pick<
     phone: { value: PERSON_PHONE, source: 'fact', confidence: 0.8 },
     location: { value: 'Salvador, Brazil', source: 'resume', confidence: 0.9 },
     linkedin: {
-      value: 'https://linkedin.com/in/cassiosousa',
+      value: 'https://linkedin.com/in/ada-lovelace',
       source: 'resume',
       confidence: 0.9,
     },

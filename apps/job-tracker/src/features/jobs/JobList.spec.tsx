@@ -18,6 +18,20 @@ async function renderJobListLoaded() {
   });
 }
 
+async function expectFilteredEmptyThenCleared(
+  user: ReturnType<typeof userEvent.setup>,
+) {
+  await waitFor(() => {
+    expect(screen.getByText(/No jobs match/i)).toBeInTheDocument();
+  });
+  await user.click(screen.getByRole('button', { name: /clear filters/i }));
+  await waitFor(() => {
+    expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(
+      0,
+    );
+  });
+}
+
 function salaryJob(
   id: number,
   title: string,
@@ -93,15 +107,7 @@ describe('JobList', () => {
     renderWithProviders(<JobList />);
     // intern jobs exist in seed, so force an impossible combo instead
     useFilterStore.getState().setLocation('Atlantis');
-    await waitFor(() => {
-      expect(screen.getByText(/No jobs match/i)).toBeInTheDocument();
-    });
-    await user.click(screen.getByRole('button', { name: /clear filters/i }));
-    await waitFor(() => {
-      expect(
-        screen.getAllByRole('heading', { level: 3 }).length,
-      ).toBeGreaterThan(0);
-    });
+    await expectFilteredEmptyThenCleared(user);
   });
 
   it('filters the list when a job card chip is clicked', async () => {
@@ -128,6 +134,45 @@ describe('JobList', () => {
     await waitFor(() => {
       expect(screen.getAllByText(/Match \d+%/).length).toBeGreaterThan(0);
     });
+  }, 30000);
+
+  it('filters to favorites only when toggled', async () => {
+    const user = userEvent.setup();
+    await renderJobListLoaded();
+
+    await user.click(screen.getByRole('button', { name: 'Favorites only' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Job openings (1)')).toBeInTheDocument();
+    });
+    expect(renderedJobTitles()).toEqual(['Frontend Developer']);
+  }, 30000);
+
+  it('favorites a job from its card and includes it in the favorites view', async () => {
+    const user = userEvent.setup();
+    await renderJobListLoaded();
+
+    const addButtons = screen.getAllByRole('button', {
+      name: 'Add to favorites',
+    });
+    const firstAdd = addButtons[0];
+    if (!firstAdd) throw new Error('expected an unfavorited job card');
+    await user.click(firstAdd);
+
+    await user.click(screen.getByRole('button', { name: 'Favorites only' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Job openings (2)')).toBeInTheDocument();
+    });
+  }, 30000);
+
+  it('shows the filtered empty state for the discarded view and clears it', async () => {
+    const user = userEvent.setup();
+    await renderJobListLoaded();
+
+    await user.click(screen.getByRole('button', { name: 'Discarded' }));
+
+    await expectFilteredEmptyThenCleared(user);
   }, 30000);
 });
 

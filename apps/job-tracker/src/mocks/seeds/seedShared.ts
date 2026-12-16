@@ -147,5 +147,7 @@ export function toJob(body: JobCreate, id: number): Job {
     requirements: or(body.requirements, []),
     filterResult: or(body.filterResult, 'unevaluated'),
     createdAt: now,
+    isFavorite: false,
+    discardedAt: null,
   };
 }

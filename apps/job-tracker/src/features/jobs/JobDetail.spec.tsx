@@ -158,4 +158,34 @@ describe('JobDetail', () => {
       screen.getAllByText('Applied', { selector: '.MuiChip-label' }).length,
     ).toBeGreaterThan(0);
   });
+
+  it('toggles favorite, discard, and notes from the annotations card', async () => {
+    const user = userEvent.setup();
+    renderDetail(routePaths.jobDetail('1'));
+    await screen.findByText('Frontend Developer', {}, { timeout: 8000 });
+
+    const unfavorite = await screen.findByRole('button', {
+      name: 'Remove from favorites',
+    });
+    await user.click(unfavorite);
+    expect(
+      await screen.findByRole('button', { name: 'Add to favorites' }),
+    ).toBeInTheDocument();
+
+    expect(await screen.findByText(/Recruiter mentioned/)).toBeInTheDocument();
+
+    await user.type(
+      screen.getByLabelText('Write a note…'),
+      'Follow up on Friday',
+    );
+    await user.click(screen.getByRole('button', { name: 'Add note' }));
+    expect(await screen.findByText('Follow up on Friday')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(await screen.findByText('Discarded')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Restore' }));
+    await waitFor(() => {
+      expect(screen.queryByText('Discarded')).not.toBeInTheDocument();
+    });
+  }, 20000);
 });

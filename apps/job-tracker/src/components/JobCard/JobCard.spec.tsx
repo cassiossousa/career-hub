@@ -110,4 +110,20 @@ describe('JobCard', () => {
     await user.click(screen.getByRole('button', { name: 'Remote' }));
     expect(useFilterStore.getState().remoteOnly).toBe(true);
   });
+
+  it('reflects the favorite state on the star button', () => {
+    // seedJob(0) is the favorited seed; seedJob(1) is not.
+    renderWithProviders(<JobCard job={seedJob(0)} />);
+    expect(
+      screen.getByRole('button', { name: 'Remove from favorites' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('does not navigate when the favorite button is clicked', async () => {
+    const onClick = jest.fn();
+    const user = userEvent.setup();
+    renderWithProviders(<JobCard job={seedJob(1)} onClick={onClick} />);
+    await user.click(screen.getByRole('button', { name: 'Add to favorites' }));
+    expect(onClick).not.toHaveBeenCalled();
+  });
 });

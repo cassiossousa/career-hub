@@ -21,6 +21,13 @@ function JobChips({ job }: { job: Job }) {
           variant="outlined"
         />
       )}
+      {job.discardedAt != null && (
+        <StatusChip
+          label={messages.jobs.discarded}
+          color="warning"
+          variant="outlined"
+        />
+      )}
       {isJobStale(job) && (
         <StatusChip
           label={messages.jobs.possiblyExpired}

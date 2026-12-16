@@ -8,6 +8,7 @@ import type { Job } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
 import type { Translation } from '../../types/i18n';
 import { ApplicationStatusChip } from '../ApplicationStatusChip/ApplicationStatusChip';
+import { JobFavoriteButton } from './JobFavoriteButton';
 
 // Locations that merely restate the remote flag - showing them as a second
 // chip would duplicate the "Remote" tag.
@@ -253,6 +254,7 @@ export function JobChips({
   return (
     <Box sx={{ px: 2, pb: 2 }}>
       <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
+        <JobFavoriteButton job={job} />
         <FilterChips
           job={job}
           hiddenChips={hiddenChips}

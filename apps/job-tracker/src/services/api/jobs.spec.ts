@@ -78,6 +78,8 @@ describe('useJobs', () => {
             remoteOnly: true,
             maxAgeDays: 30,
             preset: 'profile',
+            favorite: true,
+            discarded: 'only',
           },
         },
       },
@@ -92,6 +94,8 @@ describe('useJobs', () => {
     expect(params.get('remoteOnly')).toBe('true');
     expect(params.get('maxAgeDays')).toBe('30');
     expect(params.get('preset')).toBe('profile');
+    expect(params.get('favorite')).toBe('true');
+    expect(params.get('discarded')).toBe('only');
 
     const firstUrl = capture.requestUrl();
     rerender({ filter: { location: '', preset: null } });
@@ -107,6 +111,8 @@ describe('useJobs', () => {
       'remoteOnly',
       'maxAgeDays',
       'preset',
+      'favorite',
+      'discarded',
     ]) {
       expect(url).not.toContain(`${key}=`);
     }

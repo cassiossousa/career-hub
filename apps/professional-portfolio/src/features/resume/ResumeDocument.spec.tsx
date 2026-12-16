@@ -100,7 +100,7 @@ describe('ResumeDocument', () => {
     renderResumeDocument();
 
     expect(
-      screen.getByRole('group', { name: 'Projects layout' }),
+      screen.getByRole('group', { name: 'Projects section layout' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Single column' }),

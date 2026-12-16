@@ -49,7 +49,7 @@ export const dictionary = {
     certificationsTitle: 'Certifications',
     languagesTitle: 'Languages',
     projectLayout: {
-      group: 'Projects layout',
+      group: 'Projects section layout',
       single: 'Single column',
       columns: 'Two columns',
     },

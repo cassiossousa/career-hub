@@ -1,4 +1,4 @@
-import { ResumePdfViewer } from '@career-hub/ui/components';
+import { PagedResumePdfViewer } from '@career-hub/ui/components';
 import { useMemo } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import type { WorkRole } from '../../services/portfolio/siteMappers';
@@ -31,17 +31,11 @@ export function ResumeDocument({
   const labels = useMemo(() => buildPortfolioResumePdfLabels(t), [t]);
 
   return (
-    <ResumePdfViewer
+    <PagedResumePdfViewer
       document={pdfDocument}
       labels={labels}
       printLabel={printLabel}
       projectLayoutLabels={t.resume.projectLayout}
-      pageSx={{
-        mx: 'auto',
-        maxWidth: 768,
-        p: 4,
-        '@media print': { p: '14mm', maxWidth: 'none', m: 0 },
-      }}
     />
   );
 }

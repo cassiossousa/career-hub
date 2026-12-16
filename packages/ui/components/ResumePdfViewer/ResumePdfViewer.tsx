@@ -1,4 +1,4 @@
-import { Button, Stack } from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 import { Fragment, type ReactNode, useMemo, useState } from 'react';
 import { PdfViewer, type PdfViewerProps } from '../PdfViewer';
 import { PagedResume } from './PagedResume';
@@ -32,6 +32,10 @@ function ProjectLayoutControls({
       data-agent-id={agentId}
       sx={{ alignItems: 'center' }}
     >
+      {/* Visible caption: the toggle only affects the Projects section. */}
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        {labels.group}
+      </Typography>
       {RESUME_PROJECT_LAYOUTS.map((layout) => (
         <Button
           key={layout}

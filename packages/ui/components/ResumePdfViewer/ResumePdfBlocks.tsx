@@ -59,6 +59,8 @@ export interface ResumePdfDocumentBlock {
   node: ReactNode;
   sectionIndex?: number | undefined;
   entryGap?: number | undefined;
+  /** Entries per row for columned sections; drives row-packed measurement. */
+  columns?: 1 | 2 | undefined;
 }
 
 interface ResumePdfSectionDescriptor {
@@ -85,6 +87,7 @@ function addEntries<T>(
   entries: T[] | undefined,
   entryGap: number,
   render: (slice: T[], bare: boolean) => ReactNode,
+  columns?: 1 | 2 | undefined,
 ): void {
   if (!entries?.length) return;
   const sectionIndex = build.sections.length;
@@ -98,6 +101,7 @@ function addEntries<T>(
     kind: 'section',
     sectionIndex,
     entryGap,
+    columns,
     node: render(entries, false),
   });
 }
@@ -141,16 +145,22 @@ function addCareerSections(
   addEntries(build, document.experience, 16, (slice, bare) => (
     <ExperienceSection title={labels.experience} entries={slice} bare={bare} />
   ));
-  addEntries(build, document.projects, 16, (slice, bare) => (
-    <ProjectsSection
-      title={labels.projects}
-      entries={slice}
-      repositoryLabel={labels.repository}
-      demoLabel={labels.demo}
-      bare={bare}
-      layout={options.projectLayout}
-    />
-  ));
+  addEntries(
+    build,
+    document.projects,
+    16,
+    (slice, bare) => (
+      <ProjectsSection
+        title={labels.projects}
+        entries={slice}
+        repositoryLabel={labels.repository}
+        demoLabel={labels.demo}
+        bare={bare}
+        layout={options.projectLayout}
+      />
+    ),
+    options.projectLayout === 'columns' ? 2 : 1,
+  );
 }
 
 function addEducationSections(

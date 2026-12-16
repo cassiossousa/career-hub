@@ -156,8 +156,10 @@ function ResumeEntryList<T>({
       {entries.map((entry) => (
         <Grid
           key={entryKey(entry)}
-          size={{ xs: 12, sm: 6 }}
-          sx={{ display: 'flex' }}
+          // Fixed 50% cells: the document is always A4-width, so the
+          // columns choice must not collapse on narrow viewports.
+          size={6}
+          sx={{ display: 'flex', flexDirection: 'column' }}
         >
           {renderEntry(entry)}
         </Grid>

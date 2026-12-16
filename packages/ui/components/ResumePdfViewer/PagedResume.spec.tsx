@@ -233,6 +233,53 @@ describe('PagedResume scaling', () => {
   });
 });
 
+const PROJECTS_DOCUMENT: ResumePdfDocument = {
+  schemaVersion: 1,
+  basics: { fullName: 'Project Person', links: [] },
+  projects: [0, 1, 2, 3].map((index) => ({
+    title: `Project ${index}`,
+    highlights: ['Did a thing'],
+  })),
+};
+
+describe('PagedResume columns layout', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('packs two-column project rows without double-counting heights', () => {
+    // jsdom reports 0 heights; stub deterministic ones: a 300px page, a
+    // 40px section head, 200px of grid content in 100px rows. Per-entry
+    // measurement would charge 100px per project (plus gaps) and spill
+    // rows onto extra pages; row packing keeps pairs atomic.
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.hasAttribute('data-pdf-probe')) return 300;
+        if (this.tagName === 'SECTION') return 240;
+        const className = String(this.className);
+        if (className.includes('MuiGrid-container')) return 200;
+        if (className.includes('MuiGrid')) return 100;
+        if (this.hasAttribute('data-pdf-block')) return 50;
+        return 10;
+      });
+
+    render(
+      <PagedResume
+        document={PROJECTS_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+        projectLayout="columns"
+      />,
+    );
+
+    const pages = document.querySelectorAll(PAGE_SELECTOR);
+    expect(pages).toHaveLength(2);
+    for (const index of [0, 1, 2, 3]) {
+      expect(document.body.textContent).toContain(`Project ${index}`);
+    }
+  });
+});
+
 describe('PagedResume updates', () => {
   afterEach(() => {
     jest.restoreAllMocks();

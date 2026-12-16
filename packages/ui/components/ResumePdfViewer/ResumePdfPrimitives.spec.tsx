@@ -194,7 +194,10 @@ describe('ResumeEntrySection', () => {
     );
 
     expect(container.querySelector('.MuiGrid-container')).toBeInTheDocument();
-    const item = container.querySelector('.MuiGrid-grid-sm-6') as HTMLElement;
+    const item = container.querySelector(
+      '.MuiGrid-container > *',
+    ) as HTMLElement;
     expect(getComputedStyle(item).display).toBe('flex');
+    expect(getComputedStyle(item).flexDirection).toBe('column');
   });
 });

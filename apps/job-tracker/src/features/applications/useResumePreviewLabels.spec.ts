@@ -18,7 +18,7 @@ describe('useResumePreviewLabels', () => {
     await waitForQuerySuccess(() => result.current.groups.isSuccess);
 
     expect(result.current.labels.projectLayoutLabels).toEqual({
-      group: 'Layout dos projetos',
+      group: 'Layout da seção de projetos',
       single: 'Coluna única',
       columns: 'Duas colunas',
     });

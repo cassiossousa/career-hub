@@ -1,4 +1,9 @@
-import { PAGE_BLOCK_GAP_PX, type PageUnit, packPageUnits } from './pagination';
+import {
+  PAGE_BLOCK_GAP_PX,
+  type PageUnit,
+  packPageUnits,
+  rowPackedEntryMetrics,
+} from './pagination';
 
 function block(height: number): PageUnit {
   return { kind: 'block', height };
@@ -109,5 +114,57 @@ describe('packPageUnits edge cases', () => {
 
   it('uses the documented block gap constant', () => {
     expect(PAGE_BLOCK_GAP_PX).toBe(24);
+  });
+});
+
+describe('rowPackedEntryMetrics', () => {
+  it('charges each single-column entry its own height and gap', () => {
+    expect(rowPackedEntryMetrics([100, 80], 1, 16)).toEqual([
+      { height: 100, entryGap: 16 },
+      { height: 80, entryGap: 16 },
+    ]);
+  });
+
+  it('charges a two-column row once, on its first entry', () => {
+    // Grid items in one row share the row height; charging it per entry
+    // would double-count and break pages early.
+    expect(rowPackedEntryMetrics([120, 120, 90, 90], 2, 16)).toEqual([
+      { height: 120, entryGap: 16 },
+      { height: 0, entryGap: 0 },
+      { height: 90, entryGap: 16 },
+      { height: 0, entryGap: 0 },
+    ]);
+  });
+
+  it('uses the tallest item of a row as the row height', () => {
+    expect(rowPackedEntryMetrics([100, 140], 2, 16)).toEqual([
+      { height: 140, entryGap: 16 },
+      { height: 0, entryGap: 0 },
+    ]);
+  });
+
+  it('charges a lone trailing entry the full row height', () => {
+    expect(rowPackedEntryMetrics([100, 100, 60], 2, 16)).toEqual([
+      { height: 100, entryGap: 16 },
+      { height: 0, entryGap: 0 },
+      { height: 60, entryGap: 16 },
+    ]);
+  });
+
+  it('keeps row pairs atomic so a page never splits a row', () => {
+    const metrics = rowPackedEntryMetrics([100, 100, 100, 100], 2, 16);
+    const units: PageUnit[] = [
+      { kind: 'head', height: 40, section: 0 },
+      ...metrics.map((metric, entryIndex) => ({
+        kind: 'entry' as const,
+        height: metric.height,
+        section: 0,
+        entry: entryIndex,
+        entryGap: metric.entryGap,
+      })),
+    ];
+    // Row height 100 + head 40 fits a 300px page; a per-entry measure
+    // (100 each + gaps) would spill the second row onto page 2.
+    expect(packPageUnits(units, 300)).toEqual([[0, 1, 2, 3, 4]]);
   });
 });

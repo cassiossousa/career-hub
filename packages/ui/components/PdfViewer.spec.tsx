@@ -69,7 +69,7 @@ describe('PdfViewer', () => {
     expect(container.querySelectorAll('.MuiStack-root')).toHaveLength(1);
   });
 
-  it('renders extra controls next to the print button', () => {
+  it('stacks extra controls under the print button', () => {
     render(
       <PdfViewer printLabel="Print" controls={<span>Extra</span>}>
         <p>{BODY_TEXT}</p>
@@ -80,7 +80,7 @@ describe('PdfViewer', () => {
     expect(screen.getByText('Extra')).toBeInTheDocument();
   });
 
-  it('lays out the controls row above the page', () => {
+  it('lays out the controls column above the page', () => {
     render(
       <PdfViewer printLabel="Print">
         <p>{BODY_TEXT}</p>
@@ -91,8 +91,8 @@ describe('PdfViewer', () => {
     expect(row).not.toBeNull();
     const style = getComputedStyle(row as Element);
     expect(style.marginBottom).toBe('8px');
-    expect(style.justifyContent).toBe('flex-start');
-    expect(style.alignItems).toBe('center');
+    expect(style.flexDirection).toBe('column');
+    expect(style.alignItems).toBe('flex-start');
   });
 
   it('stacks paged content in a column with screen gaps', () => {

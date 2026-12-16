@@ -1,16 +1,23 @@
 import { renderHook } from '@testing-library/react';
 import { getDictionary } from '../../i18n/dictionaries';
-import { ApiTestWrapper } from '../../test/TestUtils';
+import { useSkillGroupLabels } from '../../services/api/skills';
+import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import { useResumePreviewLabels } from './useResumePreviewLabels';
 
 describe('useResumePreviewLabels', () => {
-  it('exposes localized project layout labels', () => {
+  it('exposes localized project layout labels', async () => {
     const { result } = renderHook(
-      () => useResumePreviewLabels(getDictionary('pt-BR')),
+      () => ({
+        labels: useResumePreviewLabels(getDictionary('pt-BR')),
+        // Same query key as the hook's internal fetch - awaiting it keeps
+        // the request from outliving this spec file's MSW server.
+        groups: useSkillGroupLabels(),
+      }),
       { wrapper: ApiTestWrapper },
     );
+    await waitForQuerySuccess(() => result.current.groups.isSuccess);
 
-    expect(result.current.projectLayoutLabels).toEqual({
+    expect(result.current.labels.projectLayoutLabels).toEqual({
       group: 'Layout dos projetos',
       single: 'Coluna única',
       columns: 'Duas colunas',

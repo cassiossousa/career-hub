@@ -12,7 +12,7 @@ import type { CoverLetter } from '../services/types/coverLetter';
 import type { ProfileFact } from '../services/types/facts';
 import type { IngestionRun } from '../services/types/ingestion';
 import type { Interview } from '../services/types/interview';
-import type { Job } from '../services/types/job';
+import type { Job, JobNote } from '../services/types/job';
 import type { Offer } from '../services/types/offer';
 import type { Portfolio } from '../services/types/portfolio';
 import type { Resume } from '../services/types/resume';
@@ -28,6 +28,7 @@ import { seedApplicationContacts, seedContacts } from './seeds/seedContacts';
 import { seedCoverLetters } from './seeds/seedCoverLetters';
 import { seedIngestionRuns } from './seeds/seedIngestionRuns';
 import { seedInterviews } from './seeds/seedInterviews';
+import { seedJobNotes } from './seeds/seedJobNotes';
 import { seedJobs } from './seeds/seedJobs';
 import { seedOffers } from './seeds/seedOffers';
 import { seedPortfolio } from './seeds/seedPortfolio';
@@ -41,6 +42,7 @@ import {
 
 export interface MockDb {
   jobs: Job[];
+  jobNotes: JobNote[];
   applications: Application[];
   portfolio: Portfolio | null;
   resumes: Resume[];
@@ -62,6 +64,7 @@ export interface MockDb {
   applyArtifactTexts: Map<string, { contentType: string; text: string }>;
   applicationEvents: Map<number, ApplicationEvent[]>;
   nextJobId: number;
+  nextJobNoteId: number;
   nextApplicationId: number;
   nextResumeId: number;
   nextSkillId: number;
@@ -83,6 +86,7 @@ const freshSeed = <T>(seed: T): T => JSON.parse(JSON.stringify(seed)) as T;
 function buildDb(): MockDb {
   return {
     jobs: freshSeed(seedJobs),
+    jobNotes: freshSeed(seedJobNotes),
     applications: freshSeed(seedApplications),
     portfolio: freshSeed(seedPortfolio),
     resumes: freshSeed([seedResume, seedResumeDraft]),
@@ -102,6 +106,7 @@ function buildDb(): MockDb {
     ),
     applicationEvents: new Map<number, ApplicationEvent[]>(),
     nextJobId: 100,
+    nextJobNoteId: 100,
     nextApplicationId: 100,
     nextResumeId: 100,
     nextSkillId: 100,

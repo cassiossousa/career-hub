@@ -16,6 +16,7 @@ import { useEnqueueApplyRun } from '../../services/api/applyRuns';
 import { useJob } from '../../services/api/jobs';
 import type { Application } from '../../services/types/application';
 import type { Job } from '../../services/types/job';
+import { JobAnnotationsCard } from './JobAnnotationsCard';
 import { type JobActions, JobInfoCard } from './JobDetailActionRows';
 import { AppliedConfirmDialog } from './JobDetailCards';
 
@@ -166,6 +167,7 @@ function JobDetailContent({
           setConfirmApplied(true);
         }}
       />
+      <JobAnnotationsCard job={job} />
       <SalaryBenchmarkCard
         jobId={job.id}
         applicationId={existingApplication?.id}

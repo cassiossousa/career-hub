@@ -17,11 +17,11 @@ import {
 import { mockDb } from './mockState';
 import { toJob } from './seeds/seedShared';
 
-function findJobById(id: unknown): Job | undefined {
+export function findJobById(id: unknown): Job | undefined {
   return mockDb.jobs.find((j) => j.id === Number(id));
 }
 
-function withApplication(job: Job): Job {
+export function withApplication(job: Job): Job {
   const app = mockDb.applications.find((a) => a.jobId === job.id);
   return {
     ...job,
@@ -61,6 +61,18 @@ function profilePresetPredicate(rules: Portfolio['filters']): JobPredicate[] {
 
 const EXACT_FILTER_KEYS = ['source', 'level', 'area'] as const;
 
+function annotationPredicates(filter: JobFilter): JobPredicate[] {
+  const predicates: JobPredicate[] = [];
+  if (filter.favorite) predicates.push((job) => job.isFavorite === true);
+  const discarded = filter.discarded ?? 'exclude';
+  if (discarded === 'only') {
+    predicates.push((job) => job.discardedAt != null);
+  } else if (discarded === 'exclude') {
+    predicates.push((job) => job.discardedAt == null);
+  }
+  return predicates;
+}
+
 function filterPredicates(filter: JobFilter): JobPredicate[] {
   const predicates = EXACT_FILTER_KEYS.flatMap((key) => {
     const value = filter[key];
@@ -72,6 +84,7 @@ function filterPredicates(filter: JobFilter): JobPredicate[] {
     predicates.push((job) => job.location.toLowerCase().includes(needle));
   }
   if (filter.remoteOnly) predicates.push((job) => job.remote);
+  predicates.push(...annotationPredicates(filter));
   return predicates;
 }
 
@@ -100,6 +113,7 @@ function filterJobs(filter: JobFilter): Job[] {
 function jobFilterFromParams(params: URLSearchParams): JobFilter {
   const remoteOnly = params.get('remoteOnly');
   const maxAgeDays = params.get('maxAgeDays');
+  const favorite = params.get('favorite');
   return {
     source: or(params.get('source') as JobFilter['source'], undefined),
     level: or(params.get('level') as JobFilter['level'], undefined),
@@ -108,6 +122,8 @@ function jobFilterFromParams(params: URLSearchParams): JobFilter {
     remoteOnly: remoteOnly === null ? undefined : remoteOnly === 'true',
     maxAgeDays: maxAgeDays ? Number(maxAgeDays) : undefined,
     preset: or(params.get('preset') as JobFilter['preset'], undefined),
+    favorite: favorite === null ? undefined : favorite === 'true',
+    discarded: or(params.get('discarded') as JobFilter['discarded'], undefined),
   };
 }
 

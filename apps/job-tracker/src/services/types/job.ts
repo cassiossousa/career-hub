@@ -79,6 +79,14 @@ export type JobCreate = Wire<Schemas['JobCreate']>;
 
 export type JobPatch = Wire<Schemas['JobPatch']>;
 
+export type JobNote = Wire<Schemas['JobNoteResponse']>;
+
+export type JobNoteCreate = Wire<Schemas['JobNoteCreate']>;
+
+export type JobNoteList = Wire<Schemas['JobNoteListResponse']>;
+
+type JobDiscardedFilter = Schemas['JobDiscardedFilter'];
+
 /** Query parameters for GET /api/jobs - not part of the JSON contract. */
 export interface JobFilter {
   source?: JobSource | undefined;
@@ -88,6 +96,8 @@ export interface JobFilter {
   remoteOnly?: boolean | undefined;
   maxAgeDays?: number | undefined;
   preset?: 'profile' | null | undefined;
+  favorite?: boolean | undefined;
+  discarded?: JobDiscardedFilter | undefined;
 }
 
 export type JobListPage = Wire<Schemas['JobListResponse']>;

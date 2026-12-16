@@ -113,6 +113,7 @@ export const specRules = [
             'waitForQuerySuccess',
             'saveAndExpectSuccess',
             'renderJobListLoaded',
+            'expectFilteredEmptyThenCleared',
             'expectDoneFillReport',
             'expectBlockedFillReport',
             'expectFieldValue',

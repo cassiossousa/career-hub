@@ -17,7 +17,7 @@ import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
 import { useRankJobs } from '../../services/api/match';
 import { hasExplicitSalaryRange } from '../../services/jobMeta';
-import type { Job } from '../../services/types/job';
+import type { Job, JobFilter } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
 import { JobDuplicates } from './JobDuplicates';
 
@@ -56,21 +56,51 @@ function useJobRanking(filteredJobs: Job[] | undefined) {
 
 interface JobListToolbarProps {
   count: number;
-  trackedOnly: boolean;
-  salaryRangeOnly: boolean;
+  list: JobListNarrowing;
   rankByMatch: boolean;
-  onToggleTracked: () => void;
-  onToggleSalary: () => void;
   onToggleRank: () => void;
+}
+
+function NarrowingToggleChips({ list }: { list: JobListNarrowing }) {
+  const { messages } = useTranslation();
+  return (
+    <>
+      <ToggleChip
+        label={messages.jobs.trackedOnly}
+        active={list.trackedOnly}
+        onToggle={() => {
+          list.setTrackedOnly((current) => !current);
+        }}
+      />
+      <ToggleChip
+        label={messages.jobs.salaryRangeOnly}
+        active={list.salaryRangeOnly}
+        onToggle={() => {
+          list.setSalaryRangeOnly((current) => !current);
+        }}
+      />
+      <ToggleChip
+        label={messages.jobs.favoritesOnly}
+        active={list.favoritesOnly}
+        onToggle={() => {
+          list.setFavoritesOnly((current) => !current);
+        }}
+      />
+      <ToggleChip
+        label={messages.jobs.discardedOnly}
+        active={list.discardedOnly}
+        onToggle={() => {
+          list.setDiscardedOnly((current) => !current);
+        }}
+      />
+    </>
+  );
 }
 
 function JobListToolbar({
   count,
-  trackedOnly,
-  salaryRangeOnly,
+  list,
   rankByMatch,
-  onToggleTracked,
-  onToggleSalary,
   onToggleRank,
 }: JobListToolbarProps) {
   const { messages } = useTranslation();
@@ -82,16 +112,7 @@ function JobListToolbar({
       <Typography component="h2" variant="h6">
         {messages.jobs.title} ({count})
       </Typography>
-      <ToggleChip
-        label={messages.jobs.trackedOnly}
-        active={trackedOnly}
-        onToggle={onToggleTracked}
-      />
-      <ToggleChip
-        label={messages.jobs.salaryRangeOnly}
-        active={salaryRangeOnly}
-        onToggle={onToggleSalary}
-      />
+      <NarrowingToggleChips list={list} />
       <ToggleChip
         label={messages.jobs.rankByMatch}
         active={rankByMatch}
@@ -159,8 +180,12 @@ function JobsEmptyState({
 interface JobListNarrowing {
   trackedOnly: boolean;
   salaryRangeOnly: boolean;
+  favoritesOnly: boolean;
+  discardedOnly: boolean;
   setTrackedOnly: Dispatch<SetStateAction<boolean>>;
   setSalaryRangeOnly: Dispatch<SetStateAction<boolean>>;
+  setFavoritesOnly: Dispatch<SetStateAction<boolean>>;
+  setDiscardedOnly: Dispatch<SetStateAction<boolean>>;
 }
 
 function JobResults({
@@ -183,15 +208,8 @@ function JobResults({
     <Stack spacing={2}>
       <JobListToolbar
         count={shown.length}
-        trackedOnly={list.trackedOnly}
-        salaryRangeOnly={list.salaryRangeOnly}
+        list={list}
         rankByMatch={ranking.rankByMatch}
-        onToggleTracked={() => {
-          list.setTrackedOnly((current) => !current);
-        }}
-        onToggleSalary={() => {
-          list.setSalaryRangeOnly((current) => !current);
-        }}
         onToggleRank={() => {
           ranking.setRankByMatch((current) => !current);
         }}
@@ -206,6 +224,22 @@ function JobResults({
   );
 }
 
+function useAnnotationView() {
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [discardedOnly, setDiscardedOnly] = useState(false);
+  return { favoritesOnly, setFavoritesOnly, discardedOnly, setDiscardedOnly };
+}
+
+function annotationParams(view: {
+  favoritesOnly: boolean;
+  discardedOnly: boolean;
+}): Pick<JobFilter, 'favorite' | 'discarded'> {
+  return {
+    favorite: view.favoritesOnly || undefined,
+    discarded: view.discardedOnly ? 'only' : undefined,
+  };
+}
+
 function useJobListQuery() {
   const {
     level,
@@ -217,6 +251,7 @@ function useJobListQuery() {
     search,
     resetFilters,
   } = useFilterStore();
+  const annotations = useAnnotationView();
 
   const hasActiveFilters = [
     level,
@@ -226,6 +261,8 @@ function useJobListQuery() {
     maxAgeDays !== undefined,
     preset,
     search,
+    annotations.favoritesOnly,
+    annotations.discardedOnly,
   ].some(Boolean);
 
   const jobsQuery = useJobs({
@@ -235,6 +272,7 @@ function useJobListQuery() {
     remoteOnly: remoteOnly || undefined,
     maxAgeDays,
     preset,
+    ...annotationParams(annotations),
   });
 
   const visibleJobs = useVisibleJobs(jobsQuery.data?.jobs, search);
@@ -243,6 +281,7 @@ function useJobListQuery() {
     baseJobs: visibleJobs ?? jobsQuery.data?.jobs,
     hasActiveFilters,
     resetFilters,
+    ...annotations,
   };
 }
 
@@ -277,19 +316,23 @@ function useJobListJobs() {
     narrowing.salaryRangeOnly,
   );
   const hasNarrowingView = narrowing.trackedOnly || narrowing.salaryRangeOnly;
-  const clearViewFilters = () => {
-    query.resetFilters();
-    narrowing.setTrackedOnly(false);
-    narrowing.setSalaryRangeOnly(false);
-  };
-
   return {
     jobsQuery: query.jobsQuery,
     filteredJobs,
     ...narrowing,
+    favoritesOnly: query.favoritesOnly,
+    discardedOnly: query.discardedOnly,
+    setFavoritesOnly: query.setFavoritesOnly,
+    setDiscardedOnly: query.setDiscardedOnly,
     hasActiveFilters: query.hasActiveFilters,
     hasNarrowingView,
-    clearViewFilters,
+    clearViewFilters: () => {
+      query.resetFilters();
+      narrowing.setTrackedOnly(false);
+      narrowing.setSalaryRangeOnly(false);
+      query.setFavoritesOnly(false);
+      query.setDiscardedOnly(false);
+    },
   };
 }
 

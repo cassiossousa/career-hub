@@ -9,6 +9,7 @@ import { coverLetterHandlers } from './mockCoverLetter';
 import { factHandlers } from './mockFacts';
 import { ingestionHandlers } from './mockIngestion';
 import { interviewHandlers } from './mockInterviews';
+import { jobAnnotationHandlers } from './mockJobAnnotations';
 import { jobStatsHandlers } from './mockJobStats';
 import { jobCollectionHandlers, jobItemHandlers } from './mockJobs';
 import {
@@ -29,6 +30,7 @@ export const handlers = [
   ...jobCollectionHandlers,
   ...matchJobHandlers,
   ...jobItemHandlers,
+  ...jobAnnotationHandlers,
   ...applicationHandlers,
   ...matchApplicationHandlers,
   ...salaryBenchmarkHandlers,

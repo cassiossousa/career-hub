@@ -5,6 +5,8 @@ import type {
   JobFilterResult,
   JobLevel,
   JobListPage,
+  JobNote,
+  JobNoteList,
   JobSource,
   JobStats,
   Requirement,
@@ -70,6 +72,8 @@ const jobSchema = z.object({
   createdAt: z.string(),
   applicationId: z.number().nullable(),
   applicationStatus: applicationStatusSchema.nullable(),
+  isFavorite: z.boolean().optional(),
+  discardedAt: z.string().nullable().optional(),
 }) satisfies z.ZodType<Job>;
 
 const jobStatsSchema = z.object({
@@ -90,3 +94,16 @@ export const jobsResponseSchema = z.object({
 export const jobResponseSchema = jobSchema;
 
 export const jobStatsResponseSchema = jobStatsSchema;
+
+const jobNoteSchema = z.object({
+  id: z.number(),
+  jobId: z.number(),
+  body: z.string(),
+  createdAt: z.string(),
+}) satisfies z.ZodType<JobNote>;
+
+export const jobNoteResponseSchema = jobNoteSchema;
+
+export const jobNotesResponseSchema = z.object({
+  notes: z.array(jobNoteSchema),
+}) satisfies z.ZodType<JobNoteList>;

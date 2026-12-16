@@ -22,6 +22,7 @@ export const seedJobsCore: Job[] = [
     salaryMax: 18000,
     postedDays: 1,
     seenDays: 0,
+    isFavorite: true,
     description:
       'Build delightful React interfaces for millions of users.\n\n- React + TypeScript\n- Design systems\n- Accessibility',
     requirements: [

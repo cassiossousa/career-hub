@@ -7,14 +7,17 @@ import { TranslationProvider } from '../i18n/Provider';
 import { server } from '../mocks/server';
 import type { ResponseParser } from '../services/api/apiFetch';
 import { getJson, useApiQuery } from '../services/api/apiFetch';
+import { registerQueryClient } from './queryClientRegistry';
 
 export function createTestQueryClient() {
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
       mutations: { retry: false },
     },
   });
+  registerQueryClient(client);
+  return client;
 }
 
 let activeQueryClient: QueryClient;

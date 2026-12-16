@@ -53,6 +53,8 @@ function jobsParams(
     ['remoteOnly', filter.remoteOnly],
     ['maxAgeDays', filter.maxAgeDays],
     ['preset', filter.preset],
+    ['favorite', filter.favorite],
+    ['discarded', filter.discarded],
   ];
   for (const [key, value] of pairs) {
     const text = paramText(value);

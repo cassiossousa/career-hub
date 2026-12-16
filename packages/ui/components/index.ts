@@ -21,7 +21,6 @@ export { OptionGroup } from './OptionGroup';
 export type { PdfViewerProps } from './PdfViewer';
 export { PdfViewer } from './PdfViewer';
 export type {
-  PagedResumePdfViewerProps,
   ResumePdfDocument,
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
@@ -29,7 +28,7 @@ export type {
   ResumeProjectLayout,
   ResumeProjectLayoutLabels,
 } from './ResumePdfViewer';
-export { PagedResumePdfViewer, ResumePdfViewer } from './ResumePdfViewer';
+export { ResumePdfViewer } from './ResumePdfViewer';
 export type { SkipLinkProps } from './SkipLink';
 export { SkipLink } from './SkipLink';
 export type { StatusChipColor, StatusChipProps } from './StatusChip';

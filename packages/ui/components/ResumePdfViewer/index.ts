@@ -1,8 +1,5 @@
-export type {
-  PagedResumePdfViewerProps,
-  ResumePdfViewerProps,
-} from './ResumePdfViewer';
-export { PagedResumePdfViewer, ResumePdfViewer } from './ResumePdfViewer';
+export type { ResumePdfViewerProps } from './ResumePdfViewer';
+export { ResumePdfViewer } from './ResumePdfViewer';
 export type {
   ResumePdfDocument,
   ResumePdfViewerLabels,

@@ -75,7 +75,9 @@ describe('ResumePdfViewer - print CSS', () => {
   });
 
   it('renders byte-identical multi-page markup every time for the same document', () => {
-    const { firstHtml, secondHtml } = renderDocumentTwice({ paged: true });
+    const { firstHtml, secondHtml } = renderDocumentTwice({
+      mode: 'multi-page',
+    });
 
     expect(secondHtml).toBe(firstHtml);
   });

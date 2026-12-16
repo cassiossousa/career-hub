@@ -2,7 +2,8 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resumePdfDocumentSchema } from '../../pdf/schema';
-import { PagedResumePdfViewer, ResumePdfViewer } from './ResumePdfViewer';
+import { ResumePdfViewer } from './ResumePdfViewer';
+import type { ResumePdfViewerMode } from './types';
 import {
   FULL_DOCUMENT,
   RESUME_PDF_SPEC_LABELS,
@@ -20,14 +21,14 @@ function renderLayoutViewer() {
   );
 }
 
-function renderColumnsLayout(paged = false) {
-  const Viewer = paged ? PagedResumePdfViewer : ResumePdfViewer;
+function renderColumnsLayout(mode: ResumePdfViewerMode = 'one-page') {
   render(
-    <Viewer
+    <ResumePdfViewer
       document={FULL_DOCUMENT}
       labels={RESUME_PDF_SPEC_LABELS}
       projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
       defaultProjectLayout="columns"
+      mode={mode}
     />,
   );
 }
@@ -157,6 +158,7 @@ describe('ResumePdfViewer - print and rendering', () => {
       <ResumePdfViewer
         document={FULL_DOCUMENT}
         labels={RESUME_PDF_SPEC_LABELS}
+        mode="one-page"
       />,
     );
 
@@ -164,12 +166,13 @@ describe('ResumePdfViewer - print and rendering', () => {
     expect(document.querySelector('[data-pdf-probe]')).not.toBeInTheDocument();
   });
 
-  it('renders fixed A4 pages with PagedResumePdfViewer', () => {
+  it('renders fixed A4 pages in multi-page mode', () => {
     render(
-      <PagedResumePdfViewer
+      <ResumePdfViewer
         document={FULL_DOCUMENT}
         labels={RESUME_PDF_SPEC_LABELS}
         printLabel="Download PDF"
+        mode="multi-page"
       />,
     );
 
@@ -260,8 +263,8 @@ describe('ResumePdfViewer - project layout toggle', () => {
     expect(getComputedStyle(row).flexDirection).toBe('column');
   });
 
-  it('applies the columns layout in the paged viewer', () => {
-    renderColumnsLayout(true);
+  it('applies the columns layout in multi-page mode', () => {
+    renderColumnsLayout('multi-page');
 
     expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
   });

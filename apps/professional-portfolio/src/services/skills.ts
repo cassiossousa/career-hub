@@ -19,6 +19,7 @@ export const skills: Record<SkillCategory, string[]> = {
     'Redux Toolkit',
     'Tailwind',
     'QRCode',
+    'WXT',
   ],
 
   backend: [
@@ -32,7 +33,14 @@ export const skills: Record<SkillCategory, string[]> = {
     'Spring Boot',
   ],
 
-  databases: ['PostgreSQL', 'MongoDB', 'Redis', 'DynamoDB', 'Elasticsearch'],
+  relationalDatabaseSystems: ['PostgreSQL'],
+
+  nonRelationalDatabaseSystems: [
+    'MongoDB',
+    'Redis',
+    'DynamoDB',
+    'Elasticsearch',
+  ],
 
   distributed: ['Kafka', 'RabbitMQ', 'GraphQL'],
 
@@ -60,6 +68,10 @@ const extraSkillCategories: Record<string, SkillCategory> = {
   ExtJS: 'frontend',
   Scala: 'backend',
   'Play Framework': 'backend',
+  Spring: 'backend',
+  Hibernate: 'backend',
+  Kotlin: 'backend',
+  'Django REST Framework': 'backend',
 };
 
 const skillNameAliases: Record<string, string> = {
@@ -69,6 +81,10 @@ const skillNameAliases: Record<string, string> = {
 
 const skillCategoryByName = new Map<string, SkillCategory>([
   ...Object.entries(extraSkillCategories),
+  // HTML5/CSS3 end in digits: as object keys they trip no-number-suffix,
+  // and quoting them trips the quote-props style gates - tuples avoid both.
+  ['HTML5', 'frontend'],
+  ['CSS3', 'frontend'],
   ...(Object.entries(skills) as [SkillCategory, string[]][]).flatMap(
     ([category, names]) => names.map((name) => [name, category] as const),
   ),

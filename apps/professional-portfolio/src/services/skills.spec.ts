@@ -28,7 +28,9 @@ describe('findSkillCategory', () => {
   it('maps canonical skill names to their category', () => {
     expect(findSkillCategory('React')).toBe('frontend');
     expect(findSkillCategory('Node.js')).toBe('backend');
-    expect(findSkillCategory('PostgreSQL')).toBe('databases');
+    expect(findSkillCategory('PostgreSQL')).toBe('relationalDatabaseSystems');
+    expect(findSkillCategory('MongoDB')).toBe('nonRelationalDatabaseSystems');
+    expect(findSkillCategory('DynamoDB')).toBe('nonRelationalDatabaseSystems');
     expect(findSkillCategory('Kafka')).toBe('distributed');
     expect(findSkillCategory('Docker')).toBe('cloud');
     expect(findSkillCategory('Jest')).toBe('testing');
@@ -38,6 +40,12 @@ describe('findSkillCategory', () => {
     expect(findSkillCategory('Svelte')).toBe('frontend');
     expect(findSkillCategory('Scala')).toBe('backend');
     expect(findSkillCategory('Play Framework')).toBe('backend');
+    expect(findSkillCategory('Spring')).toBe('backend');
+    expect(findSkillCategory('Hibernate')).toBe('backend');
+    expect(findSkillCategory('Kotlin')).toBe('backend');
+    expect(findSkillCategory('Django REST Framework')).toBe('backend');
+    expect(findSkillCategory('HTML5')).toBe('frontend');
+    expect(findSkillCategory('CSS3')).toBe('frontend');
   });
 
   it('returns undefined for unknown or differently-cased names', () => {

@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://job-tracker-api-991b.onrender.com/api/$1"
+      "destination": "https://career-hub-api-401o.onrender.com/api/$1"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ],

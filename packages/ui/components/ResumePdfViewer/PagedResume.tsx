@@ -3,6 +3,7 @@ import {
   Fragment,
   type ReactNode,
   type RefObject,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -153,33 +154,72 @@ function renderChunk(
  * Scale factor that fits the fixed A4 page width into the available
  * container. Pages always lay out at true 210mm (so measurement, fonts,
  * and pagination match print); `zoom` only shrinks the rendered result.
+ * Non-positive widths (hidden or not-yet-laid-out containers) stay at 1.
  */
-function useFitScale() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+export function fitScaleForWidth(containerWidthPx: number): number {
+  return containerWidthPx > 0
+    ? Math.min(1, containerWidthPx / PAGE_WIDTH_PX)
+    : 1;
+}
 
-  useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+function useFitScale() {
+  const [scale, setScale] = useState(1);
+  const cleanupRef = useRef<(() => void) | null>(null);
+
+  // Callback refs are invoked with the node on mount and null on unmount,
+  // so the detach path doubles as the observer/listener teardown.
+  const containerRef = useCallback((node: HTMLDivElement | null) => {
+    cleanupRef.current?.();
+    cleanupRef.current = null;
+    if (!node) return;
     const update = () => {
-      const width = container.clientWidth;
-      setScale(width > 0 ? Math.min(1, width / PAGE_WIDTH_PX) : 1);
+      setScale(fitScaleForWidth(node.clientWidth));
     };
     update();
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(update);
-      observer.observe(container);
-      return () => {
+      observer.observe(node);
+      cleanupRef.current = () => {
         observer.disconnect();
       };
+      return;
     }
     window.addEventListener('resize', update);
-    return () => {
+    cleanupRef.current = () => {
       window.removeEventListener('resize', update);
     };
   }, []);
 
   return { containerRef, scale };
+}
+
+function PagedPage({
+  pageUnits,
+  units,
+  sections,
+  isLast,
+}: {
+  pageUnits: number[];
+  units: ResumePageUnit[];
+  sections: ResumePdfDocumentBlocks['sections'];
+  isLast: boolean;
+}) {
+  return (
+    <Paper
+      className={RESUME_PRINT_CLASS}
+      component="article"
+      variant="outlined"
+      square
+      elevation={0}
+      sx={pagedPageSx(isLast)}
+    >
+      <Stack spacing={3}>
+        {chunksForPage(pageUnits, units).map((chunk) =>
+          renderChunk(chunk, sections),
+        )}
+      </Stack>
+    </Paper>
+  );
 }
 
 function PagedPages({
@@ -212,21 +252,13 @@ function PagedPages({
           }}
         >
           {pages.map((pageUnits, pageIndex) => (
-            <Paper
+            <PagedPage
               key={`page-${pageUnits[0]}-${pageUnits[pageUnits.length - 1]}`}
-              className={RESUME_PRINT_CLASS}
-              component="article"
-              variant="outlined"
-              square
-              elevation={0}
-              sx={pagedPageSx(pageIndex === lastIndex)}
-            >
-              <Stack spacing={3}>
-                {chunksForPage(pageUnits, units).map((chunk) =>
-                  renderChunk(chunk, sections),
-                )}
-              </Stack>
-            </Paper>
+              pageUnits={pageUnits}
+              units={units}
+              sections={sections}
+              isLast={pageIndex === lastIndex}
+            />
           ))}
         </Box>
       </Box>

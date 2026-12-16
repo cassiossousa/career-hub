@@ -51,11 +51,7 @@ function ViewerControls({
 }) {
   if (!printLabel && !controls) return null;
   return (
-    <Stack
-      direction="row"
-      spacing={1}
-      sx={{ mb: 1, justifyContent: 'flex-start', alignItems: 'center' }}
-    >
+    <Stack spacing={1} sx={{ mb: 1, alignItems: 'flex-start' }}>
       {printLabel ? (
         <Button
           variant="outlined"

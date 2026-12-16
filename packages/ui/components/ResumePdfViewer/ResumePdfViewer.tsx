@@ -1,4 +1,4 @@
-import { Button, Stack } from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 import { Fragment, type ReactNode, useMemo, useState } from 'react';
 import { PdfViewer, type PdfViewerProps } from '../PdfViewer';
 import { PagedResume } from './PagedResume';
@@ -7,6 +7,7 @@ import {
   RESUME_PROJECT_LAYOUTS,
   type ResumePdfDocument,
   type ResumePdfViewerLabels,
+  type ResumePdfViewerMode,
   type ResumeProjectLayout,
   type ResumeProjectLayoutLabels,
   type ResumeViewerChromeProps,
@@ -32,6 +33,10 @@ function ProjectLayoutControls({
       data-agent-id={agentId}
       sx={{ alignItems: 'center' }}
     >
+      {/* Visible caption: the toggle only affects the Projects section. */}
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        {labels.group}
+      </Typography>
       {RESUME_PROJECT_LAYOUTS.map((layout) => (
         <Button
           key={layout}
@@ -52,9 +57,9 @@ function ProjectLayoutControls({
 
 /**
  * Owns the projects single/columns layout state shared by both resume
- * viewers. Returns the active layout for `buildResumePdfBlocks` plus the
- * switcher controls (null when no labels are provided, so consumers opt in
- * by passing `projectLayoutLabels`).
+ * render modes. Returns the active layout for `buildResumePdfBlocks` plus
+ * the switcher controls (null when no labels are provided, so consumers
+ * opt in by passing `projectLayoutLabels`).
  */
 function useProjectLayout(
   defaultLayout: ResumeProjectLayout | undefined,
@@ -77,28 +82,30 @@ function useProjectLayout(
 export interface ResumePdfViewerProps extends ResumeViewerChromeProps {
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
-  /** Extra styles merged into the paper chrome. */
+  /**
+   * 'one-page' renders a single continuous print-styled page;
+   * 'multi-page' renders measured fixed A4 pages. Defaults to 'one-page'.
+   */
+  mode?: ResumePdfViewerMode | undefined;
+  /** Extra styles merged into the one-page paper chrome (ignored when paged). */
   pageSx?: PdfViewerProps['pageSx'];
 }
 
-/**
- * Renders a presentation-ready resume document as one continuous
- * print-styled page. Purely presentational: callers map their domain
- * document into `ResumePdfDocument` first. For measured fixed-A4 pages use
- * `PagedResumePdfViewer`.
- */
-export function ResumePdfViewer({
+function ContinuousResume({
   document,
   labels,
+  projectLayout,
+  controls,
   printLabel,
   pageSx,
-  defaultProjectLayout,
-  projectLayoutLabels,
-}: ResumePdfViewerProps) {
-  const { layout: projectLayout, controls } = useProjectLayout(
-    defaultProjectLayout,
-    projectLayoutLabels,
-  );
+}: {
+  document: ResumePdfDocument;
+  labels: ResumePdfViewerLabels;
+  projectLayout: ResumeProjectLayout;
+  controls: ReactNode;
+  printLabel?: string | undefined;
+  pageSx?: PdfViewerProps['pageSx'];
+}) {
   const blocks = useMemo(
     () => buildResumePdfBlocks(document, labels, { projectLayout }),
     [document, labels, projectLayout],
@@ -112,23 +119,19 @@ export function ResumePdfViewer({
   );
 }
 
-export interface PagedResumePdfViewerProps extends ResumeViewerChromeProps {
-  document: ResumePdfDocument;
-  labels: ResumePdfViewerLabels;
-}
-
-/** Renders the resume as measured fixed A4 pages. */
-export function PagedResumePdfViewer({
+function PagedResumeViewer({
   document,
   labels,
+  projectLayout,
+  controls,
   printLabel,
-  defaultProjectLayout,
-  projectLayoutLabels,
-}: PagedResumePdfViewerProps) {
-  const { layout: projectLayout, controls } = useProjectLayout(
-    defaultProjectLayout,
-    projectLayoutLabels,
-  );
+}: {
+  document: ResumePdfDocument;
+  labels: ResumePdfViewerLabels;
+  projectLayout: ResumeProjectLayout;
+  controls: ReactNode;
+  printLabel?: string | undefined;
+}) {
   return (
     <PdfViewer
       printLabel={printLabel}
@@ -141,5 +144,33 @@ export function PagedResumePdfViewer({
         />
       }
     />
+  );
+}
+
+/**
+ * Renders a presentation-ready resume document. Purely presentational:
+ * callers map their domain document into `ResumePdfDocument` first.
+ * `mode="one-page"` produces one continuous page; `mode="multi-page"`
+ * produces measured fixed A4 pages. Both modes share the projects
+ * single/columns layout switcher.
+ */
+export function ResumePdfViewer({
+  document,
+  labels,
+  printLabel,
+  pageSx,
+  mode = 'one-page',
+  defaultProjectLayout,
+  projectLayoutLabels,
+}: ResumePdfViewerProps) {
+  const { layout: projectLayout, controls } = useProjectLayout(
+    defaultProjectLayout,
+    projectLayoutLabels,
+  );
+  const shared = { document, labels, projectLayout, controls, printLabel };
+  return mode === 'multi-page' ? (
+    <PagedResumeViewer {...shared} />
+  ) : (
+    <ContinuousResume {...shared} pageSx={pageSx} />
   );
 }

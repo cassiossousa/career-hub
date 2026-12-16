@@ -18,7 +18,7 @@ export const resumes = {
       demo: 'Demo',
       downloadPdf: 'Baixar PDF',
       projectLayout: {
-        group: 'Layout dos projetos',
+        group: 'Layout da seção de projetos',
         single: 'Coluna única',
         columns: 'Duas colunas',
       },

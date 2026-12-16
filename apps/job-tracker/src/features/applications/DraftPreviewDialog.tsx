@@ -1,4 +1,4 @@
-import { PagedResumePdfViewer } from '@career-hub/ui/components';
+import { ResumePdfViewer } from '@career-hub/ui/components';
 import {
   Alert,
   Button,
@@ -112,7 +112,8 @@ export function DraftPreviewDialog({
             <>
               <GuardAlert draft={draft} t={t} />
               {previewDocument !== null && (
-                <PagedResumePdfViewer
+                <ResumePdfViewer
+                  mode="multi-page"
                   document={previewDocument}
                   labels={labels}
                   projectLayoutLabels={projectLayoutLabels}

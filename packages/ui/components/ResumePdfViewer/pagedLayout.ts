@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { PageUnit } from './pagination';
+import { type PageUnit, rowPackedEntryMetrics } from './pagination';
 import type { ResumePdfDocumentBlock } from './ResumePdfBlocks';
 import type { ResumePdfBlockKind } from './types';
 
@@ -130,18 +130,21 @@ function sectionUnits(
     height: sectionEl.offsetHeight - contentEl.offsetHeight,
     section: spec.sectionIndex,
   };
-  const entries: ResumePageUnit[] = [];
-  Array.from(contentEl.children).forEach((article, entry) => {
-    if (article instanceof HTMLElement) {
-      entries.push({
-        kind: 'entry',
-        height: article.offsetHeight,
-        section: spec.sectionIndex,
-        entry,
-        entryGap: spec.entryGap,
-      });
-    }
-  });
+  const items = Array.from(contentEl.children).filter(
+    (child): child is HTMLElement => child instanceof HTMLElement,
+  );
+  const metrics = rowPackedEntryMetrics(
+    items.map((item) => item.offsetHeight),
+    spec.columns ?? 1,
+    spec.entryGap ?? 0,
+  );
+  const entries: ResumePageUnit[] = metrics.map((metric, entry) => ({
+    kind: 'entry',
+    height: metric.height,
+    section: spec.sectionIndex,
+    entry,
+    entryGap: metric.entryGap,
+  }));
   return [head, ...entries];
 }
 

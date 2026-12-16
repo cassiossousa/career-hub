@@ -51,7 +51,7 @@ const pt: Translation = {
     certificationsTitle: 'Certificações',
     languagesTitle: 'Idiomas',
     projectLayout: {
-      group: 'Layout dos projetos',
+      group: 'Layout da seção de projetos',
       single: 'Coluna única',
       columns: 'Duas colunas',
     },

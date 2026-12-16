@@ -4,10 +4,7 @@ import type {
   ResumePdfViewerMode,
   ResumeProjectLayoutLabels,
 } from '@career-hub/ui/components';
-import {
-  PagedResumePdfViewer,
-  ResumePdfViewer,
-} from '@career-hub/ui/components';
+import { ResumePdfViewer } from '@career-hub/ui/components';
 import { Alert, Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import type { FormFeedback } from '../../app/useDocumentDraft';
@@ -67,11 +64,7 @@ function PreviewPane({
       <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
         {previewTitle}
       </Typography>
-      {previewMode === 'multi-page' ? (
-        <PagedResumePdfViewer {...viewerProps} />
-      ) : (
-        <ResumePdfViewer {...viewerProps} />
-      )}
+      <ResumePdfViewer mode={previewMode} {...viewerProps} />
     </Box>
   );
 }

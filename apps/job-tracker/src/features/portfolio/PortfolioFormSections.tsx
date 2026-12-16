@@ -2,7 +2,7 @@ import type {
   ResumePdfViewerLabels,
   ResumeProjectLayoutLabels,
 } from '@career-hub/ui/components';
-import { PagedResumePdfViewer } from '@career-hub/ui/components';
+import { ResumePdfViewer } from '@career-hub/ui/components';
 import { Alert, Box, Button, Stack, TextField } from '@mui/material';
 import type { useDocumentDraft } from '../../app/useDocumentDraft';
 import { AccordionSection } from '../../components/AccordionSection/AccordionSection';
@@ -236,7 +236,8 @@ export function PortfolioPreviewPanel({
   printLabel: string;
 }) {
   return (
-    <PagedResumePdfViewer
+    <ResumePdfViewer
+      mode="multi-page"
       document={previewDocument}
       labels={previewLabels}
       projectLayoutLabels={projectLayoutLabels}

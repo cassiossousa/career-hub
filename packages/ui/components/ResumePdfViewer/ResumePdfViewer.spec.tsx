@@ -2,7 +2,8 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resumePdfDocumentSchema } from '../../pdf/schema';
-import { PagedResumePdfViewer, ResumePdfViewer } from './ResumePdfViewer';
+import { ResumePdfViewer } from './ResumePdfViewer';
+import type { ResumePdfViewerMode } from './types';
 import {
   FULL_DOCUMENT,
   RESUME_PDF_SPEC_LABELS,
@@ -10,14 +11,24 @@ import {
   SAMPLE_NAME,
 } from './ViewerSpecFixture';
 
-function renderColumnsLayout(paged = false) {
-  const Viewer = paged ? PagedResumePdfViewer : ResumePdfViewer;
+function renderLayoutViewer() {
   render(
-    <Viewer
+    <ResumePdfViewer
+      document={FULL_DOCUMENT}
+      labels={RESUME_PDF_SPEC_LABELS}
+      projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
+    />,
+  );
+}
+
+function renderColumnsLayout(mode: ResumePdfViewerMode = 'one-page') {
+  render(
+    <ResumePdfViewer
       document={FULL_DOCUMENT}
       labels={RESUME_PDF_SPEC_LABELS}
       projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
       defaultProjectLayout="columns"
+      mode={mode}
     />,
   );
 }
@@ -147,6 +158,7 @@ describe('ResumePdfViewer - print and rendering', () => {
       <ResumePdfViewer
         document={FULL_DOCUMENT}
         labels={RESUME_PDF_SPEC_LABELS}
+        mode="one-page"
       />,
     );
 
@@ -154,12 +166,13 @@ describe('ResumePdfViewer - print and rendering', () => {
     expect(document.querySelector('[data-pdf-probe]')).not.toBeInTheDocument();
   });
 
-  it('renders fixed A4 pages with PagedResumePdfViewer', () => {
+  it('renders fixed A4 pages in multi-page mode', () => {
     render(
-      <PagedResumePdfViewer
+      <ResumePdfViewer
         document={FULL_DOCUMENT}
         labels={RESUME_PDF_SPEC_LABELS}
         printLabel="Download PDF"
+        mode="multi-page"
       />,
     );
 
@@ -186,13 +199,7 @@ describe('ResumePdfViewer - project layout toggle', () => {
 
   it('switches projects to a two-column grid when the columns option is picked', async () => {
     const user = userEvent.setup();
-    render(
-      <ResumePdfViewer
-        document={FULL_DOCUMENT}
-        labels={RESUME_PDF_SPEC_LABELS}
-        projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
-      />,
-    );
+    renderLayoutViewer();
 
     expect(document.querySelector('.MuiGrid-container')).toBeNull();
 
@@ -203,13 +210,7 @@ describe('ResumePdfViewer - project layout toggle', () => {
 
   it('marks the active layout option and exposes stable agent ids', async () => {
     const user = userEvent.setup();
-    render(
-      <ResumePdfViewer
-        document={FULL_DOCUMENT}
-        labels={RESUME_PDF_SPEC_LABELS}
-        projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
-      />,
-    );
+    renderLayoutViewer();
 
     const group = screen.getByRole('group', { name: 'Projects layout' });
     expect(group).toHaveAttribute('data-agent-id', 'project-layout-controls');
@@ -238,8 +239,32 @@ describe('ResumePdfViewer - project layout toggle', () => {
     expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
   });
 
-  it('applies the columns layout in the paged viewer', () => {
-    renderColumnsLayout(true);
+  it('labels the layout controls as applying to the projects section only', () => {
+    renderLayoutViewer();
+
+    const group = screen.getByRole('group', { name: 'Projects layout' });
+    // The caption makes clear the toggle affects only the Projects
+    // section, not the whole document.
+    expect(group).toHaveTextContent('Projects layout');
+  });
+
+  it('stacks the layout controls on their own line below the print button', () => {
+    render(
+      <ResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+        projectLayoutLabels={RESUME_PROJECT_LAYOUT_SPEC_LABELS}
+        printLabel="Download PDF"
+      />,
+    );
+
+    const row = document.querySelector('.resume-print-page')
+      ?.previousElementSibling as HTMLElement;
+    expect(getComputedStyle(row).flexDirection).toBe('column');
+  });
+
+  it('applies the columns layout in multi-page mode', () => {
+    renderColumnsLayout('multi-page');
 
     expect(document.querySelector('.MuiGrid-container')).not.toBeNull();
   });

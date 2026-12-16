@@ -138,6 +138,39 @@ function placeUnit(
   state.used += unit.height + gap;
 }
 
+export interface EntryRowMetric {
+  height: number;
+  entryGap: number;
+}
+
+/**
+ * Converts per-entry measured heights into the heights pagination should
+ * charge. Entries laid out in `columns` share a row whose height is the
+ * tallest item; charging each entry the full row height would double-count
+ * and break pages early. The row's height and gap are charged once, on the
+ * row's first entry - followers cost 0, which also keeps a row atomic: a
+ * follower can never trigger the wrap that would split the row.
+ */
+export function rowPackedEntryMetrics(
+  itemHeights: number[],
+  columns: number,
+  gap: number,
+): EntryRowMetric[] {
+  const cols = Math.max(1, Math.floor(columns));
+  const metrics: EntryRowMetric[] = [];
+  for (let rowStart = 0; rowStart < itemHeights.length; rowStart += cols) {
+    const row = itemHeights.slice(rowStart, rowStart + cols);
+    const rowHeight = Math.max(0, ...row);
+    row.forEach((_, offset) => {
+      metrics.push({
+        height: offset === 0 ? rowHeight : 0,
+        entryGap: offset === 0 ? gap : 0,
+      });
+    });
+  }
+  return metrics;
+}
+
 export function packPageUnits(
   units: PageUnit[],
   capacityPx: number,

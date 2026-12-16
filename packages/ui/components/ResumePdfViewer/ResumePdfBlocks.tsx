@@ -59,6 +59,8 @@ export interface ResumePdfDocumentBlock {
   node: ReactNode;
   sectionIndex?: number | undefined;
   entryGap?: number | undefined;
+  /** Entries per row for columned sections; drives row-packed measurement. */
+  columns?: 1 | 2 | undefined;
 }
 
 interface ResumePdfSectionDescriptor {
@@ -80,25 +82,31 @@ function pushBlock(build: BlockBuild, block: ResumePdfDocumentBlock): void {
   build.blocks.push(block);
 }
 
+interface EntriesSpec<T> {
+  entryGap: number;
+  render: (slice: T[], bare: boolean) => ReactNode;
+  columns?: 1 | 2 | undefined;
+}
+
 function addEntries<T>(
   build: BlockBuild,
   entries: T[] | undefined,
-  entryGap: number,
-  render: (slice: T[], bare: boolean) => ReactNode,
+  spec: EntriesSpec<T>,
 ): void {
   if (!entries?.length) return;
   const sectionIndex = build.sections.length;
   build.sections.push({
-    entryGap,
+    entryGap: spec.entryGap,
     renderSlice: (start, count, bare) =>
-      render(entries.slice(start, start + count), bare),
+      spec.render(entries.slice(start, start + count), bare),
   });
   pushBlock(build, {
     key: `section-${sectionIndex}`,
     kind: 'section',
     sectionIndex,
-    entryGap,
-    node: render(entries, false),
+    entryGap: spec.entryGap,
+    columns: spec.columns,
+    node: spec.render(entries, false),
   });
 }
 
@@ -138,19 +146,30 @@ function addCareerSections(
   labels: ResumePdfViewerLabels,
   options: ResumePdfBlockOptions,
 ): void {
-  addEntries(build, document.experience, 16, (slice, bare) => (
-    <ExperienceSection title={labels.experience} entries={slice} bare={bare} />
-  ));
-  addEntries(build, document.projects, 16, (slice, bare) => (
-    <ProjectsSection
-      title={labels.projects}
-      entries={slice}
-      repositoryLabel={labels.repository}
-      demoLabel={labels.demo}
-      bare={bare}
-      layout={options.projectLayout}
-    />
-  ));
+  addEntries(build, document.experience, {
+    entryGap: 16,
+    render: (slice, bare) => (
+      <ExperienceSection
+        title={labels.experience}
+        entries={slice}
+        bare={bare}
+      />
+    ),
+  });
+  addEntries(build, document.projects, {
+    entryGap: 16,
+    render: (slice, bare) => (
+      <ProjectsSection
+        title={labels.projects}
+        entries={slice}
+        repositoryLabel={labels.repository}
+        demoLabel={labels.demo}
+        bare={bare}
+        layout={options.projectLayout}
+      />
+    ),
+    columns: options.projectLayout === 'columns' ? 2 : 1,
+  });
 }
 
 function addEducationSections(
@@ -158,16 +177,22 @@ function addEducationSections(
   document: ResumePdfDocument,
   labels: ResumePdfViewerLabels,
 ): void {
-  addEntries(build, document.education, 16, (slice, bare) => (
-    <EducationSection title={labels.education} entries={slice} bare={bare} />
-  ));
-  addEntries(build, document.certifications, 8, (slice, bare) => (
-    <CertificationsSection
-      title={labels.certifications}
-      entries={slice}
-      bare={bare}
-    />
-  ));
+  addEntries(build, document.education, {
+    entryGap: 16,
+    render: (slice, bare) => (
+      <EducationSection title={labels.education} entries={slice} bare={bare} />
+    ),
+  });
+  addEntries(build, document.certifications, {
+    entryGap: 8,
+    render: (slice, bare) => (
+      <CertificationsSection
+        title={labels.certifications}
+        entries={slice}
+        bare={bare}
+      />
+    ),
+  });
 }
 
 function addSkillGroups(

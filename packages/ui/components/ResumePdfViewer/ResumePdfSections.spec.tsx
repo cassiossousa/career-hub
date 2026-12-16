@@ -135,7 +135,7 @@ describe('ProjectsSection', () => {
     expect(container.querySelectorAll('article')).toHaveLength(2);
   });
 
-  it('lays project entries out in a two-column grid when layout is columns', () => {
+  it('lays project entries out in a fixed two-column grid when layout is columns', () => {
     const { container } = render(
       <ProjectsSection
         title="Projects"
@@ -145,8 +145,19 @@ describe('ProjectsSection', () => {
       />,
     );
 
-    expect(container.querySelector('.MuiGrid-container')).not.toBeNull();
-    expect(container.querySelectorAll('.MuiGrid-grid-sm-6')).toHaveLength(2);
+    const grid = container.querySelector('.MuiGrid-container');
+    expect(grid).not.toBeNull();
+    const items = container.querySelectorAll('.MuiGrid-container > *');
+    expect(items).toHaveLength(2);
+    // Columns are fixed, not viewport-responsive: the A4 page is always
+    // 210mm wide, so "two columns" must hold on narrow screens too.
+    for (const item of items) {
+      // MUI Grid sizes via a width calc, not flex-basis: 6 of 12 columns.
+      expect(getComputedStyle(item).width).toContain('100% * 6 /');
+      // Column direction stretches each article to the full cell width -
+      // row flex would shrink-wrap it and displace the bullet list.
+      expect(getComputedStyle(item).flexDirection).toBe('column');
+    }
   });
 });
 

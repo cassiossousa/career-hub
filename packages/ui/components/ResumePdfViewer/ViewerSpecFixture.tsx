@@ -1,8 +1,9 @@
 import { render } from '@testing-library/react';
-import { PagedResumePdfViewer, ResumePdfViewer } from './ResumePdfViewer';
+import { ResumePdfViewer } from './ResumePdfViewer';
 import type {
   ResumePdfDocument,
   ResumePdfViewerLabels,
+  ResumePdfViewerMode,
   ResumeProjectLayoutLabels,
 } from './types';
 
@@ -76,25 +77,26 @@ export const FULL_DOCUMENT: ResumePdfDocument = {
 
 export function renderDocumentTwice(options: {
   printLabel?: string;
-  paged?: boolean;
+  mode?: ResumePdfViewerMode;
 }) {
-  const { printLabel, paged } = options;
-  const Viewer = paged ? PagedResumePdfViewer : ResumePdfViewer;
+  const { printLabel, mode } = options;
   const first = render(
-    <Viewer
+    <ResumePdfViewer
       document={FULL_DOCUMENT}
       labels={RESUME_PDF_SPEC_LABELS}
       printLabel={printLabel}
+      mode={mode}
     />,
   );
   const firstHtml = first.container.innerHTML;
   first.unmount();
 
   const second = render(
-    <Viewer
+    <ResumePdfViewer
       document={FULL_DOCUMENT}
       labels={{ ...RESUME_PDF_SPEC_LABELS }}
       printLabel={printLabel}
+      mode={mode}
     />,
   );
 

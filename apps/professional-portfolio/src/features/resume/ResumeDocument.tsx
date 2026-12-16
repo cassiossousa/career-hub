@@ -32,16 +32,11 @@ export function ResumeDocument({
 
   return (
     <ResumePdfViewer
+      mode="multi-page"
       document={pdfDocument}
       labels={labels}
       printLabel={printLabel}
       projectLayoutLabels={t.resume.projectLayout}
-      pageSx={{
-        mx: 'auto',
-        maxWidth: 768,
-        p: 4,
-        '@media print': { p: '14mm', maxWidth: 'none', m: 0 },
-      }}
     />
   );
 }

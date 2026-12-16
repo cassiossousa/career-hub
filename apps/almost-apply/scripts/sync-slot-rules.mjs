@@ -2,7 +2,7 @@
 /**
  * Syncs the shared apply slot-rules contract into this app.
  *
- * The backend repo (`job-tracker-api`) is the single source of truth: its
+ * The backend repo (`career-hub-api`) is the single source of truth: its
  * `domain/apply_slot_rules.json` is the canonical ordered pattern -> slot
  * table (first match wins) plus per-slot exclusion terms, consumed by both
  * the API and this extension's `fill/slots.ts`. This script mirrors that
@@ -12,7 +12,7 @@
  * Usage:
  *   node scripts/sync-slot-rules.mjs                 # sync from sibling repo
  *   node scripts/sync-slot-rules.mjs --from <path>   # sync from an explicit file
- *   node scripts/sync-slot-rules.mjs --api-repo <path-to-job-tracker-api>
+ *   node scripts/sync-slot-rules.mjs --api-repo <path-to-career-hub-api>
  *   node scripts/sync-slot-rules.mjs --check         # verify committed copy is fresh
  *   node scripts/sync-slot-rules.mjs --app-root <dir> # point the target at a fixture tree
  */
@@ -23,7 +23,7 @@ import {
   defaultApiRepoSource,
   parseContractSyncArgs,
   resolveContractSource,
-} from '../../../scripts/job-tracker-api-source.mjs';
+} from '../../../scripts/career-hub-api-source.mjs';
 
 // The contract lives in the backend domain layer - the path is part of the
 // contract, so --api-repo only swaps the checkout root, not the suffix.

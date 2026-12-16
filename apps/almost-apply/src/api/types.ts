@@ -1,4 +1,4 @@
-/** Wire types mirroring job-tracker-api's apply-run contract (camelCase). */
+/** Wire types mirroring career-hub-api's apply-run contract (camelCase). */
 
 export type ApplyRunStatus =
   | 'queued'

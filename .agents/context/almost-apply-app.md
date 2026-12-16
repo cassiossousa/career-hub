@@ -8,7 +8,7 @@ last-reviewed: ed5ca2770f9d1236172514f621aaa193154f3cff
 
 ## Product purpose
 
-Browser extension (WXT + React + TS, MV3 - Chrome AND Firefox build targets via `dev/build/zip:(chrome|firefox)` scripts; outputs land in `.output/<browser>-mv3[-dev]`) that fills employer application wizards - Sólides `/curriculo?vacancyId=`, Greenhouse `job-boards|boards.greenhouse.io`, Lever `jobs.lever.co` `/apply`, and Workable `apply.workable.com` `/j/{code}/apply/` - up to but NEVER including the submit button; the human always presses submit. Backend contract lives in sibling `job-tracker-api` (ADR 0039): `GET /api/apply-runs/{id}/fill-plan`, `POST .../fill-claim`, `POST .../fill-report`, review action `fill_with_extension`; run statuses `awaiting_fill`/`filling`/`filled`.
+Browser extension (WXT + React + TS, MV3 - Chrome AND Firefox build targets via `dev/build/zip:(chrome|firefox)` scripts; outputs land in `.output/<browser>-mv3[-dev]`) that fills employer application wizards - Sólides `/curriculo?vacancyId=`, Greenhouse `job-boards|boards.greenhouse.io`, Lever `jobs.lever.co` `/apply`, and Workable `apply.workable.com` `/j/{code}/apply/` - up to but NEVER including the submit button; the human always presses submit. Backend contract lives in sibling `career-hub-api` (ADR 0039): `GET /api/apply-runs/{id}/fill-plan`, `POST .../fill-claim`, `POST .../fill-report`, review action `fill_with_extension`; run statuses `awaiting_fill`/`filling`/`filled`.
 
 ## Layout
 

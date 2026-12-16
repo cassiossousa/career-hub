@@ -33,7 +33,7 @@ afterEach(() => {
 describe('PopupApp', () => {
   it('shows the setup prompt when no API key is configured', async () => {
     const { container, unmount } = await renderAndFlush(<App />);
-    expect(container.textContent).toContain('Connect to your job tracker');
+    expect(container.textContent).toContain('Connect to career-hub');
     unmount();
   });
 

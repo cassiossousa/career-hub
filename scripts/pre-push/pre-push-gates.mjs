@@ -170,7 +170,7 @@ function contractGates(root, apiRepoRoot) {
 
 export function repoGates(
   root,
-  apiRepoRoot = path.resolve(root, '..', 'job-tracker-api'),
+  apiRepoRoot = path.resolve(root, '..', 'career-hub-api'),
 ) {
   const nm = (...parts) => path.join(root, 'node_modules', ...parts);
   const script = (...parts) => path.join(root, ...parts);

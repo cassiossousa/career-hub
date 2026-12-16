@@ -3943,7 +3943,7 @@
         "total": 124
       }
     },
-    "scripts/job-tracker-api-source.mjs": {
+    "scripts/career-hub-api-source.mjs": {
       "lines": {
         "covered": 41,
         "total": 41

@@ -4,14 +4,14 @@ App-specific rules for the Almost Apply browser extension. Every rule in the roo
 
 ## What it is
 
-Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in browser through employer application wizards - Sólides `/curriculo?vacancyId=` first - filling every page and **stopping before the submit button**. The human always presses submit. It talks to the sibling `job-tracker-api` (`/api/apply-runs/{id}/fill-plan|fill-claim|fill-report`, review action `fill_with_extension`; backend ADR 0039) using an API key configured on the options page and stored in `browser.storage.local` - never committed, never in env vars.
+Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in browser through employer application wizards - Sólides `/curriculo?vacancyId=` first - filling every page and **stopping before the submit button**. The human always presses submit. It talks to the sibling `career-hub-api` (`/api/apply-runs/{id}/fill-plan|fill-claim|fill-report`, review action `fill_with_extension`; backend ADR 0039) using an API key configured on the options page and stored in `browser.storage.local` - never committed, never in env vars.
 
 ## Stack and layout
 
 - `entrypoints/` - WXT entry shells only: `background.ts` (message router + tab opening), one `<board>.content.ts` per board (`solides`, `greenhouse`, `lever`, `workable` - the `.content` suffix is required for WXT to register them), `popup/` + `options/` (`main.tsx` + `index.html` + `style.css` each). Real components live in `src/ui/` - keep entrypoints thin.
 - `src/api/` - wire types mirroring the backend contract (`types.ts`), the typed API client (`client.ts`), extension settings storage (`settings.ts`), active-fill session storage (`activeFill.ts`).
 - `src/boards/` - board-agnostic fill boundary (`boundary.ts`, `boundaryStore.ts`, `claimGuard.ts`, `runBoundedFill.ts`) plus one self-registering dir per board (`solides/`, `greenhouse/`, `lever/`, `workable/`) holding `driver.ts` + spec. New boards are scaffolded by `scripts/scaffold-board.mjs`.
-- `src/fill/` - pure DOM logic shared by all drivers: field extraction (`fields.ts`), canonical-slot matching EN+pt-BR (`slots.ts` + `rules.json` synced from job-tracker-api by `scripts/sync-slot-rules.mjs`), safe fill actions (`actions.ts`), wizard navigation (`navigation.ts`), answer resolution (`answers.ts`), text normalization (`normalize.ts`).
+- `src/fill/` - pure DOM logic shared by all drivers: field extraction (`fields.ts`), canonical-slot matching EN+pt-BR (`slots.ts` + `rules.json` synced from career-hub-api by `scripts/sync-slot-rules.mjs`), safe fill actions (`actions.ts`), wizard navigation (`navigation.ts`), answer resolution (`answers.ts`), text normalization (`normalize.ts`).
 - `src/messaging/` - `client.ts` (`send` runtime-message helper) and `report.ts` (`aa:report` sender shared by drivers).
 - `src/testkit/` - shared spec fixtures (`specHelpers.ts`, `fakeIdentity.ts`).
 - `src/ui/` - `MountRoot.tsx` (theme + `mountRoot`) and the `popup/` + `options/` surfaces.

@@ -4,7 +4,7 @@ Browser extension (Chrome or Firefox, MV3) that drives employer application
 wizards - Sólides first - filling every page **up to, never including, the
 submit button**. The human always presses submit.
 
-Pairs with `job-tracker-api`'s apply-run pipeline: the API inspects a form,
+Pairs with `career-hub-api`'s apply-run pipeline: the API inspects a form,
 proposes answers, and hands the extension a **fill plan** (canonical answer
 slots + per-field proposals). The same plan also powers the copy-paste
 answers view in the job-tracker UI.
@@ -53,7 +53,7 @@ and launches a dedicated profile - edits hot-reload, no manual reload needed.
 Open the extension's **options page** and set:
 
 - **API base URL** - e.g. `http://localhost:8000`
-- **API key** - a job-tracker API key with apply-run access
+- **API key** - a career-hub API key with apply-run access
 
 Saving requests host permission for the API origin (required for the
 cross-origin fetches).

@@ -179,7 +179,7 @@ function preCommitCommands(root) {
 
 function prePushScriptPaths(root) {
   return new Set(
-    repoGates(root, path.resolve(ROOT, '..', 'job-tracker-api'))
+    repoGates(root, path.resolve(ROOT, '..', 'career-hub-api'))
       .map((gate) => gate.argv[1])
       .filter((scriptPath) => path.isAbsolute(scriptPath))
       .map(normalizeScriptPath),

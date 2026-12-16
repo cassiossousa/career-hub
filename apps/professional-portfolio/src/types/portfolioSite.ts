@@ -1,6 +1,6 @@
-/** Wire types for the public job-tracker-api portfolio endpoints.
+/** Wire types for the public career-hub-api portfolio endpoints.
  *  Shapes mirror `PortfolioSiteResponse` / `GithubProjectsResponse`
- *  (camelCase via ApiModel). See job-tracker-api ADRs 0040/0041. */
+ *  (camelCase via ApiModel). See career-hub-api ADRs 0040/0041. */
 
 interface SiteLink {
   kind: string;

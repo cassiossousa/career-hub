@@ -12,7 +12,7 @@ import type {
 } from '../../src/api/types';
 import { makeApplyRun, makeFillPlan } from './applyRunData';
 import { seedActiveFill, seedBoundaries, seedSettings } from './extension';
-import { FAKE_API_ORIGIN, FakeJobTrackerApi } from './fakeApi';
+import { FAKE_API_ORIGIN, FakeCareerHubApi } from './fakeApi';
 import {
   installSolidesRoute,
   SOLIDES_WIZARD_URL,
@@ -20,7 +20,7 @@ import {
 } from './solidesWizard';
 
 export interface FillFixtures {
-  api: FakeJobTrackerApi;
+  api: FakeCareerHubApi;
   run: ApplyRun;
   plan: ApplyFillPlan;
 }
@@ -34,7 +34,7 @@ export async function installFillFixtures(
 ): Promise<FillFixtures> {
   const run = makeApplyRun();
   const plan = makeFillPlan(run, applyUrl);
-  const api = new FakeJobTrackerApi(run, plan);
+  const api = new FakeCareerHubApi(run, plan);
   await api.install(context);
   await installSolidesRoute(context, wizardHtml);
   await seedSettings(serviceWorker, {
@@ -53,7 +53,7 @@ export async function openWizardPage(context: BrowserContext): Promise<Page> {
 
 /** Poll until the newest fill report satisfies `predicate`, then return it. */
 export async function waitForLastReport(
-  api: FakeJobTrackerApi,
+  api: FakeCareerHubApi,
   predicate: (report: FillReportPayload) => boolean,
   timeoutMs = 30_000,
 ): Promise<FillReportPayload> {

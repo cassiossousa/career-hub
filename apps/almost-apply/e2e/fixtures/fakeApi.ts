@@ -20,12 +20,12 @@ export interface RecordedApiRequest {
 }
 
 /**
- * Route-intercepted stand-in for job-tracker-api. The extension's API key is
+ * Route-intercepted stand-in for career-hub-api. The extension's API key is
  * a Bearer token and JSON bodies trigger CORS preflights from the
  * chrome-extension:// origin, so OPTIONS is answered like the real API's
  * CORS layer would.
  */
-export class FakeJobTrackerApi {
+export class FakeCareerHubApi {
   readonly requests: RecordedApiRequest[] = [];
   readonly reports: FillReportPayload[] = [];
   readonly patches: { runId: number; action: string }[] = [];

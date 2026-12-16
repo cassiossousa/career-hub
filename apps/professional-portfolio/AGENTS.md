@@ -10,7 +10,7 @@ App-specific rules for the public portfolio. Every rule in the root `AGENTS.md` 
 - `src/services/`, `src/i18n/` (dictionaries; `locales/*.ts` exempt from filename convention), `src/types/` - shared infrastructure features may consume.
 - `src/test/` - shared test helpers.
 - `e2e/` - Playwright specs: `smoke.spec.ts` (routes + WCAG 2.1 AA + keyboard tab order), `resilience.spec.ts` (disabled/invalid `localStorage`, offline navigation, 360px overflow in en + pt-BR), `visual.spec.ts` (pixel regression). Excluded from Jest via `testPathIgnorePatterns`.
-- Content comes from job-tracker-api: `GET /api/portfolio/site` (per-locale documents) + `GET /api/github/projects` (GitHub-sourced projects). `src/data/portfolio.snapshot.<locale>.json` (one per maintained locale) is the committed fallback rendered when the API is unreachable - regenerate with `npm run check-export-snapshot` (env `API_URL`, default `http://localhost:8000`; `--check` diffs for drift).
+- Content comes from career-hub-api: `GET /api/portfolio/site` (per-locale documents) + `GET /api/github/projects` (GitHub-sourced projects). `src/data/portfolio.snapshot.<locale>.json` (one per maintained locale) is the committed fallback rendered when the API is unreachable - regenerate with `npm run check-export-snapshot` (env `API_URL`, default `http://localhost:8000`; `--check` diffs for drift).
 
 ## Gates that matter here
 

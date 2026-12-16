@@ -107,7 +107,7 @@ Real `job-boards.greenhouse.io/figma/jobs/5426468004`, built extension:
   `city` (ethni**city**) and `city→location` precedes
   `ethnicity→ethnicity` in `rules.json`. The ethnicity search box ended
   up with "São Paulo" typed (option match failed → reported missed, no
-  wrong selection). `rules.json` is synced from job-tracker-api
+  wrong selection). `rules.json` is synced from career-hub-api
   (`sync-slot-rules.mjs`), so the real fix is word-boundary matching or
   an exclusion term on the backend side - logged for a follow-up hill.
 
@@ -131,7 +131,7 @@ Both gaps logged above were fixed end-to-end across the two repos:
 - Root cause: normalized `hispanicethnicity` contains substring `city`
   (ethni**city**), and `city→location` precedes `ethnicity→ethnicity`
   in the shared `apply_slot_rules.json` contract.
-- Fix (backend, job-tracker-api): `apply_answer_slots.py` now matches
+- Fix (backend, career-hub-api): `apply_answer_slots.py` now matches
   patterns only at word-start offsets (`_norm_with_word_starts` +
   `_pattern_hit`) - a pattern may begin mid-token never, but may end
   mid-word so prefixed forms still resolve (`sex`→`sexo`,

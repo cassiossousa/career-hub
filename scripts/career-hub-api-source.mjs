@@ -1,5 +1,5 @@
 // Shared --from/--api-repo/--check argument parsing and sibling-repo source
-// resolution for the scripts that mirror artifacts out of job-tracker-api
+// resolution for the scripts that mirror artifacts out of career-hub-api
 // (apps/job-tracker/scripts/sync-api-contract.mjs,
 // apps/almost-apply/scripts/sync-slot-rules.mjs). Keeping one parser stops
 // the two syncs from drifting on flag handling.
@@ -13,10 +13,10 @@ export function appRoots(moduleUrl) {
   return { appRoot, repoRoot: join(appRoot, '..', '..') };
 }
 
-// career-hub and job-tracker-api are sibling checkouts under the same
+// career-hub and career-hub-api are sibling checkouts under the same
 // parent directory.
 export function defaultApiRepoSource(repoRoot, apiRelativePath) {
-  return join(repoRoot, '..', 'job-tracker-api', apiRelativePath);
+  return join(repoRoot, '..', 'career-hub-api', apiRelativePath);
 }
 
 const VALUE_FLAGS = new Map([

@@ -2,7 +2,7 @@ import type { components } from '../api/generated/openapi';
 
 /**
  * Contract type helpers bridging the generated OpenAPI types
- * (`services/api/generated/openapi.ts`, synced from job-tracker-api's
+ * (`services/api/generated/openapi.ts`, synced from career-hub-api's
  * committed `openapi.json`) and this app's hand-written zod validators.
  */
 

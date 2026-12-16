@@ -91,7 +91,7 @@ function OptionsIntro() {
         Almost Apply
       </Typography>
       <Alert severity="info" sx={{ mb: 2 }}>
-        Connect to your job-tracker API. Almost Apply fills Sólides applications
+        Connect to your career-hub API. Almost Apply fills Sólides applications
         up to - never including - the final submit. Your Sólides login stays in
         your browser; no credentials are stored here.
       </Alert>

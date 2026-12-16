@@ -1,7 +1,7 @@
 /**
  * Canonical-slot matching for form field labels.
  *
- * Slot rules come from the shared contract owned by job-tracker-api
+ * Slot rules come from the shared contract owned by career-hub-api
  * (`domain/apply_slot_rules.json`, mirrored to `rules.json` by
  * `scripts/sync-slot-rules.mjs`). The only extension-local addition is the
  * NEVER_FILL social denylist.
@@ -79,7 +79,7 @@ function isSlotExcluded(slot: string, normalized: string): boolean {
 
 /**
  * Normalized blob plus the offset where each word starts. Mirrors
- * `apply_answer_slots._norm_with_word_starts` in job-tracker-api: patterns
+ * `apply_answer_slots._norm_with_word_starts` in career-hub-api: patterns
  * must begin on a word boundary (so `city` cannot match inside
  * `ethnicity` or `capacity`) but may end mid-word so prefixed forms still
  * resolve (`sex` -> `sexo`, `email` -> `emails`).

@@ -18,7 +18,7 @@ one contract gate (`sync-api-contract`) lacking any fixture path.
   paths. Gate manually falsified against a tmp repo before writing the
   spec - detection confirmed on all four paths.
 - `apps/almost-apply/scripts/sync-slot-rules.mjs`: added `--app-root`
-  fixture flag (shared parser `job-tracker-api-source.mjs` extended with
+  fixture flag (shared parser `career-hub-api-source.mjs` extended with
   `--app-root`/`--flag=value` forms); new jest spec
   `apps/almost-apply/src/test/syncSlotRules.spec.ts` (stale/missing/fresh/
   unknown-arg cases). Manually falsified: stale copy exits 1, sync+check
@@ -26,7 +26,7 @@ one contract gate (`sync-api-contract`) lacking any fixture path.
 - `apps/job-tracker/scripts/sync-api-contract.mjs`: same `--app-root`
   support for target paths; `--check` spec deferred (needs
   openapi-typescript codegen - heavy dep, noted in §14).
-- `scripts/job-tracker-api-source.spec.mjs`: fixed a real portability bug
+- `scripts/career-hub-api-source.spec.mjs`: fixed a real portability bug
   found by running it in this worktree - `appRoots` test asserted the
   checkout dir is literally named `career-hub`; now asserts the structural
   app→repo relationship. 10/10 green.

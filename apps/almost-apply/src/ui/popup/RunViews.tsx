@@ -108,7 +108,7 @@ export function SetupPrompt() {
         Almost Apply
       </Typography>
       <Alert severity="info" sx={{ mb: 2 }}>
-        Connect to your job tracker API first.
+        Connect to your career-hub API first.
       </Alert>
       <Button
         variant="contained"

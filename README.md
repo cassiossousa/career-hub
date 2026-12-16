@@ -29,7 +29,7 @@ highlights:
 
 # career-hub
 
-npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content is served by the job-tracker API, with committed per-locale snapshots as the offline fallback.
+npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content is served by the career-hub API, with committed per-locale snapshots as the offline fallback.
 
 ## Project Summary
 
@@ -134,7 +134,7 @@ npm run dev-job-tracker
 ```
 
 Portfolio content (documents + GitHub-sourced projects) is fetched from the
-job-tracker-api at runtime, with committed per-locale snapshots under
+career-hub-api at runtime, with committed per-locale snapshots under
 `apps/professional-portfolio/src/data/` as the offline fallback. To refresh
 the snapshots, run `npm run check-export-snapshot` (needs the API
 reachable; `--check` verifies freshness).

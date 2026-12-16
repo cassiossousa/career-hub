@@ -1,5 +1,5 @@
-// Tests for scripts/job-tracker-api-source.mjs - run with
-// `node --test scripts/job-tracker-api-source.spec.mjs`.
+// Tests for scripts/career-hub-api-source.mjs - run with
+// `node --test scripts/career-hub-api-source.spec.mjs`.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
@@ -7,14 +7,14 @@ import {
   defaultApiRepoSource,
   parseContractSyncArgs,
   resolveContractSource,
-} from './job-tracker-api-source.mjs';
+} from './career-hub-api-source.mjs';
 
 const SPEC_FILE = 'openapi.json';
 const REPO_ROOT_ARG = '/repos/api';
 
 const OPTS = {
   apiRelativePath: SPEC_FILE,
-  defaultSource: `/sibling/job-tracker-api/${SPEC_FILE}`,
+  defaultSource: `/sibling/career-hub-api/${SPEC_FILE}`,
 };
 
 const posix = (p) => p.replaceAll('\\', '/').replace(/\/$/, '');
@@ -98,8 +98,8 @@ test('appRoots resolves app and monorepo roots from a scripts/ module', () => {
   );
 });
 
-test('defaultApiRepoSource points at the sibling job-tracker-api checkout', () => {
+test('defaultApiRepoSource points at the sibling career-hub-api checkout', () => {
   const source = defaultApiRepoSource('/repos/career-hub', SPEC_FILE);
-  assert.ok(source.includes('job-tracker-api'));
+  assert.ok(source.includes('career-hub-api'));
   assert.ok(source.endsWith(SPEC_FILE));
 });

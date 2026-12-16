@@ -37,7 +37,7 @@ See `AGENTS.md` for the targeted definition of done - routine changes do not req
 
 ### API contract (job-tracker)
 
-The backend (`job-tracker-api`, a sibling repo) owns the API contract. Its committed `openapi.json` is mirrored into `apps/job-tracker/contract/` and compiled to TypeScript types under `src/services/api/generated/`. Clone both repos side by side; after backend API changes run `npm run check-api-sync --workspace job-tracker` and commit the regenerated artifacts - type drift then fails `tsc` instead of breaking at runtime.
+The backend (`career-hub-api`, a sibling repo) owns the API contract. Its committed `openapi.json` is mirrored into `apps/job-tracker/contract/` and compiled to TypeScript types under `src/services/api/generated/`. Clone both repos side by side; after backend API changes run `npm run check-api-sync --workspace job-tracker` and commit the regenerated artifacts - type drift then fails `tsc` instead of breaking at runtime.
 
 ## Commits and PRs
 

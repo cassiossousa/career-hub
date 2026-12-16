@@ -222,7 +222,7 @@ gaps were implemented; `jest-mock-extended` was trialed and rejected on merit
 - **`Trivy`, `Syft`, `Grype`, `Cosign`, `Checkov`, `Hadolint`** - no
   containers/IaC/Dockerfile in this repo.
 - **`pip-audit`, `Bandit`, `Vulture`, `deptry`** - Python tooling; the
-  job-tracker-api repo owns that surface.
+  career-hub-api repo owns that surface.
 - **`detect-secrets`, `TruffleHog`** - secretlint (lint-staged + full-repo
   scan) already covers the commit-stage role.
 - **`tsd`, `expect-type`** - redundant with strict `tsc` + zod; `type-fest`
@@ -265,12 +265,12 @@ model that picks which unit tests to run per modified file.
 | ----------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tiny local models / LoRA fine-tuned on the codebase   | **Rejected**                                      | Non-deterministic, unverifiable output - violates the deterministic-gate rule (AGENTS §2); GPU/runtime infra for unproven iteration savings; embeddings/RAG adds a stale-index failure mode worse than grep. The underlying need - project-specialized context without re-scanning - is already served deterministically by `.agents/context/` area files (read at session start + scout refresh), `AGENTS.md` + `.agents/skills/`, and typed gates. No revisit trigger identified. |
 | Code-bound guardrails + editing the agent config      | **Already adopted - this is the repo's approach** | AGENTS.md constitution, per-workspace AGENTS.md, skills loaded at planning start, ESLint `strictTypeChecked` + sonarjs + security plugins, ~20 deterministic gates. Convention stands: each observed agent mistake becomes a lint rule or gate, not a trained model.                                                                                                                                                                                                                |
-| LLM that learns which unit tests to run per file diff | **Adopted deterministically**                     | Same outcome, zero model infra: `npm run check-test-changed` (`scripts/test-changed.mjs`, Jest `--findRelatedTests` per workspace) here; `uv run python scripts/test_changed.py` (stdlib AST reverse-import graph with conservative full-suite fallback) in job-tracker-api. Both are dev tools, deliberately NOT wired into `verify:*`/lint-staged - subset semantics differ from the full-suite gates.                                                                            |
+| LLM that learns which unit tests to run per file diff | **Adopted deterministically**                     | Same outcome, zero model infra: `npm run check-test-changed` (`scripts/test-changed.mjs`, Jest `--findRelatedTests` per workspace) here; `uv run python scripts/test_changed.py` (stdlib AST reverse-import graph with conservative full-suite fallback) in career-hub-api. Both are dev tools, deliberately NOT wired into `verify:*`/lint-staged - subset semantics differ from the full-suite gates.                                                                             |
 
 ## 8. Fifth pass - complexity & data gates (2026-12-02)
 
 Triggered by a 30-operand `or` chain + 80-row lookup table shipped in
-job-tracker-api's `apply_answer_slots.py` (mirrored by hand in
+career-hub-api's `apply_answer_slots.py` (mirrored by hand in
 almost-apply's `SLOT_PATTERNS`). Disposition of the SOLID-analysis
 recommendations, measured before adopting:
 
@@ -279,7 +279,7 @@ recommendations, measured before adopting:
 | `check-logical-or-chains` (`scripts/check-logical-or-chains.mjs`)                                                                                                      | **Adopted**                              | TS-AST gate: any maximal `                                                                                                                                                                                             |     | `chain >5 operands fails. First run caught 4 sites (job-tracker status chain, 2 i18n-usage predicate chains, snapshot shape guard). Specs:`check-logical-or-chains.spec.mjs`. |
 | `check-data-literals` (`scripts/check-data-literals.mjs`)                                                                                                              | **Adopted with baseline**                | Module-level array/object literals >15 elements fail outside data dirs (i18n/locales, data/, contract/, mocks, generated, testkit exempt); `data-literals-baseline.txt` counts may only shrink.                        |
 | ESLint complexity pack (`complexity` 6, `max-depth` 3, `max-params` 4, `max-lines-per-function` 45, `sonarjs/cognitive-complexity` 8, `sonarjs/no-duplicate-string` 3) | **Adopted - violations fixed repo-wide** | Applied to `apps/*/src`, `packages/*`, AND `scripts/**/*.mjs` (previously zero ESLint coverage). ~490 sites fixed in the adopting change; thresholds are the measured worst-offender ceiling - ratchet down, never up. |
-| Backend mirror (`check_or_chains.py`, `check_data_literals.py`, pylint `too-many-boolean-expressions`)                                                                 | **Adopted in job-tracker-api**           | Same semantics via `ast`; baselines in `scripts/data_literals_baseline.txt`.                                                                                                                                           |
+| Backend mirror (`check_or_chains.py`, `check_data_literals.py`, pylint `too-many-boolean-expressions`)                                                                 | **Adopted in career-hub-api**            | Same semantics via `ast`; baselines in `scripts/data_literals_baseline.txt`.                                                                                                                                           |
 | Shared slot-rules JSON contract (API-owned, synced to almost-apply)                                                                                                    | **Adopted**                              | `job_tracker_api/domain/apply_slot_rules.json` loaded via `importlib.resources`; `apps/almost-apply/scripts/sync-slot-rules.mjs --check` freshness gate. Replaces the hand-synced duplicate tables.                    |
 | Module-level literal gate with NO baseline/exemptions                                                                                                                  | **Rejected**                             | i18n dictionaries and rules modules (`job_classification_rules.py` precedent) are data-by-design; strict mode would force artificial splits. Baseline ratchet captures the intent.                                     |
 | Ruff PLR0911/13/17, PLR2004, mccabe@6                                                                                                                                  | **Deferred with evidence**               | 5/24/6/572/53 violations measured 2026-12 - FastAPI handlers legitimately exceed pylint defaults; documented in `pyproject.toml`, revisit with a threshold pass.                                                       |
@@ -429,14 +429,14 @@ developer tooling, not merge gates.
   manually falsified on all paths before the spec was written.
 - `sync-slot-rules` (pre-push contract gate) had NO spec and no way to
   point at a fixture tree. Added `--app-root` support (shared
-  `job-tracker-api-source.mjs` parser now accepts `--app-root` and
+  `career-hub-api-source.mjs` parser now accepts `--app-root` and
   `--flag=value` forms) plus `apps/almost-apply/src/test/
 syncSlotRules.spec.ts` (stale/missing/fresh/unknown-arg). The sibling
   `sync-api-contract` got the same `--app-root` target override; its
   `--check` spec is still deferred because it must run the
   openapi-typescript codegen - noted as remaining D3.
 
-**Incidental spec bug fixed:** `job-tracker-api-source.spec.mjs` asserted
+**Incidental spec bug fixed:** `career-hub-api-source.spec.mjs` asserted
 the monorepo checkout directory is literally named `career-hub` - fails
 in any differently-named worktree. Now asserts the structural
 app→repo-root relationship. 10/10 green.
@@ -490,7 +490,7 @@ app→repo-root relationship. 10/10 green.
 | `check-visual-baseline-drift` | wired, no spec (D3)                  | keep - spec added, falsified                       |
 | `sync-slot-rules`             | wired, no spec, no fixture path (D3) | keep - `--app-root` + spec                         |
 | `sync-api-contract`           | wired, no spec (D3)                  | keep - `--app-root` added; `--check` spec deferred |
-| `job-tracker-api-source` spec | worktree-name brittle                | fixed - structural assertion                       |
+| `career-hub-api-source` spec  | worktree-name brittle                | fixed - structural assertion                       |
 
 No gate was weakened, removed, or re-verdicted downward. The
 `gate-efficacy` hill (`.agents/hills/gate-efficacy.md`) now owns ongoing

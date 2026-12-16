@@ -46,7 +46,7 @@ const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../..',
 );
-export const API_REPO_ROOT = path.resolve(ROOT, '..', 'job-tracker-api');
+export const API_REPO_ROOT = path.resolve(ROOT, '..', 'career-hub-api');
 
 // node_modules dirs that must exist inside the committed worktree for the
 // gates to resolve their toolchain. Junctioned/symlinked to the real ones -

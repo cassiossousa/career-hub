@@ -257,7 +257,7 @@ describe('PagedResume columns layout', () => {
       .mockImplementation(function (this: HTMLElement) {
         if (this.hasAttribute('data-pdf-probe')) return 300;
         if (this.tagName === 'SECTION') return 240;
-        const className = String(this.className);
+        const className = this.className;
         if (className.includes('MuiGrid-container')) return 200;
         if (className.includes('MuiGrid')) return 100;
         if (this.hasAttribute('data-pdf-block')) return 50;

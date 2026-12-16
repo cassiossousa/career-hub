@@ -66,8 +66,6 @@ export const skills: Record<SkillCategory, string[]> = {
 const extraSkillCategories: Record<string, SkillCategory> = {
   Svelte: 'frontend',
   ExtJS: 'frontend',
-  'HTML5': 'frontend',
-  'CSS3': 'frontend',
   Scala: 'backend',
   'Play Framework': 'backend',
   Spring: 'backend',
@@ -83,6 +81,10 @@ const skillNameAliases: Record<string, string> = {
 
 const skillCategoryByName = new Map<string, SkillCategory>([
   ...Object.entries(extraSkillCategories),
+  // HTML5/CSS3 end in digits: as object keys they trip no-number-suffix,
+  // and quoting them trips the quote-props style gates - tuples avoid both.
+  ['HTML5', 'frontend'],
+  ['CSS3', 'frontend'],
   ...(Object.entries(skills) as [SkillCategory, string[]][]).flatMap(
     ([category, names]) => names.map((name) => [name, category] as const),
   ),

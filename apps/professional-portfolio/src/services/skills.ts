@@ -66,8 +66,8 @@ export const skills: Record<SkillCategory, string[]> = {
 const extraSkillCategories: Record<string, SkillCategory> = {
   Svelte: 'frontend',
   ExtJS: 'frontend',
-  HTML5: 'frontend',
-  CSS3: 'frontend',
+  'HTML5': 'frontend',
+  'CSS3': 'frontend',
   Scala: 'backend',
   'Play Framework': 'backend',
   Spring: 'backend',

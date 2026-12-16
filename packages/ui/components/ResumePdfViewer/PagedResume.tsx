@@ -3,6 +3,7 @@ import {
   Fragment,
   type ReactNode,
   type RefObject,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -34,6 +35,8 @@ const PAGE_WIDTH_SX = '210mm';
 const PAGE_MIN_HEIGHT_SX = '297mm';
 const PAGE_PADDING_SX = '14mm';
 const PAGE_CONTENT_HEIGHT_SX = '269mm';
+/** 210mm expressed in CSS px at 96dpi - the unzoomed page layout width. */
+const PAGE_WIDTH_PX = (210 * 96) / 25.4;
 
 const pagedPrintGlobalStyles = {
   '@page': { size: 'A4', margin: '0' },
@@ -43,8 +46,9 @@ const pagedMeasureBoxSx = {
   visibility: 'hidden',
   height: 0,
   overflow: 'hidden',
+  // No maxWidth: measurement must always run at true A4 width. Letting the
+  // probe shrink to the viewport reflows text taller and over-paginates.
   width: PAGE_WIDTH_SX,
-  maxWidth: '100%',
   p: PAGE_PADDING_SX,
   boxSizing: 'border-box',
   fontFamily: 'system-ui, sans-serif',
@@ -146,6 +150,78 @@ function renderChunk(
   return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
 }
 
+/**
+ * Scale factor that fits the fixed A4 page width into the available
+ * container. Pages always lay out at true 210mm (so measurement, fonts,
+ * and pagination match print); `zoom` only shrinks the rendered result.
+ * Non-positive widths (hidden or not-yet-laid-out containers) stay at 1.
+ */
+function fitScaleForWidth(containerWidthPx: number): number {
+  return containerWidthPx > 0
+    ? Math.min(1, containerWidthPx / PAGE_WIDTH_PX)
+    : 1;
+}
+
+function useFitScale() {
+  const [scale, setScale] = useState(1);
+  const cleanupRef = useRef<(() => void) | null>(null);
+
+  // Callback refs are invoked with the node on mount and null on unmount,
+  // so the detach path doubles as the observer/listener teardown.
+  const containerRef = useCallback((node: HTMLDivElement | null) => {
+    cleanupRef.current?.();
+    cleanupRef.current = null;
+    if (!node) return;
+    const update = () => {
+      setScale(fitScaleForWidth(node.clientWidth));
+    };
+    update();
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(update);
+      observer.observe(node);
+      cleanupRef.current = () => {
+        observer.disconnect();
+      };
+      return;
+    }
+    window.addEventListener('resize', update);
+    cleanupRef.current = () => {
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  return { containerRef, scale };
+}
+
+function PagedPage({
+  pageUnits,
+  units,
+  sections,
+  isLast,
+}: {
+  pageUnits: number[];
+  units: ResumePageUnit[];
+  sections: ResumePdfDocumentBlocks['sections'];
+  isLast: boolean;
+}) {
+  return (
+    <Paper
+      className={RESUME_PRINT_CLASS}
+      component="article"
+      variant="outlined"
+      square
+      elevation={0}
+      sx={pagedPageSx(isLast)}
+    >
+      <Stack spacing={3}>
+        {chunksForPage(pageUnits, units).map((chunk) =>
+          renderChunk(chunk, sections),
+        )}
+      </Stack>
+    </Paper>
+  );
+}
+
 function PagedPages({
   pages,
   units,
@@ -155,27 +231,37 @@ function PagedPages({
   units: ResumePageUnit[];
   sections: ResumePdfDocumentBlocks['sections'];
 }) {
+  const { containerRef, scale } = useFitScale();
   const lastIndex = pages.length - 1;
   return (
     <>
       <GlobalStyles styles={pagedPrintGlobalStyles} />
-      {pages.map((pageUnits, pageIndex) => (
-        <Paper
-          key={`page-${pageUnits[0]}-${pageUnits[pageUnits.length - 1]}`}
-          className={RESUME_PRINT_CLASS}
-          component="article"
-          variant="outlined"
-          square
-          elevation={0}
-          sx={pagedPageSx(pageIndex === lastIndex)}
+      <Box ref={containerRef} sx={{ width: '100%' }}>
+        <Box
+          data-pdf-pages
+          data-pdf-scale={scale}
+          sx={{
+            width: PAGE_WIDTH_SX,
+            mx: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            // Mirrors PagedContent's screen/print gap rhythm.
+            gap: '24px',
+            zoom: scale,
+            '@media print': { zoom: 1, gap: 0 },
+          }}
         >
-          <Stack spacing={3}>
-            {chunksForPage(pageUnits, units).map((chunk) =>
-              renderChunk(chunk, sections),
-            )}
-          </Stack>
-        </Paper>
-      ))}
+          {pages.map((pageUnits, pageIndex) => (
+            <PagedPage
+              key={`page-${pageUnits[0]}-${pageUnits[pageUnits.length - 1]}`}
+              pageUnits={pageUnits}
+              units={units}
+              sections={sections}
+              isLast={pageIndex === lastIndex}
+            />
+          ))}
+        </Box>
+      </Box>
     </>
   );
 }

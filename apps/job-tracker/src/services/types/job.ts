@@ -85,7 +85,7 @@ export type JobNoteCreate = Wire<Schemas['JobNoteCreate']>;
 
 export type JobNoteList = Wire<Schemas['JobNoteListResponse']>;
 
-export type JobDiscardedFilter = Schemas['JobDiscardedFilter'];
+type JobDiscardedFilter = Schemas['JobDiscardedFilter'];
 
 /** Query parameters for GET /api/jobs - not part of the JSON contract. */
 export interface JobFilter {

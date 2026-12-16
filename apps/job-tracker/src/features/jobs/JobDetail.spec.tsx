@@ -158,7 +158,9 @@ describe('JobDetail', () => {
       screen.getAllByText('Applied', { selector: '.MuiChip-label' }).length,
     ).toBeGreaterThan(0);
   });
+});
 
+describe('JobDetail annotations', () => {
   it('toggles favorite, discard, and notes from the annotations card', async () => {
     const user = userEvent.setup();
     renderDetail(routePaths.jobDetail('1'));

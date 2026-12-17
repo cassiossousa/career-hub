@@ -58,6 +58,12 @@ export const dictionary = {
       single: 'Single column',
       columns: 'Two columns',
     },
+    margins: {
+      group: 'Page margins',
+      leftMargin: 'Left margin',
+      rightMargin: 'Right margin',
+      reset: 'Reset margins',
+    },
   },
 
   footer: {

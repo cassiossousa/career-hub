@@ -100,7 +100,6 @@
       "components/ResumePdfViewer/ResumePdfPrimitives.tsx": 3583,
       "components/ResumePdfViewer/ResumePdfSections.tsx": 2027,
       "components/ResumePdfViewer/ResumePdfViewer.tsx": 405,
-      "components/ResumePdfViewer/ViewerSpecFixture.tsx": 16,
       "components/ResumePdfViewer/pagedLayout.ts": 2110,
       "components/ResumePdfViewer/pagination.ts": 2412,
       "components/SkipLink.tsx": 85,

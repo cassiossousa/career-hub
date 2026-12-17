@@ -55,11 +55,7 @@
       ]
     },
     "packages/ui": {
-      "entry": [
-        "testkit/**/*.{ts,tsx}",
-        "components/ResumePdfViewer/ViewerSpecFixture.tsx",
-        "stryker.core.config.mjs"
-      ]
+      "entry": ["testkit/**/*.{ts,tsx}", "stryker.core.config.mjs"]
     },
     "packages/i18n": {
       "entry": ["jest.config.cjs"]

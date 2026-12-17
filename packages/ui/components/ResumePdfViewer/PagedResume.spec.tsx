@@ -1,12 +1,12 @@
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
 import { act } from 'react';
-import { PagedResume } from './PagedResume';
-import type { ResumePdfDocument } from './types';
 import {
   expectFlexColumnWithGap,
   RESUME_PDF_SPEC_LABELS,
-} from './ViewerSpecFixture';
+} from '../../testkit/ResumePdfViewerFixture';
+import { PagedResume } from './PagedResume';
+import type { ResumePdfDocument } from './types';
 
 function experienceEntry(company: string) {
   return {

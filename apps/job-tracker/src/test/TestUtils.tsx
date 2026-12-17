@@ -46,6 +46,12 @@ export function renderWithProviders(
   return Object.assign(result, { queryClient: activeQueryClient });
 }
 
+export function submitEditorForm(container: HTMLElement): void {
+  const form = container.querySelector('form');
+  if (!form) throw new Error('expected editor form');
+  fireEvent.submit(form);
+}
+
 export function ProvidersWrapper({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={createTestQueryClient()}>
@@ -149,14 +155,4 @@ export async function expectQueryError(result: {
   current: { isError: boolean };
 }) {
   await waitForQuerySuccess(() => result.current.isError);
-}
-
-/** Submits the rendered editor form and waits for the saved confirmation. */
-export async function submitFormExpectingSaved(container: HTMLElement) {
-  const form = container.querySelector('form');
-  if (!form) throw new Error('expected editor form');
-  fireEvent.submit(form);
-  await waitFor(() => {
-    expect(screen.getByText('Saved')).toBeInTheDocument();
-  });
 }

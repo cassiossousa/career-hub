@@ -6,7 +6,7 @@ import type { SkillGroupDefinition } from '../../services/types/skills';
 import {
   mockApiJson,
   renderWithProviders,
-  submitFormExpectingSaved,
+  submitEditorForm,
 } from '../../test/TestUtils';
 import { GroupsForm } from './GroupsForm';
 
@@ -49,7 +49,10 @@ describe('GroupsForm', () => {
   it('shows the saved confirmation without calling the API when unchanged', async () => {
     const groupCount = mockDb.skillGroups.length;
     const { container } = renderWithProviders(<GroupsForm groups={GROUPS} />);
-    await submitFormExpectingSaved(container);
+    submitEditorForm(container);
+    await waitFor(() => {
+      expect(screen.getByText('Saved')).toBeInTheDocument();
+    });
     expect(mockDb.skillGroups).toHaveLength(groupCount);
   }, 30000);
 

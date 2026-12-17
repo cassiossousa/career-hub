@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "e509511de04c1ae67f33200aa20c21bea248af33",
+  "submoduleSha": "47ef4dcf17c60b78df2458af28b7e32c74357e03",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -43,8 +43,8 @@
     "scripts/check-mutation-floor.spec.mjs": "ce3d8859513792d687aa36e8b1599903d603ba0f1b90e64aca8a58b5e16b103e",
     "scripts/check-script-orchestration.mjs": "2efeecfa29c21f1a938f73b78290d258965f1dc7e3a0b9c766d7458f89e2b557",
     "scripts/check-script-orchestration.spec.mjs": "e5f924c154b16d6fa09cb8ea190c894d060908419ffa8b4792a5f39f9e415846",
-    "scripts/check-single-use-files.mjs": "dc647a8460ecd48723e58c8972c8fe7c98e6c7ddc063661d97bd2a468e7f27e1",
-    "scripts/check-single-use-files.spec.mjs": "a0c12d8728c11c69e8c77520bcd6faddb1549e097539844f844d8e4ca495d675",
+    "scripts/check-single-use-files.mjs": "31350ea4131f2d393b14b9f86f586c04720efe41fda8f6e3df6679702f2f8f52",
+    "scripts/check-single-use-files.spec.mjs": "18f5596aec62de55983a963952afe4ff30ea07c00931802c571286fc72291dde",
     "scripts/check-supply-chain.mjs": "65445ae1e7aa6ddf3fcfd88eb8ade0c4059152464944e9c4cc0883efd9f011fb",
     "scripts/check-supply-chain.spec.mjs": "2be68cc649e081c218364cf451fa20e4bee8625e334c352200bb5df2eac102a2",
     "scripts/check-tree.mjs": "d069755a8db573def934cae9a8f591fc4ce09433ff40917acb611f2e954ea87c",

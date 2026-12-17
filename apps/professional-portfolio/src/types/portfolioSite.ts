@@ -1,6 +1,6 @@
 /** Wire types for the public career-hub-api portfolio endpoints.
  *  Shapes mirror `PortfolioSiteResponse` / `GithubProjectsResponse`
- *  (camelCase via ApiModel). See career-hub-api ADRs 0040/0041. */
+ *  (camelCase via ApiModel). See career-hub-api ADRs 0040/0041/0047. */
 
 interface SiteLink {
   kind: string;
@@ -57,6 +57,9 @@ export interface SiteDocument {
 
 export interface PortfolioSitePayload {
   documents: Record<string, SiteDocument>;
+  /** GitHub-sourced projects keyed by locale; editorial fields are
+   *  localized via each repo's `README.<locale>.md` (ADR 0047). */
+  projects: Record<string, GithubProject[]>;
 }
 
 export interface GithubProject {

@@ -10,17 +10,17 @@ import type {
   SiteDocument,
 } from '../../types/portfolioSite';
 import {
-  normalizeProjectsPayload,
+  normalizeGithubProjectList,
   normalizeSitePayload,
 } from './siteDataNormalize';
 
-type PortfolioSiteDataSource = 'api' | 'snapshot' | 'mixed';
+type PortfolioSiteDataSource = 'api' | 'snapshot';
 
 export interface PortfolioSiteDataState {
   /** 'loading' only while the API refresh is in flight - snapshot content
    *  is already populated, so consumers never gate rendering on it. */
   status: 'loading' | 'ready';
-  /** Which upstream served each section: both api, both snapshot, or mixed. */
+  /** Which upstream served the content: api or snapshot. */
   source: PortfolioSiteDataSource;
   /** Snapshot `generatedAt` - set only when snapshot data is being served. */
   asOf: string | null;
@@ -34,9 +34,9 @@ const states = new Map<string, PortfolioSiteDataState>();
 const listeners = new Set<() => void>();
 let inflight: Promise<void> | null = null;
 
-// Committed per-locale snapshots (`{locale, document, projects}`) are the
-// fallback when the API is unreachable; `projects` is identical across
-// locales, so any file's copy serves every locale.
+// Committed per-locale snapshots (`{locale, generatedAt, document,
+// projects}`) are the fallback when the API is unreachable; each file
+// carries its own locale's GitHub projects.
 const SNAPSHOT_FILES = {
   en: snapshotEn,
   'pt-BR': snapshotPtBr,
@@ -55,7 +55,17 @@ const snapshotDocuments = normalizeSitePayload({
     ]),
   ),
 });
-const snapshotProjects = normalizeProjectsPayload(SNAPSHOT_FILES.en);
+
+// Per-locale snapshot projects, resolved with the same locale -> en ->
+// first fallback the API map uses.
+const snapshotProjectsByLocale = Object.fromEntries(
+  LOCALES.map((locale) => [
+    locale,
+    normalizeGithubProjectList(
+      (SNAPSHOT_FILES[locale] as { projects?: unknown }).projects,
+    ),
+  ]),
+);
 
 // Last-resort shape so `document` stays non-null even if every payload
 // fails normalization - the snapshot gate (`--check`) makes this unreachable
@@ -79,48 +89,52 @@ function resolveDocument(
   return documents[locale] ?? documents.en ?? fallback ?? EMPTY_SITE_DOCUMENT;
 }
 
-async function fetchSection<T>(
-  route: string,
-  normalize: (value: unknown) => T | null,
-): Promise<T | null> {
+/** Locale -> en -> first non-empty list, mirroring `resolveDocument`. */
+function pickProjects(
+  projects: Record<string, GithubProject[]> | undefined,
+  locale: string,
+): GithubProject[] {
+  if (projects === undefined) return [];
+  const fallback = Object.values(projects).find((list) => list.length > 0);
+  return projects[locale] ?? projects.en ?? fallback ?? [];
+}
+
+/** A populated projects map is authoritative - even an empty list means the
+ *  feed genuinely has no projects. An absent/empty map means GitHub
+ *  degraded server-side, so the committed snapshot fills in. */
+function resolveProjects(
+  api: PortfolioSitePayload | null,
+  locale: string,
+): GithubProject[] {
+  const map = api?.projects;
+  if (map !== undefined && Object.keys(map).length > 0) {
+    return pickProjects(map, locale);
+  }
+  return pickProjects(snapshotProjectsByLocale, locale);
+}
+
+async function fetchSite(): Promise<PortfolioSitePayload | null> {
   try {
-    const response = await fetch(`${apiBaseUrl}${route}`);
+    const response = await fetch(`${apiBaseUrl}/api/portfolio/site`);
     if (!response.ok) return null;
-    return normalize(await response.json());
+    return normalizeSitePayload(await response.json());
   } catch {
     return null;
   }
 }
 
 async function refreshFromApi(): Promise<void> {
-  const [apiSite, apiProjects] = await Promise.all([
-    fetchSection('/api/portfolio/site', normalizeSitePayload),
-    fetchSection('/api/github/projects', (value) => {
-      const projects = normalizeProjectsPayload(value);
-      return projects === null ? null : { projects };
-    }),
-  ]);
-
-  const source = combinedSource(apiSite !== null, apiProjects !== null);
+  const site = await fetchSite();
+  const source: PortfolioSiteDataSource = site !== null ? 'api' : 'snapshot';
   publishReadyStates(
-    apiSite ?? snapshotDocuments,
-    apiProjects?.projects ?? snapshotProjects ?? [],
+    site ?? snapshotDocuments,
     source,
     source === 'api' ? null : SNAPSHOT_AS_OF,
   );
 }
 
-function combinedSource(
-  docFromApi: boolean,
-  projectsFromApi: boolean,
-): PortfolioSiteDataSource {
-  if (docFromApi !== projectsFromApi) return 'mixed';
-  return docFromApi ? 'api' : 'snapshot';
-}
-
 function publishReadyStates(
   site: PortfolioSitePayload | null,
-  projects: GithubProject[],
   source: PortfolioSiteDataSource,
   asOf: string | null,
 ): void {
@@ -130,7 +144,7 @@ function publishReadyStates(
       source,
       asOf,
       document: resolveDocument(site, locale),
-      projects,
+      projects: resolveProjects(site, locale),
     });
   }
 
@@ -142,7 +156,7 @@ function publishReadyStates(
 // once per locale instead of allocating on every call.
 const snapshotStates = new Map<string, PortfolioSiteDataState>();
 
-/** Portfolio site content: API first, committed snapshot per section. */
+/** Portfolio site content: one API fetch, committed snapshot as baseline. */
 export function usePortfolioSiteData(locale: Locale): PortfolioSiteDataState {
   return useSyncExternalStore(
     (onStoreChange) => {
@@ -166,7 +180,7 @@ export function usePortfolioSiteData(locale: Locale): PortfolioSiteDataState {
           source: 'snapshot',
           asOf: SNAPSHOT_AS_OF,
           document: resolveDocument(snapshotDocuments, locale),
-          projects: snapshotProjects ?? [],
+          projects: pickProjects(snapshotProjectsByLocale, locale),
         };
         snapshotStates.set(locale, snapshot);
       }

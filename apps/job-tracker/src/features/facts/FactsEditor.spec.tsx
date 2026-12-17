@@ -6,7 +6,7 @@ import {
   expectErrorWithRetry,
   mockApiJson,
   renderWithProviders,
-  submitFormExpectingSaved,
+  submitEditorForm,
 } from '../../test/TestUtils';
 import { FactsEditor } from './FactsEditor';
 import { FactsForm } from './FactsForm';
@@ -129,7 +129,10 @@ describe('FactsEditor', () => {
     const factCount = mockDb.profileFacts.length;
     const { container } = renderWithProviders(<FactsEditor />);
     await screen.findAllByLabelText(/^Answer \d+$/);
-    await submitFormExpectingSaved(container);
+    submitEditorForm(container);
+    await waitFor(() => {
+      expect(screen.getByText('Saved')).toBeInTheDocument();
+    });
     expect(mockDb.profileFacts).toHaveLength(factCount);
   }, 30000);
 

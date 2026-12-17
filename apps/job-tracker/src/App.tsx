@@ -1,8 +1,8 @@
 import { EmptyState } from '@career-hub/ui/components';
-import { CssBaseline } from '@mui/material';
-import { ThemeProvider } from '@mui/material/styles';
 import { createBrandedTheme, type ThemeMode } from '@career-hub/ui/theme';
+import { CssBaseline } from '@mui/material';
 import type { createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
 import { Suspense, useState } from 'react';
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom';
 import { appRoutes } from './app/routes';
@@ -12,6 +12,7 @@ import { ManualJobForm } from './components/ManualJobForm/ManualJobForm';
 import { useTranslation } from './i18n/Provider';
 import { useUIStore } from './store/uiStore';
 
+/** @internal exported for white-box theme specs only */
 export const appThemes: Record<ThemeMode, ReturnType<typeof createTheme>> = {
   light: createBrandedTheme('light'),
   dark: createBrandedTheme('dark'),

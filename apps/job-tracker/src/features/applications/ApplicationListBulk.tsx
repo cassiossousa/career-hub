@@ -206,6 +206,7 @@ function downloadFile(filename: string, content: string, mime: string): void {
   URL.revokeObjectURL(url);
 }
 
+/** @internal exported for white-box export specs only */
 export function exportApplicationsCsv(
   applications: Application[],
   titleByJobId: Map<number, string>,
@@ -244,6 +245,7 @@ export function exportApplicationsCsv(
   );
 }
 
+/** @internal exported for white-box export specs only */
 export function exportApplicationsJson(applications: Application[]): void {
   downloadFile(
     `applications-${new Date().toISOString().slice(0, 10)}.json`,

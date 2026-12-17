@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 import { useTranslation } from '../../i18n/Provider';
 import type { useCreateOffer } from '../../services/api/offers';
-import { OFFER_STATUSES } from '../../services/types/offer';
 import type { OfferCreate, OfferStatus } from '../../services/types/offer';
+import { OFFER_STATUSES } from '../../services/types/offer';
 import { FieldRow, MutationFormActions } from './HubUi';
 import { NotesTextField } from './NotesTextField';
 

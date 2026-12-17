@@ -289,9 +289,7 @@ function normalizeSiteDocument(value: unknown): SiteDocument | null {
   };
 }
 
-function normalizeSitePayload(
-  value: unknown,
-): PortfolioSitePayload | null {
+function normalizeSitePayload(value: unknown): PortfolioSitePayload | null {
   if (!isRecord(value) || !isRecord(value.documents)) return null;
   const documents: Record<string, SiteDocument> = {};
   for (const [locale, doc] of Object.entries(value.documents)) {
@@ -326,9 +324,7 @@ function normalizeGithubProject(value: unknown): GithubProject | null {
   };
 }
 
-function normalizeProjectsPayload(
-  value: unknown,
-): GithubProject[] | null {
+function normalizeProjectsPayload(value: unknown): GithubProject[] | null {
   if (!isRecord(value) || !Array.isArray(value.projects)) return null;
   return value.projects.flatMap((project) => {
     const normalized = normalizeGithubProject(project);

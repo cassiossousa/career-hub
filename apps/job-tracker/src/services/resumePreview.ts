@@ -228,10 +228,12 @@ export function toPortfolioPdfDocument(
   );
 }
 
+/** @internal exported for white-box period-format specs only */
 export type FormatMonthYear = (value: string) => string | null;
 
 const MONTH_YEAR_PATTERN = /^(\d{4})-(\d{2})$/;
 
+/** @internal exported for white-box period-format specs only */
 export function createMonthYearFormat(locale: string): FormatMonthYear {
   const formatter = new Intl.DateTimeFormat(locale, {
     month: 'short',
@@ -263,6 +265,7 @@ interface PeriodFormat {
   presentLabel: string;
 }
 
+/** @internal exported for white-box period-format specs only */
 export function formatPeriod(
   start: string,
   end: string | null | undefined,
@@ -280,6 +283,7 @@ export function formatPeriod(
   return [startLabel, endLabel].filter(Boolean).join(' - ');
 }
 
+/** @internal exported for white-box period-format specs only */
 export function formatOptionalPeriod(
   start: string | null | undefined,
   end: string | null | undefined,

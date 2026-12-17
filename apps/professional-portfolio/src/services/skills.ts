@@ -33,9 +33,8 @@ export const skills: Record<SkillCategory, string[]> = {
     'Spring Boot',
   ],
 
-  relationalDatabaseSystems: ['PostgreSQL'],
-
-  nonRelationalDatabaseSystems: [
+  databaseSystems: [
+    'PostgreSQL',
     'MongoDB',
     'Redis',
     'DynamoDB',

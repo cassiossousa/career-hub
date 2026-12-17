@@ -28,9 +28,9 @@ describe('findSkillCategory', () => {
   it('maps canonical skill names to their category', () => {
     expect(findSkillCategory('React')).toBe('frontend');
     expect(findSkillCategory('Node.js')).toBe('backend');
-    expect(findSkillCategory('PostgreSQL')).toBe('relationalDatabaseSystems');
-    expect(findSkillCategory('MongoDB')).toBe('nonRelationalDatabaseSystems');
-    expect(findSkillCategory('DynamoDB')).toBe('nonRelationalDatabaseSystems');
+    expect(findSkillCategory('PostgreSQL')).toBe('databaseSystems');
+    expect(findSkillCategory('MongoDB')).toBe('databaseSystems');
+    expect(findSkillCategory('DynamoDB')).toBe('databaseSystems');
     expect(findSkillCategory('Kafka')).toBe('distributed');
     expect(findSkillCategory('Docker')).toBe('cloud');
     expect(findSkillCategory('Jest')).toBe('testing');

@@ -68,11 +68,9 @@ test.describe('resilience: storage, network, and viewport faults', () => {
               languages: [],
             },
           },
+          projects: {},
         },
       }),
-    );
-    await page.route('**/api/github/projects', (route) =>
-      route.fulfill({ json: { projects: [] } }),
     );
 
     await page.goto('/');
@@ -86,7 +84,6 @@ test.describe('resilience: storage, network, and viewport faults', () => {
     page,
   }) => {
     await page.route('**/api/portfolio/site', (route) => route.abort());
-    await page.route('**/api/github/projects', (route) => route.abort());
 
     await page.goto('/');
 

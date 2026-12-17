@@ -6,11 +6,10 @@ import {
 } from '../services/portfolio/siteData';
 import type { SiteDocument } from '../types/portfolioSite';
 import { jsonResponse } from './fetchMock';
-import { projectsFixture, sitePayloadFixture } from './portfolioSiteFixture';
+import { sitePayloadFixture } from './portfolioSiteFixture';
 
 export const FIXTURE_FULL_NAME = 'Fixture Person';
 export const SITE_ROUTE = '/api/portfolio/site';
-const PROJECTS_ROUTE = '/api/github/projects';
 export const PORTUGUESE_FIXTURE_NAME = 'Pessoa Fixture';
 export const MINIMAL_FULL_NAME = 'Minimal Person';
 
@@ -22,17 +21,19 @@ export function requestUrl(input: RequestInfo | URL): string {
   return input.url;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export function mockFetch(
   site: unknown = sitePayloadFixture,
-  projects: unknown = { projects: projectsFixture },
+  projects: unknown = sitePayloadFixture.projects,
 ): void {
   fetchMock.mockImplementation((input: RequestInfo | URL) => {
     const url = requestUrl(input);
     if (url.includes(SITE_ROUTE)) {
-      return Promise.resolve(jsonResponse(true, 200, site));
-    }
-    if (url.includes(PROJECTS_ROUTE)) {
-      return Promise.resolve(jsonResponse(true, 200, projects));
+      const payload = isRecord(site) ? { ...site, projects } : site;
+      return Promise.resolve(jsonResponse(true, 200, payload));
     }
     return Promise.resolve(jsonResponse(false, 404, {}));
   });
@@ -48,20 +49,13 @@ export function mockSiteEndpointFailing(): void {
     if (url.includes(SITE_ROUTE)) {
       return Promise.resolve(jsonResponse(false, 500, {}));
     }
-    return Promise.resolve(
-      jsonResponse(true, 200, { projects: projectsFixture }),
-    );
+    return Promise.resolve(jsonResponse(false, 404, {}));
   });
 }
 
-export function mockProjectsEndpointFailing(): void {
-  fetchMock.mockImplementation((input: RequestInfo | URL) => {
-    const url = requestUrl(input);
-    if (url.includes(PROJECTS_ROUTE)) {
-      return Promise.resolve(jsonResponse(false, 502, {}));
-    }
-    return Promise.resolve(jsonResponse(true, 200, sitePayloadFixture));
-  });
+/** API serves documents but an empty projects map (GitHub degraded). */
+export function mockSiteWithoutProjects(): void {
+  mockFetch(sitePayloadFixture, {});
 }
 
 export async function renderReadySiteData(
@@ -142,7 +136,7 @@ export const malformedSitePayload = {
 };
 
 export const malformedProjectsPayload = {
-  projects: [
+  en: [
     { slug: 'ok', title: 'OK', repoUrl: 'https://example.com' },
     {
       slug: 'types',

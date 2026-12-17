@@ -47,16 +47,6 @@ export const siteDocumentFixture: SiteDocument = {
   ],
 };
 
-export const sitePayloadFixture: PortfolioSitePayload = {
-  documents: {
-    en: siteDocumentFixture,
-    'pt-BR': {
-      ...siteDocumentFixture,
-      basics: { ...siteDocumentFixture.basics, fullName: 'Pessoa Fixture' },
-    },
-  },
-};
-
 export const projectsFixture: GithubProject[] = [
   {
     slug: 'fixture-app',
@@ -88,3 +78,26 @@ export const projectsFixture: GithubProject[] = [
     featured: false,
   },
 ];
+
+/** pt-BR localized variant: same repos, translated editorial fields. */
+export const projectsPtBrFixture: GithubProject[] = projectsFixture.map(
+  (project) => ({
+    ...project,
+    title: `${project.title} (pt-BR)`,
+    summary: project.summary.map(() => 'Resumo traduzido.'),
+  }),
+);
+
+export const sitePayloadFixture: PortfolioSitePayload = {
+  documents: {
+    en: siteDocumentFixture,
+    'pt-BR': {
+      ...siteDocumentFixture,
+      basics: { ...siteDocumentFixture.basics, fullName: 'Pessoa Fixture' },
+    },
+  },
+  projects: {
+    en: projectsFixture,
+    'pt-BR': projectsPtBrFixture,
+  },
+};

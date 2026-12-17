@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockDb } from '../../mocks/mockState';
 import { seedProfileFacts } from '../../mocks/seeds/seedProfileFacts';
@@ -6,6 +6,7 @@ import {
   expectErrorWithRetry,
   mockApiJson,
   renderWithProviders,
+  submitEditorForm,
 } from '../../test/TestUtils';
 import { FactsEditor } from './FactsEditor';
 import { FactsForm } from './FactsForm';
@@ -128,9 +129,7 @@ describe('FactsEditor', () => {
     const factCount = mockDb.profileFacts.length;
     const { container } = renderWithProviders(<FactsEditor />);
     await screen.findAllByLabelText(/^Answer \d+$/);
-    const form = container.querySelector('form');
-    if (!form) throw new Error('expected editor form');
-    fireEvent.submit(form);
+    submitEditorForm(container);
     await waitFor(() => {
       expect(screen.getByText('Saved')).toBeInTheDocument();
     });

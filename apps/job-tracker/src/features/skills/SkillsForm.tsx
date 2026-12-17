@@ -1,10 +1,5 @@
-import { type QueryClient, useQueryClient } from '@tanstack/react-query';
-import {
-  applyFreshRows,
-  beginSubmit,
-  runSaveFlow,
-  savedIfUnchanged,
-} from '../../app/saveFlow';
+import type { QueryClient } from '@tanstack/react-query';
+import { applyFreshRows } from '../../app/saveFlow';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
 import { DEFER_INVALIDATION } from '../../services/api/apiFetch';
@@ -31,6 +26,7 @@ import {
   type RowsDocumentForm,
   type RowsSubmitArgs,
   useRowsDocumentForm,
+  useRowsSaveSubmit,
 } from './documentForm';
 import { SkillsTable } from './SkillsTable';
 
@@ -55,17 +51,27 @@ function skillRowsError(
   return null;
 }
 
+type SkillMutationFns = {
+  createSkill: ReturnType<typeof useCreateSkill>['mutateAsync'];
+  updateSkill: ReturnType<typeof useUpdateSkill>['mutateAsync'];
+  deleteSkill: ReturnType<typeof useDeleteSkill>['mutateAsync'];
+};
+
+function useSkillMutations(): SkillMutationFns {
+  return {
+    createSkill: useCreateSkill(DEFER_INVALIDATION).mutateAsync,
+    updateSkill: useUpdateSkill(DEFER_INVALIDATION).mutateAsync,
+    deleteSkill: useDeleteSkill(DEFER_INVALIDATION).mutateAsync,
+  };
+}
+
 async function applySkillChanges(
   changes: SkillChanges,
-  mutations: {
-    remove: (id: number) => Promise<unknown>;
-    update: (value: SkillChanges['updates'][number]) => Promise<unknown>;
-    create: (value: SkillChanges['creates'][number]) => Promise<unknown>;
-  },
+  mutations: SkillMutationFns,
 ): Promise<void> {
-  for (const id of changes.deletes) await mutations.remove(id);
-  for (const update of changes.updates) await mutations.update(update);
-  for (const create of changes.creates) await mutations.create(create);
+  for (const id of changes.deletes) await mutations.deleteSkill(id);
+  for (const update of changes.updates) await mutations.updateSkill(update);
+  for (const create of changes.creates) await mutations.createSkill(create);
 }
 
 function invalidateSkillsQuery(queryClient: QueryClient) {
@@ -94,37 +100,18 @@ function useSkillsSubmit({
   savedText,
   skillsMessages,
 }: SkillsSubmitArgs) {
-  const queryClient = useQueryClient();
-  const { mutateAsync: createSkill } = useCreateSkill(DEFER_INVALIDATION);
-  const { mutateAsync: updateSkill } = useUpdateSkill(DEFER_INVALIDATION);
-  const { mutateAsync: deleteSkill } = useDeleteSkill(DEFER_INVALIDATION);
-
-  return (event: React.FormEvent) => {
-    beginSubmit(event, form.setFeedback);
-    const error = skillRowsError(form.doc.rows, skillsMessages);
-    if (error !== null) {
-      form.setFeedback({ type: 'error', text: error });
-      return;
-    }
-    const changes = diffSkillRows(items, form.doc.rows);
-    if (savedIfUnchanged(changes, form.setFeedback, savedText)) return;
-    void runSaveFlow(
-      { setIsSaving: form.setIsSaving, setFeedback: form.setFeedback },
-      () => invalidateSkillsQuery(queryClient),
-      () =>
-        applySkillChanges(changes, {
-          remove: (id) => deleteSkill(id),
-          update: (value) => updateSkill(value),
-          create: (value) => createSkill(value),
-        }),
-      {
-        successText: savedText,
-        onSaved: () => {
-          resyncSkills(queryClient, form);
-        },
-      },
-    );
-  };
+  return useRowsSaveSubmit({
+    items,
+    form,
+    savedText,
+    skillsMessages,
+    diffRows: (list, doc) => diffSkillRows(list, doc.rows),
+    rowsError: (doc, skills) => skillRowsError(doc.rows, skills),
+    useMutations: useSkillMutations,
+    applyChanges: applySkillChanges,
+    invalidate: invalidateSkillsQuery,
+    resync: resyncSkills,
+  });
 }
 
 export function SkillsForm({ skills, groups, groupLabels }: SkillsFormProps) {

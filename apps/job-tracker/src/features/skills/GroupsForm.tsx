@@ -1,10 +1,5 @@
-import { type QueryClient, useQueryClient } from '@tanstack/react-query';
-import {
-  applyFreshRows,
-  beginSubmit,
-  runSaveFlow,
-  savedIfUnchanged,
-} from '../../app/saveFlow';
+import type { QueryClient } from '@tanstack/react-query';
+import { applyFreshRows } from '../../app/saveFlow';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
 import { DEFER_INVALIDATION } from '../../services/api/apiFetch';
@@ -34,6 +29,7 @@ import {
   type RowsSubmitArgs,
   type SkillsMessages,
   useRowsDocumentForm,
+  useRowsSaveSubmit,
 } from './documentForm';
 import { GroupsTable } from './GroupsTable';
 
@@ -61,24 +57,32 @@ function groupRowsError(
   return null;
 }
 
-interface GroupMutations {
-  remove: (name: string) => Promise<unknown>;
-  rename: (args: {
-    group: string;
-    patch: { name: string };
-  }) => Promise<unknown>;
-  create: (value: GroupChanges['creates'][number]) => Promise<unknown>;
+type GroupMutationFns = {
+  createGroup: ReturnType<typeof useCreateSkillGroup>['mutateAsync'];
+  renameGroup: ReturnType<typeof useRenameSkillGroup>['mutateAsync'];
+  deleteGroup: ReturnType<typeof useDeleteSkillGroup>['mutateAsync'];
+};
+
+function useGroupMutations(): GroupMutationFns {
+  return {
+    createGroup: useCreateSkillGroup(DEFER_INVALIDATION).mutateAsync,
+    renameGroup: useRenameSkillGroup(DEFER_INVALIDATION).mutateAsync,
+    deleteGroup: useDeleteSkillGroup(DEFER_INVALIDATION).mutateAsync,
+  };
 }
 
 async function applyGroupChanges(
   changes: GroupChanges,
-  mutations: GroupMutations,
+  mutations: GroupMutationFns,
 ): Promise<void> {
-  for (const name of changes.deletes) await mutations.remove(name);
+  for (const name of changes.deletes) await mutations.deleteGroup(name);
   for (const rename of changes.renames) {
-    await mutations.rename({ group: rename.from, patch: { name: rename.to } });
+    await mutations.renameGroup({
+      group: rename.from,
+      patch: { name: rename.to },
+    });
   }
-  for (const create of changes.creates) await mutations.create(create);
+  for (const create of changes.creates) await mutations.createGroup(create);
 }
 
 function invalidateGroupsQueries(queryClient: QueryClient) {
@@ -111,72 +115,24 @@ function resyncGroups(
 
 type GroupsSubmitArgs = RowsSubmitArgs<GroupsDoc, SkillGroupDefinition>;
 
-type GroupMutationFns = {
-  createGroup: ReturnType<typeof useCreateSkillGroup>['mutateAsync'];
-  renameGroup: ReturnType<typeof useRenameSkillGroup>['mutateAsync'];
-  deleteGroup: ReturnType<typeof useDeleteSkillGroup>['mutateAsync'];
-};
-
-interface GroupSaveArgs extends GroupMutationFns {
-  changes: GroupChanges;
-  form: RowsDocumentForm<GroupsDoc>;
-  queryClient: QueryClient;
-  savedText: string;
-}
-
-function runGroupSave(args: GroupSaveArgs): void {
-  const mutations: GroupMutations = {
-    remove: (name) => args.deleteGroup(name),
-    rename: (rename) =>
-      args.renameGroup({ group: rename.group, patch: rename.patch }),
-    create: (value) => args.createGroup(value),
-  };
-  void runSaveFlow(
-    {
-      setIsSaving: args.form.setIsSaving,
-      setFeedback: args.form.setFeedback,
-    },
-    () => invalidateGroupsQueries(args.queryClient),
-    () => applyGroupChanges(args.changes, mutations),
-    {
-      successText: args.savedText,
-      onSaved: () => {
-        resyncGroups(args.queryClient, args.form);
-      },
-    },
-  );
-}
-
 function useGroupsSubmit({
   items,
   form,
   savedText,
   skillsMessages,
 }: GroupsSubmitArgs) {
-  const queryClient = useQueryClient();
-  const { mutateAsync: createGroup } = useCreateSkillGroup(DEFER_INVALIDATION);
-  const { mutateAsync: renameGroup } = useRenameSkillGroup(DEFER_INVALIDATION);
-  const { mutateAsync: deleteGroup } = useDeleteSkillGroup(DEFER_INVALIDATION);
-
-  return (event: React.FormEvent) => {
-    beginSubmit(event, form.setFeedback);
-    const error = groupRowsError(form.doc.rows, skillsMessages);
-    if (error !== null) {
-      form.setFeedback({ type: 'error', text: error });
-      return;
-    }
-    const changes = diffGroupRows(items, form.doc.rows);
-    if (savedIfUnchanged(changes, form.setFeedback, savedText)) return;
-    runGroupSave({
-      changes,
-      form,
-      queryClient,
-      savedText,
-      createGroup,
-      renameGroup,
-      deleteGroup,
-    });
-  };
+  return useRowsSaveSubmit({
+    items,
+    form,
+    savedText,
+    skillsMessages,
+    diffRows: (list, doc) => diffGroupRows(list, doc.rows),
+    rowsError: (doc, skills) => groupRowsError(doc.rows, skills),
+    useMutations: useGroupMutations,
+    applyChanges: applyGroupChanges,
+    invalidate: invalidateGroupsQueries,
+    resync: resyncGroups,
+  });
 }
 
 export function GroupsForm({ groups }: GroupsFormProps) {

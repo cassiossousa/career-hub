@@ -14,6 +14,10 @@ export interface PortfolioResumeDocumentInput {
   messages: Translation;
 }
 
+// GitHub topics that qualify a project for the printed resume: 'featured'
+// marks every portfolio-listed repo, 'resume' is the explicit opt-in.
+const RESUME_PROJECT_TOPICS = ['featured', 'resume'];
+
 function projectHighlights(project: GithubProject): string[] {
   if (project.highlights.length > 0) return project.highlights;
   return project.summary.slice(0, 3);
@@ -62,7 +66,9 @@ export function toPortfolioResumePdfDocument({
       bullets: role.bullets.map((bullet) => bullet.line),
     })),
     projects: projects
-      .filter((project) => project.topics.includes('resume'))
+      .filter((project) =>
+        RESUME_PROJECT_TOPICS.some((topic) => project.topics.includes(topic)),
+      )
       .map((project) => ({
         title: project.title,
         technologies: project.technologies,

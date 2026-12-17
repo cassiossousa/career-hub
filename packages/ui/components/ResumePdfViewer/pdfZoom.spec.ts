@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import {
   clampPdfZoom,
+  fitScaleForWidth,
   PDF_ZOOM_MAX,
   PDF_ZOOM_MIN,
   usePdfZoom,
@@ -14,6 +15,23 @@ describe('clampPdfZoom', () => {
     expect(clampPdfZoom(0)).toBe(PDF_ZOOM_MIN);
     expect(clampPdfZoom(99)).toBe(PDF_ZOOM_MAX);
     expect(clampPdfZoom(1)).toBe(1);
+  });
+});
+
+describe('fitScaleForWidth', () => {
+  it('scales down proportionally when the container is narrower', () => {
+    expect(fitScaleForWidth(397, 794)).toBeCloseTo(0.5, 5);
+  });
+
+  it('caps at 1 when the container fits the natural width', () => {
+    expect(fitScaleForWidth(1200, 794)).toBe(1);
+    expect(fitScaleForWidth(794, 794)).toBe(1);
+  });
+
+  it('stays at 1 for non-positive widths or natural size', () => {
+    expect(fitScaleForWidth(0, 794)).toBe(1);
+    expect(fitScaleForWidth(-10, 794)).toBe(1);
+    expect(fitScaleForWidth(397, 0)).toBe(1);
   });
 });
 

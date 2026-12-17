@@ -7,6 +7,7 @@ import {
   type ResumePdfDocument,
   type ResumePdfViewerLabels,
   type ResumePdfViewerMode,
+  type ResumePdfZoomLabels,
   type ResumeProjectLayout,
   type ResumeProjectLayoutLabels,
   type ResumeViewerChromeProps,
@@ -99,6 +100,7 @@ function ContinuousResume({
   controls,
   printLabel,
   pageSx,
+  zoomLabels,
 }: {
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
@@ -106,13 +108,19 @@ function ContinuousResume({
   controls: ReactNode;
   printLabel?: string | undefined;
   pageSx?: ViewerChromeProps['pageSx'];
+  zoomLabels?: ResumePdfZoomLabels | undefined;
 }) {
   const blocks = useMemo(
     () => buildResumePdfBlocks(document, labels, { projectLayout }),
     [document, labels, projectLayout],
   );
   return (
-    <ViewerChrome printLabel={printLabel} pageSx={pageSx} controls={controls}>
+    <ViewerChrome
+      printLabel={printLabel}
+      pageSx={pageSx}
+      controls={controls}
+      zoomLabels={zoomLabels}
+    >
       {blocks.blocks.map((block) => (
         <Fragment key={block.key}>{block.node}</Fragment>
       ))}
@@ -126,17 +134,20 @@ function PagedResumeViewer({
   projectLayout,
   controls,
   printLabel,
+  zoomLabels,
 }: {
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
   projectLayout: ResumeProjectLayout;
   controls: ReactNode;
   printLabel?: string | undefined;
+  zoomLabels?: ResumePdfZoomLabels | undefined;
 }) {
   return (
     <ViewerChrome
       printLabel={printLabel}
       controls={controls}
+      zoomLabels={zoomLabels}
       pagedContent={
         <PagedResume
           document={document}
@@ -163,12 +174,20 @@ export function ResumePdfViewer({
   mode = 'one-page',
   defaultProjectLayout,
   projectLayoutLabels,
+  zoomLabels,
 }: ResumePdfViewerProps) {
   const { layout: projectLayout, controls } = useProjectLayout(
     defaultProjectLayout,
     projectLayoutLabels,
   );
-  const shared = { document, labels, projectLayout, controls, printLabel };
+  const shared = {
+    document,
+    labels,
+    projectLayout,
+    controls,
+    printLabel,
+    zoomLabels,
+  };
   return mode === 'multi-page' ? (
     <PagedResumeViewer {...shared} />
   ) : (

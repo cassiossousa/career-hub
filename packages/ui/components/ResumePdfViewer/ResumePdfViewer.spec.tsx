@@ -258,8 +258,10 @@ describe('ResumePdfViewer - project layout toggle', () => {
       />,
     );
 
-    const row = document.querySelector('.resume-print-page')
-      ?.previousElementSibling as HTMLElement;
+    // page -> zoom surface -> scroll box; the controls row precedes the
+    // scroll box.
+    const row = document.querySelector('.resume-print-page')?.parentElement
+      ?.parentElement?.previousElementSibling as HTMLElement;
     expect(getComputedStyle(row).flexDirection).toBe('column');
   });
 

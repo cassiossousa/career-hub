@@ -13,6 +13,10 @@ import {
   resumePrintGlobalStyles,
   resumePrintPageSx,
 } from '../printPage';
+import { RESUME_PAGE_WIDTH_PX } from './PagedResume';
+import { PdfZoomControls } from './PdfZoomControls';
+import { fitScaleForWidth, useContainerWidth, usePdfZoom } from './pdfZoom';
+import type { ResumePdfZoomLabels } from './types';
 
 export interface ViewerChromeProps {
   /** When set, renders a print/PDF button above the page. */
@@ -32,23 +36,28 @@ export interface ViewerChromeProps {
   pagedContent?: ReactNode;
   /** Extra styles merged into the single-page paper (e.g. max-width, centering). */
   pageSx?: SystemStyleObject<Theme> | undefined;
+  /** When set, renders PDF-reader zoom controls (fit/in/out + %). */
+  zoomLabels?: ResumePdfZoomLabels | undefined;
 }
 
 /**
  * Print-ready document chrome for `ResumePdfViewer`: owns the print
- * button, the print global styles, and the page surface. Printing uses
- * the browser's native `window.print()` - `resumePrintGlobalStyles`
- * hides everything that is not the `.resume-print-page` subtree under
- * `@media print`, so only the document reaches the page.
+ * button, the print global styles, the zoom controls, and the page
+ * surface. Printing uses the browser's native `window.print()` -
+ * `resumePrintGlobalStyles` hides everything that is not the
+ * `.resume-print-page` subtree under `@media print`, so only the
+ * document reaches the page.
  */
 function ViewerControls({
   printLabel,
   controls,
+  zoomControls,
 }: {
   printLabel?: string | undefined;
   controls?: ReactNode;
+  zoomControls?: ReactNode;
 }) {
-  if (!printLabel && !controls) return null;
+  if (!printLabel && !controls && !zoomControls) return null;
   return (
     <Stack spacing={1} sx={{ mb: 1, alignItems: 'flex-start' }}>
       {printLabel ? (
@@ -64,6 +73,7 @@ function ViewerControls({
         </Button>
       ) : null}
       {controls}
+      {zoomControls}
     </Stack>
   );
 }
@@ -115,22 +125,94 @@ function SinglePage({
   );
 }
 
+function ZoomSurface({
+  scale,
+  paged,
+  children,
+}: {
+  scale: number;
+  paged: boolean;
+  children: ReactNode;
+}) {
+  const sx: SystemStyleObject<Theme> = {
+    zoom: scale,
+    '@media print': { zoom: 1 },
+    ...(paged ? { width: '210mm', mx: 'auto' } : {}),
+  };
+  return (
+    <Box data-pdf-pages={paged || undefined} data-pdf-scale={scale} sx={sx}>
+      {children}
+    </Box>
+  );
+}
+
+function PageSurface({
+  paged,
+  scale,
+  pageSx,
+  children,
+  pagedContent,
+}: {
+  paged: boolean;
+  scale: number;
+  pageSx?: SystemStyleObject<Theme> | undefined;
+  children?: ReactNode;
+  pagedContent?: ReactNode;
+}) {
+  return (
+    <ZoomSurface scale={scale} paged={paged}>
+      {paged ? (
+        <PagedContent>{pagedContent}</PagedContent>
+      ) : (
+        <SinglePage pageSx={pageSx}>{children}</SinglePage>
+      )}
+    </ZoomSurface>
+  );
+}
+
 export function ViewerChrome({
   printLabel,
   controls,
   children,
   pagedContent,
   pageSx,
+  zoomLabels,
 }: ViewerChromeProps) {
+  const paged = pagedContent != null;
+  const { containerRef, widthPx } = useContainerWidth();
+  // Paged content has a fixed 210mm natural width, so fit is a real
+  // scale-down; the fluid one-page paper already fits, so fit is 1.
+  const fitScale = paged ? fitScaleForWidth(widthPx, RESUME_PAGE_WIDTH_PX) : 1;
+  const zoom = usePdfZoom(fitScale);
+  const zoomControls = zoomLabels ? (
+    <PdfZoomControls labels={zoomLabels} zoom={zoom} />
+  ) : null;
+
   return (
     <>
       <GlobalStyles styles={resumePrintGlobalStyles} />
-      <ViewerControls printLabel={printLabel} controls={controls} />
-      {pagedContent ? (
-        <PagedContent>{pagedContent}</PagedContent>
-      ) : (
-        <SinglePage pageSx={pageSx}>{children}</SinglePage>
-      )}
+      <ViewerControls
+        printLabel={printLabel}
+        controls={controls}
+        zoomControls={zoomControls}
+      />
+      <Box
+        ref={containerRef}
+        sx={{
+          overflow: 'auto',
+          maxWidth: '100%',
+          '@media print': { overflow: 'visible' },
+        }}
+      >
+        <PageSurface
+          paged={paged}
+          scale={zoom.scale}
+          pageSx={pageSx}
+          pagedContent={pagedContent}
+        >
+          {children}
+        </PageSurface>
+      </Box>
     </>
   );
 }

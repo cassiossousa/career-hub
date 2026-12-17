@@ -23,6 +23,7 @@ export type {
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
   ResumePdfViewerProps,
+  ResumePdfZoomLabels,
   ResumeProjectLayout,
   ResumeProjectLayoutLabels,
 } from './ResumePdfViewer';

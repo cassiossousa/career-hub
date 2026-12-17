@@ -1,11 +1,6 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
-import {
-  beginSubmit,
-  type RowChanges,
-  runSaveFlow,
-  savedIfUnchanged,
-} from '../../app/saveFlow';
+import { beginSubmit, runSaveFlow, savedIfUnchanged } from '../../app/saveFlow';
 import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useDocumentForm } from '../../app/useDocumentForm';
 import type { Translation } from '../../types/i18n';
@@ -31,10 +26,12 @@ export function useRowsDocumentForm<TRow>(rows: TRow[]) {
   return useDocumentForm({ rows });
 }
 
+type SaveChanges = Parameters<typeof savedIfUnchanged>[0];
+
 export interface RowsSaveSubmitConfig<
   Doc,
   TItem,
-  TChanges extends RowChanges,
+  TChanges extends SaveChanges,
   TMutations,
 > extends RowsSubmitArgs<Doc, TItem> {
   diffRows: (items: TItem[], doc: Doc) => TChanges;
@@ -51,7 +48,7 @@ export interface RowsSaveSubmitConfig<
 export function useRowsSaveSubmit<
   Doc,
   TItem,
-  TChanges extends RowChanges,
+  TChanges extends SaveChanges,
   TMutations,
 >({
   items,

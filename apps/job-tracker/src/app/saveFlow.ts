@@ -6,8 +6,7 @@ import type { LabelChanges } from '../services/skillLabels';
 import type { SkillChanges } from '../services/skillRows';
 import type { FormFeedback } from './useDocumentDraft';
 
-export type RowChanges =
-  SkillChanges | GroupChanges | LabelChanges | FactChanges;
+type RowChanges = SkillChanges | GroupChanges | LabelChanges | FactChanges;
 
 interface SaveContext {
   setIsSaving: (saving: boolean) => void;

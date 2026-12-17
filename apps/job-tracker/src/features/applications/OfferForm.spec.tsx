@@ -89,19 +89,35 @@ describe('OfferForm', () => {
     expect(bodies[0]).toEqual({ currency: 'USD', status: 'received' });
   }, 30000);
 
-  it('drops non-numeric salary input instead of posting NaN', async () => {
+  it('drops non-finite salary input instead of posting Infinity', async () => {
     const user = userEvent.setup();
     const bodies = captureOfferPosts();
     renderWithProviders(<OfferFormHarness />);
 
     await user.type(field('Currency'), 'EUR');
-    fireEvent.change(field('Salary min'), { target: { value: 'abc' } });
+    fireEvent.change(field('Salary min'), { target: { value: '1e999' } });
     await user.click(screen.getByRole('button', { name: 'Add offer' }));
 
     await waitFor(() => {
       expect(bodies).toHaveLength(1);
     });
     expect(bodies[0]).toEqual({ currency: 'EUR', status: 'received' });
+  }, 30000);
+
+  it('posts the selected offer status', async () => {
+    const user = userEvent.setup();
+    const bodies = captureOfferPosts();
+    renderWithProviders(<OfferFormHarness />);
+
+    await user.type(field('Currency'), 'USD');
+    await user.click(screen.getByRole('combobox'));
+    await user.click(await screen.findByRole('option', { name: 'Accepted' }));
+    await user.click(screen.getByRole('button', { name: 'Add offer' }));
+
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect(bodies[0]).toEqual({ currency: 'USD', status: 'accepted' });
   }, 30000);
 
   it('rejects an invalid currency without calling the API', async () => {

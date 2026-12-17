@@ -87,7 +87,9 @@ describe('resumePreview period helpers', () => {
       expect(result).toContain('invalid');
     });
   });
+});
 
+describe('resumePreview optional period helpers', () => {
   describe('formatOptionalPeriod', () => {
     const formatMonthYear = createMonthYearFormat('en');
 

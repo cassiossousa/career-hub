@@ -1,28 +1,28 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { PdfViewer } from './PdfViewer';
+import { ViewerChrome } from './ViewerChrome';
 
 const BODY_TEXT = 'Document body';
 const PAGE_SELECTOR = '.resume-print-page';
 
 function renderBodyViewer() {
   render(
-    <PdfViewer>
+    <ViewerChrome>
       <p>{BODY_TEXT}</p>
-    </PdfViewer>,
+    </ViewerChrome>,
   );
   return document.querySelector(PAGE_SELECTOR);
 }
 
 function renderPagedViewer() {
   render(
-    <PdfViewer pagedContent={<div data-testid="paged">Paged body</div>}>
+    <ViewerChrome pagedContent={<div data-testid="paged">Paged body</div>}>
       <p>Ignored</p>
-    </PdfViewer>,
+    </ViewerChrome>,
   );
 }
 
-describe('PdfViewer', () => {
+describe('ViewerChrome', () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
@@ -37,9 +37,9 @@ describe('PdfViewer', () => {
   it('invokes the browser print dialog when the label is set', () => {
     const print = jest.spyOn(window, 'print').mockImplementation(() => {});
     render(
-      <PdfViewer printLabel="Print">
+      <ViewerChrome printLabel="Print">
         <p>{BODY_TEXT}</p>
-      </PdfViewer>,
+      </ViewerChrome>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Print' }));
@@ -49,9 +49,9 @@ describe('PdfViewer', () => {
 
   it('does not render a button without a print label', () => {
     const { container } = render(
-      <PdfViewer>
+      <ViewerChrome>
         <p>{BODY_TEXT}</p>
-      </PdfViewer>,
+      </ViewerChrome>,
     );
 
     expect(container).toHaveTextContent(BODY_TEXT);
@@ -60,9 +60,9 @@ describe('PdfViewer', () => {
 
   it('renders no controls row when neither printLabel nor controls are set', () => {
     const { container } = render(
-      <PdfViewer>
+      <ViewerChrome>
         <p>{BODY_TEXT}</p>
-      </PdfViewer>,
+      </ViewerChrome>,
     );
 
     // Only the spacing stack inside the paper may exist.
@@ -71,9 +71,9 @@ describe('PdfViewer', () => {
 
   it('stacks extra controls under the print button', () => {
     render(
-      <PdfViewer printLabel="Print" controls={<span>Extra</span>}>
+      <ViewerChrome printLabel="Print" controls={<span>Extra</span>}>
         <p>{BODY_TEXT}</p>
-      </PdfViewer>,
+      </ViewerChrome>,
     );
 
     expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument();
@@ -82,9 +82,9 @@ describe('PdfViewer', () => {
 
   it('lays out the controls column above the page', () => {
     render(
-      <PdfViewer printLabel="Print">
+      <ViewerChrome printLabel="Print">
         <p>{BODY_TEXT}</p>
-      </PdfViewer>,
+      </ViewerChrome>,
     );
 
     const row = document.querySelector(PAGE_SELECTOR)?.previousElementSibling;
@@ -113,9 +113,9 @@ describe('PdfViewer', () => {
 
   it('merges consumer pageSx into the paper styles', () => {
     render(
-      <PdfViewer pageSx={{ backgroundColor: 'rgb(1, 2, 3)' }}>
+      <ViewerChrome pageSx={{ backgroundColor: 'rgb(1, 2, 3)' }}>
         <p>{BODY_TEXT}</p>
-      </PdfViewer>,
+      </ViewerChrome>,
     );
 
     const page = document.querySelector(PAGE_SELECTOR);

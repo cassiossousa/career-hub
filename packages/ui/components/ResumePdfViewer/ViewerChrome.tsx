@@ -12,21 +12,21 @@ import {
   RESUME_PRINT_CLASS,
   resumePrintGlobalStyles,
   resumePrintPageSx,
-} from './printPage';
+} from '../printPage';
 
-export interface PdfViewerProps {
+export interface ViewerChromeProps {
   /** When set, renders a print/PDF button above the page. */
   printLabel?: string | undefined;
   /** Extra controls rendered next to the print button (hidden when printing). */
   controls?: ReactNode;
   /**
-   * Single-page content rendered inside the A4-styled paper, spaced like
-   * the resume document sections.
+   * Single-page content rendered inside the print-styled paper, spaced
+   * like the resume document sections.
    */
   children?: ReactNode;
   /**
    * Paged rendering: when provided, replaces the single-page paper. The
-   * tree is stacked as fixed pages inside the print target (e.g. the
+   * tree is stacked as fixed A4 pages inside the print target (the
    * output of `PagedResume`).
    */
   pagedContent?: ReactNode;
@@ -35,12 +35,11 @@ export interface PdfViewerProps {
 }
 
 /**
- * Generic print-ready document viewer: owns the print button, the print
- * global styles, and the single-page paper chrome. Printing uses the
- * browser's native `window.print()` - `resumePrintGlobalStyles` hides
- * everything that is not the `.resume-print-page` subtree under
- * `@media print`, so only the document reaches the page. Domain viewers
- * (e.g. `ResumePdfViewer`) supply the content.
+ * Print-ready document chrome for `ResumePdfViewer`: owns the print
+ * button, the print global styles, and the page surface. Printing uses
+ * the browser's native `window.print()` - `resumePrintGlobalStyles`
+ * hides everything that is not the `.resume-print-page` subtree under
+ * `@media print`, so only the document reaches the page.
  */
 function ViewerControls({
   printLabel,
@@ -116,13 +115,13 @@ function SinglePage({
   );
 }
 
-export function PdfViewer({
+export function ViewerChrome({
   printLabel,
   controls,
   children,
   pagedContent,
   pageSx,
-}: PdfViewerProps) {
+}: ViewerChromeProps) {
   return (
     <>
       <GlobalStyles styles={resumePrintGlobalStyles} />

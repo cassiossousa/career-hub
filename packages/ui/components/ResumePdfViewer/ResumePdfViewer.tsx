@@ -1,6 +1,5 @@
 import { Button, Stack, Typography } from '@mui/material';
 import { Fragment, type ReactNode, useMemo, useState } from 'react';
-import { PdfViewer, type PdfViewerProps } from '../PdfViewer';
 import { PagedResume } from './PagedResume';
 import { buildResumePdfBlocks } from './ResumePdfBlocks';
 import {
@@ -12,6 +11,8 @@ import {
   type ResumeProjectLayoutLabels,
   type ResumeViewerChromeProps,
 } from './types';
+import type { ViewerChromeProps } from './ViewerChrome';
+import { ViewerChrome } from './ViewerChrome';
 
 function ProjectLayoutControls({
   labels,
@@ -88,7 +89,7 @@ export interface ResumePdfViewerProps extends ResumeViewerChromeProps {
    */
   mode?: ResumePdfViewerMode | undefined;
   /** Extra styles merged into the one-page paper chrome (ignored when paged). */
-  pageSx?: PdfViewerProps['pageSx'];
+  pageSx?: ViewerChromeProps['pageSx'];
 }
 
 function ContinuousResume({
@@ -104,18 +105,18 @@ function ContinuousResume({
   projectLayout: ResumeProjectLayout;
   controls: ReactNode;
   printLabel?: string | undefined;
-  pageSx?: PdfViewerProps['pageSx'];
+  pageSx?: ViewerChromeProps['pageSx'];
 }) {
   const blocks = useMemo(
     () => buildResumePdfBlocks(document, labels, { projectLayout }),
     [document, labels, projectLayout],
   );
   return (
-    <PdfViewer printLabel={printLabel} pageSx={pageSx} controls={controls}>
+    <ViewerChrome printLabel={printLabel} pageSx={pageSx} controls={controls}>
       {blocks.blocks.map((block) => (
         <Fragment key={block.key}>{block.node}</Fragment>
       ))}
-    </PdfViewer>
+    </ViewerChrome>
   );
 }
 
@@ -133,7 +134,7 @@ function PagedResumeViewer({
   printLabel?: string | undefined;
 }) {
   return (
-    <PdfViewer
+    <ViewerChrome
       printLabel={printLabel}
       controls={controls}
       pagedContent={

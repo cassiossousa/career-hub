@@ -2,9 +2,9 @@ import {
   createMonthYearFormat,
   formatOptionalPeriod,
   formatPeriod,
-} from './resumePreviewPeriod';
+} from './resumePreview';
 
-describe('resumePreviewPeriod', () => {
+describe('resumePreview period helpers', () => {
   describe('createMonthYearFormat', () => {
     it('formats valid month-year strings', () => {
       const formatter = createMonthYearFormat('en');

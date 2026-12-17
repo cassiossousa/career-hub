@@ -1,7 +1,7 @@
 ---
 hill: job-board-drivers
 area: apps/almost-apply
-last-measured: 2026-12-07 @ loop-3
+last-measured: 0b63d53 @ 2026-12-17
 ---
 
 # Job-board driver coverage
@@ -66,9 +66,10 @@ step, documented in loop log).
 
 ## Loop log
 
-| Date       | HEAD | Metric before→after     | Change                                                                                                      | Outcome    |
-| ---------- | ---- | ----------------------- | ----------------------------------------------------------------------------------------------------------- | ---------- |
-| 2026-12-02 | -    | 1 board (Sólides)       | hill registered; Sólides mocked-wizard spec already exists                                                  | registered |
-| 2026-12-07 | -    | 3 boards → 4            | +Workable driver + e2e spec via runBoundedFill                                                              | improved   |
-| 2026-12-07 | -    | e2e coverage 1→3 boards | +Greenhouse/Lever runBoundedFill e2e specs + shared harness; live-browser validation on all 3 public boards | improved   |
-| 2026-12-07 | -    | gaps 2→0                | word-boundary slot matching (city⊂ethnicity fix) + Lever cards[] group fill; live-verified on real pages    | improved   |
+| Date       | HEAD    | Metric before→after     | Change                                                                                                                                                         | Outcome    |
+| ---------- | ------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 2026-12-02 | -       | 1 board (Sólides)       | hill registered; Sólides mocked-wizard spec already exists                                                                                                     | registered |
+| 2026-12-07 | -       | 3 boards → 4            | +Workable driver + e2e spec via runBoundedFill                                                                                                                 | improved   |
+| 2026-12-07 | -       | e2e coverage 1→3 boards | +Greenhouse/Lever runBoundedFill e2e specs + shared harness; live-browser validation on all 3 public boards                                                    | improved   |
+| 2026-12-07 | -       | gaps 2→0                | word-boundary slot matching (city⊂ethnicity fix) + Lever cards[] group fill; live-verified on real pages                                                       | improved   |
+| 2026-12-17 | 0b63d53 | 4 boards, no new board  | deferred: adding a board requires live DOM inspection of a real posting plus a boundary spec - a full chunk on its own; not attempted inside a multi-hill loop | deferred   |

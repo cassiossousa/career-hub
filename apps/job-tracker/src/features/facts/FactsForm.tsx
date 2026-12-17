@@ -1,5 +1,10 @@
-import { errorMessage } from '@career-hub/ui/components';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
+import {
+  applyFreshRows,
+  beginSubmit,
+  runSaveFlow,
+  savedIfUnchanged,
+} from '../../app/saveFlow';
 import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useDocumentForm } from '../../app/useDocumentForm';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
@@ -47,54 +52,51 @@ interface FactsDoc {
   rows: FactRowDraft[];
 }
 
-interface DocumentSyncArgs {
+interface DocumentSync {
+  doc: FactsDoc;
   setDoc: (doc: FactsDoc) => void;
   setBaseline: (doc: FactsDoc) => void;
   setFeedback: (feedback: FormFeedback | null) => void;
   setIsSaving: (saving: boolean) => void;
-  savedText: string;
 }
 
-interface PersistFactChangesArgs extends DocumentSyncArgs {
-  changes: FactChanges;
-  doc: FactsDoc;
-  queryClient: QueryClient;
-  deleteFact: (key: string) => Promise<unknown>;
-  upsertFact: (vars: UpsertProfileFactVariables) => Promise<unknown>;
+interface FactMutations {
+  upsert: (vars: UpsertProfileFactVariables) => Promise<unknown>;
+  remove: (key: string) => Promise<unknown>;
 }
 
-async function persistFactChanges(args: PersistFactChangesArgs) {
-  const invalidate = () =>
-    args.queryClient.invalidateQueries({ queryKey: PROFILE_FACTS_QUERY_KEY });
-  try {
-    for (const key of args.changes.deletes) await args.deleteFact(key);
-    for (const change of args.changes.upserts) {
-      await args.upsertFact({ key: change.key, fact: change.fact });
-    }
-    await invalidate();
-    const fresh = args.queryClient.getQueryData<ProfileFactListPage>(
-      PROFILE_FACTS_QUERY_KEY,
-    );
-    if (fresh !== undefined) {
-      const next = { rows: toFactRowDrafts(fresh.facts) };
-      args.setDoc(next);
-      args.setBaseline(next);
-    } else {
-      args.setBaseline(args.doc);
-    }
-    args.setFeedback({ type: 'success', text: args.savedText });
-  } catch (error) {
-    await invalidate();
-    args.setFeedback({ type: 'error', text: errorMessage(error) });
-  } finally {
-    args.setIsSaving(false);
+async function applyFactChanges(
+  changes: FactChanges,
+  mutations: FactMutations,
+): Promise<void> {
+  for (const key of changes.deletes) await mutations.remove(key);
+  for (const change of changes.upserts) {
+    await mutations.upsert({ key: change.key, fact: change.fact });
   }
 }
 
-interface FactsSubmitArgs extends DocumentSyncArgs {
+function resyncFacts(
+  queryClient: QueryClient,
+  doc: FactsDoc,
+  setDoc: (doc: FactsDoc) => void,
+  setBaseline: (doc: FactsDoc) => void,
+): void {
+  const fresh = queryClient.getQueryData<ProfileFactListPage>(
+    PROFILE_FACTS_QUERY_KEY,
+  );
+  applyFreshRows({
+    fresh:
+      fresh === undefined ? undefined : { rows: toFactRowDrafts(fresh.facts) },
+    fallback: doc,
+    setDoc,
+    setBaseline,
+  });
+}
+
+interface FactsSubmitArgs extends DocumentSync {
   facts: ProfileFact[];
-  doc: FactsDoc;
   rowErrorText: (error: FactRowError) => string;
+  savedText: string;
 }
 
 function useFactsSubmit({
@@ -112,31 +114,27 @@ function useFactsSubmit({
   const { mutateAsync: deleteFact } = useDeleteProfileFact(DEFER_INVALIDATION);
 
   return (event: React.FormEvent) => {
-    event.preventDefault();
-    setFeedback(null);
+    beginSubmit(event, setFeedback);
     const rowError = findFactRowError(doc.rows);
     if (rowError !== null) {
       setFeedback({ type: 'error', text: rowErrorText(rowError) });
       return;
     }
     const changes = diffFactRows(facts, doc.rows);
-    if (changes.upserts.length === 0 && changes.deletes.length === 0) {
-      setFeedback({ type: 'success', text: savedText });
-      return;
-    }
-    setIsSaving(true);
-    void persistFactChanges({
-      changes,
-      doc,
-      queryClient,
-      deleteFact,
-      upsertFact,
-      setDoc,
-      setBaseline,
-      setFeedback,
-      setIsSaving,
-      savedText,
-    });
+    if (savedIfUnchanged(changes, setFeedback, savedText)) return;
+    void runSaveFlow(
+      { setIsSaving, setFeedback },
+      () =>
+        queryClient.invalidateQueries({ queryKey: PROFILE_FACTS_QUERY_KEY }),
+      () =>
+        applyFactChanges(changes, { upsert: upsertFact, remove: deleteFact }),
+      {
+        successText: savedText,
+        onSaved: () => {
+          resyncFacts(queryClient, doc, setDoc, setBaseline);
+        },
+      },
+    );
   };
 }
 

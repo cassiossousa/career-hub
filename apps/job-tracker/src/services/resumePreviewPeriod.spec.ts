@@ -2,9 +2,9 @@ import {
   createMonthYearFormat,
   formatOptionalPeriod,
   formatPeriod,
-} from './resumePreviewPeriod';
+} from './resumePreview';
 
-describe('resumePreviewPeriod', () => {
+describe('resumePreview period helpers', () => {
   describe('createMonthYearFormat', () => {
     it('formats valid month-year strings', () => {
       const formatter = createMonthYearFormat('en');
@@ -78,8 +78,18 @@ describe('resumePreviewPeriod', () => {
       });
       expect(result).toContain('invalid');
     });
-  });
 
+    it('falls back to the raw end when it cannot be formatted', () => {
+      const result = formatPeriod('2024-01', 'invalid', false, {
+        formatMonthYear,
+        presentLabel: 'Present',
+      });
+      expect(result).toContain('invalid');
+    });
+  });
+});
+
+describe('resumePreview optional period helpers', () => {
   describe('formatOptionalPeriod', () => {
     const formatMonthYear = createMonthYearFormat('en');
 
@@ -123,6 +133,16 @@ describe('resumePreviewPeriod', () => {
       const result = formatOptionalPeriod(
         'invalid',
         '2024-06',
+        formatMonthYear,
+      );
+      expect(result).toBeDefined();
+      expect(result).toContain('invalid');
+    });
+
+    it('falls back to the raw end when it cannot be formatted', () => {
+      const result = formatOptionalPeriod(
+        '2024-01',
+        'invalid',
         formatMonthYear,
       );
       expect(result).toBeDefined();

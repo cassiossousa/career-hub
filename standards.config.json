@@ -354,7 +354,26 @@
     "singleUseFiles": {
       "scopeDirs": ["scripts", "orchestrators"],
       "namePattern": "(?:helpers?|utils?|fixtures?|factories|parts|shared|common|hooks?|mocks?|stubs?)\\.[cm]?[jt]sx?$",
-      "symbolReportOnly": true
+      "symbolExempt": [
+        "apps/job-tracker/src/mocks",
+        "apps/job-tracker/src/services/api/schemas",
+        "apps/job-tracker/src/i18n",
+        "apps/professional-portfolio/src/i18n",
+        "apps/almost-apply/src/boards",
+        "apps/almost-apply/src/api",
+        "apps/almost-apply/src/fill",
+        "apps/almost-apply/src/ui/options",
+        "scripts",
+        "orchestrators",
+        "apps/job-tracker/src/features/applications/resumeSeedDocument.ts",
+        "apps/job-tracker/src/services/portfolioSkillGroups.ts",
+        "apps/job-tracker/src/services/types/ingestion.ts",
+        "apps/job-tracker/src/services/types/salaryBenchmark.ts",
+        "apps/job-tracker/src/services/types/tailoring.ts",
+        "apps/professional-portfolio/src/app/env.ts",
+        "apps/professional-portfolio/src/services/resume/resumeDocument.ts",
+        "apps/professional-portfolio/src/types/i18n.ts"
+      ]
     },
     "mutationFloor": {
       "minScore": 80,

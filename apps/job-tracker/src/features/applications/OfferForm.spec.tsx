@@ -42,11 +42,26 @@ function field(label: string): HTMLElement {
   return screen.getByLabelText(label);
 }
 
+type User = ReturnType<typeof userEvent.setup>;
+
+function setupOfferForm() {
+  const user = userEvent.setup();
+  const bodies = captureOfferPosts();
+  renderWithProviders(<OfferFormHarness />);
+  return { user, bodies };
+}
+
+async function submitAndReadBody(user: User, bodies: unknown[]) {
+  await user.click(screen.getByRole('button', { name: 'Add offer' }));
+  await waitFor(() => {
+    expect(bodies).toHaveLength(1);
+  });
+  return bodies[0];
+}
+
 describe('OfferForm', () => {
   it('posts a fully populated offer payload', async () => {
-    const user = userEvent.setup();
-    const bodies = captureOfferPosts();
-    renderWithProviders(<OfferFormHarness />);
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'brl');
     fireEvent.change(field('Salary min'), { target: { value: '1000' } });
@@ -57,12 +72,8 @@ describe('OfferForm', () => {
       target: { value: '2025-05-01' },
     });
     await user.type(field('Notes'), 'signed Friday');
-    await user.click(screen.getByRole('button', { name: 'Add offer' }));
 
-    await waitFor(() => {
-      expect(bodies).toHaveLength(1);
-    });
-    expect(bodies[0]).toEqual({
+    expect(await submitAndReadBody(user, bodies)).toEqual({
       currency: 'BRL',
       status: 'received',
       salaryMin: 1000,
@@ -75,55 +86,44 @@ describe('OfferForm', () => {
   }, 30000);
 
   it('omits empty compensation and timing fields', async () => {
-    const user = userEvent.setup();
-    const bodies = captureOfferPosts();
-    renderWithProviders(<OfferFormHarness />);
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'USD');
     await user.type(field('Equity'), '   ');
-    await user.click(screen.getByRole('button', { name: 'Add offer' }));
 
-    await waitFor(() => {
-      expect(bodies).toHaveLength(1);
+    expect(await submitAndReadBody(user, bodies)).toEqual({
+      currency: 'USD',
+      status: 'received',
     });
-    expect(bodies[0]).toEqual({ currency: 'USD', status: 'received' });
   }, 30000);
 
   it('drops non-finite salary input instead of posting Infinity', async () => {
-    const user = userEvent.setup();
-    const bodies = captureOfferPosts();
-    renderWithProviders(<OfferFormHarness />);
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'EUR');
     fireEvent.change(field('Salary min'), { target: { value: '1e999' } });
-    await user.click(screen.getByRole('button', { name: 'Add offer' }));
 
-    await waitFor(() => {
-      expect(bodies).toHaveLength(1);
+    expect(await submitAndReadBody(user, bodies)).toEqual({
+      currency: 'EUR',
+      status: 'received',
     });
-    expect(bodies[0]).toEqual({ currency: 'EUR', status: 'received' });
   }, 30000);
 
   it('posts the selected offer status', async () => {
-    const user = userEvent.setup();
-    const bodies = captureOfferPosts();
-    renderWithProviders(<OfferFormHarness />);
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'USD');
     await user.click(screen.getByRole('combobox'));
     await user.click(await screen.findByRole('option', { name: 'Accepted' }));
-    await user.click(screen.getByRole('button', { name: 'Add offer' }));
 
-    await waitFor(() => {
-      expect(bodies).toHaveLength(1);
+    expect(await submitAndReadBody(user, bodies)).toEqual({
+      currency: 'USD',
+      status: 'accepted',
     });
-    expect(bodies[0]).toEqual({ currency: 'USD', status: 'accepted' });
   }, 30000);
 
   it('rejects an invalid currency without calling the API', async () => {
-    const user = userEvent.setup();
-    const bodies = captureOfferPosts();
-    renderWithProviders(<OfferFormHarness />);
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'USDT');
     await user.click(screen.getByRole('button', { name: 'Add offer' }));

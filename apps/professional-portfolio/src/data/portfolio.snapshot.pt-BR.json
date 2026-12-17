@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-17T14:40:12.487Z",
+  "generatedAt": "2026-12-17T19:19:06.724Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -127,10 +127,6 @@
           {
             "text": "Desenvolvi APIs de backend com Node.js e NestJS integradas a PostgreSQL.",
             "skills": ["Node.js", "NestJS", "PostgreSQL"]
-          },
-          {
-            "text": "Implantei e operei serviços na Heroku com pipelines de CI/CD.",
-            "skills": ["Heroku", "CI/CD"]
           }
         ]
       },
@@ -245,6 +241,10 @@
           {
             "text": "Aumentei a confiabilidade do frontend com testes automatizados em Jest e Mocha.",
             "skills": ["Jest", "Mocha"]
+          },
+          {
+            "text": "Implantei e operei microsserviços na Heroku com pipelines de CI/CD.",
+            "skills": ["Heroku", "CI/CD"]
           }
         ]
       },
@@ -357,6 +357,20 @@
   },
   "projects": [
     {
+      "slug": "business-cards",
+      "title": "business-cards",
+      "description": "Design and print business cards. The current milestone is a working full-stack",
+      "repoUrl": "https://github.com/cassiossousa/business-cards",
+      "demoUrl": null,
+      "stars": null,
+      "technologies": ["JavaScript"],
+      "summary": [],
+      "highlights": [],
+      "topics": ["featured", "resume"],
+      "category": null,
+      "featured": true
+    },
+    {
       "slug": "career-hub",
       "title": "career-hub",
       "description": "Monorepo npm-workspaces para uma presença profissional pessoal: uma SPA de portfólio pública, uma SPA privada de job tracker, uma extensão de navegador, pacotes compartilhados `ui`/`i18n` e regras de ESLint compartilhadas via `@cassioss/eslint-plugin`. O portfólio é construído com React, TypeScript, Vite e Material UI; conteúdo e projetos do GitHub são servidos pelo backend separado career-hub-api, com snapshots por locale commitados como fallback offline.",
@@ -390,24 +404,29 @@
       "featured": true
     },
     {
-      "slug": "django-crud-etl",
-      "title": "django-crud-etl",
-      "description": "Aplicação Django de prova de conceito implementando operações CRUD e fluxos de trabalho ETL.",
-      "repoUrl": "https://github.com/cassiossousa/django-crud-etl",
+      "slug": "career-hub-api",
+      "title": "career-hub-api",
+      "description": "API privada de acompanhamento de candidaturas. FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL, implantada como container único (Render) ou via Docker Compose localmente.",
+      "repoUrl": "https://github.com/cassiossousa/career-hub-api",
       "demoUrl": null,
       "stars": null,
-      "technologies": ["Python", "Django"],
-      "summary": [
-        "Prova de conceito em Django implementando operações CRUD e fluxos de ETL",
-        "Demonstra arquitetura backend para ingestão e processamento de dados",
-        "Inclui relatório automatizado de cobertura de testes"
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "SQLAlchemy",
+        "PostgreSQL",
+        "Alembic",
+        "Docker",
+        "pytest"
       ],
+      "summary": [],
       "highlights": [
-        "Endpoints de API CRUD",
-        "Estrutura de pipeline ETL",
-        "Relatório de cobertura de testes"
+        "Arquitetura em camadas com enforcement via import-linter e gates de AST",
+        "Migrations Alembic com runner de advisory lock e checagens de readiness",
+        "Gate de cobertura de branch de 90% com suítes unit, contract e integration",
+        "Feed público de projetos do GitHub que alimenta o site do portfólio"
       ],
-      "topics": ["featured"],
+      "topics": ["featured", "resume"],
       "category": "backend",
       "featured": true
     },
@@ -430,36 +449,8 @@
         "Regras de variáveis de ambiente compartilham detecção de leitura AST com warnings de chave dinâmica",
         "11 regras publicadas no npm cobrindo limites de complexidade, nomenclatura de identificadores, higiene de env vars e guardrails de qualidade de specs"
       ],
-      "topics": ["featured", "open-source", "resume"],
+      "topics": ["featured", "npm-package", "open-source", "resume"],
       "category": "tooling",
-      "featured": true
-    },
-    {
-      "slug": "react-booking-system",
-      "title": "react-booking-system",
-      "description": "Um sistema moderno de gestão de reservas construído com React, TypeScript e Redux Toolkit.",
-      "repoUrl": "https://github.com/cassiossousa/react-booking-system",
-      "demoUrl": "https://cassiossousa.github.io/react-booking-system/",
-      "stars": null,
-      "technologies": [
-        "React",
-        "TypeScript",
-        "Redux Toolkit",
-        "Cypress",
-        "Jest"
-      ],
-      "summary": [
-        "Sistema de gestão de reservas construído com React e Redux Toolkit",
-        "Implementa fluxos completos de CRUD para gerenciar reservas",
-        "Inclui testes end-to-end com Cypress e cobertura de testes unitários"
-      ],
-      "highlights": [
-        "Arquitetura de estado com Redux",
-        "Testes end-to-end",
-        "Interface responsiva"
-      ],
-      "topics": ["featured"],
-      "category": "frontend",
       "featured": true
     },
     {
@@ -477,12 +468,12 @@
         "Jest"
       ],
       "summary": [
-        "Aplicação web avançada de Sudoku com algoritmos duplos de resolução",
+        "Aplicação web avançada de Sudoku com dois algoritmos de resolução",
         "Implementa solvers single-guess e backtracking com rastreamento de passos",
         "Arquitetura type-safe com cobertura abrangente de testes"
       ],
       "highlights": [
-        "Algoritmos duplos de resolução (single-guess e backtracking)",
+        "Dois algoritmos de resolução (single-guess e backtracking)",
         "Implementação completa em TypeScript com interfaces",
         "Suíte abrangente de testes Jest",
         "Rastreamento e visualização de passos do solver",

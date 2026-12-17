@@ -12,6 +12,7 @@ const viewports = [
 const routes = [
   { path: routePaths.home, name: 'home' },
   { path: routePaths.workExperience, name: 'work-experience' },
+  { path: routePaths.resume, name: 'resume' },
 ] as const;
 
 test.describe('visual regression', () => {

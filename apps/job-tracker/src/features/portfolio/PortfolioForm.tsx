@@ -77,6 +77,7 @@ function usePortfolioPreview(
     previewLabels,
     projectLayoutLabels: resumeMessages.preview.projectLayout,
     zoomLabels: resumeMessages.preview.zoom,
+    marginLabels: resumeMessages.preview.margins,
   };
 }
 
@@ -113,13 +114,18 @@ function usePortfolioFormState(locale: Locale, initial: PortfolioContent) {
   const draft = useDocumentDraft(initial, true, true);
   const skillData = usePortfolioSkillData(draft.doc);
   const { activeTab, handleTabChange } = usePreviewTab();
-  const { previewDocument, previewLabels, projectLayoutLabels, zoomLabels } =
-    usePortfolioPreview(
-      draft.doc,
-      skillData.derivedSkillGroups,
-      locale,
-      skillData.groupLabelsQuery.data?.groups ?? [],
-    );
+  const {
+    previewDocument,
+    previewLabels,
+    projectLayoutLabels,
+    zoomLabels,
+    marginLabels,
+  } = usePortfolioPreview(
+    draft.doc,
+    skillData.derivedSkillGroups,
+    locale,
+    skillData.groupLabelsQuery.data?.groups ?? [],
+  );
   const { handleSubmit, isPending } = usePortfolioSubmit(
     draft.doc,
     skillData.derivedSkillGroups,
@@ -136,6 +142,7 @@ function usePortfolioFormState(locale: Locale, initial: PortfolioContent) {
       previewLabels,
       projectLayoutLabels,
       zoomLabels,
+      marginLabels,
     },
     handleSubmit,
     isPending,

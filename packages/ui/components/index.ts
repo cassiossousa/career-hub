@@ -20,6 +20,7 @@ export type { OptionGroupProps } from './OptionGroup';
 export { OptionGroup } from './OptionGroup';
 export type {
   ResumePdfDocument,
+  ResumePdfMarginLabels,
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
   ResumePdfViewerProps,

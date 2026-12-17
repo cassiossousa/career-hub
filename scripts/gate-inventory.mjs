@@ -13,14 +13,21 @@ import { invokedAsScript } from './script-cli.mjs';
 
 const SCRIPT_EXT = '.mjs';
 const SPEC_EXTS = ['.spec.mjs', '.spec.ts', '.spec.tsx'];
+// Ephemeral/build dirs never hold canonical specs: stryker sandboxes carry
+// full-tree copies whose specs would otherwise be credited to real gates,
+// and dot-dirs (.output, .wxt, .vercel) are all generated.
+const SKIP_DIRS = new Set(['node_modules', 'coverage', 'dist']);
 
 function walk(dir, keep) {
   if (!existsSync(dir)) return [];
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(full, keep));
-    else if (keep(entry.name)) out.push(full);
+    if (entry.isDirectory()) {
+      if (!entry.name.startsWith('.') && !SKIP_DIRS.has(entry.name)) {
+        out.push(...walk(full, keep));
+      }
+    } else if (keep(entry.name)) out.push(full);
   }
   return out;
 }

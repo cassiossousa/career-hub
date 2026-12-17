@@ -87,6 +87,23 @@ test('spec coverage matches co-located specs and filename references', () => {
   }
 });
 
+test('specs inside ephemeral dirs do not count as coverage', () => {
+  const root = fixture({
+    'apps/demo/scripts/gated.mjs': '',
+    'apps/demo/.stryker-tmp/sandbox-1/src/test/gated.spec.ts':
+      "appScript('gated.mjs');\n",
+    'apps/demo/node_modules/pkg/dep.spec.ts': "appScript('gated.mjs');\n",
+    'apps/demo/coverage/lcov-report/gated.spec.ts': "appScript('gated.mjs');\n",
+  });
+  try {
+    const rows = byFile(root);
+    assert.equal(rows['apps/demo/scripts/gated.mjs'].spec, null);
+    assert.equal(rows['apps/demo/scripts/gated.mjs'].verdict, 'orphan');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('prose mentions of a script name do not count as spec coverage', () => {
   const root = fixture({
     'scripts/walk.mjs': '',

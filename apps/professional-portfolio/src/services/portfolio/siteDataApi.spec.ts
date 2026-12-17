@@ -6,8 +6,8 @@ import {
   installSiteDataSpecLifecycle,
   mockFetch,
   mockFetchRejecting,
-  mockProjectsEndpointFailing,
   mockSiteEndpointFailing,
+  mockSiteWithoutProjects,
   PORTUGUESE_FIXTURE_NAME,
   renderReadySiteData,
   requestUrl,
@@ -18,7 +18,7 @@ import { usePortfolioSiteData } from './siteData';
 installSiteDataSpecLifecycle();
 
 describe('usePortfolioSiteData API content', () => {
-  it('serves API documents and projects when both endpoints succeed', async () => {
+  it('serves API documents and localized projects from one fetch', async () => {
     mockFetch();
     const { current } = await renderReadySiteData('en');
 
@@ -31,6 +31,15 @@ describe('usePortfolioSiteData API content', () => {
     expect(fixtureApp?.stars).toBe(42);
     expect(fixtureApp?.featured).toBe(true);
     expect(current.asOf).toBeNull();
+  });
+
+  it('resolves projects per locale from the site payload', async () => {
+    mockFetch();
+    const en = await renderReadySiteData('en');
+    const pt = await renderReadySiteData('pt-BR');
+
+    expect(en.current.projects[0]?.title).toBe('Fixture App');
+    expect(pt.current.projects[0]?.title).toBe('Fixture App (pt-BR)');
   });
 
   it('serves the committed snapshot synchronously before the API resolves', async () => {
@@ -50,7 +59,7 @@ describe('usePortfolioSiteData API content', () => {
     });
   });
 
-  it('dedupes concurrent loads into a single fetch pair', async () => {
+  it('dedupes concurrent loads into a single site fetch', async () => {
     mockFetch();
     const first = renderHook(() => usePortfolioSiteData('en'));
     const second = renderHook(() => usePortfolioSiteData('pt-BR'));
@@ -65,6 +74,7 @@ describe('usePortfolioSiteData API content', () => {
         requestUrl(input).includes(SITE_ROUTE),
       ),
     ).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(second.result.current.document.basics.fullName).toBe(
       PORTUGUESE_FIXTURE_NAME,
     );
@@ -72,27 +82,27 @@ describe('usePortfolioSiteData API content', () => {
 });
 
 describe('usePortfolioSiteData snapshot fallbacks', () => {
-  it('falls back to the snapshot document when the site endpoint fails', async () => {
+  it('serves the snapshot when the site endpoint fails', async () => {
     mockSiteEndpointFailing();
     const { current } = await renderReadySiteData('en');
 
-    expect(current.source).toBe('mixed');
+    expect(current.source).toBe('snapshot');
     expect(current.asOf).toBe(snapshotEn.generatedAt);
     // Snapshot document is the committed real content, not the fixture.
     expect(current.document.basics.fullName).not.toBe(FIXTURE_FULL_NAME);
-    expect(current.projects).toHaveLength(2);
+    expect(current.projects.length).toBeGreaterThan(0);
   });
 
-  it('falls back to snapshot projects when only the projects endpoint fails', async () => {
-    mockProjectsEndpointFailing();
+  it('serves snapshot projects when the API omits them', async () => {
+    mockSiteWithoutProjects();
     const { current } = await renderReadySiteData('en');
 
-    expect(current.source).toBe('mixed');
+    expect(current.source).toBe('api');
     expect(current.document.basics.fullName).toBe(FIXTURE_FULL_NAME);
     expect(current.projects.length).toBeGreaterThan(0);
   });
 
-  it('serves the snapshot for both sections when the API is unreachable', async () => {
+  it('serves the snapshot when the API is unreachable', async () => {
     mockFetchRejecting();
     const { current } = await renderReadySiteData('pt-BR');
 

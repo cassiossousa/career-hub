@@ -125,7 +125,8 @@ export function normalizeSitePayload(
     const normalized = normalizeSiteDocument(doc);
     if (normalized !== null) documents[locale] = normalized;
   }
-  return Object.keys(documents).length > 0 ? { documents } : null;
+  if (Object.keys(documents).length === 0) return null;
+  return { documents, projects: normalizeProjectsByLocale(value.projects) };
 }
 
 function normalizeGithubProject(value: unknown): GithubProject | null {
@@ -153,12 +154,23 @@ function normalizeGithubProject(value: unknown): GithubProject | null {
   };
 }
 
-export function normalizeProjectsPayload(
-  value: unknown,
-): GithubProject[] | null {
-  if (!isRecord(value) || !Array.isArray(value.projects)) return null;
-  return value.projects.flatMap((project) => {
+export function normalizeGithubProjectList(value: unknown): GithubProject[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((project) => {
     const normalized = normalizeGithubProject(project);
     return normalized === null ? [] : [normalized];
   });
+}
+
+/** `projects` on the site payload is a locale -> project-list map; absent
+ *  or malformed entries normalize to empty lists per locale. */
+export function normalizeProjectsByLocale(
+  value: unknown,
+): Record<string, GithubProject[]> {
+  if (!isRecord(value)) return {};
+  const projects: Record<string, GithubProject[]> = {};
+  for (const [locale, list] of Object.entries(value)) {
+    projects[locale] = normalizeGithubProjectList(list);
+  }
+  return projects;
 }

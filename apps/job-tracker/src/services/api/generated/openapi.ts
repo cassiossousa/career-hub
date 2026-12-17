@@ -547,7 +547,13 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Get Github Projects */
+    /**
+     * Get Github Projects
+     * @description Featured projects localized for ``locale``.
+     *
+     *     Editorial fields resolve from ``README.<locale>.md`` when present,
+     *     falling back per-field to the default README (ADR 0047).
+     */
     get: operations['get_github_projects_api_github_projects_get'];
     put?: never;
     post?: never;
@@ -966,8 +972,10 @@ export interface paths {
      * @description Public read: all locale documents shaped for the portfolio site.
      *
      *     Unlike ``GET /api/portfolio`` this is unauthenticated and strips
-     *     ``projects`` (served by ``/api/github/projects``), ``filters``, and
-     *     timestamps. 404 when no portfolio exists — the site falls back to its
+     *     ``filters`` and timestamps. ``projects`` carries the GitHub-sourced
+     *     project feed localized per document locale (plus the base locale) —
+     *     GitHub remains the project source of truth (ADR 0041, amended by
+     *     ADR 0047). 404 when no portfolio exists — the site falls back to its
      *     bundled snapshot on any non-2xx.
      */
     get: operations['get_portfolio_site_api_portfolio_site_get'];
@@ -2598,11 +2606,24 @@ export interface components {
       /** Summaryskills */
       summarySkills?: string[];
     };
-    /** PortfolioSiteResponse */
+    /**
+     * PortfolioSiteResponse
+     * @description Site payload: per-locale documents plus GitHub-sourced projects.
+     *
+     *     ``projects`` is keyed by locale — each entry is the localized
+     *     ``GithubProject`` list for that locale, resolved from
+     *     ``README.<locale>.md`` siblings with base-README fallback (ADR 0047).
+     *     Empty when the GitHub feed is unavailable or unconfigured; the SPA
+     *     falls back to its bundled snapshot on non-2xx, not on empty projects.
+     */
     PortfolioSiteResponse: {
       /** Documents */
       documents: {
         [key: string]: components['schemas']['PortfolioSiteDocumentSchema'];
+      };
+      /** Projects */
+      projects?: {
+        [key: string]: components['schemas']['GithubProjectSchema'][];
       };
     };
     /** ProfileFactListResponse */
@@ -6382,7 +6403,9 @@ export interface operations {
   };
   get_github_projects_api_github_projects_get: {
     parameters: {
-      query?: never;
+      query?: {
+        locale?: string;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -6396,6 +6419,15 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GithubProjectsResponse'];
+        };
+      };
+      /** @description Request validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Internal server error */

@@ -1,7 +1,7 @@
 ---
 hill: almost-apply-tests
 area: apps/almost-apply
-last-measured: 2026-12-02 @ baseline-2026-12-02
+last-measured: 0b63d53 @ 2026-12-17
 ---
 
 # almost-apply test coverage
@@ -60,6 +60,7 @@ Local - Jest only.
 
 ## Loop log
 
-| Date       | HEAD    | Metric before→after                 | Change                                                                                                                                                                                                                                                        | Outcome |
-| ---------- | ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 2026-12-02 | 2b1f445 | 1 suite/7 tests → 3 suites/62 tests | `fillEngine.spec.ts` (jsdom, slot-pattern table, safe-fill/never-submit invariants) + `solides.spec.ts` (step-by-step mocked Sólides wizard via `runSolidesFill`, per-page `aa:report`, `done:true`); added `'remuneracao'`→`salary_expectation` slot pattern | climbed |
+| Date       | HEAD    | Metric before→after                      | Change                                                                                                                                                                                                                                                                                                 | Outcome  |
+| ---------- | ------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| 2026-12-02 | 2b1f445 | 1 suite/7 tests → 3 suites/62 tests      | `fillEngine.spec.ts` (jsdom, slot-pattern table, safe-fill/never-submit invariants) + `solides.spec.ts` (step-by-step mocked Sólides wizard via `runSolidesFill`, per-page `aa:report`, `done:true`); added `'remuneracao'`→`salary_expectation` slot pattern                                          | climbed  |
+| 2026-12-17 | 0b63d53 | 28 suites / 228 tests, all green (16.1s) | re-ran `check-test --workspace almost-apply` after board-driver + boundary-gate growth since baseline; coverage now spans fill/, boards/ (4 drivers + boundary), api/, messaging/, ui/ popup+options; no new suite needed this loop - remaining target (coverage floor) is a user gate-change decision | measured |

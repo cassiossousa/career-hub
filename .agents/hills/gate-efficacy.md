@@ -1,7 +1,7 @@
 ---
 hill: gate-efficacy
 area: repo-wide gates (vendored dev-standards + repo-local scripts + hooks + consumed ESLint rules)
-last-measured: a2ba33a + study commits (2026-12-11)
+last-measured: d837ad7 @ 2026-12-17
 ---
 
 # Hill: gate efficacy
@@ -66,6 +66,7 @@ sibling repos required for the inventory itself.
 
 ## Loop log
 
-| date       | HEAD SHA | metric before→after      | change                                                          | outcome  |
-| ---------- | -------- | ------------------------ | --------------------------------------------------------------- | -------- |
-| 2026-12-11 | a2ba33a  | 2 real gates NO-SPEC → 0 | visual-baseline-drift + sync-slot-rules specs; --app-root flags | improved |
+| date       | HEAD SHA | metric before→after                            | change                                                                                                                         | outcome  |
+| ---------- | -------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| 2026-12-11 | a2ba33a  | 2 real gates NO-SPEC → 0                       | visual-baseline-drift + sync-slot-rules specs; --app-root flags                                                                | improved |
+| 2026-12-17 | d837ad7  | real-gate violations 0→0; spec paths canonical | gate-inventory walk skips dot-dirs/node_modules/coverage/dist (stryker sandboxes no longer credited); falsification spec added | improved |

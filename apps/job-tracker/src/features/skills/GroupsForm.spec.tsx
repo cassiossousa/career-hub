@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockDb } from '../../mocks/mockState';
+import { SKILL_GROUPS_QUERY_KEY } from '../../services/api/skills';
 import type { SkillGroupDefinition } from '../../services/types/skills';
 import { mockApiJson, renderWithProviders } from '../../test/TestUtils';
 import { GroupsForm } from './GroupsForm';
@@ -51,6 +52,19 @@ describe('GroupsForm', () => {
       expect(screen.getByText('Saved')).toBeInTheDocument();
     });
     expect(mockDb.skillGroups).toHaveLength(groupCount);
+  }, 30000);
+
+  it('resyncs rows from the fresh query cache after save', async () => {
+    const { queryClient } = renderWithProviders(<GroupsForm groups={GROUPS} />);
+    queryClient.setQueryData(SKILL_GROUPS_QUERY_KEY, {
+      groups: [makeGroup('fresh-group', 4, 9)],
+    });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /add group/i }));
+    await user.type(nameInput(3), 'tooling');
+    await saveGroups(user);
+    expect(await screen.findByLabelText('Name 1')).toHaveValue('fresh-group');
+    expect(screen.queryByDisplayValue('frontend')).not.toBeInTheDocument();
   }, 30000);
 
   it('requires a name for an existing group', async () => {

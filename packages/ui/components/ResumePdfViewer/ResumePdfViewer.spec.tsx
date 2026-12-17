@@ -2,8 +2,6 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resumePdfDocumentSchema } from '../../pdf/schema';
-import { ResumePdfViewer } from './ResumePdfViewer';
-import type { ResumePdfViewerMode } from './types';
 import {
   expectNoMarginControls,
   FULL_DOCUMENT,
@@ -13,7 +11,9 @@ import {
   RESUME_PDF_SPEC_LABELS,
   RESUME_PROJECT_LAYOUT_SPEC_LABELS,
   SAMPLE_NAME,
-} from './ViewerSpecFixture';
+} from '../../testkit/ResumePdfViewerFixture';
+import { ResumePdfViewer } from './ResumePdfViewer';
+import type { ResumePdfViewerMode } from './types';
 
 function renderLayoutViewer() {
   render(
@@ -197,7 +197,9 @@ describe('ResumePdfViewer - project layout toggle', () => {
     );
 
     expect(
-      screen.queryByRole('group', { name: 'Projects layout' }),
+      screen.queryByRole('group', {
+        name: RESUME_PROJECT_LAYOUT_SPEC_LABELS.group,
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -216,7 +218,9 @@ describe('ResumePdfViewer - project layout toggle', () => {
     const user = userEvent.setup();
     renderLayoutViewer();
 
-    const group = screen.getByRole('group', { name: 'Projects layout' });
+    const group = screen.getByRole('group', {
+      name: RESUME_PROJECT_LAYOUT_SPEC_LABELS.group,
+    });
     expect(group).toHaveAttribute('data-agent-id', 'project-layout-controls');
     expect(getComputedStyle(group).alignItems).toBe('center');
 
@@ -246,10 +250,12 @@ describe('ResumePdfViewer - project layout toggle', () => {
   it('labels the layout controls as applying to the projects section only', () => {
     renderLayoutViewer();
 
-    const group = screen.getByRole('group', { name: 'Projects layout' });
+    const group = screen.getByRole('group', {
+      name: RESUME_PROJECT_LAYOUT_SPEC_LABELS.group,
+    });
     // The caption makes clear the toggle affects only the Projects
     // section, not the whole document.
-    expect(group).toHaveTextContent('Projects layout');
+    expect(group).toHaveTextContent(RESUME_PROJECT_LAYOUT_SPEC_LABELS.group);
   });
 
   it('renders the print button and layout controls inside the toolbar', () => {
@@ -270,7 +276,11 @@ describe('ResumePdfViewer - project layout toggle', () => {
       toolbar.contains(screen.getByRole('button', { name: 'Download PDF' })),
     ).toBe(true);
     expect(
-      toolbar.contains(screen.getByRole('group', { name: 'Projects layout' })),
+      toolbar.contains(
+        screen.getByRole('group', {
+          name: RESUME_PROJECT_LAYOUT_SPEC_LABELS.group,
+        }),
+      ),
     ).toBe(true);
 
     // page -> zoom surface -> scroll box; the toolbar precedes the

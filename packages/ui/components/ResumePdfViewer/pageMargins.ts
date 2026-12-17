@@ -9,13 +9,22 @@ export interface PageMargins {
 
 export type PageMarginSide = 'left' | 'right';
 
-/** CSS px to mm at 96dpi. */
+/**
+ * CSS px to mm at 96dpi.
+ * @public - exported for specs; used internally.
+ */
 export const MM_PER_PX = 25.4 / 96;
-/** Content must keep at least this much width between the margins. */
+/**
+ * Content must keep at least this much width between the margins.
+ * @public - exported for specs; used internally.
+ */
 export const MIN_CONTENT_MM = 60;
 /** Rounding granularity for margin values (half-millimetre). */
 const MARGIN_STEP_MM = 0.5;
-/** A4 width - the paged renderer always measures against 210mm pages. */
+/**
+ * A4 width - the paged renderer always measures against 210mm pages.
+ * @public - exported for specs; used internally.
+ */
 export const A4_WIDTH_MM = 210;
 const PAGED_DEFAULT_MARGIN_MM = 14;
 const CONTINUOUS_DEFAULT_MARGIN_MM = 8;
@@ -62,6 +71,90 @@ export function clampMarginMm(
 /** Convert a pointer-pixel delta into a margin delta at the current zoom. */
 export function pxDeltaToMm(deltaPx: number, scale: number): number {
   return scale > 0 ? (deltaPx / scale) * MM_PER_PX : 0;
+}
+
+const TICK_STEP_MM = 10;
+const MAJOR_TICK_STEP_MM = 50;
+const KEYBOARD_STEP_MM = 1;
+const KEYBOARD_STEP_LARGE_MM = 10;
+
+export interface RulerTick {
+  mm: number;
+  major: boolean;
+}
+
+/**
+ * Tick positions in mm across the ruler, 0..widthMm inclusive. Major
+ * ticks (every 50mm) carry the numeric labels.
+ * @public - exported for specs; used internally.
+ */
+export function rulerTicks(widthMm: number): RulerTick[] {
+  const ticks: RulerTick[] = [];
+  for (let mm = 0; mm <= widthMm + 0.001; mm += TICK_STEP_MM) {
+    ticks.push({ mm, major: mm % MAJOR_TICK_STEP_MM === 0 });
+  }
+  return ticks;
+}
+
+/**
+ * Position of a mm offset as a percentage of the ruler width.
+ * @public - exported for specs; used internally.
+ */
+export function percentOf(mm: number, widthMm: number): number {
+  return widthMm > 0 ? (mm / widthMm) * 100 : 0;
+}
+
+const ARROW_DELTAS: Partial<Record<string, number>> = {
+  ArrowRight: 1,
+  ArrowLeft: -1,
+};
+
+/**
+ * Next margin value for a key press on a ruler marker, or null for
+ * unmapped keys. The left marker grows on ArrowRight and the right
+ * marker mirrors; Home/End jump to the bounds and shift takes 10mm
+ * steps instead of 1mm.
+ * @public - exported for specs; used internally.
+ */
+export function nextMarginMm({
+  side,
+  key,
+  shiftKey,
+  valueMm,
+  maxMm,
+}: {
+  side: PageMarginSide;
+  key: string;
+  shiftKey: boolean;
+  valueMm: number;
+  maxMm: number;
+}): number | null {
+  if (key === 'Home') return 0;
+  if (key === 'End') return maxMm;
+  const delta = ARROW_DELTAS[key];
+  if (delta === undefined) return null;
+  const direction = side === 'left' ? 1 : -1;
+  const step = shiftKey ? KEYBOARD_STEP_LARGE_MM : KEYBOARD_STEP_MM;
+  return valueMm + direction * step * delta;
+}
+
+/**
+ * Margin implied by a tap at `clientX` on a ruler whose content box is
+ * `rectLeft..rectLeft+rectWidth` px wide. Taps left of center set the
+ * left margin, right of center the right margin. Returns null when the
+ * ruler has no measurable width.
+ * @public - exported for specs; used internally.
+ */
+export function marginAtClientX(
+  clientX: number,
+  rectLeft: number,
+  rectWidth: number,
+  widthMm: number,
+): { side: PageMarginSide; valueMm: number } | null {
+  if (rectWidth <= 0) return null;
+  const tapMm = ((clientX - rectLeft) / rectWidth) * widthMm;
+  const side: PageMarginSide = tapMm < widthMm / 2 ? 'left' : 'right';
+  return { side, valueMm: side === 'left' ? tapMm : widthMm - tapMm };
 }
 
 /** Margins re-clamped to the current page width (container may have shrunk). */

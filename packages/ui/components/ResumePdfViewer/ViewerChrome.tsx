@@ -1,28 +1,13 @@
-import {
-  Box,
-  Button,
-  GlobalStyles,
-  Paper,
-  Stack,
-  type Theme,
-} from '@mui/material';
+import { Box, Button, GlobalStyles, Stack, type Theme } from '@mui/material';
 import type { SystemStyleObject } from '@mui/system';
 import { type ReactNode, useCallback } from 'react';
-import {
-  RESUME_PRINT_CLASS,
-  resumePrintGlobalStyles,
-  resumePrintPageSx,
-} from '../printPage';
-import { MarginRuler } from './MarginRuler';
+import { resumePrintGlobalStyles } from '../printPage';
 import { RESUME_PAGE_WIDTH_PX } from './PagedResume';
 import { PdfZoomControls } from './PdfZoomControls';
 import {
-  defaultMarginsForMode,
-  effectiveMargins,
   type PageMarginSide,
   type PageMargins,
   pageWidthMm,
-  usePageMargins,
 } from './pageMargins';
 import { fitScaleForWidth, useContainerWidth, usePdfZoom } from './pdfZoom';
 import { usePdfZoomGestures } from './pdfZoomGestures';
@@ -31,6 +16,8 @@ import type {
   ResumePdfViewerMode,
   ResumePdfZoomLabels,
 } from './types';
+import { marginOverlay, useMarginState } from './ViewerChromeMargins';
+import { PageSurface } from './ViewerSurface';
 
 export interface ViewerChromeProps {
   /** When set, renders a print/PDF button inside the toolbar. */
@@ -68,6 +55,19 @@ export interface ViewerChromeProps {
   onResetMargins?: (() => void) | undefined;
 }
 
+const TOOLBAR_SX = {
+  mb: 1,
+  px: { xs: 1, sm: 1.5 },
+  py: { xs: 0.75, sm: 1 },
+  bgcolor: 'action.hover',
+  border: 1,
+  borderColor: 'divider',
+  borderRadius: 1,
+  // Comfortable touch targets on coarse pointers (WCAG 2.5.8 aims
+  // higher than the 24px floor; small screens get the bigger hit).
+  '& .MuiButton-root': { minHeight: { xs: 40, sm: 32 } },
+} as const;
+
 function ViewerToolbar({
   printLabel,
   controls,
@@ -83,21 +83,7 @@ function ViewerToolbar({
     return null;
   }
   return (
-    <Box
-      data-agent-id="viewer-toolbar"
-      sx={{
-        mb: 1,
-        px: { xs: 1, sm: 1.5 },
-        py: { xs: 0.75, sm: 1 },
-        bgcolor: 'action.hover',
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 1,
-        // Comfortable touch targets on coarse pointers (WCAG 2.5.8 aims
-        // higher than the 24px floor; small screens get the bigger hit).
-        '& .MuiButton-root': { minHeight: { xs: 40, sm: 32 } },
-      }}
-    >
+    <Box data-agent-id="viewer-toolbar" sx={TOOLBAR_SX}>
       <Stack
         direction="row"
         useFlexGap
@@ -121,119 +107,6 @@ function ViewerToolbar({
         {marginControls}
       </Stack>
     </Box>
-  );
-}
-
-function PagedContent({ children }: { children: ReactNode }) {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '24px',
-        '@media print': { gap: 0 },
-      }}
-    >
-      {children}
-    </Box>
-  );
-}
-
-function SinglePage({
-  children,
-  pageSx,
-  margins,
-}: {
-  children?: ReactNode;
-  pageSx?: SystemStyleObject<Theme> | undefined;
-  margins?: PageMargins | undefined;
-}) {
-  return (
-    <Paper
-      className={RESUME_PRINT_CLASS}
-      component="article"
-      variant="outlined"
-      square
-      elevation={0}
-      // Array form: MUI merges items per-property, so a consumer
-      // `pageSx['@media print']` block can no longer clobber the
-      // print chrome resets in `resumePrintPageSx` (a plain spread
-      // would replace the whole '@media print' key).
-      sx={[
-        {
-          width: '100%',
-          // Adjustable lateral margins become real padding, so the
-          // printed page keeps exactly what the ruler shows. Vertical
-          // padding stays responsive.
-          ...(margins
-            ? {
-                pt: { xs: 2.5, sm: 4 },
-                pb: { xs: 2.5, sm: 4 },
-                pl: `${margins.leftMm}mm`,
-                pr: `${margins.rightMm}mm`,
-              }
-            : { p: { xs: 2.5, sm: 4 } }),
-        },
-        resumePrintPageSx,
-        ...(pageSx ? [pageSx] : []),
-      ]}
-    >
-      <Stack spacing={3}>{children}</Stack>
-    </Paper>
-  );
-}
-
-function ZoomSurface({
-  scale,
-  paged,
-  ruler,
-  children,
-}: {
-  scale: number;
-  paged: boolean;
-  ruler?: ReactNode;
-  children: ReactNode;
-}) {
-  const sx: SystemStyleObject<Theme> = {
-    zoom: scale,
-    '@media print': { zoom: 1 },
-    ...(paged ? { width: '210mm', mx: 'auto' } : {}),
-  };
-  return (
-    <Box data-pdf-pages={paged || undefined} data-pdf-scale={scale} sx={sx}>
-      {ruler}
-      {children}
-    </Box>
-  );
-}
-
-function PageSurface({
-  paged,
-  scale,
-  pageSx,
-  margins,
-  ruler,
-  children,
-  pagedContent,
-}: {
-  paged: boolean;
-  scale: number;
-  pageSx?: SystemStyleObject<Theme> | undefined;
-  margins?: PageMargins | undefined;
-  ruler?: ReactNode;
-  children?: ReactNode;
-  pagedContent?: ReactNode;
-}) {
-  return (
-    <ZoomSurface scale={scale} paged={paged} ruler={ruler}>
-      {paged ? (
-        <PagedContent>{pagedContent}</PagedContent>
-      ) : (
-        <SinglePage pageSx={pageSx} margins={margins}>
-          {children}
-        </SinglePage>
-      )}
-    </ZoomSurface>
   );
 }
 
@@ -266,32 +139,19 @@ function useViewerZoom(
   return { containerRef, zoom, zoomControls, widthPx };
 }
 
-function useMarginState(
-  paged: boolean,
-  margins: PageMargins | undefined,
-  onMarginsChange:
-    | ((side: PageMarginSide, valueMm: number, widthMm: number) => void)
-    | undefined,
-  onResetMargins: (() => void) | undefined,
-) {
-  const fallback = usePageMargins(paged ? 'multi-page' : 'one-page');
-  return {
-    margins: margins ?? fallback.margins,
-    setMargin:
-      onMarginsChange ??
-      ((side: PageMarginSide, valueMm: number, widthMm: number) => {
-        fallback.setMargin(side, valueMm, widthMm);
-      }),
-    resetMargins: onResetMargins ?? fallback.resetMargins,
-  };
-}
+const SCROLL_BOX_SX = {
+  overflow: 'auto',
+  maxWidth: '100%',
+  '@media print': { overflow: 'visible' },
+} as const;
 
-export function ViewerChrome({
-  printLabel,
-  controls,
-  children,
+/**
+ * Composes zoom state, margin state, and the margin overlay (ruler +
+ * reset control) for the chrome. All margin UI is gated on
+ * `marginLabels` so consumers opt in by passing localized labels.
+ */
+function useViewerChrome({
   pagedContent,
-  pageSx,
   zoomLabels,
   marginLabels,
   margins: marginsProp,
@@ -305,45 +165,87 @@ export function ViewerChrome({
   );
   const mode: ResumePdfViewerMode = paged ? 'multi-page' : 'one-page';
   const { margins, setMargin, resetMargins } = useMarginState(
-    paged,
+    mode,
     marginsProp,
     onMarginsChange,
     onResetMargins,
   );
-  const widthMm = pageWidthMm(mode, widthPx);
-  const effective = marginLabels
-    ? effectiveMargins(margins, widthMm)
-    : undefined;
-  const defaults = defaultMarginsForMode(mode);
-  const marginsAtDefault =
-    effective !== undefined &&
-    effective.leftMm === defaults.leftMm &&
-    effective.rightMm === defaults.rightMm;
+  const overlay = marginOverlay({
+    marginLabels,
+    margins,
+    widthMm: pageWidthMm(mode, widthPx),
+    scale: zoom.scale,
+    mode,
+    setMargin,
+    resetMargins,
+  });
+  return {
+    paged,
+    containerRef,
+    zoom,
+    zoomControls,
+    effective: overlay.effective,
+    ruler: overlay.ruler,
+    marginControls: overlay.marginControls,
+  };
+}
 
-  const ruler =
-    marginLabels && effective && widthMm > 0 ? (
-      <MarginRuler
-        labels={marginLabels}
-        margins={effective}
-        pageWidthMm={widthMm}
-        scale={zoom.scale}
-        onMarginChange={(side, valueMm) => {
-          setMargin(side, valueMm, widthMm);
-        }}
-      />
-    ) : null;
-
-  const marginControls = marginLabels ? (
-    <Button
-      size="small"
-      variant="outlined"
-      disabled={marginsAtDefault}
-      onClick={resetMargins}
-      data-agent-id="margins-reset"
+function ViewerScrollSurface({
+  containerRef,
+  zoomEnabled,
+  paged,
+  scale,
+  pageSx,
+  margins,
+  ruler,
+  pagedContent,
+  children,
+}: {
+  containerRef: (node: HTMLDivElement | null) => void;
+  zoomEnabled: boolean;
+  paged: boolean;
+  scale: number;
+  pageSx?: SystemStyleObject<Theme> | undefined;
+  margins?: PageMargins | undefined;
+  ruler?: ReactNode;
+  pagedContent?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <Box
+      ref={containerRef}
+      // Focusable only when zoom is enabled so keyboard shortcuts
+      // (+/-/0) have a scoped target inside the document.
+      tabIndex={zoomEnabled ? 0 : undefined}
+      role={zoomEnabled ? 'document' : undefined}
+      sx={SCROLL_BOX_SX}
     >
-      {marginLabels.reset}
-    </Button>
-  ) : null;
+      <PageSurface
+        paged={paged}
+        scale={scale}
+        pageSx={pageSx}
+        margins={margins}
+        ruler={ruler}
+        pagedContent={pagedContent}
+      >
+        {children}
+      </PageSurface>
+    </Box>
+  );
+}
+
+export function ViewerChrome(props: ViewerChromeProps) {
+  const { printLabel, controls, children, pagedContent, pageSx, zoomLabels } =
+    props;
+  const {
+    paged,
+    containerRef,
+    zoom,
+    zoomControls,
+    effective,
+    ruler,
+    marginControls,
+  } = useViewerChrome(props);
 
   return (
     <>
@@ -354,29 +256,18 @@ export function ViewerChrome({
         zoomControls={zoomControls}
         marginControls={marginControls}
       />
-      <Box
-        ref={containerRef}
-        // Focusable only when zoom is enabled so keyboard shortcuts
-        // (+/-/0) have a scoped target inside the document.
-        tabIndex={zoomLabels != null ? 0 : undefined}
-        role={zoomLabels != null ? 'document' : undefined}
-        sx={{
-          overflow: 'auto',
-          maxWidth: '100%',
-          '@media print': { overflow: 'visible' },
-        }}
+      <ViewerScrollSurface
+        containerRef={containerRef}
+        zoomEnabled={zoomLabels != null}
+        paged={paged}
+        scale={zoom.scale}
+        pageSx={pageSx}
+        margins={effective}
+        ruler={ruler}
+        pagedContent={pagedContent}
       >
-        <PageSurface
-          paged={paged}
-          scale={zoom.scale}
-          pageSx={pageSx}
-          margins={effective}
-          ruler={ruler}
-          pagedContent={pagedContent}
-        >
-          {children}
-        </PageSurface>
-      </Box>
+        {children}
+      </ViewerScrollSurface>
     </>
   );
 }

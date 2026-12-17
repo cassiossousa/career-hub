@@ -1,16 +1,16 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
-import type { PageMargins } from './pageMargins';
-import type { ResumePdfZoomLabels } from './types';
-import { ViewerChrome } from './ViewerChrome';
 import {
   expectFlexColumnWithGap,
   expectNoMarginControls,
   marginSlider,
   nudgeLeftMargin,
   RESUME_MARGIN_SPEC_LABELS,
-} from './ViewerSpecFixture';
+} from '../../testkit/ResumePdfViewerFixture';
+import type { PageMargins } from './pageMargins';
+import type { ResumePdfZoomLabels } from './types';
+import { ViewerChrome } from './ViewerChrome';
 
 const BODY_TEXT = 'Document body';
 const PAGE_SELECTOR = '.resume-print-page';

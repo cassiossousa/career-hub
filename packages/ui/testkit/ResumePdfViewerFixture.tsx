@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { ResumePdfViewer } from './ResumePdfViewer';
+import { ResumePdfViewer } from '../components/ResumePdfViewer/ResumePdfViewer';
 import type {
   ResumePdfDocument,
   ResumePdfMarginLabels,
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
   ResumeProjectLayoutLabels,
-} from './types';
+} from '../components/ResumePdfViewer/types';
 
 /** Shared label fixture for the ResumePdfViewer/PagedResume specs. */
 export const RESUME_PDF_SPEC_LABELS: ResumePdfViewerLabels = {

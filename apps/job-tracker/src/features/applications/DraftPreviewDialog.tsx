@@ -97,47 +97,55 @@ function DraftDialogActions({
   );
 }
 
+type DraftPreview = ReturnType<typeof useDraftPreview>;
+
+function DraftDialogContent({
+  draft,
+  preview,
+}: {
+  draft: TailoredResume | null;
+  preview: DraftPreview;
+}) {
+  const t = preview.messages.resumes.tailoring;
+  return (
+    <DialogContent>
+      <Stack spacing={2} sx={{ mt: 1 }}>
+        <Typography variant="body2" color="text.secondary">
+          {t.draftNote}
+        </Typography>
+        {draft !== null && (
+          <>
+            <GuardAlert draft={draft} t={t} />
+            {preview.previewDocument !== null && (
+              <ResumePdfViewer
+                mode="multi-page"
+                document={preview.previewDocument}
+                labels={preview.labels}
+                projectLayoutLabels={preview.projectLayoutLabels}
+                zoomLabels={preview.zoomLabels}
+                marginLabels={preview.marginLabels}
+              />
+            )}
+          </>
+        )}
+      </Stack>
+    </DialogContent>
+  );
+}
+
 export function DraftPreviewDialog({
   draft,
   open,
   onUseDraft,
   onClose,
 }: DraftPreviewDialogProps) {
-  const {
-    messages,
-    labels,
-    marginLabels,
-    projectLayoutLabels,
-    zoomLabels,
-    previewDocument,
-  } = useDraftPreview(draft);
-  const t = messages.resumes.tailoring;
+  const preview = useDraftPreview(draft);
+  const t = preview.messages.resumes.tailoring;
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{t.draftTitle}</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} sx={{ mt: 1 }}>
-          <Typography variant="body2" color="text.secondary">
-            {t.draftNote}
-          </Typography>
-          {draft !== null && (
-            <>
-              <GuardAlert draft={draft} t={t} />
-              {previewDocument !== null && (
-                <ResumePdfViewer
-                  mode="multi-page"
-                  document={previewDocument}
-                  labels={labels}
-                  projectLayoutLabels={projectLayoutLabels}
-                  zoomLabels={zoomLabels}
-                  marginLabels={marginLabels}
-                />
-              )}
-            </>
-          )}
-        </Stack>
-      </DialogContent>
+      <DraftDialogContent draft={draft} preview={preview} />
       <DraftDialogActions
         draft={draft}
         onUseDraft={onUseDraft}

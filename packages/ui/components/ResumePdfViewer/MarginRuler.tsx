@@ -1,163 +1,172 @@
 import { Box, Typography } from '@mui/material';
-import { type KeyboardEvent, type PointerEvent, useMemo, useRef } from 'react';
+import { type PointerEvent, type ReactNode, useRef } from 'react';
+import { MarginMarkers, type MarginRulerProps } from './MarginMarker';
 import {
-  clampMarginMm,
+  marginAtClientX,
   type PageMarginSide,
-  type PageMargins,
-  pxDeltaToMm,
+  percentOf,
+  type RulerTick,
+  rulerTicks,
 } from './pageMargins';
-import type { ResumePdfMarginLabels } from './types';
 
 const RULER_HEIGHT_PX = 28;
-const MARKER_HIT_PX = 44;
-const KEYBOARD_STEP_MM = 1;
-const KEYBOARD_STEP_LARGE_MM = 10;
 const TAP_SLOP_PX = 4;
-const TICK_STEP_MM = 10;
-const MAJOR_TICK_STEP_MM = 50;
 
-interface RulerTick {
-  mm: number;
-  major: boolean;
+const RULER_SX = {
+  position: 'relative',
+  height: RULER_HEIGHT_PX,
+  mb: 1,
+  borderBottom: 1,
+  borderColor: 'divider',
+  bgcolor: 'background.default',
+  userSelect: 'none',
+} as const;
+
+function tickSx(tick: RulerTick, widthMm: number) {
+  return {
+    position: 'absolute',
+    left: `${percentOf(tick.mm, widthMm)}%`,
+    bottom: 0,
+    width: '1px',
+    height: tick.major ? 10 : 5,
+    bgcolor: 'divider',
+  } as const;
 }
 
-function rulerTicks(widthMm: number): RulerTick[] {
-  const ticks: RulerTick[] = [];
-  for (let mm = 0; mm <= widthMm + 0.001; mm += TICK_STEP_MM) {
-    ticks.push({ mm, major: mm % MAJOR_TICK_STEP_MM === 0 });
-  }
-  return ticks;
-}
-
-function percentOf(mm: number, widthMm: number): number {
-  return widthMm > 0 ? (mm / widthMm) * 100 : 0;
-}
-
-interface DragState {
-  startClientX: number;
-  startMm: number;
-  moved: boolean;
-}
-
-function MarkerTriangle() {
+function RulerTickMarks({
+  ticks,
+  widthMm,
+}: {
+  ticks: RulerTick[];
+  widthMm: number;
+}) {
   return (
-    <Box
-      component="span"
-      aria-hidden
-      sx={{
-        width: 0,
-        height: 0,
-        mt: '2px',
-        borderLeft: '5px solid transparent',
-        borderRight: '5px solid transparent',
-        borderTop: '6px solid',
-        borderTopColor: 'text.secondary',
-      }}
-    />
+    <>
+      {ticks.map((tick) => (
+        <Box key={tick.mm} aria-hidden sx={tickSx(tick, widthMm)} />
+      ))}
+    </>
   );
 }
 
-function MarginMarker({
-  side,
-  valueMm,
-  maxMm,
-  positionMm,
+function tickLabelSx(mm: number, widthMm: number) {
+  return {
+    position: 'absolute',
+    left: `${percentOf(mm, widthMm)}%`,
+    top: 1,
+    transform: 'translateX(-50%)',
+    fontSize: 9,
+    lineHeight: 1,
+    color: 'text.disabled',
+    pointerEvents: 'none',
+  } as const;
+}
+
+function RulerTickLabels({
+  ticks,
   widthMm,
-  scale,
-  label,
-  onMarginChange,
 }: {
-  side: PageMarginSide;
-  valueMm: number;
-  maxMm: number;
-  /** Marker x position in mm from the ruler's left edge. */
-  positionMm: number;
+  ticks: RulerTick[];
   widthMm: number;
-  scale: number;
-  label: string;
-  onMarginChange: (side: PageMarginSide, valueMm: number) => void;
 }) {
-  const dragRef = useRef<DragState | null>(null);
+  return (
+    <>
+      {ticks
+        .filter((tick) => tick.major)
+        .map((tick) => (
+          <Typography
+            key={`label-${tick.mm}`}
+            aria-hidden
+            variant="caption"
+            sx={tickLabelSx(tick.mm, widthMm)}
+          >
+            {tick.mm}
+          </Typography>
+        ))}
+    </>
+  );
+}
+
+interface TapState {
+  clientX: number;
+  moved: boolean;
+}
+
+/**
+ * Tap-to-margin handlers for the ruler surface: a press/release within
+ * TAP_SLOP_PX converts the x position into the nearer margin.
+ */
+function useRulerTap(
+  rulerRef: { current: HTMLDivElement | null },
+  pageWidthMm: number,
+  onMarginChange: (side: PageMarginSide, valueMm: number) => void,
+) {
+  const tapRef = useRef<TapState | null>(null);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    // Touch/pen report button 0; jsdom's synthetic events leave it
-    // undefined, so only reject when a real non-primary button is seen.
-    if (typeof event.button === 'number' && event.button !== 0) return;
-    event.stopPropagation();
-    dragRef.current = {
-      startClientX: event.clientX,
-      startMm: valueMm,
-      moved: false,
-    };
-    if (typeof event.currentTarget.setPointerCapture === 'function') {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
+    tapRef.current = { clientX: event.clientX, moved: false };
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    const deltaPx = event.clientX - drag.startClientX;
-    if (Math.abs(deltaPx) > TAP_SLOP_PX) drag.moved = true;
-    if (drag.moved) {
-      onMarginChange(side, drag.startMm + pxDeltaToMm(deltaPx, scale));
+    const tap = tapRef.current;
+    if (tap && Math.abs(event.clientX - tap.clientX) > TAP_SLOP_PX) {
+      tap.moved = true;
     }
   };
 
-  const endDrag = () => {
-    dragRef.current = null;
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const tap = tapRef.current;
+    tapRef.current = null;
+    const ruler = rulerRef.current;
+    if (!tap || tap.moved || !ruler) return;
+    const rect = ruler.getBoundingClientRect();
+    const next = marginAtClientX(
+      event.clientX,
+      rect.left,
+      rect.width,
+      pageWidthMm,
+    );
+    if (next !== null) onMarginChange(next.side, next.valueMm);
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // Left marker: ArrowRight grows the left margin; right marker mirrors.
-    const direction = side === 'left' ? 1 : -1;
-    const step = event.shiftKey ? KEYBOARD_STEP_LARGE_MM : KEYBOARD_STEP_MM;
-    let next: number | null = null;
-    if (event.key === 'ArrowRight') next = valueMm + direction * step;
-    else if (event.key === 'ArrowLeft') next = valueMm - direction * step;
-    else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = maxMm;
-    if (next === null) return;
-    event.preventDefault();
-    onMarginChange(side, next);
+  return {
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel: () => {
+      tapRef.current = null;
+    },
   };
+}
+
+function RulerSurface({
+  groupLabel,
+  pageWidthMm,
+  onMarginChange,
+  children,
+}: {
+  groupLabel: string;
+  pageWidthMm: number;
+  onMarginChange: (side: PageMarginSide, valueMm: number) => void;
+  children: ReactNode;
+}) {
+  const rulerRef = useRef<HTMLDivElement | null>(null);
+  const { onPointerDown, onPointerMove, onPointerUp, onPointerCancel } =
+    useRulerTap(rulerRef, pageWidthMm, onMarginChange);
 
   return (
     <Box
-      role="slider"
-      aria-label={label}
-      aria-orientation="horizontal"
-      aria-valuemin={0}
-      aria-valuemax={maxMm}
-      aria-valuenow={valueMm}
-      aria-valuetext={`${valueMm} mm`}
-      tabIndex={0}
-      data-agent-id={`margin-${side}`}
-      data-margin-mm={valueMm}
+      ref={rulerRef}
+      role="group"
+      aria-label={groupLabel}
+      data-agent-id="margin-ruler"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onKeyDown={onKeyDown}
-      sx={{
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: `${percentOf(positionMm, widthMm)}%`,
-        width: MARKER_HIT_PX,
-        transform: 'translateX(-50%)',
-        display: 'flex',
-        justifyContent: 'center',
-        cursor: 'ew-resize',
-        touchAction: 'none',
-        '&:focus-visible': {
-          outline: '2px solid',
-          outlineColor: 'primary.main',
-          outlineOffset: -2,
-        },
-      }}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      sx={RULER_SX}
     >
-      <MarkerTriangle />
+      {children}
     </Box>
   );
 }
@@ -169,135 +178,25 @@ function MarginMarker({
  * the ruler (single-pointer alternative), or using arrow keys all update
  * the same margins; printing hides it via the print global styles.
  */
-export function MarginRuler({
-  labels,
-  margins,
-  pageWidthMm,
-  scale,
-  onMarginChange,
-}: {
-  labels: ResumePdfMarginLabels;
-  margins: PageMargins;
-  pageWidthMm: number;
-  scale: number;
-  onMarginChange: (side: PageMarginSide, valueMm: number) => void;
-}) {
-  const rulerRef = useRef<HTMLDivElement | null>(null);
-  const tapRef = useRef<{ clientX: number; moved: boolean } | null>(null);
-
-  const ticks = useMemo(() => rulerTicks(pageWidthMm), [pageWidthMm]);
+export function MarginRuler(props: MarginRulerProps) {
+  const { labels, margins, pageWidthMm, scale, onMarginChange } = props;
+  const ticks = rulerTicks(pageWidthMm);
   if (pageWidthMm <= 0) return null;
-
-  // Asking clampMarginMm for an oversized value yields the rounded max.
-  const maxFor = (side: PageMarginSide) => {
-    const otherMm = side === 'left' ? margins.rightMm : margins.leftMm;
-    return clampMarginMm(pageWidthMm, pageWidthMm, otherMm);
-  };
-
-  const onRulerPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    tapRef.current = { clientX: event.clientX, moved: false };
-  };
-
-  const onRulerPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const tap = tapRef.current;
-    if (tap && Math.abs(event.clientX - tap.clientX) > TAP_SLOP_PX) {
-      tap.moved = true;
-    }
-  };
-
-  const onRulerPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    const tap = tapRef.current;
-    tapRef.current = null;
-    if (!tap || tap.moved) return;
-    const ruler = rulerRef.current;
-    if (!ruler) return;
-    const rect = ruler.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const tapMm = ((event.clientX - rect.left) / rect.width) * pageWidthMm;
-    const side: PageMarginSide = tapMm < pageWidthMm / 2 ? 'left' : 'right';
-    onMarginChange(side, side === 'left' ? tapMm : pageWidthMm - tapMm);
-  };
-
-  const leftPositionMm = margins.leftMm;
-  const rightPositionMm = pageWidthMm - margins.rightMm;
-
   return (
-    <Box
-      ref={rulerRef}
-      role="group"
-      aria-label={labels.group}
-      data-agent-id="margin-ruler"
-      onPointerDown={onRulerPointerDown}
-      onPointerMove={onRulerPointerMove}
-      onPointerUp={onRulerPointerUp}
-      onPointerCancel={() => {
-        tapRef.current = null;
-      }}
-      sx={{
-        position: 'relative',
-        height: RULER_HEIGHT_PX,
-        mb: 1,
-        borderBottom: 1,
-        borderColor: 'divider',
-        bgcolor: 'background.default',
-        userSelect: 'none',
-      }}
+    <RulerSurface
+      groupLabel={labels.group}
+      pageWidthMm={pageWidthMm}
+      onMarginChange={onMarginChange}
     >
-      {ticks.map((tick) => (
-        <Box
-          key={tick.mm}
-          aria-hidden
-          sx={{
-            position: 'absolute',
-            left: `${percentOf(tick.mm, pageWidthMm)}%`,
-            bottom: 0,
-            width: '1px',
-            height: tick.major ? 10 : 5,
-            bgcolor: 'divider',
-          }}
-        />
-      ))}
-      {ticks
-        .filter((tick) => tick.major)
-        .map((tick) => (
-          <Typography
-            key={`label-${tick.mm}`}
-            aria-hidden
-            variant="caption"
-            sx={{
-              position: 'absolute',
-              left: `${percentOf(tick.mm, pageWidthMm)}%`,
-              top: 1,
-              transform: 'translateX(-50%)',
-              fontSize: 9,
-              lineHeight: 1,
-              color: 'text.disabled',
-              pointerEvents: 'none',
-            }}
-          >
-            {tick.mm}
-          </Typography>
-        ))}
-      <MarginMarker
-        side="left"
-        valueMm={margins.leftMm}
-        maxMm={maxFor('left')}
-        positionMm={leftPositionMm}
-        widthMm={pageWidthMm}
+      <RulerTickMarks ticks={ticks} widthMm={pageWidthMm} />
+      <RulerTickLabels ticks={ticks} widthMm={pageWidthMm} />
+      <MarginMarkers
+        labels={labels}
+        margins={margins}
+        pageWidthMm={pageWidthMm}
         scale={scale}
-        label={labels.leftMargin}
         onMarginChange={onMarginChange}
       />
-      <MarginMarker
-        side="right"
-        valueMm={margins.rightMm}
-        maxMm={maxFor('right')}
-        positionMm={rightPositionMm}
-        widthMm={pageWidthMm}
-        scale={scale}
-        label={labels.rightMargin}
-        onMarginChange={onMarginChange}
-      />
-    </Box>
+    </RulerSurface>
   );
 }

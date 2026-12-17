@@ -18,9 +18,15 @@ const LABELS: ResumePdfMarginLabels = {
 
 const WIDTH_MM = A4_WIDTH_MM;
 
+type MarginChangeMock = jest.Mock<void, [PageMarginSide, number]>;
+
+function marginChangeMock(): MarginChangeMock {
+  return jest.fn<void, [PageMarginSide, number]>();
+}
+
 function renderRuler(
   margins: PageMargins = { leftMm: 14, rightMm: 20 },
-  onMarginChange = jest.fn(),
+  onMarginChange: MarginChangeMock = marginChangeMock(),
   scale = 1,
 ) {
   render(
@@ -61,7 +67,7 @@ function dragAcross(node: Element, fromX: number, toX: number) {
   firePointer(node, 'pointerup', { pointerId: 1 });
 }
 
-function lastMarginCall(onMarginChange: jest.Mock) {
+function lastMarginCall(onMarginChange: MarginChangeMock) {
   return onMarginChange.mock.calls.at(-1);
 }
 
@@ -89,7 +95,7 @@ describe('MarginRuler', () => {
     renderRuler();
 
     expect(
-      screen.getByRole('group', { name: 'Page margins' }),
+      screen.getByRole('group', { name: LABELS.group }),
     ).toBeInTheDocument();
     const left = marker('left');
     const right = marker('right');
@@ -101,7 +107,7 @@ describe('MarginRuler', () => {
   });
 
   it('positions markers at their margin offsets', () => {
-    renderRuler({ leftMm: 21, rightMm: 42 }, jest.fn(), 1);
+    renderRuler({ leftMm: 21, rightMm: 42 }, marginChangeMock(), 1);
 
     // 21mm of 210mm = 10%; right marker sits 42mm from the right edge.
     expect(marker('left').getAttribute('data-margin-mm')).toBe('21');
@@ -115,7 +121,7 @@ describe('MarginRuler', () => {
         margins={{ leftMm: 14, rightMm: 14 }}
         pageWidthMm={0}
         scale={1}
-        onMarginChange={jest.fn()}
+        onMarginChange={marginChangeMock()}
       />,
     );
 
@@ -136,7 +142,7 @@ describe('MarginRuler', () => {
   it('scales drag deltas by the zoom factor', () => {
     const onMarginChange = renderRuler(
       { leftMm: 14, rightMm: 20 },
-      jest.fn(),
+      marginChangeMock(),
       2,
     );
 
@@ -157,7 +163,7 @@ describe('MarginRuler', () => {
 
   it('sets the left margin when tapping the left half of the ruler', () => {
     const onMarginChange = renderRuler();
-    const ruler = screen.getByRole('group', { name: 'Page margins' });
+    const ruler = screen.getByRole('group', { name: LABELS.group });
     mockRulerRect(ruler);
 
     // 105px of 420px = 25% of 210mm = 52.5mm -> left margin
@@ -168,7 +174,7 @@ describe('MarginRuler', () => {
 
   it('sets the right margin when tapping the right half of the ruler', () => {
     const onMarginChange = renderRuler();
-    const ruler = screen.getByRole('group', { name: 'Page margins' });
+    const ruler = screen.getByRole('group', { name: LABELS.group });
     mockRulerRect(ruler);
 
     // Tap at 75% -> right margin = 25% of 210mm = 52.5mm
@@ -179,7 +185,7 @@ describe('MarginRuler', () => {
 
   it('ignores ruler taps that moved beyond the slop', () => {
     const onMarginChange = renderRuler();
-    const ruler = screen.getByRole('group', { name: 'Page margins' });
+    const ruler = screen.getByRole('group', { name: LABELS.group });
 
     firePointer(ruler, 'pointerdown', { clientX: 100, pointerId: 1 });
     firePointer(ruler, 'pointermove', { clientX: 130, pointerId: 1 });

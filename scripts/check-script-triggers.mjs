@@ -19,6 +19,8 @@ const MANUAL_SCRIPTS = new Set([
   'check-export-snapshot',
   'check-test-changed',
   'check-test', // manual test runner, not part of verify-all
+  'check-e2e', // e2e job removed from CI; run on demand
+  'check-lighthouse', // e2e job removed from CI; run on demand
 ]);
 
 function normalizeScriptPath(scriptPath) {

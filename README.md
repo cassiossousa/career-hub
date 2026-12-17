@@ -16,10 +16,10 @@ technologies:
 - WXT
 summary:
 - npm-workspaces monorepo: public portfolio SPA, private job tracker SPA, browser extension, and shared ui/i18n packages
-- Repo-specific ESLint rules via the published @cassioss/eslint-plugin package
+- Shared ESLint rules via the published @cassioss/eslint-plugin package
 - Automated resume generation and browser PDF export driven by GitHub project metadata
 highlights:
-- Custom ESLint rules in a dedicated workspace
+- Custom ESLint rules published as @cassioss/eslint-plugin
 - npm-workspaces monorepo with shared packages
 - Automated resume generation
 - Accessible, responsive UI
@@ -29,11 +29,11 @@ highlights:
 
 # career-hub
 
-npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content and GitHub-sourced projects are served by the separate career-hub-api backend, with committed per-locale snapshots as the offline fallback.
+npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and shared ESLint rules via the published `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content and GitHub-sourced projects are served by the separate career-hub-api backend, with committed per-locale snapshots as the offline fallback.
 
 ## Project Summary
 
-- npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared packages, and custom ESLint rules from `@cassioss/eslint-plugin`.
+- npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared packages, and shared ESLint rules from `@cassioss/eslint-plugin`.
 - Built a developer portfolio with React, TypeScript, and Vite.
 - Implemented automatic resume generation from project metadata stored in repositories.
 - Added a browser-printable resume that can be saved as PDF.
@@ -71,7 +71,7 @@ npm-workspaces monorepo for a personal career presence: a public portfolio SPA, 
 - `scripts` contains repository maintenance and gate tooling.
 - `apps/*` and `packages/*` are npm workspace boundaries (shared `ui` and
   `i18n` packages live under `packages/`).
-- Repo-specific ESLint rules (`@cassioss/max-leaf-conditions`,
+- Shared ESLint rules (`@cassioss/max-leaf-conditions`,
   `@cassioss/no-boolean-dispatch`, `@cassioss/no-lint-suppressions`,
   `@cassioss/no-number-suffix`, `@cassioss/no-filename-number-suffix`,
   `@cassioss/no-undeclared-env-var`, `@cassioss/no-dynamic-env-var`,

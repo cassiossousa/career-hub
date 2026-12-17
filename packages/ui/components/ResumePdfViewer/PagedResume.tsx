@@ -167,6 +167,7 @@ function PagedPage({
       variant="outlined"
       square
       elevation={0}
+      data-last-page={isLast || undefined}
       sx={pagedPageSx(isLast)}
     >
       <Stack spacing={3}>

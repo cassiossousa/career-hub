@@ -146,6 +146,30 @@ describe('ViewerChrome', () => {
     expect(screen.queryByText('Ignored')).not.toBeInTheDocument();
     expect(document.querySelector(PAGE_SELECTOR)).not.toBeInTheDocument();
   });
+
+  it('marks only the paged surface with data-pdf-pages', () => {
+    renderPagedViewer();
+
+    const surface = document.querySelector(PAGES_SELECTOR) as HTMLElement;
+    expect(surface).not.toBeNull();
+    expect(getComputedStyle(surface).width).toBe('210mm');
+  });
+
+  it('leaves data-pdf-pages off the single-page surface', () => {
+    renderBodyViewer();
+
+    expect(document.querySelector(PAGES_SELECTOR)).toBeNull();
+  });
+
+  it('exposes an auto-overflowing scroll box capped at full width', () => {
+    renderZoomed();
+
+    const scrollBox = document.querySelector(`[${SCALE_ATTR}]`)
+      ?.parentElement as HTMLElement;
+    const style = getComputedStyle(scrollBox);
+    expect(style.overflow).toBe('auto');
+    expect(style.maxWidth).toBe('100%');
+  });
 });
 
 function renderZoomed(paged = false) {
@@ -174,6 +198,22 @@ describe('ViewerChrome zoom', () => {
 
     expect(screen.queryByRole('group', { name: 'Zoom' })).toBeNull();
     expect(document.querySelector(`[${SCALE_ATTR}]`)).not.toBeNull();
+  });
+
+  it('scopes keyboard zoom to a focusable document region only when enabled', () => {
+    const { unmount } = renderZoomed();
+    const scrollBox = document.querySelector(`[${SCALE_ATTR}]`)
+      ?.parentElement as HTMLElement;
+
+    expect(scrollBox).toHaveAttribute('role', 'document');
+    expect(scrollBox).toHaveAttribute('tabindex', '0');
+    unmount();
+
+    renderBodyViewer();
+    const plainBox = document.querySelector(`[${SCALE_ATTR}]`)
+      ?.parentElement as HTMLElement;
+    expect(plainBox).not.toHaveAttribute('role');
+    expect(plainBox).not.toHaveAttribute('tabindex');
   });
 
   it('renders zoom controls and a live percent when labels are set', () => {

@@ -90,6 +90,32 @@ describe('PagedResume rendering', () => {
     expect(style.paddingTop).toBe('14mm');
   });
 
+  it('marks only the last page and stacks pages in a gapped column', () => {
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.hasAttribute('data-pdf-probe')) return 300;
+        if (this.tagName === 'SECTION') return 240;
+        if (this.hasAttribute('data-pdf-block')) return 200;
+        return 50;
+      });
+
+    renderPaged();
+
+    const pages = [...document.querySelectorAll(PAGE_SELECTOR)];
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages.at(-1)?.hasAttribute('data-last-page')).toBe(true);
+    for (const page of pages.slice(0, -1)) {
+      expect(page.hasAttribute('data-last-page')).toBe(false);
+    }
+
+    const column = pages[0]?.parentElement as HTMLElement;
+    const style = getComputedStyle(column);
+    expect(style.display).toBe('flex');
+    expect(style.flexDirection).toBe('column');
+    expect(style.gap).toBe('24px');
+  });
+
   it('re-packs pages when the viewport resizes', () => {
     let probeHeight = 1000;
     jest

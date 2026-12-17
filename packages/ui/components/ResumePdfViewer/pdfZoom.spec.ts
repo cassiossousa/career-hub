@@ -3,8 +3,6 @@ import { act } from 'react';
 import {
   clampPdfZoom,
   fitScaleForWidth,
-  PDF_ZOOM_MAX,
-  PDF_ZOOM_MIN,
   pinchZoomScale,
   usePdfZoom,
 } from './pdfZoom';
@@ -13,8 +11,8 @@ const FIT_SCALE = 0.6;
 
 describe('clampPdfZoom', () => {
   it('clamps below the minimum and above the maximum', () => {
-    expect(clampPdfZoom(0)).toBe(PDF_ZOOM_MIN);
-    expect(clampPdfZoom(99)).toBe(PDF_ZOOM_MAX);
+    expect(clampPdfZoom(0)).toBe(0.25);
+    expect(clampPdfZoom(99)).toBe(4);
     expect(clampPdfZoom(1)).toBe(1);
   });
 });
@@ -23,8 +21,8 @@ describe('pinchZoomScale', () => {
   it('scales by the finger-distance ratio and clamps', () => {
     expect(pinchZoomScale(1, 100, 150)).toBeCloseTo(1.5, 5);
     expect(pinchZoomScale(1, 100, 50)).toBeCloseTo(0.5, 5);
-    expect(pinchZoomScale(1, 100, 1000)).toBe(PDF_ZOOM_MAX);
-    expect(pinchZoomScale(1, 100, 1)).toBe(PDF_ZOOM_MIN);
+    expect(pinchZoomScale(1, 100, 1000)).toBe(4);
+    expect(pinchZoomScale(1, 100, 1)).toBe(0.25);
   });
 
   it('returns the base scale for degenerate distances', () => {
@@ -90,7 +88,7 @@ describe('usePdfZoom', () => {
       for (let i = 0; i < 20; i += 1) result.current.zoomIn();
     });
 
-    expect(result.current.scale).toBe(PDF_ZOOM_MAX);
+    expect(result.current.scale).toBe(4);
     expect(result.current.percent).toBe(400);
   });
 
@@ -101,7 +99,7 @@ describe('usePdfZoom', () => {
       for (let i = 0; i < 20; i += 1) result.current.zoomOut();
     });
 
-    expect(result.current.scale).toBe(PDF_ZOOM_MIN);
+    expect(result.current.scale).toBe(0.25);
     expect(result.current.percent).toBe(25);
   });
 

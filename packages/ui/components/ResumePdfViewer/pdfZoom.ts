@@ -1,14 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 
 /** PDF-reader-style zoom bounds: 25% to 400% of natural size. */
-export const PDF_ZOOM_MIN = 0.25;
-export const PDF_ZOOM_MAX = 4;
+const PDF_ZOOM_MIN = 0.25;
+const PDF_ZOOM_MAX = 4;
 const PDF_ZOOM_STEP = 1.25;
 
-export type PdfZoomMode = 'fit' | 'manual';
-
 export interface PdfZoom {
-  mode: PdfZoomMode;
+  mode: 'fit' | 'manual';
   /** Effective CSS `zoom` factor to apply to the page surface. */
   scale: number;
   /** `scale` as a whole-percent readout for the controls. */

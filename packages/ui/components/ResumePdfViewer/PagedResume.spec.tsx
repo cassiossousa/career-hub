@@ -3,7 +3,10 @@ import { render } from '@testing-library/react';
 import { act } from 'react';
 import { PagedResume } from './PagedResume';
 import type { ResumePdfDocument } from './types';
-import { RESUME_PDF_SPEC_LABELS } from './ViewerSpecFixture';
+import {
+  expectFlexColumnWithGap,
+  RESUME_PDF_SPEC_LABELS,
+} from './ViewerSpecFixture';
 
 function experienceEntry(company: string) {
   return {
@@ -35,6 +38,14 @@ function renderPaged(document: ResumePdfDocument = DOCUMENT) {
   return render(
     <PagedResume document={document} labels={RESUME_PDF_SPEC_LABELS} />,
   );
+}
+
+function stubOffsetHeight(impl: (el: HTMLElement) => number) {
+  jest
+    .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+    .mockImplementation(function (this: HTMLElement) {
+      return impl(this);
+    });
 }
 
 describe('PagedResume rendering', () => {
@@ -91,14 +102,12 @@ describe('PagedResume rendering', () => {
   });
 
   it('marks only the last page and stacks pages in a gapped column', () => {
-    jest
-      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
-      .mockImplementation(function (this: HTMLElement) {
-        if (this.hasAttribute('data-pdf-probe')) return 300;
-        if (this.tagName === 'SECTION') return 240;
-        if (this.hasAttribute('data-pdf-block')) return 200;
-        return 50;
-      });
+    stubOffsetHeight((el) => {
+      if (el.hasAttribute('data-pdf-probe')) return 300;
+      if (el.tagName === 'SECTION') return 240;
+      if (el.hasAttribute('data-pdf-block')) return 200;
+      return 50;
+    });
 
     renderPaged();
 
@@ -109,11 +118,7 @@ describe('PagedResume rendering', () => {
       expect(page.hasAttribute('data-last-page')).toBe(false);
     }
 
-    const column = pages[0]?.parentElement as HTMLElement;
-    const style = getComputedStyle(column);
-    expect(style.display).toBe('flex');
-    expect(style.flexDirection).toBe('column');
-    expect(style.gap).toBe('24px');
+    expectFlexColumnWithGap(pages[0]?.parentElement ?? null);
   });
 
   it('re-packs pages when the viewport resizes', () => {
@@ -179,17 +184,15 @@ describe('PagedResume columns layout', () => {
     // 40px section head, 200px of grid content in 100px rows. Per-entry
     // measurement would charge 100px per project (plus gaps) and spill
     // rows onto extra pages; row packing keeps pairs atomic.
-    jest
-      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
-      .mockImplementation(function (this: HTMLElement) {
-        if (this.hasAttribute('data-pdf-probe')) return 300;
-        if (this.tagName === 'SECTION') return 240;
-        const className = this.className;
-        if (className.includes('MuiGrid-container')) return 200;
-        if (className.includes('MuiGrid')) return 100;
-        if (this.hasAttribute('data-pdf-block')) return 50;
-        return 10;
-      });
+    stubOffsetHeight((el) => {
+      if (el.hasAttribute('data-pdf-probe')) return 300;
+      if (el.tagName === 'SECTION') return 240;
+      const className = el.className;
+      if (className.includes('MuiGrid-container')) return 200;
+      if (className.includes('MuiGrid')) return 100;
+      if (el.hasAttribute('data-pdf-block')) return 50;
+      return 10;
+    });
 
     render(
       <PagedResume

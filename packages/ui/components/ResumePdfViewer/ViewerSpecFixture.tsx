@@ -102,3 +102,11 @@ export function renderDocumentTwice(options: {
 
   return { firstHtml, secondHtml: second.container.innerHTML };
 }
+
+/** Shared assertion for the flex-column + 24px-gap page stacks. */
+export function expectFlexColumnWithGap(element: Element | null) {
+  const style = getComputedStyle(element as Element);
+  expect(style.display).toBe('flex');
+  expect(style.flexDirection).toBe('column');
+  expect(style.gap).toBe('24px');
+}

@@ -42,6 +42,20 @@ function firePointer(
   });
 }
 
+function pinchStart(node: HTMLElement, spread = 100) {
+  firePointer(node, 'pointerdown', { pointerId: 1, clientX: 0, clientY: 0 });
+  firePointer(node, 'pointerdown', {
+    pointerId: 2,
+    clientX: spread,
+    clientY: 0,
+  });
+}
+
+function pinchEnd(node: HTMLElement) {
+  firePointer(node, 'pointerup', { pointerId: 1 });
+  firePointer(node, 'pointerup', { pointerId: 2 });
+}
+
 describe('pdf zoom gestures', () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -148,12 +162,7 @@ describe('pdf zoom pointer gestures', () => {
   it('cancels an in-flight pinch on pointercancel', () => {
     const node = renderViewer();
 
-    firePointer(node, 'pointerdown', { pointerId: 1, clientX: 0, clientY: 0 });
-    firePointer(node, 'pointerdown', {
-      pointerId: 2,
-      clientX: 100,
-      clientY: 0,
-    });
+    pinchStart(node);
     firePointer(node, 'pointercancel', { pointerId: 2 });
     firePointer(node, 'pointermove', {
       pointerId: 1,
@@ -193,12 +202,7 @@ describe('pdf zoom pointer gestures', () => {
   it('ignores pinch moves that do not change finger distance', () => {
     const node = renderViewer();
 
-    firePointer(node, 'pointerdown', { pointerId: 1, clientX: 0, clientY: 0 });
-    firePointer(node, 'pointerdown', {
-      pointerId: 2,
-      clientX: 100,
-      clientY: 0,
-    });
+    pinchStart(node);
     firePointer(node, 'pointermove', {
       pointerId: 2,
       clientX: 100,
@@ -224,12 +228,7 @@ describe('pdf zoom pointer gestures', () => {
   it('pinches to zoom with two pointers and restores touch-action', () => {
     const node = renderViewer();
 
-    firePointer(node, 'pointerdown', { pointerId: 1, clientX: 0, clientY: 0 });
-    firePointer(node, 'pointerdown', {
-      pointerId: 2,
-      clientX: 100,
-      clientY: 0,
-    });
+    pinchStart(node);
     expect(node.style.touchAction).toBe('none');
 
     firePointer(node, 'pointermove', {
@@ -239,8 +238,7 @@ describe('pdf zoom pointer gestures', () => {
     });
     expect(scaleAttr()).toBe('2');
 
-    firePointer(node, 'pointerup', { pointerId: 1 });
-    firePointer(node, 'pointerup', { pointerId: 2 });
+    pinchEnd(node);
     expect(node.style.touchAction).not.toBe('none');
   });
 

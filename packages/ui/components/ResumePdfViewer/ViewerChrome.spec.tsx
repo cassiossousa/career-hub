@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
 import type { ResumePdfZoomLabels } from './types';
 import { ViewerChrome } from './ViewerChrome';
+import { expectFlexColumnWithGap } from './ViewerSpecFixture';
 
 const BODY_TEXT = 'Document body';
 const PAGE_SELECTOR = '.resume-print-page';
@@ -114,10 +115,7 @@ describe('ViewerChrome', () => {
     renderPagedViewer();
 
     const wrapper = screen.getByTestId('paged').parentElement;
-    const style = getComputedStyle(wrapper as Element);
-    expect(style.display).toBe('flex');
-    expect(style.flexDirection).toBe('column');
-    expect(style.gap).toBe('24px');
+    expectFlexColumnWithGap(wrapper);
   });
 
   it('sizes the single page to full width', () => {

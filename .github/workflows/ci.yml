@@ -287,18 +287,6 @@ jobs:
         if: needs.changes.outputs.docs_only != 'true'
         run: npm run check-workspace-install -- ${{ matrix.workspace }}
 
-  # The e2e suite was removed from CI, but `e2e` is a required status check
-  # in the main-protection ruleset - a missing job would leave the context
-  # "expected" forever. This stub keeps the check name alive and green;
-  # retire the ruleset entry to delete this job entirely. The suite still
-  # runs locally via `npm run check-e2e` / `check-audit-runtime`.
-  e2e:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "e2e removed from CI - see ci.yml comment"
-
   # Repo-wide "CI is green" aggregate - rulesets can only require named
   # check contexts, so this is the single context to require. It needs
   # every CI job and fails if any reported failure/cancelled. "skipped" is
@@ -306,7 +294,7 @@ jobs:
   # matrix is PR-only); a job skipped because a dependency failed still
   # surfaces that failure through the dependency, which is itself needed.
   ci-gate:
-    needs: [changes, test, mutation-gate, workspace-install, e2e]
+    needs: [changes, test, mutation-gate, workspace-install]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:

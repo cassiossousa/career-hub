@@ -60,6 +60,12 @@ const pt: Translation = {
       single: 'Coluna única',
       columns: 'Duas colunas',
     },
+    margins: {
+      group: 'Margens da página',
+      leftMargin: 'Margem esquerda',
+      rightMargin: 'Margem direita',
+      reset: 'Redefinir margens',
+    },
   },
 
   footer: {

@@ -1,10 +1,12 @@
 import { Button, Stack, Typography } from '@mui/material';
 import { Fragment, type ReactNode, useMemo, useState } from 'react';
 import { PagedResume } from './PagedResume';
+import { usePageMargins } from './pageMargins';
 import { buildResumePdfBlocks } from './ResumePdfBlocks';
 import {
   RESUME_PROJECT_LAYOUTS,
   type ResumePdfDocument,
+  type ResumePdfMarginLabels,
   type ResumePdfViewerLabels,
   type ResumePdfViewerMode,
   type ResumePdfZoomLabels,
@@ -93,6 +95,13 @@ export interface ResumePdfViewerProps extends ResumeViewerChromeProps {
   pageSx?: ViewerChromeProps['pageSx'];
 }
 
+interface MarginChromeProps {
+  margins: ReturnType<typeof usePageMargins>['margins'];
+  onMarginsChange: ReturnType<typeof usePageMargins>['setMargin'];
+  onResetMargins: () => void;
+  marginLabels?: ResumePdfMarginLabels | undefined;
+}
+
 function ContinuousResume({
   document,
   labels,
@@ -101,6 +110,7 @@ function ContinuousResume({
   printLabel,
   pageSx,
   zoomLabels,
+  marginChrome,
 }: {
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
@@ -109,6 +119,7 @@ function ContinuousResume({
   printLabel?: string | undefined;
   pageSx?: ViewerChromeProps['pageSx'];
   zoomLabels?: ResumePdfZoomLabels | undefined;
+  marginChrome: MarginChromeProps;
 }) {
   const blocks = useMemo(
     () => buildResumePdfBlocks(document, labels, { projectLayout }),
@@ -120,6 +131,10 @@ function ContinuousResume({
       pageSx={pageSx}
       controls={controls}
       zoomLabels={zoomLabels}
+      margins={marginChrome.margins}
+      onMarginsChange={marginChrome.onMarginsChange}
+      onResetMargins={marginChrome.onResetMargins}
+      marginLabels={marginChrome.marginLabels}
     >
       {blocks.blocks.map((block) => (
         <Fragment key={block.key}>{block.node}</Fragment>
@@ -135,6 +150,7 @@ function PagedResumeViewer({
   controls,
   printLabel,
   zoomLabels,
+  marginChrome,
 }: {
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
@@ -142,17 +158,23 @@ function PagedResumeViewer({
   controls: ReactNode;
   printLabel?: string | undefined;
   zoomLabels?: ResumePdfZoomLabels | undefined;
+  marginChrome: MarginChromeProps;
 }) {
   return (
     <ViewerChrome
       printLabel={printLabel}
       controls={controls}
       zoomLabels={zoomLabels}
+      margins={marginChrome.margins}
+      onMarginsChange={marginChrome.onMarginsChange}
+      onResetMargins={marginChrome.onResetMargins}
+      marginLabels={marginChrome.marginLabels}
       pagedContent={
         <PagedResume
           document={document}
           labels={labels}
           projectLayout={projectLayout}
+          margins={marginChrome.margins}
         />
       }
     />
@@ -175,11 +197,19 @@ export function ResumePdfViewer({
   defaultProjectLayout,
   projectLayoutLabels,
   zoomLabels,
+  marginLabels,
 }: ResumePdfViewerProps) {
   const { layout: projectLayout, controls } = useProjectLayout(
     defaultProjectLayout,
     projectLayoutLabels,
   );
+  const marginState = usePageMargins(mode);
+  const marginChrome: MarginChromeProps = {
+    margins: marginState.margins,
+    onMarginsChange: marginState.setMargin,
+    onResetMargins: marginState.resetMargins,
+    marginLabels,
+  };
   const shared = {
     document,
     labels,
@@ -187,6 +217,7 @@ export function ResumePdfViewer({
     controls,
     printLabel,
     zoomLabels,
+    marginChrome,
   };
   return mode === 'multi-page' ? (
     <PagedResumeViewer {...shared} />

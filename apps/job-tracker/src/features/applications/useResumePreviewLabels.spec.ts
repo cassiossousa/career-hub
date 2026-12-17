@@ -28,5 +28,11 @@ describe('useResumePreviewLabels', () => {
       zoomOut: 'Reduzir',
       fit: 'Ajustar',
     });
+    expect(result.current.labels.marginLabels).toEqual({
+      group: 'Margens da página',
+      leftMargin: 'Margem esquerda',
+      rightMargin: 'Margem direita',
+      reset: 'Redefinir margens',
+    });
   });
 });

@@ -1,15 +1,19 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resumePdfDocumentSchema } from '../../pdf/schema';
-import { ResumePdfViewer } from './ResumePdfViewer';
-import type { ResumePdfViewerMode } from './types';
 import {
+  expectNoMarginControls,
   FULL_DOCUMENT,
+  marginSlider,
+  nudgeLeftMargin,
+  RESUME_MARGIN_SPEC_LABELS,
   RESUME_PDF_SPEC_LABELS,
   RESUME_PROJECT_LAYOUT_SPEC_LABELS,
   SAMPLE_NAME,
-} from './ViewerSpecFixture';
+} from '../../testkit/ResumePdfViewerFixture';
+import { ResumePdfViewer } from './ResumePdfViewer';
+import type { ResumePdfViewerMode } from './types';
 
 function renderLayoutViewer() {
   render(
@@ -199,7 +203,9 @@ describe('ResumePdfViewer - project layout toggle', () => {
     );
 
     expect(
-      screen.queryByRole('group', { name: 'Projects layout' }),
+      screen.queryByRole('group', {
+        name: RESUME_PROJECT_LAYOUT_SPEC_LABELS.group,
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -218,7 +224,9 @@ describe('ResumePdfViewer - project layout toggle', () => {
     const user = userEvent.setup();
     renderLayoutViewer();
 
-    const group = screen.getByRole('group', { name: 'Projects layout' });
+    const group = screen.getByRole('group', {
+      name: RESUME_PROJECT_LAYOUT_SPEC_LABELS.group,
+    });
     expect(group).toHaveAttribute('data-agent-id', 'project-layout-controls');
     expect(getComputedStyle(group).alignItems).toBe('center');
 
@@ -248,13 +256,15 @@ describe('ResumePdfViewer - project layout toggle', () => {
   it('labels the layout controls as applying to the projects section only', () => {
     renderLayoutViewer();
 
-    const group = screen.getByRole('group', { name: 'Projects layout' });
+    const group = screen.getByRole('group', {
+      name: RESUME_PROJECT_LAYOUT_SPEC_LABELS.group,
+    });
     // The caption makes clear the toggle affects only the Projects
     // section, not the whole document.
-    expect(group).toHaveTextContent('Projects layout');
+    expect(group).toHaveTextContent(RESUME_PROJECT_LAYOUT_SPEC_LABELS.group);
   });
 
-  it('stacks the layout controls on their own line below the print button', () => {
+  it('renders the print button and layout controls inside the toolbar', () => {
     render(
       <ResumePdfViewer
         document={FULL_DOCUMENT}
@@ -264,11 +274,27 @@ describe('ResumePdfViewer - project layout toggle', () => {
       />,
     );
 
-    // page -> zoom surface -> scroll box; the controls row precedes the
+    const toolbar = document.querySelector(
+      '[data-agent-id="viewer-toolbar"]',
+    ) as HTMLElement;
+    expect(toolbar).not.toBeNull();
+    expect(
+      toolbar.contains(screen.getByRole('button', { name: 'Download PDF' })),
+    ).toBe(true);
+    expect(
+      toolbar.contains(
+        screen.getByRole('group', {
+          name: RESUME_PROJECT_LAYOUT_SPEC_LABELS.group,
+        }),
+      ),
+    ).toBe(true);
+
+    // page -> zoom surface -> scroll box; the toolbar precedes the
     // scroll box.
-    const row = document.querySelector('.resume-print-page')?.parentElement
-      ?.parentElement?.previousElementSibling as HTMLElement;
-    expect(getComputedStyle(row).flexDirection).toBe('column');
+    const scrollBox =
+      document.querySelector('.resume-print-page')?.parentElement
+        ?.parentElement;
+    expect(scrollBox?.previousElementSibling).toBe(toolbar);
   });
 
   it('applies the columns layout in multi-page mode', () => {
@@ -311,5 +337,63 @@ describe('ResumePdfViewer - print and document contract', () => {
     expect(screen.queryByText(/INJECTED/)).not.toBeInTheDocument();
     expect(container).toHaveTextContent(SAMPLE_NAME);
     expect(container).not.toHaveTextContent('INJECTED');
+  });
+});
+
+function renderMarginedViewer(mode: ResumePdfViewerMode = 'multi-page') {
+  return render(
+    <ResumePdfViewer
+      document={FULL_DOCUMENT}
+      labels={RESUME_PDF_SPEC_LABELS}
+      mode={mode}
+      marginLabels={RESUME_MARGIN_SPEC_LABELS}
+    />,
+  );
+}
+
+describe('ResumePdfViewer - page margins', () => {
+  it('renders the margin ruler in multi-page mode and adjusts page padding live', () => {
+    renderMarginedViewer();
+
+    const ruler = screen.getByRole('group', { name: 'Page margins' });
+    expect(ruler).toBeInTheDocument();
+
+    const pageSelector = '.resume-print-page';
+    expect(
+      getComputedStyle(document.querySelector(pageSelector) as HTMLElement)
+        .paddingLeft,
+    ).toBe('14mm');
+
+    const left = nudgeLeftMargin();
+
+    expect(left).toHaveAttribute('aria-valuenow', '15');
+    expect(
+      getComputedStyle(document.querySelector(pageSelector) as HTMLElement)
+        .paddingLeft,
+    ).toBe('15mm');
+  });
+
+  it('restores the default margins via the toolbar reset', () => {
+    renderMarginedViewer();
+
+    const left = marginSlider('Left margin');
+    fireEvent.keyDown(left, { key: 'ArrowRight', shiftKey: true });
+    expect(left).toHaveAttribute('aria-valuenow', '24');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset margins' }));
+
+    expect(left).toHaveAttribute('aria-valuenow', '14');
+  });
+
+  it('does not render margin controls without margin labels', () => {
+    render(
+      <ResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+        mode="multi-page"
+      />,
+    );
+
+    expectNoMarginControls();
   });
 });

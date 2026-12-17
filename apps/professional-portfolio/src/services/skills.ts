@@ -43,8 +43,8 @@ export const skills: Record<SkillCategory, string[]> = {
     'Redis',
     'DynamoDB',
     'Elasticsearch',
-    'Alembic',
     'SQLAlchemy',
+    'Alembic',
   ],
 
   distributed: ['Kafka', 'RabbitMQ', 'GraphQL'],

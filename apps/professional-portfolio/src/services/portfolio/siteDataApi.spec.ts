@@ -97,8 +97,11 @@ describe('usePortfolioSiteData snapshot fallbacks', () => {
     mockSiteWithoutProjects();
     const { current } = await renderReadySiteData('en');
 
-    expect(current.source).toBe('api');
-    expect(current.document.basics.fullName).toBe(FIXTURE_FULL_NAME);
+    // API document still wins; only the projects list falls back.
+    expect(current).toMatchObject({
+      source: 'api',
+      document: { basics: { fullName: FIXTURE_FULL_NAME } },
+    });
     expect(current.projects.length).toBeGreaterThan(0);
   });
 

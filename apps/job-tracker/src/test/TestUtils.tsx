@@ -46,6 +46,12 @@ export function renderWithProviders(
   return Object.assign(result, { queryClient: activeQueryClient });
 }
 
+export function submitEditorForm(container: HTMLElement): void {
+  const form = container.querySelector('form');
+  if (!form) throw new Error('expected editor form');
+  fireEvent.submit(form);
+}
+
 export function ProvidersWrapper({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={createTestQueryClient()}>

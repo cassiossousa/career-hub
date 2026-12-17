@@ -253,9 +253,8 @@ export function createMonthYearFormat(locale: string): FormatMonthYear {
 function parseMonthYear(
   match: RegExpExecArray,
 ): { year: number; month: number } | null {
-  const [, yearText = '', monthText = ''] = match;
-  const year = Number.parseInt(yearText, 10);
-  const month = Number.parseInt(monthText, 10);
+  const year = Number.parseInt(String(match[1]), 10);
+  const month = Number.parseInt(String(match[2]), 10);
   if (!Number.isInteger(year) || month < 1 || month > 12) return null;
   return { year, month };
 }

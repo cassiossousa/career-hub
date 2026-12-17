@@ -78,6 +78,14 @@ describe('resumePreview period helpers', () => {
       });
       expect(result).toContain('invalid');
     });
+
+    it('falls back to the raw end when it cannot be formatted', () => {
+      const result = formatPeriod('2024-01', 'invalid', false, {
+        formatMonthYear,
+        presentLabel: 'Present',
+      });
+      expect(result).toContain('invalid');
+    });
   });
 
   describe('formatOptionalPeriod', () => {
@@ -123,6 +131,16 @@ describe('resumePreview period helpers', () => {
       const result = formatOptionalPeriod(
         'invalid',
         '2024-06',
+        formatMonthYear,
+      );
+      expect(result).toBeDefined();
+      expect(result).toContain('invalid');
+    });
+
+    it('falls back to the raw end when it cannot be formatted', () => {
+      const result = formatOptionalPeriod(
+        '2024-01',
+        'invalid',
         formatMonthYear,
       );
       expect(result).toBeDefined();

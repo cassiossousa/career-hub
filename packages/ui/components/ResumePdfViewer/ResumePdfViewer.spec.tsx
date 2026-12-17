@@ -107,14 +107,20 @@ describe('ResumePdfViewer', () => {
     );
     expect(screen.getByText('Translated Menabrea')).toBeInTheDocument();
 
-    expect(screen.getByText('Languages: English, French')).toBeInTheDocument();
+    expect(screen.getByText('Languages:').closest('li')).toHaveTextContent(
+      'Languages: English, French',
+    );
     expect(screen.getByText('Mathematics - Computing')).toBeInTheDocument();
     expect(screen.getByText('Correspondence course')).toBeInTheDocument();
     expect(screen.getByText('Fellow')).toBeInTheDocument();
     expect(screen.getByText('Royal Society')).toBeInTheDocument();
     expect(screen.getByText('1835')).toBeInTheDocument();
-    expect(screen.getByText('English - Native')).toBeInTheDocument();
-    expect(screen.getByText('French')).toBeInTheDocument();
+    expect(screen.getByText('English').closest('li')).toHaveTextContent(
+      'English - Native',
+    );
+    expect(screen.getByText('French').closest('li')).toHaveTextContent(
+      'French',
+    );
   });
 
   it('omits sections whose data is missing or empty', () => {

@@ -189,6 +189,19 @@ describe('SkillGroupsSection', () => {
     rerender(<SkillGroupsSection title="Skills" groups={undefined} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('renders the group category in bold and the items plain', () => {
+    const groups: ResumePdfSkillGroup[] = [
+      { category: 'Languages', items: ['English', 'French'] },
+    ];
+    render(<SkillGroupsSection title="Skills" groups={groups} />);
+
+    const label = screen.getByText('Languages:');
+    expect(getComputedStyle(label).fontWeight).toBe('700');
+
+    const items = screen.getByText(/English, French/);
+    expect(getComputedStyle(items).fontWeight).not.toBe('700');
+  });
 });
 
 describe('EducationSection', () => {
@@ -263,5 +276,18 @@ describe('LanguagesSection', () => {
 
     rerender(<LanguagesSection title="Languages" entries={undefined} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('renders the language name in bold and the proficiency plain', () => {
+    const entries: ResumePdfLanguageEntry[] = [
+      { name: 'English', proficiency: 'Fluent' },
+    ];
+    render(<LanguagesSection title="Languages" entries={entries} />);
+
+    const name = screen.getByText('English');
+    expect(getComputedStyle(name).fontWeight).toBe('700');
+
+    const proficiency = screen.getByText(/Fluent/);
+    expect(getComputedStyle(proficiency).fontWeight).not.toBe('700');
   });
 });

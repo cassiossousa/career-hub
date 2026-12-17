@@ -72,8 +72,8 @@ describe('ResumeEditor', () => {
       within(preview).getByRole('heading', { name: 'Experience' }),
     ).toBeInTheDocument();
     expect(
-      within(preview).getByText('Frontend: React, TypeScript'),
-    ).toBeInTheDocument();
+      within(preview).getByText('Frontend:').closest('li'),
+    ).toHaveTextContent('Frontend: React, TypeScript');
     expect(
       within(preview).getByText(/Led migration to React/),
     ).toBeInTheDocument();

@@ -22,6 +22,12 @@ export const resumes = {
         single: 'Single column',
         columns: 'Two columns',
       },
+      zoom: {
+        group: 'Zoom',
+        zoomIn: 'Zoom in',
+        zoomOut: 'Zoom out',
+        fit: 'Fit',
+      },
     },
     sections: {
       basics: 'Basics',

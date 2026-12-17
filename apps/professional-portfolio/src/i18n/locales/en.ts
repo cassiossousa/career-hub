@@ -48,6 +48,12 @@ export const dictionary = {
     educationTitle: 'Education',
     certificationsTitle: 'Certifications',
     languagesTitle: 'Languages',
+    zoom: {
+      group: 'Zoom',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      fit: 'Fit',
+    },
     projectLayout: {
       group: 'Projects section layout',
       single: 'Single column',

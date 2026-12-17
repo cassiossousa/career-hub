@@ -76,6 +76,7 @@ function usePortfolioPreview(
     previewDocument,
     previewLabels,
     projectLayoutLabels: resumeMessages.preview.projectLayout,
+    zoomLabels: resumeMessages.preview.zoom,
   };
 }
 
@@ -112,7 +113,7 @@ function usePortfolioFormState(locale: Locale, initial: PortfolioContent) {
   const draft = useDocumentDraft(initial, true, true);
   const skillData = usePortfolioSkillData(draft.doc);
   const { activeTab, handleTabChange } = usePreviewTab();
-  const { previewDocument, previewLabels, projectLayoutLabels } =
+  const { previewDocument, previewLabels, projectLayoutLabels, zoomLabels } =
     usePortfolioPreview(
       draft.doc,
       skillData.derivedSkillGroups,
@@ -130,9 +131,12 @@ function usePortfolioFormState(locale: Locale, initial: PortfolioContent) {
     skillData,
     activeTab,
     handleTabChange,
-    previewDocument,
-    previewLabels,
-    projectLayoutLabels,
+    preview: {
+      previewDocument,
+      previewLabels,
+      projectLayoutLabels,
+      zoomLabels,
+    },
     handleSubmit,
     isPending,
   };
@@ -163,19 +167,11 @@ function PortfolioTabs({
 
 function PortfolioPreviewTab({
   hidden,
-  previewDocument,
-  previewLabels,
-  projectLayoutLabels,
+  preview,
   printLabel,
 }: {
   hidden: boolean;
-  previewDocument: Parameters<
-    typeof PortfolioPreviewPanel
-  >[0]['previewDocument'];
-  previewLabels: Parameters<typeof PortfolioPreviewPanel>[0]['previewLabels'];
-  projectLayoutLabels: Parameters<
-    typeof PortfolioPreviewPanel
-  >[0]['projectLayoutLabels'];
+  preview: Omit<Parameters<typeof PortfolioPreviewPanel>[0], 'printLabel'>;
   printLabel: string;
 }) {
   return (
@@ -184,12 +180,7 @@ function PortfolioPreviewTab({
       panelId="portfolio-tab-preview"
       sx={{ pt: 2, width: '100%', maxWidth: 840, mx: 'auto' }}
     >
-      <PortfolioPreviewPanel
-        previewDocument={previewDocument}
-        previewLabels={previewLabels}
-        projectLayoutLabels={projectLayoutLabels}
-        printLabel={printLabel}
-      />
+      <PortfolioPreviewPanel {...preview} printLabel={printLabel} />
     </TabPanel>
   );
 }
@@ -201,9 +192,7 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
     skillData,
     activeTab,
     handleTabChange,
-    previewDocument,
-    previewLabels,
-    projectLayoutLabels,
+    preview,
     handleSubmit,
     isPending,
   } = usePortfolioFormState(locale, initial);
@@ -232,9 +221,7 @@ export function PortfolioForm({ locale, initial }: PortfolioFormProps) {
       </TabPanel>
       <PortfolioPreviewTab
         hidden={activeTab !== 1}
-        previewDocument={previewDocument}
-        previewLabels={previewLabels}
-        projectLayoutLabels={projectLayoutLabels}
+        preview={preview}
         printLabel={resumeMessages.preview.downloadPdf}
       />
     </Box>

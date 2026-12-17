@@ -49,14 +49,14 @@ function GuardAlert({
 
 function useDraftPreview(draft: TailoredResume | null) {
   const { messages, locale } = useTranslation();
-  const { copy, labels, projectLayoutLabels } =
+  const { copy, labels, projectLayoutLabels, zoomLabels } =
     useResumePreviewLabels(messages);
   const previewDocument = useMemo(
     () =>
       draft === null ? null : toResumePdfDocument(draft.document, locale, copy),
     [draft, locale, copy],
   );
-  return { messages, labels, projectLayoutLabels, previewDocument };
+  return { messages, labels, projectLayoutLabels, zoomLabels, previewDocument };
 }
 
 function DraftDialogActions({
@@ -96,7 +96,7 @@ export function DraftPreviewDialog({
   onUseDraft,
   onClose,
 }: DraftPreviewDialogProps) {
-  const { messages, labels, projectLayoutLabels, previewDocument } =
+  const { messages, labels, projectLayoutLabels, zoomLabels, previewDocument } =
     useDraftPreview(draft);
   const t = messages.resumes.tailoring;
 
@@ -117,6 +117,7 @@ export function DraftPreviewDialog({
                   document={previewDocument}
                   labels={labels}
                   projectLayoutLabels={projectLayoutLabels}
+                  zoomLabels={zoomLabels}
                 />
               )}
             </>

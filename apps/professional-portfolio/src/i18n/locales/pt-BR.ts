@@ -50,6 +50,12 @@ const pt: Translation = {
     educationTitle: 'Formação',
     certificationsTitle: 'Certificações',
     languagesTitle: 'Idiomas',
+    zoom: {
+      group: 'Zoom',
+      zoomIn: 'Ampliar',
+      zoomOut: 'Reduzir',
+      fit: 'Ajustar',
+    },
     projectLayout: {
       group: 'Layout da seção de projetos',
       single: 'Coluna única',

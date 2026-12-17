@@ -2,6 +2,7 @@ import type {
   ResumePdfDocument,
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
+  ResumePdfZoomLabels,
   ResumeProjectLayoutLabels,
 } from '@career-hub/ui/components';
 import { ResumePdfViewer } from '@career-hub/ui/components';
@@ -18,6 +19,7 @@ interface DocumentEditorLayoutProps {
   previewDocument: ResumePdfDocument;
   previewLabels: ResumePdfViewerLabels;
   projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
+  zoomLabels?: ResumePdfZoomLabels | undefined;
   printLabel?: string | undefined;
   previewMode: ResumePdfViewerMode;
   children: ReactNode;
@@ -29,6 +31,7 @@ interface PreviewPaneProps {
   previewDocument: ResumePdfDocument;
   previewLabels: ResumePdfViewerLabels;
   projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
+  zoomLabels?: ResumePdfZoomLabels | undefined;
   printLabel?: string | undefined;
   previewMode: ResumePdfViewerMode;
 }
@@ -38,6 +41,7 @@ function PreviewPane({
   previewDocument,
   previewLabels,
   projectLayoutLabels,
+  zoomLabels,
   printLabel,
   previewMode,
 }: PreviewPaneProps) {
@@ -46,6 +50,7 @@ function PreviewPane({
     labels: previewLabels,
     printLabel,
     projectLayoutLabels,
+    zoomLabels,
   };
   return (
     <Box
@@ -77,6 +82,7 @@ export function DocumentEditorLayout({
   previewDocument,
   previewLabels,
   projectLayoutLabels,
+  zoomLabels,
   printLabel,
   previewMode,
   children,
@@ -102,6 +108,7 @@ export function DocumentEditorLayout({
         previewDocument={previewDocument}
         previewLabels={previewLabels}
         projectLayoutLabels={projectLayoutLabels}
+        zoomLabels={zoomLabels}
         printLabel={printLabel}
         previewMode={previewMode}
       />

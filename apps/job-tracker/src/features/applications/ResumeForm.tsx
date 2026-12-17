@@ -69,13 +69,13 @@ function useResumePreview(
   messages: ResumeMessages,
   locale: Locale,
 ) {
-  const { copy, labels, projectLayoutLabels } =
+  const { copy, labels, projectLayoutLabels, zoomLabels } =
     useResumePreviewLabels(messages);
   const document = useMemo(
     () => toResumePdfDocument(doc, locale, copy),
     [doc, locale, copy],
   );
-  return { document, labels, projectLayoutLabels };
+  return { document, labels, projectLayoutLabels, zoomLabels };
 }
 
 function ResumeDocAlerts({
@@ -176,6 +176,7 @@ export function ResumeForm({
       previewDocument={preview.document}
       previewLabels={preview.labels}
       projectLayoutLabels={preview.projectLayoutLabels}
+      zoomLabels={preview.zoomLabels}
       printLabel={messages.resumes.preview.downloadPdf}
       previewMode="multi-page"
       data-agent-id="document-editor-layout-title"

@@ -19,10 +19,6 @@ export function Projects() {
   const { locale, messages: t } = useTranslation();
   const { projects } = usePortfolioSiteData(locale);
 
-  const featuredProjects = projects.filter(
-    (project) => project.topics.includes('resume') || project.featured,
-  );
-
   return (
     <Container component="section" maxWidth="md" sx={{ py: 6 }}>
       <Stack spacing={4}>
@@ -31,7 +27,7 @@ export function Projects() {
         </Typography>
 
         <Grid container spacing={3}>
-          {featuredProjects.map((project) => (
+          {projects.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}
         </Grid>

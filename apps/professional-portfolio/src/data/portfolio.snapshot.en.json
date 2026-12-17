@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-17T09:29:26.882Z",
+  "generatedAt": "2026-12-17T14:40:12.487Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -18,11 +18,6 @@
           "kind": "linkedin",
           "url": "https://linkedin.com/in/cassiossousa",
           "label": "linkedin.com/in/cassiossousa"
-        },
-        {
-          "kind": "website",
-          "url": "https://professional-portfolio-mu-gray.vercel.app/",
-          "label": "Portfolio"
         }
       ]
     },
@@ -38,23 +33,19 @@
         "present": false,
         "bullets": [
           {
-            "text": "Developed full-stack product features using Svelte, Scala, and Play Framework.",
-            "skills": ["Svelte", "Scala", "Play Framework"]
+            "text": "Delivered full-stack features across Svelte, Scala, and Play Framework, from UI to production incident resolution.",
+            "skills": ["Svelte", "Scala", "Play Framework", "TypeScript"]
           },
           {
-            "text": "Built interactive charting and analytics features for core product releases.",
+            "text": "Shipped interactive analytics and charting features for core product releases.",
             "skills": []
           },
           {
-            "text": "Contributed to the Analytics/Branagh release and implemented feature-flagged functionality.",
+            "text": "Implemented feature-flagged functionality for a major product release.",
             "skills": []
           },
           {
-            "text": "Implemented features and resolved production issues across the Svelte, Scala, and Play Framework stack.",
-            "skills": []
-          },
-          {
-            "text": "Collaborated with a distributed engineering team across the United States, Vietnam, and Brazil in a fast-paced startup environment.",
+            "text": "Partnered with distributed engineering teams across the US, Vietnam, and Brazil.",
             "skills": []
           }
         ]
@@ -68,28 +59,40 @@
         "present": false,
         "bullets": [
           {
-            "text": "Acted as frontend technical reference for a 12-person squad, defining architecture and standards for Angular applications.",
-            "skills": ["Angular"]
+            "text": "Served as frontend technical lead for a 12-engineer squad, setting Angular architecture and coding standards.",
+            "skills": ["Angular", "TypeScript"]
           },
           {
-            "text": "Built backend microservices with Java, Spring and Spring Boot for Santander internal platforms.",
+            "text": "Built backend microservices in Java, Spring, and Spring Boot for Santander internal platforms.",
             "skills": ["Java", "Spring", "Spring Boot"]
           },
           {
-            "text": "Designed and implemented user-facing web features for internal platforms used across Santander’s global operations.",
+            "text": "Designed and shipped TypeScript web features used across Santander's global operations.",
             "skills": ["TypeScript"]
           },
           {
-            "text": "Led migration of a large-scale incident analysis platform to Santander’s ALMA observability stack, integrating dashboards, alerts, and real-time telemetry.",
+            "text": "Built event-driven service integrations backed by PostgreSQL and Kafka.",
+            "skills": ["PostgreSQL", "Kafka"]
+          },
+          {
+            "text": "Deployed containerized microservices on AWS with Docker and Kubernetes.",
+            "skills": ["AWS", "Docker", "Kubernetes"]
+          },
+          {
+            "text": "Led migration of a large-scale incident-analysis platform to the bank's global observability stack, integrating Grafana dashboards, alerts, and real-time telemetry.",
             "skills": ["Grafana"]
           },
           {
             "text": "Improved incident investigation workflows through UI diagnostics and telemetry visibility.",
-            "skills": ["Grafana"]
+            "skills": ["Grafana", "Sentry"]
           },
           {
-            "text": "Promoted automated testing, CI pipelines, and code quality practices across multiple teams.",
-            "skills": ["CI/CD", "Jest"]
+            "text": "Drove automated testing, CI pipelines, and code-quality practices across multiple teams.",
+            "skills": ["CI/CD", "Jest", "Cypress"]
+          },
+          {
+            "text": "Used GitHub Copilot to accelerate implementation and code review.",
+            "skills": ["GitHub Copilot"]
           }
         ]
       },
@@ -102,15 +105,15 @@
         "present": false,
         "bullets": [
           {
-            "text": "Owned the Employability SaaS web module, delivering scalable React frontends used by thousands of users.",
-            "skills": ["React"]
+            "text": "Owned the Employability SaaS web module - scalable React frontends serving thousands of users.",
+            "skills": ["React", "TypeScript"]
           },
           {
             "text": "Designed frontend architecture with modular state management and testable components.",
             "skills": ["React", "TypeScript"]
           },
           {
-            "text": "Collaborated closely with Product and Design to translate business requirements into maintainable systems.",
+            "text": "Partnered with Product and Design to convert business requirements into maintainable systems.",
             "skills": []
           },
           {
@@ -120,6 +123,14 @@
           {
             "text": "Mentored engineers on frontend architecture, SOLID principles, and testing strategies.",
             "skills": ["Jest"]
+          },
+          {
+            "text": "Built backend APIs with Node.js and NestJS backed by PostgreSQL.",
+            "skills": ["Node.js", "NestJS", "PostgreSQL"]
+          },
+          {
+            "text": "Deployed and operated services on Heroku with CI/CD pipelines.",
+            "skills": ["Heroku", "CI/CD"]
           }
         ]
       },
@@ -132,24 +143,28 @@
         "present": false,
         "bullets": [
           {
-            "text": "Redesigned and maintained the company design system used across multiple applications.",
+            "text": "Redesigned and maintained the company design system across multiple applications.",
             "skills": []
           },
           {
-            "text": "Built reusable and accessible UI components using React, TypeScript, and Styled Components.",
-            "skills": ["React", "TypeScript", "Styled Components"]
+            "text": "Built reusable, accessible UI components in React, TypeScript, and Styled Components.",
+            "skills": ["React", "TypeScript", "Styled Components", "Jest"]
           },
           {
             "text": "Developed advanced frontend interactions such as image zoom, drag, and rotation.",
-            "skills": ["React"]
+            "skills": ["React", "CSS3"]
           },
           {
-            "text": "Improved onboarding work, increasing user registration conversion by 30%.",
+            "text": "Lifted user-registration conversion by 30% through onboarding improvements.",
             "skills": []
           },
           {
-            "text": "Used DynamoDB for the design system's data layer and persisted user preferences.",
-            "skills": ["DynamoDB"]
+            "text": "Built the design system's data layer on DynamoDB, persisting user preferences.",
+            "skills": ["DynamoDB", "AWS"]
+          },
+          {
+            "text": "Raised design-system reliability with automated testing and CI/CD pipelines.",
+            "skills": ["Jest", "Cypress", "CI/CD"]
           }
         ]
       },
@@ -162,27 +177,35 @@
         "present": false,
         "bullets": [
           {
-            "text": "Developed backend microservices for Loggi One using Kotlin and Django REST Framework.",
-            "skills": ["Kotlin", "Django REST Framework"]
+            "text": "Developed backend microservices for Loggi One in Kotlin and Django REST Framework.",
+            "skills": ["Kotlin", "Django REST Framework", "Python", "Django"]
           },
           {
             "text": "Built high-traffic logistics platforms serving over 2 million users.",
             "skills": ["React"]
           },
           {
-            "text": "Developed complex React applications supporting real-time logistics workflows.",
-            "skills": ["React"]
+            "text": "Developed complex React applications for real-time logistics workflows.",
+            "skills": ["React", "GraphQL"]
           },
           {
-            "text": "Collaborated with backend and data teams to implement event-driven features.",
-            "skills": ["Kafka"]
+            "text": "Implemented event-driven features with backend and data teams using Kafka, PostgreSQL, and RabbitMQ.",
+            "skills": ["Kafka", "PostgreSQL", "RabbitMQ"]
           },
           {
-            "text": "Led frontend testing strategy using Cypress and integration tests.",
+            "text": "Led the frontend testing strategy with Cypress and integration tests.",
             "skills": ["Cypress", "Jest"]
           },
           {
-            "text": "Acted twice as technical lead, mentoring engineers and improving delivery quality.",
+            "text": "Strengthened platform observability and backend test coverage with Datadog and Pytest.",
+            "skills": ["Datadog", "Pytest"]
+          },
+          {
+            "text": "Deployed and scaled services on AWS with Docker and Kubernetes.",
+            "skills": ["AWS", "Docker", "Kubernetes"]
+          },
+          {
+            "text": "Served twice as technical lead, mentoring engineers and improving delivery quality.",
             "skills": []
           }
         ]
@@ -201,7 +224,7 @@
           },
           {
             "text": "Developed React and React Native applications integrated with Python APIs.",
-            "skills": ["React", "React Native", "Python"]
+            "skills": ["React", "React Native", "Python", "Flask"]
           },
           {
             "text": "Improved scalability and observability across frontend and backend services.",
@@ -212,8 +235,16 @@
             "skills": []
           },
           {
-            "text": "Worked with MongoDB for content storage and querying in the education platforms.",
+            "text": "Implemented content storage and querying on MongoDB for the education platforms.",
             "skills": ["MongoDB"]
+          },
+          {
+            "text": "Improved content discovery and performance with Redis caching and Elasticsearch.",
+            "skills": ["Redis", "Elasticsearch"]
+          },
+          {
+            "text": "Increased frontend reliability with automated tests in Jest and Mocha.",
+            "skills": ["Jest", "Mocha"]
           }
         ]
       },
@@ -230,15 +261,11 @@
             "skills": ["JavaScript", "ExtJS"]
           },
           {
-            "text": "Worked on Signatus, a digital contract management platform.",
-            "skills": []
+            "text": "Built the Signatus digital contract-management platform, including its Java, Spring Boot, Hibernate, and MySQL backend.",
+            "skills": ["Java", "Spring Boot", "Hibernate", "MySQL"]
           },
           {
-            "text": "Built the Signatus backend with Java and Hibernate.",
-            "skills": ["Java", "Hibernate"]
-          },
-          {
-            "text": "Collaborated with backend teams integrating financial and regulatory systems.",
+            "text": "Integrated financial and regulatory systems with backend teams.",
             "skills": []
           }
         ]
@@ -249,6 +276,7 @@
         "category": "frontend",
         "items": [
           "Angular",
+          "CSS3",
           "ExtJS",
           "JavaScript",
           "React",
@@ -260,23 +288,56 @@
       },
       {
         "category": "backend",
-        "items": ["Play Framework", "Python", "Scala", "Hibernate"]
-      },
-      {
-        "category": "database-systems",
-        "items": ["PostgreSQL", "MongoDB", "Redis", "DynamoDB", "Elasticsearch"]
+        "items": [
+          "Django",
+          "Django REST Framework",
+          "Flask",
+          "Hibernate",
+          "Java",
+          "Kotlin",
+          "NestJS",
+          "Node.js",
+          "Play Framework",
+          "Python",
+          "Scala",
+          "Spring",
+          "Spring Boot"
+        ]
       },
       {
         "category": "distributed",
-        "items": ["Kafka"]
+        "items": ["GraphQL", "Kafka", "RabbitMQ"]
       },
       {
         "category": "cloud",
-        "items": ["CI/CD"]
+        "items": ["AWS", "CI/CD", "Docker", "Heroku", "Kubernetes"]
       },
       {
         "category": "testing",
-        "items": ["Cypress", "Datadog", "Grafana", "Jest"]
+        "items": [
+          "Cypress",
+          "Datadog",
+          "Grafana",
+          "Jest",
+          "Mocha",
+          "Pytest",
+          "Sentry"
+        ]
+      },
+      {
+        "category": "database-systems",
+        "items": [
+          "DynamoDB",
+          "Elasticsearch",
+          "MongoDB",
+          "MySQL",
+          "PostgreSQL",
+          "Redis"
+        ]
+      },
+      {
+        "category": "ai-tools",
+        "items": ["ChatGPT", "GitHub Copilot"]
       }
     ],
     "languages": [
@@ -298,7 +359,7 @@
     {
       "slug": "career-hub",
       "title": "career-hub",
-      "description": "npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content is served by the career-hub API, with committed per-locale snapshots as the offline fallback.",
+      "description": "npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and shared ESLint rules via the published `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content and GitHub-sourced projects are served by the separate career-hub-api backend, with committed per-locale snapshots as the offline fallback.",
       "repoUrl": "https://github.com/cassiossousa/career-hub",
       "demoUrl": "https://professional-portfolio-mu-gray.vercel.app",
       "stars": null,
@@ -312,13 +373,13 @@
         "WXT"
       ],
       "summary": [
-        "npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared packages, and custom ESLint rules from `@cassioss/eslint-plugin`.",
+        "npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared packages, and shared ESLint rules from `@cassioss/eslint-plugin`.",
         "Built a developer portfolio with React, TypeScript, and Vite.",
         "Implemented automatic resume generation from project metadata stored in repositories.",
         "Added a browser-printable resume that can be saved as PDF."
       ],
       "highlights": [
-        "Custom ESLint rules in a dedicated workspace",
+        "Custom ESLint rules published as @cassioss/eslint-plugin",
         "npm-workspaces monorepo with shared packages",
         "Automated resume generation",
         "Accessible, responsive UI",

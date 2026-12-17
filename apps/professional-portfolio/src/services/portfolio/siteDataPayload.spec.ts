@@ -89,6 +89,17 @@ describe('usePortfolioSiteData minimal payloads', () => {
     expect(current.projects).toEqual([]);
   });
 
+  it('treats a non-list locale entry as an empty project list', async () => {
+    mockFetch(
+      { documents: { en: siteDocumentFixture } },
+      { en: 'nope', 'pt-BR': [{ slug: 'ok', repoUrl: 'https://e.com' }] },
+    );
+    const { current } = await renderReadySiteData('en');
+
+    expect(current.source).toBe('api');
+    expect(current.projects).toEqual([]);
+  });
+
   it('serves the snapshot when documents is not a record', async () => {
     mockFetch({ documents: 'nope' }, { projects: 'nope' });
     const { current } = await renderReadySiteData('en');

@@ -20,7 +20,7 @@ function renderProjects() {
 }
 
 describe('Projects', () => {
-  it('lists only featured or resume-tagged projects with links and metadata', async () => {
+  it('lists every project from the feed with links and metadata', async () => {
     mockFetch();
     renderProjects();
 
@@ -30,31 +30,39 @@ describe('Projects', () => {
     expect(
       await screen.findByRole('link', { name: 'Fixture App' }),
     ).toHaveAttribute('href', '/projects/fixture-app');
-    expect(screen.queryByText('Fixture Lib')).not.toBeInTheDocument();
+    // The API feed is the curation point - no client-side re-filtering.
+    expect(screen.getByRole('link', { name: 'Fixture Lib' })).toHaveAttribute(
+      'href',
+      '/projects/fixture-lib',
+    );
 
     expect(screen.getByText('React')).toBeInTheDocument();
     expect(screen.getByText('TypeScript')).toBeInTheDocument();
     expect(screen.getByLabelText('42 stars')).toBeInTheDocument();
-    const githubLink = screen.getByRole('link', { name: 'GitHub' });
-    const demoLink = screen.getByRole('link', { name: 'Demo' });
+    const appCard = screen
+      .getByRole('link', { name: 'Fixture App' })
+      .closest('article');
+    expect(appCard).not.toBeNull();
+    const card = within(appCard as HTMLElement);
+    const githubLink = card.getByRole('link', { name: 'GitHub' });
+    const demoLink = card.getByRole('link', { name: 'Demo' });
     expect(githubLink).toHaveAttribute(
       'href',
       'https://github.com/fixture/fixture-app',
     );
     expect(demoLink).toHaveAttribute('href', 'https://fixture.example.com');
 
-    const card = screen.getByRole('article');
-    expect(
-      within(card).getByRole('link', { name: 'Fixture App' }),
-    ).toBeInTheDocument();
+    expect(card.getByRole('link', { name: 'Fixture App' })).toBeInTheDocument();
   });
 
   it('renders at most three summary bullets per project', async () => {
     mockFetch();
     renderProjects();
 
-    const card = await screen.findByRole('article');
-    const bullets = within(card).getByRole('list');
+    const appLink = await screen.findByRole('link', { name: 'Fixture App' });
+    const card = appLink.closest('article');
+    expect(card).not.toBeNull();
+    const bullets = within(card as HTMLElement).getByRole('list');
     expect(within(bullets).getAllByRole('listitem')).toHaveLength(3);
     expect(
       within(bullets).queryByText('Fixture summary bullet four'),

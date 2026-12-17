@@ -3,7 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { assertCleanUnicode } from './export-portfolio-snapshot.mjs';
+import {
+  assertCleanUnicode,
+  assertProjectsShape,
+  buildSnapshots,
+  projectsForLocale,
+} from './export-portfolio-snapshot.mjs';
 
 test('accepts clean Portuguese and English text', () => {
   assertCleanUnicode({
@@ -40,4 +45,50 @@ test('reports the JSON path of the offending value', () => {
     () => assertCleanUnicode({ basics: { fullName: 'JosÃ©' } }),
     /basics\.fullName/,
   );
+});
+
+test('assertProjectsShape accepts a locale -> list map', () => {
+  assertProjectsShape({ en: [{ slug: 'a' }], 'pt-BR': [] });
+  assertProjectsShape({});
+});
+
+test('assertProjectsShape rejects non-map values', () => {
+  for (const bad of [null, [], 'nope', 5]) {
+    assert.throws(() => assertProjectsShape(bad), /not a locale map/);
+  }
+});
+
+test('assertProjectsShape rejects a locale entry that is not a list', () => {
+  assert.throws(
+    () => assertProjectsShape({ en: 'nope' }),
+    /projects\["en"\] is not a list/,
+  );
+});
+
+test('projectsForLocale returns the locale list', () => {
+  const site = {
+    projects: { en: [{ slug: 'en' }], 'pt-BR': [{ slug: 'pt' }] },
+  };
+  assert.deepEqual(projectsForLocale(site, 'pt-BR'), [{ slug: 'pt' }]);
+});
+
+test('projectsForLocale falls back to en then to empty', () => {
+  const site = { projects: { en: [{ slug: 'en' }] } };
+  assert.deepEqual(projectsForLocale(site, 'pt-BR'), [{ slug: 'en' }]);
+  assert.deepEqual(projectsForLocale({}, 'en'), []);
+  assert.deepEqual(projectsForLocale({ projects: {} }, 'pt-BR'), []);
+});
+
+test('buildSnapshots embeds each locale projects list', () => {
+  const doc = { basics: { fullName: 'X' } };
+  const project = { slug: 'p' };
+  const snapshots = buildSnapshots(
+    { documents: { en: doc, 'pt-BR': doc }, projects: { en: [project] } },
+    ['en', 'pt-BR'],
+  );
+  assert.equal(snapshots.length, 2);
+  assert.deepEqual(snapshots[0].data.projects, [project]);
+  assert.deepEqual(snapshots[1].data.projects, [project]);
+  assert.equal(snapshots[0].data.document, doc);
+  assert.equal(snapshots[0].data.locale, 'en');
 });

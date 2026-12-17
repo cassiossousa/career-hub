@@ -58,13 +58,20 @@ function assertSiteShape(site) {
   assertDocumentsShape(site.documents);
 }
 
-function assertProjectsShape(payload) {
+export function assertProjectsShape(projects) {
   if (
-    !payload ||
-    typeof payload !== 'object' ||
-    !Array.isArray(payload.projects)
+    typeof projects !== 'object' ||
+    projects === null ||
+    Array.isArray(projects)
   ) {
-    throw new Error('/api/github/projects returned an unexpected shape');
+    throw new Error('/api/portfolio/site projects is not a locale map');
+  }
+  for (const [locale, list] of Object.entries(projects)) {
+    if (!Array.isArray(list)) {
+      throw new Error(
+        `/api/portfolio/site projects["${locale}"] is not a list`,
+      );
+    }
   }
 }
 
@@ -111,7 +118,14 @@ export function assertCleanUnicode(value, trail = '') {
   }
 }
 
-function buildSnapshots(site, github, locales) {
+// Each snapshot file carries its own locale's GitHub projects; locales
+// missing from the API map fall back to the base locale's list.
+export function projectsForLocale(site, locale) {
+  const projects = site.projects ?? {};
+  return projects[locale] ?? projects.en ?? [];
+}
+
+export function buildSnapshots(site, locales) {
   const generatedAt = new Date().toISOString();
   return locales.map((locale) => ({
     path: snapshotPath(locale),
@@ -119,7 +133,7 @@ function buildSnapshots(site, github, locales) {
       locale,
       generatedAt,
       document: site.documents[locale],
-      projects: github.projects,
+      projects: projectsForLocale(site, locale),
     },
   }));
 }
@@ -168,22 +182,23 @@ async function writeSnapshots(snapshots, projectCount) {
 }
 
 async function main() {
-  const [site, github] = await Promise.all([
-    fetchJson('/api/portfolio/site'),
-    fetchJson('/api/github/projects'),
-  ]);
+  const site = await fetchJson('/api/portfolio/site');
   assertSiteShape(site);
-  assertProjectsShape(github);
+  // `projects` is absent on API versions predating ADR 0047 - tolerate it
+  // so the snapshot still exports documents-only content.
+  if (site.projects !== undefined) assertProjectsShape(site.projects);
   assertCleanUnicode(site.documents, 'documents');
-  assertCleanUnicode(github.projects, 'projects');
+  if (site.projects !== undefined) {
+    assertCleanUnicode(site.projects, 'projects');
+  }
 
   const locales = Object.keys(site.documents).toSorted();
-  const snapshots = buildSnapshots(site, github, locales);
+  const snapshots = buildSnapshots(site, locales);
   if (CHECK) {
     await checkSnapshots(snapshots, locales);
     return;
   }
-  await writeSnapshots(snapshots, github.projects.length);
+  await writeSnapshots(snapshots, projectsForLocale(site, 'en').length);
 }
 
 if (

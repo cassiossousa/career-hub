@@ -29,7 +29,7 @@ highlights:
 
 # career-hub
 
-npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content is served by the career-hub API, with committed per-locale snapshots as the offline fallback.
+npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content and GitHub-sourced projects are served by the separate career-hub-api backend, with committed per-locale snapshots as the offline fallback.
 
 ## Project Summary
 
@@ -89,7 +89,7 @@ inlined into the bundle and must never be reachable without a Vercel login.
 Job-tracker build-time env vars (`VITE_API_URL`, `VITE_API_KEY`) are set in
 the Vercel dashboard, never committed; locally they live in gitignored
 `.env*.local` files (see `apps/job-tracker/.env.example`). The backend API
-lives in a separate repository.
+lives in the separate `career-hub-api` repository.
 
 ## Key Features
 
@@ -140,5 +140,5 @@ the snapshots, run `npm run check-export-snapshot` (needs the API
 reachable; `--check` verifies freshness).
 
 The Vite dev server proxies `/api` to `http://localhost:8000` by default;
-override with `API_PROXY_TARGET`. The backend API lives in a separate
-repository.
+override with `API_PROXY_TARGET`. The backend API lives in the separate
+`career-hub-api` repository.

@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-17T14:40:12.487Z",
+  "generatedAt": "2026-12-17T20:09:28.208Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -59,7 +59,7 @@
         "present": false,
         "bullets": [
           {
-            "text": "Atuei como referência técnica de frontend em um squad de 12 pessoas, definindo arquitetura em Angular.",
+            "text": "Atuei como referência técnica de frontend em squad de 12 pessoas para projetos em Angular e TypeScript.",
             "skills": ["Angular", "TypeScript"]
           },
           {
@@ -67,31 +67,15 @@
             "skills": ["Java", "Spring", "Spring Boot"]
           },
           {
-            "text": "Projetei e entreguei funcionalidades web em TypeScript utilizadas nas operações globais do Santander.",
-            "skills": ["TypeScript"]
+            "text": "Liderei a migração de uma plataforma de análise de incidentes para a plataforma global de observabilidade.",
+            "skills": []
           },
           {
-            "text": "Desenvolvi integrações de serviços orientadas a eventos com PostgreSQL e Kafka.",
-            "skills": ["PostgreSQL", "Kafka"]
-          },
-          {
-            "text": "Implantei microsserviços containerizados na AWS com Docker e Kubernetes.",
-            "skills": ["AWS", "Docker", "Kubernetes"]
-          },
-          {
-            "text": "Liderei a migração de uma plataforma de análise de incidentes para a plataforma global de observabilidade do banco: dashboards Grafana, alertas e telemetria em tempo real.",
-            "skills": ["Grafana"]
-          },
-          {
-            "text": "Melhorei a investigação de incidentes com diagnósticos de UI e visibilidade de telemetria.",
-            "skills": ["Grafana", "Sentry"]
-          },
-          {
-            "text": "Promovi testes automatizados, pipelines de CI e práticas de qualidade de código entre múltiplos times.",
+            "text": "Promovi testes automatizados, pipelines de CI/CD e práticas de qualidade de código na equipe.",
             "skills": ["CI/CD", "Jest", "Cypress"]
           },
           {
-            "text": "Usei o GitHub Copilot para acelerar implementação e code review.",
+            "text": "Usei o GitHub Copilot para acelerar implementação e revisão de código.",
             "skills": ["GitHub Copilot"]
           }
         ]
@@ -105,12 +89,12 @@
         "present": false,
         "bullets": [
           {
-            "text": "Fui responsável pelo módulo web de Empregabilidade do SaaS da empresa - frontends React escaláveis utilizados por milhares de usuários.",
-            "skills": ["React", "TypeScript"]
+            "text": "Fui responsável pelo módulo web de Empregabilidade do SaaS da empresaveis utilizad.",
+            "skills": []
           },
           {
-            "text": "Projetei a arquitetura frontend usando React, com estado modular e componentes testáveis.",
-            "skills": ["React", "TypeScript"]
+            "text": "Projetei a arquitetura de frontends escaláveis usando React, com estado modular e componentes testáveis.",
+            "skills": ["React"]
           },
           {
             "text": "Traduzi requisitos de negócio em sistemas manuteníveis junto a Produto e Design.",
@@ -122,15 +106,11 @@
           },
           {
             "text": "Mentorei engenheiros em arquitetura frontend, princípios SOLID e práticas de testes.",
-            "skills": ["Jest"]
+            "skills": []
           },
           {
-            "text": "Desenvolvi APIs de backend com Node.js e NestJS integradas a PostgreSQL.",
-            "skills": ["Node.js", "NestJS", "PostgreSQL"]
-          },
-          {
-            "text": "Implantei e operei serviços na Heroku com pipelines de CI/CD.",
-            "skills": ["Heroku", "CI/CD"]
+            "text": "Desenvolvi APIs de backend com Ruby on Rails e PostgreSQL.",
+            "skills": ["PostgreSQL"]
           }
         ]
       },
@@ -148,14 +128,14 @@
           },
           {
             "text": "Desenvolvi componentes de UI reutilizáveis e acessíveis em React, TypeScript e Styled Components.",
-            "skills": ["React", "TypeScript", "Styled Components", "Jest"]
+            "skills": ["React", "TypeScript", "Styled Components"]
           },
           {
             "text": "Implementei interações avançadas de frontend, como zoom, rotação e arraste de imagens.",
             "skills": ["React", "CSS3"]
           },
           {
-            "text": "Aumentei em 30% a conversão de cadastro ao melhorar o onboarding.",
+            "text": "Aumentei em 30% a conversão de cadastro ao melhorar a experiência de Onboarding.",
             "skills": []
           },
           {
@@ -245,6 +225,10 @@
           {
             "text": "Aumentei a confiabilidade do frontend com testes automatizados em Jest e Mocha.",
             "skills": ["Jest", "Mocha"]
+          },
+          {
+            "text": "Implantei e operei microsserviços na Heroku com pipelines de CI/CD.",
+            "skills": ["Heroku", "CI/CD"]
           }
         ]
       },
@@ -261,11 +245,11 @@
             "skills": ["JavaScript", "ExtJS"]
           },
           {
-            "text": "Construí o backend da plataforma Signatus de gestão de contratos digitais em Java, Spring Boot, Hibernate e MySQL.",
+            "text": "Construí o backend da plataforma de gestão de contratos digitais em Java, Spring Boot, Hibernate e MySQL.",
             "skills": ["Java", "Spring Boot", "Hibernate", "MySQL"]
           },
           {
-            "text": "Integrei sistemas financeiros e regulatórios em colaboração com times de backend.",
+            "text": "Integrei sistemas financeiros e regulatórios em colaboração com times de backend, com uso de C# e .NET.",
             "skills": []
           }
         ]
@@ -295,8 +279,6 @@
           "Hibernate",
           "Java",
           "Kotlin",
-          "NestJS",
-          "Node.js",
           "Play Framework",
           "Python",
           "Scala",
@@ -314,15 +296,11 @@
       },
       {
         "category": "testing",
-        "items": [
-          "Cypress",
-          "Datadog",
-          "Grafana",
-          "Jest",
-          "Mocha",
-          "Pytest",
-          "Sentry"
-        ]
+        "items": ["Cypress", "Jest", "Mocha", "Pytest"]
+      },
+      {
+        "category": "ai-tools",
+        "items": ["GitHub Copilot"]
       },
       {
         "category": "database-systems",
@@ -336,8 +314,12 @@
         ]
       },
       {
-        "category": "ai-tools",
-        "items": ["ChatGPT", "GitHub Copilot"]
+        "category": "tooling",
+        "items": ["ESLint"]
+      },
+      {
+        "category": "observability",
+        "items": ["Datadog"]
       }
     ],
     "languages": [
@@ -356,6 +338,20 @@
     ]
   },
   "projects": [
+    {
+      "slug": "business-cards",
+      "title": "business-cards",
+      "description": "Crie e imprima cartões de visita. A entrega atual é uma base full-stack",
+      "repoUrl": "https://github.com/cassiossousa/business-cards",
+      "demoUrl": null,
+      "stars": null,
+      "technologies": ["JavaScript"],
+      "summary": [],
+      "highlights": [],
+      "topics": ["featured", "resume"],
+      "category": null,
+      "featured": true
+    },
     {
       "slug": "career-hub",
       "title": "career-hub",
@@ -390,24 +386,29 @@
       "featured": true
     },
     {
-      "slug": "django-crud-etl",
-      "title": "django-crud-etl",
-      "description": "Aplicação Django de prova de conceito implementando operações CRUD e fluxos de trabalho ETL.",
-      "repoUrl": "https://github.com/cassiossousa/django-crud-etl",
+      "slug": "career-hub-api",
+      "title": "career-hub-api",
+      "description": "API privada de acompanhamento de candidaturas. FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL, implantada como container único (Render) ou via Docker Compose localmente.",
+      "repoUrl": "https://github.com/cassiossousa/career-hub-api",
       "demoUrl": null,
       "stars": null,
-      "technologies": ["Python", "Django"],
-      "summary": [
-        "Prova de conceito em Django implementando operações CRUD e fluxos de ETL",
-        "Demonstra arquitetura backend para ingestão e processamento de dados",
-        "Inclui relatório automatizado de cobertura de testes"
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "SQLAlchemy",
+        "PostgreSQL",
+        "Alembic",
+        "Docker",
+        "pytest"
       ],
+      "summary": [],
       "highlights": [
-        "Endpoints de API CRUD",
-        "Estrutura de pipeline ETL",
-        "Relatório de cobertura de testes"
+        "Arquitetura em camadas com enforcement via import-linter e gates de AST",
+        "Migrations Alembic com runner de advisory lock e checagens de readiness",
+        "Gate de cobertura de branch de 90% com suítes unit, contract e integration",
+        "Feed público de projetos do GitHub que alimenta o site do portfólio"
       ],
-      "topics": ["featured"],
+      "topics": ["featured", "resume"],
       "category": "backend",
       "featured": true
     },
@@ -418,7 +419,7 @@
       "repoUrl": "https://github.com/cassiossousa/eslint",
       "demoUrl": null,
       "stars": 1,
-      "technologies": ["ESLint", "TypeScript", "Jest"],
+      "technologies": ["ESLint", "npm", "TypeScript", "Jest"],
       "summary": [
         "Regras de ESLint opinativas para flat config, destiladas de gates usados para orientar codificação agêntica.",
         "Entrega uma config recomendada autocontida cobrindo complexidade, dispatch, supressão, nomenclatura e higiene de variáveis de ambiente.",
@@ -430,36 +431,8 @@
         "Regras de variáveis de ambiente compartilham detecção de leitura AST com warnings de chave dinâmica",
         "11 regras publicadas no npm cobrindo limites de complexidade, nomenclatura de identificadores, higiene de env vars e guardrails de qualidade de specs"
       ],
-      "topics": ["featured", "open-source", "resume"],
+      "topics": ["featured", "npm-package", "open-source", "resume"],
       "category": "tooling",
-      "featured": true
-    },
-    {
-      "slug": "react-booking-system",
-      "title": "react-booking-system",
-      "description": "Um sistema moderno de gestão de reservas construído com React, TypeScript e Redux Toolkit.",
-      "repoUrl": "https://github.com/cassiossousa/react-booking-system",
-      "demoUrl": "https://cassiossousa.github.io/react-booking-system/",
-      "stars": null,
-      "technologies": [
-        "React",
-        "TypeScript",
-        "Redux Toolkit",
-        "Cypress",
-        "Jest"
-      ],
-      "summary": [
-        "Sistema de gestão de reservas construído com React e Redux Toolkit",
-        "Implementa fluxos completos de CRUD para gerenciar reservas",
-        "Inclui testes end-to-end com Cypress e cobertura de testes unitários"
-      ],
-      "highlights": [
-        "Arquitetura de estado com Redux",
-        "Testes end-to-end",
-        "Interface responsiva"
-      ],
-      "topics": ["featured"],
-      "category": "frontend",
       "featured": true
     },
     {
@@ -477,12 +450,12 @@
         "Jest"
       ],
       "summary": [
-        "Aplicação web avançada de Sudoku com algoritmos duplos de resolução",
+        "Aplicação web avançada de Sudoku com dois algoritmos de resolução",
         "Implementa solvers single-guess e backtracking com rastreamento de passos",
         "Arquitetura type-safe com cobertura abrangente de testes"
       ],
       "highlights": [
-        "Algoritmos duplos de resolução (single-guess e backtracking)",
+        "Dois algoritmos de resolução (single-guess e backtracking)",
         "Implementação completa em TypeScript com interfaces",
         "Suíte abrangente de testes Jest",
         "Rastreamento e visualização de passos do solver",

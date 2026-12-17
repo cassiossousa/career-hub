@@ -22,5 +22,11 @@ describe('useResumePreviewLabels', () => {
       single: 'Coluna única',
       columns: 'Duas colunas',
     });
+    expect(result.current.labels.zoomLabels).toEqual({
+      group: 'Zoom',
+      zoomIn: 'Ampliar',
+      zoomOut: 'Reduzir',
+      fit: 'Ajustar',
+    });
   });
 });

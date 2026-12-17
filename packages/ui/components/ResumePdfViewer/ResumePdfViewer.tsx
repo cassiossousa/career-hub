@@ -1,6 +1,5 @@
 import { Button, Stack, Typography } from '@mui/material';
 import { Fragment, type ReactNode, useMemo, useState } from 'react';
-import { PdfViewer, type PdfViewerProps } from '../PdfViewer';
 import { PagedResume } from './PagedResume';
 import { buildResumePdfBlocks } from './ResumePdfBlocks';
 import {
@@ -8,10 +7,13 @@ import {
   type ResumePdfDocument,
   type ResumePdfViewerLabels,
   type ResumePdfViewerMode,
+  type ResumePdfZoomLabels,
   type ResumeProjectLayout,
   type ResumeProjectLayoutLabels,
   type ResumeViewerChromeProps,
 } from './types';
+import type { ViewerChromeProps } from './ViewerChrome';
+import { ViewerChrome } from './ViewerChrome';
 
 function ProjectLayoutControls({
   labels,
@@ -88,7 +90,7 @@ export interface ResumePdfViewerProps extends ResumeViewerChromeProps {
    */
   mode?: ResumePdfViewerMode | undefined;
   /** Extra styles merged into the one-page paper chrome (ignored when paged). */
-  pageSx?: PdfViewerProps['pageSx'];
+  pageSx?: ViewerChromeProps['pageSx'];
 }
 
 function ContinuousResume({
@@ -98,24 +100,31 @@ function ContinuousResume({
   controls,
   printLabel,
   pageSx,
+  zoomLabels,
 }: {
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
   projectLayout: ResumeProjectLayout;
   controls: ReactNode;
   printLabel?: string | undefined;
-  pageSx?: PdfViewerProps['pageSx'];
+  pageSx?: ViewerChromeProps['pageSx'];
+  zoomLabels?: ResumePdfZoomLabels | undefined;
 }) {
   const blocks = useMemo(
     () => buildResumePdfBlocks(document, labels, { projectLayout }),
     [document, labels, projectLayout],
   );
   return (
-    <PdfViewer printLabel={printLabel} pageSx={pageSx} controls={controls}>
+    <ViewerChrome
+      printLabel={printLabel}
+      pageSx={pageSx}
+      controls={controls}
+      zoomLabels={zoomLabels}
+    >
       {blocks.blocks.map((block) => (
         <Fragment key={block.key}>{block.node}</Fragment>
       ))}
-    </PdfViewer>
+    </ViewerChrome>
   );
 }
 
@@ -125,17 +134,20 @@ function PagedResumeViewer({
   projectLayout,
   controls,
   printLabel,
+  zoomLabels,
 }: {
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
   projectLayout: ResumeProjectLayout;
   controls: ReactNode;
   printLabel?: string | undefined;
+  zoomLabels?: ResumePdfZoomLabels | undefined;
 }) {
   return (
-    <PdfViewer
+    <ViewerChrome
       printLabel={printLabel}
       controls={controls}
+      zoomLabels={zoomLabels}
       pagedContent={
         <PagedResume
           document={document}
@@ -162,12 +174,20 @@ export function ResumePdfViewer({
   mode = 'one-page',
   defaultProjectLayout,
   projectLayoutLabels,
+  zoomLabels,
 }: ResumePdfViewerProps) {
   const { layout: projectLayout, controls } = useProjectLayout(
     defaultProjectLayout,
     projectLayoutLabels,
   );
-  const shared = { document, labels, projectLayout, controls, printLabel };
+  const shared = {
+    document,
+    labels,
+    projectLayout,
+    controls,
+    printLabel,
+    zoomLabels,
+  };
   return mode === 'multi-page' ? (
     <PagedResumeViewer {...shared} />
   ) : (

@@ -3,7 +3,10 @@ import { render } from '@testing-library/react';
 import { act } from 'react';
 import { PagedResume } from './PagedResume';
 import type { ResumePdfDocument } from './types';
-import { RESUME_PDF_SPEC_LABELS } from './ViewerSpecFixture';
+import {
+  expectFlexColumnWithGap,
+  RESUME_PDF_SPEC_LABELS,
+} from './ViewerSpecFixture';
 
 function experienceEntry(company: string) {
   return {
@@ -17,8 +20,6 @@ function experienceEntry(company: string) {
 const PAGED_NAME = 'Paged Person';
 const NEW_NAME = 'New Person';
 const PAGE_SELECTOR = '.resume-print-page';
-const PAGES_BOX_SELECTOR = '[data-pdf-pages]';
-const SCALE_ATTR = 'data-pdf-scale';
 
 const DOCUMENT: ResumePdfDocument = {
   schemaVersion: 1,
@@ -37,6 +38,14 @@ function renderPaged(document: ResumePdfDocument = DOCUMENT) {
   return render(
     <PagedResume document={document} labels={RESUME_PDF_SPEC_LABELS} />,
   );
+}
+
+function stubOffsetHeight(impl: (el: HTMLElement) => number) {
+  jest
+    .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+    .mockImplementation(function (this: HTMLElement) {
+      return impl(this);
+    });
 }
 
 describe('PagedResume rendering', () => {
@@ -92,35 +101,24 @@ describe('PagedResume rendering', () => {
     expect(style.paddingTop).toBe('14mm');
   });
 
-  it('scales pages down to fit a container narrower than A4', () => {
-    // jsdom reports 0 widths; stub a narrow container so the scaler must
-    // zoom the fixed-width pages instead of letting them reflow.
-    jest
-      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
-      .mockReturnValue(397);
+  it('marks only the last page and stacks pages in a gapped column', () => {
+    stubOffsetHeight((el) => {
+      if (el.hasAttribute('data-pdf-probe')) return 300;
+      if (el.tagName === 'SECTION') return 240;
+      if (el.hasAttribute('data-pdf-block')) return 200;
+      return 50;
+    });
 
     renderPaged();
 
-    const scaled = document.querySelector(PAGES_BOX_SELECTOR);
-    expect(scaled).not.toBeNull();
-    const scale = Number(scaled?.getAttribute(SCALE_ATTR) ?? '1');
-    // 397px container vs ~793.7px A4 width -> roughly half scale.
-    expect(scale).toBeGreaterThan(0.4);
-    expect(scale).toBeLessThan(0.55);
-    // Pages keep their true A4 width - scaling is visual, not reflow.
-    const page = document.querySelector(PAGE_SELECTOR) as HTMLElement;
-    expect(getComputedStyle(page).width).toBe('210mm');
-  });
+    const pages = [...document.querySelectorAll(PAGE_SELECTOR)];
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages.at(-1)?.hasAttribute('data-last-page')).toBe(true);
+    for (const page of pages.slice(0, -1)) {
+      expect(page.hasAttribute('data-last-page')).toBe(false);
+    }
 
-  it('does not scale pages when the container fits A4', () => {
-    jest
-      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
-      .mockReturnValue(1200);
-
-    renderPaged();
-
-    const scaled = document.querySelector(PAGES_BOX_SELECTOR);
-    expect(scaled?.getAttribute(SCALE_ATTR)).toBe('1');
+    expectFlexColumnWithGap(pages[0]?.parentElement ?? null);
   });
 
   it('re-packs pages when the viewport resizes', () => {
@@ -136,12 +134,12 @@ describe('PagedResume rendering', () => {
     renderPaged();
 
     expect(addListener).toHaveBeenCalledWith('resize', expect.any(Function));
-    // Both the fit scaler and the re-packer register a resize listener;
-    // a missing registration means pages stop re-laying-out on resize.
+    // The re-packer registers a resize listener; a missing registration
+    // means pages stop re-laying-out on resize.
     const resizeRegistrations = addListener.mock.calls.filter(
       ([type]) => type === 'resize',
     );
-    expect(resizeRegistrations.length).toBeGreaterThanOrEqual(2);
+    expect(resizeRegistrations.length).toBeGreaterThanOrEqual(1);
     const pagesBefore = document.querySelectorAll(PAGE_SELECTOR).length;
 
     probeHeight = 150;
@@ -163,73 +161,7 @@ describe('PagedResume rendering', () => {
     const resizeRemovals = removeListener.mock.calls.filter(
       ([type]) => type === 'resize',
     );
-    expect(resizeRemovals.length).toBeGreaterThanOrEqual(2);
-  });
-});
-
-describe('PagedResume scaling', () => {
-  afterEach(() => {
-    jest.restoreAllMocks();
-    Reflect.deleteProperty(globalThis, 'ResizeObserver');
-  });
-
-  it('keeps scale at 1 when the container reports zero width', () => {
-    // jsdom reports 0 for clientWidth - the scaler must treat that as
-    // "not laid out yet" and stay unscaled instead of zooming to 0.
-    renderPaged();
-
-    const scaled = document.querySelector(PAGES_BOX_SELECTOR);
-    expect(scaled?.getAttribute(SCALE_ATTR)).toBe('1');
-  });
-
-  it('lays pages out in a fixed-width flex column', () => {
-    renderPaged();
-
-    const pages = document.querySelector(PAGES_BOX_SELECTOR) as HTMLElement;
-    const style = getComputedStyle(pages);
-    expect(style.width).toBe('210mm');
-    expect(style.display).toBe('flex');
-    expect(style.flexDirection).toBe('column');
-  });
-
-  it('tracks container resizes through ResizeObserver when available', () => {
-    const observe = jest.fn();
-    const disconnect = jest.fn();
-    let notify: (() => void) | undefined;
-    class MockResizeObserver {
-      observe = observe;
-      unobserve = jest.fn();
-      disconnect = disconnect;
-      constructor(callback: () => void) {
-        notify = callback;
-      }
-    }
-    Object.defineProperty(globalThis, 'ResizeObserver', {
-      configurable: true,
-      writable: true,
-      value: MockResizeObserver,
-    });
-    let width = 397;
-    jest
-      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
-      .mockImplementation(() => width);
-
-    const { unmount } = renderPaged();
-
-    expect(observe).toHaveBeenCalledTimes(1);
-    const scaled = document.querySelector(PAGES_BOX_SELECTOR);
-    const scaleBefore = scaled?.getAttribute(SCALE_ATTR);
-
-    width = 1200;
-    act(() => {
-      notify?.();
-    });
-
-    expect(scaled?.getAttribute(SCALE_ATTR)).not.toBe(scaleBefore);
-    expect(scaled?.getAttribute(SCALE_ATTR)).toBe('1');
-
-    unmount();
-    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(resizeRemovals.length).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -252,17 +184,15 @@ describe('PagedResume columns layout', () => {
     // 40px section head, 200px of grid content in 100px rows. Per-entry
     // measurement would charge 100px per project (plus gaps) and spill
     // rows onto extra pages; row packing keeps pairs atomic.
-    jest
-      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
-      .mockImplementation(function (this: HTMLElement) {
-        if (this.hasAttribute('data-pdf-probe')) return 300;
-        if (this.tagName === 'SECTION') return 240;
-        const className = this.className;
-        if (className.includes('MuiGrid-container')) return 200;
-        if (className.includes('MuiGrid')) return 100;
-        if (this.hasAttribute('data-pdf-block')) return 50;
-        return 10;
-      });
+    stubOffsetHeight((el) => {
+      if (el.hasAttribute('data-pdf-probe')) return 300;
+      if (el.tagName === 'SECTION') return 240;
+      const className = el.className;
+      if (className.includes('MuiGrid-container')) return 200;
+      if (className.includes('MuiGrid')) return 100;
+      if (el.hasAttribute('data-pdf-block')) return 50;
+      return 10;
+    });
 
     render(
       <PagedResume

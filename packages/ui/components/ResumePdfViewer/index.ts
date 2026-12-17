@@ -4,6 +4,7 @@ export type {
   ResumePdfDocument,
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
+  ResumePdfZoomLabels,
   ResumeProjectLayout,
   ResumeProjectLayoutLabels,
 } from './types';

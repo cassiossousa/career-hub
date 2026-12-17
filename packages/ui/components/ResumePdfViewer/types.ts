@@ -37,6 +37,15 @@ export interface ResumeProjectLayoutLabels {
   columns: string;
 }
 
+export interface ResumePdfZoomLabels {
+  /** Accessible name for the zoom controls group. */
+  group: string;
+  zoomIn: string;
+  zoomOut: string;
+  /** Label for the control that returns to auto-fit. */
+  fit: string;
+}
+
 /** Chrome props shared by the continuous and paged resume viewers. */
 export interface ResumeViewerChromeProps {
   /** When set, renders a print/PDF button above the page. */
@@ -45,6 +54,8 @@ export interface ResumeViewerChromeProps {
   defaultProjectLayout?: ResumeProjectLayout | undefined;
   /** When set, renders the single/columns projects layout switcher. */
   projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
+  /** When set, renders PDF-reader zoom controls (fit/in/out + %). */
+  zoomLabels?: ResumePdfZoomLabels | undefined;
 }
 
 export interface ResumePdfViewerLabels {

@@ -1,5 +1,6 @@
 import type {
   ResumePdfViewerLabels,
+  ResumePdfZoomLabels,
   ResumeProjectLayoutLabels,
 } from '@career-hub/ui/components';
 import { ResumePdfViewer } from '@career-hub/ui/components';
@@ -228,11 +229,13 @@ export function PortfolioPreviewPanel({
   previewDocument,
   previewLabels,
   projectLayoutLabels,
+  zoomLabels,
   printLabel,
 }: {
   previewDocument: ReturnType<typeof toPortfolioPdfDocument>;
   previewLabels: ResumePdfViewerLabels;
   projectLayoutLabels: ResumeProjectLayoutLabels;
+  zoomLabels: ResumePdfZoomLabels;
   printLabel: string;
 }) {
   return (
@@ -241,6 +244,7 @@ export function PortfolioPreviewPanel({
       document={previewDocument}
       labels={previewLabels}
       projectLayoutLabels={projectLayoutLabels}
+      zoomLabels={zoomLabels}
       printLabel={printLabel}
     />
   );

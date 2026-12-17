@@ -18,13 +18,12 @@ export type { LanguageOption, LanguageSwitcherProps } from './LanguageSwitcher';
 export { createLanguageOptions, LanguageSwitcher } from './LanguageSwitcher';
 export type { OptionGroupProps } from './OptionGroup';
 export { OptionGroup } from './OptionGroup';
-export type { PdfViewerProps } from './PdfViewer';
-export { PdfViewer } from './PdfViewer';
 export type {
   ResumePdfDocument,
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
   ResumePdfViewerProps,
+  ResumePdfZoomLabels,
   ResumeProjectLayout,
   ResumeProjectLayoutLabels,
 } from './ResumePdfViewer';

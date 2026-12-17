@@ -1,5 +1,6 @@
 import type {
   ResumePdfViewerLabels,
+  ResumePdfZoomLabels,
   ResumeProjectLayoutLabels,
 } from '@career-hub/ui/components';
 import { useMemo } from 'react';
@@ -12,6 +13,7 @@ interface ResumePreviewLabels {
   copy: ResumePreviewCopy;
   labels: ResumePdfViewerLabels;
   projectLayoutLabels: ResumeProjectLayoutLabels;
+  zoomLabels: ResumePdfZoomLabels;
 }
 
 /** Localized copy + viewer labels shared by every resume PDF preview. */
@@ -38,6 +40,7 @@ function buildResumePreviewLabels(
       demo: messages.resumes.preview.demo,
     },
     projectLayoutLabels: messages.resumes.preview.projectLayout,
+    zoomLabels: messages.resumes.preview.zoom,
   };
 }
 

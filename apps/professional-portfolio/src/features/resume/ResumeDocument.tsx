@@ -37,6 +37,7 @@ export function ResumeDocument({
       labels={labels}
       printLabel={printLabel}
       projectLayoutLabels={t.resume.projectLayout}
+      zoomLabels={t.resume.zoom}
     />
   );
 }

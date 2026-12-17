@@ -3,7 +3,7 @@ import { makeApplication } from '../../test/fixtures';
 import {
   exportApplicationsCsv,
   exportApplicationsJson,
-} from './exportApplications';
+} from './ApplicationListBulk';
 
 const makeApp = makeApplication;
 

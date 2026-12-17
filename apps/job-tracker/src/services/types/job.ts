@@ -53,6 +53,12 @@ export const JOB_FILTER_RESULTS = [
 
 export type JobFilterResult = Schemas['JobFilterResult'];
 
+export function isFilteredResult(
+  result: JobFilterResult,
+): result is Exclude<JobFilterResult, 'unevaluated' | 'passed'> {
+  return result !== 'unevaluated' && result !== 'passed';
+}
+
 export const REQUIREMENT_CLASSIFICATIONS = [
   'proven',
   'equivalent',

@@ -44,7 +44,7 @@ function field(label: string): HTMLElement {
 
 type User = ReturnType<typeof userEvent.setup>;
 
-async function setupOfferForm() {
+function setupOfferForm() {
   const user = userEvent.setup();
   const bodies = captureOfferPosts();
   renderWithProviders(<OfferFormHarness />);
@@ -61,7 +61,7 @@ async function submitAndReadBody(user: User, bodies: unknown[]) {
 
 describe('OfferForm', () => {
   it('posts a fully populated offer payload', async () => {
-    const { user, bodies } = await setupOfferForm();
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'brl');
     fireEvent.change(field('Salary min'), { target: { value: '1000' } });
@@ -86,7 +86,7 @@ describe('OfferForm', () => {
   }, 30000);
 
   it('omits empty compensation and timing fields', async () => {
-    const { user, bodies } = await setupOfferForm();
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'USD');
     await user.type(field('Equity'), '   ');
@@ -98,7 +98,7 @@ describe('OfferForm', () => {
   }, 30000);
 
   it('drops non-finite salary input instead of posting Infinity', async () => {
-    const { user, bodies } = await setupOfferForm();
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'EUR');
     fireEvent.change(field('Salary min'), { target: { value: '1e999' } });
@@ -110,7 +110,7 @@ describe('OfferForm', () => {
   }, 30000);
 
   it('posts the selected offer status', async () => {
-    const { user, bodies } = await setupOfferForm();
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'USD');
     await user.click(screen.getByRole('combobox'));
@@ -123,7 +123,7 @@ describe('OfferForm', () => {
   }, 30000);
 
   it('rejects an invalid currency without calling the API', async () => {
-    const { user, bodies } = await setupOfferForm();
+    const { user, bodies } = setupOfferForm();
 
     await user.type(field('Currency'), 'USDT');
     await user.click(screen.getByRole('button', { name: 'Add offer' }));

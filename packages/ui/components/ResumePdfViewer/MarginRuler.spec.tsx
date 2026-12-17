@@ -18,10 +18,11 @@ const LABELS: ResumePdfMarginLabels = {
 
 const WIDTH_MM = A4_WIDTH_MM;
 
-type MarginChangeMock = jest.Mock<void, [PageMarginSide, number]>;
+type MarginChange = (side: PageMarginSide, valueMm: number) => void;
+type MarginChangeMock = jest.MockedFunction<MarginChange>;
 
 function marginChangeMock(): MarginChangeMock {
-  return jest.fn<void, [PageMarginSide, number]>();
+  return jest.fn<ReturnType<MarginChange>, Parameters<MarginChange>>();
 }
 
 function renderRuler(

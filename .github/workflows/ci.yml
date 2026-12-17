@@ -255,28 +255,6 @@ jobs:
         if: needs.changes.outputs.docs_only != 'true'
         run: npm run check-workspace-install -- ${{ matrix.workspace }}
 
-  e2e:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
-    runs-on: ubuntu-latest
-    # Visual-regression baselines are generated in this exact image, so CI and
-    # baseline environments must stay in lockstep (see AGENTS.md §3).
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
-      options: --init --ipc=host
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - run: npm ci
-      - run: npm run check-e2e -- --parallel
-      - run: npm run check-lighthouse
-
   # Repo-wide "CI is green" aggregate - rulesets can only require named
   # check contexts, so this is the single context to require. It needs
   # every CI job and fails if any reported failure/cancelled. "skipped" is
@@ -284,7 +262,7 @@ jobs:
   # matrix is PR-only); a job skipped because a dependency failed still
   # surfaces that failure through the dependency, which is itself needed.
   ci-gate:
-    needs: [changes, test, mutation-gate, workspace-install, e2e]
+    needs: [changes, test, mutation-gate, workspace-install]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:

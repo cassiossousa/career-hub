@@ -1,4 +1,10 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
+import {
+  applyFreshRows,
+  beginSubmit,
+  runSaveFlow,
+  savedIfUnchanged,
+} from '../../app/saveFlow';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
 import { DEFER_INVALIDATION } from '../../services/api/apiFetch';
@@ -27,12 +33,6 @@ import {
   useRowsDocumentForm,
 } from './documentForm';
 import { SkillsTable } from './SkillsTable';
-import {
-  applyFreshRows,
-  beginSubmit,
-  runSkillSave,
-  savedIfUnchanged,
-} from './saveFlow';
 
 interface SkillsFormProps {
   skills: Skill[];
@@ -108,7 +108,7 @@ function useSkillsSubmit({
     }
     const changes = diffSkillRows(items, form.doc.rows);
     if (savedIfUnchanged(changes, form.setFeedback, savedText)) return;
-    void runSkillSave(
+    void runSaveFlow(
       { setIsSaving: form.setIsSaving, setFeedback: form.setFeedback },
       () => invalidateSkillsQuery(queryClient),
       () =>

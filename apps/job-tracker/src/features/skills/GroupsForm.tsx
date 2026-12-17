@@ -1,4 +1,10 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
+import {
+  applyFreshRows,
+  beginSubmit,
+  runSaveFlow,
+  savedIfUnchanged,
+} from '../../app/saveFlow';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
 import { useTranslation } from '../../i18n/Provider';
 import { DEFER_INVALIDATION } from '../../services/api/apiFetch';
@@ -30,12 +36,6 @@ import {
   useRowsDocumentForm,
 } from './documentForm';
 import { GroupsTable } from './GroupsTable';
-import {
-  applyFreshRows,
-  beginSubmit,
-  runSkillSave,
-  savedIfUnchanged,
-} from './saveFlow';
 
 interface GroupsFormProps {
   groups: SkillGroupDefinition[];
@@ -131,7 +131,7 @@ function runGroupSave(args: GroupSaveArgs): void {
       args.renameGroup({ group: rename.group, patch: rename.patch }),
     create: (value) => args.createGroup(value),
   };
-  void runSkillSave(
+  void runSaveFlow(
     {
       setIsSaving: args.form.setIsSaving,
       setFeedback: args.form.setFeedback,

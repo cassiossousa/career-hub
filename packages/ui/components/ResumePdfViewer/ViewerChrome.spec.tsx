@@ -17,6 +17,34 @@ const PAGE_SELECTOR = '.resume-print-page';
 const PAGES_SELECTOR = '[data-pdf-pages]';
 const SCALE_ATTR = 'data-pdf-scale';
 
+// Emotion inserts rules via CSSOM, so read back every rule that targets
+// the element's generated class (same approach as the print spec).
+function cssRulesFor(element: Element): string {
+  const cls = [...element.classList].find((name) => name.startsWith('css-'));
+  if (!cls) return '';
+  return [...document.querySelectorAll('style')]
+    .map((style) => {
+      if (!style.sheet) return '';
+      try {
+        return [...style.sheet.cssRules].map((rule) => rule.cssText).join('\n');
+      } catch {
+        return '';
+      }
+    })
+    .join('\n')
+    .split('\n')
+    .filter((line) => line.includes(`.${cls}`))
+    .join('\n');
+}
+
+function printCssFor(element: Element): string {
+  return cssRulesFor(element)
+    .split('@media print')
+    .slice(1)
+    .map((block) => block.split('@media')[0] ?? '')
+    .join('\n');
+}
+
 const ZOOM_LABELS: ResumePdfZoomLabels = {
   group: 'Zoom',
   zoomIn: 'Zoom in',
@@ -178,6 +206,36 @@ describe('ViewerChrome', () => {
     const style = getComputedStyle(scrollBox);
     expect(style.overflow).toBe('auto');
     expect(style.maxWidth).toBe('100%');
+  });
+});
+
+describe('ViewerChrome page surface', () => {
+  it('keeps responsive vertical padding on the single page', () => {
+    const page = renderBodyViewer();
+
+    // Responsive values land inside @media blocks jsdom won't compute.
+    const css = cssRulesFor(page as Element);
+    expect(css).toMatch(/padding:\s*20px/);
+    expect(css).toMatch(/padding:\s*32px/);
+  });
+
+  it('centers the fixed-width paged surface', () => {
+    renderPagedViewer();
+
+    const surface = document.querySelector(PAGES_SELECTOR) as HTMLElement;
+    const style = getComputedStyle(surface);
+    expect(style.marginLeft).toBe('auto');
+    expect(style.marginRight).toBe('auto');
+  });
+
+  it('drops screen spacing and zoom when printing paged content', () => {
+    renderPagedViewer();
+
+    const pagedWrap = screen.getByTestId('paged').parentElement as HTMLElement;
+    const surface = document.querySelector(PAGES_SELECTOR) as HTMLElement;
+
+    expect(printCssFor(pagedWrap)).toMatch(/gap:\s*0/);
+    expect(printCssFor(surface)).toMatch(/zoom:\s*1/);
   });
 });
 
@@ -378,6 +436,10 @@ describe('ViewerChrome margins', () => {
     const page = document.querySelector(PAGE_SELECTOR) as HTMLElement;
     expect(getComputedStyle(page).paddingLeft).toBe('30mm');
     expect(getComputedStyle(page).paddingRight).toBe('10mm');
+
+    const css = cssRulesFor(page);
+    expect(css).toMatch(/padding-top:\s*20px/);
+    expect(css).toMatch(/padding-bottom:\s*20px/);
   });
 
   it('enables reset after a keyboard adjustment and restores defaults', () => {

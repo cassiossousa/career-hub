@@ -224,7 +224,9 @@ export function toPortfolioPdfDocument(
       basics: content.basics,
       experience: content.experience,
       skillGroups: content.skillGroups,
-      projects: content.projects,
+      // Portfolio projects are no longer editable; stored entries stay in the
+      // document contract but must not resurface in the preview.
+      projects: [],
       languages: (content.languages ?? []).map((entry) =>
         toPortfolioLanguage(entry, locale),
       ),

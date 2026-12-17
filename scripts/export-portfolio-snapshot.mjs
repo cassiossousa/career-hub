@@ -58,7 +58,7 @@ function assertSiteShape(site) {
   assertDocumentsShape(site.documents);
 }
 
-function assertProjectsShape(projects) {
+export function assertProjectsShape(projects) {
   if (
     typeof projects !== 'object' ||
     projects === null ||
@@ -120,12 +120,12 @@ export function assertCleanUnicode(value, trail = '') {
 
 // Each snapshot file carries its own locale's GitHub projects; locales
 // missing from the API map fall back to the base locale's list.
-function projectsForLocale(site, locale) {
+export function projectsForLocale(site, locale) {
   const projects = site.projects ?? {};
   return projects[locale] ?? projects.en ?? [];
 }
 
-function buildSnapshots(site, locales) {
+export function buildSnapshots(site, locales) {
   const generatedAt = new Date().toISOString();
   return locales.map((locale) => ({
     path: snapshotPath(locale),

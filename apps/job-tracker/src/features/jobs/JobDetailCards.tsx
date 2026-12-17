@@ -3,9 +3,8 @@ import { Stack, Typography } from '@mui/material';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { JobAgeBadge } from '../../components/JobAgeBadge/JobAgeBadge';
 import { useTranslation } from '../../i18n/Provider';
-import { isFilteredResult } from '../../services/filterResult';
 import { formatJobSalary, isJobStale } from '../../services/jobMeta';
-import type { Job } from '../../services/types/job';
+import { isFilteredResult, type Job } from '../../services/types/job';
 
 function JobChips({ job }: { job: Job }) {
   const { messages } = useTranslation();

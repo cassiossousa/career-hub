@@ -1393,12 +1393,12 @@
     },
     "apps/job-tracker/src/features/applications/OfferForm.tsx": {
       "lines": {
-        "covered": 146,
-        "total": 146
+        "covered": 180,
+        "total": 180
       },
       "branches": {
-        "covered": 3,
-        "total": 3
+        "covered": 11,
+        "total": 12
       }
     },
     "apps/job-tracker/src/features/applications/OverviewEditorParts.tsx": {

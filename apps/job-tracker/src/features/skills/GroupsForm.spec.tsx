@@ -1,9 +1,13 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockDb } from '../../mocks/mockState';
 import { SKILL_GROUPS_QUERY_KEY } from '../../services/api/skills';
 import type { SkillGroupDefinition } from '../../services/types/skills';
-import { mockApiJson, renderWithProviders } from '../../test/TestUtils';
+import {
+  mockApiJson,
+  renderWithProviders,
+  submitFormExpectingSaved,
+} from '../../test/TestUtils';
 import { GroupsForm } from './GroupsForm';
 
 const makeGroup = (
@@ -45,12 +49,7 @@ describe('GroupsForm', () => {
   it('shows the saved confirmation without calling the API when unchanged', async () => {
     const groupCount = mockDb.skillGroups.length;
     const { container } = renderWithProviders(<GroupsForm groups={GROUPS} />);
-    const form = container.querySelector('form');
-    if (!form) throw new Error('expected editor form');
-    fireEvent.submit(form);
-    await waitFor(() => {
-      expect(screen.getByText('Saved')).toBeInTheDocument();
-    });
+    await submitFormExpectingSaved(container);
     expect(mockDb.skillGroups).toHaveLength(groupCount);
   }, 30000);
 

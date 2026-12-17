@@ -18,18 +18,21 @@ const SPEC_EXTS = ['.spec.mjs', '.spec.ts', '.spec.tsx'];
 // and dot-dirs (.output, .wxt, .vercel) are all generated.
 const SKIP_DIRS = new Set(['node_modules', 'coverage', 'dist']);
 
+const isSkippableDir = (name) => name.startsWith('.') || SKIP_DIRS.has(name);
+
+function childEntries(dir, entry, keep) {
+  const full = path.join(dir, entry.name);
+  if (entry.isDirectory()) {
+    return isSkippableDir(entry.name) ? [] : walk(full, keep);
+  }
+  return keep(entry.name) ? [full] : [];
+}
+
 function walk(dir, keep) {
   if (!existsSync(dir)) return [];
-  const out = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (!entry.name.startsWith('.') && !SKIP_DIRS.has(entry.name)) {
-        out.push(...walk(full, keep));
-      }
-    } else if (keep(entry.name)) out.push(full);
-  }
-  return out;
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    childEntries(dir, entry, keep),
+  );
 }
 
 const walkMjs = (dir) =>

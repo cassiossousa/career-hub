@@ -38,7 +38,9 @@ describe('toPortfolioPdfDocument', () => {
     expect(result.skillGroups).toEqual([
       { category: 'Frontend', items: ['React'] },
     ]);
-    expect(result.projects?.[0]?.highlights).toEqual(['Did a thing']);
+    // Stored projects are legacy data: the portfolio editor no longer
+    // exposes them, so the preview must not render them either.
+    expect(result.projects).toEqual([]);
     expect(result.summary).toBeUndefined();
     expect(result.education).toEqual([]);
     expect(result.certifications).toEqual([]);

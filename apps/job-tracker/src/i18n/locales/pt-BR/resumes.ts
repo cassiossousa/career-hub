@@ -151,7 +151,6 @@ export const resumes = {
       basics: 'Dados básicos',
       summary: 'Resumo',
       experience: 'Experiência',
-      projects: 'Projetos',
       languages: 'Idiomas',
     },
     languages: {

@@ -73,6 +73,12 @@ const resumeInputProjects: GithubProject[] = [
     highlights: ['Shipped the public resume page'],
   }),
   project({
+    slug: 'featured-only',
+    title: 'Featured project',
+    topics: ['featured'],
+    technologies: ['Django'],
+  }),
+  project({
     slug: 'other',
     title: 'Other project',
     topics: ['blog'],
@@ -121,6 +127,13 @@ function expectProjectsAndSkillGroups(document: ResumePdfDocument): void {
       repoUrl: 'https://github.com/example/resume',
       demoUrl: 'https://example.com/demo',
       highlights: ['Shipped the public resume page'],
+    },
+    {
+      title: 'Featured project',
+      technologies: ['Django'],
+      repoUrl: 'https://github.com/example/example',
+      demoUrl: undefined,
+      highlights: [],
     },
   ]);
   expect(

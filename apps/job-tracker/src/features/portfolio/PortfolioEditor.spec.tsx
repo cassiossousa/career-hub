@@ -40,15 +40,15 @@ describe('PortfolioEditor', () => {
     ).toHaveLength(0);
   });
 
-  it('shows entry counts on collapsed experience and projects sections', async () => {
+  it('shows entry counts on collapsed sections and no projects section', async () => {
     renderWithProviders(<PortfolioEditor />);
     await screen.findByLabelText(/full name/i);
     expect(
       screen.getByRole('button', { name: /experience \(1\)/i }),
     ).toHaveAttribute('aria-expanded', 'false');
     expect(
-      screen.getByRole('button', { name: /projects \(1\)/i }),
-    ).toHaveAttribute('aria-expanded', 'false');
+      screen.queryByRole('button', { name: /^projects \(/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders the languages section with label fields for the document locale', async () => {

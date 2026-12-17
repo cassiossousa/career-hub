@@ -12,7 +12,6 @@ import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
 import { BasicsEditor } from '../../components/EntryEditors/BasicsEditor';
 import { ExperienceEditor } from '../../components/EntryEditors/ExperienceEditor';
 import { PortfolioLanguagesEditor } from '../../components/EntryEditors/PortfolioLanguagesEditor';
-import { ProjectEditor } from '../../components/EntryEditors/ProjectEditor';
 import { StringListEditor } from '../../components/EntryEditors/StringListEditor';
 import { FormCard } from '../../components/FormCard/FormCard';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';
@@ -86,13 +85,6 @@ function PortfolioListSections({
           value={doc.experience}
           onChange={draft.bind('experience')}
           data-agent-id="experience-editor"
-        />
-      </AccordionSection>
-      <AccordionSection title={t.projects} count={entryCount(doc.projects)}>
-        <ProjectEditor
-          value={doc.projects}
-          onChange={draft.bind('projects')}
-          data-agent-id="project-editor"
         />
       </AccordionSection>
       <AccordionSection title={t.languages} count={entryCount(doc.languages)}>

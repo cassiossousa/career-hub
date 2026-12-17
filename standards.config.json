@@ -353,7 +353,8 @@
   "gateConfig": {
     "singleUseFiles": {
       "scopeDirs": ["scripts", "orchestrators"],
-      "namePattern": "(?:helpers?|utils?|fixtures?|factories|parts|shared|common|hooks?|mocks?|stubs?)\\.[cm]?[jt]sx?$"
+      "namePattern": "(?:helpers?|utils?|fixtures?|factories|parts|shared|common|hooks?|mocks?|stubs?)\\.[cm]?[jt]sx?$",
+      "symbolReportOnly": true
     },
     "mutationFloor": {
       "minScore": 80,

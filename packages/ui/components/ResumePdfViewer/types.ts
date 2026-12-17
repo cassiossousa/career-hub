@@ -46,6 +46,17 @@ export interface ResumePdfZoomLabels {
   fit: string;
 }
 
+export interface ResumePdfMarginLabels {
+  /** Accessible name for the margin ruler/controls group. */
+  group: string;
+  /** Accessible name for the left-margin marker. */
+  leftMargin: string;
+  /** Accessible name for the right-margin marker. */
+  rightMargin: string;
+  /** Label for the control that restores default margins. */
+  reset: string;
+}
+
 /** Chrome props shared by the continuous and paged resume viewers. */
 export interface ResumeViewerChromeProps {
   /** When set, renders a print/PDF button above the page. */
@@ -56,6 +67,8 @@ export interface ResumeViewerChromeProps {
   projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
   /** When set, renders PDF-reader zoom controls (fit/in/out + %). */
   zoomLabels?: ResumePdfZoomLabels | undefined;
+  /** When set, renders the Word-style margin ruler + reset control. */
+  marginLabels?: ResumePdfMarginLabels | undefined;
 }
 
 export interface ResumePdfViewerLabels {

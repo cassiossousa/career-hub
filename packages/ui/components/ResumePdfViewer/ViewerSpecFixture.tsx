@@ -1,7 +1,8 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { ResumePdfViewer } from './ResumePdfViewer';
 import type {
   ResumePdfDocument,
+  ResumePdfMarginLabels,
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
   ResumeProjectLayoutLabels,
@@ -101,6 +102,30 @@ export function renderDocumentTwice(options: {
   );
 
   return { firstHtml, secondHtml: second.container.innerHTML };
+}
+
+/** Shared margin-ruler labels for the resume viewer specs. */
+export const RESUME_MARGIN_SPEC_LABELS: ResumePdfMarginLabels = {
+  group: 'Page margins',
+  leftMargin: 'Left margin',
+  rightMargin: 'Right margin',
+  reset: 'Reset margins',
+};
+
+export function marginSlider(name: 'Left margin' | 'Right margin') {
+  return screen.getByRole('slider', { name });
+}
+
+/** Press ArrowRight once on the left margin slider; returns the slider. */
+export function nudgeLeftMargin() {
+  const slider = marginSlider('Left margin');
+  fireEvent.keyDown(slider, { key: 'ArrowRight' });
+  return slider;
+}
+
+export function expectNoMarginControls() {
+  expect(screen.queryByRole('group', { name: 'Page margins' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Reset margins' })).toBeNull();
 }
 
 /** Shared assertion for the flex-column + 24px-gap page stacks. */

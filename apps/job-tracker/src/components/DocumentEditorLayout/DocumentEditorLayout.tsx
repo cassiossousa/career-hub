@@ -1,5 +1,6 @@
 import type {
   ResumePdfDocument,
+  ResumePdfMarginLabels,
   ResumePdfViewerLabels,
   ResumePdfViewerMode,
   ResumePdfZoomLabels,
@@ -11,30 +12,26 @@ import type { ReactNode } from 'react';
 import type { FormFeedback } from '../../app/useDocumentDraft';
 import { FormCard } from '../FormCard/FormCard';
 
-interface DocumentEditorLayoutProps {
-  onSubmit: (event: React.FormEvent) => void;
-  label: string;
-  feedback: FormFeedback | null;
+interface ResumePreviewProps {
   previewTitle: string;
   previewDocument: ResumePdfDocument;
   previewLabels: ResumePdfViewerLabels;
   projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
   zoomLabels?: ResumePdfZoomLabels | undefined;
+  marginLabels?: ResumePdfMarginLabels | undefined;
   printLabel?: string | undefined;
   previewMode: ResumePdfViewerMode;
+}
+
+interface DocumentEditorLayoutProps extends ResumePreviewProps {
+  onSubmit: (event: React.FormEvent) => void;
+  label: string;
+  feedback: FormFeedback | null;
   children: ReactNode;
   'data-agent-id'?: string | undefined;
 }
 
-interface PreviewPaneProps {
-  previewTitle: string;
-  previewDocument: ResumePdfDocument;
-  previewLabels: ResumePdfViewerLabels;
-  projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
-  zoomLabels?: ResumePdfZoomLabels | undefined;
-  printLabel?: string | undefined;
-  previewMode: ResumePdfViewerMode;
-}
+type PreviewPaneProps = ResumePreviewProps;
 
 function PreviewPane({
   previewTitle,
@@ -42,6 +39,7 @@ function PreviewPane({
   previewLabels,
   projectLayoutLabels,
   zoomLabels,
+  marginLabels,
   printLabel,
   previewMode,
 }: PreviewPaneProps) {
@@ -51,6 +49,7 @@ function PreviewPane({
     printLabel,
     projectLayoutLabels,
     zoomLabels,
+    marginLabels,
   };
   return (
     <Box
@@ -83,6 +82,7 @@ export function DocumentEditorLayout({
   previewLabels,
   projectLayoutLabels,
   zoomLabels,
+  marginLabels,
   printLabel,
   previewMode,
   children,
@@ -109,6 +109,7 @@ export function DocumentEditorLayout({
         previewLabels={previewLabels}
         projectLayoutLabels={projectLayoutLabels}
         zoomLabels={zoomLabels}
+        marginLabels={marginLabels}
         printLabel={printLabel}
         previewMode={previewMode}
       />

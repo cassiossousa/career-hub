@@ -28,6 +28,12 @@ export const resumes = {
         zoomOut: 'Reduzir',
         fit: 'Ajustar',
       },
+      margins: {
+        group: 'Margens da página',
+        leftMargin: 'Margem esquerda',
+        rightMargin: 'Margem direita',
+        reset: 'Redefinir margens',
+      },
     },
     sections: {
       basics: 'Dados básicos',

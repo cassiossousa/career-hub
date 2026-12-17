@@ -1,9 +1,16 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
+import type { PageMargins } from './pageMargins';
 import type { ResumePdfZoomLabels } from './types';
 import { ViewerChrome } from './ViewerChrome';
-import { expectFlexColumnWithGap } from './ViewerSpecFixture';
+import {
+  expectFlexColumnWithGap,
+  expectNoMarginControls,
+  marginSlider,
+  nudgeLeftMargin,
+  RESUME_MARGIN_SPEC_LABELS,
+} from './ViewerSpecFixture';
 
 const BODY_TEXT = 'Document body';
 const PAGE_SELECTOR = '.resume-print-page';
@@ -92,23 +99,27 @@ describe('ViewerChrome', () => {
     expect(screen.getByText('Extra')).toBeInTheDocument();
   });
 
-  it('lays out the controls column above the page', () => {
+  it('lays out the gray toolbar above the page', () => {
     render(
       <ViewerChrome printLabel="Print">
         <p>{BODY_TEXT}</p>
       </ViewerChrome>,
     );
 
-    // page -> zoom surface -> scroll box; the controls row precedes the
-    // scroll box.
+    // page -> zoom surface -> scroll box; the toolbar precedes the
+    // scroll box and carries the gray boxed surface.
     const scrollBox =
       document.querySelector(PAGE_SELECTOR)?.parentElement?.parentElement;
-    const row = scrollBox?.previousElementSibling;
-    expect(row).not.toBeNull();
-    const style = getComputedStyle(row as Element);
+    const toolbar = scrollBox?.previousElementSibling as HTMLElement;
+    expect(toolbar).not.toBeNull();
+    expect(toolbar).toHaveAttribute('data-agent-id', 'viewer-toolbar');
+    const style = getComputedStyle(toolbar);
     expect(style.marginBottom).toBe('8px');
-    expect(style.flexDirection).toBe('column');
-    expect(style.alignItems).toBe('flex-start');
+    expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(style.borderRadius).not.toBe('0px');
+    expect(
+      toolbar.contains(screen.getByRole('button', { name: 'Print' })),
+    ).toBe(true);
   });
 
   it('stacks paged content in a column with screen gaps', () => {
@@ -160,7 +171,7 @@ describe('ViewerChrome', () => {
   });
 
   it('exposes an auto-overflowing scroll box capped at full width', () => {
-    renderZoomed();
+    renderChrome();
 
     const scrollBox = document.querySelector(`[${SCALE_ATTR}]`)
       ?.parentElement as HTMLElement;
@@ -170,10 +181,11 @@ describe('ViewerChrome', () => {
   });
 });
 
-function renderZoomed(paged = false) {
+function renderChrome(paged = false, withMargins = false) {
   return render(
     <ViewerChrome
       zoomLabels={ZOOM_LABELS}
+      marginLabels={withMargins ? RESUME_MARGIN_SPEC_LABELS : undefined}
       pagedContent={paged ? <div data-testid="paged" /> : undefined}
     >
       {paged ? undefined : <p>{BODY_TEXT}</p>}
@@ -199,7 +211,7 @@ describe('ViewerChrome zoom', () => {
   });
 
   it('scopes keyboard zoom to a focusable document region only when enabled', () => {
-    const { unmount } = renderZoomed();
+    const { unmount } = renderChrome();
     const scrollBox = document.querySelector(`[${SCALE_ATTR}]`)
       ?.parentElement as HTMLElement;
 
@@ -215,7 +227,7 @@ describe('ViewerChrome zoom', () => {
   });
 
   it('renders zoom controls and a live percent when labels are set', () => {
-    renderZoomed();
+    renderChrome();
 
     expect(screen.getByRole('group', { name: 'Zoom' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zoom in' })).toBeEnabled();
@@ -226,7 +238,7 @@ describe('ViewerChrome zoom', () => {
   });
 
   it('zooms the single page in and back out via the controls', () => {
-    renderZoomed();
+    renderChrome();
 
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
     expect(scaleAttr()).toBe('1.25');
@@ -240,7 +252,7 @@ describe('ViewerChrome zoom', () => {
     jest
       .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
       .mockReturnValue(397);
-    renderZoomed(true);
+    renderChrome(true);
 
     // Fit scale for a 397px container vs ~794px A4 is roughly half.
     const fitScale = Number(scaleAttr());
@@ -257,7 +269,7 @@ describe('ViewerChrome zoom', () => {
 
   it('keeps fit scale at 1 when the container reports zero width', () => {
     // jsdom reports 0 clientWidth - fit must stay unscaled until layout.
-    renderZoomed(true);
+    renderChrome(true);
 
     expect(scaleAttr()).toBe('1');
   });
@@ -267,7 +279,7 @@ describe('ViewerChrome zoom', () => {
     jest
       .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
       .mockImplementation(() => width);
-    renderZoomed(true);
+    renderChrome(true);
 
     const before = scaleAttr();
     width = 1200;
@@ -301,7 +313,7 @@ describe('ViewerChrome zoom', () => {
       .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
       .mockImplementation(() => width);
 
-    const { unmount } = renderZoomed(true);
+    const { unmount } = renderChrome(true);
 
     expect(observe).toHaveBeenCalledTimes(1);
     const before = scaleAttr();
@@ -316,5 +328,79 @@ describe('ViewerChrome zoom', () => {
 
     unmount();
     expect(disconnect).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ViewerChrome margins', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    Reflect.deleteProperty(globalThis, 'ResizeObserver');
+  });
+
+  it('renders the ruler and a disabled reset inside the toolbar for paged content', () => {
+    renderChrome(true, true);
+
+    expect(
+      screen.getByRole('group', { name: 'Page margins' }),
+    ).toBeInTheDocument();
+    expect(marginSlider('Left margin')).toHaveAttribute('aria-valuenow', '14');
+    expect(
+      screen.getByRole('button', { name: 'Reset margins' }),
+    ).toBeDisabled();
+  });
+
+  it('reveals the ruler for continuous content once the width is known', () => {
+    renderChrome(false, true);
+
+    // jsdom reports 0 width until a resize notification arrives.
+    expect(screen.queryByRole('group', { name: 'Page margins' })).toBeNull();
+
+    jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockReturnValue(794);
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    expect(
+      screen.getByRole('group', { name: 'Page margins' }),
+    ).toBeInTheDocument();
+  });
+
+  it('applies controlled margins to the single-page padding', () => {
+    const margins: PageMargins = { leftMm: 30, rightMm: 10 };
+    render(
+      <ViewerChrome marginLabels={RESUME_MARGIN_SPEC_LABELS} margins={margins}>
+        <p>{BODY_TEXT}</p>
+      </ViewerChrome>,
+    );
+
+    const page = document.querySelector(PAGE_SELECTOR) as HTMLElement;
+    expect(getComputedStyle(page).paddingLeft).toBe('30mm');
+    expect(getComputedStyle(page).paddingRight).toBe('10mm');
+  });
+
+  it('enables reset after a keyboard adjustment and restores defaults', () => {
+    renderChrome(true, true);
+    const reset = screen.getByRole('button', { name: 'Reset margins' });
+    const left = nudgeLeftMargin();
+
+    expect(left).toHaveAttribute('aria-valuenow', '15');
+    expect(reset).toBeEnabled();
+
+    fireEvent.click(reset);
+
+    expect(left).toHaveAttribute('aria-valuenow', '14');
+    expect(reset).toBeDisabled();
+  });
+
+  it('renders no ruler or reset without margin labels', () => {
+    render(
+      <ViewerChrome pagedContent={<div data-testid="paged" />}>
+        <p>Ignored</p>
+      </ViewerChrome>,
+    );
+
+    expectNoMarginControls();
   });
 });

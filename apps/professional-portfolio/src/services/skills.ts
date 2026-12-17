@@ -32,6 +32,7 @@ export const skills: Record<SkillCategory, string[]> = {
     'Java',
     'Spring Boot',
     'NestJS',
+    'FastAPI',
   ],
 
   databaseSystems: [
@@ -41,6 +42,8 @@ export const skills: Record<SkillCategory, string[]> = {
     'Redis',
     'DynamoDB',
     'Elasticsearch',
+    'SQLAlchemy',
+    'Alembic',
   ],
 
   distributed: ['Kafka', 'RabbitMQ', 'GraphQL'],
@@ -78,6 +81,7 @@ const extraSkillCategories: Record<string, SkillCategory> = {
 const skillNameAliases: Record<string, string> = {
   'Tailwind CSS': 'Tailwind',
   TailwindCSS: 'Tailwind',
+  pytest: 'Pytest',
 };
 
 const skillCategoryByName = new Map<string, SkillCategory>([

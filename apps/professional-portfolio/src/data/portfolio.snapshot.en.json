@@ -34,12 +34,7 @@
         "bullets": [
           {
             "text": "Delivered full-stack features across Svelte, Scala, and Play Framework, from UI to production incident resolution.",
-            "skills": [
-              "Svelte",
-              "Scala",
-              "Play Framework",
-              "TypeScript"
-            ]
+            "skills": ["Svelte", "Scala", "Play Framework", "TypeScript"]
           },
           {
             "text": "Shipped interactive analytics and charting features for core product releases.",
@@ -65,66 +60,39 @@
         "bullets": [
           {
             "text": "Served as frontend technical lead for a 12-engineer squad, setting Angular architecture and coding standards.",
-            "skills": [
-              "Angular",
-              "TypeScript"
-            ]
+            "skills": ["Angular", "TypeScript"]
           },
           {
             "text": "Built backend microservices in Java, Spring, and Spring Boot for Santander internal platforms.",
-            "skills": [
-              "Java",
-              "Spring",
-              "Spring Boot"
-            ]
+            "skills": ["Java", "Spring", "Spring Boot"]
           },
           {
             "text": "Designed and shipped TypeScript web features used across Santander's global operations.",
-            "skills": [
-              "TypeScript"
-            ]
+            "skills": ["TypeScript"]
           },
           {
             "text": "Built event-driven service integrations backed by PostgreSQL and Kafka.",
-            "skills": [
-              "PostgreSQL",
-              "Kafka"
-            ]
+            "skills": ["PostgreSQL", "Kafka"]
           },
           {
             "text": "Deployed containerized microservices on AWS with Docker and Kubernetes.",
-            "skills": [
-              "AWS",
-              "Docker",
-              "Kubernetes"
-            ]
+            "skills": ["AWS", "Docker", "Kubernetes"]
           },
           {
             "text": "Led migration of a large-scale incident-analysis platform to the bank's global observability stack, integrating Grafana dashboards, alerts, and real-time telemetry.",
-            "skills": [
-              "Grafana"
-            ]
+            "skills": ["Grafana"]
           },
           {
             "text": "Improved incident investigation workflows through UI diagnostics and telemetry visibility.",
-            "skills": [
-              "Grafana",
-              "Sentry"
-            ]
+            "skills": ["Grafana", "Sentry"]
           },
           {
             "text": "Drove automated testing, CI pipelines, and code-quality practices across multiple teams.",
-            "skills": [
-              "CI/CD",
-              "Jest",
-              "Cypress"
-            ]
+            "skills": ["CI/CD", "Jest", "Cypress"]
           },
           {
             "text": "Used GitHub Copilot to accelerate implementation and code review.",
-            "skills": [
-              "GitHub Copilot"
-            ]
+            "skills": ["GitHub Copilot"]
           }
         ]
       },
@@ -138,17 +106,11 @@
         "bullets": [
           {
             "text": "Owned the Employability SaaS web module - scalable React frontends serving thousands of users.",
-            "skills": [
-              "React",
-              "TypeScript"
-            ]
+            "skills": ["React", "TypeScript"]
           },
           {
             "text": "Designed frontend architecture with modular state management and testable components.",
-            "skills": [
-              "React",
-              "TypeScript"
-            ]
+            "skills": ["React", "TypeScript"]
           },
           {
             "text": "Partnered with Product and Design to convert business requirements into maintainable systems.",
@@ -156,23 +118,15 @@
           },
           {
             "text": "Led refactors focused on performance, maintainability, and observability.",
-            "skills": [
-              "Datadog"
-            ]
+            "skills": ["Datadog"]
           },
           {
             "text": "Mentored engineers on frontend architecture, SOLID principles, and testing strategies.",
-            "skills": [
-              "Jest"
-            ]
+            "skills": ["Jest"]
           },
           {
             "text": "Built backend APIs with Node.js and NestJS backed by PostgreSQL.",
-            "skills": [
-              "Node.js",
-              "NestJS",
-              "PostgreSQL"
-            ]
+            "skills": ["Node.js", "NestJS", "PostgreSQL"]
           }
         ]
       },
@@ -190,19 +144,11 @@
           },
           {
             "text": "Built reusable, accessible UI components in React, TypeScript, and Styled Components.",
-            "skills": [
-              "React",
-              "TypeScript",
-              "Styled Components",
-              "Jest"
-            ]
+            "skills": ["React", "TypeScript", "Styled Components", "Jest"]
           },
           {
             "text": "Developed advanced frontend interactions such as image zoom, drag, and rotation.",
-            "skills": [
-              "React",
-              "CSS3"
-            ]
+            "skills": ["React", "CSS3"]
           },
           {
             "text": "Lifted user-registration conversion by 30% through onboarding improvements.",
@@ -210,18 +156,11 @@
           },
           {
             "text": "Built the design system's data layer on DynamoDB, persisting user preferences.",
-            "skills": [
-              "DynamoDB",
-              "AWS"
-            ]
+            "skills": ["DynamoDB", "AWS"]
           },
           {
             "text": "Raised design-system reliability with automated testing and CI/CD pipelines.",
-            "skills": [
-              "Jest",
-              "Cypress",
-              "CI/CD"
-            ]
+            "skills": ["Jest", "Cypress", "CI/CD"]
           }
         ]
       },
@@ -235,55 +174,31 @@
         "bullets": [
           {
             "text": "Developed backend microservices for Loggi One in Kotlin and Django REST Framework.",
-            "skills": [
-              "Kotlin",
-              "Django REST Framework",
-              "Python",
-              "Django"
-            ]
+            "skills": ["Kotlin", "Django REST Framework", "Python", "Django"]
           },
           {
             "text": "Built high-traffic logistics platforms serving over 2 million users.",
-            "skills": [
-              "React"
-            ]
+            "skills": ["React"]
           },
           {
             "text": "Developed complex React applications for real-time logistics workflows.",
-            "skills": [
-              "React",
-              "GraphQL"
-            ]
+            "skills": ["React", "GraphQL"]
           },
           {
             "text": "Implemented event-driven features with backend and data teams using Kafka, PostgreSQL, and RabbitMQ.",
-            "skills": [
-              "Kafka",
-              "PostgreSQL",
-              "RabbitMQ"
-            ]
+            "skills": ["Kafka", "PostgreSQL", "RabbitMQ"]
           },
           {
             "text": "Led the frontend testing strategy with Cypress and integration tests.",
-            "skills": [
-              "Cypress",
-              "Jest"
-            ]
+            "skills": ["Cypress", "Jest"]
           },
           {
             "text": "Strengthened platform observability and backend test coverage with Datadog and Pytest.",
-            "skills": [
-              "Datadog",
-              "Pytest"
-            ]
+            "skills": ["Datadog", "Pytest"]
           },
           {
             "text": "Deployed and scaled services on AWS with Docker and Kubernetes.",
-            "skills": [
-              "AWS",
-              "Docker",
-              "Kubernetes"
-            ]
+            "skills": ["AWS", "Docker", "Kubernetes"]
           },
           {
             "text": "Served twice as technical lead, mentoring engineers and improving delivery quality.",
@@ -301,25 +216,15 @@
         "bullets": [
           {
             "text": "Built and maintained web and mobile learning platforms used by over 7,000 students.",
-            "skills": [
-              "React",
-              "React Native"
-            ]
+            "skills": ["React", "React Native"]
           },
           {
             "text": "Developed React and React Native applications integrated with Python APIs.",
-            "skills": [
-              "React",
-              "React Native",
-              "Python",
-              "Flask"
-            ]
+            "skills": ["React", "React Native", "Python", "Flask"]
           },
           {
             "text": "Improved scalability and observability across frontend and backend services.",
-            "skills": [
-              "Datadog"
-            ]
+            "skills": ["Datadog"]
           },
           {
             "text": "Collaborated with Product and Design teams in an agile environment.",
@@ -327,30 +232,19 @@
           },
           {
             "text": "Implemented content storage and querying on MongoDB for the education platforms.",
-            "skills": [
-              "MongoDB"
-            ]
+            "skills": ["MongoDB"]
           },
           {
             "text": "Improved content discovery and performance with Redis caching and Elasticsearch.",
-            "skills": [
-              "Redis",
-              "Elasticsearch"
-            ]
+            "skills": ["Redis", "Elasticsearch"]
           },
           {
             "text": "Increased frontend reliability with automated tests in Jest and Mocha.",
-            "skills": [
-              "Jest",
-              "Mocha"
-            ]
+            "skills": ["Jest", "Mocha"]
           },
           {
             "text": "Deployed and operated microservices on Heroku with CI/CD pipelines.",
-            "skills": [
-              "Heroku",
-              "CI/CD"
-            ]
+            "skills": ["Heroku", "CI/CD"]
           }
         ]
       },
@@ -364,19 +258,11 @@
         "bullets": [
           {
             "text": "Developed enterprise web interfaces using JavaScript and ExtJS.",
-            "skills": [
-              "JavaScript",
-              "ExtJS"
-            ]
+            "skills": ["JavaScript", "ExtJS"]
           },
           {
             "text": "Built the Signatus digital contract-management platform, including its Java, Spring Boot, Hibernate, and MySQL backend.",
-            "skills": [
-              "Java",
-              "Spring Boot",
-              "Hibernate",
-              "MySQL"
-            ]
+            "skills": ["Java", "Spring Boot", "Hibernate", "MySQL"]
           },
           {
             "text": "Integrated financial and regulatory systems with backend teams.",
@@ -420,21 +306,11 @@
       },
       {
         "category": "distributed",
-        "items": [
-          "GraphQL",
-          "Kafka",
-          "RabbitMQ"
-        ]
+        "items": ["GraphQL", "Kafka", "RabbitMQ"]
       },
       {
         "category": "cloud",
-        "items": [
-          "AWS",
-          "CI/CD",
-          "Docker",
-          "Heroku",
-          "Kubernetes"
-        ]
+        "items": ["AWS", "CI/CD", "Docker", "Heroku", "Kubernetes"]
       },
       {
         "category": "testing",
@@ -461,10 +337,7 @@
       },
       {
         "category": "ai-tools",
-        "items": [
-          "ChatGPT",
-          "GitHub Copilot"
-        ]
+        "items": ["ChatGPT", "GitHub Copilot"]
       }
     ],
     "languages": [
@@ -490,15 +363,10 @@
       "repoUrl": "https://github.com/cassiossousa/business-cards",
       "demoUrl": null,
       "stars": null,
-      "technologies": [
-        "JavaScript"
-      ],
+      "technologies": ["JavaScript"],
       "summary": [],
       "highlights": [],
-      "topics": [
-        "featured",
-        "resume"
-      ],
+      "topics": ["featured", "resume"],
       "category": null,
       "featured": true
     },
@@ -531,12 +399,7 @@
         "Accessible, responsive UI",
         "GitHub-driven project metadata"
       ],
-      "topics": [
-        "career-hub",
-        "featured",
-        "monorepo",
-        "resume"
-      ],
+      "topics": ["career-hub", "featured", "monorepo", "resume"],
       "category": "fullstack",
       "featured": true
     },
@@ -563,10 +426,7 @@
         "90% branch-coverage gate across unit, contract, and integration suites",
         "Public GitHub-projects feed powering the portfolio site"
       ],
-      "topics": [
-        "featured",
-        "resume"
-      ],
+      "topics": ["featured", "resume"],
       "category": "backend",
       "featured": true
     },
@@ -577,11 +437,7 @@
       "repoUrl": "https://github.com/cassiossousa/eslint",
       "demoUrl": null,
       "stars": 1,
-      "technologies": [
-        "ESLint",
-        "TypeScript",
-        "Jest"
-      ],
+      "technologies": ["ESLint", "TypeScript", "Jest"],
       "summary": [
         "Opinionated ESLint rules for flat config, distilled from gates used to guide agentic coding.",
         "Ships a self-contained recommended config covering complexity, dispatch, suppression, naming, and env-var hygiene.",
@@ -593,12 +449,7 @@
         "Env-var rules share AST read detection with dynamic-key warnings",
         "11 published npm rules covering complexity limits, identifier naming, env-var hygiene, and spec-quality guardrails"
       ],
-      "topics": [
-        "featured",
-        "npm-package",
-        "open-source",
-        "resume"
-      ],
+      "topics": ["featured", "npm-package", "open-source", "resume"],
       "category": "tooling",
       "featured": true
     },
@@ -628,10 +479,7 @@
         "Solver step tracking and visualization",
         "Algorithm performance optimization"
       ],
-      "topics": [
-        "featured",
-        "resume"
-      ],
+      "topics": ["featured", "resume"],
       "category": "frontend",
       "featured": true
     }

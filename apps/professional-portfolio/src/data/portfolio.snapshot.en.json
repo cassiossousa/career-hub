@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-15T20:54:26.573Z",
+  "generatedAt": "2026-12-17T09:29:26.882Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -263,12 +263,8 @@
         "items": ["Play Framework", "Python", "Scala", "Hibernate"]
       },
       {
-        "category": "relational-database-systems",
-        "items": ["PostgreSQL"]
-      },
-      {
-        "category": "non-relational-database-systems",
-        "items": ["MongoDB", "Redis", "DynamoDB", "Elasticsearch"]
+        "category": "database-systems",
+        "items": ["PostgreSQL", "MongoDB", "Redis", "DynamoDB", "Elasticsearch"]
       },
       {
         "category": "distributed",
@@ -302,7 +298,7 @@
     {
       "slug": "career-hub",
       "title": "career-hub",
-      "description": "npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content is served by the job-tracker API, with committed per-locale snapshots as the offline fallback.",
+      "description": "npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and repo-specific ESLint rules via `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content is served by the career-hub API, with committed per-locale snapshots as the offline fallback.",
       "repoUrl": "https://github.com/cassiossousa/career-hub",
       "demoUrl": "https://professional-portfolio-mu-gray.vercel.app",
       "stars": null,

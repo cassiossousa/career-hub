@@ -1,11 +1,14 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { mockDb } from '../../mocks/mockState';
+import { seedProfileFacts } from '../../mocks/seeds/seedProfileFacts';
 import {
   expectErrorWithRetry,
   mockApiJson,
   renderWithProviders,
 } from '../../test/TestUtils';
 import { FactsEditor } from './FactsEditor';
+import { FactsForm } from './FactsForm';
 
 const valueInputs = () =>
   screen.getAllByLabelText<HTMLInputElement>(/^Answer \d+$/);
@@ -119,6 +122,36 @@ describe('FactsEditor', () => {
     await user.click(screen.getByRole('button', { name: /save facts/i }));
 
     expect(await screen.findByText('Save failed')).toBeInTheDocument();
+  }, 30000);
+
+  it('shows the saved confirmation without calling the API when unchanged', async () => {
+    const factCount = mockDb.profileFacts.length;
+    const { container } = renderWithProviders(<FactsEditor />);
+    await screen.findAllByLabelText(/^Answer \d+$/);
+    const form = container.querySelector('form');
+    if (!form) throw new Error('expected editor form');
+    fireEvent.submit(form);
+    await waitFor(() => {
+      expect(screen.getByText('Saved')).toBeInTheDocument();
+    });
+    expect(mockDb.profileFacts).toHaveLength(factCount);
+  }, 30000);
+
+  it('keeps the submitted rows when the facts query cache is empty', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<FactsForm facts={seedProfileFacts} />);
+    await screen.findAllByLabelText(/^Answer \d+$/);
+
+    const firstValue = valueInputs()[0];
+    if (!firstValue) throw new Error('expected fact value input');
+    await user.clear(firstValue);
+    await user.type(firstValue, 'updated answer');
+    await saveAndWait(user);
+
+    expect(screen.getByDisplayValue('updated answer')).toBeInTheDocument();
+    expect(
+      mockDb.profileFacts.some((fact) => fact.value === 'updated answer'),
+    ).toBe(true);
   }, 30000);
 
   it('shows an error state when loading fails', async () => {

@@ -1,7 +1,7 @@
 ---
 hill: gate-times
 area: repo-wide gates & hooks
-last-measured: 2026-12-02 @ baseline-2026-12-02
+last-measured: e509208 @ 2026-12-17
 ---
 
 # Gate & hook execution times
@@ -58,6 +58,7 @@ same-machine runs only.
 
 ## Loop log
 
-| Date       | HEAD    | Metric before→after | Change                                                                                                                 | Outcome  |
-| ---------- | ------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------- |
-| 2026-12-02 | 2b1f445 | first measurement   | career-hub `verify:push` timed this loop; backend `verify_all.py` = 482.9s (18 steps, coverage suite 218.9s dominates) | measured |
+| Date       | HEAD    | Metric before→after                       | Change                                                                                                                                                                                                                                                                                                                                                             | Outcome  |
+| ---------- | ------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| 2026-12-02 | 2b1f445 | first measurement                         | career-hub `verify:push` timed this loop; backend `verify_all.py` = 482.9s (18 steps, coverage suite 218.9s dominates)                                                                                                                                                                                                                                             | measured |
+| 2026-12-17 | e509208 | verify-push 229s wall (25/25 steps green) | per-step: check-lint 100s dominates (job-tracker eslint alone 99s of the 6-way parallel plan), check-prettier 20s, check-scripts 25s, build 8.5s, check-single-use-files 6.6s, everything else <2s each; no optimization attempted this loop - multi-hill pass prioritized reuse/gate-efficacy; lint is the obvious next target (type-aware eslint on job-tracker) | measured |

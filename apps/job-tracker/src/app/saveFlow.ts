@@ -1,11 +1,12 @@
 import { errorMessage } from '@career-hub/ui/components';
 import type { FormEvent } from 'react';
-import type { FormFeedback } from '../../app/useDocumentDraft';
-import type { GroupChanges } from '../../services/skillGroups';
-import type { LabelChanges } from '../../services/skillLabels';
-import type { SkillChanges } from '../../services/skillRows';
+import type { FactChanges } from '../services/facts';
+import type { GroupChanges } from '../services/skillGroups';
+import type { LabelChanges } from '../services/skillLabels';
+import type { SkillChanges } from '../services/skillRows';
+import type { FormFeedback } from './useDocumentDraft';
 
-type RowChanges = SkillChanges | GroupChanges | LabelChanges;
+type RowChanges = SkillChanges | GroupChanges | LabelChanges | FactChanges;
 
 interface SaveContext {
   setIsSaving: (saving: boolean) => void;
@@ -50,20 +51,20 @@ export function applyFreshRows<Doc>(args: {
 }
 
 /**
- * Shared batch-save flow for the skills editors: runs the mutations, then
+ * Shared batch-save flow for the row editors: runs the mutations, then
  * invalidates the relevant queries on both success and failure so the tables
  * resync with whatever the server actually persisted.
  */
-export interface SkillSaveOptions {
+export interface SaveFlowOptions {
   successText: string;
   onSaved?: (() => void) | undefined;
 }
 
-export async function runSkillSave(
+export async function runSaveFlow(
   { setIsSaving, setFeedback }: SaveContext,
   invalidate: () => Promise<unknown>,
   work: () => Promise<void>,
-  { successText, onSaved }: SkillSaveOptions,
+  { successText, onSaved }: SaveFlowOptions,
 ): Promise<void> {
   setIsSaving(true);
   try {

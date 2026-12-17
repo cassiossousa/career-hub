@@ -102,7 +102,7 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 
 1. **Target WCAG 2.2 AA.** All success criteria at level AA must pass. Source: WCAG 2.2.
 2. **Keyboard:** all functionality operable via keyboard; no keyboard traps; logical tab order; visible focus. Sources: WCAG 2.1.1/2.1.2/2.4.3, WAI-ARIA APG.
-3. **Screen readers:** correct landmarks (`header`, `nav`, `main`, `footer`), headings in order (one `h1`, no skipped levels), `alt` text on informative images (`alt=""` on decorative), live regions for async updates. Sources: WCAG 1.3.1/1.1.1/4.1.3, WAI-ARIA APG.
+3. **Screen readers:** correct landmarks (`header`, `nav`, `main`, `footer`), headings in order (one `h1`, no skipped levels), `alt` text on informative images (`alt=""` on decorative), live regions for async updates. For icon-only buttons/links, the accessible name goes on the control via `aria-label`; the glyph itself stays decorative (`alt=""` or `aria-hidden`) so screen readers announce the name once. Sources: WCAG 1.3.1/1.1.1/4.1.3/4.1.2, WAI-ARIA APG.
 4. **Focus management in overlays:** on open, focus moves inside; while open, focus is contained; on close, focus returns to trigger. Sources: WAI-ARIA APG dialog, Radix.
 5. **`prefers-reduced-motion`:** disable non-essential animation; never convey info by motion alone. Sources: WCAG 2.3.3 (AAA but best practice), Atlassian accessibility.
 6. **Don't rely on hover for critical content** - touch/keyboard users can't hover. Sources: WCAG 1.4.13, NN/g.

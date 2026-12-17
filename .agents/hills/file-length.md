@@ -1,7 +1,7 @@
 ---
 hill: file-length
 area: apps/job-tracker mocks (measurement hill)
-last-measured: 2026-12-06 @ 1716241
+last-measured: 0b63d53 @ 2026-12-17
 ---
 
 # File-length hotspot
@@ -54,7 +54,8 @@ Local.
 
 ## Loop log
 
-| Date       | HEAD    | Metric before→after             | Change                                                                                                                                                                                                                                                                                                                                 | Outcome  |
-| ---------- | ------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| 2026-12-02 | 2b1f445 | 39,617 global non-generated LOC | first global measurement (apps/_/src + packages/_/src + scripts, excl. generated/); hotspots unchanged: mocks/handlers.ts 1,911 ln, mocks/data.ts 1,844 ln                                                                                                                                                                             | measured |
-| 2026-12-06 | 1716241 | 27,163 -> 27,123 global LOC     | re-measured with tracked non-generated files under apps/+packages/+scripts/+orchestrators/ (handlers.ts/data.ts already split into mock*.ts + seeds/); added `jobSeed()` factory to seeds/seedShared.ts collapsing per-fixture `createdAt`/`closedAt`/`tags` boilerplate across jobsBatch1-3 (639 vs 679 ln in touched files, net -40) | improved |
+| Date       | HEAD    | Metric before→after             | Change                                                                                                                                                                                                                                                                                                                                                                                                                          | Outcome          |
+| ---------- | ------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| 2026-12-02 | 2b1f445 | 39,617 global non-generated LOC | first global measurement (apps/_/src + packages/_/src + scripts, excl. generated/); hotspots unchanged: mocks/handlers.ts 1,911 ln, mocks/data.ts 1,844 ln                                                                                                                                                                                                                                                                      | measured         |
+| 2026-12-06 | 1716241 | 27,163 -> 27,123 global LOC     | re-measured with tracked non-generated files under apps/+packages/+scripts/+orchestrators/ (handlers.ts/data.ts already split into mock*.ts + seeds/); added `jobSeed()` factory to seeds/seedShared.ts collapsing per-fixture `createdAt`/`closedAt`/`tags` boilerplate across jobsBatch1-3 (639 vs 679 ln in touched files, net -40)                                                                                          | improved         |
+| 2026-12-17 | 0b63d53 | -1 global LOC (shared count)    | FactsForm moved onto the shared row-editor save flow (app/saveFlow.ts), deleting its private persistFactChanges state machine - net -1 line repo-wide under the component-reuse count (83,074 -> 83,073); broader src-only recount (apps+packages, non-spec, excl. mocks/testkit/e2e/locales) = 33,964 ln - up vs 27,123 baseline because feature growth (resume unification etc.) outpaced dedup; mocks hotspots already split | improved (small) |

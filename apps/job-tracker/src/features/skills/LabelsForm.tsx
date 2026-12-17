@@ -1,5 +1,6 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { runSaveFlow } from '../../app/saveFlow';
 import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useDocumentDraft } from '../../app/useDocumentDraft';
 import { EditorForm } from '../../components/EditorForm/EditorForm';
@@ -26,7 +27,6 @@ import type {
 } from '../../services/types/skills';
 import type { Locale } from '../../types/locale';
 import { LabelsTable } from './LabelsTable';
-import { runSkillSave } from './saveFlow';
 
 interface LabelsDoc {
   edits: LabelEdits;
@@ -111,7 +111,7 @@ function useLabelsSubmit({
       replaceGroupLabels: (update) =>
         replaceGroupLabels({ group: update.group, labels: update.labels }),
     };
-    void runSkillSave(
+    void runSaveFlow(
       { setIsSaving, setFeedback },
       () => invalidateLabelsQueries(queryClient),
       () => applyLabelChanges(changes, mutations),

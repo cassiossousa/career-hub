@@ -133,7 +133,7 @@ jobs:
       matrix:
         include:
           # job-tracker's core is ~100 files / thousands of mutants - one job
-          # took ~3h, so it runs as 7 parallel shards. Shards are assigned by
+          # took ~3h, so it runs as 15 parallel shards. Shards are assigned by
           # estimated cost (mutation-shard-weights.json, regenerated
           # via `npm run mutation:weights`), not file count, so the count can
           # be tuned independently of the file total. Other workspaces omit
@@ -141,32 +141,64 @@ jobs:
           # the step defaults them to 1/1 (unsharded).
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 1/7
+            shard: 1/15
             report: job-tracker-1
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 2/7
+            shard: 2/15
             report: job-tracker-2
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 3/7
+            shard: 3/15
             report: job-tracker-3
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 4/7
+            shard: 4/15
             report: job-tracker-4
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 5/7
+            shard: 5/15
             report: job-tracker-5
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 6/7
+            shard: 6/15
             report: job-tracker-6
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 7/7
+            shard: 7/15
             report: job-tracker-7
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 8/15
+            report: job-tracker-8
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 9/15
+            report: job-tracker-9
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 10/15
+            report: job-tracker-10
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 11/15
+            report: job-tracker-11
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 12/15
+            report: job-tracker-12
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 13/15
+            report: job-tracker-13
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 14/15
+            report: job-tracker-14
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 15/15
+            report: job-tracker-15
           - workspace: professional-portfolio
             dir: apps/professional-portfolio
             report: professional-portfolio

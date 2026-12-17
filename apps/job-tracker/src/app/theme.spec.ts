@@ -4,7 +4,7 @@ import {
   darkChipLabelColors,
   lightChipLabelColors,
 } from '@career-hub/ui/theme';
-import { appThemes } from './theme';
+import { appThemes } from '../App';
 
 type Rgba = readonly [number, number, number, number];
 

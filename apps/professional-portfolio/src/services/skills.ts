@@ -31,10 +31,12 @@ export const skills: Record<SkillCategory, string[]> = {
     'Ruby on Rails',
     'Java',
     'Spring Boot',
+    'NestJS',
   ],
 
   databaseSystems: [
     'PostgreSQL',
+    'MySQL',
     'MongoDB',
     'Redis',
     'DynamoDB',
@@ -59,7 +61,7 @@ export const skills: Record<SkillCategory, string[]> = {
     'Prettier',
   ],
 
-  aiTools: ['Cursor', 'Claude'],
+  aiTools: ['Cursor', 'Claude', 'GitHub Copilot', 'ChatGPT'],
 };
 
 const extraSkillCategories: Record<string, SkillCategory> = {

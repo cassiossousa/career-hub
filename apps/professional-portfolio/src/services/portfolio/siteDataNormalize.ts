@@ -164,7 +164,7 @@ export function normalizeGithubProjectList(value: unknown): GithubProject[] {
 
 /** `projects` on the site payload is a locale -> project-list map; absent
  *  or malformed entries normalize to empty lists per locale. */
-export function normalizeProjectsByLocale(
+function normalizeProjectsByLocale(
   value: unknown,
 ): Record<string, GithubProject[]> {
   if (!isRecord(value)) return {};

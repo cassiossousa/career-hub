@@ -7,7 +7,7 @@ import {
   type Theme,
 } from '@mui/material';
 import type { SystemStyleObject } from '@mui/system';
-import type { ReactNode } from 'react';
+import { type ReactNode, useCallback } from 'react';
 import {
   RESUME_PRINT_CLASS,
   resumePrintGlobalStyles,
@@ -16,6 +16,7 @@ import {
 import { RESUME_PAGE_WIDTH_PX } from './PagedResume';
 import { PdfZoomControls } from './PdfZoomControls';
 import { fitScaleForWidth, useContainerWidth, usePdfZoom } from './pdfZoom';
+import { usePdfZoomGestures } from './pdfZoomGestures';
 import type { ResumePdfZoomLabels } from './types';
 
 export interface ViewerChromeProps {
@@ -170,6 +171,35 @@ function PageSurface({
   );
 }
 
+/**
+ * Zoom state + composed container ref for the scroll surface. Paged
+ * content has a fixed 210mm natural width, so fit is a real scale-down;
+ * the fluid one-page paper already fits, so fit is 1.
+ */
+function useViewerZoom(
+  paged: boolean,
+  zoomLabels: ResumePdfZoomLabels | undefined,
+) {
+  const { containerRef: widthRef, widthPx } = useContainerWidth();
+  const fitScale = paged ? fitScaleForWidth(widthPx, RESUME_PAGE_WIDTH_PX) : 1;
+  const zoom = usePdfZoom(fitScale);
+  const { containerRef: gestureRef } = usePdfZoomGestures(
+    zoom,
+    zoomLabels != null,
+  );
+  const containerRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      widthRef(node);
+      gestureRef(node);
+    },
+    [widthRef, gestureRef],
+  );
+  const zoomControls = zoomLabels ? (
+    <PdfZoomControls labels={zoomLabels} zoom={zoom} />
+  ) : null;
+  return { containerRef, zoom, zoomControls, zoomEnabled: zoomLabels != null };
+}
+
 export function ViewerChrome({
   printLabel,
   controls,
@@ -179,14 +209,10 @@ export function ViewerChrome({
   zoomLabels,
 }: ViewerChromeProps) {
   const paged = pagedContent != null;
-  const { containerRef, widthPx } = useContainerWidth();
-  // Paged content has a fixed 210mm natural width, so fit is a real
-  // scale-down; the fluid one-page paper already fits, so fit is 1.
-  const fitScale = paged ? fitScaleForWidth(widthPx, RESUME_PAGE_WIDTH_PX) : 1;
-  const zoom = usePdfZoom(fitScale);
-  const zoomControls = zoomLabels ? (
-    <PdfZoomControls labels={zoomLabels} zoom={zoom} />
-  ) : null;
+  const { containerRef, zoom, zoomControls, zoomEnabled } = useViewerZoom(
+    paged,
+    zoomLabels,
+  );
 
   return (
     <>
@@ -198,6 +224,10 @@ export function ViewerChrome({
       />
       <Box
         ref={containerRef}
+        // Focusable only when zoom is enabled so keyboard shortcuts
+        // (+/-/0) have a scoped target inside the document.
+        tabIndex={zoomEnabled ? 0 : undefined}
+        role={zoomEnabled ? 'document' : undefined}
         sx={{
           overflow: 'auto',
           maxWidth: '100%',

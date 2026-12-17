@@ -15,6 +15,8 @@ export interface PdfZoom {
   percent: number;
   zoomIn: () => void;
   zoomOut: () => void;
+  /** Jump to an absolute scale (clamped); used by wheel/pinch gestures. */
+  zoomTo: (scale: number) => void;
   resetFit: () => void;
 }
 
@@ -26,6 +28,16 @@ function stepPdfZoom(scale: number, direction: 1 | -1): number {
   return clampPdfZoom(
     direction === 1 ? scale * PDF_ZOOM_STEP : scale / PDF_ZOOM_STEP,
   );
+}
+
+/** Scale for a pinch gesture: base scale times the finger-distance ratio. */
+export function pinchZoomScale(
+  baseScale: number,
+  baseDistance: number,
+  distance: number,
+): number {
+  if (baseDistance <= 0 || distance <= 0) return baseScale;
+  return clampPdfZoom(baseScale * (distance / baseDistance));
 }
 
 /**
@@ -53,12 +65,17 @@ export function usePdfZoom(fitScale: number): PdfZoom {
     setManual(null);
   }, []);
 
+  const zoomTo = useCallback((next: number) => {
+    setManual(clampPdfZoom(next));
+  }, []);
+
   return {
     mode: manual === null ? 'fit' : 'manual',
     scale,
     percent: Math.round(scale * 100),
     zoomIn,
     zoomOut,
+    zoomTo,
     resetFit,
   };
 }

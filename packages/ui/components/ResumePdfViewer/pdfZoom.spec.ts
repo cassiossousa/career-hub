@@ -5,6 +5,7 @@ import {
   fitScaleForWidth,
   PDF_ZOOM_MAX,
   PDF_ZOOM_MIN,
+  pinchZoomScale,
   usePdfZoom,
 } from './pdfZoom';
 
@@ -15,6 +16,20 @@ describe('clampPdfZoom', () => {
     expect(clampPdfZoom(0)).toBe(PDF_ZOOM_MIN);
     expect(clampPdfZoom(99)).toBe(PDF_ZOOM_MAX);
     expect(clampPdfZoom(1)).toBe(1);
+  });
+});
+
+describe('pinchZoomScale', () => {
+  it('scales by the finger-distance ratio and clamps', () => {
+    expect(pinchZoomScale(1, 100, 150)).toBeCloseTo(1.5, 5);
+    expect(pinchZoomScale(1, 100, 50)).toBeCloseTo(0.5, 5);
+    expect(pinchZoomScale(1, 100, 1000)).toBe(PDF_ZOOM_MAX);
+    expect(pinchZoomScale(1, 100, 1)).toBe(PDF_ZOOM_MIN);
+  });
+
+  it('returns the base scale for degenerate distances', () => {
+    expect(pinchZoomScale(0.8, 0, 100)).toBe(0.8);
+    expect(pinchZoomScale(0.8, 100, 0)).toBe(0.8);
   });
 });
 

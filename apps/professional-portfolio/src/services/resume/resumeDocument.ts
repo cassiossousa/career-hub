@@ -23,6 +23,20 @@ function projectHighlights(project: GithubProject): string[] {
   return project.summary.slice(0, 3);
 }
 
+function resumeProjects(projects: GithubProject[]) {
+  return projects
+    .filter((project) =>
+      RESUME_PROJECT_TOPICS.some((topic) => project.topics.includes(topic)),
+    )
+    .map((project) => ({
+      title: project.title,
+      technologies: project.technologies,
+      repoUrl: project.repoUrl,
+      demoUrl: project.demoUrl,
+      highlights: projectHighlights(project),
+    }));
+}
+
 export function buildPortfolioResumePdfLabels(
   messages: Translation,
 ): ResumePdfViewerLabels {
@@ -65,17 +79,7 @@ export function toPortfolioResumePdfDocument({
       period: role.period,
       bullets: role.bullets.map((bullet) => bullet.line),
     })),
-    projects: projects
-      .filter((project) =>
-        RESUME_PROJECT_TOPICS.some((topic) => project.topics.includes(topic)),
-      )
-      .map((project) => ({
-        title: project.title,
-        technologies: project.technologies,
-        repoUrl: project.repoUrl,
-        demoUrl: project.demoUrl,
-        highlights: projectHighlights(project),
-      })),
+    projects: resumeProjects(projects),
     skillGroups: collectSkillGroups(roles, projects).map((group) => ({
       category: messages.skills[group.category],
       items: group.items,

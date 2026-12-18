@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-18T01:38:53.009Z",
+  "generatedAt": "2026-12-18T03:15:39.699Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -480,13 +480,7 @@
       "repoUrl": "https://github.com/cassiossousa/sudoku-next",
       "demoUrl": "https://sudoku-next-neon.vercel.app/",
       "stars": null,
-      "technologies": [
-        "Next.js",
-        "TypeScript",
-        "React",
-        "Tailwind CSS",
-        "Jest"
-      ],
+      "technologies": ["Next.js", "TypeScript", "React", "Tailwind", "Jest"],
       "summary": [
         "Aplicação web avançada de Sudoku com dois algoritmos de resolução",
         "Implementa solvers single-guess e backtracking com rastreamento de passos",

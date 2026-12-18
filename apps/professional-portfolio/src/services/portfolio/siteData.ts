@@ -70,7 +70,6 @@ const snapshotProjectsByLocale = Object.fromEntries(
 const EMPTY_SITE_DOCUMENT: SiteDocument = {
   basics: { fullName: '', links: [] },
   summary: '',
-  summarySkills: [],
   experience: [],
   skillGroups: [],
   languages: [],
@@ -225,6 +224,7 @@ function normalizeList<T>(
 
 type SiteLink = SiteDocument['basics']['links'][number];
 type SiteBullet = SiteExperienceEntry['bullets'][number];
+type SiteSkillGroup = SiteDocument['skillGroups'][number];
 type SiteLanguage = SiteDocument['languages'][number];
 
 function normalizeLink(value: unknown): SiteLink | null {
@@ -249,7 +249,7 @@ function normalizeBasics(value: unknown): SiteDocument['basics'] | null {
 
 function normalizeBullet(value: unknown): SiteBullet | null {
   if (!isRecord(value) || typeof value.text !== 'string') return null;
-  return { text: value.text, skills: stringArray(value.skills) };
+  return { text: value.text };
 }
 
 function normalizeExperienceEntry(value: unknown): SiteExperienceEntry | null {
@@ -288,6 +288,11 @@ function normalizeLanguage(value: unknown): SiteLanguage | null {
   };
 }
 
+function normalizeSkillGroup(value: unknown): SiteSkillGroup | null {
+  if (!isRecord(value) || typeof value.category !== 'string') return null;
+  return { category: value.category, items: stringArray(value.items) };
+}
+
 function normalizeSiteDocument(value: unknown): SiteDocument | null {
   if (!isRecord(value)) return null;
   const basics = normalizeBasics(value.basics);
@@ -296,9 +301,8 @@ function normalizeSiteDocument(value: unknown): SiteDocument | null {
   return {
     basics,
     summary: stringOrEmpty(value.summary),
-    summarySkills: stringArray(value.summarySkills),
     experience: normalizeList(value.experience, normalizeExperienceEntry),
-    skillGroups: [],
+    skillGroups: normalizeList(value.skillGroups, normalizeSkillGroup),
     languages: normalizeList(value.languages, normalizeLanguage),
   };
 }
@@ -331,6 +335,7 @@ function normalizeGithubProject(value: unknown): GithubProject | null {
     demoUrl: optionalString(value.demoUrl),
     stars: typeof value.stars === 'number' ? value.stars : undefined,
     technologies: stringArray(value.technologies),
+    skills: stringArray(value.skills),
     summary: stringArray(value.summary),
     highlights: stringArray(value.highlights),
     topics: stringArray(value.topics),

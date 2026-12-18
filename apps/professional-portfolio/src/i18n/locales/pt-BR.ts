@@ -34,11 +34,13 @@ const pt: Translation = {
     title: 'Competências Técnicas',
     frontend: 'Frontend',
     backend: 'Backend',
-    databaseSystems: 'Sistemas de Bancos de Dados',
+    'database-systems': 'Sistemas de Bancos de Dados',
     distributed: 'Sistemas Distribuídos',
     cloud: 'Cloud & Infraestrutura',
     testing: 'Testes & Observabilidade',
-    aiTools: 'Ferramentas de IA',
+    tooling: 'Ferramentas',
+    observability: 'Observabilidade',
+    'ai-tools': 'Ferramentas de IA',
   },
 
   resume: {

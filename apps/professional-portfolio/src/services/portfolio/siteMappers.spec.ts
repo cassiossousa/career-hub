@@ -15,7 +15,6 @@ const baseDocument: SiteDocument = {
     links: [],
   },
   summary: '',
-  summarySkills: [],
   experience: [],
   skillGroups: [],
   languages: [],
@@ -55,16 +54,13 @@ const undated = (company: string): WorkRole => ({
 });
 
 describe('mapSiteExperienceToRoles', () => {
-  it('maps entries newest fields into roles with resolved bullet skills', () => {
+  it('maps entries newest fields into roles with plain-text bullets', () => {
     const role = firstRole(
       experienceEntry({
         location: 'Remote',
         start: '2022-06',
         present: true,
-        bullets: [
-          { text: 'Built things', skills: ['TypeScript', 'Cursor'] },
-          { text: 'No skills', skills: [] },
-        ],
+        bullets: [{ text: 'Built things' }, { text: 'Shipped more' }],
       }),
     );
 
@@ -72,45 +68,7 @@ describe('mapSiteExperienceToRoles', () => {
     expect(role.title).toBe('Engineer');
     expect(role.location).toBe('Remote');
     expect(role.period).toBe('Jun 2022 - Present');
-    expect(role.bullets[0]?.line).toBe('Built things');
-    expect(role.bullets[0]?.skills).toEqual([
-      { category: 'frontend', name: 'TypeScript' },
-      { category: 'aiTools', name: 'Cursor' },
-    ]);
-  });
-
-  it('warns and drops bullet skills outside the catalog', () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const role = firstRole(
-        experienceEntry({
-          start: '2024-01',
-          bullets: [{ text: 'x', skills: ['NotARealSkill', 'Vite'] }],
-        }),
-      );
-
-      expect(role.bullets[0]?.skills).toEqual([
-        { category: 'frontend', name: 'Vite' },
-      ]);
-      expect(warn).toHaveBeenCalledWith(
-        'Unknown skill "NotARealSkill" in portfolio site content',
-      );
-    } finally {
-      warn.mockRestore();
-    }
-  });
-
-  it('dedupes bullet skills that canonicalize to the same name', () => {
-    const role = firstRole(
-      experienceEntry({
-        start: '2024-01',
-        bullets: [{ text: 'x', skills: ['Tailwind CSS', 'Tailwind'] }],
-      }),
-    );
-
-    expect(role.bullets[0]?.skills).toEqual([
-      { category: 'frontend', name: 'Tailwind' },
-    ]);
+    expect(role.bullets).toEqual(['Built things', 'Shipped more']);
   });
 });
 

@@ -18,7 +18,6 @@ interface SiteBasics {
 
 interface SiteBullet {
   text: string;
-  skills: string[];
 }
 
 export interface SiteExperienceEntry {
@@ -49,8 +48,8 @@ interface SiteLanguage {
 export interface SiteDocument {
   basics: SiteBasics;
   summary: string;
-  summarySkills: string[];
   experience: SiteExperienceEntry[];
+  /** Derived server-side from work-experience and project text. */
   skillGroups: SiteSkillGroup[];
   languages: SiteLanguage[];
 }
@@ -70,6 +69,8 @@ export interface GithubProject {
   demoUrl?: string | undefined;
   stars?: number | undefined;
   technologies: string[];
+  /** Catalog skills derived server-side from summary/highlights/technologies. */
+  skills: string[];
   summary: string[];
   highlights: string[];
   topics: string[];

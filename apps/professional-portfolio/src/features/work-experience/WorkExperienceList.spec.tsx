@@ -41,12 +41,7 @@ describe('WorkExperienceList', () => {
         roles={[
           {
             ...baseRole,
-            bullets: [
-              {
-                line: 'Delivered measurable platform improvements',
-                skills: [],
-              },
-            ],
+            bullets: ['Delivered measurable platform improvements'],
           },
         ]}
       />,

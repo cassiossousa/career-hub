@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-18T03:15:39.699Z",
+  "generatedAt": "2026-12-18T03:59:57.664Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -22,7 +22,6 @@
       ]
     },
     "summary": "Engenheiro de Software Sênior formado no Instituto Tecnológico de Aeronáutica (ITA) com mais de 10 anos de experiência no desenvolvimento de plataformas SaaS, sistemas distribuídos e aplicações de grande escala. Experiência no desenvolvimento de APIs, microsserviços e arquiteturas resilientes em ambientes cloud. Atuação em todo o ciclo de desenvolvimento: definição de arquitetura, implementação, observabilidade, manutenção em produção e evolução contínua de sistemas críticos. Experiência com Java, Node.js e Python no desenvolvimento de serviços backend e integração entre sistemas. Forte atuação em qualidade de código, boas práticas de engenharia, escalabilidade e confiabilidade de sistemas.",
-    "summarySkills": [],
     "experience": [
       {
         "company": "Klutch AI",
@@ -33,20 +32,16 @@
         "present": false,
         "bullets": [
           {
-            "text": "Entreguei funcionalidades full-stack em Svelte, Scala e Play Framework, da UI à resolução de incidentes.",
-            "skills": ["Svelte", "Scala", "Play Framework", "TypeScript"]
+            "text": "Entreguei funcionalidades full-stack em Svelte, Scala e Play Framework, da UI à resolução de incidentes."
           },
           {
-            "text": "Implementei recursos interativos de gráficos e análise para os principais lançamentos do produto.",
-            "skills": []
+            "text": "Implementei recursos interativos de gráficos e análise para os principais lançamentos do produto."
           },
           {
-            "text": "Implementei funcionalidades controladas por feature flags para um grande lançamento do produto.",
-            "skills": []
+            "text": "Implementei funcionalidades controladas por feature flags para um grande lançamento do produto."
           },
           {
-            "text": "Colaborei com times de engenharia distribuídos entre EUA, Vietnã e Brasil.",
-            "skills": []
+            "text": "Colaborei com times de engenharia distribuídos entre EUA, Vietnã e Brasil."
           }
         ]
       },
@@ -59,33 +54,19 @@
         "present": false,
         "bullets": [
           {
-            "text": "Atuei como referência técnica de frontend em um squad de 12 pessoas, definindo arquitetura em Angular.",
-            "skills": ["Angular", "TypeScript"]
+            "text": "Atuei como referência técnica de frontend em um squad de 12 pessoas, definindo arquitetura em Angular."
           },
           {
-            "text": "Desenvolvi e implantei microsserviços backend orientados a eventos em Java, Spring e Spring Boot na AWS com Docker e Kubernetes, com PostgreSQL e Kafka.",
-            "skills": [
-              "Java",
-              "Spring",
-              "Spring Boot",
-              "PostgreSQL",
-              "Kafka",
-              "AWS",
-              "Docker",
-              "Kubernetes"
-            ]
+            "text": "Desenvolvi e implantei microsserviços backend orientados a eventos em Java, Spring e Spring Boot na AWS com Docker e Kubernetes, com PostgreSQL e Kafka."
           },
           {
-            "text": "Projetei e entreguei funcionalidades web em TypeScript utilizadas nas operações globais do Santander.",
-            "skills": ["TypeScript"]
+            "text": "Projetei e entreguei funcionalidades web em TypeScript utilizadas nas operações globais do Santander."
           },
           {
-            "text": "Liderei a migração de uma plataforma de análise de incidentes para a plataforma global de observabilidade do banco (Grafana, Sentry), melhorando os fluxos de investigação de incidentes.",
-            "skills": ["Grafana", "Sentry"]
+            "text": "Liderei a migração de uma plataforma de análise de incidentes para a plataforma global de observabilidade do banco (Grafana, Sentry), melhorando os fluxos de investigação de incidentes."
           },
           {
-            "text": "Promovi testes automatizados, pipelines de CI e práticas de qualidade de código entre múltiplos times.",
-            "skills": ["CI/CD", "Jest", "Cypress"]
+            "text": "Promovi testes automatizados, pipelines de CI e práticas de qualidade de código entre múltiplos times."
           }
         ]
       },
@@ -98,28 +79,22 @@
         "present": false,
         "bullets": [
           {
-            "text": "Fui responsável pelo módulo web de Empregabilidade do SaaS da empresa - frontends React escaláveis utilizados por milhares de usuários.",
-            "skills": ["React", "TypeScript"]
+            "text": "Fui responsável pelo módulo web de Empregabilidade do SaaS da empresa - frontends React escaláveis utilizados por milhares de usuários."
           },
           {
-            "text": "Projetei a arquitetura frontend usando React, com estado modular e componentes testáveis.",
-            "skills": ["React", "TypeScript"]
+            "text": "Projetei a arquitetura frontend usando React, com estado modular e componentes testáveis."
           },
           {
-            "text": "Traduzi requisitos de negócio em sistemas manuteníveis junto a Produto e Design.",
-            "skills": []
+            "text": "Traduzi requisitos de negócio em sistemas manuteníveis junto a Produto e Design."
           },
           {
-            "text": "Liderei refatorações focadas em performance, manutenibilidade e observabilidade.",
-            "skills": ["Datadog"]
+            "text": "Liderei refatorações focadas em performance, manutenibilidade e observabilidade."
           },
           {
-            "text": "Mentorei engenheiros em arquitetura frontend, princípios SOLID e práticas de testes.",
-            "skills": ["Jest"]
+            "text": "Mentorei engenheiros em arquitetura frontend, princípios SOLID e práticas de testes."
           },
           {
-            "text": "Desenvolvi APIs de backend em um monolito Ruby on Rails com PostgreSQL.",
-            "skills": ["Ruby on Rails", "PostgreSQL"]
+            "text": "Desenvolvi APIs de backend em um monolito Ruby on Rails com PostgreSQL."
           }
         ]
       },
@@ -132,32 +107,25 @@
         "present": false,
         "bullets": [
           {
-            "text": "Redesenhei e mantive o design system da empresa em múltiplas aplicações.",
-            "skills": []
+            "text": "Redesenhei e mantive o design system da empresa em múltiplas aplicações."
           },
           {
-            "text": "Desenvolvi componentes de UI reutilizáveis e acessíveis em React, TypeScript e Styled Components.",
-            "skills": ["React", "TypeScript", "Styled Components", "Jest"]
+            "text": "Desenvolvi componentes de UI reutilizáveis e acessíveis em React, TypeScript e Styled Components."
           },
           {
-            "text": "Implementei interações avançadas de frontend, como zoom, rotação e arraste de imagens.",
-            "skills": ["React", "CSS3"]
+            "text": "Implementei interações avançadas de frontend, como zoom, rotação e arraste de imagens."
           },
           {
-            "text": "Aumentei em 30% a conversão de cadastro ao melhorar o onboarding.",
-            "skills": []
+            "text": "Aumentei em 30% a conversão de cadastro ao melhorar o onboarding."
           },
           {
-            "text": "Construí a camada de dados do design system em DynamoDB, persistindo preferências do usuário.",
-            "skills": ["DynamoDB", "AWS"]
+            "text": "Construí a camada de dados do design system em DynamoDB, persistindo preferências do usuário."
           },
           {
-            "text": "Desenvolvi uma série de microsserviços de backend em Node.js com instâncias de DynamoDB.",
-            "skills": ["Node.js", "DynamoDB"]
+            "text": "Desenvolvi uma série de microsserviços de backend em Node.js com instâncias de DynamoDB."
           },
           {
-            "text": "Aumentei a confiabilidade do design system com testes automatizados e pipelines de CI/CD.",
-            "skills": ["Jest", "Cypress", "CI/CD"]
+            "text": "Aumentei a confiabilidade do design system com testes automatizados e pipelines de CI/CD."
           }
         ]
       },
@@ -170,36 +138,28 @@
         "present": false,
         "bullets": [
           {
-            "text": "Desenvolvi microsserviços backend para o Loggi One em Kotlin e Django REST Framework.",
-            "skills": ["Kotlin", "Django REST Framework", "Python", "Django"]
+            "text": "Desenvolvi microsserviços backend para o Loggi One em Kotlin e Django REST Framework."
           },
           {
-            "text": "Construí plataformas logísticas de alto tráfego com mais de 2 milhões de usuários.",
-            "skills": ["React"]
+            "text": "Construí plataformas logísticas de alto tráfego com mais de 2 milhões de usuários."
           },
           {
-            "text": "Desenvolvi aplicações React complexas para fluxos logísticos em tempo real.",
-            "skills": ["React", "GraphQL"]
+            "text": "Desenvolvi aplicações React complexas para fluxos logísticos em tempo real."
           },
           {
-            "text": "Implementei funcionalidades de backend orientadas a eventos usando Kafka, PostgreSQL e RabbitMQ.",
-            "skills": ["Kafka", "PostgreSQL", "RabbitMQ"]
+            "text": "Implementei funcionalidades de backend orientadas a eventos usando Kafka, PostgreSQL e RabbitMQ."
           },
           {
-            "text": "Liderei a estratégia de testes frontend com Cypress e testes de integração.",
-            "skills": ["Cypress", "Jest"]
+            "text": "Liderei a estratégia de testes frontend com Cypress e testes de integração."
           },
           {
-            "text": "Fortalecei a observabilidade da plataforma e a cobertura de testes de backend com Datadog e Pytest.",
-            "skills": ["Datadog", "Pytest"]
+            "text": "Fortalecei a observabilidade da plataforma e a cobertura de testes de backend com Datadog e Pytest."
           },
           {
-            "text": "Implantei e escalei serviços na AWS com Docker e Kubernetes.",
-            "skills": ["AWS", "Docker", "Kubernetes"]
+            "text": "Implantei e escalei serviços na AWS com Docker e Kubernetes."
           },
           {
-            "text": "Atuei duas vezes como líder técnico, mentorando engenheiros e melhorando a qualidade das entregas.",
-            "skills": []
+            "text": "Atuei duas vezes como líder técnico, mentorando engenheiros e melhorando a qualidade das entregas."
           }
         ]
       },
@@ -212,36 +172,28 @@
         "present": false,
         "bullets": [
           {
-            "text": "Construí e mantive plataformas educacionais web e mobile usadas por mais de 7.000 alunos.",
-            "skills": ["React", "React Native"]
+            "text": "Construí e mantive plataformas educacionais web e mobile usadas por mais de 7.000 alunos."
           },
           {
-            "text": "Desenvolvi aplicações React e React Native integradas a APIs em Python.",
-            "skills": ["React", "React Native", "Python", "Flask"]
+            "text": "Desenvolvi aplicações React e React Native integradas a APIs em Python."
           },
           {
-            "text": "Melhorei escalabilidade e observabilidade em serviços frontend e backend.",
-            "skills": ["Datadog"]
+            "text": "Melhorei escalabilidade e observabilidade em serviços frontend e backend."
           },
           {
-            "text": "Colaborei com Produto e Design em ambiente ágil.",
-            "skills": []
+            "text": "Colaborei com Produto e Design em ambiente ágil."
           },
           {
-            "text": "Implementei armazenamento e consulta de conteúdo em MongoDB nas plataformas educacionais.",
-            "skills": ["MongoDB"]
+            "text": "Implementei armazenamento e consulta de conteúdo em MongoDB nas plataformas educacionais."
           },
           {
-            "text": "Melhorei a descoberta de conteúdo e a performance com cache em Redis e Elasticsearch.",
-            "skills": ["Redis", "Elasticsearch"]
+            "text": "Melhorei a descoberta de conteúdo e a performance com cache em Redis e Elasticsearch."
           },
           {
-            "text": "Aumentei a confiabilidade do frontend com testes automatizados em Jest e Mocha.",
-            "skills": ["Jest", "Mocha"]
+            "text": "Aumentei a confiabilidade do frontend com testes automatizados em Jest e Mocha."
           },
           {
-            "text": "Implantei e operei microsserviços na Heroku com pipelines de CI/CD.",
-            "skills": ["Heroku", "CI/CD"]
+            "text": "Implantei e operei microsserviços na Heroku com pipelines de CI/CD."
           }
         ]
       },
@@ -254,16 +206,13 @@
         "present": false,
         "bullets": [
           {
-            "text": "Desenvolvi interfaces web corporativas em JavaScript e ExtJS.",
-            "skills": ["JavaScript", "ExtJS"]
+            "text": "Desenvolvi interfaces web corporativas em JavaScript e ExtJS."
           },
           {
-            "text": "Construí o backend Java/Spring Boot da plataforma Signatus de gestão de contratos digitais.",
-            "skills": ["Java", "Spring Boot", "Hibernate", "MySQL"]
+            "text": "Construí o backend Java/Spring Boot da plataforma Signatus de gestão de contratos digitais."
           },
           {
-            "text": "Integrei sistemas financeiros e regulatórios em colaboração com times de backend, escritos em C# e .NET.",
-            "skills": ["C#", ".NET"]
+            "text": "Integrei sistemas financeiros e regulatórios em colaboração com times de backend, escritos em C# e .NET."
           }
         ]
       }
@@ -273,25 +222,28 @@
         "category": "frontend",
         "items": [
           "Angular",
-          "CSS3",
           "ExtJS",
           "JavaScript",
+          "Mantine",
+          "Next.js",
+          "QRCode",
           "React",
           "React Native",
+          "Redux Toolkit",
           "Styled Components",
           "Svelte",
-          "TypeScript"
+          "Tailwind",
+          "TypeScript",
+          "Zustand"
         ]
       },
       {
         "category": "backend",
         "items": [
-          "C#",
           ".NET",
+          "C#",
           "Django",
           "Django REST Framework",
-          "Flask",
-          "Hibernate",
           "Java",
           "Kotlin",
           "Node.js",
@@ -305,7 +257,7 @@
       },
       {
         "category": "distributed",
-        "items": ["GraphQL", "Kafka", "RabbitMQ"]
+        "items": ["Kafka", "RabbitMQ"]
       },
       {
         "category": "cloud",
@@ -313,30 +265,19 @@
       },
       {
         "category": "testing",
-        "items": [
-          "Cypress",
-          "Datadog",
-          "Grafana",
-          "Jest",
-          "Mocha",
-          "Pytest",
-          "Sentry"
-        ]
+        "items": ["Cypress", "Jest", "Mocha", "Pytest", "Vitest"]
       },
       {
         "category": "database-systems",
-        "items": [
-          "DynamoDB",
-          "Elasticsearch",
-          "MongoDB",
-          "MySQL",
-          "PostgreSQL",
-          "Redis"
-        ]
+        "items": ["DynamoDB", "Elasticsearch", "MongoDB", "PostgreSQL", "Redis"]
       },
       {
-        "category": "ai-tools",
-        "items": ["ChatGPT", "GitHub Copilot"]
+        "category": "tooling",
+        "items": ["ESLint", "npm", "Vite"]
+      },
+      {
+        "category": "observability",
+        "items": ["Datadog", "Grafana", "Sentry"]
       }
     ],
     "languages": [
@@ -385,7 +326,17 @@
       ],
       "topics": ["featured", "resume"],
       "category": "fullstack",
-      "featured": true
+      "featured": true,
+      "skills": [
+        "ESLint",
+        "Fastify",
+        "Prettier",
+        "SQLite",
+        "TypeScript",
+        "Vite",
+        "Vitest",
+        "Vue 3"
+      ]
     },
     {
       "slug": "career-hub",
@@ -417,7 +368,17 @@
       ],
       "topics": ["career-hub", "featured", "monorepo", "resume"],
       "category": "fullstack",
-      "featured": true
+      "featured": true,
+      "skills": [
+        "ESLint",
+        "Jest",
+        "Material UI",
+        "npm",
+        "React",
+        "TypeScript",
+        "Vite",
+        "WXT"
+      ]
     },
     {
       "slug": "career-hub-api",
@@ -448,7 +409,16 @@
       ],
       "topics": ["featured", "resume"],
       "category": "backend",
-      "featured": true
+      "featured": true,
+      "skills": [
+        "Alembic",
+        "Docker",
+        "FastAPI",
+        "PostgreSQL",
+        "Pytest",
+        "Python",
+        "SQLAlchemy"
+      ]
     },
     {
       "slug": "eslint",
@@ -471,7 +441,8 @@
       ],
       "topics": ["featured", "npm-package", "open-source", "resume"],
       "category": "tooling",
-      "featured": true
+      "featured": true,
+      "skills": ["ESLint", "Jest", "npm", "TypeScript"]
     },
     {
       "slug": "sudoku-next",
@@ -495,7 +466,8 @@
       ],
       "topics": ["featured", "resume"],
       "category": "frontend",
-      "featured": true
+      "featured": true,
+      "skills": ["Jest", "Next.js", "React", "Tailwind", "TypeScript"]
     }
   ]
 }

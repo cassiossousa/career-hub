@@ -10,12 +10,15 @@ import {
 } from './pageMargins';
 import type { ResumePdfMarginLabels } from './types';
 
+const TOP_MARGIN_LABEL = 'Top margin';
+const BOTTOM_MARGIN_LABEL = 'Bottom margin';
+
 const LABELS: ResumePdfMarginLabels = {
   group: 'Page margins',
   leftMargin: 'Left margin',
   rightMargin: 'Right margin',
-  topMargin: 'Top margin',
-  bottomMargin: 'Bottom margin',
+  topMargin: TOP_MARGIN_LABEL,
+  bottomMargin: BOTTOM_MARGIN_LABEL,
   reset: 'Reset margins',
   menu: 'More options',
   verticalGroup: 'Vertical page margins',
@@ -479,7 +482,9 @@ function verticalRuler() {
   return screen.getByRole('group', { name: LABELS.verticalGroup });
 }
 
-function verticalMarker(name: 'Top margin' | 'Bottom margin') {
+function verticalMarker(
+  name: typeof TOP_MARGIN_LABEL | typeof BOTTOM_MARGIN_LABEL,
+) {
   return screen.getByRole('slider', { name });
 }
 
@@ -513,8 +518,8 @@ describe('VerticalMarginRuler', () => {
     renderVerticalRuler();
 
     expect(verticalRuler()).toBeInTheDocument();
-    const top = verticalMarker('Top margin');
-    const bottom = verticalMarker('Bottom margin');
+    const top = verticalMarker(TOP_MARGIN_LABEL);
+    const bottom = verticalMarker(BOTTOM_MARGIN_LABEL);
     expect(top).toHaveAttribute('aria-orientation', 'vertical');
     expect(top).toHaveAttribute('aria-valuenow', '10');
     expect(top).toHaveAttribute('aria-valuetext', '10 mm');
@@ -543,8 +548,8 @@ describe('VerticalMarginRuler', () => {
 
     // 29.7mm of 297mm = 10% from the top; bottom sits 59.4mm above the
     // bottom edge -> 237.6mm from the top = 80%.
-    const topStyle = getComputedStyle(verticalMarker('Top margin'));
-    const bottomStyle = getComputedStyle(verticalMarker('Bottom margin'));
+    const topStyle = getComputedStyle(verticalMarker(TOP_MARGIN_LABEL));
+    const bottomStyle = getComputedStyle(verticalMarker(BOTTOM_MARGIN_LABEL));
     expect(topStyle.top).toContain('10%');
     expect(bottomStyle.top).toContain('80%');
   });
@@ -572,7 +577,7 @@ describe('VerticalMarginRuler', () => {
   it('drags the top marker vertically and reports the new margin', () => {
     const onMarginChange = renderVerticalRuler();
 
-    dragVerticalAcross(verticalMarker('Top margin'), 200, 300);
+    dragVerticalAcross(verticalMarker(TOP_MARGIN_LABEL), 200, 300);
 
     // 100px at 96dpi = 26.458mm; snapped to 0.5 -> 26.5; 10 + 26.5 = 36.5
     const lastCall = lastMarginCall(onMarginChange);
@@ -582,8 +587,8 @@ describe('VerticalMarginRuler', () => {
 
   it('adjusts vertical margins with up/down arrow keys', () => {
     const onMarginChange = renderVerticalRuler();
-    const top = verticalMarker('Top margin');
-    const bottom = verticalMarker('Bottom margin');
+    const top = verticalMarker(TOP_MARGIN_LABEL);
+    const bottom = verticalMarker(BOTTOM_MARGIN_LABEL);
 
     fireEvent.keyDown(top, { key: 'ArrowDown' });
     expect(onMarginChange).toHaveBeenLastCalledWith('top', 11);
@@ -604,7 +609,7 @@ describe('VerticalMarginRuler', () => {
   it('uses a vertical resize cursor on the markers', () => {
     renderVerticalRuler();
 
-    expect(getComputedStyle(verticalMarker('Top margin')).cursor).toBe(
+    expect(getComputedStyle(verticalMarker(TOP_MARGIN_LABEL)).cursor).toBe(
       'ns-resize',
     );
   });

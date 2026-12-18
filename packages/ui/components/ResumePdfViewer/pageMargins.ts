@@ -30,12 +30,14 @@ const MARGIN_STEP_MM = 0.5;
 export const A4_WIDTH_MM = 210;
 /** A4 height - the paged renderer always measures against 297mm pages. */
 export const A4_HEIGHT_MM = 297;
+
+const MULTI_PAGE_MODE: ResumePdfViewerMode = 'multi-page';
 const PAGED_DEFAULT_MARGIN_MM = 14;
 const CONTINUOUS_DEFAULT_MARGIN_MM = 8;
 
 export function defaultMarginsForMode(mode: ResumePdfViewerMode): PageMargins {
   const mm =
-    mode === 'multi-page'
+    mode === MULTI_PAGE_MODE
       ? PAGED_DEFAULT_MARGIN_MM
       : CONTINUOUS_DEFAULT_MARGIN_MM;
   return { leftMm: mm, rightMm: mm, topMm: mm, bottomMm: mm };
@@ -50,7 +52,7 @@ export function pageWidthMm(
   mode: ResumePdfViewerMode,
   containerWidthPx: number,
 ): number {
-  if (mode === 'multi-page') return A4_WIDTH_MM;
+  if (mode === MULTI_PAGE_MODE) return A4_WIDTH_MM;
   return containerWidthPx > 0 ? containerWidthPx * MM_PER_PX : 0;
 }
 
@@ -60,7 +62,7 @@ export function pageWidthMm(
  * where a fixed page height exists.
  */
 export function pageHeightMm(mode: ResumePdfViewerMode): number {
-  return mode === 'multi-page' ? A4_HEIGHT_MM : 0;
+  return mode === MULTI_PAGE_MODE ? A4_HEIGHT_MM : 0;
 }
 
 function roundMargin(valueMm: number): number {
@@ -133,6 +135,12 @@ const VERTICAL_ARROW_KEYS: ReadonlySet<string> = new Set([
   'ArrowUp',
 ]);
 const VERTICAL_SIDES: ReadonlySet<PageMarginSide> = new Set(['top', 'bottom']);
+const SIDE_DIRECTION: Record<PageMarginSide, 1 | -1> = {
+  left: 1,
+  right: -1,
+  top: 1,
+  bottom: -1,
+};
 
 /**
  * Next margin value for a key press on a ruler marker, or null for
@@ -142,6 +150,14 @@ const VERTICAL_SIDES: ReadonlySet<PageMarginSide> = new Set(['top', 'bottom']);
  * 10mm steps instead of 1mm.
  * @public - exported for specs; used internally.
  */
+function arrowDeltaFor(side: PageMarginSide, key: string): number | null {
+  const allowed = VERTICAL_SIDES.has(side)
+    ? VERTICAL_ARROW_KEYS
+    : HORIZONTAL_ARROW_KEYS;
+  if (!allowed.has(key)) return null;
+  return ARROW_DELTAS[key] ?? null;
+}
+
 export function nextMarginMm({
   side,
   key,
@@ -157,13 +173,10 @@ export function nextMarginMm({
 }): number | null {
   if (key === 'Home') return 0;
   if (key === 'End') return maxMm;
-  const vertical = VERTICAL_SIDES.has(side);
-  const allowed = vertical ? VERTICAL_ARROW_KEYS : HORIZONTAL_ARROW_KEYS;
-  const delta = allowed.has(key) ? ARROW_DELTAS[key] : undefined;
-  if (delta === undefined) return null;
-  const direction = side === 'left' || side === 'top' ? 1 : -1;
+  const delta = arrowDeltaFor(side, key);
+  if (delta === null) return null;
   const step = shiftKey ? KEYBOARD_STEP_LARGE_MM : KEYBOARD_STEP_MM;
-  return valueMm + direction * delta * step;
+  return valueMm + SIDE_DIRECTION[side] * delta * step;
 }
 
 /**

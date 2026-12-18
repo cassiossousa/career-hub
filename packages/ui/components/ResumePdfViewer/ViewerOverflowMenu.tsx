@@ -10,6 +10,41 @@ function MoreVertGlyph() {
   );
 }
 
+function ResetMarginMenu({
+  anchorEl,
+  labels,
+  disabled,
+  onReset,
+  onClose,
+}: {
+  anchorEl: HTMLElement | null;
+  labels: ResumePdfMarginLabels;
+  disabled: boolean;
+  onReset: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Menu
+      anchorEl={anchorEl}
+      open={anchorEl !== null}
+      onClose={onClose}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+    >
+      <MenuItem
+        disabled={disabled}
+        data-agent-id="margins-reset"
+        onClick={() => {
+          onReset();
+          onClose();
+        }}
+      >
+        {labels.reset}
+      </MenuItem>
+    </Menu>
+  );
+}
+
 /**
  * Overflow menu for infrequent viewer actions. Currently holds only the
  * margin reset; rendered only when the consumer passes margin labels.
@@ -24,7 +59,6 @@ export function ViewerOverflowMenu({
   onReset: () => void;
 }) {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const open = anchorEl !== null;
   const close = () => {
     setAnchorEl(null);
   };
@@ -34,7 +68,7 @@ export function ViewerOverflowMenu({
         size="small"
         aria-label={labels.menu}
         aria-haspopup="menu"
-        aria-expanded={open}
+        aria-expanded={anchorEl !== null}
         data-agent-id="viewer-overflow-menu"
         onClick={(event) => {
           setAnchorEl(event.currentTarget);
@@ -42,24 +76,13 @@ export function ViewerOverflowMenu({
       >
         <MoreVertGlyph />
       </IconButton>
-      <Menu
+      <ResetMarginMenu
         anchorEl={anchorEl}
-        open={open}
+        labels={labels}
+        disabled={disabled}
+        onReset={onReset}
         onClose={close}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      >
-        <MenuItem
-          disabled={disabled}
-          data-agent-id="margins-reset"
-          onClick={() => {
-            onReset();
-            close();
-          }}
-        >
-          {labels.reset}
-        </MenuItem>
-      </Menu>
+      />
     </>
   );
 }

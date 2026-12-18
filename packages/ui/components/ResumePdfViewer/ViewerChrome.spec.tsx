@@ -17,6 +17,8 @@ const BODY_TEXT = 'Document body';
 const PAGE_SELECTOR = '.resume-print-page';
 const PAGES_SELECTOR = '[data-pdf-pages]';
 const SCALE_ATTR = 'data-pdf-scale';
+const DEFAULT_MARGIN_MM = '14';
+const ARIA_VALUE_NOW = 'aria-valuenow';
 
 const ZOOM_LABELS: ResumePdfZoomLabels = {
   group: 'Zoom',
@@ -374,7 +376,10 @@ describe('ViewerChrome margins', () => {
     expect(
       screen.getByRole('group', { name: 'Page margins' }),
     ).toBeInTheDocument();
-    expect(marginSlider('Left margin')).toHaveAttribute('aria-valuenow', '14');
+    expect(marginSlider('Left margin')).toHaveAttribute(
+      ARIA_VALUE_NOW,
+      DEFAULT_MARGIN_MM,
+    );
     expect(
       screen.getByRole('button', { name: 'More options' }),
     ).toBeInTheDocument();
@@ -391,10 +396,13 @@ describe('ViewerChrome margins', () => {
     expect(
       screen.getByRole('group', { name: 'Vertical page margins' }),
     ).toBeInTheDocument();
-    expect(marginSlider('Top margin')).toHaveAttribute('aria-valuenow', '14');
+    expect(marginSlider('Top margin')).toHaveAttribute(
+      ARIA_VALUE_NOW,
+      DEFAULT_MARGIN_MM,
+    );
     expect(marginSlider('Bottom margin')).toHaveAttribute(
-      'aria-valuenow',
-      '14',
+      ARIA_VALUE_NOW,
+      DEFAULT_MARGIN_MM,
     );
   });
 
@@ -447,7 +455,7 @@ describe('ViewerChrome margins', () => {
     renderChrome(true, true);
     const left = nudgeLeftMargin();
 
-    expect(left).toHaveAttribute('aria-valuenow', '15');
+    expect(left).toHaveAttribute(ARIA_VALUE_NOW, '15');
 
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
     const reset = screen.getByRole('menuitem', { name: 'Reset margins' });
@@ -455,7 +463,7 @@ describe('ViewerChrome margins', () => {
 
     fireEvent.click(reset);
 
-    expect(left).toHaveAttribute('aria-valuenow', '14');
+    expect(left).toHaveAttribute(ARIA_VALUE_NOW, DEFAULT_MARGIN_MM);
     expect(
       screen.queryByRole('menuitem', { name: 'Reset margins' }),
     ).not.toBeInTheDocument();

@@ -23,9 +23,10 @@ describe('resumeViewerChromeLabels', () => {
   it('has no empty label strings', () => {
     for (const locale of ['en', 'pt-BR'] as const) {
       for (const group of labelGroups) {
-        for (const value of Object.values(
-          resumeViewerChromeLabels[locale][group],
-        )) {
+        const groupLabels: Record<string, string> = {
+          ...resumeViewerChromeLabels[locale][group],
+        };
+        for (const value of Object.values(groupLabels)) {
           expect(value.trim().length).toBeGreaterThan(0);
         }
       }

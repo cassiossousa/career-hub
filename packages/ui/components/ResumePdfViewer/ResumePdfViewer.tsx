@@ -22,6 +22,40 @@ import {
 import type { ViewerChromeProps } from './ViewerChrome';
 import { ViewerChrome } from './ViewerChrome';
 
+function LayoutToggleGroup({
+  labels,
+  value,
+  onChange,
+  'data-agent-id': agentId,
+}: {
+  labels: ResumeProjectLayoutLabels;
+  value: ResumeProjectLayout;
+  onChange: (layout: ResumeProjectLayout) => void;
+  'data-agent-id'?: string | undefined;
+}) {
+  return (
+    <ToggleButtonGroup
+      exclusive
+      size="small"
+      value={value}
+      data-agent-id={agentId}
+      onChange={(_event, next: ResumeProjectLayout | null) => {
+        if (next !== null) onChange(next);
+      }}
+    >
+      {RESUME_PROJECT_LAYOUTS.map((layout) => (
+        <ToggleButton
+          key={layout}
+          value={layout}
+          data-agent-id={`project-layout-${layout}`}
+        >
+          {labels[layout]}
+        </ToggleButton>
+      ))}
+    </ToggleButtonGroup>
+  );
+}
+
 function ProjectLayoutControls({
   labels,
   value,
@@ -46,24 +80,12 @@ function ProjectLayoutControls({
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {labels.group}
       </Typography>
-      <ToggleButtonGroup
-        exclusive
-        size="small"
+      <LayoutToggleGroup
+        labels={labels}
         value={value}
-        onChange={(_event, next: ResumeProjectLayout | null) => {
-          if (next !== null) onChange(next);
-        }}
-      >
-        {RESUME_PROJECT_LAYOUTS.map((layout) => (
-          <ToggleButton
-            key={layout}
-            value={layout}
-            data-agent-id={`project-layout-${layout}`}
-          >
-            {labels[layout]}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+        onChange={onChange}
+        data-agent-id="project-layout-toggle"
+      />
     </Stack>
   );
 }

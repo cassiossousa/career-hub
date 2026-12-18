@@ -19,11 +19,10 @@ import {
 } from './pagedLayout';
 import {
   A4_HEIGHT_MM,
+  A4_WIDTH_MM,
   defaultMarginsForMode,
   effectiveMargins,
   type PageMargins,
-  pageHeightMm,
-  pageWidthMm,
 } from './pageMargins';
 import { packPageUnits } from './pagination';
 import {
@@ -299,6 +298,18 @@ function usePagedLayout(
   return { measureRef, probeRef, current };
 }
 
+// Memoized so the layout cache's identity check stays stable across
+// unrelated re-renders; effectiveMargins returns a fresh object.
+function usePagedMargins(margins: PageMargins | undefined): PageMargins {
+  return useMemo(
+    () =>
+      margins
+        ? effectiveMargins(margins, A4_WIDTH_MM, A4_HEIGHT_MM)
+        : defaultMarginsForMode('multi-page'),
+    [margins],
+  );
+}
+
 export function PagedResume({
   document,
   labels,
@@ -315,19 +326,7 @@ export function PagedResume({
     () => buildResumePdfBlocks(document, labels, { projectLayout }),
     [document, labels, projectLayout],
   );
-  // Memoized so the layout cache's identity check stays stable across
-  // unrelated re-renders; effectiveMargins returns a fresh object.
-  const pageMargins = useMemo(
-    () =>
-      margins
-        ? effectiveMargins(
-            margins,
-            pageWidthMm('multi-page', 0),
-            pageHeightMm('multi-page'),
-          )
-        : defaultMarginsForMode('multi-page'),
-    [margins],
-  );
+  const pageMargins = usePagedMargins(margins);
   const { measureRef, probeRef, current } = usePagedLayout(blocks, pageMargins);
 
   if (!current) {

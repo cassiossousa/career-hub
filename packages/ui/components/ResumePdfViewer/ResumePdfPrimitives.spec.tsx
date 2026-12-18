@@ -61,6 +61,29 @@ describe('SeparatedLinkList', () => {
       .parentElement as HTMLElement;
     expect(getComputedStyle(row).justifyContent).toBe('center');
   });
+
+  it('carries the destination URL in a print-only suffix', () => {
+    const { container } = render(<SeparatedLinkList items={items} />);
+
+    const link = screen.getByRole('link', { name: /Alpha/ });
+    expect(link).toHaveTextContent('Alpha (https://a.example)');
+
+    const suffix = container.querySelector('[data-print-url]');
+    expect(suffix).not.toBeNull();
+    expect(getComputedStyle(suffix as HTMLElement).display).toBe('none');
+  });
+
+  it('omits the URL suffix when the label already is the URL', () => {
+    render(
+      <SeparatedLinkList
+        items={[{ href: 'https://a.example', label: 'https://a.example' }]}
+      />,
+    );
+
+    const link = screen.getByRole('link', { name: 'https://a.example' });
+    expect(link).not.toHaveTextContent('(https://a.example)');
+    expect(document.querySelector('[data-print-url]')).toBeNull();
+  });
 });
 
 describe('BulletList', () => {

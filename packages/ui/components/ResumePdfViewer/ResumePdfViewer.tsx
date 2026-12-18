@@ -1,4 +1,9 @@
-import { Button, Stack, Typography } from '@mui/material';
+import {
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
 import { Fragment, type ReactNode, useMemo, useState } from 'react';
 import { PagedResume } from './PagedResume';
 import { usePageMargins } from './pageMargins';
@@ -17,17 +22,48 @@ import {
 import type { ViewerChromeProps } from './ViewerChrome';
 import { ViewerChrome } from './ViewerChrome';
 
+interface ProjectLayoutControlsProps {
+  labels: ResumeProjectLayoutLabels;
+  value: ResumeProjectLayout;
+  onChange: (layout: ResumeProjectLayout) => void;
+  'data-agent-id'?: string | undefined;
+}
+
+function LayoutToggleGroup({
+  labels,
+  value,
+  onChange,
+  'data-agent-id': agentId,
+}: ProjectLayoutControlsProps) {
+  return (
+    <ToggleButtonGroup
+      exclusive
+      size="small"
+      value={value}
+      data-agent-id={agentId}
+      onChange={(_event, next: ResumeProjectLayout | null) => {
+        if (next !== null) onChange(next);
+      }}
+    >
+      {RESUME_PROJECT_LAYOUTS.map((layout) => (
+        <ToggleButton
+          key={layout}
+          value={layout}
+          data-agent-id={`project-layout-${layout}`}
+        >
+          {labels[layout]}
+        </ToggleButton>
+      ))}
+    </ToggleButtonGroup>
+  );
+}
+
 function ProjectLayoutControls({
   labels,
   value,
   onChange,
   'data-agent-id': agentId,
-}: {
-  labels: ResumeProjectLayoutLabels;
-  value: ResumeProjectLayout;
-  onChange: (layout: ResumeProjectLayout) => void;
-  'data-agent-id'?: string | undefined;
-}) {
+}: ProjectLayoutControlsProps) {
   return (
     <Stack
       direction="row"
@@ -41,20 +77,12 @@ function ProjectLayoutControls({
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {labels.group}
       </Typography>
-      {RESUME_PROJECT_LAYOUTS.map((layout) => (
-        <Button
-          key={layout}
-          size="small"
-          variant={value === layout ? 'contained' : 'outlined'}
-          aria-pressed={value === layout}
-          data-agent-id={`project-layout-${layout}`}
-          onClick={() => {
-            onChange(layout);
-          }}
-        >
-          {labels[layout]}
-        </Button>
-      ))}
+      <LayoutToggleGroup
+        labels={labels}
+        value={value}
+        onChange={onChange}
+        data-agent-id="project-layout-toggle"
+      />
     </Stack>
   );
 }

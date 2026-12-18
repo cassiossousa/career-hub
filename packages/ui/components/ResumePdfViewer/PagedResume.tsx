@@ -18,10 +18,11 @@ import {
   type ResumePageUnit,
 } from './pagedLayout';
 import {
+  A4_HEIGHT_MM,
+  A4_WIDTH_MM,
   defaultMarginsForMode,
   effectiveMargins,
   type PageMargins,
-  pageWidthMm,
 } from './pageMargins';
 import { packPageUnits } from './pagination';
 import {
@@ -35,11 +36,9 @@ import type {
   ResumeProjectLayout,
 } from './types';
 
-/** A4 at 96dpi: 210x297mm; 14mm padding leaves a 269mm content area. */
+/** A4 at 96dpi: 210x297mm; default 14mm padding leaves a 269mm content area. */
 const PAGE_WIDTH_SX = '210mm';
 const PAGE_MIN_HEIGHT_SX = '297mm';
-const PAGE_PADDING_SX = '14mm';
-const PAGE_CONTENT_HEIGHT_SX = '269mm';
 /** 210mm expressed in CSS px at 96dpi - the unzoomed page layout width. */
 export const RESUME_PAGE_WIDTH_PX = (210 * 96) / 25.4;
 
@@ -55,8 +54,8 @@ function pagedMeasureBoxSx(margins: PageMargins) {
     // No maxWidth: measurement must always run at true A4 width. Letting the
     // probe shrink to the viewport reflows text taller and over-paginates.
     width: PAGE_WIDTH_SX,
-    pt: PAGE_PADDING_SX,
-    pb: PAGE_PADDING_SX,
+    pt: `${margins.topMm}mm`,
+    pb: `${margins.bottomMm}mm`,
     pl: `${margins.leftMm}mm`,
     pr: `${margins.rightMm}mm`,
     boxSizing: 'border-box',
@@ -66,12 +65,14 @@ function pagedMeasureBoxSx(margins: PageMargins) {
   } as const;
 }
 
-const pagedProbeBoxSx = {
-  height: PAGE_CONTENT_HEIGHT_SX,
-  visibility: 'hidden',
-  position: 'absolute',
-  pointerEvents: 'none',
-} as const;
+function pagedProbeBoxSx(margins: PageMargins) {
+  return {
+    height: `${A4_HEIGHT_MM - margins.topMm - margins.bottomMm}mm`,
+    visibility: 'hidden',
+    position: 'absolute',
+    pointerEvents: 'none',
+  } as const;
+}
 
 function pagedPageSx(isLast: boolean, margins: PageMargins) {
   return {
@@ -82,10 +83,10 @@ function pagedPageSx(isLast: boolean, margins: PageMargins) {
     width: PAGE_WIDTH_SX,
     maxWidth: '100%',
     minHeight: PAGE_MIN_HEIGHT_SX,
-    // Lateral margins are real padding so print keeps the ruler's values;
-    // vertical padding stays at the A4 default.
-    pt: PAGE_PADDING_SX,
-    pb: PAGE_PADDING_SX,
+    // Margins are real padding so print keeps the ruler's values on all
+    // four sides.
+    pt: `${margins.topMm}mm`,
+    pb: `${margins.bottomMm}mm`,
     pl: `${margins.leftMm}mm`,
     pr: `${margins.rightMm}mm`,
     '@media print': {
@@ -118,7 +119,12 @@ function MeasuringPass({
   return (
     <>
       <GlobalStyles styles={pagedPrintGlobalStyles} />
-      <Box ref={probeRef} aria-hidden data-pdf-probe sx={pagedProbeBoxSx} />
+      <Box
+        ref={probeRef}
+        aria-hidden
+        data-pdf-probe
+        sx={pagedProbeBoxSx(margins)}
+      />
       <Box ref={measureRef} aria-hidden sx={pagedMeasureBoxSx(margins)}>
         <Stack spacing={3}>
           {blocks.map((block) => (
@@ -292,6 +298,18 @@ function usePagedLayout(
   return { measureRef, probeRef, current };
 }
 
+// Memoized so the layout cache's identity check stays stable across
+// unrelated re-renders; effectiveMargins returns a fresh object.
+function usePagedMargins(margins: PageMargins | undefined): PageMargins {
+  return useMemo(
+    () =>
+      margins
+        ? effectiveMargins(margins, A4_WIDTH_MM, A4_HEIGHT_MM)
+        : defaultMarginsForMode('multi-page'),
+    [margins],
+  );
+}
+
 export function PagedResume({
   document,
   labels,
@@ -301,22 +319,14 @@ export function PagedResume({
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
   projectLayout?: ResumeProjectLayout | undefined;
-  /** Lateral page margins in mm; defaults to the A4 14mm padding. */
+  /** Page margins in mm; defaults to the A4 14mm padding. */
   margins?: PageMargins | undefined;
 }) {
   const { blocks, sections } = useMemo(
     () => buildResumePdfBlocks(document, labels, { projectLayout }),
     [document, labels, projectLayout],
   );
-  // Memoized so the layout cache's identity check stays stable across
-  // unrelated re-renders; effectiveMargins returns a fresh object.
-  const pageMargins = useMemo(
-    () =>
-      margins
-        ? effectiveMargins(margins, pageWidthMm('multi-page', 0))
-        : defaultMarginsForMode('multi-page'),
-    [margins],
-  );
+  const pageMargins = usePagedMargins(margins);
   const { measureRef, probeRef, current } = usePagedLayout(blocks, pageMargins);
 
   if (!current) {

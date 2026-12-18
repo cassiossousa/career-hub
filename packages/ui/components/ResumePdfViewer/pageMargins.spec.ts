@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import {
+  A4_HEIGHT_MM,
   A4_WIDTH_MM,
   clampMarginMm,
   defaultMarginsForMode,
@@ -8,7 +9,9 @@ import {
   MIN_CONTENT_MM,
   MM_PER_PX,
   marginAtClientX,
+  marginAtClientY,
   nextMarginMm,
+  pageHeightMm,
   pageWidthMm,
   percentOf,
   pxDeltaToMm,
@@ -33,6 +36,8 @@ describe('defaultMarginsForMode', () => {
     expect(defaultMarginsForMode(MULTI_PAGE)).toEqual({
       leftMm: 14,
       rightMm: 14,
+      topMm: 14,
+      bottomMm: 14,
     });
   });
 
@@ -40,6 +45,8 @@ describe('defaultMarginsForMode', () => {
     expect(defaultMarginsForMode(ONE_PAGE)).toEqual({
       leftMm: 8,
       rightMm: 8,
+      topMm: 8,
+      bottomMm: 8,
     });
   });
 });
@@ -54,6 +61,17 @@ describe('pageWidthMm', () => {
     expect(pageWidthMm(ONE_PAGE, 0)).toBe(0);
     expect(pageWidthMm(ONE_PAGE, 96)).toBeCloseTo(25.4, 5);
     expect(pageWidthMm(ONE_PAGE, 960)).toBeCloseTo(254, 5);
+  });
+});
+
+describe('pageHeightMm', () => {
+  it('is always A4 height for paged mode', () => {
+    expect(pageHeightMm(MULTI_PAGE)).toBe(A4_HEIGHT_MM);
+    expect(pageHeightMm(MULTI_PAGE)).toBe(297);
+  });
+
+  it('is 0 for the fluid one-page mode (dynamic height)', () => {
+    expect(pageHeightMm(ONE_PAGE)).toBe(0);
   });
 });
 
@@ -88,24 +106,51 @@ describe('clampMarginMm', () => {
 
 describe('effectiveMargins', () => {
   it('returns margins unchanged when they fit', () => {
-    const margins = { leftMm: 20, rightMm: 30 };
-    expect(effectiveMargins(margins, A4_WIDTH_MM)).toEqual(margins);
+    const margins = { leftMm: 20, rightMm: 30, topMm: 10, bottomMm: 15 };
+    expect(effectiveMargins(margins, A4_WIDTH_MM, A4_HEIGHT_MM)).toEqual(
+      margins,
+    );
   });
 
   it('clamps both sides against a narrow page', () => {
-    const clamped = effectiveMargins({ leftMm: 40, rightMm: 40 }, 120);
+    const clamped = effectiveMargins(
+      { leftMm: 40, rightMm: 40, topMm: 10, bottomMm: 10 },
+      120,
+      A4_HEIGHT_MM,
+    );
     expect(clamped.leftMm + clamped.rightMm).toBeLessThanOrEqual(
       120 - MIN_CONTENT_MM,
     );
     expect(clamped.leftMm).toBeGreaterThan(0);
     expect(clamped.rightMm).toBeGreaterThan(0);
   });
+
+  it('clamps top/bottom against the page height when known', () => {
+    const clamped = effectiveMargins(
+      { leftMm: 14, rightMm: 14, topMm: 200, bottomMm: 200 },
+      A4_WIDTH_MM,
+      A4_HEIGHT_MM,
+    );
+    // 297 - 60 (min content) - 200 (other side) = 37
+    expect(clamped.topMm).toBe(37);
+    expect(clamped.bottomMm).toBe(37);
+  });
+
+  it('leaves vertical margins untouched when height is unknown', () => {
+    const margins = { leftMm: 20, rightMm: 30, topMm: 200, bottomMm: 200 };
+    expect(effectiveMargins(margins, A4_WIDTH_MM, 0)).toEqual(margins);
+  });
 });
 
 describe('usePageMargins', () => {
   it('starts at the mode defaults', () => {
     const { result } = renderHook(() => usePageMargins(MULTI_PAGE));
-    expect(result.current.margins).toEqual({ leftMm: 14, rightMm: 14 });
+    expect(result.current.margins).toEqual({
+      leftMm: 14,
+      rightMm: 14,
+      topMm: 14,
+      bottomMm: 14,
+    });
   });
 
   it('updates one side clamped to the page width', () => {
@@ -113,7 +158,12 @@ describe('usePageMargins', () => {
     act(() => {
       result.current.setMargin('left', 30, A4_WIDTH_MM);
     });
-    expect(result.current.margins).toEqual({ leftMm: 30, rightMm: 14 });
+    expect(result.current.margins).toEqual({
+      leftMm: 30,
+      rightMm: 14,
+      topMm: 14,
+      bottomMm: 14,
+    });
 
     act(() => {
       result.current.setMargin('left', 500, A4_WIDTH_MM);
@@ -135,15 +185,37 @@ describe('usePageMargins', () => {
     );
   });
 
+  it('updates top/bottom clamped to the page height', () => {
+    const { result } = renderHook(() => usePageMargins(MULTI_PAGE));
+    act(() => {
+      result.current.setMargin('top', 40, A4_HEIGHT_MM);
+    });
+    expect(result.current.margins.topMm).toBe(40);
+    expect(result.current.margins.bottomMm).toBe(14);
+
+    act(() => {
+      result.current.setMargin('bottom', 500, A4_HEIGHT_MM);
+    });
+    // 297 - 60 - 40 = 197
+    expect(result.current.margins.bottomMm).toBe(197);
+    expect(result.current.margins.topMm).toBe(40);
+  });
+
   it('resetMargins restores the defaults', () => {
     const { result } = renderHook(() => usePageMargins(MULTI_PAGE));
     act(() => {
       result.current.setMargin('left', 50, A4_WIDTH_MM);
+      result.current.setMargin('top', 50, A4_HEIGHT_MM);
     });
     act(() => {
       result.current.resetMargins();
     });
-    expect(result.current.margins).toEqual({ leftMm: 14, rightMm: 14 });
+    expect(result.current.margins).toEqual({
+      leftMm: 14,
+      rightMm: 14,
+      topMm: 14,
+      bottomMm: 14,
+    });
   });
 
   it('resets when the mode changes', () => {
@@ -157,7 +229,12 @@ describe('usePageMargins', () => {
       result.current.setMargin('left', 50, A4_WIDTH_MM);
     });
     rerender({ mode: ONE_PAGE });
-    expect(result.current.margins).toEqual({ leftMm: 8, rightMm: 8 });
+    expect(result.current.margins).toEqual({
+      leftMm: 8,
+      rightMm: 8,
+      topMm: 8,
+      bottomMm: 8,
+    });
   });
 });
 
@@ -215,6 +292,22 @@ describe('nextMarginMm', () => {
     expect(nextMarginMm({ ...base, side: 'right', key: 'ArrowLeft' })).toBe(15);
   });
 
+  it('uses vertical arrows for top/bottom markers', () => {
+    const vertical = { ...base, side: 'top' as const, valueMm: 14 };
+    expect(nextMarginMm({ ...vertical, key: 'ArrowDown' })).toBe(15);
+    expect(nextMarginMm({ ...vertical, key: 'ArrowUp' })).toBe(13);
+    expect(
+      nextMarginMm({ ...vertical, key: 'ArrowDown', shiftKey: true }),
+    ).toBe(24);
+    // Horizontal arrows do not move vertical markers.
+    expect(nextMarginMm({ ...vertical, key: 'ArrowRight' })).toBeNull();
+
+    const bottom = { ...base, side: 'bottom' as const, valueMm: 20 };
+    // Bottom margin grows upward: ArrowUp increases it.
+    expect(nextMarginMm({ ...bottom, key: 'ArrowUp' })).toBe(21);
+    expect(nextMarginMm({ ...bottom, key: 'ArrowDown' })).toBe(19);
+  });
+
   it('jumps to the bounds on Home/End', () => {
     expect(nextMarginMm({ ...base, key: 'Home' })).toBe(0);
     expect(nextMarginMm({ ...base, key: 'End' })).toBe(130);
@@ -250,5 +343,31 @@ describe('marginAtClientX', () => {
       valueMm: 55.125,
     });
     expect(marginAtClientX(105, 0, 0, A4_WIDTH_MM)).toBeNull();
+  });
+});
+
+describe('marginAtClientY', () => {
+  it('sets the top margin for taps above center', () => {
+    // 74.25px of 297px = 25% of 297mm = 74.25mm
+    expect(marginAtClientY(74.25, 0, 297, A4_HEIGHT_MM)).toEqual({
+      side: 'top',
+      valueMm: 74.25,
+    });
+  });
+
+  it('sets the bottom margin for taps below center', () => {
+    // Tap at 75% down -> bottom margin = 25% of 297mm = 74.25mm
+    expect(marginAtClientY(222.75, 0, 297, A4_HEIGHT_MM)).toEqual({
+      side: 'bottom',
+      valueMm: 74.25,
+    });
+  });
+
+  it('accounts for the ruler offset and returns null without height', () => {
+    expect(marginAtClientY(200, 100, 400, A4_HEIGHT_MM)).toEqual({
+      side: 'top',
+      valueMm: 74.25,
+    });
+    expect(marginAtClientY(100, 0, 0, A4_HEIGHT_MM)).toBeNull();
   });
 });

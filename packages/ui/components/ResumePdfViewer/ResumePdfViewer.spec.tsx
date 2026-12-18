@@ -235,16 +235,16 @@ describe('ResumePdfViewer - project layout toggle', () => {
     expect(single).toHaveAttribute('data-agent-id', 'project-layout-single');
     expect(columns).toHaveAttribute('data-agent-id', 'project-layout-columns');
     expect(single).toHaveAttribute('aria-pressed', 'true');
-    expect(single).toHaveClass('MuiButton-contained');
+    expect(single).toHaveClass('Mui-selected');
     expect(columns).toHaveAttribute('aria-pressed', 'false');
-    expect(columns).toHaveClass('MuiButton-outlined');
+    expect(columns).not.toHaveClass('Mui-selected');
 
     await user.click(columns);
 
     expect(single).toHaveAttribute('aria-pressed', 'false');
-    expect(single).toHaveClass('MuiButton-outlined');
+    expect(single).not.toHaveClass('Mui-selected');
     expect(columns).toHaveAttribute('aria-pressed', 'true');
-    expect(columns).toHaveClass('MuiButton-contained');
+    expect(columns).toHaveClass('Mui-selected');
   });
 
   it('honors defaultProjectLayout on first render', () => {
@@ -380,7 +380,8 @@ describe('ResumePdfViewer - page margins', () => {
     fireEvent.keyDown(left, { key: 'ArrowRight', shiftKey: true });
     expect(left).toHaveAttribute('aria-valuenow', '24');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reset margins' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Reset margins' }));
 
     expect(left).toHaveAttribute('aria-valuenow', '14');
   });

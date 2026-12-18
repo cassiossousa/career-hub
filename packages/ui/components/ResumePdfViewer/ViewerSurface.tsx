@@ -67,22 +67,42 @@ function ZoomSurface({
   scale,
   paged,
   ruler,
+  sideRuler,
   children,
 }: {
   scale: number;
   paged: boolean;
   ruler?: ReactNode;
+  sideRuler?: ReactNode;
   children: ReactNode;
 }) {
   const sx: SystemStyleObject<Theme> = {
     zoom: scale,
     '@media print': { zoom: 1 },
-    ...(paged ? { width: '210mm', mx: 'auto' } : {}),
+    // With a side ruler the surface grows to fit ruler + page; the page
+    // column keeps its fixed 210mm width inside.
+    ...(paged
+      ? sideRuler
+        ? { width: 'max-content', mx: 'auto' }
+        : { width: '210mm', mx: 'auto' }
+      : {}),
   };
   return (
     <Box data-pdf-pages={paged || undefined} data-pdf-scale={scale} sx={sx}>
-      {ruler}
-      {children}
+      {sideRuler ? (
+        <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
+          {sideRuler}
+          <Box sx={{ minWidth: 0 }}>
+            {ruler}
+            {children}
+          </Box>
+        </Box>
+      ) : (
+        <>
+          {ruler}
+          {children}
+        </>
+      )}
     </Box>
   );
 }
@@ -98,6 +118,7 @@ export function PageSurface({
   pageSx,
   margins,
   ruler,
+  sideRuler,
   children,
   pagedContent,
 }: {
@@ -106,11 +127,17 @@ export function PageSurface({
   pageSx?: SystemStyleObject<Theme> | undefined;
   margins?: PageMargins | undefined;
   ruler?: ReactNode;
+  sideRuler?: ReactNode;
   children?: ReactNode;
   pagedContent?: ReactNode;
 }) {
   return (
-    <ZoomSurface scale={scale} paged={paged} ruler={ruler}>
+    <ZoomSurface
+      scale={scale}
+      paged={paged}
+      ruler={ruler}
+      sideRuler={sideRuler}
+    >
       {paged ? (
         <PagedContent>{pagedContent}</PagedContent>
       ) : (

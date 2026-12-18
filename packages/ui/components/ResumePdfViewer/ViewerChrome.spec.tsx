@@ -17,6 +17,8 @@ const BODY_TEXT = 'Document body';
 const PAGE_SELECTOR = '.resume-print-page';
 const PAGES_SELECTOR = '[data-pdf-pages]';
 const SCALE_ATTR = 'data-pdf-scale';
+const DEFAULT_MARGIN_MM = '14';
+const ARIA_VALUE_NOW = 'aria-valuenow';
 
 const ZOOM_LABELS: ResumePdfZoomLabels = {
   group: 'Zoom',
@@ -374,10 +376,34 @@ describe('ViewerChrome margins', () => {
     expect(
       screen.getByRole('group', { name: 'Page margins' }),
     ).toBeInTheDocument();
-    expect(marginSlider('Left margin')).toHaveAttribute('aria-valuenow', '14');
+    expect(marginSlider('Left margin')).toHaveAttribute(
+      ARIA_VALUE_NOW,
+      DEFAULT_MARGIN_MM,
+    );
     expect(
-      screen.getByRole('button', { name: 'Reset margins' }),
-    ).toBeDisabled();
+      screen.getByRole('button', { name: 'More options' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
+    expect(
+      screen.getByRole('menuitem', { name: 'Reset margins' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('renders the vertical ruler beside paged content only', () => {
+    renderChrome(true, true);
+
+    expect(
+      screen.getByRole('group', { name: 'Vertical page margins' }),
+    ).toBeInTheDocument();
+    expect(marginSlider('Top margin')).toHaveAttribute(
+      ARIA_VALUE_NOW,
+      DEFAULT_MARGIN_MM,
+    );
+    expect(marginSlider('Bottom margin')).toHaveAttribute(
+      ARIA_VALUE_NOW,
+      DEFAULT_MARGIN_MM,
+    );
   });
 
   it('reveals the ruler for continuous content once the width is known', () => {
@@ -396,10 +422,20 @@ describe('ViewerChrome margins', () => {
     expect(
       screen.getByRole('group', { name: 'Page margins' }),
     ).toBeInTheDocument();
+    // The vertical ruler is paged-only: continuous pages have no fixed
+    // height to measure top/bottom margins against.
+    expect(
+      screen.queryByRole('group', { name: 'Vertical page margins' }),
+    ).toBeNull();
   });
 
   it('applies controlled margins to the single-page padding', () => {
-    const margins: PageMargins = { leftMm: 30, rightMm: 10 };
+    const margins: PageMargins = {
+      leftMm: 30,
+      rightMm: 10,
+      topMm: 14,
+      bottomMm: 14,
+    };
     render(
       <ViewerChrome marginLabels={RESUME_MARGIN_SPEC_LABELS} margins={margins}>
         <p>{BODY_TEXT}</p>
@@ -417,16 +453,20 @@ describe('ViewerChrome margins', () => {
 
   it('enables reset after a keyboard adjustment and restores defaults', () => {
     renderChrome(true, true);
-    const reset = screen.getByRole('button', { name: 'Reset margins' });
     const left = nudgeLeftMargin();
 
-    expect(left).toHaveAttribute('aria-valuenow', '15');
-    expect(reset).toBeEnabled();
+    expect(left).toHaveAttribute(ARIA_VALUE_NOW, '15');
+
+    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
+    const reset = screen.getByRole('menuitem', { name: 'Reset margins' });
+    expect(reset).not.toHaveAttribute('aria-disabled', 'true');
 
     fireEvent.click(reset);
 
-    expect(left).toHaveAttribute('aria-valuenow', '14');
-    expect(reset).toBeDisabled();
+    expect(left).toHaveAttribute(ARIA_VALUE_NOW, DEFAULT_MARGIN_MM);
+    expect(
+      screen.queryByRole('menuitem', { name: 'Reset margins' }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders no ruler or reset without margin labels', () => {

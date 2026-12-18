@@ -1,13 +1,15 @@
 import { useCallback, useState } from 'react';
 import type { ResumePdfViewerMode } from './types';
 
-/** Page lateral margins in millimetres - the unit the print page uses. */
+/** Page margins in millimetres - the unit the print page uses. */
 export interface PageMargins {
   leftMm: number;
   rightMm: number;
+  topMm: number;
+  bottomMm: number;
 }
 
-export type PageMarginSide = 'left' | 'right';
+export type PageMarginSide = 'left' | 'right' | 'top' | 'bottom';
 
 /**
  * CSS px to mm at 96dpi.
@@ -26,15 +28,19 @@ const MARGIN_STEP_MM = 0.5;
  * @public - exported for specs; used internally.
  */
 export const A4_WIDTH_MM = 210;
+/** A4 height - the paged renderer always measures against 297mm pages. */
+export const A4_HEIGHT_MM = 297;
+
+const MULTI_PAGE_MODE: ResumePdfViewerMode = 'multi-page';
 const PAGED_DEFAULT_MARGIN_MM = 14;
 const CONTINUOUS_DEFAULT_MARGIN_MM = 8;
 
 export function defaultMarginsForMode(mode: ResumePdfViewerMode): PageMargins {
   const mm =
-    mode === 'multi-page'
+    mode === MULTI_PAGE_MODE
       ? PAGED_DEFAULT_MARGIN_MM
       : CONTINUOUS_DEFAULT_MARGIN_MM;
-  return { leftMm: mm, rightMm: mm };
+  return { leftMm: mm, rightMm: mm, topMm: mm, bottomMm: mm };
 }
 
 /**
@@ -46,8 +52,17 @@ export function pageWidthMm(
   mode: ResumePdfViewerMode,
   containerWidthPx: number,
 ): number {
-  if (mode === 'multi-page') return A4_WIDTH_MM;
+  if (mode === MULTI_PAGE_MODE) return A4_WIDTH_MM;
   return containerWidthPx > 0 ? containerWidthPx * MM_PER_PX : 0;
+}
+
+/**
+ * Page height in mm. Paged content is always A4; the fluid one-page paper
+ * grows with its content, so it reports 0 - vertical margins only apply
+ * where a fixed page height exists.
+ */
+export function pageHeightMm(mode: ResumePdfViewerMode): number {
+  return mode === MULTI_PAGE_MODE ? A4_HEIGHT_MM : 0;
 }
 
 function roundMargin(valueMm: number): number {
@@ -107,15 +122,42 @@ export function percentOf(mm: number, widthMm: number): number {
 const ARROW_DELTAS: Partial<Record<string, number>> = {
   ArrowRight: 1,
   ArrowLeft: -1,
+  ArrowDown: 1,
+  ArrowUp: -1,
+};
+
+const HORIZONTAL_ARROW_KEYS: ReadonlySet<string> = new Set([
+  'ArrowRight',
+  'ArrowLeft',
+]);
+const VERTICAL_ARROW_KEYS: ReadonlySet<string> = new Set([
+  'ArrowDown',
+  'ArrowUp',
+]);
+const VERTICAL_SIDES: ReadonlySet<PageMarginSide> = new Set(['top', 'bottom']);
+const SIDE_DIRECTION: Record<PageMarginSide, 1 | -1> = {
+  left: 1,
+  right: -1,
+  top: 1,
+  bottom: -1,
 };
 
 /**
  * Next margin value for a key press on a ruler marker, or null for
- * unmapped keys. The left marker grows on ArrowRight and the right
- * marker mirrors; Home/End jump to the bounds and shift takes 10mm
- * steps instead of 1mm.
+ * unmapped keys. Horizontal markers use ArrowLeft/Right, vertical ones
+ * ArrowUp/Down; `left`/`top` grow on the positive axis direction and
+ * `right`/`bottom` mirror. Home/End jump to the bounds and shift takes
+ * 10mm steps instead of 1mm.
  * @public - exported for specs; used internally.
  */
+function arrowDeltaFor(side: PageMarginSide, key: string): number | null {
+  const allowed = VERTICAL_SIDES.has(side)
+    ? VERTICAL_ARROW_KEYS
+    : HORIZONTAL_ARROW_KEYS;
+  if (!allowed.has(key)) return null;
+  return ARROW_DELTAS[key] ?? null;
+}
+
 export function nextMarginMm({
   side,
   key,
@@ -131,11 +173,10 @@ export function nextMarginMm({
 }): number | null {
   if (key === 'Home') return 0;
   if (key === 'End') return maxMm;
-  const delta = ARROW_DELTAS[key];
-  if (delta === undefined) return null;
-  const direction = side === 'left' ? 1 : -1;
+  const delta = arrowDeltaFor(side, key);
+  if (delta === null) return null;
   const step = shiftKey ? KEYBOARD_STEP_LARGE_MM : KEYBOARD_STEP_MM;
-  return valueMm + direction * step * delta;
+  return valueMm + SIDE_DIRECTION[side] * delta * step;
 }
 
 /**
@@ -157,27 +198,70 @@ export function marginAtClientX(
   return { side, valueMm: side === 'left' ? tapMm : widthMm - tapMm };
 }
 
-/** Margins re-clamped to the current page width (container may have shrunk). */
+/**
+ * Vertical counterpart of `marginAtClientX`: a tap on the vertical ruler
+ * sets the top margin above center and the bottom margin below it.
+ * @public - exported for specs; used internally.
+ */
+export function marginAtClientY(
+  clientY: number,
+  rectTop: number,
+  rectHeight: number,
+  heightMm: number,
+): { side: PageMarginSide; valueMm: number } | null {
+  if (rectHeight <= 0) return null;
+  const tapMm = ((clientY - rectTop) / rectHeight) * heightMm;
+  const side: PageMarginSide = tapMm < heightMm / 2 ? 'top' : 'bottom';
+  return { side, valueMm: side === 'top' ? tapMm : heightMm - tapMm };
+}
+
+/** Margins re-clamped to the current page size (container may have shrunk). */
 export function effectiveMargins(
   margins: PageMargins,
   widthMm: number,
+  heightMm = 0,
 ): PageMargins {
   if (widthMm <= 0) return margins;
-  return {
+  const clamped: PageMargins = {
     leftMm: clampMarginMm(widthMm, margins.leftMm, margins.rightMm),
     rightMm: clampMarginMm(widthMm, margins.rightMm, margins.leftMm),
+    topMm: margins.topMm,
+    bottomMm: margins.bottomMm,
   };
+  if (heightMm > 0) {
+    clamped.topMm = clampMarginMm(heightMm, margins.topMm, margins.bottomMm);
+    clamped.bottomMm = clampMarginMm(heightMm, margins.bottomMm, margins.topMm);
+  }
+  return clamped;
 }
+
+const MARGIN_KEYS: Record<PageMarginSide, keyof PageMargins> = {
+  left: 'leftMm',
+  right: 'rightMm',
+  top: 'topMm',
+  bottom: 'bottomMm',
+};
+
+const OPPOSITE_SIDES: Record<PageMarginSide, PageMarginSide> = {
+  left: 'right',
+  right: 'left',
+  top: 'bottom',
+  bottom: 'top',
+};
 
 export interface PageMarginState {
   margins: PageMargins;
-  /** Set one side, clamped against `widthMm` and the opposite side. */
-  setMargin: (side: PageMarginSide, valueMm: number, widthMm: number) => void;
+  /**
+   * Set one side, clamped against `extentMm` - the page extent along the
+   * marker's axis (width for left/right, height for top/bottom) - and the
+   * opposite side.
+   */
+  setMargin: (side: PageMarginSide, valueMm: number, extentMm: number) => void;
   resetMargins: () => void;
 }
 
 /**
- * Session-only lateral margin state for the resume viewer. Resets when the
+ * Session-only margin state for the resume viewer. Resets when the
  * viewer mode changes; values are re-clamped at the interaction site via
  * `clampMarginMm`/`effectiveMargins` because the page width is only known
  * to the chrome (container width for one-page, fixed A4 for paged).
@@ -195,15 +279,13 @@ export function usePageMargins(mode: ResumePdfViewerMode): PageMarginState {
   const margins = state.margins;
 
   const setMargin = useCallback(
-    (side: PageMarginSide, valueMm: number, widthMm: number) => {
+    (side: PageMarginSide, valueMm: number, extentMm: number) => {
       setState((current) => {
-        const otherMm =
-          side === 'left' ? current.margins.rightMm : current.margins.leftMm;
-        const clamped = clampMarginMm(widthMm, valueMm, otherMm);
-        const key = side === 'left' ? 'leftMm' : 'rightMm';
+        const otherMm = current.margins[MARGIN_KEYS[OPPOSITE_SIDES[side]]];
+        const clamped = clampMarginMm(extentMm, valueMm, otherMm);
         return {
           ...current,
-          margins: { ...current.margins, [key]: clamped },
+          margins: { ...current.margins, [MARGIN_KEYS[side]]: clamped },
         };
       });
     },

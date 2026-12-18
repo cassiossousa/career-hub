@@ -7,6 +7,7 @@ import { PdfZoomControls } from './PdfZoomControls';
 import {
   type PageMarginSide,
   type PageMargins,
+  pageHeightMm,
   pageWidthMm,
 } from './pageMargins';
 import { fitScaleForWidth, useContainerWidth, usePdfZoom } from './pdfZoom';
@@ -47,9 +48,9 @@ export interface ViewerChromeProps {
    * paged content the same margins must also reach `PagedResume`.
    */
   margins?: PageMargins | undefined;
-  /** Margin change callback; `widthMm` is the page width to clamp against. */
+  /** Margin change callback; `extentMm` is the page extent along the marker's axis. */
   onMarginsChange?:
-    | ((side: PageMarginSide, valueMm: number, widthMm: number) => void)
+    | ((side: PageMarginSide, valueMm: number, extentMm: number) => void)
     | undefined;
   /** Restore default margins (wired to the toolbar reset button). */
   onResetMargins?: (() => void) | undefined;
@@ -174,6 +175,7 @@ function useViewerChrome({
     marginLabels,
     margins,
     widthMm: pageWidthMm(mode, widthPx),
+    heightMm: pageHeightMm(mode),
     scale: zoom.scale,
     mode,
     setMargin,
@@ -186,6 +188,7 @@ function useViewerChrome({
     zoomControls,
     effective: overlay.effective,
     ruler: overlay.ruler,
+    sideRuler: overlay.sideRuler,
     marginControls: overlay.marginControls,
   };
 }
@@ -198,6 +201,7 @@ function ViewerScrollSurface({
   pageSx,
   margins,
   ruler,
+  sideRuler,
   pagedContent,
   children,
 }: {
@@ -208,6 +212,7 @@ function ViewerScrollSurface({
   pageSx?: SystemStyleObject<Theme> | undefined;
   margins?: PageMargins | undefined;
   ruler?: ReactNode;
+  sideRuler?: ReactNode;
   pagedContent?: ReactNode;
   children?: ReactNode;
 }) {
@@ -226,6 +231,7 @@ function ViewerScrollSurface({
         pageSx={pageSx}
         margins={margins}
         ruler={ruler}
+        sideRuler={sideRuler}
         pagedContent={pagedContent}
       >
         {children}
@@ -244,6 +250,7 @@ export function ViewerChrome(props: ViewerChromeProps) {
     zoomControls,
     effective,
     ruler,
+    sideRuler,
     marginControls,
   } = useViewerChrome(props);
 
@@ -264,6 +271,7 @@ export function ViewerChrome(props: ViewerChromeProps) {
         pageSx={pageSx}
         margins={effective}
         ruler={ruler}
+        sideRuler={sideRuler}
         pagedContent={pagedContent}
       >
         {children}

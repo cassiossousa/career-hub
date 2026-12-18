@@ -1,3 +1,4 @@
+import { DEV_YEARS_TOKEN, yearsOfExperience } from '@career-hub/ui/pdf';
 import { siteDocumentFixture } from '../../test/portfolioSiteFixture';
 import {
   expectNormalizedDocument,
@@ -49,6 +50,26 @@ describe('usePortfolioSiteData payload normalization', () => {
     expect(current.document.basics.fullName).toBe(FIXTURE_FULL_NAME);
     expectNormalizedDocument(current.document);
     expectNormalizedProjects(current.projects);
+  });
+
+  it('resolves the dev-years token in document text', async () => {
+    mockFetch({
+      documents: {
+        en: {
+          ...siteDocumentFixture,
+          summary: `Engineer with ${DEV_YEARS_TOKEN}+ years`,
+          basics: {
+            ...siteDocumentFixture.basics,
+            headline: `${DEV_YEARS_TOKEN} years strong`,
+          },
+        },
+      },
+    });
+    const { current } = await renderReadySiteData('en');
+    const years = String(yearsOfExperience());
+
+    expect(current.document.summary).toBe(`Engineer with ${years}+ years`);
+    expect(current.document.basics.headline).toBe(`${years} years strong`);
   });
 
   it('serves the snapshot when the site payload has no valid documents', async () => {

@@ -6,7 +6,8 @@
         "scripts/**/*.mjs",
         "orchestrators/*.mjs",
         "eslint*.ts",
-        "config/**/*"
+        "config/**/*",
+        ".agents/exemplars/*.mjs"
       ],
       "ignore": [".standards/**"],
       "ignoreDependencies": [

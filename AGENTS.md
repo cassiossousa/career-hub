@@ -21,6 +21,7 @@ npm workspaces monorepo (`apps/*`, `packages/*`). Node >= 22.12 (`.nvmrc` = 24, 
 | `docs/`                                 | `tooling-effectiveness.md` - living audit of gate value                                                                        | -                                       |
 | `.agents/context/`                      | Scout-maintained per-area project context + `index.md` (see "Agent context")                                                   | -                                       |
 | `.agents/hills/`                        | Agent-maintained metrics registry - climbable hills with fitness commands, baselines, integrity rules (see `hill-climb` skill) | -                                       |
+| `.agents/exemplars/`                    | Curated good-example file registry (in-repo + sibling repos) agents pattern-match against; `verify.mjs` is its fitness command | -                                       |
 
 ## Agent skills
 
@@ -56,6 +57,7 @@ The four writing skills, `multi-part-change`, `epic-chunk`, `review-council`, an
 - Scout scope follows the repo that changed: when the only changes came from career-hub, do NOT update the `career-hub-api` repo's `.agents/context/` (and vice versa — career-hub-only sessions leave the API context untouched).
 - Context files are committed docs: no secrets, env values, or session details. They orient - they never replace AGENTS.md rules, skills, or `docs/` audits.
 - `.agents/hills/` is the sibling metrics registry (climbable hills + loop logs) - agent/human-maintained, NOT scout-owned; the `hill-climb` skill is its primary writer.
+- `.agents/exemplars/` is the exemplar registry (neighbors-as-good-examples hill): `index.json` maps area → curated good-example files in this repo and sibling checkouts; `verify.mjs` fails on broken paths or uncited exemplars. When writing code in an area, read its exemplars first - they show the finished shape this repo expects.
 
 ## Read before you start
 

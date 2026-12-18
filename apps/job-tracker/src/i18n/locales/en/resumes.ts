@@ -1,3 +1,4 @@
+import { resumeViewerChromeLabels } from '@career-hub/ui/components';
 import type { LinkKind } from '@/services/types/portfolio';
 import type { TailoringGuidance } from '@/services/types/tailoring';
 
@@ -17,27 +18,9 @@ export const resumes = {
       repository: 'Repository',
       demo: 'Demo',
       downloadPdf: 'Download PDF',
-      projectLayout: {
-        group: 'Projects section layout',
-        single: 'Single column',
-        columns: 'Two columns',
-      },
-      zoom: {
-        group: 'Zoom',
-        zoomIn: 'Zoom in',
-        zoomOut: 'Zoom out',
-        fit: 'Fit',
-      },
-      margins: {
-        group: 'Page margins',
-        leftMargin: 'Left margin',
-        rightMargin: 'Right margin',
-        topMargin: 'Top margin',
-        bottomMargin: 'Bottom margin',
-        verticalGroup: 'Vertical page margins',
-        reset: 'Reset margins',
-        menu: 'More options',
-      },
+      projectLayout: resumeViewerChromeLabels.en.projectLayout,
+      zoom: resumeViewerChromeLabels.en.zoom,
+      margins: resumeViewerChromeLabels.en.margins,
     },
     sections: {
       basics: 'Basics',

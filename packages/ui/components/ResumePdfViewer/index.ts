@@ -9,3 +9,5 @@ export type {
   ResumeProjectLayout,
   ResumeProjectLayoutLabels,
 } from './types';
+export type { ResumeViewerChromeLabels } from './viewerChromeLabels';
+export { resumeViewerChromeLabels } from './viewerChromeLabels';

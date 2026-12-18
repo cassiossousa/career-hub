@@ -5,7 +5,6 @@ import type {
 import type { Translation } from '../../types/i18n';
 import type { GithubProject, SiteDocument } from '../../types/portfolioSite';
 import type { WorkRole } from '../portfolio/siteMappers';
-import { collectSkillGroups } from '../skills';
 
 export interface PortfolioResumeDocumentInput {
   document: SiteDocument;
@@ -35,6 +34,22 @@ function resumeProjects(projects: GithubProject[]) {
       demoUrl: project.demoUrl,
       highlights: projectHighlights(project),
     }));
+}
+
+// Skill-group categories arrive as catalog slugs ('database-systems');
+// localized labels cover known groups and unknown slugs fall back to a
+// humanized form so new catalog groups still render readably.
+function skillGroupLabel(category: string, messages: Translation): string {
+  const labels: Record<string, string> = messages.skills;
+  return labels[category] ?? humanizeSkillCategory(category);
+}
+
+function humanizeSkillCategory(slug: string): string {
+  return slug
+    .split(/[-_]+/)
+    .filter((word) => word.length > 0)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 }
 
 export function buildPortfolioResumePdfLabels(
@@ -77,11 +92,11 @@ export function toPortfolioResumePdfDocument({
       role: role.title,
       location: role.location,
       period: role.period,
-      bullets: role.bullets.map((bullet) => bullet.line),
+      bullets: role.bullets,
     })),
     projects: resumeProjects(projects),
-    skillGroups: collectSkillGroups(roles, projects).map((group) => ({
-      category: messages.skills[group.category],
+    skillGroups: document.skillGroups.map((group) => ({
+      category: skillGroupLabel(group.category, messages),
       items: group.items,
     })),
     languages: document.languages.map((language) => ({

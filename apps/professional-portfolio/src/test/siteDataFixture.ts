@@ -82,7 +82,6 @@ export const malformedSitePayload = {
         ],
       },
       summary: 42,
-      summarySkills: 'nope',
       experience: [
         {
           company: 'Good',
@@ -90,11 +89,7 @@ export const malformedSitePayload = {
           start: '2020-01',
           end: 5,
           present: 'yes',
-          bullets: [
-            { text: 'ok', skills: ['React'] },
-            { missingText: true },
-            'junk',
-          ],
+          bullets: [{ text: 'ok' }, { missingText: true }, 'junk'],
         },
         {
           company: 'NoBullets',
@@ -114,6 +109,11 @@ export const malformedSitePayload = {
           bullets: [],
         },
         'junk-entry',
+      ],
+      skillGroups: [
+        { category: 'frontend', items: ['React', 5, 'Vite'] },
+        { items: ['no-category'] },
+        'junk-group',
       ],
       languages: [
         {
@@ -146,6 +146,7 @@ export const malformedProjectsPayload = {
       demoUrl: 6,
       stars: 'x',
       technologies: 'no',
+      skills: 'nope',
       summary: {},
       highlights: null,
       topics: [1, 'ok'],
@@ -167,7 +168,7 @@ function expectNormalizedExperience(
     expect.objectContaining({
       end: undefined,
       present: undefined,
-      bullets: [{ text: 'ok', skills: ['React'] }],
+      bullets: [{ text: 'ok' }],
     }),
     expect.objectContaining({ bullets: [] }),
     expect.objectContaining({ present: true, end: '2021-06' }),
@@ -176,14 +177,15 @@ function expectNormalizedExperience(
 
 export function expectNormalizedDocument(document: SiteDocument): void {
   expect(document.summary).toBe('');
-  expect(document.summarySkills).toEqual([]);
   expect(document.basics.headline).toBeUndefined();
   expect(document.basics.links).toEqual([
     { kind: 'other', url: 'https://a.example', label: undefined },
     { kind: 'other', url: 'https://b.example', label: undefined },
   ]);
   expectNormalizedExperience(document.experience);
-  expect(document.skillGroups).toEqual([]);
+  expect(document.skillGroups).toEqual([
+    { category: 'frontend', items: ['React', 'Vite'] },
+  ]);
   expect(document.languages).toHaveLength(2);
   expect(document.languages[1]).toEqual({
     language: '',
@@ -204,6 +206,7 @@ export function expectNormalizedProjects(
     demoUrl: undefined,
     stars: undefined,
     technologies: [],
+    skills: [],
     summary: [],
     highlights: [],
     topics: ['ok'],

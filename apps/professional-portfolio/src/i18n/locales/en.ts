@@ -32,11 +32,13 @@ export const dictionary = {
     title: 'Technical Skills',
     frontend: 'Frontend',
     backend: 'Backend',
-    databaseSystems: 'Database Systems',
+    'database-systems': 'Database Systems',
     distributed: 'Distributed Systems',
     cloud: 'Cloud & Infrastructure',
     testing: 'Testing & Observability',
-    aiTools: 'AI Tools',
+    tooling: 'Tooling',
+    observability: 'Observability',
+    'ai-tools': 'AI Tools',
   },
 
   resume: {

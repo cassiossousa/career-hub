@@ -21,9 +21,13 @@ const siteDocument: SiteDocument = {
     ],
   },
   summary: 'Fixture summary.',
-  summarySkills: [],
   experience: [],
-  skillGroups: [],
+  skillGroups: [
+    { category: 'frontend', items: ['React', 'TypeScript'] },
+    { category: 'backend', items: ['Django'] },
+    { category: 'database-systems', items: ['PostgreSQL'] },
+    { category: 'custom-tools', items: ['Gadget'] },
+  ],
   languages: [
     {
       language: 'english',
@@ -40,12 +44,7 @@ const roles: WorkRole[] = [
     title: 'Frontend Engineer',
     location: 'Remote',
     period: 'Jan 2022 - Present',
-    bullets: [
-      {
-        line: 'Built accessible interfaces',
-        skills: [{ category: 'frontend', name: 'React' }],
-      },
-    ],
+    bullets: ['Built accessible interfaces'],
   },
 ];
 
@@ -56,6 +55,7 @@ function project(overrides: Partial<GithubProject>): GithubProject {
     description: '',
     repoUrl: 'https://github.com/example/example',
     technologies: [],
+    skills: [],
     summary: [],
     highlights: [],
     topics: ['resume'],
@@ -119,7 +119,7 @@ function expectBasicsExperienceAndLanguages(document: ResumePdfDocument): void {
   ]);
 }
 
-function expectProjectsAndSkillGroups(document: ResumePdfDocument): void {
+function expectResumeProjects(document: ResumePdfDocument): void {
   expect(document.projects).toEqual([
     {
       title: 'Resume project',
@@ -136,16 +136,34 @@ function expectProjectsAndSkillGroups(document: ResumePdfDocument): void {
       highlights: [],
     },
   ]);
+}
+
+function skillGroupItems(
+  document: ResumePdfDocument,
+  category: string,
+): string[] | undefined {
+  return document.skillGroups?.find((group) => group.category === category)
+    ?.items;
+}
+
+function expectSkillGroups(document: ResumePdfDocument): void {
+  expect(skillGroupItems(document, messages.skills.frontend)).toEqual([
+    'React',
+    'TypeScript',
+  ]);
+  expect(skillGroupItems(document, messages.skills.backend)).toEqual([
+    'Django',
+  ]);
   expect(
-    document.skillGroups?.find(
-      (group) => group.category === messages.skills.frontend,
-    )?.items,
-  ).toEqual(expect.arrayContaining(['React', 'TypeScript']));
-  expect(
-    document.skillGroups?.find(
-      (group) => group.category === messages.skills.backend,
-    )?.items,
-  ).toContain('Django');
+    skillGroupItems(document, messages.skills['database-systems']),
+  ).toEqual(['PostgreSQL']);
+  // Unknown catalog slugs render as humanized labels.
+  expect(skillGroupItems(document, 'Custom Tools')).toEqual(['Gadget']);
+}
+
+function expectProjectsAndSkillGroups(document: ResumePdfDocument): void {
+  expectResumeProjects(document);
+  expectSkillGroups(document);
 }
 
 describe('toPortfolioResumePdfDocument', () => {

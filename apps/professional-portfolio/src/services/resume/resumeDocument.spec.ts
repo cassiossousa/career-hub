@@ -119,7 +119,7 @@ function expectBasicsExperienceAndLanguages(document: ResumePdfDocument): void {
   ]);
 }
 
-function expectProjectsAndSkillGroups(document: ResumePdfDocument): void {
+function expectResumeProjects(document: ResumePdfDocument): void {
   expect(document.projects).toEqual([
     {
       title: 'Resume project',
@@ -136,26 +136,34 @@ function expectProjectsAndSkillGroups(document: ResumePdfDocument): void {
       highlights: [],
     },
   ]);
+}
+
+function skillGroupItems(
+  document: ResumePdfDocument,
+  category: string,
+): string[] | undefined {
+  return document.skillGroups?.find((group) => group.category === category)
+    ?.items;
+}
+
+function expectSkillGroups(document: ResumePdfDocument): void {
+  expect(skillGroupItems(document, messages.skills.frontend)).toEqual([
+    'React',
+    'TypeScript',
+  ]);
+  expect(skillGroupItems(document, messages.skills.backend)).toEqual([
+    'Django',
+  ]);
   expect(
-    document.skillGroups?.find(
-      (group) => group.category === messages.skills.frontend,
-    )?.items,
-  ).toEqual(['React', 'TypeScript']);
-  expect(
-    document.skillGroups?.find(
-      (group) => group.category === messages.skills.backend,
-    )?.items,
-  ).toEqual(['Django']);
-  expect(
-    document.skillGroups?.find(
-      (group) => group.category === messages.skills['database-systems'],
-    )?.items,
+    skillGroupItems(document, messages.skills['database-systems']),
   ).toEqual(['PostgreSQL']);
   // Unknown catalog slugs render as humanized labels.
-  expect(
-    document.skillGroups?.find((group) => group.category === 'Custom Tools')
-      ?.items,
-  ).toEqual(['Gadget']);
+  expect(skillGroupItems(document, 'Custom Tools')).toEqual(['Gadget']);
+}
+
+function expectProjectsAndSkillGroups(document: ResumePdfDocument): void {
+  expectResumeProjects(document);
+  expectSkillGroups(document);
 }
 
 describe('toPortfolioResumePdfDocument', () => {

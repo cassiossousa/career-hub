@@ -62,7 +62,6 @@ test.describe('resilience: storage, network, and viewport faults', () => {
                 links: [],
               },
               summary: 'API summary.',
-              summarySkills: [],
               experience: [],
               skillGroups: [],
               languages: [],

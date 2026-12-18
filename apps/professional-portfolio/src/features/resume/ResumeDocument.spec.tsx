@@ -14,7 +14,6 @@ const document: SiteDocument = {
     ],
   },
   summary: 'Fixture summary text.',
-  summarySkills: [],
   experience: [],
   skillGroups: [],
   languages: [
@@ -39,7 +38,7 @@ const roles: WorkRole[] = [
     title: 'Frontend Engineer',
     location: 'Remote',
     period: 'Jan 2022 - Present',
-    bullets: [{ line: 'Built accessible interfaces', skills: [] }],
+    bullets: ['Built accessible interfaces'],
   },
 ];
 
@@ -50,6 +49,7 @@ const projects: GithubProject[] = [
     description: '',
     repoUrl: 'https://github.com/example/portfolio',
     technologies: ['React', 'TypeScript'],
+    skills: ['React', 'TypeScript'],
     summary: [],
     highlights: ['Built a feature-oriented React application'],
     topics: ['resume'],

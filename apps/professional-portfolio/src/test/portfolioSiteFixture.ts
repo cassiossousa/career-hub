@@ -15,14 +15,13 @@ export const siteDocumentFixture: SiteDocument = {
     ],
   },
   summary: 'Fixture summary text.',
-  summarySkills: [],
   experience: [
     {
       company: 'Older Corp',
       role: 'Developer',
       start: '2018-01',
       end: '2020-01',
-      bullets: [{ text: 'Older bullet', skills: ['React'] }],
+      bullets: [{ text: 'Older bullet' }],
     },
     {
       company: 'Newer Corp',
@@ -30,13 +29,13 @@ export const siteDocumentFixture: SiteDocument = {
       location: 'Remote',
       start: '2022-06',
       present: true,
-      bullets: [
-        { text: 'Newer bullet one', skills: ['TypeScript', 'Cursor'] },
-        { text: 'Newer bullet two', skills: [] },
-      ],
+      bullets: [{ text: 'Newer bullet one' }, { text: 'Newer bullet two' }],
     },
   ],
-  skillGroups: [],
+  skillGroups: [
+    { category: 'frontend', items: ['React', 'TypeScript'] },
+    { category: 'backend', items: ['Node.js'] },
+  ],
   languages: [
     {
       language: 'english',
@@ -56,6 +55,7 @@ export const projectsFixture: GithubProject[] = [
     demoUrl: 'https://fixture.example.com',
     stars: 42,
     technologies: ['React', 'TypeScript'],
+    skills: ['React', 'TypeScript', 'Vite'],
     summary: [
       'Fixture summary bullet',
       'Fixture summary bullet two',
@@ -72,6 +72,7 @@ export const projectsFixture: GithubProject[] = [
     description: '',
     repoUrl: 'https://github.com/fixture/fixture-lib',
     technologies: ['Python'],
+    skills: ['Python', 'FastAPI'],
     summary: [],
     highlights: [],
     topics: ['library'],

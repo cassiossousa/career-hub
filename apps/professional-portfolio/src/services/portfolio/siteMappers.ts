@@ -3,21 +3,6 @@ import type {
   SiteDocument,
   SiteExperienceEntry,
 } from '../../types/portfolioSite';
-import {
-  canonicalSkillName,
-  findSkillCategory,
-  type SkillCategory,
-} from '../skills';
-
-interface RoleBulletSkill {
-  category: SkillCategory;
-  name: string;
-}
-
-interface RoleBullet {
-  line: string;
-  skills: RoleBulletSkill[];
-}
 
 export interface WorkRole {
   company: string;
@@ -27,7 +12,7 @@ export interface WorkRole {
   end?: string | undefined;
   present?: boolean | undefined;
   period: string;
-  bullets: RoleBullet[];
+  bullets: string[];
 }
 
 function parseMonth(dateString: string): Date | null {
@@ -61,22 +46,6 @@ function buildPeriod(
   return `${startStr} - ${formatMonth(endDate, locale)}`;
 }
 
-function resolveBulletSkills(names: readonly string[]): RoleBulletSkill[] {
-  const skills: RoleBulletSkill[] = [];
-  for (const raw of names) {
-    const name = canonicalSkillName(raw);
-    const category = findSkillCategory(name);
-    if (!category) {
-      console.warn(`Unknown skill "${raw}" in portfolio site content`);
-      continue;
-    }
-    if (!skills.some((skill) => skill.name === name)) {
-      skills.push({ category, name });
-    }
-  }
-  return skills;
-}
-
 export function mapSiteExperienceToRoles(
   document: SiteDocument,
   t: Translation,
@@ -90,10 +59,7 @@ export function mapSiteExperienceToRoles(
     end: entry.end,
     present: entry.present,
     period: buildPeriod(entry, t, locale),
-    bullets: entry.bullets.map((bullet) => ({
-      line: bullet.text,
-      skills: resolveBulletSkills(bullet.skills),
-    })),
+    bullets: entry.bullets.map((bullet) => bullet.text),
   }));
 }
 

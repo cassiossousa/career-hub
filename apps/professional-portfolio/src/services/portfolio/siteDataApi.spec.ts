@@ -25,7 +25,10 @@ describe('usePortfolioSiteData API content', () => {
     expect(current.source).toBe('api');
     expect(current.document.basics.fullName).toBe(FIXTURE_FULL_NAME);
     expect(current.document.summary).toBe('Fixture summary text.');
-    expect(current.document.skillGroups).toEqual([]);
+    expect(current.document.skillGroups).toEqual([
+      { category: 'frontend', items: ['React', 'TypeScript'] },
+      { category: 'backend', items: ['Node.js'] },
+    ]);
     expect(current.projects).toHaveLength(2);
     const fixtureApp = current.projects.find((p) => p.slug === 'fixture-app');
     expect(fixtureApp?.stars).toBe(42);

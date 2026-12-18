@@ -65,8 +65,8 @@ function RoleCard({ role }: { role: WorkRole }) {
             {role.bullets.length > 0 && (
               <BulletList paddingInlineStart={2}>
                 {role.bullets.map((bullet) => (
-                  <li key={bullet.line}>
-                    <Typography variant="body2">{bullet.line}</Typography>
+                  <li key={bullet}>
+                    <Typography variant="body2">{bullet}</Typography>
                   </li>
                 ))}
               </BulletList>

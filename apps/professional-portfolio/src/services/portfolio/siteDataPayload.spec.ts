@@ -85,7 +85,7 @@ describe('usePortfolioSiteData minimal payloads', () => {
     expect(current.document.experience).toEqual([]);
     expect(current.document.languages).toEqual([]);
     expect(current.document.summary).toBe('');
-    expect(current.document.summarySkills).toEqual([]);
+    expect(current.document.skillGroups).toEqual([]);
     expect(current.projects).toEqual([]);
   });
 

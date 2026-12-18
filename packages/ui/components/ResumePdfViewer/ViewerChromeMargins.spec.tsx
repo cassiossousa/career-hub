@@ -97,11 +97,11 @@ describe('marginOverlay', () => {
     expect(overlay.effective).toEqual(NON_DEFAULT_MARGINS);
 
     render(
-      <>
+      <div>
         {overlay.ruler}
         {overlay.sideRuler}
         {overlay.marginControls}
-      </>,
+      </div>,
     );
     expect(
       screen.getByRole('group', { name: 'Page margins' }),
@@ -132,7 +132,7 @@ describe('marginOverlay', () => {
     const overlay = overlayFor({
       margins: defaultMarginsForMode('multi-page'),
     });
-    render(<>{overlay.marginControls}</>);
+    render(<div>{overlay.marginControls}</div>);
 
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
 
@@ -147,7 +147,7 @@ describe('marginOverlay', () => {
       leftMm: 20,
     };
     const overlay = overlayFor({ margins: nearDefault });
-    render(<>{overlay.marginControls}</>);
+    render(<div>{overlay.marginControls}</div>);
 
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
 
@@ -162,7 +162,7 @@ describe('marginOverlay', () => {
       margins: { ...defaultMarginsForMode('multi-page'), leftMm: 20 },
       resetMargins,
     });
-    render(<>{overlay.marginControls}</>);
+    render(<div>{overlay.marginControls}</div>);
 
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Reset margins' }));
@@ -173,7 +173,7 @@ describe('marginOverlay', () => {
   it('routes horizontal ruler taps through setMargin with the page width', () => {
     const setMargin = setMarginMock();
     const overlay = overlayFor({ setMargin });
-    render(<>{overlay.ruler}</>);
+    render(<div>{overlay.ruler}</div>);
 
     const ruler = screen.getByRole('group', { name: 'Page margins' });
     mockRulerRect(ruler, 420, 28);
@@ -186,7 +186,7 @@ describe('marginOverlay', () => {
   it('routes vertical ruler taps through setMargin with the page height', () => {
     const setMargin = setMarginMock();
     const overlay = overlayFor({ setMargin });
-    render(<>{overlay.sideRuler}</>);
+    render(<div>{overlay.sideRuler}</div>);
 
     const ruler = screen.getByRole('group', {
       name: 'Vertical page margins',

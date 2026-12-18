@@ -85,18 +85,14 @@ describe('ViewerOverflowMenu', () => {
       y: 100,
       toJSON: () => ({}),
     });
-    jest
-      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
-      .mockReturnValue(40);
+    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(40);
     jest
       .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
       .mockReturnValue(20);
     renderMenu();
     openMenu();
 
-    const paper = document.querySelector(
-      '.MuiPopover-paper',
-    ) as HTMLElement;
+    const paper = document.querySelector('.MuiPopover-paper') as HTMLElement;
     const style = paper.getAttribute('style') ?? '';
     // Anchor bottom-right (140,120); paper's top-right corner maps to it,
     // so the 40px-wide paper lands at left 100 and keeps a 40px/0px origin.

@@ -26,10 +26,7 @@ function skillGroupParts(content: SearchableDoc): string[] {
 }
 
 function bulletParts(exp: ExperienceEntry): string[] {
-  return (exp.bullets ?? []).flatMap((bullet) => [
-    bullet.text,
-    ...(bullet.skills ?? []),
-  ]);
+  return (exp.bullets ?? []).map((bullet) => bullet.text);
 }
 
 function experienceParts(content: SearchableDoc): string[] {

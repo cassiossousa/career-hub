@@ -37,17 +37,14 @@ export const enContent: PortfolioContent = {
       bullets: [
         {
           text: 'Led migration to React + TypeScript across 3 products',
-          skills: ['React', 'TypeScript'],
         },
         {
           text: 'Built accessible component library used by 40 engineers',
-          skills: ['Accessibility', 'Design systems'],
         },
       ],
     },
   ],
   skillGroups: [{ category: 'frontend', items: ['React', 'TypeScript'] }],
-  summarySkills: ['React', 'TypeScript', 'Vite'],
   projects: [
     {
       slug: 'career-hub',

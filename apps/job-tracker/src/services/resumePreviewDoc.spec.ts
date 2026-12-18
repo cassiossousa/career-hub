@@ -122,7 +122,7 @@ describe('toResumePdfDocument experience periods', () => {
           location: 'Remote',
           start: '2021-03',
           end: null,
-          bullets: [{ text: 'Did things', skills: ['React'] }],
+          bullets: [{ text: 'Did things' }],
         },
         {
           company: 'Old Co',

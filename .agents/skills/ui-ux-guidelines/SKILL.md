@@ -145,7 +145,7 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 
 ## 13. Component API & Code Quality (repo-facing)
 
-1. **Compose from design-system primitives** (MUI + `packages/ui` theme) before custom CSS; never fight the theme with `!important`. Sources: Primer design guidelines, MUI docs.
+1. **Compose from design-system primitives** (MUI + `packages/ui` theme) before custom CSS; never fight the theme with `!important` - the `sx` prop already outranks MUI's internal breakpoint/mixin rules, so `!important` is always a smell, not a fix. Two documented exceptions: last-resort fallbacks that must render even when the theme/MUI tree itself is broken use plain elements + inline styles (`packages/ui/components/AppErrorBoundary.tsx`), and print/global style blocks where `!important` is required to beat app styles (`printPage.ts`, theme print-reduce-motion overrides). Sources: Primer design guidelines, MUI docs.
 2. **Variants via props/`sx` theme-aware values - not per-instance magic numbers.** Sources: MUI customization, Fluent tokens.
 3. **Component APIs: ≤6 props; decompose beyond that.** Repo AGENTS.md + Primer API guidance.
 4. **Headless-first for complex widgets** (dialog, menu, combobox): behavior from accessible primitives (Radix/MUI), styling ours. Sources: Radix, Primer contributor docs.

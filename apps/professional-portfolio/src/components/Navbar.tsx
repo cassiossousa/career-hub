@@ -67,7 +67,7 @@ export function Navbar({ themeMode, onToggleTheme }: NavbarProps) {
       elevation={0}
       sx={APPBAR_SX}
     >
-      <Toolbar disableGutters sx={{ minHeight: '80px !important' }}>
+      <Toolbar disableGutters sx={{ minHeight: '80px' }}>
         <Container maxWidth="md">
           <Stack direction="row" spacing={2} sx={NAV_ROW_SX}>
             <NavMenuSection

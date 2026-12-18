@@ -136,9 +136,11 @@ jobs:
           # took ~3h, so it runs as 15 parallel shards. Shards are assigned by
           # estimated cost (mutation-shard-weights.json, regenerated
           # via `npm run mutation:weights`), not file count, so the count can
-          # be tuned independently of the file total. Other workspaces omit
-          # `shard` entirely so their required check names stay unchanged;
-          # the step defaults them to 1/1 (unsharded).
+          # be tuned independently of the file total. packages/ui runs as 5
+          # shards for the same reason - its ~10min single job was the
+          # second-slowest mutation leg. Only mutation-gate is a required
+          # check, so per-leg names are free to embed i/n; workspaces that
+          # stay unsharded omit `shard` and default to 1/1.
           - workspace: job-tracker
             dir: apps/job-tracker
             shard: 1/15
@@ -207,7 +209,24 @@ jobs:
             report: almost-apply
           - workspace: '@career-hub/ui'
             dir: packages/ui
-            report: career-hub-ui
+            shard: 1/5
+            report: career-hub-ui-1
+          - workspace: '@career-hub/ui'
+            dir: packages/ui
+            shard: 2/5
+            report: career-hub-ui-2
+          - workspace: '@career-hub/ui'
+            dir: packages/ui
+            shard: 3/5
+            report: career-hub-ui-3
+          - workspace: '@career-hub/ui'
+            dir: packages/ui
+            shard: 4/5
+            report: career-hub-ui-4
+          - workspace: '@career-hub/ui'
+            dir: packages/ui
+            shard: 5/5
+            report: career-hub-ui-5
 
     steps:
       - uses: actions/checkout@v7

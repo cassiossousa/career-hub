@@ -32,8 +32,11 @@ describe('useResumePreviewLabels', () => {
       group: 'Margens da página',
       leftMargin: 'Margem esquerda',
       rightMargin: 'Margem direita',
+      topMargin: 'Margem superior',
+      bottomMargin: 'Margem inferior',
       reset: 'Redefinir margens',
       menu: 'Mais opções',
+      verticalGroup: 'Margens verticais da página',
     });
   });
 });

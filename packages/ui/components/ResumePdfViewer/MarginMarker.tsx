@@ -13,21 +13,32 @@ import type { ResumePdfMarginLabels } from './types';
 const MARKER_HIT_PX = 44;
 const TAP_SLOP_PX = 4;
 
+export type MarginMarkerOrientation = 'horizontal' | 'vertical';
+
 interface DragState {
-  startClientX: number;
+  startClient: number;
   startMm: number;
   moved: boolean;
+}
+
+function clientCoordinate(
+  event: PointerEvent<HTMLDivElement>,
+  orientation: MarginMarkerOrientation,
+) {
+  return orientation === 'vertical' ? event.clientY : event.clientX;
 }
 
 function useMarkerDrag({
   side,
   valueMm,
   scale,
+  orientation,
   onMarginChange,
 }: {
   side: PageMarginSide;
   valueMm: number;
   scale: number;
+  orientation: MarginMarkerOrientation;
   onMarginChange: (side: PageMarginSide, valueMm: number) => void;
 }) {
   const dragRef = useRef<DragState | null>(null);
@@ -38,7 +49,7 @@ function useMarkerDrag({
     if (typeof event.button === 'number' && event.button !== 0) return;
     event.stopPropagation();
     dragRef.current = {
-      startClientX: event.clientX,
+      startClient: clientCoordinate(event, orientation),
       startMm: valueMm,
       moved: false,
     };
@@ -50,7 +61,7 @@ function useMarkerDrag({
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    const deltaPx = event.clientX - drag.startClientX;
+    const deltaPx = clientCoordinate(event, orientation) - drag.startClient;
     if (Math.abs(deltaPx) > TAP_SLOP_PX) drag.moved = true;
     if (drag.moved) {
       onMarginChange(side, drag.startMm + pxDeltaToMm(deltaPx, scale));
@@ -79,21 +90,34 @@ const TRIANGLE_SX = {
   borderTopColor: 'text.secondary',
 } as const;
 
-function MarkerTriangle() {
-  return <Box component="span" aria-hidden sx={TRIANGLE_SX} />;
+const VERTICAL_TRIANGLE_SX = {
+  ...TRIANGLE_SX,
+  transform: 'rotate(-90deg)',
+} as const;
+
+function MarkerTriangle({
+  orientation,
+}: {
+  orientation: MarginMarkerOrientation;
+}) {
+  return (
+    <Box
+      component="span"
+      aria-hidden
+      sx={orientation === 'vertical' ? VERTICAL_TRIANGLE_SX : TRIANGLE_SX}
+    />
+  );
 }
 
-function markerSx(positionMm: number, widthMm: number) {
-  return {
+function markerSx(
+  positionMm: number,
+  spanMm: number,
+  orientation: MarginMarkerOrientation,
+) {
+  const shared = {
     position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: `${percentOf(positionMm, widthMm)}%`,
-    width: MARKER_HIT_PX,
-    transform: 'translateX(-50%)',
     display: 'flex',
     justifyContent: 'center',
-    cursor: 'ew-resize',
     touchAction: 'none',
     '&:focus-visible': {
       outline: '2px solid',
@@ -101,17 +125,38 @@ function markerSx(positionMm: number, widthMm: number) {
       outlineOffset: -2,
     },
   } as const;
+  if (orientation === 'vertical') {
+    return {
+      ...shared,
+      top: `${percentOf(positionMm, spanMm)}%`,
+      left: 0,
+      right: 0,
+      height: MARKER_HIT_PX,
+      transform: 'translateY(-50%)',
+      cursor: 'ns-resize',
+    } as const;
+  }
+  return {
+    ...shared,
+    top: 0,
+    bottom: 0,
+    left: `${percentOf(positionMm, spanMm)}%`,
+    width: MARKER_HIT_PX,
+    transform: 'translateX(-50%)',
+    cursor: 'ew-resize',
+  } as const;
 }
 
 function sliderAria(
   label: string,
   valueMm: number,
   maxMm: number,
+  orientation: MarginMarkerOrientation,
 ): Record<string, string | number> {
   return {
     role: 'slider',
     'aria-label': label,
-    'aria-orientation': 'horizontal',
+    'aria-orientation': orientation,
     'aria-valuemin': 0,
     'aria-valuemax': maxMm,
     'aria-valuenow': valueMm,
@@ -123,10 +168,12 @@ interface MarginMarkerProps {
   side: PageMarginSide;
   valueMm: number;
   maxMm: number;
-  /** Marker x position in mm from the ruler's left edge. */
+  /** Marker position in mm from the ruler's start edge (left or top). */
   positionMm: number;
-  widthMm: number;
+  /** Page extent along the ruler's axis, in mm. */
+  spanMm: number;
   scale: number;
+  orientation: MarginMarkerOrientation;
   label: string;
   onMarginChange: (side: PageMarginSide, valueMm: number) => void;
 }
@@ -137,12 +184,19 @@ function MarginMarker(props: MarginMarkerProps) {
     valueMm,
     maxMm,
     positionMm,
-    widthMm,
+    spanMm,
     scale,
+    orientation,
     label,
     onMarginChange,
   } = props;
-  const drag = useMarkerDrag({ side, valueMm, scale, onMarginChange });
+  const drag = useMarkerDrag({
+    side,
+    valueMm,
+    scale,
+    orientation,
+    onMarginChange,
+  });
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const next = nextMarginMm({
@@ -159,15 +213,15 @@ function MarginMarker(props: MarginMarkerProps) {
 
   return (
     <Box
-      {...sliderAria(label, valueMm, maxMm)}
+      {...sliderAria(label, valueMm, maxMm, orientation)}
       tabIndex={0}
       data-agent-id={`margin-${side}`}
       data-margin-mm={valueMm}
       {...drag}
       onKeyDown={onKeyDown}
-      sx={markerSx(positionMm, widthMm)}
+      sx={markerSx(positionMm, spanMm, orientation)}
     >
-      <MarkerTriangle />
+      <MarkerTriangle orientation={orientation} />
     </Box>
   );
 }
@@ -181,35 +235,56 @@ export interface MarginRulerProps {
   onMarginChange: (side: PageMarginSide, valueMm: number) => void;
 }
 
+interface MarkerPairProps {
+  labels: ResumePdfMarginLabels;
+  margins: PageMargins;
+  spanMm: number;
+  scale: number;
+  orientation: MarginMarkerOrientation;
+  onMarginChange: (side: PageMarginSide, valueMm: number) => void;
+}
+
 /**
  * The two draggable margin markers. Each side's max is derived by
  * asking `clampMarginMm` for an oversized value, which yields the
  * rounded max that preserves MIN_CONTENT_MM against the other side.
  */
-export function MarginMarkers(props: MarginRulerProps) {
-  const { labels, margins, pageWidthMm, scale, onMarginChange } = props;
-  const maxLeftMm = clampMarginMm(pageWidthMm, pageWidthMm, margins.rightMm);
-  const maxRightMm = clampMarginMm(pageWidthMm, pageWidthMm, margins.leftMm);
+export function MarginMarkers(props: MarkerPairProps) {
+  const { labels, margins, spanMm, scale, orientation, onMarginChange } = props;
+  const [startSide, endSide] =
+    orientation === 'vertical'
+      ? (['top', 'bottom'] as const)
+      : (['left', 'right'] as const);
+  const startLabel =
+    orientation === 'vertical' ? labels.topMargin : labels.leftMargin;
+  const endLabel =
+    orientation === 'vertical' ? labels.bottomMargin : labels.rightMargin;
+  const startMm = orientation === 'vertical' ? margins.topMm : margins.leftMm;
+  const endMm = orientation === 'vertical' ? margins.bottomMm : margins.rightMm;
+  const maxStartMm = clampMarginMm(spanMm, spanMm, endMm);
+  const maxEndMm = clampMarginMm(spanMm, spanMm, startMm);
   return (
     <>
       <MarginMarker
-        side="left"
-        valueMm={margins.leftMm}
-        maxMm={maxLeftMm}
-        positionMm={margins.leftMm}
-        widthMm={pageWidthMm}
+        side={startSide}
+        valueMm={startMm}
+        maxMm={maxStartMm}
+        positionMm={startMm}
+        spanMm={spanMm}
         scale={scale}
-        label={labels.leftMargin}
+        orientation={orientation}
+        label={startLabel}
         onMarginChange={onMarginChange}
       />
       <MarginMarker
-        side="right"
-        valueMm={margins.rightMm}
-        maxMm={maxRightMm}
-        positionMm={pageWidthMm - margins.rightMm}
-        widthMm={pageWidthMm}
+        side={endSide}
+        valueMm={endMm}
+        maxMm={maxEndMm}
+        positionMm={spanMm - endMm}
+        spanMm={spanMm}
         scale={scale}
-        label={labels.rightMargin}
+        orientation={orientation}
+        label={endLabel}
         onMarginChange={onMarginChange}
       />
     </>

@@ -385,6 +385,19 @@ describe('ViewerChrome margins', () => {
     ).toHaveAttribute('aria-disabled', 'true');
   });
 
+  it('renders the vertical ruler beside paged content only', () => {
+    renderChrome(true, true);
+
+    expect(
+      screen.getByRole('group', { name: 'Vertical page margins' }),
+    ).toBeInTheDocument();
+    expect(marginSlider('Top margin')).toHaveAttribute('aria-valuenow', '14');
+    expect(marginSlider('Bottom margin')).toHaveAttribute(
+      'aria-valuenow',
+      '14',
+    );
+  });
+
   it('reveals the ruler for continuous content once the width is known', () => {
     renderChrome(false, true);
 
@@ -401,10 +414,20 @@ describe('ViewerChrome margins', () => {
     expect(
       screen.getByRole('group', { name: 'Page margins' }),
     ).toBeInTheDocument();
+    // The vertical ruler is paged-only: continuous pages have no fixed
+    // height to measure top/bottom margins against.
+    expect(
+      screen.queryByRole('group', { name: 'Vertical page margins' }),
+    ).toBeNull();
   });
 
   it('applies controlled margins to the single-page padding', () => {
-    const margins: PageMargins = { leftMm: 30, rightMm: 10 };
+    const margins: PageMargins = {
+      leftMm: 30,
+      rightMm: 10,
+      topMm: 14,
+      bottomMm: 14,
+    };
     render(
       <ViewerChrome marginLabels={RESUME_MARGIN_SPEC_LABELS} margins={margins}>
         <p>{BODY_TEXT}</p>

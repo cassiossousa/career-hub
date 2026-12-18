@@ -1,8 +1,9 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
-import { MarginRuler } from './MarginRuler';
+import { MarginRuler, VerticalMarginRuler } from './MarginRuler';
 import {
+  A4_HEIGHT_MM,
   A4_WIDTH_MM,
   type PageMarginSide,
   type PageMargins,
@@ -13,8 +14,11 @@ const LABELS: ResumePdfMarginLabels = {
   group: 'Page margins',
   leftMargin: 'Left margin',
   rightMargin: 'Right margin',
+  topMargin: 'Top margin',
+  bottomMargin: 'Bottom margin',
   reset: 'Reset margins',
   menu: 'More options',
+  verticalGroup: 'Vertical page margins',
 };
 
 const WIDTH_MM = A4_WIDTH_MM;
@@ -27,7 +31,7 @@ function marginChangeMock(): MarginChangeMock {
 }
 
 function renderRuler(
-  margins: PageMargins = { leftMm: 14, rightMm: 20 },
+  margins: PageMargins = { leftMm: 14, rightMm: 20, topMm: 10, bottomMm: 30 },
   onMarginChange: MarginChangeMock = marginChangeMock(),
   scale = 1,
 ) {
@@ -118,7 +122,11 @@ describe('MarginRuler', () => {
   });
 
   it('positions markers at their margin offsets', () => {
-    renderRuler({ leftMm: 21, rightMm: 42 }, marginChangeMock(), 1);
+    renderRuler(
+      { leftMm: 21, rightMm: 42, topMm: 10, bottomMm: 30 },
+      marginChangeMock(),
+      1,
+    );
 
     // 21mm of 210mm = 10%; right marker sits 42mm from the right edge.
     expect(marker('left').getAttribute('data-margin-mm')).toBe('21');
@@ -129,7 +137,7 @@ describe('MarginRuler', () => {
     const { container } = render(
       <MarginRuler
         labels={LABELS}
-        margins={{ leftMm: 14, rightMm: 14 }}
+        margins={{ leftMm: 14, rightMm: 14, topMm: 14, bottomMm: 14 }}
         pageWidthMm={0}
         scale={1}
         onMarginChange={marginChangeMock()}
@@ -260,7 +268,12 @@ describe('MarginRuler ruler taps', () => {
 
 describe('MarginRuler marker drag', () => {
   it('drags the left marker and reports the new margin', () => {
-    const onMarginChange = renderRuler({ leftMm: 14, rightMm: 20 });
+    const onMarginChange = renderRuler({
+      leftMm: 14,
+      rightMm: 20,
+      topMm: 10,
+      bottomMm: 30,
+    });
 
     dragAcross(marker('left'), 200, 300);
 
@@ -272,7 +285,7 @@ describe('MarginRuler marker drag', () => {
 
   it('scales drag deltas by the zoom factor', () => {
     const onMarginChange = renderRuler(
-      { leftMm: 14, rightMm: 20 },
+      { leftMm: 14, rightMm: 20, topMm: 10, bottomMm: 30 },
       marginChangeMock(),
       2,
     );
@@ -356,7 +369,12 @@ describe('MarginRuler marker drag', () => {
 
 describe('MarginRuler marker keyboard and accessibility', () => {
   it('adjusts margins with arrow keys, honoring shift for larger steps', () => {
-    const onMarginChange = renderRuler({ leftMm: 14, rightMm: 20 });
+    const onMarginChange = renderRuler({
+      leftMm: 14,
+      rightMm: 20,
+      topMm: 10,
+      bottomMm: 30,
+    });
     const left = marker('left');
     const right = marker('right');
 
@@ -412,7 +430,7 @@ describe('MarginRuler marker keyboard and accessibility', () => {
   });
 
   it('positions the right marker from the right edge of the page', () => {
-    renderRuler({ leftMm: 14, rightMm: 20 });
+    renderRuler({ leftMm: 14, rightMm: 20, topMm: 10, bottomMm: 30 });
 
     // (210 - 20) / 210 = 90.476% from the left.
     expect(getComputedStyle(marker('right')).left).toContain('90.476');
@@ -430,5 +448,164 @@ describe('MarginRuler marker keyboard and accessibility', () => {
     firePointer(left, 'pointerdown', { clientX: 200, pointerId: 7 });
 
     expect(capture).toHaveBeenCalledWith(7);
+  });
+});
+
+const VERTICAL_MARGINS: PageMargins = {
+  leftMm: 14,
+  rightMm: 20,
+  topMm: 10,
+  bottomMm: 30,
+};
+
+function renderVerticalRuler(
+  margins: PageMargins = VERTICAL_MARGINS,
+  onMarginChange: MarginChangeMock = marginChangeMock(),
+  pageHeightMm = A4_HEIGHT_MM,
+) {
+  render(
+    <VerticalMarginRuler
+      labels={LABELS}
+      margins={margins}
+      pageHeightMm={pageHeightMm}
+      scale={1}
+      onMarginChange={onMarginChange}
+    />,
+  );
+  return onMarginChange;
+}
+
+function verticalRuler() {
+  return screen.getByRole('group', { name: LABELS.verticalGroup });
+}
+
+function verticalMarker(name: 'Top margin' | 'Bottom margin') {
+  return screen.getByRole('slider', { name });
+}
+
+function mockVerticalRulerRect(element: Element, height = 594) {
+  jest.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    right: 28,
+    bottom: height,
+    width: 28,
+    height,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  });
+}
+
+function tapVerticalRulerAt(element: Element, y: number) {
+  firePointer(element, 'pointerdown', { clientY: y, pointerId: 1 });
+  firePointer(element, 'pointerup', { clientY: y, pointerId: 1 });
+}
+
+function dragVerticalAcross(node: Element, fromY: number, toY: number) {
+  firePointer(node, 'pointerdown', { clientY: fromY, pointerId: 1 });
+  firePointer(node, 'pointermove', { clientY: toY, pointerId: 1 });
+  firePointer(node, 'pointerup', { pointerId: 1 });
+}
+
+describe('VerticalMarginRuler', () => {
+  it('renders a labelled group with top/bottom slider markers', () => {
+    renderVerticalRuler();
+
+    expect(verticalRuler()).toBeInTheDocument();
+    const top = verticalMarker('Top margin');
+    const bottom = verticalMarker('Bottom margin');
+    expect(top).toHaveAttribute('aria-orientation', 'vertical');
+    expect(top).toHaveAttribute('aria-valuenow', '10');
+    expect(top).toHaveAttribute('aria-valuetext', '10 mm');
+    expect(bottom).toHaveAttribute('aria-valuenow', '30');
+    expect(top).toHaveAttribute('tabindex', '0');
+    expect(top).toHaveAttribute('data-agent-id', 'margin-top');
+    expect(bottom).toHaveAttribute('data-agent-id', 'margin-bottom');
+  });
+
+  it('renders nothing until the page height is known', () => {
+    const { container } = render(
+      <VerticalMarginRuler
+        labels={LABELS}
+        margins={VERTICAL_MARGINS}
+        pageHeightMm={0}
+        scale={1}
+        onMarginChange={marginChangeMock()}
+      />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('positions markers at their margin offsets along the height', () => {
+    renderVerticalRuler({ ...VERTICAL_MARGINS, topMm: 29.7, bottomMm: 59.4 });
+
+    // 29.7mm of 297mm = 10% from the top; bottom sits 59.4mm above the
+    // bottom edge -> 237.6mm from the top = 80%.
+    const topStyle = getComputedStyle(verticalMarker('Top margin'));
+    const bottomStyle = getComputedStyle(verticalMarker('Bottom margin'));
+    expect(topStyle.top).toContain('10%');
+    expect(bottomStyle.top).toContain('80%');
+  });
+
+  it('sets the top margin when tapping above center', () => {
+    const onMarginChange = renderVerticalRuler();
+    mockVerticalRulerRect(verticalRuler());
+
+    // 148.5px of 594px = 25% of 297mm = 74.25mm -> top margin
+    tapVerticalRulerAt(verticalRuler(), 148.5);
+
+    expect(onMarginChange).toHaveBeenCalledWith('top', 74.25);
+  });
+
+  it('sets the bottom margin when tapping below center', () => {
+    const onMarginChange = renderVerticalRuler();
+    mockVerticalRulerRect(verticalRuler());
+
+    // Tap at 75% down -> bottom margin = 25% of 297mm = 74.25mm
+    tapVerticalRulerAt(verticalRuler(), 445.5);
+
+    expect(onMarginChange).toHaveBeenCalledWith('bottom', 74.25);
+  });
+
+  it('drags the top marker vertically and reports the new margin', () => {
+    const onMarginChange = renderVerticalRuler();
+
+    dragVerticalAcross(verticalMarker('Top margin'), 200, 300);
+
+    // 100px at 96dpi = 26.458mm; snapped to 0.5 -> 26.5; 10 + 26.5 = 36.5
+    const lastCall = lastMarginCall(onMarginChange);
+    expect(lastCall?.[0]).toBe('top');
+    expect(lastCall?.[1]).toBeCloseTo(36.5, 1);
+  });
+
+  it('adjusts vertical margins with up/down arrow keys', () => {
+    const onMarginChange = renderVerticalRuler();
+    const top = verticalMarker('Top margin');
+    const bottom = verticalMarker('Bottom margin');
+
+    fireEvent.keyDown(top, { key: 'ArrowDown' });
+    expect(onMarginChange).toHaveBeenLastCalledWith('top', 11);
+
+    fireEvent.keyDown(top, { key: 'ArrowDown', shiftKey: true });
+    // Controlled: each keydown recomputes from props (topMm stays 10),
+    // so shift adds a 10mm step to the original value, not the last call.
+    expect(onMarginChange).toHaveBeenLastCalledWith('top', 20);
+
+    fireEvent.keyDown(bottom, { key: 'ArrowUp' });
+    expect(onMarginChange).toHaveBeenLastCalledWith('bottom', 31);
+
+    // Horizontal arrows do not move vertical markers.
+    expect(fireEvent.keyDown(top, { key: 'ArrowRight' })).toBe(true);
+    expect(onMarginChange).toHaveBeenCalledTimes(3);
+  });
+
+  it('uses a vertical resize cursor on the markers', () => {
+    renderVerticalRuler();
+
+    expect(getComputedStyle(verticalMarker('Top margin')).cursor).toBe(
+      'ns-resize',
+    );
   });
 });

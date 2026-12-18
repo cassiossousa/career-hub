@@ -11,7 +11,7 @@
 //
 // Usage: node .agents/exemplars/verify.mjs   (exit 1 on any violation)
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -122,10 +122,7 @@ export function loadRegistry(root) {
 // 'verified' | 'broken' | 'repo-missing' | 'link'
 export function exemplarStatus(ex, root) {
   if ((ex.kind ?? 'file') === 'link') return 'link';
-  const base =
-    ex.repo === SELF_REPO
-      ? root
-      : path.resolve(root, '..', ex.repo);
+  const base = ex.repo === SELF_REPO ? root : path.resolve(root, '..', ex.repo);
   if (!existsSync(base)) return 'repo-missing';
   const rel = ex.path.split('/').join(path.sep);
   return existsSync(path.join(base, rel)) ? 'verified' : 'broken';
@@ -158,8 +155,7 @@ export function evaluate(root) {
   const surfaces = citationText(root);
   const rows = exemplars.map((ex) => {
     const status = exemplarStatus(ex, root);
-    const cited =
-      (ex.kind ?? 'file') === 'file' && surfaces.includes(ex.id);
+    const cited = (ex.kind ?? 'file') === 'file' && surfaces.includes(ex.id);
     return { ex, status, cited };
   });
   const fileRows = rows.filter((r) => r.status !== 'link');
@@ -207,9 +203,7 @@ export function run(root = repoRoot()) {
   const result = evaluate(root);
   report(result);
   const failed =
-    result.errors.length > 0 ||
-    result.broken > 0 ||
-    result.orphans > 0;
+    result.errors.length > 0 || result.broken > 0 || result.orphans > 0;
   if (failed) {
     console.log(
       'neighbors-as-good-examples: FAIL - fix broken paths, schema, ' +

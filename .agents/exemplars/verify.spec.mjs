@@ -57,10 +57,7 @@ test('valid registry: verified exemplar, cited, area counted', () => {
     sibFiles: {},
   });
   // The exemplar target file must exist for 'verified'.
-  const target = path.join(
-    root,
-    'apps/job-tracker/src/app/saveFlow.ts',
-  );
+  const target = path.join(root, 'apps/job-tracker/src/app/saveFlow.ts');
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, 'export {};\n');
 

@@ -35,11 +35,12 @@ repo-missing=0 broken=0 link=0 orphans=0 areas=9/9`; spec suite 10/10.
 SKILL.md sections 9/13 after pre-scan showed all cheap probes clean
 (labelled IconButtons, no onClick-divs, placeholders all have aria-labels).
 Found one real violation: `Toolbar sx={{ minHeight: '80px !important' }}`
+
 - sx already outranks MUI's mixins.toolbar breakpoint rules in the cascade,
-so `!important` was fighting a position sx already wins. Dropped it;
-Navbar.spec.tsx 5/5 green. SKILL.md section 13.1 tightened to name the
-two sanctioned `!important` exceptions (error-boundary fallback,
-print/global stylesheet). Hill log + index updated.
+  so `!important` was fighting a position sx already wins. Dropped it;
+  Navbar.spec.tsx 5/5 green. SKILL.md section 13.1 tightened to name the
+  two sanctioned `!important` exceptions (error-boundary fallback,
+  print/global stylesheet). Hill log + index updated.
 
 **Deferred decision point (needs user approval - gate tightening):**
 `eslint-plugin-ai-guard@1.4.10` ships 38 rules, ~15 enabled. Unused

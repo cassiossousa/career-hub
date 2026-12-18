@@ -7,6 +7,8 @@ import {
 } from '../../test/TestUtils';
 import { PortfolioEditor } from './PortfolioEditor';
 
+const UPDATED_NAME = 'Updated Name';
+
 async function findEnabledSaveButton() {
   const button = await screen.findByRole('button', {
     name: /save portfolio/i,
@@ -145,21 +147,50 @@ describe('PortfolioEditor locale and save states', () => {
     renderWithProviders(<PortfolioEditor />);
     const nameInput = await screen.findByLabelText(/full name/i);
     await user.clear(nameInput);
-    await user.type(nameInput, 'Updated Name');
+    await user.type(nameInput, UPDATED_NAME);
     await user.click(await findEnabledSaveButton());
     await waitFor(() => {
       expect(screen.getByText('Saved')).toBeInTheDocument();
     });
-    expect(screen.getByLabelText(/full name/i)).toHaveValue('Updated Name');
+    expect(screen.getByLabelText(/full name/i)).toHaveValue(UPDATED_NAME);
   });
 
+  it('shows a save error when the update fails', async () => {
+    mockApiJson(
+      'put',
+      '/api/portfolio',
+      { error: { code: 'UPSTREAM', message: 'Save failed' } },
+      500,
+    );
+    renderWithProviders(<PortfolioEditor />);
+    await screen.findByLabelText(/full name/i);
+    await findEnabledSaveButton();
+    const form = document.querySelector('form');
+    if (!form) throw new Error('expected portfolio form element');
+    fireEvent.submit(form);
+    expect(await screen.findByText('Save failed')).toBeInTheDocument();
+  }, 30000);
+
+  it('shows an error state when loading fails', async () => {
+    mockApiJson(
+      'get',
+      '/api/portfolio',
+      { error: { code: 'UPSTREAM', message: 'Portfolio unavailable' } },
+      500,
+    );
+    renderWithProviders(<PortfolioEditor />);
+    await expectErrorWithRetry('Portfolio unavailable');
+  });
+});
+
+describe('PortfolioEditor save feedback', () => {
   it('adopts the derived skill groups returned by the save', async () => {
     mockApiJson('put', '/api/portfolio', {
       id: 1,
       filters: { levels: [], areas: [], locations: [], remoteOnly: false },
       documents: {
         en: {
-          basics: { fullName: 'Updated Name', links: [] },
+          basics: { fullName: UPDATED_NAME, links: [] },
           summary: '',
           experience: [],
           skillGroups: [{ category: 'frontend', items: ['Vue'] }],
@@ -174,7 +205,7 @@ describe('PortfolioEditor locale and save states', () => {
     renderWithProviders(<PortfolioEditor />);
     const nameInput = await screen.findByLabelText(/full name/i);
     await user.clear(nameInput);
-    await user.type(nameInput, 'Updated Name');
+    await user.type(nameInput, UPDATED_NAME);
     await user.click(await findEnabledSaveButton());
     await waitFor(() => {
       expect(screen.getByText('Saved')).toBeInTheDocument();
@@ -190,7 +221,7 @@ describe('PortfolioEditor locale and save states', () => {
       filters: { levels: [], areas: [], locations: [], remoteOnly: false },
       documents: {
         en: {
-          basics: { fullName: 'Updated Name', links: [] },
+          basics: { fullName: UPDATED_NAME, links: [] },
           summary: '',
           experience: [],
           projects: [],
@@ -204,7 +235,7 @@ describe('PortfolioEditor locale and save states', () => {
     renderWithProviders(<PortfolioEditor />);
     const nameInput = await screen.findByLabelText(/full name/i);
     await user.clear(nameInput);
-    await user.type(nameInput, 'Updated Name');
+    await user.type(nameInput, UPDATED_NAME);
     await user.click(await findEnabledSaveButton());
     await waitFor(() => {
       expect(screen.getByText('Saved')).toBeInTheDocument();
@@ -255,31 +286,4 @@ describe('PortfolioEditor locale and save states', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Labels unavailable');
   }, 30000);
-
-  it('shows a save error when the update fails', async () => {
-    mockApiJson(
-      'put',
-      '/api/portfolio',
-      { error: { code: 'UPSTREAM', message: 'Save failed' } },
-      500,
-    );
-    renderWithProviders(<PortfolioEditor />);
-    await screen.findByLabelText(/full name/i);
-    await findEnabledSaveButton();
-    const form = document.querySelector('form');
-    if (!form) throw new Error('expected portfolio form element');
-    fireEvent.submit(form);
-    expect(await screen.findByText('Save failed')).toBeInTheDocument();
-  }, 30000);
-
-  it('shows an error state when loading fails', async () => {
-    mockApiJson(
-      'get',
-      '/api/portfolio',
-      { error: { code: 'UPSTREAM', message: 'Portfolio unavailable' } },
-      500,
-    );
-    renderWithProviders(<PortfolioEditor />);
-    await expectErrorWithRetry('Portfolio unavailable');
-  });
 });

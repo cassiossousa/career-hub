@@ -20,10 +20,10 @@ summary:
 - "Automated resume generation and browser PDF export driven by GitHub project metadata"
 highlights:
 - Custom ESLint rules published as @cassioss/eslint-plugin
-- npm-workspaces monorepo with shared packages
-- Automated resume generation
-- Accessible, responsive UI
-- GitHub-driven project metadata
+- npm-workspaces monorepo with shared ui and i18n packages
+- Automated resume generation and browser PDF export
+- WCAG 2.1 AA accessibility enforced in e2e tests
+- Projects synced live from GitHub READMEs
 
 ---
 

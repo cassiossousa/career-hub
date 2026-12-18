@@ -22,17 +22,19 @@ import {
 import type { ViewerChromeProps } from './ViewerChrome';
 import { ViewerChrome } from './ViewerChrome';
 
+interface ProjectLayoutControlsProps {
+  labels: ResumeProjectLayoutLabels;
+  value: ResumeProjectLayout;
+  onChange: (layout: ResumeProjectLayout) => void;
+  'data-agent-id'?: string | undefined;
+}
+
 function LayoutToggleGroup({
   labels,
   value,
   onChange,
   'data-agent-id': agentId,
-}: {
-  labels: ResumeProjectLayoutLabels;
-  value: ResumeProjectLayout;
-  onChange: (layout: ResumeProjectLayout) => void;
-  'data-agent-id'?: string | undefined;
-}) {
+}: ProjectLayoutControlsProps) {
   return (
     <ToggleButtonGroup
       exclusive
@@ -61,12 +63,7 @@ function ProjectLayoutControls({
   value,
   onChange,
   'data-agent-id': agentId,
-}: {
-  labels: ResumeProjectLayoutLabels;
-  value: ResumeProjectLayout;
-  onChange: (layout: ResumeProjectLayout) => void;
-  'data-agent-id'?: string | undefined;
-}) {
+}: ProjectLayoutControlsProps) {
   return (
     <Stack
       direction="row"

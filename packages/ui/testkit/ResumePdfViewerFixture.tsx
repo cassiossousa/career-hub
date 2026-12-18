@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ResumePdfViewer } from '../components/ResumePdfViewer/ResumePdfViewer';
 import type {
+  ResumeOutputModeLabels,
   ResumePdfDocument,
   ResumePdfMarginLabels,
   ResumePdfViewerLabels,
@@ -103,6 +104,13 @@ export function renderDocumentTwice(options: {
 
   return { firstHtml, secondHtml: second.container.innerHTML };
 }
+
+/** Shared output-mode toggle labels for the resume viewer specs. */
+export const RESUME_OUTPUT_MODE_SPEC_LABELS: ResumeOutputModeLabels = {
+  group: 'Output',
+  pdf: 'PDF',
+  print: 'Print',
+};
 
 /** Shared margin-ruler labels for the resume viewer specs. */
 export const RESUME_MARGIN_SPEC_LABELS: ResumePdfMarginLabels = {

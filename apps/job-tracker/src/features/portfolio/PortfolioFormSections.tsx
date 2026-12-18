@@ -1,4 +1,5 @@
 import type {
+  ResumeOutputModeLabels,
   ResumePdfMarginLabels,
   ResumePdfViewerLabels,
   ResumePdfZoomLabels,
@@ -182,6 +183,7 @@ export function PortfolioPreviewPanel({
   previewDocument,
   previewLabels,
   projectLayoutLabels,
+  outputModeLabels,
   zoomLabels,
   marginLabels,
   printLabel,
@@ -189,6 +191,7 @@ export function PortfolioPreviewPanel({
   previewDocument: ReturnType<typeof toPortfolioPdfDocument>;
   previewLabels: ResumePdfViewerLabels;
   projectLayoutLabels: ResumeProjectLayoutLabels;
+  outputModeLabels: ResumeOutputModeLabels;
   zoomLabels: ResumePdfZoomLabels;
   marginLabels: ResumePdfMarginLabels;
   printLabel: string;
@@ -199,6 +202,7 @@ export function PortfolioPreviewPanel({
       document={previewDocument}
       labels={previewLabels}
       projectLayoutLabels={projectLayoutLabels}
+      outputModeLabels={outputModeLabels}
       zoomLabels={zoomLabels}
       marginLabels={marginLabels}
       printLabel={printLabel}

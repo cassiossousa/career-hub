@@ -75,6 +75,7 @@ function usePortfolioPreview(
     previewDocument,
     previewLabels,
     projectLayoutLabels: resumeMessages.preview.projectLayout,
+    outputModeLabels: resumeMessages.preview.outputMode,
     zoomLabels: resumeMessages.preview.zoom,
     marginLabels: resumeMessages.preview.margins,
   };
@@ -127,6 +128,7 @@ function usePortfolioFormState(locale: Locale, initial: PortfolioContent) {
     previewDocument,
     previewLabels,
     projectLayoutLabels,
+    outputModeLabels,
     zoomLabels,
     marginLabels,
   } = usePortfolioPreview(draft.doc, locale, skillData.groupLabels);
@@ -144,6 +146,7 @@ function usePortfolioFormState(locale: Locale, initial: PortfolioContent) {
       previewDocument,
       previewLabels,
       projectLayoutLabels,
+      outputModeLabels,
       zoomLabels,
       marginLabels,
     },

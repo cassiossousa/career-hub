@@ -22,6 +22,11 @@ export const resumes = {
         single: 'Coluna única',
         columns: 'Duas colunas',
       },
+      outputMode: {
+        group: 'Saída',
+        pdf: 'PDF',
+        print: 'Imprimir',
+      },
       zoom: {
         group: 'Zoom',
         zoomIn: 'Ampliar',

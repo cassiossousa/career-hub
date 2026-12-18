@@ -19,6 +19,8 @@ export { createLanguageOptions, LanguageSwitcher } from './LanguageSwitcher';
 export type { OptionGroupProps } from './OptionGroup';
 export { OptionGroup } from './OptionGroup';
 export type {
+  ResumeOutputMode,
+  ResumeOutputModeLabels,
   ResumePdfDocument,
   ResumePdfMarginLabels,
   ResumePdfViewerLabels,
@@ -28,7 +30,7 @@ export type {
   ResumeProjectLayout,
   ResumeProjectLayoutLabels,
 } from './ResumePdfViewer';
-export { ResumePdfViewer } from './ResumePdfViewer';
+export { RESUME_OUTPUT_MODES, ResumePdfViewer } from './ResumePdfViewer';
 export type { SkipLinkProps } from './SkipLink';
 export { SkipLink } from './SkipLink';
 export type { StatusChipColor, StatusChipProps } from './StatusChip';

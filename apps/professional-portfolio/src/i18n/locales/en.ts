@@ -66,6 +66,11 @@ export const dictionary = {
       rightMargin: 'Right margin',
       reset: 'Reset margins',
     },
+    outputMode: {
+      group: 'Output',
+      pdf: 'PDF',
+      print: 'Print',
+    },
   },
 
   footer: {

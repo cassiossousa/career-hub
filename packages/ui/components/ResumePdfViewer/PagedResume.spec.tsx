@@ -210,6 +210,56 @@ describe('PagedResume columns layout', () => {
   });
 });
 
+const LINKED_DOCUMENT: ResumePdfDocument = {
+  schemaVersion: 1,
+  basics: {
+    fullName: 'Linked Person',
+    links: [{ label: 'Site', url: 'https://example.com' }],
+  },
+  projects: [
+    {
+      title: 'Sample project',
+      repoUrl: 'https://example.com/repo',
+      demoUrl: 'https://example.com/demo',
+      highlights: ['Shipped it'],
+    },
+  ],
+};
+
+describe('PagedResume output modes', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('renders plain URL text and omits project links in print mode', () => {
+    render(
+      <PagedResume
+        document={LINKED_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+        outputMode="print"
+      />,
+    );
+
+    expect(document.body.textContent).toContain('https://example.com');
+    expect(document.body.querySelector('a')).toBeNull();
+    expect(document.body.textContent).toContain('Sample project');
+    expect(document.body.textContent).not.toContain('Repository');
+    expect(document.body.textContent).not.toContain('Demo');
+  });
+
+  it('keeps anchored links by default', () => {
+    render(
+      <PagedResume
+        document={LINKED_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+      />,
+    );
+
+    expect(document.body.querySelector('a')).not.toBeNull();
+    expect(document.body.textContent).toContain('Repository');
+  });
+});
+
 describe('PagedResume updates', () => {
   afterEach(() => {
     jest.restoreAllMocks();

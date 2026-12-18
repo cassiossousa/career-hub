@@ -8,12 +8,16 @@ import {
   marginSlider,
   nudgeLeftMargin,
   RESUME_MARGIN_SPEC_LABELS,
+  RESUME_OUTPUT_MODE_SPEC_LABELS,
   RESUME_PDF_SPEC_LABELS,
   RESUME_PROJECT_LAYOUT_SPEC_LABELS,
   SAMPLE_NAME,
 } from '../../testkit/ResumePdfViewerFixture';
 import { ResumePdfViewer } from './ResumePdfViewer';
-import type { ResumePdfViewerMode } from './types';
+import type { ResumeOutputMode, ResumePdfViewerMode } from './types';
+
+const SITE_URL = 'https://example.com';
+const ARIA_PRESSED = 'aria-pressed';
 
 function renderLayoutViewer() {
   render(
@@ -53,7 +57,7 @@ describe('ResumePdfViewer', () => {
     expect(screen.getByText('London')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Site' })).toHaveAttribute(
       'href',
-      'https://example.com',
+      SITE_URL,
     );
   });
 
@@ -65,7 +69,7 @@ describe('ResumePdfViewer', () => {
           basics: {
             ...FULL_DOCUMENT.basics,
             links: [
-              { label: 'Site', url: 'https://example.com' },
+              { label: 'Site', url: SITE_URL },
               { label: 'GitHub', url: 'https://github.com/example' },
             ],
           },
@@ -234,16 +238,16 @@ describe('ResumePdfViewer - project layout toggle', () => {
     const columns = screen.getByRole('button', { name: 'Two columns' });
     expect(single).toHaveAttribute('data-agent-id', 'project-layout-single');
     expect(columns).toHaveAttribute('data-agent-id', 'project-layout-columns');
-    expect(single).toHaveAttribute('aria-pressed', 'true');
+    expect(single).toHaveAttribute(ARIA_PRESSED, 'true');
     expect(single).toHaveClass('MuiButton-contained');
-    expect(columns).toHaveAttribute('aria-pressed', 'false');
+    expect(columns).toHaveAttribute(ARIA_PRESSED, 'false');
     expect(columns).toHaveClass('MuiButton-outlined');
 
     await user.click(columns);
 
-    expect(single).toHaveAttribute('aria-pressed', 'false');
+    expect(single).toHaveAttribute(ARIA_PRESSED, 'false');
     expect(single).toHaveClass('MuiButton-outlined');
-    expect(columns).toHaveAttribute('aria-pressed', 'true');
+    expect(columns).toHaveAttribute(ARIA_PRESSED, 'true');
     expect(columns).toHaveClass('MuiButton-contained');
   });
 
@@ -395,5 +399,143 @@ describe('ResumePdfViewer - page margins', () => {
     );
 
     expectNoMarginControls();
+  });
+});
+
+function renderOutputViewer(options?: {
+  mode?: ResumePdfViewerMode;
+  defaultOutputMode?: ResumeOutputMode;
+}) {
+  return render(
+    <ResumePdfViewer
+      document={FULL_DOCUMENT}
+      labels={RESUME_PDF_SPEC_LABELS}
+      outputModeLabels={RESUME_OUTPUT_MODE_SPEC_LABELS}
+      mode={options?.mode}
+      defaultOutputMode={options?.defaultOutputMode}
+    />,
+  );
+}
+
+function headerElement() {
+  return screen
+    .getByRole('heading', { name: SAMPLE_NAME })
+    .closest('header') as HTMLElement;
+}
+
+describe('ResumePdfViewer - output modes', () => {
+  it('renders no output toggle without outputModeLabels', () => {
+    render(
+      <ResumePdfViewer
+        document={FULL_DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('group', {
+        name: RESUME_OUTPUT_MODE_SPEC_LABELS.group,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('defaults to PDF mode with anchored header and project links', () => {
+    renderOutputViewer();
+
+    expect(screen.getByRole('link', { name: 'Site' })).toHaveAttribute(
+      'href',
+      SITE_URL,
+    );
+    expect(
+      screen.getByRole('link', { name: 'Repository' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Demo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'PDF' })).toHaveAttribute(
+      ARIA_PRESSED,
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Print' })).toHaveAttribute(
+      ARIA_PRESSED,
+      'false',
+    );
+  });
+
+  it('renders plain URL text and omits project links in print mode', async () => {
+    const user = userEvent.setup();
+    renderOutputViewer();
+
+    await user.click(screen.getByRole('button', { name: 'Print' }));
+
+    const header = headerElement();
+    expect(header).toHaveTextContent(SITE_URL);
+    expect(header.querySelector('a')).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: 'Site' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Repository' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Demo' }),
+    ).not.toBeInTheDocument();
+
+    // Project content itself is untouched.
+    expect(screen.getByText('Notes on the Engine')).toBeInTheDocument();
+    expect(screen.getByText('Notes G, Punch cards')).toBeInTheDocument();
+    expect(screen.getByText('Translated Menabrea')).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'Print' })).toHaveAttribute(
+      ARIA_PRESSED,
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'PDF' })).toHaveAttribute(
+      ARIA_PRESSED,
+      'false',
+    );
+  });
+
+  it('restores anchored links when switching back to PDF mode', async () => {
+    const user = userEvent.setup();
+    renderOutputViewer();
+
+    await user.click(screen.getByRole('button', { name: 'Print' }));
+    await user.click(screen.getByRole('button', { name: 'PDF' }));
+
+    expect(screen.getByRole('link', { name: 'Site' })).toHaveAttribute(
+      'href',
+      SITE_URL,
+    );
+    expect(
+      screen.getByRole('link', { name: 'Repository' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Demo' })).toBeInTheDocument();
+  });
+
+  it('honors defaultOutputMode on first render', () => {
+    renderOutputViewer({ defaultOutputMode: 'print' });
+
+    expect(headerElement().querySelector('a')).toBeNull();
+    expect(headerElement()).toHaveTextContent(SITE_URL);
+    expect(
+      screen.queryByRole('link', { name: 'Repository' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print' })).toHaveAttribute(
+      ARIA_PRESSED,
+      'true',
+    );
+  });
+
+  it('applies print mode in multi-page rendering', async () => {
+    const user = userEvent.setup();
+    renderOutputViewer({ mode: 'multi-page' });
+
+    await user.click(screen.getByRole('button', { name: 'Print' }));
+
+    expect(headerElement().querySelector('a')).toBeNull();
+    expect(headerElement()).toHaveTextContent(SITE_URL);
+    expect(
+      screen.queryByRole('link', { name: 'Repository' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Notes on the Engine')).toBeInTheDocument();
   });
 });

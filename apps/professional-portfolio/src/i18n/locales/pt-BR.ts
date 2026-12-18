@@ -68,6 +68,11 @@ const pt: Translation = {
       rightMargin: 'Margem direita',
       reset: 'Redefinir margens',
     },
+    outputMode: {
+      group: 'Saída',
+      pdf: 'PDF',
+      print: 'Imprimir',
+    },
   },
 
   footer: {

@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import { Fragment } from 'react';
 import { RESUME_PDF_SPEC_LABELS } from '../../testkit/ResumePdfViewerFixture';
 import { buildResumePdfBlocks } from './ResumePdfBlocks';
 import type { ResumePdfDocument } from './types';
@@ -164,5 +165,56 @@ describe('buildResumePdfBlocks - header', () => {
     const style = getComputedStyle(headerEl);
     expect(style.alignItems).toBe('center');
     expect(style.textAlign).toBe('center');
+  });
+});
+
+const LINKED_DOCUMENT: ResumePdfDocument = {
+  schemaVersion: 1,
+  basics: {
+    fullName: 'Linked Person',
+    links: [{ label: 'Site', url: 'https://example.com' }],
+  },
+  projects: [
+    {
+      title: 'Demo project',
+      repoUrl: 'https://example.com/repo',
+      demoUrl: 'https://example.com/demo',
+      highlights: ['Shipped it'],
+    },
+  ],
+};
+
+function renderAllBlocks(
+  document: ResumePdfDocument,
+  options?: Parameters<typeof buildResumePdfBlocks>[2],
+) {
+  const { blocks } = buildResumePdfBlocks(document, LABELS, options);
+  return render(
+    blocks.map((block) => <Fragment key={block.key}>{block.node}</Fragment>),
+  );
+}
+
+describe('buildResumePdfBlocks - output modes', () => {
+  it('keeps anchored header and project links by default', () => {
+    renderAllBlocks(LINKED_DOCUMENT);
+
+    expect(screen.getByRole('link', { name: 'Site' })).toHaveAttribute(
+      'href',
+      'https://example.com',
+    );
+    expect(
+      screen.getByRole('link', { name: 'Repository' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Demo' })).toBeInTheDocument();
+  });
+
+  it('renders header links as plain URLs and hides project links in print mode', () => {
+    renderAllBlocks(LINKED_DOCUMENT, { outputMode: 'print' });
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText('https://example.com')).toBeInTheDocument();
+    expect(screen.queryByText('Repository')).not.toBeInTheDocument();
+    expect(screen.queryByText('Demo')).not.toBeInTheDocument();
+    expect(screen.getByText('Demo project')).toBeInTheDocument();
   });
 });

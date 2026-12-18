@@ -1,4 +1,5 @@
 import type {
+  ResumeOutputModeLabels,
   ResumePdfMarginLabels,
   ResumePdfViewerLabels,
   ResumePdfZoomLabels,
@@ -14,6 +15,7 @@ interface ResumePreviewLabels {
   copy: ResumePreviewCopy;
   labels: ResumePdfViewerLabels;
   marginLabels: ResumePdfMarginLabels;
+  outputModeLabels: ResumeOutputModeLabels;
   projectLayoutLabels: ResumeProjectLayoutLabels;
   zoomLabels: ResumePdfZoomLabels;
 }
@@ -42,6 +44,7 @@ function buildResumePreviewLabels(
       demo: messages.resumes.preview.demo,
     },
     projectLayoutLabels: messages.resumes.preview.projectLayout,
+    outputModeLabels: messages.resumes.preview.outputMode,
     zoomLabels: messages.resumes.preview.zoom,
     marginLabels: messages.resumes.preview.margins,
   };

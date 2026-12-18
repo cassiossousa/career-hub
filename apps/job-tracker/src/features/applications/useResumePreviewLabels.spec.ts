@@ -34,5 +34,10 @@ describe('useResumePreviewLabels', () => {
       rightMargin: 'Margem direita',
       reset: 'Redefinir margens',
     });
+    expect(result.current.labels.outputModeLabels).toEqual({
+      group: 'Saída',
+      pdf: 'PDF',
+      print: 'Imprimir',
+    });
   });
 });

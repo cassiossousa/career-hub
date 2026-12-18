@@ -1,4 +1,5 @@
 import type {
+  ResumeOutputModeLabels,
   ResumePdfDocument,
   ResumePdfMarginLabels,
   ResumePdfViewerLabels,
@@ -17,6 +18,7 @@ interface ResumePreviewProps {
   previewDocument: ResumePdfDocument;
   previewLabels: ResumePdfViewerLabels;
   projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
+  outputModeLabels?: ResumeOutputModeLabels | undefined;
   zoomLabels?: ResumePdfZoomLabels | undefined;
   marginLabels?: ResumePdfMarginLabels | undefined;
   printLabel?: string | undefined;
@@ -38,6 +40,7 @@ function PreviewPane({
   previewDocument,
   previewLabels,
   projectLayoutLabels,
+  outputModeLabels,
   zoomLabels,
   marginLabels,
   printLabel,
@@ -48,6 +51,7 @@ function PreviewPane({
     labels: previewLabels,
     printLabel,
     projectLayoutLabels,
+    outputModeLabels,
     zoomLabels,
     marginLabels,
   };
@@ -81,6 +85,7 @@ export function DocumentEditorLayout({
   previewDocument,
   previewLabels,
   projectLayoutLabels,
+  outputModeLabels,
   zoomLabels,
   marginLabels,
   printLabel,
@@ -108,6 +113,7 @@ export function DocumentEditorLayout({
         previewDocument={previewDocument}
         previewLabels={previewLabels}
         projectLayoutLabels={projectLayoutLabels}
+        outputModeLabels={outputModeLabels}
         zoomLabels={zoomLabels}
         marginLabels={marginLabels}
         printLabel={printLabel}

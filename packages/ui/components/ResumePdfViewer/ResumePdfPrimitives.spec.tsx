@@ -9,6 +9,8 @@ import {
 } from './ResumePdfPrimitives';
 
 const SECONDARY_COLOR = 'rgba(0, 0, 0, 0.6)';
+const URL_A = 'https://a.example';
+const URL_B = 'https://b.example';
 
 describe('ResumePdfSection', () => {
   it('keeps the title glued to the first content when printing', () => {
@@ -29,8 +31,8 @@ describe('ResumePdfSection', () => {
 
 describe('SeparatedLinkList', () => {
   const items = [
-    { href: 'https://a.example', label: 'Alpha' },
-    { href: 'https://b.example', label: 'Beta' },
+    { href: URL_A, label: 'Alpha' },
+    { href: URL_B, label: 'Beta' },
   ];
 
   it('renders nothing when there are no items', () => {
@@ -74,14 +76,20 @@ describe('SeparatedLinkList', () => {
   });
 
   it('omits the URL suffix when the label already is the URL', () => {
-    render(
-      <SeparatedLinkList
-        items={[{ href: 'https://a.example', label: 'https://a.example' }]}
-      />,
-    );
+    render(<SeparatedLinkList items={[{ href: URL_A, label: URL_A }]} />);
 
-    const link = screen.getByRole('link', { name: 'https://a.example' });
+    const link = screen.getByRole('link', { name: URL_A });
     expect(link).not.toHaveTextContent('(https://a.example)');
+    expect(document.querySelector('[data-print-url]')).toBeNull();
+  });
+
+  it('renders destinations as plain text without anchors when linkStyle is plain', () => {
+    render(<SeparatedLinkList items={items} linkStyle="plain" />);
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText(URL_A)).toBeInTheDocument();
+    expect(screen.getByText(URL_B)).toBeInTheDocument();
+    expect(screen.getByText('-')).toBeInTheDocument();
     expect(document.querySelector('[data-print-url]')).toBeNull();
   });
 });

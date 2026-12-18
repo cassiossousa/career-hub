@@ -19,6 +19,7 @@ export const resumes = {
       demo: 'Demo',
       downloadPdf: 'Baixar PDF',
       projectLayout: resumeViewerChromeLabels['pt-BR'].projectLayout,
+      outputMode: resumeViewerChromeLabels['pt-BR'].outputMode,
       zoom: resumeViewerChromeLabels['pt-BR'].zoom,
       margins: resumeViewerChromeLabels['pt-BR'].margins,
     },

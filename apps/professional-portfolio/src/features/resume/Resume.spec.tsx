@@ -38,4 +38,32 @@ describe('Resume', () => {
 
     expect(print).toHaveBeenCalledTimes(1);
   });
+
+  it('offers PDF and print output modes with PDF selected by default', async () => {
+    mockFetch();
+    render(
+      <MemoryRouter initialEntries={[resumePaths.resume]}>
+        <TranslationProvider>
+          <Routes>
+            <Route path={resumePaths.resume} element={<Resume />} />
+          </Routes>
+        </TranslationProvider>
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'Fixture Person',
+    });
+
+    expect(screen.getByRole('group', { name: 'Output' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'PDF' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Print' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
 });

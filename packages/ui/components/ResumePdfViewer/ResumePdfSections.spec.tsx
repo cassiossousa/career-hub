@@ -118,6 +118,29 @@ describe('ProjectsSection', () => {
     expect(container.querySelector('a')).toBeNull();
   });
 
+  it('omits repository and demo links when showLinks is false', () => {
+    const { container } = render(
+      <ProjectsSection
+        title="Projects"
+        entries={[
+          {
+            ...PROJECT_BASE,
+            repoUrl: 'https://example.com/repo',
+            demoUrl: 'https://example.com/demo',
+          },
+        ]}
+        showLinks={false}
+        {...PROJECT_LABELS}
+      />,
+    );
+
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.textContent).not.toContain(REPOSITORY_LABEL);
+    expect(container.textContent).not.toContain(DEMO_LABEL);
+    expect(container.textContent).toContain(PROJECT_BASE.title);
+    expect(container.textContent).toContain('Translated Menabrea');
+  });
+
   it('omits the technologies meta when the list is empty', () => {
     const { container } = renderProject({ ...PROJECT_BASE, technologies: [] });
 

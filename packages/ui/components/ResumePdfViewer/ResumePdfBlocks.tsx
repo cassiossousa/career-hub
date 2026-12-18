@@ -10,6 +10,7 @@ import {
   SkillGroupsSection,
 } from './ResumePdfSections';
 import type {
+  ResumeOutputMode,
   ResumePdfBasics,
   ResumePdfBlockKind,
   ResumePdfDocument,
@@ -19,10 +20,22 @@ import type {
 
 const secondaryTextSx = { color: 'text.secondary' } as const;
 
-function ResumePdfHeader({ basics }: { basics: ResumePdfBasics }) {
+function ResumePdfHeader({
+  basics,
+  outputMode,
+}: {
+  basics: ResumePdfBasics;
+  outputMode: ResumeOutputMode;
+}) {
   const title = [basics.headline, basics.subtitle]
     .filter((part): part is string => Boolean(part))
     .join(' - ');
+  // Print output shows bare destinations; PDF output keeps labeled anchors.
+  const linkItems = basics.links.map((link) =>
+    outputMode === 'print'
+      ? { href: link.url, label: link.url }
+      : { href: link.url, label: link.label },
+  );
   return (
     <Stack
       component="header"
@@ -44,10 +57,8 @@ function ResumePdfHeader({ basics }: { basics: ResumePdfBasics }) {
       ) : null}
       <SeparatedLinkList
         centered
-        items={basics.links.map((link) => ({
-          href: link.url,
-          label: link.label,
-        }))}
+        items={linkItems}
+        linkStyle={outputMode === 'print' ? 'plain' : 'anchors'}
       />
     </Stack>
   );
@@ -110,11 +121,15 @@ function addEntries<T>(
   });
 }
 
-function addHeader(build: BlockBuild, document: ResumePdfDocument): void {
+function addHeader(
+  build: BlockBuild,
+  document: ResumePdfDocument,
+  outputMode: ResumeOutputMode,
+): void {
   pushBlock(build, {
     key: 'header',
     kind: 'block',
-    node: <ResumePdfHeader basics={document.basics} />,
+    node: <ResumePdfHeader basics={document.basics} outputMode={outputMode} />,
   });
 }
 
@@ -138,6 +153,8 @@ function addSummary(
 export interface ResumePdfBlockOptions {
   /** Projects section layout; defaults to a single-column stack. */
   projectLayout?: ResumeProjectLayout | undefined;
+  /** Output mode; 'pdf' keeps anchors, 'print' shows URLs and drops project links. */
+  outputMode?: ResumeOutputMode | undefined;
 }
 
 function addCareerSections(
@@ -166,6 +183,7 @@ function addCareerSections(
         demoLabel={labels.demo}
         bare={bare}
         layout={options.projectLayout}
+        showLinks={options.outputMode !== 'print'}
       />
     ),
     columns: options.projectLayout === 'columns' ? 2 : 1,
@@ -239,10 +257,11 @@ export function buildResumePdfBlocks(
   labels: ResumePdfViewerLabels,
   options: ResumePdfBlockOptions = {},
 ): ResumePdfDocumentBlocks {
+  const outputMode = options.outputMode ?? 'pdf';
   const build: BlockBuild = { blocks: [], sections: [] };
-  addHeader(build, document);
+  addHeader(build, document, outputMode);
   addSummary(build, document, labels);
-  addCareerSections(build, document, labels, options);
+  addCareerSections(build, document, labels, { ...options, outputMode });
   addSkillGroups(build, document, labels);
   addEducationSections(build, document, labels);
   addLanguages(build, document, labels);

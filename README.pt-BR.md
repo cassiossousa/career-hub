@@ -13,9 +13,9 @@ technologies:
   - ESLint
   - WXT
 summary:
-  - Monorepo npm-workspaces: SPA de portfólio público, SPA privado de job tracker, extensão de navegador e pacotes compartilhados ui/i18n
-  - Regras de ESLint compartilhadas via pacote publicado @cassioss/eslint-plugin
-  - Geração automatizada de currículo e exportação de PDF pelo navegador a partir de metadados de projetos do GitHub
+  - 'Monorepo npm-workspaces: SPA de portfólio público, SPA privado de job tracker, extensão de navegador e pacotes compartilhados ui/i18n'
+  - 'Regras de ESLint compartilhadas via pacote publicado @cassioss/eslint-plugin'
+  - 'Geração automatizada de currículo e exportação de PDF pelo navegador a partir de metadados de projetos do GitHub'
 highlights:
   - Regras personalizadas de ESLint publicadas como @cassioss/eslint-plugin
   - Monorepo npm-workspaces com pacotes compartilhados

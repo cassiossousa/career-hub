@@ -15,9 +15,9 @@ technologies:
 - ESLint
 - WXT
 summary:
-- npm-workspaces monorepo: public portfolio SPA, private job tracker SPA, browser extension, and shared ui/i18n packages
-- Shared ESLint rules via the published @cassioss/eslint-plugin package
-- Automated resume generation and browser PDF export driven by GitHub project metadata
+- "npm-workspaces monorepo: public portfolio SPA, private job tracker SPA, browser extension, and shared ui/i18n packages"
+- "Shared ESLint rules via the published @cassioss/eslint-plugin package"
+- "Automated resume generation and browser PDF export driven by GitHub project metadata"
 highlights:
 - Custom ESLint rules published as @cassioss/eslint-plugin
 - npm-workspaces monorepo with shared packages

@@ -74,15 +74,21 @@ export function SeparatedLinkList({
   );
 }
 
-export function BulletList({ items }: { items: string[] }) {
+export type BulletListItem = string | { key: string; node: ReactNode };
+
+export function BulletList({ items }: { items: BulletListItem[] }) {
   if (items.length === 0) return null;
   return (
     <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
-      {items.map((item) => (
-        <Box component="li" key={item} sx={{ typography: 'body2' }}>
-          {item}
-        </Box>
-      ))}
+      {items.map((item) => {
+        const key = typeof item === 'string' ? item : item.key;
+        const node = typeof item === 'string' ? item : item.node;
+        return (
+          <Box component="li" key={key} sx={{ typography: 'body2' }}>
+            {node}
+          </Box>
+        );
+      })}
     </Box>
   );
 }

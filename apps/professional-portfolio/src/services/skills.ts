@@ -33,6 +33,7 @@ export const skills: Record<SkillCategory, string[]> = {
     'Spring Boot',
     'NestJS',
     'FastAPI',
+    'npm',
   ],
 
   databaseSystems: [

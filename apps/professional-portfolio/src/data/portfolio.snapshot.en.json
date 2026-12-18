@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-17T20:09:28.208Z",
+  "generatedAt": "2026-12-18T01:13:24.144Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -63,36 +63,29 @@
             "skills": ["Angular", "TypeScript"]
           },
           {
-            "text": "Built backend microservices in Java, Spring, and Spring Boot for Santander internal platforms.",
-            "skills": ["Java", "Spring", "Spring Boot"]
+            "text": "Built and deployed event-driven Java/Spring/Spring Boot microservices on AWS with Docker and Kubernetes, backed by PostgreSQL and Kafka.",
+            "skills": [
+              "Java",
+              "Spring",
+              "Spring Boot",
+              "PostgreSQL",
+              "Kafka",
+              "AWS",
+              "Docker",
+              "Kubernetes"
+            ]
           },
           {
             "text": "Designed and shipped TypeScript web features used across Santander's global operations.",
             "skills": ["TypeScript"]
           },
           {
-            "text": "Built event-driven service integrations backed by PostgreSQL and Kafka.",
-            "skills": ["PostgreSQL", "Kafka"]
-          },
-          {
-            "text": "Deployed containerized microservices on AWS with Docker and Kubernetes.",
-            "skills": ["AWS", "Docker", "Kubernetes"]
-          },
-          {
-            "text": "Led migration of a large-scale incident-analysis platform to the bank's global observability stack, integrating Grafana dashboards, alerts, and real-time telemetry.",
-            "skills": ["Grafana"]
-          },
-          {
-            "text": "Improved incident investigation workflows through UI diagnostics and telemetry visibility.",
+            "text": "Led migration of a large-scale incident-analysis platform to the bank's global observability stack (Grafana, Sentry), improving incident investigation workflows.",
             "skills": ["Grafana", "Sentry"]
           },
           {
             "text": "Drove automated testing, CI pipelines, and code-quality practices across multiple teams.",
             "skills": ["CI/CD", "Jest", "Cypress"]
-          },
-          {
-            "text": "Used GitHub Copilot to accelerate implementation and code review.",
-            "skills": ["GitHub Copilot"]
           }
         ]
       },
@@ -261,12 +254,12 @@
             "skills": ["JavaScript", "ExtJS"]
           },
           {
-            "text": "Built the Signatus digital contract-management platform, including its Java, Spring Boot, Hibernate, and MySQL backend.",
+            "text": "Built the Signatus digital contract-management backend in Java and Spring Boot.",
             "skills": ["Java", "Spring Boot", "Hibernate", "MySQL"]
           },
           {
-            "text": "Integrated financial and regulatory systems with backend teams.",
-            "skills": []
+            "text": "Integrated financial and regulatory systems with backend teams, written in C# and .NET.",
+            "skills": ["C#", ".NET"]
           }
         ]
       }
@@ -359,15 +352,33 @@
     {
       "slug": "business-cards",
       "title": "business-cards",
-      "description": "Design and print business cards. The current milestone is a working full-stack",
+      "description": "Design and print business cards.",
       "repoUrl": "https://github.com/cassiossousa/business-cards",
       "demoUrl": null,
       "stars": null,
-      "technologies": ["JavaScript"],
-      "summary": [],
-      "highlights": [],
+      "technologies": [
+        "Vue 3",
+        "TypeScript",
+        "Vite",
+        "Fastify",
+        "SQLite",
+        "Vitest",
+        "ESLint",
+        "Prettier"
+      ],
+      "summary": [
+        "Vue 3 + TypeScript frontend with Vite and Vue Router",
+        "Fastify + TypeScript API with SQLite (better-sqlite3) persistence",
+        "Light, dark, and system color themes persisted in localStorage",
+        "Layered architecture: UI/HTTP, service (validation), repository (SQL)"
+      ],
+      "highlights": [
+        "Layered service/repository separation with Fastify `inject` HTTP tests",
+        "70% per-file coverage thresholds enforced by Vitest in CI",
+        "Conventional Commits + commitlint, ESLint, Prettier, and Husky git hooks"
+      ],
       "topics": ["featured", "resume"],
-      "category": null,
+      "category": "fullstack",
       "featured": true
     },
     {
@@ -419,7 +430,11 @@
         "Docker",
         "pytest"
       ],
-      "summary": [],
+      "summary": [
+        "Private job-tracker API: FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL backend",
+        "Job postings, application pipeline, tailored resumes and cover letters, skills catalog, ingestion pipeline",
+        "Deterministic match scoring and salary benchmarks; public portfolio endpoints"
+      ],
       "highlights": [
         "Layered architecture enforced by import-linter contracts and AST gates",
         "Alembic migrations with advisory-lock runner and readiness drift checks",

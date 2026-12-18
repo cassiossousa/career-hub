@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-17T20:09:28.208Z",
+  "generatedAt": "2026-12-18T01:13:24.144Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -59,24 +59,33 @@
         "present": false,
         "bullets": [
           {
-            "text": "Atuei como referência técnica de frontend em squad de 12 pessoas para projetos em Angular e TypeScript.",
+            "text": "Atuei como referência técnica de frontend em um squad de 12 pessoas, definindo arquitetura em Angular.",
             "skills": ["Angular", "TypeScript"]
           },
           {
-            "text": "Desenvolvi microsserviços backend em Java, Spring e Spring Boot para plataformas internas do Santander.",
-            "skills": ["Java", "Spring", "Spring Boot"]
+            "text": "Desenvolvi e implantei microsserviços backend orientados a eventos em Java, Spring e Spring Boot na AWS com Docker e Kubernetes, com PostgreSQL e Kafka.",
+            "skills": [
+              "Java",
+              "Spring",
+              "Spring Boot",
+              "PostgreSQL",
+              "Kafka",
+              "AWS",
+              "Docker",
+              "Kubernetes"
+            ]
           },
           {
-            "text": "Liderei a migração de uma plataforma de análise de incidentes para a plataforma global de observabilidade.",
-            "skills": []
+            "text": "Projetei e entreguei funcionalidades web em TypeScript utilizadas nas operações globais do Santander.",
+            "skills": ["TypeScript"]
           },
           {
-            "text": "Promovi testes automatizados, pipelines de CI/CD e práticas de qualidade de código na equipe.",
+            "text": "Liderei a migração de uma plataforma de análise de incidentes para a plataforma global de observabilidade do banco (Grafana, Sentry), melhorando os fluxos de investigação de incidentes.",
+            "skills": ["Grafana", "Sentry"]
+          },
+          {
+            "text": "Promovi testes automatizados, pipelines de CI e práticas de qualidade de código entre múltiplos times.",
             "skills": ["CI/CD", "Jest", "Cypress"]
-          },
-          {
-            "text": "Usei o GitHub Copilot para acelerar implementação e revisão de código.",
-            "skills": ["GitHub Copilot"]
           }
         ]
       },
@@ -89,12 +98,12 @@
         "present": false,
         "bullets": [
           {
-            "text": "Fui responsável pelo módulo web de Empregabilidade do SaaS da empresaveis utilizad.",
-            "skills": []
+            "text": "Fui responsável pelo módulo web de Empregabilidade do SaaS da empresa - frontends React escaláveis utilizados por milhares de usuários.",
+            "skills": ["React", "TypeScript"]
           },
           {
-            "text": "Projetei a arquitetura de frontends escaláveis usando React, com estado modular e componentes testáveis.",
-            "skills": ["React"]
+            "text": "Projetei a arquitetura frontend usando React, com estado modular e componentes testáveis.",
+            "skills": ["React", "TypeScript"]
           },
           {
             "text": "Traduzi requisitos de negócio em sistemas manuteníveis junto a Produto e Design.",
@@ -106,11 +115,11 @@
           },
           {
             "text": "Mentorei engenheiros em arquitetura frontend, princípios SOLID e práticas de testes.",
-            "skills": []
+            "skills": ["Jest"]
           },
           {
-            "text": "Desenvolvi APIs de backend com Ruby on Rails e PostgreSQL.",
-            "skills": ["PostgreSQL"]
+            "text": "Desenvolvi APIs de backend com Node.js e NestJS integradas a PostgreSQL.",
+            "skills": ["Node.js", "NestJS", "PostgreSQL"]
           }
         ]
       },
@@ -128,14 +137,14 @@
           },
           {
             "text": "Desenvolvi componentes de UI reutilizáveis e acessíveis em React, TypeScript e Styled Components.",
-            "skills": ["React", "TypeScript", "Styled Components"]
+            "skills": ["React", "TypeScript", "Styled Components", "Jest"]
           },
           {
             "text": "Implementei interações avançadas de frontend, como zoom, rotação e arraste de imagens.",
             "skills": ["React", "CSS3"]
           },
           {
-            "text": "Aumentei em 30% a conversão de cadastro ao melhorar a experiência de Onboarding.",
+            "text": "Aumentei em 30% a conversão de cadastro ao melhorar o onboarding.",
             "skills": []
           },
           {
@@ -245,12 +254,12 @@
             "skills": ["JavaScript", "ExtJS"]
           },
           {
-            "text": "Construí o backend da plataforma de gestão de contratos digitais em Java, Spring Boot, Hibernate e MySQL.",
+            "text": "Construí o backend Java/Spring Boot da plataforma Signatus de gestão de contratos digitais.",
             "skills": ["Java", "Spring Boot", "Hibernate", "MySQL"]
           },
           {
-            "text": "Integrei sistemas financeiros e regulatórios em colaboração com times de backend, com uso de C# e .NET.",
-            "skills": []
+            "text": "Integrei sistemas financeiros e regulatórios em colaboração com times de backend, escritos em C# e .NET.",
+            "skills": ["C#", ".NET"]
           }
         ]
       }
@@ -279,6 +288,8 @@
           "Hibernate",
           "Java",
           "Kotlin",
+          "NestJS",
+          "Node.js",
           "Play Framework",
           "Python",
           "Scala",
@@ -296,11 +307,15 @@
       },
       {
         "category": "testing",
-        "items": ["Cypress", "Jest", "Mocha", "Pytest"]
-      },
-      {
-        "category": "ai-tools",
-        "items": ["GitHub Copilot"]
+        "items": [
+          "Cypress",
+          "Datadog",
+          "Grafana",
+          "Jest",
+          "Mocha",
+          "Pytest",
+          "Sentry"
+        ]
       },
       {
         "category": "database-systems",
@@ -314,12 +329,8 @@
         ]
       },
       {
-        "category": "tooling",
-        "items": ["ESLint"]
-      },
-      {
-        "category": "observability",
-        "items": ["Datadog"]
+        "category": "ai-tools",
+        "items": ["ChatGPT", "GitHub Copilot"]
       }
     ],
     "languages": [
@@ -341,15 +352,33 @@
     {
       "slug": "business-cards",
       "title": "business-cards",
-      "description": "Crie e imprima cartões de visita. A entrega atual é uma base full-stack",
+      "description": "Crie e imprima cartões de visita.",
       "repoUrl": "https://github.com/cassiossousa/business-cards",
       "demoUrl": null,
       "stars": null,
-      "technologies": ["JavaScript"],
-      "summary": [],
-      "highlights": [],
+      "technologies": [
+        "Vue 3",
+        "TypeScript",
+        "Vite",
+        "Fastify",
+        "SQLite",
+        "Vitest",
+        "ESLint",
+        "Prettier"
+      ],
+      "summary": [
+        "Frontend Vue 3 + TypeScript com Vite e Vue Router",
+        "API Fastify + TypeScript com persistência em SQLite (better-sqlite3)",
+        "Temas claro, escuro e do sistema persistidos no localStorage",
+        "Arquitetura em camadas: UI/HTTP, service (validação), repository (SQL)"
+      ],
+      "highlights": [
+        "Separação em camadas service/repository com testes HTTP via `inject` do Fastify",
+        "Thresholds de cobertura de 70% por arquivo aplicados pelo Vitest na CI",
+        "Conventional Commits + commitlint, ESLint, Prettier e git hooks via Husky"
+      ],
       "topics": ["featured", "resume"],
-      "category": null,
+      "category": "fullstack",
       "featured": true
     },
     {
@@ -401,7 +430,11 @@
         "Docker",
         "pytest"
       ],
-      "summary": [],
+      "summary": [
+        "API privada de job tracker: backend FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL",
+        "Vagas, pipeline de candidaturas, currículos e cover letters personalizados, catálogo de skills, pipeline de ingestão",
+        "Match scoring determinístico e benchmarks salariais; endpoints públicos do portfólio"
+      ],
       "highlights": [
         "Arquitetura em camadas com enforcement via import-linter e gates de AST",
         "Migrations Alembic com runner de advisory lock e checagens de readiness",

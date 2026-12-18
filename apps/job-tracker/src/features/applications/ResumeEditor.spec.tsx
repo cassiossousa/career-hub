@@ -121,6 +121,61 @@ describe('ResumeEditor', () => {
     await saveResume(user);
   }, 60000);
 
+  it('adopts the derived skill groups returned by the save', async () => {
+    mockApiJson('put', '/api/applications/3/resume', {
+      id: 10,
+      applicationId: 3,
+      locale: 'en',
+      summary: 'Edited summary',
+      basics: { fullName: 'Edited Name', links: [] },
+      skillGroups: [{ category: 'frontend', items: ['Vue'] }],
+      submittedAt: null,
+      createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: '2024-01-01T00:00:00Z',
+    });
+    const user = userEvent.setup();
+    renderEditor(routePaths.applicationDetail('3'));
+    await screen.findByText(TAILORED_RESUME_TITLE);
+    await expandSections(user, ['Summary']);
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: 'Edited Name' },
+    });
+    await saveResume(user);
+    const preview = await screen.findByRole('complementary', {
+      name: 'Preview',
+    });
+    expect(
+      within(preview).getByText('Frontend:').closest('li'),
+    ).toHaveTextContent('Frontend: Vue');
+  }, 60000);
+
+  it('keeps draft skill groups when the save response omits them', async () => {
+    mockApiJson('put', '/api/applications/3/resume', {
+      id: 10,
+      applicationId: 3,
+      locale: 'en',
+      summary: 'Edited summary',
+      basics: { fullName: 'Edited Name', links: [] },
+      submittedAt: null,
+      createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: '2024-01-01T00:00:00Z',
+    });
+    const user = userEvent.setup();
+    renderEditor(routePaths.applicationDetail('3'));
+    await screen.findByText(TAILORED_RESUME_TITLE);
+    await expandSections(user, ['Summary']);
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: 'Edited Name' },
+    });
+    await saveResume(user);
+    const preview = await screen.findByRole('complementary', {
+      name: 'Preview',
+    });
+    expect(
+      within(preview).getByText('Frontend:').closest('li'),
+    ).toHaveTextContent('Frontend: React, TypeScript');
+  }, 60000);
+
   it('adds education entries and saves', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));

@@ -29,6 +29,41 @@ export interface ResumeLinkItem {
   label: string;
 }
 
+const SECONDARY_TEXT_COLOR = 'text.secondary';
+
+function PrintUrlSuffix({ href }: { href: string }) {
+  // Printed pages lose the href - keep the destination visible
+  // without cluttering the screen rendering.
+  return (
+    <Box
+      component="span"
+      data-print-url
+      sx={{
+        display: 'none',
+        color: SECONDARY_TEXT_COLOR,
+        '@media print': { display: 'inline' },
+      }}
+    >
+      {` (${href})`}
+    </Box>
+  );
+}
+
+function ResumeLink({ item }: { item: ResumeLinkItem }) {
+  return (
+    <Link
+      href={item.href}
+      target="_blank"
+      rel="noreferrer"
+      color="inherit"
+      variant="caption"
+    >
+      {item.label}
+      {item.label !== item.href ? <PrintUrlSuffix href={item.href} /> : null}
+    </Link>
+  );
+}
+
 /** Row of caption links separated by a dash; renders nothing when empty. */
 export function SeparatedLinkList({
   items,
@@ -54,20 +89,12 @@ export function SeparatedLinkList({
             <Typography
               component="span"
               variant="caption"
-              sx={{ color: 'text.secondary' }}
+              sx={{ color: SECONDARY_TEXT_COLOR }}
             >
               -
             </Typography>
           ) : null}
-          <Link
-            href={item.href}
-            target="_blank"
-            rel="noreferrer"
-            color="inherit"
-            variant="caption"
-          >
-            {item.label}
-          </Link>
+          <ResumeLink item={item} />
         </Fragment>
       ))}
     </Stack>
@@ -121,7 +148,7 @@ export function ResumeEntry({
             variant="caption"
             // +1px equalizes the ink gap with title-to-company (line-height
             // half-leading differs per variant).
-            sx={{ color: 'text.secondary', mt: 0.125 }}
+            sx={{ color: SECONDARY_TEXT_COLOR, mt: 0.125 }}
           >
             {metaParts.join(' | ')}
           </Typography>

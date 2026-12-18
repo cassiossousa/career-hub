@@ -89,9 +89,7 @@ function tailoringSuggestionsFor(
     .filter((token) => token.length > 2)
     .slice(0, 8);
   const guidance = [
-    ...(missingTerms.length > 0
-      ? (['address_missing_terms', 'tag_bullets_with_skills'] as const)
-      : []),
+    ...(missingTerms.length > 0 ? (['address_missing_terms'] as const) : []),
     ...(result.matchedTerms.length > 0
       ? (['emphasize_matched_terms'] as const)
       : []),

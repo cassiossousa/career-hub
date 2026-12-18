@@ -1,5 +1,5 @@
+import { errorMessage } from '@career-hub/ui/components';
 import { useState } from 'react';
-import { saveFeedbackOptions } from '../../app/saveFeedback';
 import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useUnsavedChangesGuard } from '../../app/useUnsavedChangesGuard';
 import { FormCard } from '../../components/FormCard/FormCard';
@@ -53,14 +53,16 @@ function buildFiltersSubmit({
     };
     upsert(
       { locale, ...content, filters: next },
-      saveFeedbackOptions({
-        savedText,
-        setFeedback,
-        onSaved: () => {
+      {
+        onSuccess: () => {
           setDraft(next);
           setLocationsText((next.locations ?? []).join(', '));
+          setFeedback({ type: 'success', text: savedText });
         },
-      }),
+        onError: (error: unknown) => {
+          setFeedback({ type: 'error', text: errorMessage(error) });
+        },
+      },
     );
   };
 }

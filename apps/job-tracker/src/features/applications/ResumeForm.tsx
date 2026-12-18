@@ -44,8 +44,15 @@ function useResumeSubmit({
     e.preventDefault();
     draft.setFeedback(null);
     upsertResume(draft.doc, {
-      onSuccess: () => {
-        draft.setBaseline(draft.doc);
+      onSuccess: (resume) => {
+        // The API re-derives skillGroups on read; adopt them so the preview
+        // reflects the saved text instead of the pre-edit derivation.
+        const saved = {
+          ...draft.doc,
+          skillGroups: resume.skillGroups ?? draft.doc.skillGroups,
+        };
+        draft.setDoc(saved);
+        draft.setBaseline(saved);
         onSaved();
       },
       onError: (error) => {

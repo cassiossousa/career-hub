@@ -75,7 +75,6 @@ export const resumes = {
       present: 'Atual',
       bullets: 'Tópicos',
       bulletText: 'Texto do tópico',
-      skills: 'Habilidades',
     },
     education: {
       add: 'Adicionar formação',
@@ -110,11 +109,6 @@ export const resumes = {
       demoUrl: 'URL da demo',
       technologies: 'Tecnologias',
     },
-    skillGroups: {
-      add: 'Adicionar grupo de habilidades',
-      category: 'Categoria',
-      items: 'Itens',
-    },
     tailoring: {
       title: 'Sugestões de adaptação',
       guidance: {
@@ -122,7 +116,6 @@ export const resumes = {
           'Destaque os termos que já combinam com a vaga',
         address_missing_terms: 'Aborde os termos faltantes com veracidade',
         strengthen_summary: 'Alinhe o resumo à função',
-        tag_bullets_with_skills: 'Marque os bullets com termos de habilidades',
         keep_facts_unchanged:
           'Mantenha datas, empregadores e fatos inalterados',
         review_before_submit: 'Revise o rascunho antes de enviar',

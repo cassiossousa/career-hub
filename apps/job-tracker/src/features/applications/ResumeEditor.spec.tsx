@@ -11,6 +11,9 @@ import {
 import { ResumeEditor } from './ResumeEditor';
 
 const TAILORED_RESUME_TITLE = 'Tailored Resume';
+const EDITED_NAME = 'Edited Name';
+const EDITED_SUMMARY = 'Edited summary';
+const SAVE_AT = '2024-01-01T00:00:00Z';
 
 function renderEditor(route: string) {
   return renderWithProviders(
@@ -102,12 +105,12 @@ describe('ResumeEditor', () => {
     await expandSections(user, ['Summary', 'Experience', 'Projects']);
 
     fireEvent.change(screen.getByLabelText(/full name/i), {
-      target: { value: 'Edited Name' },
+      target: { value: EDITED_NAME },
     });
     const summaryFields = screen.getAllByLabelText(/summary/i);
     const docSummary = summaryFields[0];
     if (!docSummary) throw new Error('expected summary field');
-    fireEvent.change(docSummary, { target: { value: 'Edited summary' } });
+    fireEvent.change(docSummary, { target: { value: EDITED_SUMMARY } });
     fireEvent.change(screen.getByLabelText(/company/i), {
       target: { value: 'Edited Corp' },
     });
@@ -121,17 +124,11 @@ describe('ResumeEditor', () => {
     await saveResume(user);
   }, 60000);
 
-  it('adds skill items and education entries and saves', async () => {
+  it('adds education entries and saves', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));
     await screen.findByText(TAILORED_RESUME_TITLE);
-    await expandSections(user, ['Technical Skills', 'Education']);
-
-    const listInputs = screen.getAllByLabelText('Add item');
-    const skillGroupItems = listInputs.at(-1);
-    if (!skillGroupItems) throw new Error('expected skill group items input');
-    fireEvent.change(skillGroupItems, { target: { value: 'Python' } });
-    fireEvent.keyDown(skillGroupItems, { key: 'Enter' });
+    await expandSections(user, ['Education']);
 
     await user.click(screen.getByRole('button', { name: /add education/i }));
     fireEvent.change(screen.getByLabelText(/institution/i), {
@@ -141,7 +138,7 @@ describe('ResumeEditor', () => {
       target: { value: 'BSc' },
     });
 
-    expectVisibleValues(['Python', 'MIT', 'BSc']);
+    expectVisibleValues(['MIT', 'BSc']);
 
     await saveResume(user);
   }, 60000);
@@ -205,8 +202,8 @@ describe('ResumeEditor locked and error states', () => {
         id: 1,
         filters: { levels: [], areas: [], locations: [], remoteOnly: false },
         documents: {},
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z',
+        createdAt: SAVE_AT,
+        updatedAt: SAVE_AT,
       },
       200,
     );
@@ -244,4 +241,61 @@ describe('ResumeEditor match score', () => {
     ).toBeInTheDocument();
     expect(await screen.findByText(/Hybrid: \d+%/)).toBeInTheDocument();
   });
+});
+
+describe('ResumeEditor save skill groups', () => {
+  it('adopts the derived skill groups returned by the save', async () => {
+    mockApiJson('put', '/api/applications/3/resume', {
+      id: 10,
+      applicationId: 3,
+      locale: 'en',
+      summary: EDITED_SUMMARY,
+      basics: { fullName: EDITED_NAME, links: [] },
+      skillGroups: [{ category: 'frontend', items: ['Vue'] }],
+      submittedAt: null,
+      createdAt: SAVE_AT,
+      updatedAt: SAVE_AT,
+    });
+    const user = userEvent.setup();
+    renderEditor(routePaths.applicationDetail('3'));
+    await screen.findByText(TAILORED_RESUME_TITLE);
+    await expandSections(user, ['Summary']);
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: EDITED_NAME },
+    });
+    await saveResume(user);
+    const preview = await screen.findByRole('complementary', {
+      name: 'Preview',
+    });
+    expect(
+      within(preview).getByText('Frontend:').closest('li'),
+    ).toHaveTextContent('Frontend: Vue');
+  }, 60000);
+
+  it('keeps draft skill groups when the save response omits them', async () => {
+    mockApiJson('put', '/api/applications/3/resume', {
+      id: 10,
+      applicationId: 3,
+      locale: 'en',
+      summary: EDITED_SUMMARY,
+      basics: { fullName: EDITED_NAME, links: [] },
+      submittedAt: null,
+      createdAt: SAVE_AT,
+      updatedAt: SAVE_AT,
+    });
+    const user = userEvent.setup();
+    renderEditor(routePaths.applicationDetail('3'));
+    await screen.findByText(TAILORED_RESUME_TITLE);
+    await expandSections(user, ['Summary']);
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: EDITED_NAME },
+    });
+    await saveResume(user);
+    const preview = await screen.findByRole('complementary', {
+      name: 'Preview',
+    });
+    expect(
+      within(preview).getByText('Frontend:').closest('li'),
+    ).toHaveTextContent('Frontend: React, TypeScript');
+  }, 60000);
 });

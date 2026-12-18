@@ -64,15 +64,33 @@ function ResumeLink({ item }: { item: ResumeLinkItem }) {
   );
 }
 
+function PlainLinkText({ item }: { item: ResumeLinkItem }) {
+  // Print output keeps destinations readable without clickable anchors.
+  return (
+    <Typography component="span" variant="caption">
+      {item.href}
+    </Typography>
+  );
+}
+
+export type ResumeLinkListStyle = 'anchors' | 'plain';
+
 /** Row of caption links separated by a dash; renders nothing when empty. */
 export function SeparatedLinkList({
   items,
   centered = false,
+  linkStyle = 'anchors',
 }: {
   items: ResumeLinkItem[];
   centered?: boolean | undefined;
+  /** 'plain' renders destinations as text - no anchors, no print suffix. */
+  linkStyle?: ResumeLinkListStyle | undefined;
 }) {
   if (items.length === 0) return null;
+  const renderItem =
+    linkStyle === 'plain'
+      ? (item: ResumeLinkItem) => <PlainLinkText item={item} />
+      : (item: ResumeLinkItem) => <ResumeLink item={item} />;
   return (
     <Stack
       direction="row"
@@ -94,7 +112,7 @@ export function SeparatedLinkList({
               -
             </Typography>
           ) : null}
-          <ResumeLink item={item} />
+          {renderItem(item)}
         </Fragment>
       ))}
     </Stack>

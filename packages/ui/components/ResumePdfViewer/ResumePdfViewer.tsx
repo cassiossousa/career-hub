@@ -1,15 +1,11 @@
-import {
-  Stack,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
-import { Fragment, type ReactNode, useMemo, useState } from 'react';
+import { Fragment, type ReactNode, useMemo } from 'react';
 import { PagedResume } from './PagedResume';
 import { usePageMargins } from './pageMargins';
+import { useResumeOutputMode } from './ResumeOutputModeControls';
 import { buildResumePdfBlocks } from './ResumePdfBlocks';
 import {
   RESUME_PROJECT_LAYOUTS,
+  type ResumeOutputMode,
   type ResumePdfDocument,
   type ResumePdfMarginLabels,
   type ResumePdfViewerLabels,
@@ -21,71 +17,7 @@ import {
 } from './types';
 import type { ViewerChromeProps } from './ViewerChrome';
 import { ViewerChrome } from './ViewerChrome';
-
-interface ProjectLayoutControlsProps {
-  labels: ResumeProjectLayoutLabels;
-  value: ResumeProjectLayout;
-  onChange: (layout: ResumeProjectLayout) => void;
-  'data-agent-id'?: string | undefined;
-}
-
-function LayoutToggleGroup({
-  labels,
-  value,
-  onChange,
-  'data-agent-id': agentId,
-}: ProjectLayoutControlsProps) {
-  return (
-    <ToggleButtonGroup
-      exclusive
-      size="small"
-      value={value}
-      data-agent-id={agentId}
-      onChange={(_event, next: ResumeProjectLayout | null) => {
-        if (next !== null) onChange(next);
-      }}
-    >
-      {RESUME_PROJECT_LAYOUTS.map((layout) => (
-        <ToggleButton
-          key={layout}
-          value={layout}
-          data-agent-id={`project-layout-${layout}`}
-        >
-          {labels[layout]}
-        </ToggleButton>
-      ))}
-    </ToggleButtonGroup>
-  );
-}
-
-function ProjectLayoutControls({
-  labels,
-  value,
-  onChange,
-  'data-agent-id': agentId,
-}: ProjectLayoutControlsProps) {
-  return (
-    <Stack
-      direction="row"
-      spacing={0.5}
-      role="group"
-      aria-label={labels.group}
-      data-agent-id={agentId}
-      sx={{ alignItems: 'center' }}
-    >
-      {/* Visible caption: the toggle only affects the Projects section. */}
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        {labels.group}
-      </Typography>
-      <LayoutToggleGroup
-        labels={labels}
-        value={value}
-        onChange={onChange}
-        data-agent-id="project-layout-toggle"
-      />
-    </Stack>
-  );
-}
+import { useViewerToggleGroup } from './ViewerToggleGroup';
 
 /**
  * Owns the projects single/columns layout state shared by both resume
@@ -97,17 +29,12 @@ function useProjectLayout(
   defaultLayout: ResumeProjectLayout | undefined,
   labels: ResumeProjectLayoutLabels | undefined,
 ): { layout: ResumeProjectLayout; controls: ReactNode } {
-  const [layout, setLayout] = useState<ResumeProjectLayout>(
+  const { value: layout, controls } = useViewerToggleGroup(
     defaultLayout ?? 'single',
+    RESUME_PROJECT_LAYOUTS,
+    labels,
+    'project-layout',
   );
-  const controls = labels ? (
-    <ProjectLayoutControls
-      labels={labels}
-      value={layout}
-      onChange={setLayout}
-      data-agent-id="project-layout-controls"
-    />
-  ) : null;
   return { layout, controls };
 }
 
@@ -134,6 +61,7 @@ function ContinuousResume({
   document,
   labels,
   projectLayout,
+  outputMode,
   controls,
   printLabel,
   pageSx,
@@ -143,6 +71,7 @@ function ContinuousResume({
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
   projectLayout: ResumeProjectLayout;
+  outputMode: ResumeOutputMode;
   controls: ReactNode;
   printLabel?: string | undefined;
   pageSx?: ViewerChromeProps['pageSx'];
@@ -150,8 +79,8 @@ function ContinuousResume({
   marginChrome: MarginChromeProps;
 }) {
   const blocks = useMemo(
-    () => buildResumePdfBlocks(document, labels, { projectLayout }),
-    [document, labels, projectLayout],
+    () => buildResumePdfBlocks(document, labels, { projectLayout, outputMode }),
+    [document, labels, projectLayout, outputMode],
   );
   return (
     <ViewerChrome
@@ -175,6 +104,7 @@ function PagedResumeViewer({
   document,
   labels,
   projectLayout,
+  outputMode,
   controls,
   printLabel,
   zoomLabels,
@@ -183,6 +113,7 @@ function PagedResumeViewer({
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
   projectLayout: ResumeProjectLayout;
+  outputMode: ResumeOutputMode;
   controls: ReactNode;
   printLabel?: string | undefined;
   zoomLabels?: ResumePdfZoomLabels | undefined;
@@ -202,10 +133,27 @@ function PagedResumeViewer({
           document={document}
           labels={labels}
           projectLayout={projectLayout}
+          outputMode={outputMode}
           margins={marginChrome.margins}
         />
       }
     />
+  );
+}
+
+// A fragment is truthy even when both slots are null, so only wrap when
+// at least one control group opted in - otherwise the toolbar would
+// render an empty row.
+function mergeViewerControls(
+  outputControls: ReactNode,
+  projectControls: ReactNode,
+): ReactNode {
+  if (!outputControls && !projectControls) return null;
+  return (
+    <>
+      {outputControls}
+      {projectControls}
+    </>
   );
 }
 
@@ -214,7 +162,7 @@ function PagedResumeViewer({
  * callers map their domain document into `ResumePdfDocument` first.
  * `mode="one-page"` produces one continuous page; `mode="multi-page"`
  * produces measured fixed A4 pages. Both modes share the projects
- * single/columns layout switcher.
+ * single/columns layout switcher and the PDF/Print output-mode toggle.
  */
 export function ResumePdfViewer({
   document,
@@ -224,13 +172,20 @@ export function ResumePdfViewer({
   mode = 'one-page',
   defaultProjectLayout,
   projectLayoutLabels,
+  outputModeLabels,
+  defaultOutputMode,
   zoomLabels,
   marginLabels,
 }: ResumePdfViewerProps) {
-  const { layout: projectLayout, controls } = useProjectLayout(
+  const { layout: projectLayout, controls: projectControls } = useProjectLayout(
     defaultProjectLayout,
     projectLayoutLabels,
   );
+  const { outputMode, controls: outputControls } = useResumeOutputMode(
+    defaultOutputMode,
+    outputModeLabels,
+  );
+  const controls = mergeViewerControls(outputControls, projectControls);
   const marginState = usePageMargins(mode);
   const marginChrome: MarginChromeProps = {
     margins: marginState.margins,
@@ -242,6 +197,7 @@ export function ResumePdfViewer({
     document,
     labels,
     projectLayout,
+    outputMode,
     controls,
     printLabel,
     zoomLabels,

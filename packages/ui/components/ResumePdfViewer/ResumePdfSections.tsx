@@ -54,11 +54,14 @@ function ProjectLinks({
   entry,
   repositoryLabel,
   demoLabel,
+  showLinks,
 }: {
   entry: ResumePdfProjectEntry;
   repositoryLabel: string;
   demoLabel: string;
+  showLinks: boolean;
 }) {
+  if (!showLinks) return null;
   return (
     <SeparatedLinkList
       items={projectLinkItems(entry, repositoryLabel, demoLabel)}
@@ -70,10 +73,12 @@ function ProjectEntry({
   entry,
   repositoryLabel,
   demoLabel,
+  showLinks,
 }: {
   entry: ResumePdfProjectEntry;
   repositoryLabel: string;
   demoLabel: string;
+  showLinks: boolean;
 }) {
   return (
     <ResumeEntry
@@ -87,6 +92,7 @@ function ProjectEntry({
           entry={entry}
           repositoryLabel={repositoryLabel}
           demoLabel={demoLabel}
+          showLinks={showLinks}
         />
         <BulletList items={entry.highlights} />
       </Stack>
@@ -101,6 +107,7 @@ export function ProjectsSection({
   demoLabel,
   bare,
   layout = 'single',
+  showLinks = true,
 }: {
   title: string;
   entries?: ResumePdfProjectEntry[] | undefined;
@@ -108,6 +115,8 @@ export function ProjectsSection({
   demoLabel: string;
   bare?: boolean | undefined;
   layout?: ResumeProjectLayout | undefined;
+  /** When false, repository/demo links are omitted (print output mode). */
+  showLinks?: boolean | undefined;
 }) {
   return (
     <ResumeEntrySection
@@ -121,6 +130,7 @@ export function ProjectsSection({
           entry={entry}
           repositoryLabel={repositoryLabel}
           demoLabel={demoLabel}
+          showLinks={showLinks}
         />
       )}
     />

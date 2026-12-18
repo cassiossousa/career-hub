@@ -1,14 +1,16 @@
 import type {
+  ResumeOutputModeLabels,
   ResumePdfMarginLabels,
   ResumePdfZoomLabels,
   ResumeProjectLayoutLabels,
 } from './types';
 
-/** Localized label set for the resume viewer chrome (zoom, layout, margins). */
+/** Localized label set for the resume viewer chrome (zoom, layout, margins, output mode). */
 export interface ResumeViewerChromeLabels {
   zoom: ResumePdfZoomLabels;
   projectLayout: ResumeProjectLayoutLabels;
   margins: ResumePdfMarginLabels;
+  outputMode: ResumeOutputModeLabels;
 }
 
 /**
@@ -41,6 +43,11 @@ export const resumeViewerChromeLabels: Record<
       reset: 'Reset margins',
       menu: 'More options',
     },
+    outputMode: {
+      group: 'Output',
+      pdf: 'PDF',
+      print: 'Print',
+    },
   },
   'pt-BR': {
     zoom: {
@@ -63,6 +70,11 @@ export const resumeViewerChromeLabels: Record<
       verticalGroup: 'Margens verticais da página',
       reset: 'Redefinir margens',
       menu: 'Mais opções',
+    },
+    outputMode: {
+      group: 'Saída',
+      pdf: 'PDF',
+      print: 'Imprimir',
     },
   },
 };

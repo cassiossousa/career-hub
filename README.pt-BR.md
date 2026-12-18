@@ -17,11 +17,11 @@ summary:
   - 'Regras de ESLint compartilhadas via pacote publicado @cassioss/eslint-plugin'
   - 'Geração automatizada de currículo e exportação de PDF pelo navegador a partir de metadados de projetos do GitHub'
 highlights:
-  - Regras personalizadas de ESLint publicadas como @cassioss/eslint-plugin
-  - Monorepo npm-workspaces com pacotes compartilhados
-  - Geração automatizada de currículo
-  - Interface acessível e responsiva
-  - Metadados de projetos via GitHub
+  - Regras de ESLint personalizadas publicadas como @cassioss/eslint-plugin
+  - Monorepo npm-workspaces com pacotes compartilhados de ui e i18n
+  - Geração automatizada de currículo e PDF pelo navegador
+  - Acessibilidade WCAG 2.1 AA verificada em testes e2e
+  - Projetos sincronizados ao vivo dos READMEs do GitHub
 ---
 
 [English](README.md) | [Português (pt-BR)](README.pt-BR.md)

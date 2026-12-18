@@ -79,7 +79,9 @@ describe('ProjectsSection', () => {
       repoUrl: 'https://example.com/repo',
     });
 
-    expect(container.querySelector('a')?.textContent).toBe(REPOSITORY_LABEL);
+    expect(container.querySelector('a')?.firstChild?.textContent).toBe(
+      REPOSITORY_LABEL,
+    );
     expect(container.textContent).not.toContain(DEMO_LABEL);
     expect(container.textContent).not.toContain('-');
   });
@@ -90,7 +92,9 @@ describe('ProjectsSection', () => {
       demoUrl: 'https://example.com/demo',
     });
 
-    expect(container.querySelector('a')?.textContent).toBe(DEMO_LABEL);
+    expect(container.querySelector('a')?.firstChild?.textContent).toBe(
+      DEMO_LABEL,
+    );
     expect(container.textContent).not.toContain(REPOSITORY_LABEL);
   });
 

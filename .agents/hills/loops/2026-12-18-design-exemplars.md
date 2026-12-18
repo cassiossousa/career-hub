@@ -70,6 +70,27 @@ judgment call per loop, not mechanical merging. Vendored-script clusters
 (`check-single-use-files.mjs`, `check-api-mocks.mjs`) are off-limits
 here - they would require a dev-standards change + re-vendor.
 
+## Gate-caught fixes during verify-all (commits `3d1d692`, `6706434`)
+
+The first verify-all run earned its keep - four real findings, all fixed
+rather than bypassed:
+
+1. `check-tree`: `.agents/exemplars/` was not in the root tree rule's
+   allowed dirs/files. Added `.agents/exemplars` + `.agents/exemplars/*`
+   to `scripts/tree-rules/_root.mjs` with a spec assertion (the rule
+   module's own instruction: update the rule, don't move the file).
+2. `biome`/`prettier`: new registry + hill docs written with CRLF and
+   unsorted imports - normalized (formatting-only commit).
+3. `repo-tooling | eslint`: `verify.mjs` path-validation chain had 5
+   leaf conditions (`@cassioss/max-leaf-conditions`, max 4) - extracted
+   `isValidRelPath()` with the chain split into named steps.
+4. `check-scripts`: `script-orchestrator-pipelines.spec.mjs` asserted
+   `path.basename(job.cwd) === 'career-hub'` - hardcoded the checkout
+   dir name, failing in any differently-named worktree/clone. Now
+   compares against `process.cwd()` basename (the actual invariant:
+   jobs run at repo root). Environment-fragile spec, not a weakened
+   assertion - it still proves cwd is the repo root.
+
 ## Verification
 
 - `node .agents/exemplars/verify.mjs` - OK (24/24, 0 orphans)
@@ -77,4 +98,7 @@ here - they would require a dev-standards change + re-vendor.
 - `npx jest apps/job-tracker/src/services/api/apiFetch.spec.ts` - 8/8
 - `npx jest apps/professional-portfolio` Navbar spec - 5/5
 - `npx tsc -b apps/job-tracker` - clean
-- Full `npm run verify:all` deferred to pre-push (runs on push).
+- `node --test scripts/tree-rules/_root.spec.mjs` - 3/3
+- `node --test scripts/script-orchestrator-pipelines.spec.mjs` - 3/3
+- `npm run verify-all` - first run caught items 1-4 above (fixed);
+  clean re-run recorded below.

@@ -12,6 +12,7 @@ import type { ResumePdfMarginLabels } from './types';
 
 const TOP_MARGIN_LABEL = 'Top margin';
 const BOTTOM_MARGIN_LABEL = 'Bottom margin';
+const AGENT_ID_ATTR = 'data-agent-id';
 
 const LABELS: ResumePdfMarginLabels = {
   group: 'Page margins',
@@ -176,6 +177,17 @@ describe('MarginRuler', () => {
     expect(getComputedStyle(majorTick).position).toBe('absolute');
     expect(getComputedStyle(majorTick).height).toBe('10px');
     expect(getComputedStyle(minorTick).height).toBe('5px');
+    expect(getComputedStyle(majorTick).width).toBe('1px');
+    expect(getComputedStyle(majorTick).left).toContain('%');
+  });
+
+  it('exposes a stable agent id and horizontal surface styling', () => {
+    renderRuler();
+
+    expect(ruler()).toHaveAttribute(AGENT_ID_ATTR, 'margin-ruler');
+    const style = getComputedStyle(ruler());
+    expect(style.height).toBe('28px');
+    expect(style.borderBottomWidth).toBe('1px');
   });
 });
 
@@ -207,6 +219,30 @@ describe('MarginRuler ruler taps', () => {
     firePointer(ruler(), 'pointerup', { clientX: 130, pointerId: 1 });
 
     expect(onMarginChange).not.toHaveBeenCalled();
+  });
+
+  it('treats vertical pointer movement on the horizontal ruler as a tap', () => {
+    const onMarginChange = renderRuler();
+    mockRulerRect(ruler());
+
+    firePointer(ruler(), 'pointerdown', {
+      clientX: 100,
+      clientY: 0,
+      pointerId: 1,
+    });
+    firePointer(ruler(), 'pointermove', {
+      clientX: 100,
+      clientY: 50,
+      pointerId: 1,
+    });
+    firePointer(ruler(), 'pointerup', {
+      clientX: 100,
+      clientY: 50,
+      pointerId: 1,
+    });
+
+    // 100px of 420px = 50mm, left of center - the Y movement is ignored.
+    expect(onMarginChange).toHaveBeenCalledWith('left', 50);
   });
 
   it('treats ruler movement within the slop as a tap', () => {
@@ -418,8 +454,8 @@ describe('MarginRuler marker keyboard and accessibility', () => {
   it('exposes stable agent ids and styles markers as drag handles', () => {
     renderRuler();
 
-    expect(marker('left')).toHaveAttribute('data-agent-id', 'margin-left');
-    expect(marker('right')).toHaveAttribute('data-agent-id', 'margin-right');
+    expect(marker('left')).toHaveAttribute(AGENT_ID_ATTR, 'margin-left');
+    expect(marker('right')).toHaveAttribute(AGENT_ID_ATTR, 'margin-right');
 
     const style = getComputedStyle(marker('left'));
     expect(style.cursor).toBe('ew-resize');
@@ -525,8 +561,8 @@ describe('VerticalMarginRuler', () => {
     expect(top).toHaveAttribute('aria-valuetext', '10 mm');
     expect(bottom).toHaveAttribute('aria-valuenow', '30');
     expect(top).toHaveAttribute('tabindex', '0');
-    expect(top).toHaveAttribute('data-agent-id', 'margin-top');
-    expect(bottom).toHaveAttribute('data-agent-id', 'margin-bottom');
+    expect(top).toHaveAttribute(AGENT_ID_ATTR, 'margin-top');
+    expect(bottom).toHaveAttribute(AGENT_ID_ATTR, 'margin-bottom');
   });
 
   it('renders nothing until the page height is known', () => {
@@ -612,5 +648,66 @@ describe('VerticalMarginRuler', () => {
     expect(getComputedStyle(verticalMarker(TOP_MARGIN_LABEL)).cursor).toBe(
       'ns-resize',
     );
+  });
+});
+
+describe('VerticalMarginRuler surface', () => {
+  it('exposes a stable agent id and vertical surface styling', () => {
+    renderVerticalRuler();
+
+    expect(verticalRuler()).toHaveAttribute(
+      AGENT_ID_ATTR,
+      'margin-ruler-vertical',
+    );
+    const style = getComputedStyle(verticalRuler());
+    expect(style.width).toBe('28px');
+    expect(style.height).toBe(`${A4_HEIGHT_MM}mm`);
+    expect(style.borderRightWidth).toBe('1px');
+  });
+
+  it('lays out tick marks along the vertical axis', () => {
+    renderVerticalRuler();
+
+    const majorTick = verticalRuler().children[0] as HTMLElement;
+    const minorTick = verticalRuler().children[1] as HTMLElement;
+    const majorStyle = getComputedStyle(majorTick);
+    expect(majorStyle.position).toBe('absolute');
+    expect(majorStyle.top).toContain('%');
+    expect(majorStyle.height).toBe('1px');
+    expect(majorStyle.width).toBe('10px');
+    expect(getComputedStyle(minorTick).width).toBe('5px');
+    expect(getComputedStyle(minorTick).height).toBe('1px');
+  });
+
+  it('rotates vertical tick labels along the ruler', () => {
+    renderVerticalRuler();
+
+    const style = getComputedStyle(screen.getByText('150'));
+    expect(style.transform).toContain('rotate(-90deg)');
+    expect(style.top).toContain('%');
+  });
+
+  it('treats horizontal pointer movement on the vertical ruler as a tap', () => {
+    const onMarginChange = renderVerticalRuler();
+    mockVerticalRulerRect(verticalRuler());
+
+    firePointer(verticalRuler(), 'pointerdown', {
+      clientY: 100,
+      clientX: 0,
+      pointerId: 1,
+    });
+    firePointer(verticalRuler(), 'pointermove', {
+      clientY: 100,
+      clientX: 50,
+      pointerId: 1,
+    });
+    firePointer(verticalRuler(), 'pointerup', {
+      clientY: 100,
+      clientX: 50,
+      pointerId: 1,
+    });
+
+    // 100px of 594px = 50mm of 297mm, above center - X movement ignored.
+    expect(onMarginChange).toHaveBeenCalledWith('top', 50);
   });
 });

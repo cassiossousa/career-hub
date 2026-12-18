@@ -16,28 +16,54 @@ type MarginChangeHandler = (
   extentMm: number,
 ) => void;
 
-function MarginRulerSlot({
+interface MarginRulerNodeArgs {
+  labels: ResumePdfMarginLabels;
+  margins: PageMargins;
+  extentMm: number;
+  scale: number;
+  setMargin: MarginChangeHandler;
+}
+
+function rulerNode({
   labels,
   margins,
-  widthMm,
+  extentMm,
   scale,
-  onMarginChange,
-}: {
-  labels: ResumePdfMarginLabels | undefined;
-  margins: PageMargins | undefined;
-  widthMm: number;
-  scale: number;
-  onMarginChange: MarginChangeHandler;
-}) {
-  if (!labels || !margins || widthMm <= 0) return null;
+  setMargin,
+}: MarginRulerNodeArgs): ReactNode {
   return (
     <MarginRuler
       labels={labels}
       margins={margins}
-      pageWidthMm={widthMm}
+      pageWidthMm={extentMm}
       scale={scale}
       onMarginChange={(side, valueMm) => {
-        onMarginChange(side, valueMm, widthMm);
+        setMargin(side, valueMm, extentMm);
+      }}
+    />
+  );
+}
+
+function sideRulerNode({
+  mode,
+  labels,
+  margins,
+  extentMm,
+  scale,
+  setMargin,
+}: MarginRulerNodeArgs & { mode: ResumePdfViewerMode }): ReactNode {
+  // Null (not an element that renders null) when the ruler can't
+  // render, so the page surface keeps its fixed 210mm width instead of
+  // growing for a ruler that isn't there.
+  if (mode !== 'multi-page' || extentMm <= 0) return null;
+  return (
+    <VerticalMarginRuler
+      labels={labels}
+      margins={margins}
+      pageHeightMm={extentMm}
+      scale={scale}
+      onMarginChange={(side, valueMm) => {
+        setMargin(side, valueMm, extentMm);
       }}
     />
   );
@@ -87,51 +113,16 @@ interface MarginOverlayArgs {
   resetMargins: () => void;
 }
 
-function marginsAtDefault(
-  effective: PageMargins | undefined,
+function marginsMatchDefaults(
+  margins: PageMargins,
   mode: ResumePdfViewerMode,
 ): boolean {
-  if (effective === undefined) return false;
   const defaults = defaultMarginsForMode(mode);
   return (
-    effective.leftMm === defaults.leftMm &&
-    effective.rightMm === defaults.rightMm &&
-    effective.topMm === defaults.topMm &&
-    effective.bottomMm === defaults.bottomMm
-  );
-}
-
-function verticalRulerNode({
-  mode,
-  marginLabels,
-  effective,
-  heightMm,
-  scale,
-  setMargin,
-}: {
-  mode: ResumePdfViewerMode;
-  marginLabels: ResumePdfMarginLabels | undefined;
-  effective: PageMargins | undefined;
-  heightMm: number;
-  scale: number;
-  setMargin: MarginChangeHandler;
-}): ReactNode {
-  // Null (not an empty slot) when the ruler can't render, so the page
-  // surface keeps its fixed 210mm width instead of growing for a
-  // ruler that isn't there.
-  if (!(mode === 'multi-page' && marginLabels && effective && heightMm > 0)) {
-    return null;
-  }
-  return (
-    <VerticalMarginRuler
-      labels={marginLabels}
-      margins={effective}
-      pageHeightMm={heightMm}
-      scale={scale}
-      onMarginChange={(side, valueMm) => {
-        setMargin(side, valueMm, heightMm);
-      }}
-    />
+    margins.leftMm === defaults.leftMm &&
+    margins.rightMm === defaults.rightMm &&
+    margins.topMm === defaults.topMm &&
+    margins.bottomMm === defaults.bottomMm
   );
 }
 
@@ -151,34 +142,38 @@ export function marginOverlay({
   setMargin,
   resetMargins,
 }: MarginOverlayArgs): MarginOverlay {
-  const effective = marginLabels
-    ? effectiveMargins(margins, widthMm, heightMm)
-    : undefined;
+  if (marginLabels === undefined) {
+    return {
+      effective: undefined,
+      ruler: null,
+      sideRuler: null,
+      marginControls: null,
+    };
+  }
+  const effective = effectiveMargins(margins, widthMm, heightMm);
   return {
     effective,
-    ruler: (
-      <MarginRulerSlot
-        labels={marginLabels}
-        margins={effective}
-        widthMm={widthMm}
-        scale={scale}
-        onMarginChange={setMargin}
-      />
-    ),
-    sideRuler: verticalRulerNode({
-      mode,
-      marginLabels,
-      effective,
-      heightMm,
+    ruler: rulerNode({
+      labels: marginLabels,
+      margins: effective,
+      extentMm: widthMm,
       scale,
       setMargin,
     }),
-    marginControls: marginLabels ? (
+    sideRuler: sideRulerNode({
+      mode,
+      labels: marginLabels,
+      margins: effective,
+      extentMm: heightMm,
+      scale,
+      setMargin,
+    }),
+    marginControls: (
       <ViewerOverflowMenu
         labels={marginLabels}
-        disabled={marginsAtDefault(effective, mode)}
+        disabled={marginsMatchDefaults(effective, mode)}
         onReset={resetMargins}
       />
-    ) : null,
+    ),
   };
 }

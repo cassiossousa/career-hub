@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-18T21:10:49.115Z",
+  "generatedAt": "2026-12-18T21:33:31.798Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -32,7 +32,7 @@
         "present": false,
         "bullets": [
           {
-            "text": "Entreguei features full-stack em Svelte, Scala e Play Framework, da UI à resolução de incidentes em produção."
+            "text": "Entreguei features full-stack em Svelte, Scala e Play Framework até resolver incidentes em produção."
           },
           {
             "text": "Entreguei features interativas de analytics e gráficos para releases do produto principal."
@@ -51,7 +51,7 @@
         "present": false,
         "bullets": [
           {
-            "text": "Atuei como tech lead de frontend para um squad de 12 engenheiros, definindo arquitetura Angular e padrões de código."
+            "text": "Tech lead de frontend para um squad de 12 engenheiros, definindo arquitetura e padrões Angular."
           },
           {
             "text": "Construí e implantei microsserviços Java/Spring Boot com PostgreSQL."
@@ -76,13 +76,13 @@
             "text": "Fui dono dos frontends React do módulo Employability, atendendo estudantes e clientes."
           },
           {
-            "text": "Liderei a arquitetura de frontend no monólito Ruby on Rails com gerenciamento de estado modular e componentes testáveis."
+            "text": "Liderei a arquitetura de frontend no monólito Rails com componentes modulares e testáveis."
           },
           {
             "text": "Construí APIs de backend no monólito Rails com PostgreSQL."
           },
           {
-            "text": "Colaborei com o time de engenharia de dados desenvolvendo ETLs com Airflow, incluindo setup de CI/CD e Docker."
+            "text": "Desenvolvi ETLs com Airflow junto ao time de engenharia de dados, com CI/CD e Docker."
           }
         ]
       },
@@ -214,7 +214,6 @@
           "Node.js",
           "Play Framework",
           "Python",
-          "Ruby on Rails",
           "Scala"
         ]
       },

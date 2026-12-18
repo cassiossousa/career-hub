@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-18T21:10:49.115Z",
+  "generatedAt": "2026-12-18T21:33:31.798Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -32,7 +32,7 @@
         "present": false,
         "bullets": [
           {
-            "text": "Delivered full-stack features across Svelte, Scala, and Play Framework, from UI to production incident resolution."
+            "text": "Shipped full-stack features in Svelte, Scala, and Play Framework through incident resolution."
           },
           {
             "text": "Shipped interactive analytics and charting features for core product releases."
@@ -51,7 +51,7 @@
         "present": false,
         "bullets": [
           {
-            "text": "Served as frontend technical lead for a 12-engineer squad, setting Angular architecture and coding standards."
+            "text": "Frontend tech lead for a 12-engineer squad, setting Angular architecture and code standards."
           },
           {
             "text": "Built and deployed Java/Spring Boot microservices backed by PostgreSQL."
@@ -76,13 +76,13 @@
             "text": "Owned the Employability web module's React frontends, serving students and clients."
           },
           {
-            "text": "Spearheaded frontend architecture on the Ruby on Rails monolith with modular state management and testable components."
+            "text": "Spearheaded frontend architecture on the Rails monolith with testable, modular components."
           },
           {
             "text": "Built backend APIs on the Rails monolith backed by PostgreSQL."
           },
           {
-            "text": "Partnered with the data engineering team to develop ETLs with Airflow, including its CI/CD and Docker setup."
+            "text": "Developed Airflow ETLs with the data engineering team, including CI/CD and Docker setup."
           }
         ]
       },
@@ -215,7 +215,6 @@
           "Node.js",
           "Play Framework",
           "Python",
-          "Ruby on Rails",
           "Scala",
           "Spring Boot"
         ]

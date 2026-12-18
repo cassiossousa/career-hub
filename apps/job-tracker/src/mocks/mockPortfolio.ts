@@ -13,7 +13,6 @@ function portfolioContentFromBody(
   return {
     basics: body.basics,
     summary: body.summary,
-    summarySkills: body.summarySkills,
     experience: orEmpty(body.experience),
     skillGroups: orEmpty(body.skillGroups),
     projects: orEmpty(body.projects),

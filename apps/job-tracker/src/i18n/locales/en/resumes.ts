@@ -75,7 +75,6 @@ export const resumes = {
       present: 'Present',
       bullets: 'Bullets',
       bulletText: 'Bullet text',
-      skills: 'Skills',
     },
     education: {
       add: 'Add education',
@@ -110,18 +109,12 @@ export const resumes = {
       demoUrl: 'Demo URL',
       technologies: 'Technologies',
     },
-    skillGroups: {
-      add: 'Add skill group',
-      category: 'Category',
-      items: 'Items',
-    },
     tailoring: {
       title: 'Tailoring suggestions',
       guidance: {
         emphasize_matched_terms: 'Emphasize the terms this job already matches',
         address_missing_terms: 'Address the missing terms where truthful',
         strengthen_summary: 'Align the summary with the role',
-        tag_bullets_with_skills: 'Tag experience bullets with skill terms',
         keep_facts_unchanged: 'Keep dates, employers and facts unchanged',
         review_before_submit: 'Review the draft before submitting',
       } satisfies Record<TailoringGuidance, string>,

@@ -1,14 +1,16 @@
 import type { ResumePdfViewerLabels } from '@career-hub/ui/components';
+import { errorMessage } from '@career-hub/ui/components';
 import { Box, Tab, Tabs } from '@mui/material';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { saveFeedbackOptions } from '../../app/saveFeedback';
 import { useDocumentDraft } from '../../app/useDocumentDraft';
 import { useTranslation } from '../../i18n/Provider';
 import { useUpsertPortfolio } from '../../services/api/portfolio';
 import { toPortfolioPdfDocument } from '../../services/resumePreview';
-import type { PortfolioContent } from '../../services/types/portfolio';
-import type { SkillGroupLabels } from '../../services/types/skills';
+import type {
+  Portfolio,
+  PortfolioContent,
+} from '../../services/types/portfolio';
 import type { Locale } from '../../types/locale';
 import {
   type PortfolioDraft,
@@ -43,23 +45,20 @@ function usePreviewTab() {
 
 function usePortfolioPreview(
   doc: PortfolioContent,
-  derivedSkillGroups: SkillData['derivedSkillGroups'],
   locale: Locale,
-  groupLabels: readonly SkillGroupLabels[],
+  groupLabels: SkillData['groupLabels'],
 ) {
   const { messages } = useTranslation();
   const resumeMessages = messages.resumes;
-  const previewDocument = useMemo(() => {
-    const content =
-      derivedSkillGroups === undefined
-        ? doc
-        : { ...doc, skillGroups: derivedSkillGroups };
-    return toPortfolioPdfDocument(content, locale, {
-      presentLabel: resumeMessages.experience.present,
-      linkKindLabels: resumeMessages.basics.linkKinds,
-      skillGroupLabels: groupLabels,
-    });
-  }, [doc, derivedSkillGroups, locale, resumeMessages, groupLabels]);
+  const previewDocument = useMemo(
+    () =>
+      toPortfolioPdfDocument(doc, locale, {
+        presentLabel: resumeMessages.experience.present,
+        linkKindLabels: resumeMessages.basics.linkKinds,
+        skillGroupLabels: groupLabels,
+      }),
+    [doc, locale, resumeMessages, groupLabels],
+  );
 
   const previewLabels: ResumePdfViewerLabels = {
     summary: resumeMessages.sections.summary,
@@ -81,9 +80,17 @@ function usePortfolioPreview(
   };
 }
 
+function savedDocument(
+  doc: PortfolioContent,
+  portfolio: Portfolio,
+  locale: Locale,
+): PortfolioContent {
+  const groups = portfolio.documents[locale]?.skillGroups;
+  return groups === undefined ? doc : { ...doc, skillGroups: groups };
+}
+
 function usePortfolioSubmit(
   doc: PortfolioContent,
-  derivedSkillGroups: SkillData['derivedSkillGroups'],
   locale: Locale,
   draft: PortfolioDraft,
 ) {
@@ -92,19 +99,21 @@ function usePortfolioSubmit(
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     draft.setFeedback(null);
-    if (derivedSkillGroups === undefined) {
-      draft.setFeedback({ type: 'error', text: messages.common.error });
-      return;
-    }
     upsertPortfolio(
-      { locale, ...doc, skillGroups: derivedSkillGroups },
-      saveFeedbackOptions({
-        savedText: messages.common.saved,
-        setFeedback: draft.setFeedback,
-        onSaved: () => {
-          draft.setBaseline(doc);
+      { locale, ...doc },
+      {
+        onSuccess: (portfolio) => {
+          // The API re-derives skillGroups on read; adopt them so the preview
+          // reflects the saved text instead of the pre-edit derivation.
+          const saved = savedDocument(doc, portfolio, locale);
+          draft.setDoc(saved);
+          draft.setBaseline(saved);
+          draft.setFeedback({ type: 'success', text: messages.common.saved });
         },
-      }),
+        onError: (error: unknown) => {
+          draft.setFeedback({ type: 'error', text: errorMessage(error) });
+        },
+      },
     );
   };
   return { handleSubmit, isPending };
@@ -112,7 +121,7 @@ function usePortfolioSubmit(
 
 function usePortfolioFormState(locale: Locale, initial: PortfolioContent) {
   const draft = useDocumentDraft(initial, true, true);
-  const skillData = usePortfolioSkillData(draft.doc);
+  const skillData = usePortfolioSkillData();
   const { activeTab, handleTabChange } = usePreviewTab();
   const {
     previewDocument,
@@ -120,15 +129,9 @@ function usePortfolioFormState(locale: Locale, initial: PortfolioContent) {
     projectLayoutLabels,
     zoomLabels,
     marginLabels,
-  } = usePortfolioPreview(
-    draft.doc,
-    skillData.derivedSkillGroups,
-    locale,
-    skillData.groupLabelsQuery.data?.groups ?? [],
-  );
+  } = usePortfolioPreview(draft.doc, locale, skillData.groupLabels);
   const { handleSubmit, isPending } = usePortfolioSubmit(
     draft.doc,
-    skillData.derivedSkillGroups,
     locale,
     draft,
   );

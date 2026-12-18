@@ -552,7 +552,8 @@ export interface paths {
      * @description Featured projects localized for ``locale``.
      *
      *     Editorial fields resolve from ``README.<locale>.md`` when present,
-     *     falling back per-field to the default README (ADR 0047).
+     *     falling back per-field to the default README (ADR 0047). ``skills``
+     *     is derived per project from its text against the skill catalog.
      */
     get: operations['get_github_projects_api_github_projects_get'];
     put?: never;
@@ -1712,8 +1713,6 @@ export interface components {
     };
     /** ExperienceBulletSchema */
     ExperienceBulletSchema: {
-      /** Skills */
-      skills?: string[];
       /** Text */
       text: string;
     };
@@ -1846,6 +1845,8 @@ export interface components {
       highlights?: string[];
       /** Repourl */
       repoUrl: string;
+      /** Skills */
+      skills?: string[];
       /** Slug */
       slug: string;
       /** Stars */
@@ -2476,8 +2477,6 @@ export interface components {
        * @default
        */
       summary?: string;
-      /** Summaryskills */
-      summarySkills?: string[];
     };
     /**
      * PortfolioDocument
@@ -2504,8 +2503,6 @@ export interface components {
        * @default
        */
       summary?: string;
-      /** Summaryskills */
-      summarySkills?: string[];
     };
     /** PortfolioFiltersSchema */
     PortfolioFiltersSchema: {
@@ -2603,8 +2600,6 @@ export interface components {
        * @default
        */
       summary?: string;
-      /** Summaryskills */
-      summarySkills?: string[];
     };
     /**
      * PortfolioSiteResponse
@@ -3053,7 +3048,10 @@ export interface components {
     SkillsDerivationResponse: {
       /** Groups */
       groups: components['schemas']['DerivedSkillGroupResponse'][];
-      /** Unmatched */
+      /**
+       * Unmatched
+       * @deprecated
+       */
       unmatched: string[];
     };
     /**
@@ -3083,7 +3081,6 @@ export interface components {
       | 'emphasize_matched_terms'
       | 'address_missing_terms'
       | 'strengthen_summary'
-      | 'tag_bullets_with_skills'
       | 'keep_facts_unchanged'
       | 'review_before_submit';
     /**

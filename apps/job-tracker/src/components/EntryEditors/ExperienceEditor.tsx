@@ -8,12 +8,7 @@ import type { Translation } from '../../types/i18n';
 import { DateRangeFields } from './EntryControls';
 import { type BoundFieldSpec, BoundFields } from './EntryFields';
 import { EntryList } from './EntryList';
-import {
-  type EntryUpdater,
-  fieldFlex,
-  useSkillCatalog,
-} from './entryEditorShared';
-import { StringListEditor } from './StringListEditor';
+import { type EntryUpdater, fieldFlex } from './entryEditorShared';
 
 type ExperienceMessages = Translation['resumes']['experience'];
 
@@ -109,8 +104,6 @@ interface ExperienceBulletFieldsProps {
   updateBullet: EntryUpdater<ExperienceBullet>;
   disabled: boolean | undefined;
   t: ExperienceMessages;
-  catalogNames: readonly string[];
-  catalogReady: boolean;
 }
 
 function ExperienceBulletFields({
@@ -118,28 +111,14 @@ function ExperienceBulletFields({
   updateBullet,
   disabled,
   t,
-  catalogNames,
-  catalogReady,
 }: ExperienceBulletFieldsProps) {
   return (
-    <>
-      <BoundFields
-        entry={bullet}
-        update={updateBullet}
-        specs={[{ f: 'text', l: t.bulletText, req: true, fw: true }]}
-        disabled={disabled}
-      />
-      <StringListEditor
-        label={t.skills}
-        items={bullet.skills}
-        onChange={(skills) => {
-          updateBullet('skills', skills);
-        }}
-        suggestions={catalogNames}
-        restrictToSuggestions={catalogReady}
-        data-agent-id="string-list-editor-skills"
-      />
-    </>
+    <BoundFields
+      entry={bullet}
+      update={updateBullet}
+      specs={[{ f: 'text', l: t.bulletText, req: true, fw: true }]}
+      disabled={disabled}
+    />
   );
 }
 
@@ -148,8 +127,6 @@ interface ExperienceBulletsProps {
   onBulletsChange: (bullets: ExperienceBullet[]) => void;
   disabled: boolean | undefined;
   t: ExperienceMessages;
-  catalogNames: readonly string[];
-  catalogReady: boolean;
 }
 
 function ExperienceBullets({
@@ -157,15 +134,13 @@ function ExperienceBullets({
   onBulletsChange,
   disabled,
   t,
-  catalogNames,
-  catalogReady,
 }: ExperienceBulletsProps) {
   return (
     <>
       <Typography variant="subtitle2">{t.bullets}</Typography>
       <EntryList<ExperienceBullet>
         items={bullets}
-        createItem={() => ({ text: '', skills: [] })}
+        createItem={() => ({ text: '' })}
         onChange={onBulletsChange}
         addLabel={t.addBullet}
         disabled={disabled}
@@ -175,8 +150,6 @@ function ExperienceBullets({
             updateBullet={updateBullet}
             disabled={disabled}
             t={t}
-            catalogNames={catalogNames}
-            catalogReady={catalogReady}
           />
         )}
         data-agent-id="entry-list"
@@ -198,8 +171,6 @@ interface ExperienceEntryFieldsProps {
   updateMany: (patch: Partial<ExperienceEntry>) => void;
   disabled: boolean | undefined;
   t: ExperienceMessages;
-  catalogNames: readonly string[];
-  catalogReady: boolean;
 }
 
 function ExperienceEntryFields({
@@ -208,8 +179,6 @@ function ExperienceEntryFields({
   updateMany,
   disabled,
   t,
-  catalogNames,
-  catalogReady,
 }: ExperienceEntryFieldsProps) {
   const primarySpecs: BoundFieldSpec<ExperienceEntry>[] = [
     { f: 'company', l: t.company, req: true, fw: true },
@@ -237,8 +206,6 @@ function ExperienceEntryFields({
         }}
         disabled={disabled}
         t={t}
-        catalogNames={catalogNames}
-        catalogReady={catalogReady}
       />
     </>
   );
@@ -252,7 +219,6 @@ export function ExperienceEditor({
 }: ExperienceEditorProps) {
   const { messages } = useTranslation();
   const t = messages.resumes.experience;
-  const { skillNames: catalogNames, catalogReady } = useSkillCatalog();
 
   return (
     <EntryList<ExperienceEntry>
@@ -276,8 +242,6 @@ export function ExperienceEditor({
           updateMany={updateMany}
           disabled={disabled}
           t={t}
-          catalogNames={catalogNames}
-          catalogReady={catalogReady}
         />
       )}
       data-agent-id={agentId}

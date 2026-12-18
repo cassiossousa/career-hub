@@ -1,6 +1,5 @@
 import type { SxProps, Theme } from '@mui/material';
-import { useMemo, useState } from 'react';
-import { useSkills } from '../../services/api/skills';
+import { useState } from 'react';
 
 export type ListScalar = string | number | null | undefined;
 export type EntryUpdater<T> = (
@@ -28,12 +27,3 @@ export function useListKeys(length: number): string[] {
 }
 
 export const emptyToNull = (value: string) => (value === '' ? null : value);
-
-export function useSkillCatalog() {
-  const skillsQuery = useSkills();
-  const skillNames = useMemo<readonly string[]>(
-    () => skillsQuery.data?.skills.map((skill) => skill.name) ?? [],
-    [skillsQuery.data],
-  );
-  return { skillNames, catalogReady: skillsQuery.data !== undefined };
-}

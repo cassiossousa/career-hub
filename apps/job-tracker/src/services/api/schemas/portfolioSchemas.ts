@@ -39,7 +39,6 @@ export const portfolioBasicsSchema = z.object({
 
 const experienceBulletSchema = z.object({
   text: z.string(),
-  skills: z.array(z.string()).optional(),
 }) satisfies z.ZodType<ExperienceBullet>;
 
 export const experienceEntrySchema = z.object({
@@ -110,7 +109,6 @@ const portfolioLanguageSchema = z.object({
 const portfolioContentSchema = z.object({
   basics: portfolioBasicsSchema,
   summary: z.string().optional(),
-  summarySkills: z.array(z.string()).optional(),
   experience: z.array(experienceEntrySchema).optional(),
   skillGroups: z.array(skillGroupSchema).optional(),
   projects: z.array(projectEntrySchema).optional(),

@@ -1,11 +1,10 @@
-import { fireEvent, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { screen } from '@testing-library/react';
+import type userEvent from '@testing-library/user-event';
 import { type ReactElement, useState } from 'react';
 import type {
   ExperienceEntry,
   PortfolioBasics,
   ProjectEntry,
-  SkillGroup,
 } from '../../services/types/portfolio';
 import type {
   CertificationEntry,
@@ -14,7 +13,6 @@ import type {
 } from '../../services/types/resume';
 import { renderWithProviders } from '../../test/TestUtils';
 import { BasicsEditor } from './BasicsEditor';
-import { SkillGroupsEditor } from './SkillGroupsEditor';
 
 export async function clickFirstDelete(
   user: ReturnType<typeof userEvent.setup>,
@@ -40,7 +38,7 @@ export const experienceEntry: ExperienceEntry = {
   location: 'Remote',
   start: '2021-03',
   end: null,
-  bullets: [{ text: 'Led React migration', skills: ['React'] }],
+  bullets: [{ text: 'Led React migration' }],
 };
 
 export const educationEntry: EducationEntry = {
@@ -78,11 +76,6 @@ export const projectEntry: ProjectEntry = {
   stars: 12,
 };
 
-export const skillGroup: SkillGroup = {
-  category: 'frontend',
-  items: ['React', 'TypeScript'],
-};
-
 export interface ControlledProps<T> {
   value: T;
   onChange: (value: T) => void;
@@ -116,11 +109,6 @@ export function lastCall<T>(calls: T[]): T {
   return last;
 }
 
-export function commitSkill(itemsInput: HTMLElement, value: string) {
-  fireEvent.change(itemsInput, { target: { value } });
-  fireEvent.keyDown(itemsInput, { key: 'Enter' });
-}
-
 export function requireExperience(
   calls: ExperienceEntry[][],
   index = 0,
@@ -128,31 +116,6 @@ export function requireExperience(
   const entry = lastCall(calls)[index];
   if (entry === undefined) throw new Error('expected experience entry');
   return entry;
-}
-
-export function firstBulletSkills(calls: ExperienceEntry[][]): string[] {
-  const skills = requireExperience(calls).bullets?.[0]?.skills;
-  if (skills === undefined) throw new Error('expected bullet skills');
-  return skills;
-}
-
-export function requireSkillsInput(index = 0): HTMLElement {
-  const input = screen.getAllByLabelText('Add item')[index];
-  if (!input) throw new Error('expected skills input');
-  return input;
-}
-
-export function requireChipDelete(): Element {
-  const icon = document.querySelector('.MuiChip-deleteIcon');
-  if (!icon) throw new Error('expected chip delete icon');
-  return icon;
-}
-
-export function renderSkillGroupsEditor() {
-  const user = userEvent.setup();
-  const { Harness, calls } = makeHarness([skillGroup], SkillGroupsEditor);
-  renderWithProviders(<Harness />);
-  return { user, calls, itemsInput: screen.getByLabelText('Add item') };
 }
 
 export function setupTwoLinksBasics() {

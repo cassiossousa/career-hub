@@ -187,7 +187,7 @@ describe('toResumePdfDocument certifications and contract', () => {
           start: '2021-03',
           end: null,
           present: true,
-          bullets: [{ text: 'Did things', skills: ['React'] }],
+          bullets: [{ text: 'Did things' }],
         },
       ],
       projects: [{ slug: 'a', title: 'Project A', summary: 'Did a thing' }],

@@ -8,7 +8,6 @@ import { EducationEditor } from '../../components/EntryEditors/EducationEditor';
 import { ExperienceEditor } from '../../components/EntryEditors/ExperienceEditor';
 import { LanguageEditor } from '../../components/EntryEditors/LanguageEditor';
 import { ProjectEditor } from '../../components/EntryEditors/ProjectEditor';
-import { SkillGroupsEditor } from '../../components/EntryEditors/SkillGroupsEditor';
 import { useTranslation } from '../../i18n/Provider';
 import type { ResumeDocument } from '../../services/types/resume';
 
@@ -128,7 +127,6 @@ function makeResumeSection<K extends keyof ResumeDocument>(
 const BasicsSection = makeResumeSection('basics', BasicsEditor);
 const ExperienceSection = makeResumeSection('experience', ExperienceEditor);
 const ProjectsSection = makeResumeSection('projects', ProjectEditor);
-const SkillGroupsSection = makeResumeSection('skillGroups', SkillGroupsEditor);
 const EducationSection = makeResumeSection('education', EducationEditor);
 const CertificationsSection = makeResumeSection(
   'certifications',
@@ -148,7 +146,6 @@ export function ResumeDocSections({
   const sections = [
     { Section: ExperienceSection, title: t.experience },
     { Section: ProjectsSection, title: t.projects },
-    { Section: SkillGroupsSection, title: t.skillGroups },
     { Section: EducationSection, title: t.education },
     { Section: CertificationsSection, title: t.certifications },
     { Section: LanguagesSection, title: t.languages },

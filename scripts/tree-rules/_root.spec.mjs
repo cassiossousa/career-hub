@@ -12,3 +12,8 @@ test('root rule allows the CodeQL config folder', () => {
   assert.ok(rule.dirs.includes('.github/codeql'));
   assert.ok(rule.files.includes('.github/codeql/*'));
 });
+
+test('root rule allows the exemplars registry folder', () => {
+  assert.ok(rule.dirs.includes('.agents/exemplars'));
+  assert.ok(rule.files.includes('.agents/exemplars/*'));
+});

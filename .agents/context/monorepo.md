@@ -68,3 +68,7 @@ Falsification specs for root `scripts/*.mjs` gates live in two places: `apps/job
 - `CONTRIBUTING.md` - human setup/PR conventions.
 - `standards.config.json` - central manifest for dev-standards vendoring, verify suites, and gate configuration (dependency-version allowlists, new-code test exemptions, script-orchestration rules). Edit this file for repo-local gate tunings; the `.standards/` submodule is canonical source only.
 - Rationale for gates lives in the app AGENTS.md files and this audit doc - don't duplicate it here.
+
+## Exemplars
+
+Curated good-example files for repo infrastructure live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `scripts/config-driven-gate` (standards.config.json-driven gate config), `scripts/msw-scan` (shared AST scan behind two contract gates), `orchestrators/script-orchestrator` (plan-driven automation), `e2e/almost-apply-boundary` (never-submit e2e invariant), `agents/skill-test-falsification` (skill-file structure), `dev-standards/single-use-gate` (canonical portable gate in the sibling repo), `eslint/spec-ast-helpers` (parser-agnostic spec-rule helpers in the eslint plugin repo).

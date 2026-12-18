@@ -1,0 +1,76 @@
+---
+hill: neighbors-as-good-examples
+area: .agents/exemplars registry + all code surfaces (exemplars span the repo and sibling checkouts)
+last-measured: pending @ 2026-12-18
+---
+
+# Neighbors as good examples - exemplar density
+
+Gates enforce floors and hills reward direction, but nothing measured
+how many concrete files an agent can pattern-match against. This hill
+counts **verified exemplar entries** - curated pointers to files that
+exemplify how to write and organize code, both inside this monorepo and
+in sibling projects (`dev-standards`, `career-hub-api`, `eslint`,
+`sudoku-next`, `business-cards`).
+
+## Baseline
+
+Registry created 2026-12-18 with 16 seed exemplars covering all 9
+canonical areas (3 apps, 2 packages, scripts, orchestrators, e2e,
+.agents) plus 4 sibling-repo exemplars. First measurement:
+`file=16 verified=16 repo-missing=0 broken=0 link=0 orphans=0
+areas=9/9`.
+
+## Fitness command
+
+```bash
+node .agents/exemplars/verify.mjs
+```
+
+Prints a parseable summary line:
+`exemplars: file=N verified=N repo-missing=N broken=N link=N orphans=N areas=X/9`
+Exit 1 on schema violations, broken paths, or orphans.
+
+## Target
+
+- **Verified exemplar count strictly increases** each loop (one bounded
+  batch per loop - see integrity rules).
+- **All 9 areas covered** (baseline already at 9/9 - the climb is
+  depth, not just coverage: a second exemplar per area showing a
+  different virtue).
+- **Orphans = 0** always - every exemplar cited from `AGENTS.md`,
+  `.agents/context/**`, or `.agents/skills/**`.
+- **Broken = 0** - drift surfaces as verify failure; re-point or prune.
+
+## Integrity rules
+
+- **Judgment is reviewed, not gated.** `why` must name the concrete
+  exemplary property (>= 20 chars, enforced); the loop log records the
+  rationale for each addition. "It exists" is not a reason.
+- **Exemplars must pass current gates.** Never register generated,
+  vendored (`.standards/`), snapshot, or locale-dictionary files.
+- **One bounded batch per loop.** A climb adds a small set (baseline
+  guidance: <= 8) aimed at the thinnest areas or newest canonical
+  patterns - not a registry dump.
+- **Citations are part of the change.** An exemplar without a citation
+  surface edit in the same commit fails verify - this hill exists to
+  change agent behavior, not to accumulate doc strings.
+- **`kind: "link"` entries never count** toward verified/areas metrics;
+  they are pointers, not proof.
+- **Sibling repos are read-only.** Exemplars there are cited by
+  repo-relative path (+ optional `ref` commit); never write to them.
+- **Never weaken verify.mjs to pass.** Schema/area/orphan rules are the
+  metric - changing them is a reviewed gate change requiring approval.
+
+## Environment
+
+Local. Sibling checkouts (`../dev-standards`, `../career-hub-api`,
+`../eslint`, `../sudoku-next`, `../business-cards`) are optional: absent
+repos report `repo-missing` (not counted, not failed); present repos
+with broken paths fail.
+
+## Loop log
+
+| Date       | HEAD    | Metric before→after | Change | Outcome |
+| ---------- | ------- | ------------------- | ------ | ------- |
+| 2026-12-18 | pending | hill registered     | registry + verify.mjs + 16-entry seed covering 9/9 areas, citations wired into all 6 context files + AGENTS.md | registered |

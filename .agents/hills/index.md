@@ -15,6 +15,7 @@ evidence in `baseline-2026-12-02.md`.
 | `job-board-drivers`  | apps/almost-apply drivers                       | `npm run check-test --workspace almost-apply` + board inspection | +1 valid board w/ e2e fill/advance spec per loop    | climbed  | 2026-12-17 |
 | `component-reuse`    | repo-wide shared UI primitives                  | global non-generated LOC + `@career-hub/ui/components` imports   | LOC down AND ui imports up every chunk              | open     | 2026-12-17 |
 | `gate-efficacy`      | repo-wide gates (vendored + repo-local + hooks) | `node scripts/gate-inventory.mjs` verdict matrix                 | every real gate: wired + spec-covered + documented  | improved | 2026-12-17 |
+| `neighbors-as-good-examples` | `.agents/exemplars` registry + all surfaces | `node .agents/exemplars/verify.mjs`                     | verified exemplars up, 9/9 areas, orphans=0, broken=0 | open     | 2026-12-18 |
 
 † Environment-dependent: e2e needs Playwright Chromium (present locally);
 linux visual baselines + check-audit-runtime memlab need Docker.

@@ -36,3 +36,7 @@ Private unpublished package (`0.0.1`, pinned exactly). No bundler/publish pipeli
 - `syncDocumentLang` option exists for apps that want `<html lang>` synced (job-tracker passes it; portfolio doesn't).
 - The provider is a single module-level context; per-app message types are erased to `never` at the boundary and restored by the `useTranslation<TMessages>()` generic - apps re-export a thin typed wrapper from `src/i18n/Provider.tsx` (biome `noComponentHookFactories` bans the old per-app factory shape).
 - In specs, import `act` from `react`, NOT `@testing-library/react` - RTL's re-export resolves to the deprecated `react-dom/test-utils` typing and trips `@typescript-eslint/no-deprecated` (`ad70693`).
+
+## Exemplars
+
+Curated good-example files for this area live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `i18n/plural-helpers` (CLDR plural resolution shared by both app dictionaries).

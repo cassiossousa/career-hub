@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "exemplars": [
+    {
+      "id": "job-tracker/save-flow",
+      "area": "apps/job-tracker",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/src/app/saveFlow.ts",
+      "why": "Shared mutate-invalidate-resync-feedback state machine consumed by four row-editor forms; the canonical example of extracting a cross-form flow without a wrapper layer."
+    },
+    {
+      "id": "job-tracker/entry-list-editing",
+      "area": "apps/job-tracker",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/src/components/EntryEditors/EntryList.tsx",
+      "why": "Reusable entry-list editing surface (reorder, edit, delete rows) shared by every portfolio section editor; shows vertical-slice component design inside a feature."
+    },
+    {
+      "id": "almost-apply/board-driver",
+      "area": "apps/almost-apply",
+      "repo": "career-hub",
+      "path": "apps/almost-apply/src/boards/solides/driver.ts",
+      "why": "Job-board fill driver implementing the never-submit invariant; the reference shape for adding a new board driver (selectors, fill plan, advance detection)."
+    },
+    {
+      "id": "portfolio/site-data-snapshot",
+      "area": "apps/professional-portfolio",
+      "repo": "career-hub",
+      "path": "apps/professional-portfolio/src/services/portfolio/siteData.ts",
+      "why": "API-content-with-committed-snapshot-fallback data layer; demonstrates the offline-safe public-site pattern and runtime type narrowing at the boundary."
+    },
+    {
+      "id": "ui/feedback-primitives",
+      "area": "packages/ui",
+      "repo": "career-hub",
+      "path": "packages/ui/components/Feedback.tsx",
+      "why": "Shared feedback/empty/error primitives consumed across all three apps; canonical packages/ui component shape (typed props, i18n-free, spec colocated)."
+    },
+    {
+      "id": "ui/resume-pdf-viewer",
+      "area": "packages/ui",
+      "repo": "career-hub",
+      "path": "packages/ui/components/ResumePdfViewer/ResumePdfViewer.tsx",
+      "why": "Complex shared viewer (zoom, rulers, paged layout, overflow menu) with per-consumer label injection; shows how a package component stays app-agnostic via label props."
+    },
+    {
+      "id": "i18n/plural-helpers",
+      "area": "packages/i18n",
+      "repo": "career-hub",
+      "path": "packages/i18n/plural.ts",
+      "why": "CLDR plural resolution helpers shared by both apps' dictionaries; small pure-logic module that keeps plural rules out of components."
+    },
+    {
+      "id": "scripts/config-driven-gate",
+      "area": "scripts",
+      "repo": "career-hub",
+      "path": "scripts/gate-config.mjs",
+      "why": "Single reader for standards.config.json gate settings; demonstrates how repo-local gates stay configurable without forking vendored gate logic."
+    },
+    {
+      "id": "scripts/msw-scan",
+      "area": "scripts",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/scripts/msw-scan.mjs",
+      "why": "Shared AST scan helper consumed by two contract gates (check-api-mocks, check-mock-contract); the deduplicated core that keeps vendored-adjacent gates DRY."
+    },
+    {
+      "id": "orchestrators/script-orchestrator",
+      "area": "orchestrators",
+      "repo": "career-hub",
+      "path": "orchestrators/script-orchestrator.mjs",
+      "why": "Plan-driven script orchestration with scoped job definitions; reference for composing repo automation without shell coupling."
+    },
+    {
+      "id": "e2e/almost-apply-boundary",
+      "area": "e2e",
+      "repo": "career-hub",
+      "path": "apps/almost-apply/e2e/boundary.spec.ts",
+      "why": "Playwright boundary spec proving the extension never submits; the e2e pattern for safety invariants that unit tests cannot reach."
+    },
+    {
+      "id": "agents/skill-test-falsification",
+      "area": ".agents",
+      "repo": "career-hub",
+      "path": ".agents/skills/test-falsification/SKILL.md",
+      "why": "Skill file structure exemplar: trigger description, falsification methodology, mutation-testing interpretation - the shape every .agents skill follows."
+    },
+    {
+      "id": "dev-standards/single-use-gate",
+      "area": "scripts",
+      "repo": "dev-standards",
+      "path": "gates/check-single-use-files.mjs",
+      "why": "Canonical portable gate: dependency-free ESM, spec-covered falsification cases, consumer-scoped config - the standard every vendored gate mirrors."
+    },
+    {
+      "id": "eslint/spec-ast-helpers",
+      "area": ".agents",
+      "repo": "eslint",
+      "path": "src/spec-ast.ts",
+      "why": "Parser-agnostic AST helpers shared by spec-file lint rules; exemplifies extracting detection logic so rules stay thin and consistent."
+    },
+    {
+      "id": "career-hub-api/service-layer",
+      "area": "apps/job-tracker",
+      "repo": "career-hub-api",
+      "path": "src/job_tracker_api/services/apply_fill.py",
+      "why": "Backend service-layer exemplar for the apply-fill domain the SPA consumes; shows the API-side boundary the generated client mirrors."
+    },
+    {
+      "id": "sudoku-next/layered-core",
+      "area": "apps/job-tracker",
+      "repo": "sudoku-next",
+      "path": "app/sudoku/core/grid.ts",
+      "why": "Framework-free domain core separated from solver/state/UI layers; the clean-architecture exemplar for keeping business logic testable without React."
+    }
+  ]
+}

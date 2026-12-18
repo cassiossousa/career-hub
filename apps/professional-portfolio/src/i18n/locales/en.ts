@@ -65,6 +65,7 @@ export const dictionary = {
       leftMargin: 'Left margin',
       rightMargin: 'Right margin',
       reset: 'Reset margins',
+      menu: 'More options',
     },
   },
 

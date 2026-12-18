@@ -67,6 +67,7 @@ const pt: Translation = {
       leftMargin: 'Margem esquerda',
       rightMargin: 'Margem direita',
       reset: 'Redefinir margens',
+      menu: 'Mais opções',
     },
   },
 

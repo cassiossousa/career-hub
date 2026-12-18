@@ -14,6 +14,7 @@ const LABELS: ResumePdfMarginLabels = {
   leftMargin: 'Left margin',
   rightMargin: 'Right margin',
   reset: 'Reset margins',
+  menu: 'More options',
 };
 
 const WIDTH_MM = A4_WIDTH_MM;

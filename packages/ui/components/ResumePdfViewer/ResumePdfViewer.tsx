@@ -1,4 +1,9 @@
-import { Button, Stack, Typography } from '@mui/material';
+import {
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
 import { Fragment, type ReactNode, useMemo, useState } from 'react';
 import { PagedResume } from './PagedResume';
 import { usePageMargins } from './pageMargins';
@@ -41,20 +46,24 @@ function ProjectLayoutControls({
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {labels.group}
       </Typography>
-      {RESUME_PROJECT_LAYOUTS.map((layout) => (
-        <Button
-          key={layout}
-          size="small"
-          variant={value === layout ? 'contained' : 'outlined'}
-          aria-pressed={value === layout}
-          data-agent-id={`project-layout-${layout}`}
-          onClick={() => {
-            onChange(layout);
-          }}
-        >
-          {labels[layout]}
-        </Button>
-      ))}
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={value}
+        onChange={(_event, next: ResumeProjectLayout | null) => {
+          if (next !== null) onChange(next);
+        }}
+      >
+        {RESUME_PROJECT_LAYOUTS.map((layout) => (
+          <ToggleButton
+            key={layout}
+            value={layout}
+            data-agent-id={`project-layout-${layout}`}
+          >
+            {labels[layout]}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
     </Stack>
   );
 }

@@ -55,6 +55,8 @@ export interface ResumePdfMarginLabels {
   rightMargin: string;
   /** Label for the control that restores default margins. */
   reset: string;
+  /** Accessible name for the viewer overflow menu trigger. */
+  menu: string;
 }
 
 /** Chrome props shared by the continuous and paged resume viewers. */

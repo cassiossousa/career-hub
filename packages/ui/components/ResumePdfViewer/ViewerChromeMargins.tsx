@@ -1,4 +1,3 @@
-import { Button } from '@mui/material';
 import type { ReactNode } from 'react';
 import { MarginRuler } from './MarginRuler';
 import {
@@ -9,6 +8,7 @@ import {
   usePageMargins,
 } from './pageMargins';
 import type { ResumePdfMarginLabels, ResumePdfViewerMode } from './types';
+import { ViewerOverflowMenu } from './ViewerOverflowMenu';
 
 function MarginRulerSlot({
   labels,
@@ -38,28 +38,6 @@ function MarginRulerSlot({
         onMarginChange(side, valueMm, widthMm);
       }}
     />
-  );
-}
-
-function MarginResetButton({
-  labels,
-  disabled,
-  onReset,
-}: {
-  labels: ResumePdfMarginLabels;
-  disabled: boolean;
-  onReset: () => void;
-}) {
-  return (
-    <Button
-      size="small"
-      variant="outlined"
-      disabled={disabled}
-      onClick={onReset}
-      data-agent-id="margins-reset"
-    >
-      {labels.reset}
-    </Button>
   );
 }
 
@@ -141,7 +119,7 @@ export function marginOverlay({
       />
     ),
     marginControls: marginLabels ? (
-      <MarginResetButton
+      <ViewerOverflowMenu
         labels={marginLabels}
         disabled={marginsAtDefault}
         onReset={resetMargins}

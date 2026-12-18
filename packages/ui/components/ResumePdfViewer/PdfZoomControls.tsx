@@ -1,7 +1,23 @@
-import { Button, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import type { PdfZoom } from './pdfZoom';
 import type { ResumePdfZoomLabels } from './types';
+
+const CLUSTER_SX = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  border: 1,
+  borderColor: 'divider',
+  borderRadius: 1,
+  bgcolor: 'background.paper',
+  overflow: 'hidden',
+} as const;
+
+const FIT_BUTTON_SX = {
+  borderLeft: 1,
+  borderColor: 'divider',
+  borderRadius: 0,
+} as const;
 
 function ZoomButton({
   'data-agent-id': agentId,
@@ -17,7 +33,7 @@ function ZoomButton({
   return (
     <Button
       size="small"
-      variant="outlined"
+      variant="text"
       aria-label={label}
       data-agent-id={agentId}
       onClick={onClick}
@@ -42,7 +58,8 @@ function ZoomPercent({ percent }: { percent: number }) {
 
 /**
  * PDF-reader zoom controls: zoom out, live percentage readout, zoom in,
- * and a fit reset. Rendered only when the consumer passes zoom labels.
+ * and a fit reset, grouped inside a single bordered cluster. Rendered
+ * only when the consumer passes zoom labels.
  */
 export function PdfZoomControls({
   labels,
@@ -52,37 +69,40 @@ export function PdfZoomControls({
   zoom: PdfZoom;
 }) {
   return (
-    <Stack
-      direction="row"
-      spacing={0.5}
-      role="group"
-      aria-label={labels.group}
-      data-agent-id="zoom-controls"
-      sx={{ alignItems: 'center' }}
-    >
-      <ZoomButton
-        data-agent-id="zoom-out"
-        label={labels.zoomOut}
-        onClick={zoom.zoomOut}
+    <Box sx={CLUSTER_SX}>
+      <Stack
+        direction="row"
+        spacing={0}
+        role="group"
+        aria-label={labels.group}
+        data-agent-id="zoom-controls"
+        sx={{ alignItems: 'center' }}
       >
-        −
-      </ZoomButton>
-      <ZoomPercent percent={zoom.percent} />
-      <ZoomButton
-        data-agent-id="zoom-in"
-        label={labels.zoomIn}
-        onClick={zoom.zoomIn}
-      >
-        +
-      </ZoomButton>
+        <ZoomButton
+          data-agent-id="zoom-out"
+          label={labels.zoomOut}
+          onClick={zoom.zoomOut}
+        >
+          −
+        </ZoomButton>
+        <ZoomPercent percent={zoom.percent} />
+        <ZoomButton
+          data-agent-id="zoom-in"
+          label={labels.zoomIn}
+          onClick={zoom.zoomIn}
+        >
+          +
+        </ZoomButton>
+      </Stack>
       <Button
         size="small"
-        variant="outlined"
+        variant="text"
         data-agent-id="zoom-fit"
         onClick={zoom.resetFit}
+        sx={FIT_BUTTON_SX}
       >
         {labels.fit}
       </Button>
-    </Stack>
+    </Box>
   );
 }

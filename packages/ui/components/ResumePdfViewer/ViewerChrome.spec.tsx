@@ -376,8 +376,13 @@ describe('ViewerChrome margins', () => {
     ).toBeInTheDocument();
     expect(marginSlider('Left margin')).toHaveAttribute('aria-valuenow', '14');
     expect(
-      screen.getByRole('button', { name: 'Reset margins' }),
-    ).toBeDisabled();
+      screen.getByRole('button', { name: 'More options' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
+    expect(
+      screen.getByRole('menuitem', { name: 'Reset margins' }),
+    ).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('reveals the ruler for continuous content once the width is known', () => {
@@ -417,16 +422,20 @@ describe('ViewerChrome margins', () => {
 
   it('enables reset after a keyboard adjustment and restores defaults', () => {
     renderChrome(true, true);
-    const reset = screen.getByRole('button', { name: 'Reset margins' });
     const left = nudgeLeftMargin();
 
     expect(left).toHaveAttribute('aria-valuenow', '15');
-    expect(reset).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
+    const reset = screen.getByRole('menuitem', { name: 'Reset margins' });
+    expect(reset).not.toHaveAttribute('aria-disabled', 'true');
 
     fireEvent.click(reset);
 
     expect(left).toHaveAttribute('aria-valuenow', '14');
-    expect(reset).toBeDisabled();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Reset margins' }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders no ruler or reset without margin labels', () => {

@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-18T01:13:24.144Z",
+  "generatedAt": "2026-12-18T01:38:53.009Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -118,8 +118,8 @@
             "skills": ["Jest"]
           },
           {
-            "text": "Desenvolvi APIs de backend com Node.js e NestJS integradas a PostgreSQL.",
-            "skills": ["Node.js", "NestJS", "PostgreSQL"]
+            "text": "Desenvolvi APIs de backend em um monolito Ruby on Rails com PostgreSQL.",
+            "skills": ["Ruby on Rails", "PostgreSQL"]
           }
         ]
       },
@@ -150,6 +150,10 @@
           {
             "text": "Construí a camada de dados do design system em DynamoDB, persistindo preferências do usuário.",
             "skills": ["DynamoDB", "AWS"]
+          },
+          {
+            "text": "Desenvolvi uma série de microsserviços de backend em Node.js com instâncias de DynamoDB.",
+            "skills": ["Node.js", "DynamoDB"]
           },
           {
             "text": "Aumentei a confiabilidade do design system com testes automatizados e pipelines de CI/CD.",
@@ -282,16 +286,18 @@
       {
         "category": "backend",
         "items": [
+          "C#",
+          ".NET",
           "Django",
           "Django REST Framework",
           "Flask",
           "Hibernate",
           "Java",
           "Kotlin",
-          "NestJS",
           "Node.js",
           "Play Framework",
           "Python",
+          "Ruby on Rails",
           "Scala",
           "Spring",
           "Spring Boot"
@@ -398,10 +404,9 @@
         "WXT"
       ],
       "summary": [
-        "npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared packages, and shared ESLint rules from `@cassioss/eslint-plugin`.",
-        "Built a developer portfolio with React, TypeScript, and Vite.",
-        "Implemented automatic resume generation from project metadata stored in repositories.",
-        "Added a browser-printable resume that can be saved as PDF."
+        "Monorepo npm-workspaces: SPA de portfólio público, SPA privado de job tracker, extensão de navegador e pacotes compartilhados ui/i18n",
+        "Regras de ESLint compartilhadas via pacote publicado @cassioss/eslint-plugin",
+        "Geração automatizada de currículo e exportação de PDF pelo navegador a partir de metadados de projetos do GitHub"
       ],
       "highlights": [
         "Regras personalizadas de ESLint publicadas como @cassioss/eslint-plugin",

@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-18T01:13:24.144Z",
+  "generatedAt": "2026-12-18T01:38:53.009Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -118,8 +118,8 @@
             "skills": ["Jest"]
           },
           {
-            "text": "Built backend APIs with Node.js and NestJS backed by PostgreSQL.",
-            "skills": ["Node.js", "NestJS", "PostgreSQL"]
+            "text": "Built backend APIs on a Ruby on Rails monolith backed by PostgreSQL.",
+            "skills": ["Ruby on Rails", "PostgreSQL"]
           }
         ]
       },
@@ -150,6 +150,10 @@
           {
             "text": "Built the design system's data layer on DynamoDB, persisting user preferences.",
             "skills": ["DynamoDB", "AWS"]
+          },
+          {
+            "text": "Built a series of backend microservices in Node.js backed by DynamoDB instances.",
+            "skills": ["Node.js", "DynamoDB"]
           },
           {
             "text": "Raised design-system reliability with automated testing and CI/CD pipelines.",
@@ -282,16 +286,18 @@
       {
         "category": "backend",
         "items": [
+          "C#",
+          ".NET",
           "Django",
           "Django REST Framework",
           "Flask",
           "Hibernate",
           "Java",
           "Kotlin",
-          "NestJS",
           "Node.js",
           "Play Framework",
           "Python",
+          "Ruby on Rails",
           "Scala",
           "Spring",
           "Spring Boot"
@@ -398,10 +404,9 @@
         "WXT"
       ],
       "summary": [
-        "npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared packages, and shared ESLint rules from `@cassioss/eslint-plugin`.",
-        "Built a developer portfolio with React, TypeScript, and Vite.",
-        "Implemented automatic resume generation from project metadata stored in repositories.",
-        "Added a browser-printable resume that can be saved as PDF."
+        "npm-workspaces monorepo: public portfolio SPA, private job tracker SPA, browser extension, and shared ui/i18n packages",
+        "Shared ESLint rules via the published @cassioss/eslint-plugin package",
+        "Automated resume generation and browser PDF export driven by GitHub project metadata"
       ],
       "highlights": [
         "Custom ESLint rules published as @cassioss/eslint-plugin",

@@ -44,7 +44,11 @@ test('API type generation runs before formatting with the requested paths', () =
   ]);
   assert.equal(jobs[1].name, 'format generated types');
   assert.equal(jobs[1].argv.at(-1), output);
-  assert.ok(jobs.every((job) => path.basename(job.cwd) === 'career-hub'));
+  assert.ok(
+    jobs.every(
+      (job) => path.basename(job.cwd) === path.basename(process.cwd()),
+    ),
+  );
 });
 
 test('Lighthouse build precedes CI and both jobs receive the environment', () => {

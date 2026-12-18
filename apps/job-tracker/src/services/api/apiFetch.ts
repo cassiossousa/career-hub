@@ -29,35 +29,23 @@ export async function getJsonOrNull<T>(
   }
 }
 
-export function postJson<T>(
+type JsonMethod = 'post' | 'put' | 'patch';
+type JsonWriter = <T>(
   url: string,
   schema: ResponseParser<T>,
   body?: unknown,
-): Promise<T> {
-  return apiClient
-    .post(url, body)
-    .then((response) => schema.parse(response.data));
+) => Promise<T>;
+
+function jsonWriter(method: JsonMethod): JsonWriter {
+  return (url, schema, body) =>
+    apiClient[method](url, body).then((response) =>
+      schema.parse(response.data),
+    );
 }
 
-export function putJson<T>(
-  url: string,
-  schema: ResponseParser<T>,
-  body?: unknown,
-): Promise<T> {
-  return apiClient
-    .put(url, body)
-    .then((response) => schema.parse(response.data));
-}
-
-export function patchJson<T>(
-  url: string,
-  schema: ResponseParser<T>,
-  body?: unknown,
-): Promise<T> {
-  return apiClient
-    .patch(url, body)
-    .then((response) => schema.parse(response.data));
-}
+export const postJson: JsonWriter = jsonWriter('post');
+export const putJson: JsonWriter = jsonWriter('put');
+export const patchJson: JsonWriter = jsonWriter('patch');
 
 export function deleteJson(url: string): Promise<void> {
   return apiClient.delete(url).then(() => undefined);

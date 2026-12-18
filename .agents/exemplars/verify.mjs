@@ -79,17 +79,18 @@ function validateEntry(ex, index, errors) {
   if (typeof ex.repo !== 'string' || ex.repo.length === 0) {
     errors.push(`${at}.repo: required for file exemplars`);
   }
-  if (
-    typeof ex.path !== 'string' ||
-    ex.path.length === 0 ||
-    path.isAbsolute(ex.path) ||
-    ex.path.includes('\\') ||
-    ex.path.split('/').includes('..')
-  ) {
+  if (!isValidRelPath(ex.path)) {
     errors.push(
       `${at}.path: must be a forward-slash repo-relative path without '..'`,
     );
   }
+}
+
+function isValidRelPath(p) {
+  if (typeof p !== 'string' || p.length === 0) return false;
+  return (
+    !path.isAbsolute(p) && !p.includes('\\') && !p.split('/').includes('..')
+  );
 }
 
 export function loadRegistry(root) {

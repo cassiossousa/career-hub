@@ -29,8 +29,13 @@ export type {
   ResumePdfZoomLabels,
   ResumeProjectLayout,
   ResumeProjectLayoutLabels,
+  ResumeViewerChromeLabels,
 } from './ResumePdfViewer';
-export { RESUME_OUTPUT_MODES, ResumePdfViewer } from './ResumePdfViewer';
+export {
+  RESUME_OUTPUT_MODES,
+  ResumePdfViewer,
+  resumeViewerChromeLabels,
+} from './ResumePdfViewer';
 export type { SkipLinkProps } from './SkipLink';
 export { SkipLink } from './SkipLink';
 export type { StatusChipColor, StatusChipProps } from './StatusChip';

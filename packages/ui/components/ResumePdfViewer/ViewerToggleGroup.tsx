@@ -1,4 +1,9 @@
-import { Button, Stack, Typography } from '@mui/material';
+import {
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
 import { type ReactNode, useState } from 'react';
 
 export type ViewerToggleLabels<T extends string> = { group: string } & Record<
@@ -12,7 +17,8 @@ interface ViewerToggleGroupProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   'data-agent-id'?: string | undefined;
-  /** Prefix for per-option button ids: `${idPrefix}-${option}`. */
+  /** Prefix for per-option ids: `${idPrefix}-${option}` on each button and
+      `${idPrefix}-toggle` on the inner ToggleButtonGroup. */
   idPrefix: string;
 }
 
@@ -38,20 +44,25 @@ function ViewerToggleGroup<T extends string>({
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {labels.group}
       </Typography>
-      {options.map((option) => (
-        <Button
-          key={option}
-          size="small"
-          variant={value === option ? 'contained' : 'outlined'}
-          aria-pressed={value === option}
-          data-agent-id={`${idPrefix}-${option}`}
-          onClick={() => {
-            onChange(option);
-          }}
-        >
-          {labels[option]}
-        </Button>
-      ))}
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={value}
+        data-agent-id={`${idPrefix}-toggle`}
+        onChange={(_event, next: T | null) => {
+          if (next !== null) onChange(next);
+        }}
+      >
+        {options.map((option) => (
+          <ToggleButton
+            key={option}
+            value={option}
+            data-agent-id={`${idPrefix}-${option}`}
+          >
+            {labels[option]}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
     </Stack>
   );
 }

@@ -162,7 +162,7 @@ function mergeViewerControls(
  * callers map their domain document into `ResumePdfDocument` first.
  * `mode="one-page"` produces one continuous page; `mode="multi-page"`
  * produces measured fixed A4 pages. Both modes share the projects
- * single/columns layout switcher.
+ * single/columns layout switcher and the PDF/Print output-mode toggle.
  */
 export function ResumePdfViewer({
   document,

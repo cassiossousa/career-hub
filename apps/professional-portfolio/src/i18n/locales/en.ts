@@ -1,3 +1,5 @@
+import { resumeViewerChromeLabels } from '@career-hub/ui/components';
+
 export const dictionary = {
   navigation: {
     home: 'Home',
@@ -49,28 +51,10 @@ export const dictionary = {
     educationTitle: 'Education',
     certificationsTitle: 'Certifications',
     languagesTitle: 'Languages',
-    zoom: {
-      group: 'Zoom',
-      zoomIn: 'Zoom in',
-      zoomOut: 'Zoom out',
-      fit: 'Fit',
-    },
-    projectLayout: {
-      group: 'Projects section layout',
-      single: 'Single column',
-      columns: 'Two columns',
-    },
-    margins: {
-      group: 'Page margins',
-      leftMargin: 'Left margin',
-      rightMargin: 'Right margin',
-      reset: 'Reset margins',
-    },
-    outputMode: {
-      group: 'Output',
-      pdf: 'PDF',
-      print: 'Print',
-    },
+    zoom: resumeViewerChromeLabels.en.zoom,
+    projectLayout: resumeViewerChromeLabels.en.projectLayout,
+    margins: resumeViewerChromeLabels.en.margins,
+    outputMode: resumeViewerChromeLabels.en.outputMode,
   },
 
   footer: {

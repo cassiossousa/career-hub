@@ -1,3 +1,4 @@
+import { resumeViewerChromeLabels } from '@career-hub/ui/components';
 import type { Translation } from '../../types/i18n';
 
 const pt: Translation = {
@@ -51,28 +52,10 @@ const pt: Translation = {
     educationTitle: 'Formação',
     certificationsTitle: 'Certificações',
     languagesTitle: 'Idiomas',
-    zoom: {
-      group: 'Zoom',
-      zoomIn: 'Ampliar',
-      zoomOut: 'Reduzir',
-      fit: 'Ajustar',
-    },
-    projectLayout: {
-      group: 'Layout da seção de projetos',
-      single: 'Coluna única',
-      columns: 'Duas colunas',
-    },
-    margins: {
-      group: 'Margens da página',
-      leftMargin: 'Margem esquerda',
-      rightMargin: 'Margem direita',
-      reset: 'Redefinir margens',
-    },
-    outputMode: {
-      group: 'Saída',
-      pdf: 'PDF',
-      print: 'Imprimir',
-    },
+    zoom: resumeViewerChromeLabels['pt-BR'].zoom,
+    projectLayout: resumeViewerChromeLabels['pt-BR'].projectLayout,
+    margins: resumeViewerChromeLabels['pt-BR'].margins,
+    outputMode: resumeViewerChromeLabels['pt-BR'].outputMode,
   },
 
   footer: {

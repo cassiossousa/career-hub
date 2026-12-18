@@ -53,8 +53,16 @@ export interface ResumePdfMarginLabels {
   leftMargin: string;
   /** Accessible name for the right-margin marker. */
   rightMargin: string;
+  /** Accessible name for the top-margin marker (paged mode only). */
+  topMargin: string;
+  /** Accessible name for the bottom-margin marker (paged mode only). */
+  bottomMargin: string;
+  /** Accessible name for the vertical ruler group (paged mode only). */
+  verticalGroup: string;
   /** Label for the control that restores default margins. */
   reset: string;
+  /** Accessible name for the viewer overflow menu trigger. */
+  menu: string;
 }
 
 export const RESUME_OUTPUT_MODES = ['pdf', 'print'] as const;

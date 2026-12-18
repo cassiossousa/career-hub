@@ -117,10 +117,16 @@ export const RESUME_MARGIN_SPEC_LABELS: ResumePdfMarginLabels = {
   group: 'Page margins',
   leftMargin: 'Left margin',
   rightMargin: 'Right margin',
+  topMargin: 'Top margin',
+  bottomMargin: 'Bottom margin',
   reset: 'Reset margins',
+  menu: 'More options',
+  verticalGroup: 'Vertical page margins',
 };
 
-export function marginSlider(name: 'Left margin' | 'Right margin') {
+export function marginSlider(
+  name: 'Left margin' | 'Right margin' | 'Top margin' | 'Bottom margin',
+) {
   return screen.getByRole('slider', { name });
 }
 
@@ -133,7 +139,11 @@ export function nudgeLeftMargin() {
 
 export function expectNoMarginControls() {
   expect(screen.queryByRole('group', { name: 'Page margins' })).toBeNull();
+  expect(
+    screen.queryByRole('group', { name: 'Vertical page margins' }),
+  ).toBeNull();
   expect(screen.queryByRole('button', { name: 'Reset margins' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'More options' })).toBeNull();
 }
 
 /** Shared assertion for the flex-column + 24px-gap page stacks. */

@@ -101,6 +101,28 @@ describe('PagedResume rendering', () => {
     expect(style.paddingTop).toBe('14mm');
   });
 
+  it('applies top/bottom margins as real page padding', () => {
+    render(
+      <PagedResume
+        document={DOCUMENT}
+        labels={RESUME_PDF_SPEC_LABELS}
+        margins={{
+          leftMm: 20,
+          rightMm: 20,
+          topMm: 30,
+          bottomMm: 25,
+        }}
+      />,
+    );
+
+    const page = document.querySelector(PAGE_SELECTOR) as HTMLElement;
+    const style = getComputedStyle(page);
+    expect(style.paddingTop).toBe('30mm');
+    expect(style.paddingBottom).toBe('25mm');
+    expect(style.paddingLeft).toBe('20mm');
+    expect(style.paddingRight).toBe('20mm');
+  });
+
   it('marks only the last page and stacks pages in a gapped column', () => {
     stubOffsetHeight((el) => {
       if (el.hasAttribute('data-pdf-probe')) return 300;

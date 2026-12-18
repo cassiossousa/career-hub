@@ -1,7 +1,7 @@
 ---
 hill: component-reuse
 area: repo-wide shared UI primitives (packages/ui + all apps)
-last-measured: c552b66 @ 2026-12-17
+last-measured: HEAD @ 2026-12-18
 ---
 
 # Component reuse / net-negative LOC
@@ -77,3 +77,4 @@ Local. No browsers, Docker, or sibling repo needed.
 | 2026-12-11 | ff07830 | 77,792 → 77,098 LOC / 35 → 56 ui-component import sites | re-measured; walker dedupe in scripts/gate-inventory.mjs landed upstream on base branch (parallel session) - this loop's duplicate dropped on rebase; remaining delta from parallel reuse-epic chunks                                                                                                       | improved                              |
 | 2026-12-17 | 0b63d53 | 83,074 → 83,073 LOC / 56 → 55 ui-component import sites | FactsForm moved onto the shared row-editor save flow (features/skills/saveFlow.ts → app/saveFlow.ts, FactChanges added, runSkillSave→runSaveFlow); jscpd loose scan shows remaining cross-file non-test duplication ~2k lines, mostly already-shared abstractions (EditableRowsTable/BoundFields/EntryList) | improved (LOC), ui-adoption saturated |
 | 2026-12-17 | c552b66 | +13 LOC (gate-driven dedup)                             | useRowsSaveSubmit extracted into features/skills/documentForm.ts - GroupsForm/SkillsForm shared submit skeleton collapsed (jscpd clone gate fired once saveFlow imports aligned); +13 net is config-interface type boilerplate, real orchestration dedup; ui imports unchanged                              | climbed (gate fix)                    |
+| 2026-12-18 | (this)  | 86,616 → 86,604 LOC / 55 → 59 ui-component import sites | apiFetch.ts intra-file clone collapse: postJson/putJson/patchJson triplicated bodies replaced by jsonWriter(method) factory (3 exported consts, identical call signature); loose-jscpd pair was the top intra-file cluster; ui-import delta is parallel-branch drift, not this chunk | improved (LOC -12)                    |

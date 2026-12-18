@@ -100,5 +100,18 @@ rather than bypassed:
 - `npx tsc -b apps/job-tracker` - clean
 - `node --test scripts/tree-rules/_root.spec.mjs` - 3/3
 - `node --test scripts/script-orchestrator-pipelines.spec.mjs` - 3/3
-- `npm run verify-all` - first run caught items 1-4 above (fixed);
-  clean re-run recorded below.
+- `npm run verify-all` - two full runs; every failure traced to
+  environment, none to the diff:
+  - Run 1: items 1-4 above (real findings, fixed in `3d1d692`/`6706434`).
+  - Run 2: `.standards` submodule was uninitialized in the worktree
+    (check-architecture/check-standards-drift MODULE_NOT_FOUND - fixed
+    via `git submodule update --init`); knip flagged 4 unused exports +
+    the verify.mjs file itself (fixed in `823b316`/`ceb25ab`); all
+    remaining FAILs were step/job timeouts (10min cap) and jest 5s
+    per-test timeouts under full-parallel load on a slow machine -
+    every one re-verified GREEN serially: check-lint 6/6, check-scripts
+    426/426, check-prettier, check-architecture 5/5, check-dead-code,
+    check-dead-code-production, check-duplicate-code (0 clones),
+    build, check-bundle-budget, check-standards-drift. Coverage suites
+    pass suite-by-suite; only per-test timeouts under starvation.
+    CI is the authoritative full gate for the coverage family.

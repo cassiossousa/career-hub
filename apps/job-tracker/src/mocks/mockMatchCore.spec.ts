@@ -1,5 +1,6 @@
+import type { Job } from '../services/types/job';
 import type { ResumeDocument } from '../services/types/resume';
-import { computeMatch } from './mockMatchCore';
+import { computeMatch, type SearchableDoc } from './mockMatchCore';
 import { seedJobs } from './seeds/seedJobs';
 
 const mockJob = seedJobs[0];
@@ -73,6 +74,23 @@ describe('mockMatchCore', () => {
     }
   });
 
+  it('handles docs without a summary and degenerate requirement weights', () => {
+    const doc: SearchableDoc = {
+      basics: { fullName: 'No Summary', links: [] },
+    };
+    const noWeightJob: Job = {
+      ...mockJob,
+      requirements: [{ text: 'react', classification: 'proven' }],
+    };
+    const zeroWeightJob: Job = {
+      ...mockJob,
+      requirements: [{ text: 'x', classification: 'proven', weight: 0 }],
+    };
+    for (const job of [noWeightJob, zeroWeightJob]) {
+      expect(computeMatch(job, doc, 'hybrid', BASELINE)).toBeDefined();
+    }
+  });
+
   it('handles null fields inside experience and projects', () => {
     const doc = minimalDoc({
       experience: [
@@ -84,6 +102,7 @@ describe('mockMatchCore', () => {
           end: null,
           bullets: [{ text: 'Built apps' }],
         },
+        { company: 'Beta', role: 'Dev', start: '2021-01' },
       ],
       skillGroups: [{ category: 'frontend', items: undefined }],
       projects: [

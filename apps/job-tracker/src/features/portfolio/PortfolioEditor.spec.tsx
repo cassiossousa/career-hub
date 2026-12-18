@@ -153,6 +153,69 @@ describe('PortfolioEditor locale and save states', () => {
     expect(screen.getByLabelText(/full name/i)).toHaveValue('Updated Name');
   });
 
+  it('adopts the derived skill groups returned by the save', async () => {
+    mockApiJson('put', '/api/portfolio', {
+      id: 1,
+      filters: { levels: [], areas: [], locations: [], remoteOnly: false },
+      documents: {
+        en: {
+          basics: { fullName: 'Updated Name', links: [] },
+          summary: '',
+          experience: [],
+          skillGroups: [{ category: 'frontend', items: ['Vue'] }],
+          projects: [],
+          languages: [],
+        },
+      },
+      createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: '2024-01-01T00:00:00Z',
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<PortfolioEditor />);
+    const nameInput = await screen.findByLabelText(/full name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Updated Name');
+    await user.click(await findEnabledSaveButton());
+    await waitFor(() => {
+      expect(screen.getByText('Saved')).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('tab', { name: /preview/i }));
+    const skillItem = await screen.findByText('Frontend:');
+    expect(skillItem.closest('li')).toHaveTextContent('Frontend: Vue');
+  }, 30000);
+
+  it('keeps draft skill groups when the save response omits them', async () => {
+    mockApiJson('put', '/api/portfolio', {
+      id: 1,
+      filters: { levels: [], areas: [], locations: [], remoteOnly: false },
+      documents: {
+        en: {
+          basics: { fullName: 'Updated Name', links: [] },
+          summary: '',
+          experience: [],
+          projects: [],
+          languages: [],
+        },
+      },
+      createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: '2024-01-01T00:00:00Z',
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<PortfolioEditor />);
+    const nameInput = await screen.findByLabelText(/full name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Updated Name');
+    await user.click(await findEnabledSaveButton());
+    await waitFor(() => {
+      expect(screen.getByText('Saved')).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('tab', { name: /preview/i }));
+    const skillItem = await screen.findByText('Frontend:');
+    expect(skillItem.closest('li')).toHaveTextContent(
+      'Frontend: React, TypeScript',
+    );
+  }, 30000);
+
   it('edits all basics fields before saving', async () => {
     const user = userEvent.setup();
     renderWithProviders(<PortfolioEditor />);
@@ -167,6 +230,30 @@ describe('PortfolioEditor locale and save states', () => {
     });
     await user.click(await findEnabledSaveButton());
     expect(await screen.findByText('Saved')).toBeInTheDocument();
+  }, 30000);
+
+  it('edits the summary text and saves', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PortfolioEditor />);
+    await screen.findByLabelText(/full name/i);
+    await user.click(screen.getByRole('button', { name: 'Summary' }));
+    const summaryField = await screen.findByLabelText('Summary');
+    fireEvent.change(summaryField, { target: { value: 'New summary' } });
+    await user.click(await findEnabledSaveButton());
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
+  }, 30000);
+
+  it('shows an error alert when skill group labels fail to load', async () => {
+    mockApiJson(
+      'get',
+      '/api/skill-group-labels',
+      { error: { code: 'UPSTREAM', message: 'Labels unavailable' } },
+      500,
+    );
+    renderWithProviders(<PortfolioEditor />);
+    await screen.findByLabelText(/full name/i);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Labels unavailable');
   }, 30000);
 
   it('shows a save error when the update fails', async () => {

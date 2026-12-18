@@ -50,4 +50,4 @@ Browser extension (WXT + React + TS, MV3 - Chrome AND Firefox build targets via 
 
 ## Exemplars
 
-Curated good-example files for this area live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `almost-apply/board-driver` (Sólides fill driver - the reference shape for new board drivers).
+Curated good-example files for this area live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `almost-apply/board-driver` (Sólides fill driver - the reference shape for new board drivers), `almost-apply/submit-boundary` (deny-by-default FillPermit verification - the never-submit safety core).

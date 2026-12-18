@@ -112,6 +112,62 @@
       "repo": "sudoku-next",
       "path": "app/sudoku/core/grid.ts",
       "why": "Framework-free domain core separated from solver/state/UI layers; the clean-architecture exemplar for keeping business logic testable without React."
+    },
+    {
+      "id": "job-tracker/document-form-hook",
+      "area": "apps/job-tracker",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/src/features/skills/documentForm.ts",
+      "why": "Shared useRowsSaveSubmit hook plus diff/savedIfUnchanged helpers collapsing the submit skeleton across GroupsForm/SkillsForm; canonical extract-the-orchestration-keep-the-form-thin shape."
+    },
+    {
+      "id": "job-tracker/editable-rows-table",
+      "area": "apps/job-tracker",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/src/components/EditableRowsTable/EditableRowsTable.tsx",
+      "why": "Generic editable-rows table shell (columns, row actions, add-row) consumed by the skills/groups/facts editors; shows when a feature-local shared component beats premature packages/ui promotion."
+    },
+    {
+      "id": "almost-apply/submit-boundary",
+      "area": "apps/almost-apply",
+      "repo": "career-hub",
+      "path": "apps/almost-apply/src/boards/boundary.ts",
+      "why": "Deny-by-default submit-limit verification minting FillPermits before any fill; the reference for safety-critical verify-before-act gating where a false block is the safe direction."
+    },
+    {
+      "id": "portfolio/navbar-a11y",
+      "area": "apps/professional-portfolio",
+      "repo": "career-hub",
+      "path": "apps/professional-portfolio/src/components/Navbar.tsx",
+      "why": "Accessible nav with labelled icon controls and cascade-clean sx styling; exemplar audited against ui-ux-guidelines sections 9 and 13."
+    },
+    {
+      "id": "i18n/translation-provider",
+      "area": "packages/i18n",
+      "repo": "career-hub",
+      "path": "packages/i18n/CreateTranslationProvider.tsx",
+      "why": "Provider factory both apps instantiate with their own dictionaries; shows how a package stays app-agnostic by inverting the dictionary dependency."
+    },
+    {
+      "id": "business-cards/vue-colocated-spec",
+      "area": ".agents",
+      "repo": "business-cards",
+      "path": "apps/web/src/components/AppInput.vue",
+      "why": "Vue SFC with a colocated AppInput.test.ts beside it; cross-stack exemplar for keeping the spec adjacent to the unit it falsifies."
+    },
+    {
+      "id": "eslint/no-boolean-dispatch",
+      "area": ".agents",
+      "repo": "eslint",
+      "path": "src/rules/no-boolean-dispatch.ts",
+      "why": "Lint rule sharing detection logic with max-leaf-conditions via condition-dispatch.ts; exemplifies rule pairs that stay consistent by extracting the shared detector."
+    },
+    {
+      "id": "dev-standards/gate-spec-falsification",
+      "area": "scripts",
+      "repo": "dev-standards",
+      "path": "gates/check-single-use-files.spec.mjs",
+      "why": "node --test spec that feeds known violations to prove the gate fails; the falsification-spec shape every vendored gate mirrors."
     }
   ]
 }

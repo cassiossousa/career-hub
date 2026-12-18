@@ -95,6 +95,13 @@ function tapRulerAt(element: Element, x: number) {
   firePointer(element, 'pointerup', { clientX: x, pointerId: 1 });
 }
 
+function beginRulerPointer(clientX = 100) {
+  const onMarginChange = renderRuler();
+  mockRulerRect(ruler());
+  firePointer(ruler(), 'pointerdown', { clientX, pointerId: 1 });
+  return onMarginChange;
+}
+
 describe('MarginRuler', () => {
   it('renders a labelled group with two slider markers', () => {
     renderRuler();
@@ -182,10 +189,8 @@ describe('MarginRuler ruler taps', () => {
   });
 
   it('ignores ruler taps that moved beyond the slop', () => {
-    const onMarginChange = renderRuler();
-    mockRulerRect(ruler());
+    const onMarginChange = beginRulerPointer();
 
-    firePointer(ruler(), 'pointerdown', { clientX: 100, pointerId: 1 });
     firePointer(ruler(), 'pointermove', { clientX: 130, pointerId: 1 });
     firePointer(ruler(), 'pointerup', { clientX: 130, pointerId: 1 });
 
@@ -193,10 +198,8 @@ describe('MarginRuler ruler taps', () => {
   });
 
   it('treats ruler movement within the slop as a tap', () => {
-    const onMarginChange = renderRuler();
-    mockRulerRect(ruler());
+    const onMarginChange = beginRulerPointer();
 
-    firePointer(ruler(), 'pointerdown', { clientX: 100, pointerId: 1 });
     firePointer(ruler(), 'pointermove', { clientX: 103, pointerId: 1 });
     firePointer(ruler(), 'pointerup', { clientX: 103, pointerId: 1 });
 
@@ -205,10 +208,8 @@ describe('MarginRuler ruler taps', () => {
   });
 
   it('treats movement of exactly the slop distance as a tap', () => {
-    const onMarginChange = renderRuler();
-    mockRulerRect(ruler());
+    const onMarginChange = beginRulerPointer();
 
-    firePointer(ruler(), 'pointerdown', { clientX: 100, pointerId: 1 });
     firePointer(ruler(), 'pointermove', { clientX: 104, pointerId: 1 });
     firePointer(ruler(), 'pointerup', { clientX: 104, pointerId: 1 });
 
@@ -225,10 +226,8 @@ describe('MarginRuler ruler taps', () => {
   });
 
   it('cancels a pending ruler tap on pointercancel', () => {
-    const onMarginChange = renderRuler();
-    mockRulerRect(ruler());
+    const onMarginChange = beginRulerPointer();
 
-    firePointer(ruler(), 'pointerdown', { clientX: 100, pointerId: 1 });
     firePointer(ruler(), 'pointercancel', { pointerId: 1 });
     firePointer(ruler(), 'pointerup', { clientX: 100, pointerId: 1 });
 

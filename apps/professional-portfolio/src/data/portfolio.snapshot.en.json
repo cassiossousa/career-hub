@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-17T19:19:06.724Z",
+  "generatedAt": "2026-12-17T20:09:28.208Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -437,7 +437,7 @@
       "repoUrl": "https://github.com/cassiossousa/eslint",
       "demoUrl": null,
       "stars": 1,
-      "technologies": ["ESLint", "TypeScript", "Jest"],
+      "technologies": ["ESLint", "npm", "TypeScript", "Jest"],
       "summary": [
         "Opinionated ESLint rules for flat config, distilled from gates used to guide agentic coding.",
         "Ships a self-contained recommended config covering complexity, dispatch, suppression, naming, and env-var hygiene.",

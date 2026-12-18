@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
+import { cssRulesFor, printCssFor } from '../../testkit/emotionCss';
 import {
   expectFlexColumnWithGap,
   expectNoMarginControls,
@@ -16,34 +17,6 @@ const BODY_TEXT = 'Document body';
 const PAGE_SELECTOR = '.resume-print-page';
 const PAGES_SELECTOR = '[data-pdf-pages]';
 const SCALE_ATTR = 'data-pdf-scale';
-
-// Emotion inserts rules via CSSOM, so read back every rule that targets
-// the element's generated class (same approach as the print spec).
-function cssRulesFor(element: Element): string {
-  const cls = [...element.classList].find((name) => name.startsWith('css-'));
-  if (!cls) return '';
-  return [...document.querySelectorAll('style')]
-    .map((style) => {
-      if (!style.sheet) return '';
-      try {
-        return [...style.sheet.cssRules].map((rule) => rule.cssText).join('\n');
-      } catch {
-        return '';
-      }
-    })
-    .join('\n')
-    .split('\n')
-    .filter((line) => line.includes(`.${cls}`))
-    .join('\n');
-}
-
-function printCssFor(element: Element): string {
-  return cssRulesFor(element)
-    .split('@media print')
-    .slice(1)
-    .map((block) => block.split('@media')[0] ?? '')
-    .join('\n');
-}
 
 const ZOOM_LABELS: ResumePdfZoomLabels = {
   group: 'Zoom',

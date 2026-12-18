@@ -38,5 +38,10 @@ describe('useResumePreviewLabels', () => {
       menu: 'Mais opções',
       verticalGroup: 'Margens verticais da página',
     });
+    expect(result.current.labels.outputModeLabels).toEqual({
+      group: 'Saída',
+      pdf: 'PDF',
+      print: 'Imprimir',
+    });
   });
 });

@@ -65,6 +65,16 @@ export interface ResumePdfMarginLabels {
   menu: string;
 }
 
+export const RESUME_OUTPUT_MODES = ['pdf', 'print'] as const;
+export type ResumeOutputMode = (typeof RESUME_OUTPUT_MODES)[number];
+
+export interface ResumeOutputModeLabels {
+  /** Accessible name for the output-mode toggle group. */
+  group: string;
+  pdf: string;
+  print: string;
+}
+
 /** Chrome props shared by the continuous and paged resume viewers. */
 export interface ResumeViewerChromeProps {
   /** When set, renders a print/PDF button above the page. */
@@ -73,6 +83,10 @@ export interface ResumeViewerChromeProps {
   defaultProjectLayout?: ResumeProjectLayout | undefined;
   /** When set, renders the single/columns projects layout switcher. */
   projectLayoutLabels?: ResumeProjectLayoutLabels | undefined;
+  /** When set, renders the PDF/Print output-mode toggle. */
+  outputModeLabels?: ResumeOutputModeLabels | undefined;
+  /** Initial output mode; defaults to 'pdf' (anchored links). */
+  defaultOutputMode?: ResumeOutputMode | undefined;
   /** When set, renders PDF-reader zoom controls (fit/in/out + %). */
   zoomLabels?: ResumePdfZoomLabels | undefined;
   /** When set, renders the Word-style margin ruler + reset control. */

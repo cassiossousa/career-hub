@@ -55,6 +55,7 @@ const pt: Translation = {
     zoom: resumeViewerChromeLabels['pt-BR'].zoom,
     projectLayout: resumeViewerChromeLabels['pt-BR'].projectLayout,
     margins: resumeViewerChromeLabels['pt-BR'].margins,
+    outputMode: resumeViewerChromeLabels['pt-BR'].outputMode,
   },
 
   footer: {

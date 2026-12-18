@@ -1,6 +1,6 @@
 import { resumeViewerChromeLabels } from './viewerChromeLabels';
 
-const labelGroups = ['zoom', 'projectLayout', 'margins'] as const;
+const labelGroups = ['zoom', 'projectLayout', 'margins', 'outputMode'] as const;
 
 describe('resumeViewerChromeLabels', () => {
   it('provides every chrome label group in both locales', () => {

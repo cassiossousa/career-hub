@@ -31,6 +31,7 @@ import {
   type ResumePdfDocumentBlocks,
 } from './ResumePdfBlocks';
 import type {
+  ResumeOutputMode,
   ResumePdfDocument,
   ResumePdfViewerLabels,
   ResumeProjectLayout,
@@ -314,17 +315,20 @@ export function PagedResume({
   document,
   labels,
   projectLayout,
+  outputMode,
   margins,
 }: {
   document: ResumePdfDocument;
   labels: ResumePdfViewerLabels;
   projectLayout?: ResumeProjectLayout | undefined;
+  /** Output mode; 'print' swaps anchors for plain URLs and drops project links. */
+  outputMode?: ResumeOutputMode | undefined;
   /** Page margins in mm; defaults to the A4 14mm padding. */
   margins?: PageMargins | undefined;
 }) {
   const { blocks, sections } = useMemo(
-    () => buildResumePdfBlocks(document, labels, { projectLayout }),
-    [document, labels, projectLayout],
+    () => buildResumePdfBlocks(document, labels, { projectLayout, outputMode }),
+    [document, labels, projectLayout, outputMode],
   );
   const pageMargins = usePagedMargins(margins);
   const { measureRef, probeRef, current } = usePagedLayout(blocks, pageMargins);

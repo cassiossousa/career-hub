@@ -54,6 +54,7 @@ export const dictionary = {
     zoom: resumeViewerChromeLabels.en.zoom,
     projectLayout: resumeViewerChromeLabels.en.projectLayout,
     margins: resumeViewerChromeLabels.en.margins,
+    outputMode: resumeViewerChromeLabels.en.outputMode,
   },
 
   footer: {

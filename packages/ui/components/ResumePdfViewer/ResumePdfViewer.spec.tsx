@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resumePdfDocumentSchema } from '../../pdf/schema';
+import { cssRulesFor } from '../../testkit/emotionCss';
 import {
   expectNoMarginControls,
   FULL_DOCUMENT,
@@ -538,5 +539,34 @@ describe('ResumePdfViewer - output modes', () => {
       screen.queryByRole('link', { name: 'Repository' }),
     ).not.toBeInTheDocument();
     expect(screen.getByText('Notes on the Engine')).toBeInTheDocument();
+  });
+
+  it('keeps the selected mode when its own button is clicked again', async () => {
+    const user = userEvent.setup();
+    renderOutputViewer();
+
+    // Exclusive toggle groups report null on deselect - the guard must
+    // keep the current mode instead of clearing the selection.
+    await user.click(screen.getByRole('button', { name: 'PDF' }));
+
+    expect(screen.getByRole('button', { name: 'PDF' })).toHaveAttribute(
+      ARIA_PRESSED,
+      'true',
+    );
+    expect(screen.getByRole('link', { name: 'Site' })).toHaveAttribute(
+      'href',
+      SITE_URL,
+    );
+  });
+
+  it('tags the toggle group and styles its caption for agent hooks', () => {
+    const { container } = renderOutputViewer();
+
+    expect(
+      container.querySelector('[data-agent-id="output-mode-toggle"]'),
+    ).not.toBeNull();
+
+    const caption = screen.getByText(RESUME_OUTPUT_MODE_SPEC_LABELS.group);
+    expect(cssRulesFor(caption)).toMatch(/color:\s*rgba?\(/);
   });
 });

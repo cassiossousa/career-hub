@@ -121,17 +121,11 @@ describe('ResumeEditor', () => {
     await saveResume(user);
   }, 60000);
 
-  it('adds skill items and education entries and saves', async () => {
+  it('adds education entries and saves', async () => {
     const user = userEvent.setup();
     renderEditor(routePaths.applicationDetail('3'));
     await screen.findByText(TAILORED_RESUME_TITLE);
-    await expandSections(user, ['Technical Skills', 'Education']);
-
-    const listInputs = screen.getAllByLabelText('Add item');
-    const skillGroupItems = listInputs.at(-1);
-    if (!skillGroupItems) throw new Error('expected skill group items input');
-    fireEvent.change(skillGroupItems, { target: { value: 'Python' } });
-    fireEvent.keyDown(skillGroupItems, { key: 'Enter' });
+    await expandSections(user, ['Education']);
 
     await user.click(screen.getByRole('button', { name: /add education/i }));
     fireEvent.change(screen.getByLabelText(/institution/i), {
@@ -141,7 +135,7 @@ describe('ResumeEditor', () => {
       target: { value: 'BSc' },
     });
 
-    expectVisibleValues(['Python', 'MIT', 'BSc']);
+    expectVisibleValues(['MIT', 'BSc']);
 
     await saveResume(user);
   }, 60000);

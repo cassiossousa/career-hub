@@ -6,16 +6,12 @@ import { EducationEditor } from './EducationEditor';
 import {
   certificationEntry,
   clickFirstDelete,
-  commitSkill,
   educationEntry,
   experienceEntry,
-  firstBulletSkills,
   languageEntry,
   lastCall,
   makeHarness,
-  requireChipDelete,
   requireExperience,
-  requireSkillsInput,
 } from './EntryEditorsFixture';
 import { ExperienceEditor } from './ExperienceEditor';
 import { LanguageEditor } from './LanguageEditor';
@@ -43,37 +39,19 @@ describe('ExperienceEditor', () => {
     await user.click(screen.getByRole('button', { name: /add bullet/i }));
     expect(requireExperience(calls).bullets).toHaveLength(2);
 
-    const skillsInput = requireSkillsInput();
-    commitSkill(skillsInput, 'Python, Jest');
-    expect(firstBulletSkills(calls)).toEqual(['React', 'Python', 'Jest']);
-    expect(screen.getByText('Jest')).toBeInTheDocument();
-
-    fireEvent.click(requireChipDelete());
-    expect(firstBulletSkills(calls)).toEqual(['Python', 'Jest']);
-
-    const callsBeforeEmptyCommit = calls.length;
-    fireEvent.keyDown(skillsInput, { key: 'Enter' });
-    expect(calls.length).toBe(callsBeforeEmptyCommit);
+    const bulletInputs = screen.getAllByLabelText(/bullet text/i);
+    const newBulletInput = bulletInputs[1];
+    if (!newBulletInput) throw new Error('expected new bullet input');
+    fireEvent.change(newBulletInput, {
+      target: { value: 'Shipped the redesign' },
+    });
+    expect(requireExperience(calls).bullets?.[1]?.text).toBe(
+      'Shipped the redesign',
+    );
 
     await user.click(screen.getByRole('button', { name: /add experience/i }));
     expect(lastCall(calls)).toHaveLength(2);
     expect(screen.getAllByLabelText(/company/i)).toHaveLength(2);
-  });
-
-  it('rejects bullet skills that are not in the catalog', async () => {
-    const user = userEvent.setup();
-    const { Harness, calls } = makeHarness([experienceEntry], ExperienceEditor);
-    renderWithProviders(<Harness />);
-
-    const skillsInput = screen.getAllByLabelText('Add item')[0];
-    if (!skillsInput) throw new Error('expected skills input');
-    // Wait for the catalog so the restriction is active.
-    await user.type(skillsInput, 'Pyth');
-    await screen.findByRole('option', { name: 'Python' });
-    fireEvent.change(skillsInput, { target: { value: 'Vue' } });
-    fireEvent.keyDown(skillsInput, { key: 'Enter' });
-
-    expect(calls).toHaveLength(0);
   });
 
   it('toggles the present flag and clears the end date', async () => {

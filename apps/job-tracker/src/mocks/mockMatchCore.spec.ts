@@ -24,7 +24,7 @@ const mockResume: ResumeDocument = {
       location: 'Remote',
       start: '2020-01',
       end: null,
-      bullets: [{ text: 'Built React apps', skills: ['react', 'typescript'] }],
+      bullets: [{ text: 'Built React apps' }],
     },
   ],
   skillGroups: [{ category: 'frontend', items: ['React', 'TypeScript'] }],
@@ -73,7 +73,7 @@ describe('mockMatchCore', () => {
     }
   });
 
-  it('handles null fields inside experience, skills, and projects', () => {
+  it('handles null fields inside experience and projects', () => {
     const doc = minimalDoc({
       experience: [
         {
@@ -82,7 +82,7 @@ describe('mockMatchCore', () => {
           location: null,
           start: '2020-01',
           end: null,
-          bullets: [{ text: 'Built apps', skills: undefined }],
+          bullets: [{ text: 'Built apps' }],
         },
       ],
       skillGroups: [{ category: 'frontend', items: undefined }],

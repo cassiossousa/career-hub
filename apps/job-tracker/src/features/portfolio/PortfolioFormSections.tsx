@@ -5,14 +5,13 @@ import type {
   ResumeProjectLayoutLabels,
 } from '@career-hub/ui/components';
 import { ResumePdfViewer } from '@career-hub/ui/components';
-import { Alert, Box, Button, Stack, TextField } from '@mui/material';
+import { Alert, Box, Button, TextField } from '@mui/material';
 import type { useDocumentDraft } from '../../app/useDocumentDraft';
 import { AccordionSection } from '../../components/AccordionSection/AccordionSection';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
 import { BasicsEditor } from '../../components/EntryEditors/BasicsEditor';
 import { ExperienceEditor } from '../../components/EntryEditors/ExperienceEditor';
 import { PortfolioLanguagesEditor } from '../../components/EntryEditors/PortfolioLanguagesEditor';
-import { StringListEditor } from '../../components/EntryEditors/StringListEditor';
 import { FormCard } from '../../components/FormCard/FormCard';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';
 import { useTranslation } from '../../i18n/Provider';
@@ -29,42 +28,28 @@ interface PortfolioSectionsProps {
   doc: PortfolioContent;
   draft: PortfolioDraft;
   locale: Locale;
-  skillNames: readonly string[];
-  skillCatalogReady: boolean;
 }
 
 function SummarySection({
   doc,
   draft,
-  skillNames,
-  skillCatalogReady,
 }: Omit<PortfolioSectionsProps, 'locale'>) {
   const { messages } = useTranslation();
   const t = messages.portfolio.sections;
   return (
     <AccordionSection title={t.summary}>
-      <Stack spacing={2}>
-        <TextField
-          label={t.summary}
-          value={doc.summary ?? ''}
-          onChange={(e) => {
-            draft.set('summary', e.target.value);
-          }}
-          multiline
-          rows={4}
-          fullWidth
-          slotProps={{ htmlInput: { maxLength: 2000 } }}
-          data-agent-id="text-field-summary"
-        />
-        <StringListEditor
-          label={messages.skills.title}
-          items={doc.summarySkills}
-          onChange={draft.bind('summarySkills')}
-          suggestions={skillNames}
-          restrictToSuggestions={skillCatalogReady}
-          data-agent-id="string-list-editor-title"
-        />
-      </Stack>
+      <TextField
+        label={t.summary}
+        value={doc.summary ?? ''}
+        onChange={(e) => {
+          draft.set('summary', e.target.value);
+        }}
+        multiline
+        rows={4}
+        fullWidth
+        slotProps={{ htmlInput: { maxLength: 2000 } }}
+        data-agent-id="text-field-summary"
+      />
     </AccordionSection>
   );
 }
@@ -99,13 +84,7 @@ function PortfolioListSections({
   );
 }
 
-function PortfolioSections({
-  doc,
-  draft,
-  locale,
-  skillNames,
-  skillCatalogReady,
-}: PortfolioSectionsProps) {
+function PortfolioSections({ doc, draft, locale }: PortfolioSectionsProps) {
   const { messages } = useTranslation();
   const t = messages.portfolio.sections;
   return (
@@ -117,35 +96,27 @@ function PortfolioSections({
           data-agent-id="basics-editor"
         />
       </AccordionSection>
-      <SummarySection
-        doc={doc}
-        draft={draft}
-        skillNames={skillNames}
-        skillCatalogReady={skillCatalogReady}
-      />
+      <SummarySection doc={doc} draft={draft} />
       <PortfolioListSections doc={doc} draft={draft} locale={locale} />
     </>
   );
 }
 
 function SkillQueriesAlert({
-  skillsQuery,
-  groupsQuery,
+  groupLabelsQuery,
 }: {
-  skillsQuery: SkillData['skillsQuery'];
-  groupsQuery: SkillData['groupsQuery'];
+  groupLabelsQuery: SkillData['groupLabelsQuery'];
 }) {
   const { messages } = useTranslation();
-  if (!skillsQuery.isError && !groupsQuery.isError) {
+  if (!groupLabelsQuery.isError) {
     return null;
   }
   return (
     <QueryErrorAlert
-      error={skillsQuery.error ?? groupsQuery.error}
+      error={groupLabelsQuery.error}
       subject={messages.skills.title}
       onRetry={() => {
-        void skillsQuery.refetch();
-        void groupsQuery.refetch();
+        void groupLabelsQuery.refetch();
       }}
     />
   );
@@ -169,27 +140,16 @@ export function PortfolioEditPanel({
   'data-agent-id': agentId,
 }: PortfolioEditPanelProps) {
   const { messages } = useTranslation();
-  const { skillsQuery, groupsQuery, skillNames, derivedSkillGroups } =
-    skillData;
+  const { groupLabelsQuery } = skillData;
   return (
     <FormCard
       onSubmit={onSubmit}
       label={messages.portfolio.title}
       data-agent-id={agentId}
     >
-      <SkillQueriesAlert skillsQuery={skillsQuery} groupsQuery={groupsQuery} />
-      <PortfolioSections
-        doc={draft.doc}
-        draft={draft}
-        locale={locale}
-        skillNames={skillNames}
-        skillCatalogReady={skillsQuery.data !== undefined}
-      />
-      <Button
-        type="submit"
-        variant="contained"
-        disabled={isPending || derivedSkillGroups === undefined}
-      >
+      <SkillQueriesAlert groupLabelsQuery={groupLabelsQuery} />
+      <PortfolioSections doc={draft.doc} draft={draft} locale={locale} />
+      <Button type="submit" variant="contained" disabled={isPending}>
         {isPending ? messages.common.saving : messages.portfolio.save}
       </Button>
       {draft.feedback && (

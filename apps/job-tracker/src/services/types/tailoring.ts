@@ -4,7 +4,6 @@ export const TAILORING_GUIDANCE = [
   'emphasize_matched_terms',
   'address_missing_terms',
   'strengthen_summary',
-  'tag_bullets_with_skills',
   'keep_facts_unchanged',
   'review_before_submit',
 ] as const satisfies readonly Schemas['TailoringGuidance'][];

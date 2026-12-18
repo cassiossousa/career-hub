@@ -3779,16 +3779,6 @@
         "total": 0
       }
     },
-    "packages/ui/components/ResumePdfViewer/ViewerSpecFixture.tsx": {
-      "lines": {
-        "covered": 68,
-        "total": 68
-      },
-      "branches": {
-        "covered": 2,
-        "total": 2
-      }
-    },
     "packages/ui/components/ResumePdfViewer/pagedLayout.ts": {
       "lines": {
         "covered": 90,

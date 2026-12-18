@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import { RESUME_PDF_SPEC_LABELS } from '../../testkit/ResumePdfViewerFixture';
 import { buildResumePdfBlocks } from './ResumePdfBlocks';
 import type { ResumePdfDocument } from './types';
-import { RESUME_PDF_SPEC_LABELS } from './ViewerSpecFixture';
 
 const LABELS = RESUME_PDF_SPEC_LABELS;
 

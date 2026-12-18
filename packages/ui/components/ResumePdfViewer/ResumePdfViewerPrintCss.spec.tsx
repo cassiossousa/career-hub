@@ -1,11 +1,12 @@
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
-import { ResumePdfViewer } from './ResumePdfViewer';
+import { printCssFor } from '../../testkit/emotionCss';
 import {
   FULL_DOCUMENT,
   RESUME_PDF_SPEC_LABELS,
   renderDocumentTwice,
-} from './ViewerSpecFixture';
+} from '../../testkit/ResumePdfViewerFixture';
+import { ResumePdfViewer } from './ResumePdfViewer';
 
 describe('ResumePdfViewer - print CSS', () => {
   it('keeps the print chrome resets when pageSx adds its own print overrides', () => {
@@ -27,35 +28,8 @@ describe('ResumePdfViewer - print CSS', () => {
 
     const paper = document.querySelector('.resume-print-page');
     expect(paper).not.toBeNull();
-    const generatedClass = [...(paper?.classList ?? [])].find((name) =>
-      name.startsWith('css-'),
-    );
-    expect(generatedClass).toBeDefined();
 
-    // Emotion inserts rules via CSSOM, so `textContent` stays empty -
-    // read the rules back through `sheet.cssRules` instead.
-    const cssText = [...document.querySelectorAll('style')]
-      .map((style) => {
-        if (!style.sheet) return '';
-        try {
-          return [...style.sheet.cssRules]
-            .map((rule) => rule.cssText)
-            .join('\n');
-        } catch {
-          return '';
-        }
-      })
-      .join('\n');
-    const printBlocks = cssText
-      .split('@media print')
-      .slice(1)
-      .map((block) => block.split('@media')[0] ?? '');
-    // MUI may emit the base resets and the consumer overrides as separate
-    // `@media print` rules for the same class - the cascade merges them,
-    // so assert on the union of every print block targeting the paper.
-    const paperPrintCss = printBlocks
-      .filter((block) => block.includes(`.${generatedClass}`))
-      .join('\n');
+    const paperPrintCss = printCssFor(paper as Element);
 
     expect(paperPrintCss).not.toBe('');
     expect(paperPrintCss).toMatch(/border:\s*0/);

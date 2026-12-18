@@ -136,7 +136,17 @@ export function SkillGroupsSection({
 }) {
   const items = (groups ?? [])
     .filter((group) => group.items.length > 0)
-    .map((group) => `${group.category}: ${group.items.join(', ')}`);
+    .map((group) => ({
+      key: group.category,
+      node: (
+        <>
+          <Typography component="span" sx={{ fontWeight: 700 }}>
+            {group.category}:
+          </Typography>{' '}
+          {group.items.join(', ')}
+        </>
+      ),
+    }));
   if (items.length === 0) return null;
   return (
     <ResumePdfSection title={title}>
@@ -201,11 +211,17 @@ export function LanguagesSection({
   return (
     <ResumePdfSection title={title}>
       <BulletList
-        items={entries.map((entry) =>
-          entry.proficiency
-            ? `${entry.name} - ${entry.proficiency}`
-            : entry.name,
-        )}
+        items={entries.map((entry) => ({
+          key: entry.name,
+          node: (
+            <>
+              <Typography component="span" sx={{ fontWeight: 700 }}>
+                {entry.name}
+              </Typography>
+              {entry.proficiency ? ` - ${entry.proficiency}` : null}
+            </>
+          ),
+        }))}
       />
     </ResumePdfSection>
   );

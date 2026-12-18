@@ -1,4 +1,5 @@
 import type {
+  ResumePdfMarginLabels,
   ResumePdfViewerLabels,
   ResumePdfZoomLabels,
   ResumeProjectLayoutLabels,
@@ -12,6 +13,7 @@ import type { Translation } from '../../types/i18n';
 interface ResumePreviewLabels {
   copy: ResumePreviewCopy;
   labels: ResumePdfViewerLabels;
+  marginLabels: ResumePdfMarginLabels;
   projectLayoutLabels: ResumeProjectLayoutLabels;
   zoomLabels: ResumePdfZoomLabels;
 }
@@ -41,6 +43,7 @@ function buildResumePreviewLabels(
     },
     projectLayoutLabels: messages.resumes.preview.projectLayout,
     zoomLabels: messages.resumes.preview.zoom,
+    marginLabels: messages.resumes.preview.margins,
   };
 }
 

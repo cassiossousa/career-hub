@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-17T14:40:12.487Z",
+  "generatedAt": "2026-12-17T20:09:28.208Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -127,10 +127,6 @@
           {
             "text": "Built backend APIs with Node.js and NestJS backed by PostgreSQL.",
             "skills": ["Node.js", "NestJS", "PostgreSQL"]
-          },
-          {
-            "text": "Deployed and operated services on Heroku with CI/CD pipelines.",
-            "skills": ["Heroku", "CI/CD"]
           }
         ]
       },
@@ -245,6 +241,10 @@
           {
             "text": "Increased frontend reliability with automated tests in Jest and Mocha.",
             "skills": ["Jest", "Mocha"]
+          },
+          {
+            "text": "Deployed and operated microservices on Heroku with CI/CD pipelines.",
+            "skills": ["Heroku", "CI/CD"]
           }
         ]
       },
@@ -357,6 +357,20 @@
   },
   "projects": [
     {
+      "slug": "business-cards",
+      "title": "business-cards",
+      "description": "Design and print business cards. The current milestone is a working full-stack",
+      "repoUrl": "https://github.com/cassiossousa/business-cards",
+      "demoUrl": null,
+      "stars": null,
+      "technologies": ["JavaScript"],
+      "summary": [],
+      "highlights": [],
+      "topics": ["featured", "resume"],
+      "category": null,
+      "featured": true
+    },
+    {
       "slug": "career-hub",
       "title": "career-hub",
       "description": "npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and shared ESLint rules via the published `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content and GitHub-sourced projects are served by the separate career-hub-api backend, with committed per-locale snapshots as the offline fallback.",
@@ -390,24 +404,29 @@
       "featured": true
     },
     {
-      "slug": "django-crud-etl",
-      "title": "django-crud-etl",
-      "description": "Proof-of-concept Django application implementing CRUD operations and ETL workflows.",
-      "repoUrl": "https://github.com/cassiossousa/django-crud-etl",
+      "slug": "career-hub-api",
+      "title": "career-hub-api",
+      "description": "Private job-tracker API. FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL, deployed as a single container (Render) or via Docker Compose locally.",
+      "repoUrl": "https://github.com/cassiossousa/career-hub-api",
       "demoUrl": null,
       "stars": null,
-      "technologies": ["Python", "Django"],
-      "summary": [
-        "Django proof-of-concept implementing CRUD and ETL workflows",
-        "Demonstrates backend architecture for data ingestion and processing",
-        "Includes automated test coverage reporting"
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "SQLAlchemy",
+        "PostgreSQL",
+        "Alembic",
+        "Docker",
+        "pytest"
       ],
+      "summary": [],
       "highlights": [
-        "CRUD API endpoints",
-        "ETL pipeline structure",
-        "Test coverage reporting"
+        "Layered architecture enforced by import-linter contracts and AST gates",
+        "Alembic migrations with advisory-lock runner and readiness drift checks",
+        "90% branch-coverage gate across unit, contract, and integration suites",
+        "Public GitHub-projects feed powering the portfolio site"
       ],
-      "topics": ["featured"],
+      "topics": ["featured", "resume"],
       "category": "backend",
       "featured": true
     },
@@ -418,7 +437,7 @@
       "repoUrl": "https://github.com/cassiossousa/eslint",
       "demoUrl": null,
       "stars": 1,
-      "technologies": ["ESLint", "TypeScript", "Jest"],
+      "technologies": ["ESLint", "npm", "TypeScript", "Jest"],
       "summary": [
         "Opinionated ESLint rules for flat config, distilled from gates used to guide agentic coding.",
         "Ships a self-contained recommended config covering complexity, dispatch, suppression, naming, and env-var hygiene.",
@@ -427,38 +446,11 @@
       "highlights": [
         "Self-contained `configs.recommended` flat-config array",
         "Parser-agnostic filename rules via a stub parser",
-        "Env-var rules share AST read detection with dynamic-key warnings"
+        "Env-var rules share AST read detection with dynamic-key warnings",
+        "11 published npm rules covering complexity limits, identifier naming, env-var hygiene, and spec-quality guardrails"
       ],
-      "topics": ["featured", "open-source", "resume"],
+      "topics": ["featured", "npm-package", "open-source", "resume"],
       "category": "tooling",
-      "featured": true
-    },
-    {
-      "slug": "react-booking-system",
-      "title": "react-booking-system",
-      "description": "A modern booking management system built with React, TypeScript, and Redux Toolkit.",
-      "repoUrl": "https://github.com/cassiossousa/react-booking-system",
-      "demoUrl": "https://cassiossousa.github.io/react-booking-system/",
-      "stars": null,
-      "technologies": [
-        "React",
-        "TypeScript",
-        "Redux Toolkit",
-        "Cypress",
-        "Jest"
-      ],
-      "summary": [
-        "Booking management system built with React and Redux Toolkit",
-        "Implements full CRUD workflows for managing bookings",
-        "Includes Cypress end-to-end testing and unit test coverage"
-      ],
-      "highlights": [
-        "Redux state architecture",
-        "End-to-end testing",
-        "Responsive UI"
-      ],
-      "topics": ["featured"],
-      "category": "frontend",
       "featured": true
     },
     {
@@ -476,12 +468,12 @@
         "Jest"
       ],
       "summary": [
-        "Advanced Sudoku web application with dual solving algorithms",
+        "Advanced Sudoku web application with two solving algorithms",
         "Implements single-guess and backtracking solvers with step tracking",
         "Type-safe architecture with comprehensive test coverage"
       ],
       "highlights": [
-        "Dual solving algorithms (single-guess & backtracking)",
+        "Two solving algorithms (single-guess & backtracking)",
         "Complete TypeScript implementation with interfaces",
         "Comprehensive Jest test suite",
         "Solver step tracking and visualization",

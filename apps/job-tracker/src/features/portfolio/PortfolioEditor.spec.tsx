@@ -79,9 +79,10 @@ describe('PortfolioEditor', () => {
     expect(
       await screen.findByRole('heading', { name: 'Ada Lovelace' }),
     ).toBeInTheDocument();
-    expect(
-      await screen.findByText('Frontend: React, TypeScript'),
-    ).toBeInTheDocument();
+    const skillItem = await screen.findByText('Frontend:');
+    expect(skillItem.closest('li')).toHaveTextContent(
+      'Frontend: React, TypeScript',
+    );
     expect(screen.queryAllByText(/Backend:/)).toHaveLength(0);
   });
 

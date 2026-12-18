@@ -15,7 +15,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const AREAS = Object.freeze([
+const AREAS = Object.freeze([
   'apps/job-tracker',
   'apps/almost-apply',
   'apps/professional-portfolio',
@@ -93,7 +93,7 @@ function isValidRelPath(p) {
   );
 }
 
-export function loadRegistry(root) {
+function loadRegistry(root) {
   const file = path.join(root, '.agents', 'exemplars', 'index.json');
   const errors = [];
   let doc;
@@ -121,7 +121,7 @@ export function loadRegistry(root) {
 }
 
 // 'verified' | 'broken' | 'repo-missing' | 'link'
-export function exemplarStatus(ex, root) {
+function exemplarStatus(ex, root) {
   if ((ex.kind ?? 'file') === 'link') return 'link';
   const base = ex.repo === SELF_REPO ? root : path.resolve(root, '..', ex.repo);
   if (!existsSync(base)) return 'repo-missing';
@@ -140,7 +140,7 @@ function walkMarkdown(dir, out = []) {
 }
 
 // All surface text an exemplar id may be cited from, concatenated.
-export function citationText(root) {
+function citationText(root) {
   const files = CITATION_FILES.map((f) => path.join(root, f));
   for (const dir of CITATION_DIRS) {
     files.push(...walkMarkdown(path.join(root, dir)));

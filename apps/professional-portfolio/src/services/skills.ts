@@ -20,6 +20,7 @@ export const skills: Record<SkillCategory, string[]> = {
     'Tailwind',
     'QRCode',
     'WXT',
+    'Vue 3',
   ],
 
   backend: [
@@ -34,6 +35,9 @@ export const skills: Record<SkillCategory, string[]> = {
     'NestJS',
     'FastAPI',
     'npm',
+    'C#',
+    '.NET',
+    'Fastify',
   ],
 
   databaseSystems: [
@@ -45,6 +49,7 @@ export const skills: Record<SkillCategory, string[]> = {
     'Elasticsearch',
     'SQLAlchemy',
     'Alembic',
+    'SQLite',
   ],
 
   distributed: ['Kafka', 'RabbitMQ', 'GraphQL'],

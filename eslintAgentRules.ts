@@ -245,6 +245,8 @@ export const agentRules = [
       // Documented render-time-reference seams - see the file comments.
       'apps/job-tracker/src/services/applicationStaleness.ts',
       'apps/job-tracker/src/services/jobMeta.ts',
+      // Token resolver is the render edge: "now" is its input by design.
+      'packages/ui/pdf/contentTokens.ts',
     ],
     rules: {
       'no-restricted-syntax': [

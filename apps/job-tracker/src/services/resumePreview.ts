@@ -1,5 +1,8 @@
 import type { ResumePdfDocument } from '@career-hub/ui/components';
-import { resumePdfDocumentSchema } from '@career-hub/ui/pdf';
+import {
+  resolveContentTokens,
+  resumePdfDocumentSchema,
+} from '@career-hub/ui/pdf';
 import { skillGroupDisplayName } from './skillGroups';
 import type {
   ExperienceEntry,
@@ -187,21 +190,24 @@ export function toResumePdfDocument(
   copy: ResumePreviewCopy,
 ): ResumePdfDocument {
   const formatMonthYear = createMonthYearFormat(locale);
+  // Preview/PDF is an output edge: `{{dev_years}}` resolves here while the
+  // editable document keeps the raw token.
+  const resolved = resolveContentTokens(doc);
   return resumePdfDocumentSchema.parse({
-    basics: toBasics(doc.basics, copy),
-    summary: doc.summary.trim() === '' ? undefined : doc.summary,
-    experience: orEmpty(doc.experience)
+    basics: toBasics(resolved.basics, copy),
+    summary: resolved.summary.trim() === '' ? undefined : resolved.summary,
+    experience: orEmpty(resolved.experience)
       .filter((entry) => !isEmptyExperience(entry))
       .map((entry) => toExperience(entry, formatMonthYear, copy)),
-    projects: orEmpty(doc.projects).map(toProject),
-    skillGroups: orEmpty(doc.skillGroups).map((group) =>
+    projects: orEmpty(resolved.projects).map(toProject),
+    skillGroups: orEmpty(resolved.skillGroups).map((group) =>
       toSkillGroup(group, copy, locale),
     ),
-    education: orEmpty(doc.education).map((entry) =>
+    education: orEmpty(resolved.education).map((entry) =>
       toEducation(entry, formatMonthYear),
     ),
-    certifications: orEmpty(doc.certifications).map(toCertification),
-    languages: orEmpty(doc.languages).map(toLanguage),
+    certifications: orEmpty(resolved.certifications).map(toCertification),
+    languages: orEmpty(resolved.languages).map(toLanguage),
   });
 }
 

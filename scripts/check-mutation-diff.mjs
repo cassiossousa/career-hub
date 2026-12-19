@@ -11,6 +11,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
+import { emitsMutableCode } from './mutation-surface.mjs';
 import {
   coreFileMatcher,
   emitsRuntimeCode,
@@ -87,6 +88,9 @@ const changedFiles = execFileSync(
   .map((file) => file.slice(`${workspaceDir}/`.length))
   .filter(inCoreScope)
   .filter((file) => emitsRuntimeCode(workspaceRoot, file))
+  // Re-export barrels emit runtime code but instrument 0 mutants - Stryker
+  // then fails its dry run with "No tests were executed".
+  .filter((file) => emitsMutableCode(workspaceRoot, file))
   .filter(hasCodeChange);
 
 const targets = shard

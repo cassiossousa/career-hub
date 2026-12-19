@@ -29,19 +29,21 @@ function clientCoordinate(
   return orientation === 'vertical' ? event.clientY : event.clientX;
 }
 
+interface MarkerDragOptions {
+  side: PageMarginSide;
+  valueMm: number;
+  scale: number;
+  orientation: MarginMarkerOrientation;
+  onMarginChange: (side: PageMarginSide, valueMm: number) => void;
+}
+
 function useMarkerDrag({
   side,
   valueMm,
   scale,
   orientation,
   onMarginChange,
-}: {
-  side: PageMarginSide;
-  valueMm: number;
-  scale: number;
-  orientation: MarginMarkerOrientation;
-  onMarginChange: (side: PageMarginSide, valueMm: number) => void;
-}) {
+}: MarkerDragOptions) {
   const dragRef = useRef<DragState | null>(null);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {

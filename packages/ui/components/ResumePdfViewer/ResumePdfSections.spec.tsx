@@ -228,6 +228,13 @@ describe('SkillGroupsSection', () => {
 
     const items = screen.getByText(/English, French/);
     expect(getComputedStyle(items).fontWeight).not.toBe('700');
+
+    // The label is inline inside the body2 bullet: it must not inflate the
+    // line box with body1 metrics (larger font + taller line-height).
+    const labelStyle = getComputedStyle(label);
+    const itemsStyle = getComputedStyle(items);
+    expect(labelStyle.fontSize).toBe(itemsStyle.fontSize);
+    expect(labelStyle.lineHeight).toBe(itemsStyle.lineHeight);
   });
 });
 
@@ -316,5 +323,10 @@ describe('LanguagesSection', () => {
 
     const proficiency = screen.getByText(/Fluent/);
     expect(getComputedStyle(proficiency).fontWeight).not.toBe('700');
+
+    const nameStyle = getComputedStyle(name);
+    const proficiencyStyle = getComputedStyle(proficiency);
+    expect(nameStyle.fontSize).toBe(proficiencyStyle.fontSize);
+    expect(nameStyle.lineHeight).toBe(proficiencyStyle.lineHeight);
   });
 });

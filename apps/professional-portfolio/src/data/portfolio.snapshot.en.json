@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-18T21:33:31.798Z",
+  "generatedAt": "2026-12-18T22:44:45.747Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -280,9 +280,9 @@
         "Layered architecture: UI/HTTP, service (validation), repository (SQL)"
       ],
       "highlights": [
-        "Layered service/repository separation with Fastify `inject` HTTP tests",
-        "70% per-file coverage thresholds enforced by Vitest in CI",
-        "Conventional Commits + commitlint, ESLint, Prettier, and Husky git hooks"
+        "Layered service/repository architecture with Fastify inject HTTP tests",
+        "70% per-file coverage thresholds in CI via Vitest",
+        "Conventional Commits enforced via commitlint and Husky"
       ],
       "topics": ["featured", "resume"],
       "category": "fullstack",
@@ -321,10 +321,10 @@
       ],
       "highlights": [
         "Custom ESLint rules published as @cassioss/eslint-plugin",
-        "npm-workspaces monorepo with shared packages",
-        "Automated resume generation",
-        "Accessible, responsive UI",
-        "GitHub-driven project metadata"
+        "npm-workspaces monorepo with shared ui and i18n packages",
+        "Automated resume generation and browser PDF export",
+        "WCAG 2.1 AA accessibility enforced in e2e tests",
+        "Projects synced live from GitHub READMEs"
       ],
       "topics": ["career-hub", "featured", "monorepo", "resume"],
       "category": "fullstack",
@@ -362,10 +362,10 @@
         "Deterministic match scoring and salary benchmarks; public portfolio endpoints"
       ],
       "highlights": [
-        "Layered architecture enforced by import-linter contracts and AST gates",
-        "Alembic migrations with advisory-lock runner and readiness drift checks",
-        "90% branch-coverage gate across unit, contract, and integration suites",
-        "Public GitHub-projects feed powering the portfolio site"
+        "Layered architecture via import-linter contracts and AST gates",
+        "Alembic migrations with advisory locks and readiness drift checks",
+        "90% branch coverage across unit, contract, and integration suites",
+        "Public GitHub projects API powering the portfolio site"
       ],
       "topics": ["featured", "resume"],
       "category": "backend",
@@ -394,10 +394,9 @@
         "Each rule is documented with examples and covered by Jest RuleTester specs."
       ],
       "highlights": [
-        "Self-contained `configs.recommended` flat-config array",
-        "Parser-agnostic filename rules via a stub parser",
-        "Env-var rules share AST read detection with dynamic-key warnings",
-        "11 published npm rules covering complexity limits, identifier naming, env-var hygiene, and spec-quality guardrails"
+        "Drop-in recommended flat config for ESLint 9",
+        "11 published npm rules for complexity, naming, and env hygiene",
+        "RuleTester specs and docs shipped per rule"
       ],
       "topics": ["featured", "npm-package", "open-source", "resume"],
       "category": "tooling",
@@ -418,11 +417,10 @@
         "Type-safe architecture with comprehensive test coverage"
       ],
       "highlights": [
-        "Two solving algorithms (single-guess & backtracking)",
-        "Complete TypeScript implementation with interfaces",
-        "Comprehensive Jest test suite",
+        "Constraint-propagation solver with human techniques and backtracking",
         "Solver step tracking and visualization",
-        "Algorithm performance optimization"
+        "Jest suite covering solver, generator, state, and UI",
+        "Seed-based generator with transformation variations"
       ],
       "topics": ["featured", "resume"],
       "category": "frontend",

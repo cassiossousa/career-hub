@@ -8,6 +8,7 @@ Shared component library consumed by both apps. Every rule in the root `AGENTS.m
   - `@career-hub/ui/theme` → `theme/index.ts`
   - `@career-hub/ui/components` → `components/index.ts`
   - `@career-hub/ui/pdf` → `pdf/index.ts`
+  - `@career-hub/ui/content-tokens` → `pdf/contentTokens.ts` (token resolvers only - importing `./pdf` also pulls the zod document schema into the consumer bundle)
   - `@career-hub/ui/testkit` → `testkit/index.ts` (test helpers - consumed by app `architecture.spec.ts` files and ui specs only, never by production app code)
 - Do not add a bundler, `dist/` publish pipeline, or changesets - source consumption is the contract. (`dist/`/`coverage/` exist locally as tsc/jest artifacts and are gitignored.)
 - `index.ts` barrel files are EXEMPT from `eslint-plugin-no-barrel-files` (scoped override in `eslint.config.ts`) - the exports map points at them.

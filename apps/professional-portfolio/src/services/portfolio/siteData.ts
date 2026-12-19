@@ -1,3 +1,4 @@
+import { resolveContentTokens } from '@career-hub/ui/content-tokens';
 import { useSyncExternalStore } from 'react';
 
 import { apiBaseUrl } from '../../app/env';
@@ -298,13 +299,15 @@ function normalizeSiteDocument(value: unknown): SiteDocument | null {
   const basics = normalizeBasics(value.basics);
   if (basics === null) return null;
 
-  return {
+  // The site is an output edge: `{{dev_years}}` resolves here for both the
+  // API payload and the committed snapshot, so stored content stays raw.
+  return resolveContentTokens({
     basics,
     summary: stringOrEmpty(value.summary),
     experience: normalizeList(value.experience, normalizeExperienceEntry),
     skillGroups: normalizeList(value.skillGroups, normalizeSkillGroup),
     languages: normalizeList(value.languages, normalizeLanguage),
-  };
+  });
 }
 
 function normalizeSitePayload(value: unknown): PortfolioSitePayload | null {

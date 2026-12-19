@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-18T03:59:57.664Z",
+  "generatedAt": "2026-12-18T21:33:31.798Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -32,13 +32,10 @@
         "present": false,
         "bullets": [
           {
-            "text": "Delivered full-stack features across Svelte, Scala, and Play Framework, from UI to production incident resolution."
+            "text": "Shipped full-stack features in Svelte, Scala, and Play Framework through incident resolution."
           },
           {
             "text": "Shipped interactive analytics and charting features for core product releases."
-          },
-          {
-            "text": "Implemented feature-flagged functionality for a major product release."
           },
           {
             "text": "Partnered with distributed engineering teams across the US, Vietnam, and Brazil."
@@ -54,19 +51,16 @@
         "present": false,
         "bullets": [
           {
-            "text": "Served as frontend technical lead for a 12-engineer squad, setting Angular architecture and coding standards."
+            "text": "Frontend tech lead for a 12-engineer squad, setting Angular architecture and code standards."
           },
           {
-            "text": "Built and deployed event-driven Java/Spring/Spring Boot microservices on AWS with Docker and Kubernetes, backed by PostgreSQL and Kafka."
+            "text": "Built and deployed Java/Spring Boot microservices backed by PostgreSQL."
           },
           {
-            "text": "Designed and shipped TypeScript web features used across Santander's global operations."
+            "text": "Designed and shipped Angular and TypeScript features with Karma and Jasmine test coverage."
           },
           {
-            "text": "Led migration of a large-scale incident-analysis platform to the bank's global observability stack (Grafana, Sentry), improving incident investigation workflows."
-          },
-          {
-            "text": "Drove automated testing, CI pipelines, and code-quality practices across multiple teams."
+            "text": "Contributed to CI pipelines and code-quality practices across multiple teams."
           }
         ]
       },
@@ -79,22 +73,16 @@
         "present": false,
         "bullets": [
           {
-            "text": "Owned the Employability SaaS web module - scalable React frontends serving thousands of users."
+            "text": "Owned the Employability web module's React frontends, serving students and clients."
           },
           {
-            "text": "Designed frontend architecture with modular state management and testable components."
+            "text": "Spearheaded frontend architecture on the Rails monolith with testable, modular components."
           },
           {
-            "text": "Partnered with Product and Design to convert business requirements into maintainable systems."
+            "text": "Built backend APIs on the Rails monolith backed by PostgreSQL."
           },
           {
-            "text": "Led refactors focused on performance, maintainability, and observability."
-          },
-          {
-            "text": "Mentored engineers on frontend architecture, SOLID principles, and testing strategies."
-          },
-          {
-            "text": "Built backend APIs on a Ruby on Rails monolith backed by PostgreSQL."
+            "text": "Developed Airflow ETLs with the data engineering team, including CI/CD and Docker setup."
           }
         ]
       },
@@ -113,19 +101,13 @@
             "text": "Built reusable, accessible UI components in React, TypeScript, and Styled Components."
           },
           {
-            "text": "Developed advanced frontend interactions such as image zoom, drag, and rotation."
+            "text": "Developed frontend interactions such as image zoom, drag, and rotation."
           },
           {
             "text": "Lifted user-registration conversion by 30% through onboarding improvements."
           },
           {
-            "text": "Built the design system's data layer on DynamoDB, persisting user preferences."
-          },
-          {
-            "text": "Built a series of backend microservices in Node.js backed by DynamoDB instances."
-          },
-          {
-            "text": "Raised design-system reliability with automated testing and CI/CD pipelines."
+            "text": "Built the design system's data layer and backend microservices in Node.js backed by DynamoDB."
           }
         ]
       },
@@ -138,28 +120,22 @@
         "present": false,
         "bullets": [
           {
-            "text": "Developed backend microservices for Loggi One in Kotlin and Django REST Framework."
-          },
-          {
             "text": "Built high-traffic logistics platforms serving over 2 million users."
           },
           {
-            "text": "Developed complex React applications for real-time logistics workflows."
+            "text": "Served as technical lead twice, mentoring engineers and owning delivery quality."
           },
           {
-            "text": "Implemented event-driven features with backend and data teams using Kafka, PostgreSQL, and RabbitMQ."
+            "text": "Developed microservices for Loggi One in Kotlin, Django REST Framework, and PostgreSQL."
           },
           {
-            "text": "Led the frontend testing strategy with Cypress and integration tests."
+            "text": "Deployed services on AWS with Docker Compose and set up Sentry error tracking."
           },
           {
-            "text": "Strengthened platform observability and backend test coverage with Datadog and Pytest."
+            "text": "Developed React applications in a monorepo with Material UI, Jest, and Testing Library."
           },
           {
-            "text": "Deployed and scaled services on AWS with Docker and Kubernetes."
-          },
-          {
-            "text": "Served twice as technical lead, mentoring engineers and improving delivery quality."
+            "text": "Trained 50+ engineers on Cypress end-to-end testing."
           }
         ]
       },
@@ -172,28 +148,16 @@
         "present": false,
         "bullets": [
           {
-            "text": "Built and maintained web and mobile learning platforms used by over 7,000 students."
+            "text": "Built and maintained web and mobile learning platforms used by 7,000+ students."
           },
           {
-            "text": "Developed React and React Native applications integrated with Python APIs."
+            "text": "Developed React and React Native applications integrated with Python backends (Flask, Pyramid)."
           },
           {
-            "text": "Improved scalability and observability across frontend and backend services."
+            "text": "Implemented content storage and querying on MongoDB and PostgreSQL, with Redis caching."
           },
           {
-            "text": "Collaborated with Product and Design teams in an agile environment."
-          },
-          {
-            "text": "Implemented content storage and querying on MongoDB for the education platforms."
-          },
-          {
-            "text": "Improved content discovery and performance with Redis caching and Elasticsearch."
-          },
-          {
-            "text": "Increased frontend reliability with automated tests in Jest and Mocha."
-          },
-          {
-            "text": "Deployed and operated microservices on Heroku with CI/CD pipelines."
+            "text": "Deployed and operated backend services on Heroku with CI/CD pipelines."
           }
         ]
       },
@@ -225,6 +189,7 @@
           "ExtJS",
           "JavaScript",
           "Mantine",
+          "Material UI",
           "Next.js",
           "QRCode",
           "React",
@@ -244,31 +209,27 @@
           "C#",
           "Django",
           "Django REST Framework",
+          "Flask",
           "Java",
           "Kotlin",
           "Node.js",
           "Play Framework",
           "Python",
-          "Ruby on Rails",
           "Scala",
           "Spring Boot"
         ]
       },
       {
-        "category": "distributed",
-        "items": ["Kafka", "RabbitMQ"]
-      },
-      {
         "category": "cloud",
-        "items": ["AWS", "CI/CD", "Docker", "Heroku", "Kubernetes"]
+        "items": ["AWS", "CI/CD", "Docker", "Heroku"]
       },
       {
         "category": "testing",
-        "items": ["Cypress", "Jest", "Mocha", "Pytest", "Vitest"]
+        "items": ["Cypress", "Jest", "Vitest"]
       },
       {
         "category": "database-systems",
-        "items": ["DynamoDB", "Elasticsearch", "MongoDB", "PostgreSQL", "Redis"]
+        "items": ["DynamoDB", "MongoDB", "PostgreSQL", "Redis"]
       },
       {
         "category": "tooling",
@@ -276,7 +237,7 @@
       },
       {
         "category": "observability",
-        "items": ["Datadog", "Grafana", "Sentry"]
+        "items": ["Sentry"]
       }
     ],
     "languages": [

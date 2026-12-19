@@ -322,6 +322,18 @@ describe('MarginRuler marker drag', () => {
     expect(lastCall?.[1]).toBeCloseTo(40.5, 1);
   });
 
+  it('drags the right marker in the pointer direction', () => {
+    const onMarginChange = renderRuler();
+
+    dragAcross(marker('right'), 300, 200);
+
+    // Moving left grows the right margin measured from the right edge:
+    // 20 + 26.458 = 46.458.
+    const lastCall = lastMarginCall(onMarginChange);
+    expect(lastCall?.[0]).toBe('right');
+    expect(lastCall?.[1]).toBeCloseTo(46.5, 1);
+  });
+
   it('scales drag deltas by the zoom factor', () => {
     const onMarginChange = renderRuler(
       { leftMm: 14, rightMm: 20, topMm: 10, bottomMm: 30 },
@@ -619,6 +631,18 @@ describe('VerticalMarginRuler', () => {
     const lastCall = lastMarginCall(onMarginChange);
     expect(lastCall?.[0]).toBe('top');
     expect(lastCall?.[1]).toBeCloseTo(36.5, 1);
+  });
+
+  it('drags the bottom marker in the pointer direction', () => {
+    const onMarginChange = renderVerticalRuler();
+
+    dragVerticalAcross(verticalMarker(BOTTOM_MARGIN_LABEL), 400, 300);
+
+    // Moving up grows the bottom margin measured from the bottom edge:
+    // 30 + 26.458 = 56.458.
+    const lastCall = lastMarginCall(onMarginChange);
+    expect(lastCall?.[0]).toBe('bottom');
+    expect(lastCall?.[1]).toBeCloseTo(56.5, 1);
   });
 
   it('adjusts vertical margins with up/down arrow keys', () => {

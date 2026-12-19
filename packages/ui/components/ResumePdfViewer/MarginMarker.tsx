@@ -2,6 +2,7 @@ import { Box } from '@mui/material';
 import { type KeyboardEvent, type PointerEvent, useRef } from 'react';
 import {
   clampMarginMm,
+  MARGIN_SIDE_DIRECTION,
   nextMarginMm,
   type PageMarginSide,
   type PageMargins,
@@ -64,7 +65,11 @@ function useMarkerDrag({
     const deltaPx = clientCoordinate(event, orientation) - drag.startClient;
     if (Math.abs(deltaPx) > TAP_SLOP_PX) drag.moved = true;
     if (drag.moved) {
-      onMarginChange(side, drag.startMm + pxDeltaToMm(deltaPx, scale));
+      const deltaMm = pxDeltaToMm(deltaPx, scale);
+      onMarginChange(
+        side,
+        drag.startMm + MARGIN_SIDE_DIRECTION[side] * deltaMm,
+      );
     }
   };
 

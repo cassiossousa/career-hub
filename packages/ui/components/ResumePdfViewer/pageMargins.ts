@@ -135,7 +135,8 @@ const VERTICAL_ARROW_KEYS: ReadonlySet<string> = new Set([
   'ArrowUp',
 ]);
 const VERTICAL_SIDES: ReadonlySet<PageMarginSide> = new Set(['top', 'bottom']);
-const SIDE_DIRECTION: Record<PageMarginSide, 1 | -1> = {
+/** Sign of margin growth along the ruler's positive axis. */
+export const MARGIN_SIDE_DIRECTION: Record<PageMarginSide, 1 | -1> = {
   left: 1,
   right: -1,
   top: 1,
@@ -176,7 +177,7 @@ export function nextMarginMm({
   const delta = arrowDeltaFor(side, key);
   if (delta === null) return null;
   const step = shiftKey ? KEYBOARD_STEP_LARGE_MM : KEYBOARD_STEP_MM;
-  return valueMm + SIDE_DIRECTION[side] * delta * step;
+  return valueMm + MARGIN_SIDE_DIRECTION[side] * delta * step;
 }
 
 /**

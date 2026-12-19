@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-18T21:33:31.798Z",
+  "generatedAt": "2026-12-18T22:44:45.747Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -278,9 +278,9 @@
         "Arquitetura em camadas: UI/HTTP, service (validação), repository (SQL)"
       ],
       "highlights": [
-        "Separação em camadas service/repository com testes HTTP via `inject` do Fastify",
-        "Thresholds de cobertura de 70% por arquivo aplicados pelo Vitest na CI",
-        "Conventional Commits + commitlint, ESLint, Prettier e git hooks via Husky"
+        "Arquitetura service/repository em camadas com testes HTTP via inject do Fastify",
+        "Thresholds de cobertura de 70% por arquivo na CI com Vitest",
+        "Conventional Commits aplicados via commitlint e Husky"
       ],
       "topics": ["featured", "resume"],
       "category": "fullstack",
@@ -318,11 +318,11 @@
         "Geração automatizada de currículo e exportação de PDF pelo navegador a partir de metadados de projetos do GitHub"
       ],
       "highlights": [
-        "Regras personalizadas de ESLint publicadas como @cassioss/eslint-plugin",
-        "Monorepo npm-workspaces com pacotes compartilhados",
-        "Geração automatizada de currículo",
-        "Interface acessível e responsiva",
-        "Metadados de projetos via GitHub"
+        "Regras de ESLint personalizadas publicadas como @cassioss/eslint-plugin",
+        "Monorepo npm-workspaces com pacotes compartilhados de ui e i18n",
+        "Geração automatizada de currículo e PDF pelo navegador",
+        "Acessibilidade WCAG 2.1 AA verificada em testes e2e",
+        "Projetos sincronizados ao vivo dos READMEs do GitHub"
       ],
       "topics": ["career-hub", "featured", "monorepo", "resume"],
       "category": "fullstack",
@@ -360,10 +360,10 @@
         "Match scoring determinístico e benchmarks salariais; endpoints públicos do portfólio"
       ],
       "highlights": [
-        "Arquitetura em camadas com enforcement via import-linter e gates de AST",
-        "Migrations Alembic com runner de advisory lock e checagens de readiness",
-        "Gate de cobertura de branch de 90% com suítes unit, contract e integration",
-        "Feed público de projetos do GitHub que alimenta o site do portfólio"
+        "Arquitetura em camadas via import-linter e gates de AST",
+        "Migrations Alembic com advisory locks e checagens de drift",
+        "Gate de cobertura de branch de 90% nas suítes unit, contract e integration",
+        "API pública de projetos do GitHub alimentando o site do portfólio"
       ],
       "topics": ["featured", "resume"],
       "category": "backend",
@@ -392,10 +392,9 @@
         "Cada regra é documentada com exemplos e coberta por specs Jest com RuleTester."
       ],
       "highlights": [
-        "Array autocontido `configs.recommended` de flat config",
-        "Regras de nome de arquivo agnósticas de parser via stub parser",
-        "Regras de variáveis de ambiente compartilham detecção de leitura AST com warnings de chave dinâmica",
-        "11 regras publicadas no npm cobrindo limites de complexidade, nomenclatura de identificadores, higiene de env vars e guardrails de qualidade de specs"
+        "Config flat recomendada pronta para uso no ESLint 9",
+        "11 regras publicadas no npm para complexidade, nomenclatura e higiene de env vars",
+        "Specs RuleTester e documentação entregues por regra"
       ],
       "topics": ["featured", "npm-package", "open-source", "resume"],
       "category": "tooling",
@@ -416,11 +415,10 @@
         "Arquitetura type-safe com cobertura abrangente de testes"
       ],
       "highlights": [
-        "Dois algoritmos de resolução (single-guess e backtracking)",
-        "Implementação completa em TypeScript com interfaces",
-        "Suíte abrangente de testes Jest",
+        "Solver de propagação de restrições com técnicas humanas e backtracking",
         "Rastreamento e visualização de passos do solver",
-        "Otimização de performance dos algoritmos"
+        "Suíte Jest cobrindo solver, gerador, estado e UI",
+        "Gerador por seed com variações baseadas em transformações"
       ],
       "topics": ["featured", "resume"],
       "category": "frontend",

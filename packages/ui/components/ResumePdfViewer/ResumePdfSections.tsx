@@ -150,7 +150,7 @@ export function SkillGroupsSection({
       key: group.category,
       node: (
         <>
-          <Typography component="span" sx={{ fontWeight: 700 }}>
+          <Typography component="span" variant="body2" sx={{ fontWeight: 700 }}>
             {group.category}:
           </Typography>{' '}
           {group.items.join(', ')}
@@ -225,7 +225,11 @@ export function LanguagesSection({
           key: entry.name,
           node: (
             <>
-              <Typography component="span" sx={{ fontWeight: 700 }}>
+              <Typography
+                component="span"
+                variant="body2"
+                sx={{ fontWeight: 700 }}
+              >
                 {entry.name}
               </Typography>
               {entry.proficiency ? ` - ${entry.proficiency}` : null}

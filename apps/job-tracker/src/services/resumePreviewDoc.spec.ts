@@ -1,3 +1,4 @@
+import { DEV_YEARS_TOKEN, yearsOfExperience } from '@career-hub/ui/pdf';
 import {
   copy,
   FULL_NAME,
@@ -92,6 +93,27 @@ describe('toResumePdfDocument', () => {
     expect(filtered.experience?.map((entry) => entry.company)).toEqual([
       'Acme',
     ]);
+  });
+
+  it('resolves the dev-years token in preview text only', () => {
+    const doc = makeDoc({
+      summary: `Engineer with ${DEV_YEARS_TOKEN}+ years`,
+      experience: [
+        resumeExperience({
+          bullets: [{ text: `${DEV_YEARS_TOKEN} years of shipping` }],
+        }),
+      ],
+    });
+
+    const result = toResumePdfDocument(doc, 'en', copy);
+    const years = String(yearsOfExperience());
+
+    expect(result.summary).toBe(`Engineer with ${years}+ years`);
+    expect(result.experience?.[0]?.bullets).toEqual([
+      `${years} years of shipping`,
+    ]);
+    // The editable document keeps the raw token for round-trips.
+    expect(doc.summary).toContain(DEV_YEARS_TOKEN);
   });
 
   it('keeps an experience entry when any bullet has real text', () => {

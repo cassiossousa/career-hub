@@ -1,6 +1,6 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-18T03:59:57.664Z",
+  "generatedAt": "2026-12-18T21:33:31.798Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -32,16 +32,13 @@
         "present": false,
         "bullets": [
           {
-            "text": "Entreguei funcionalidades full-stack em Svelte, Scala e Play Framework, da UI à resolução de incidentes."
+            "text": "Entreguei features full-stack em Svelte, Scala e Play Framework até resolver incidentes em produção."
           },
           {
-            "text": "Implementei recursos interativos de gráficos e análise para os principais lançamentos do produto."
+            "text": "Entreguei features interativas de analytics e gráficos para releases do produto principal."
           },
           {
-            "text": "Implementei funcionalidades controladas por feature flags para um grande lançamento do produto."
-          },
-          {
-            "text": "Colaborei com times de engenharia distribuídos entre EUA, Vietnã e Brasil."
+            "text": "Colaborei com times de engenharia distribuídos nos EUA, Vietnã e Brasil."
           }
         ]
       },
@@ -54,19 +51,16 @@
         "present": false,
         "bullets": [
           {
-            "text": "Atuei como referência técnica de frontend em um squad de 12 pessoas, definindo arquitetura em Angular."
+            "text": "Tech lead de frontend para um squad de 12 engenheiros, definindo arquitetura e padrões Angular."
           },
           {
-            "text": "Desenvolvi e implantei microsserviços backend orientados a eventos em Java, Spring e Spring Boot na AWS com Docker e Kubernetes, com PostgreSQL e Kafka."
+            "text": "Construí e implantei microsserviços Java/Spring Boot com PostgreSQL."
           },
           {
-            "text": "Projetei e entreguei funcionalidades web em TypeScript utilizadas nas operações globais do Santander."
+            "text": "Projetei e entreguei features em Angular e TypeScript com cobertura de testes em Karma e Jasmine."
           },
           {
-            "text": "Liderei a migração de uma plataforma de análise de incidentes para a plataforma global de observabilidade do banco (Grafana, Sentry), melhorando os fluxos de investigação de incidentes."
-          },
-          {
-            "text": "Promovi testes automatizados, pipelines de CI e práticas de qualidade de código entre múltiplos times."
+            "text": "Contribuí para pipelines de CI e práticas de qualidade de código em vários times."
           }
         ]
       },
@@ -79,22 +73,16 @@
         "present": false,
         "bullets": [
           {
-            "text": "Fui responsável pelo módulo web de Empregabilidade do SaaS da empresa - frontends React escaláveis utilizados por milhares de usuários."
+            "text": "Fui dono dos frontends React do módulo Employability, atendendo estudantes e clientes."
           },
           {
-            "text": "Projetei a arquitetura frontend usando React, com estado modular e componentes testáveis."
+            "text": "Liderei a arquitetura de frontend no monólito Rails com componentes modulares e testáveis."
           },
           {
-            "text": "Traduzi requisitos de negócio em sistemas manuteníveis junto a Produto e Design."
+            "text": "Construí APIs de backend no monólito Rails com PostgreSQL."
           },
           {
-            "text": "Liderei refatorações focadas em performance, manutenibilidade e observabilidade."
-          },
-          {
-            "text": "Mentorei engenheiros em arquitetura frontend, princípios SOLID e práticas de testes."
-          },
-          {
-            "text": "Desenvolvi APIs de backend em um monolito Ruby on Rails com PostgreSQL."
+            "text": "Desenvolvi ETLs com Airflow junto ao time de engenharia de dados, com CI/CD e Docker."
           }
         ]
       },
@@ -110,22 +98,16 @@
             "text": "Redesenhei e mantive o design system da empresa em múltiplas aplicações."
           },
           {
-            "text": "Desenvolvi componentes de UI reutilizáveis e acessíveis em React, TypeScript e Styled Components."
+            "text": "Construí componentes de UI reutilizáveis e acessíveis em React, TypeScript e Styled Components."
           },
           {
-            "text": "Implementei interações avançadas de frontend, como zoom, rotação e arraste de imagens."
+            "text": "Desenvolvi interações de frontend como zoom de imagem, drag e rotação."
           },
           {
-            "text": "Aumentei em 30% a conversão de cadastro ao melhorar o onboarding."
+            "text": "Aumentei a conversão de cadastro de usuários em 30% através de melhorias no onboarding."
           },
           {
-            "text": "Construí a camada de dados do design system em DynamoDB, persistindo preferências do usuário."
-          },
-          {
-            "text": "Desenvolvi uma série de microsserviços de backend em Node.js com instâncias de DynamoDB."
-          },
-          {
-            "text": "Aumentei a confiabilidade do design system com testes automatizados e pipelines de CI/CD."
+            "text": "Construí a camada de dados do design system e microsserviços de backend em Node.js com DynamoDB."
           }
         ]
       },
@@ -138,28 +120,22 @@
         "present": false,
         "bullets": [
           {
-            "text": "Desenvolvi microsserviços backend para o Loggi One em Kotlin e Django REST Framework."
+            "text": "Construí plataformas logísticas de alto tráfego usadas por mais de 2 milhões de usuários."
           },
           {
-            "text": "Construí plataformas logísticas de alto tráfego com mais de 2 milhões de usuários."
+            "text": "Atuei como Tech Lead duas vezes, mentorando engenheiros e mantendo a qualidade de entrega."
           },
           {
-            "text": "Desenvolvi aplicações React complexas para fluxos logísticos em tempo real."
+            "text": "Desenvolvi microsserviços do Loggi One em Kotlin, Django REST Framework e PostgreSQL."
           },
           {
-            "text": "Implementei funcionalidades de backend orientadas a eventos usando Kafka, PostgreSQL e RabbitMQ."
+            "text": "Implantei serviços na AWS com Docker Compose e configurei rastreamento de erros com Sentry."
           },
           {
-            "text": "Liderei a estratégia de testes frontend com Cypress e testes de integração."
+            "text": "Desenvolvi aplicações React em monorepo com Material UI, Jest e Testing Library."
           },
           {
-            "text": "Fortalecei a observabilidade da plataforma e a cobertura de testes de backend com Datadog e Pytest."
-          },
-          {
-            "text": "Implantei e escalei serviços na AWS com Docker e Kubernetes."
-          },
-          {
-            "text": "Atuei duas vezes como líder técnico, mentorando engenheiros e melhorando a qualidade das entregas."
+            "text": "Treinei mais de 50 engenheiros em testes end-to-end com Cypress."
           }
         ]
       },
@@ -175,25 +151,13 @@
             "text": "Construí e mantive plataformas educacionais web e mobile usadas por mais de 7.000 alunos."
           },
           {
-            "text": "Desenvolvi aplicações React e React Native integradas a APIs em Python."
+            "text": "Desenvolvi aplicações React e React Native integradas a backends em Python (Flask, Pyramid)."
           },
           {
-            "text": "Melhorei escalabilidade e observabilidade em serviços frontend e backend."
+            "text": "Implementei armazenamento e consulta de conteúdo em MongoDB e PostgreSQL, com cache em Redis."
           },
           {
-            "text": "Colaborei com Produto e Design em ambiente ágil."
-          },
-          {
-            "text": "Implementei armazenamento e consulta de conteúdo em MongoDB nas plataformas educacionais."
-          },
-          {
-            "text": "Melhorei a descoberta de conteúdo e a performance com cache em Redis e Elasticsearch."
-          },
-          {
-            "text": "Aumentei a confiabilidade do frontend com testes automatizados em Jest e Mocha."
-          },
-          {
-            "text": "Implantei e operei microsserviços na Heroku com pipelines de CI/CD."
+            "text": "Implantei e operei serviços de backend na Heroku com pipelines de CI/CD."
           }
         ]
       },
@@ -225,6 +189,7 @@
           "ExtJS",
           "JavaScript",
           "Mantine",
+          "Material UI",
           "Next.js",
           "QRCode",
           "React",
@@ -244,32 +209,25 @@
           "C#",
           "Django",
           "Django REST Framework",
-          "Java",
+          "Flask",
           "Kotlin",
           "Node.js",
           "Play Framework",
           "Python",
-          "Ruby on Rails",
-          "Scala",
-          "Spring",
-          "Spring Boot"
+          "Scala"
         ]
       },
       {
-        "category": "distributed",
-        "items": ["Kafka", "RabbitMQ"]
-      },
-      {
         "category": "cloud",
-        "items": ["AWS", "CI/CD", "Docker", "Heroku", "Kubernetes"]
+        "items": ["AWS", "CI/CD", "Docker", "Heroku"]
       },
       {
         "category": "testing",
-        "items": ["Cypress", "Jest", "Mocha", "Pytest", "Vitest"]
+        "items": ["Cypress", "Jest", "Vitest"]
       },
       {
         "category": "database-systems",
-        "items": ["DynamoDB", "Elasticsearch", "MongoDB", "PostgreSQL", "Redis"]
+        "items": ["DynamoDB", "MongoDB", "PostgreSQL", "Redis"]
       },
       {
         "category": "tooling",
@@ -277,7 +235,7 @@
       },
       {
         "category": "observability",
-        "items": ["Datadog", "Grafana", "Sentry"]
+        "items": ["Sentry"]
       }
     ],
     "languages": [

@@ -1,4 +1,4 @@
-import { resolveContentTokens } from '@career-hub/ui/pdf';
+import { resolveContentTokens } from '@career-hub/ui/content-tokens';
 import { useSyncExternalStore } from 'react';
 
 import { apiBaseUrl } from '../../app/env';

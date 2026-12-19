@@ -1,10 +1,10 @@
 import { resolveContentTokens, yearsOfExperience } from './contentTokens';
 
-const NOW_2026_12_18 = new Date(Date.UTC(2026, 11, 18));
+const NOW = new Date(Date.UTC(2026, 11, 18));
 
 describe('yearsOfExperience', () => {
   it('counts full years since the career start date', () => {
-    expect(yearsOfExperience(NOW_2026_12_18)).toBe(11);
+    expect(yearsOfExperience(NOW)).toBe(11);
   });
 
   it('does not count the anniversary until December 15', () => {
@@ -31,7 +31,7 @@ describe('resolveContentTokens', () => {
       nothing: null,
     };
 
-    const resolved = resolveContentTokens(doc, NOW_2026_12_18);
+    const resolved = resolveContentTokens(doc, NOW);
 
     expect(resolved.summary).toBe('Engineer with 11+ years at 11 companies');
     expect(resolved.basics.headline).toBe('11 years strong');
@@ -46,13 +46,13 @@ describe('resolveContentTokens', () => {
   it('leaves documents without the token untouched', () => {
     const doc = { summary: 'No tokens here', nested: { text: 'plain' } };
 
-    expect(resolveContentTokens(doc, NOW_2026_12_18)).toEqual(doc);
+    expect(resolveContentTokens(doc, NOW)).toEqual(doc);
   });
 
   it('passes non-plain objects through unchanged', () => {
     const when = new Date(Date.UTC(2020, 0, 1));
 
-    const resolved = resolveContentTokens({ when }, NOW_2026_12_18);
+    const resolved = resolveContentTokens({ when }, NOW);
 
     expect(resolved.when).toBe(when);
   });

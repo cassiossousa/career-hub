@@ -1,9 +1,9 @@
-import { assertDriverCoverage, SITE_DRIVER_IDS } from './siteRegistry';
+import { assertDriverCoverage, SITE_REGISTRY } from './siteRegistry';
 
 describe('assertDriverCoverage', () => {
   it('passes when every declared driver id has a dispatch entry', () => {
     const drivers = Object.fromEntries(
-      SITE_DRIVER_IDS.map((id) => [id, () => undefined]),
+      SITE_REGISTRY.map((entry) => [entry.driver, () => undefined]),
     );
     expect(() => {
       assertDriverCoverage(drivers);

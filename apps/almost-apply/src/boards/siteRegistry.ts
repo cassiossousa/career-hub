@@ -14,8 +14,18 @@ export interface SubmitBoundarySpec {
 
 type BoundaryVerify = 'advance-path' | 'submit-present';
 
-export type SiteDriverId =
-  'solides' | 'greenhouse' | 'lever' | 'workable' | 'ashby';
+// Tuple-derived (not a literal union) so prettier and biome agree on the
+// formatting - both explode long literal unions differently. The
+// scaffold-board generator splices new ids into this array.
+const SITE_DRIVER_IDS = [
+  'solides',
+  'greenhouse',
+  'lever',
+  'workable',
+  'ashby',
+] as const;
+
+export type SiteDriverId = (typeof SITE_DRIVER_IDS)[number];
 
 export interface SiteEntry {
   siteId: string;

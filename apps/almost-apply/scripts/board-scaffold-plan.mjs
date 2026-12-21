@@ -9,28 +9,22 @@ import {
 
 const ANCHORS = {
   registryEnd: '\n];',
-  driversEnd: '  greenhouse: runGreenhouseFill,\n};',
+  driversEnd: '  ashby: runAshbyFill,\n};',
 };
 
-const UNION_RE = /export type SiteDriverId = [^;]+;/;
+const IDS_RE = /const SITE_DRIVER_IDS = \[[\s\S]*?\]\s*as const\s*;/;
 
-function spliceUnionId(source, name) {
-  const match = UNION_RE.exec(source);
+function spliceDriverId(source, name) {
+  const match = IDS_RE.exec(source);
   if (!match) {
     throw new Error(
-      'scaffold-board: anchor not found for SiteDriverId union - the target file changed shape; ' +
+      'scaffold-board: anchor not found for SITE_DRIVER_IDS - the target file changed shape; ' +
         'wire the board manually or update board-scaffold-plan.mjs',
     );
   }
-  const ids = [...match[0].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  const next = `export type SiteDriverId = ${[...ids, name]
-    .map((id) => `'${id}'`)
-    .join(' | ')};`;
-  return (
-    source.slice(0, match.index) +
-    next +
-    source.slice(match.index + match[0].length)
-  );
+  const close = /\]\s*as const\s*;/.exec(match[0]);
+  const insertAt = match.index + match[0].length - close[0].length;
+  return `${source.slice(0, insertAt)}  '${name}',\n${source.slice(insertAt)}`;
 }
 
 function spliceOnce(source, anchor, replacement, what) {
@@ -136,7 +130,7 @@ export function planWrites(root, name) {
   if (registry.includes(`'${name}'`)) {
     throw new Error(`scaffold-board: siteId '${name}' is already registered`);
   }
-  registry = spliceUnionId(registry, name);
+  registry = spliceDriverId(registry, name);
   registry = spliceRegistryEntry(registry, name, pascal);
 
   let dispatcher = readFileSync(dispatcherPath, 'utf8');

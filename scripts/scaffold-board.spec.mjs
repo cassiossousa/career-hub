@@ -14,19 +14,26 @@ const BOARD_DRIVER = 'runAcmeBoardFill';
 
 // Minimal mirrors of the real splice targets: the generator fails loudly
 // when an anchor is missing, so fixtures must carry the exact strings.
-const SITE_REGISTRY_FIXTURE = `export type SiteDriverId = 'solides' | 'greenhouse';
+const SITE_REGISTRY_FIXTURE = `const SITE_DRIVER_IDS = [
+  'solides',
+  'greenhouse',
+] as const;
+
+export type SiteDriverId = (typeof SITE_DRIVER_IDS)[number];
 
 export const SITE_REGISTRY = [
   { siteId: 'solides' },
 ];
 `;
 
-const DISPATCHER_FIXTURE = `import { runGreenhouseFill } from './greenhouse/driver';
+const DISPATCHER_FIXTURE = `import { runAshbyFill } from './ashby/driver';
+import { runGreenhouseFill } from './greenhouse/driver';
 import { runSolidesFill } from './solides/driver';
 
 const DRIVERS = {
-  solides: runSolidesFill,
   greenhouse: runGreenhouseFill,
+  solides: runSolidesFill,
+  ashby: runAshbyFill,
 };
 `;
 
@@ -86,10 +93,7 @@ test('scaffolds driver, spec, entrypoint and wires boundary + dispatcher', () =>
       path.join(root, 'src/boards/siteRegistry.ts'),
       'utf8',
     );
-    assert.match(
-      registry,
-      /SiteDriverId = 'solides' \| 'greenhouse' \| 'acme-board'/,
-    );
+    assert.match(registry, /'acme-board',\n\] as const/);
     assert.ok(registry.includes(`siteId: '${BOARD_NAME}'`));
     assert.ok(registry.includes(`driver: '${BOARD_NAME}'`));
     // Inert until real inspection: no hosts, null spec.
@@ -147,8 +151,8 @@ test('fails when the siteId is already registered', () => {
   withFixture(
     fixtureApp({
       'src/boards/siteRegistry.ts': SITE_REGISTRY_FIXTURE.replace(
-        "'solides' | 'greenhouse'",
-        `'solides' | 'greenhouse' | '${BOARD_NAME}'`,
+        "  'greenhouse',",
+        `  'greenhouse',\n  '${BOARD_NAME}',`,
       ),
     }),
     (root) => {
@@ -178,7 +182,7 @@ test('fails when a splice anchor is ambiguous', () => {
     fixtureApp({
       'src/boards/runBoundedFill.ts': `${DISPATCHER_FIXTURE}
 const anotherDrivers = {
-  greenhouse: runGreenhouseFill,
+  ashby: runAshbyFill,
 };
 `,
     }),

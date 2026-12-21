@@ -15,7 +15,11 @@ import { FilterBar } from '../../components/FilterBar/FilterBar';
 import { JobCard } from '../../components/JobCard/JobCard';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
-import { RANK_JOB_LIMIT, useRankedJobScores } from '../../services/api/match';
+import {
+  RANK_JOB_LIMIT,
+  useRankJobs,
+  useRankedJobScores,
+} from '../../services/api/match';
 import { hasExplicitSalaryRange } from '../../services/jobMeta';
 import type { Job, JobFilter } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
@@ -27,9 +31,8 @@ function useJobRanking(filteredJobs: Job[] | undefined) {
     0,
     RANK_JOB_LIMIT,
   );
-  const { scoreByJobId } = useRankedJobScores(rankIds, {
-    enabled: rankIds.length > 0,
-  });
+  const rankQuery = useRankJobs(rankIds, {}, { enabled: rankIds.length > 0 });
+  const { scoreByJobId } = useRankedJobScores(rankQuery);
   const shownJobs = useMemo(() => {
     if (!rankByMatch || scoreByJobId.size === 0 || filteredJobs === undefined) {
       return filteredJobs;

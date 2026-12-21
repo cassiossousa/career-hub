@@ -22,7 +22,7 @@ export interface JobMatchParams {
   applicationId?: number | undefined;
 }
 
-export interface RankJobsParams {
+interface RankJobsParams {
   algorithm?: MatchAlgorithm | undefined;
   applicationId?: number | undefined;
   locale?: string | undefined;
@@ -70,11 +70,11 @@ export interface RankedJobScores {
  * maps. `rankOrder` preserves the backend ordering, which already includes
  * the bounded posting-recency bonus.
  */
-export function useRankedJobScores(
-  jobIds: number[],
-  options?: Omit<UseQueryOptions<MatchRankResponse>, 'queryKey' | 'queryFn'>,
-): RankedJobScores {
-  const rankQuery = useRankJobs(jobIds, {}, options);
+export function useRankedJobScores(rankQuery: {
+  data: MatchRankResponse | undefined;
+  isPending: boolean;
+  isError: boolean;
+}): RankedJobScores {
   const { data, isPending, isError } = rankQuery;
   return useMemo(() => {
     const results = data?.results ?? [];

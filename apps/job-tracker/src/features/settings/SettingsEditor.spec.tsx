@@ -91,5 +91,12 @@ describe('SettingsEditor', () => {
     await waitFor(() => {
       expect(useUIStore.getState().recommendationMinMatchScore).toBe(50);
     });
+
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: /any match/i }));
+
+    await waitFor(() => {
+      expect(useUIStore.getState().recommendationMinMatchScore).toBeNull();
+    });
   }, 30000);
 });

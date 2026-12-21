@@ -78,6 +78,17 @@ async function freshUIStore(seed: unknown): Promise<typeof useUIStore> {
 }
 
 describe('useUIStore hydration', () => {
+  it('hydrates every persisted UI field', async () => {
+    const store = await freshUIStore({
+      isManualJobFormOpen: true,
+      themeMode: 'dark',
+      recommendationMinMatchScore: 80,
+    });
+    expect(store.getState().isManualJobFormOpen).toBe(true);
+    expect(store.getState().themeMode).toBe('dark');
+    expect(store.getState().recommendationMinMatchScore).toBe(80);
+  });
+
   it('hydrates the recommendation minimum match score', async () => {
     const store = await freshUIStore({ recommendationMinMatchScore: 80 });
     expect(store.getState().recommendationMinMatchScore).toBe(80);

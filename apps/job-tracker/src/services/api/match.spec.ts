@@ -58,7 +58,23 @@ describe('match api', () => {
     for (const entry of results) {
       expect(entry.result.score).toBeGreaterThanOrEqual(0);
       expect(entry.result.score).toBeLessThanOrEqual(100);
+      expect(entry.result.algorithm).toBe('hybrid');
     }
+  });
+
+  it('keeps rank queries distinct for id lists that join to the same string', async () => {
+    const { result } = renderHook(
+      () => ({ pair: useRankJobs([1, 2]), single: useRankJobs([12]) }),
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(() => result.current.pair.isSuccess);
+    await waitForQuerySuccess(() => result.current.single.isSuccess);
+    expect(
+      result.current.pair.data?.results.map((r) => r.jobId).toSorted(),
+    ).toEqual([1, 2]);
+    expect(result.current.single.data?.results.map((r) => r.jobId)).toEqual([
+      12,
+    ]);
   });
 
   it('passes the application baseline through rank requests', async () => {

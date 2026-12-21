@@ -6,6 +6,7 @@ import { PortfolioQueryGate } from '../../components/PortfolioQueryGate/Portfoli
 import { useTranslation } from '../../i18n/Provider';
 import type { Portfolio } from '../../services/types/portfolio';
 import { FiltersForm } from './FiltersForm';
+import { RecommendationsPrefsCard } from './RecommendationsPrefsCard';
 
 type SettingsMessages = ReturnType<typeof useTranslation>['messages'];
 
@@ -70,6 +71,7 @@ export function SettingsEditor() {
               {messages.settings.description}
             </Typography>
           </Stack>
+          <RecommendationsPrefsCard />
           <SettingsBody portfolio={portfolio} messages={messages} />
         </Stack>
       )}

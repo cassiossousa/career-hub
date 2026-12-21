@@ -172,6 +172,13 @@ export const tools = {
     locations: 'Locations',
     locationsHint: 'Comma-separated substrings matched against job locations.',
     remoteOnly: 'Remote only',
+    recommendationsTitle: 'Recommended jobs',
+    recommendationsDescription:
+      'Dashboard recommendations are ranked by portfolio match. The minimum score is stored on this device.',
+    minMatchScore: 'Minimum match score',
+    minMatchAny: 'Any match',
+    minMatchFair: 'Fair match or better (50%+)',
+    minMatchStrong: 'Strong match (80%+)',
     noPortfolio:
       'Profile filters live on the portfolio. Create your portfolio document first.',
     openPortfolio: 'Open Portfolio',

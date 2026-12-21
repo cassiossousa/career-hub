@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { printCssFor } from '../../testkit/emotionCss';
 import {
   FULL_DOCUMENT,
@@ -40,7 +40,7 @@ describe('ResumePdfViewer - print CSS', () => {
     expect(paperPrintCss).toMatch(/max-width:\s*none/);
   });
 
-  it('reveals link destination URLs under @media print', () => {
+  it('keeps link labels as the only visible text so PDF links stay clean anchors', () => {
     render(
       <ResumePdfViewer
         document={FULL_DOCUMENT}
@@ -48,37 +48,12 @@ describe('ResumePdfViewer - print CSS', () => {
       />,
     );
 
-    const urlNode = document.querySelector('[data-print-url]');
-    expect(urlNode).not.toBeNull();
-    expect(urlNode).toHaveTextContent('(https://example.com)');
-
-    const generatedClass = [...(urlNode?.classList ?? [])].find((name) =>
-      name.startsWith('css-'),
-    );
-    expect(generatedClass).toBeDefined();
-
-    const cssText = [...document.querySelectorAll('style')]
-      .map((style) => {
-        if (!style.sheet) return '';
-        try {
-          return [...style.sheet.cssRules]
-            .map((rule) => rule.cssText)
-            .join('\n');
-        } catch {
-          return '';
-        }
-      })
-      .join('\n');
-    const printBlocks = cssText
-      .split('@media print')
-      .slice(1)
-      .map((block) => block.split('@media')[0] ?? '');
-    const urlPrintCss = printBlocks
-      .filter((block) => block.includes(`.${generatedClass}`))
-      .join('\n');
-
-    expect(urlPrintCss).not.toBe('');
-    expect(urlPrintCss).toMatch(/display:\s*inline/);
+    const links = screen.getAllByRole('link');
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(link.textContent).not.toContain('(http');
+    }
+    expect(document.querySelector('[data-print-url]')).toBeNull();
   });
 
   it('renders byte-identical markup every time for the same document', () => {

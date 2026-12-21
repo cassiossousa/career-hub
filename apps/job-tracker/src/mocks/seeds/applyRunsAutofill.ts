@@ -1,12 +1,12 @@
 import type { ApplyRun } from '../../services/types/applyRun';
 import {
-  applyField,
   daysAgo,
   PERSON_EMAIL,
   PERSON_NAME,
   PERSON_PHONE,
   RESUME_SECTION_PERSONAL,
   RESUME_SECTION_PERSONAL_PT,
+  textField,
 } from './seedShared';
 
 export const seedApplyRunsAutofill: ApplyRun[] = [
@@ -18,26 +18,9 @@ export const seedApplyRunsAutofill: ApplyRun[] = [
     provider: 'solides',
     attempt: 1,
     formFields: [
-      applyField({
-        key: 'full_name',
-        kind: 'text',
-        label: 'Nome completo',
-        section: RESUME_SECTION_PERSONAL_PT,
-        required: true,
-      }),
-      applyField({
-        key: 'email',
-        kind: 'text',
-        label: 'E-mail',
-        section: RESUME_SECTION_PERSONAL_PT,
-        required: true,
-      }),
-      applyField({
-        key: 'phone',
-        kind: 'text',
-        label: 'Telefone',
-        section: RESUME_SECTION_PERSONAL_PT,
-      }),
+      textField('full_name', 'Nome completo', RESUME_SECTION_PERSONAL_PT, true),
+      textField('email', 'E-mail', RESUME_SECTION_PERSONAL_PT, true),
+      textField('phone', 'Telefone', RESUME_SECTION_PERSONAL_PT),
     ],
     proposedAnswers: {
       full_name: { value: PERSON_NAME, source: 'resume', confidence: 0.9 },
@@ -58,15 +41,7 @@ export const seedApplyRunsAutofill: ApplyRun[] = [
     status: 'filled',
     provider: 'greenhouse',
     attempt: 1,
-    formFields: [
-      applyField({
-        key: 'email',
-        kind: 'text',
-        label: 'Email',
-        section: RESUME_SECTION_PERSONAL,
-        required: true,
-      }),
-    ],
+    formFields: [textField('email', 'Email', RESUME_SECTION_PERSONAL, true)],
     proposedAnswers: {
       email: { value: PERSON_EMAIL, source: 'fact', confidence: 1 },
     },

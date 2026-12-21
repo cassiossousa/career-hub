@@ -121,6 +121,47 @@ export function applyField(input: ApplyFieldInput): ApplyFormField {
   };
 }
 
+/** Positional shorthands for the dominant field kinds - seeds declare only
+ * what makes each field distinct instead of repeating `kind`/`options`. */
+export const textField = (
+  key: string,
+  label: string,
+  section: string | null,
+  required = false,
+): ApplyFormField =>
+  applyField({ key, kind: 'text', label, section, required });
+
+export const selectField = (
+  key: string,
+  label: string,
+  section: string | null,
+  opts: { options: string[]; required?: boolean },
+): ApplyFormField =>
+  applyField({
+    key,
+    kind: 'select',
+    label,
+    section,
+    options: opts.options,
+    required: opts.required ?? false,
+  });
+
+export const fileField = (
+  key: string,
+  label: string,
+  section: string | null,
+  required = false,
+): ApplyFormField =>
+  applyField({ key, kind: 'file', label, section, required });
+
+export const textareaField = (
+  key: string,
+  label: string,
+  section: string | null,
+  required = false,
+): ApplyFormField =>
+  applyField({ key, kind: 'textarea', label, section, required });
+
 export function toJob(body: JobCreate, id: number): Job {
   const now = new Date().toISOString();
   return {

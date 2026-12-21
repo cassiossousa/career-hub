@@ -42,9 +42,10 @@ npm run check-test --workspace professional-portfolio   # component specs incl. 
 - Never weaken the skill's "violations are bugs" stance or remove the
   mandatory-consult requirement.
 - UI fixes follow `clean-frontend-change` + `ui-ux-guidelines` §14;
-  visual-render changes may require baseline regeneration (see
-  `a11y-e2e` hill - same-PR rule, `no-visual-change` marker for
-  pixel-neutral refactors).
+  visual-render changes require same-PR baseline regeneration for BOTH
+  win32 (local) and linux (Playwright container) or a `no-visual-change`
+  commit marker for pixel-neutral refactors - never blanket-update
+  snapshots.
 - i18n: all user-facing strings via dictionaries (en + pt-BR +
   `types/i18n.ts` in sync) - `check-translation-usage` gates dead keys.
 

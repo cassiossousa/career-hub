@@ -467,8 +467,10 @@ app→repo-root relationship. 10/10 green.
   repo-local gates are genuinely app/API-coupled (contract syncs,
   visual baselines, scaffolds) - correctly placed.
 - **D7 cost outlier:** Stryker mutation CI shards remain the long pole
-  (pending/long-running in recent runs) - feeds the `gate-times` /
-  `test-coverage` hills, not a correctness issue. Shard assignment is now
+  (pending/long-running in recent runs) - a known cost issue, not a
+  correctness issue (the `gate-times`/`test-coverage` hills that tracked
+  it were pruned 2026-12-21; the gates themselves are unchanged).
+  Shard assignment is now
   cost-balanced (`mutation-shard-weights.json` + LPT bin-packing in
   `mutation-targets.mjs`; regenerate weights with the `mutation:weights`
   npm script after core-surface changes), which attacks the imbalance

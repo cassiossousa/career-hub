@@ -1,9 +1,23 @@
-import { describeLocaleContract } from '@career-hub/i18n/testkit';
+import {
+  BANNED_TYPOGRAPHY,
+  describeLocaleContract,
+} from '@career-hub/i18n/testkit';
 import { getDictionary } from './dictionaries';
 import { dictionary as en } from './locales/en';
 import { dictionary as ptBR } from './locales/pt-BR';
 
 describeLocaleContract(en, ptBR);
+
+describe('portfolio typography', () => {
+  it.each(['en', 'pt-BR'] as const)(
+    'has no banned typography in the %s dictionary',
+    (locale) => {
+      expect(JSON.stringify(getDictionary(locale))).not.toMatch(
+        BANNED_TYPOGRAPHY,
+      );
+    },
+  );
+});
 
 describe('getDictionary', () => {
   it('returns the English dictionary for en', () => {

@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "generatedAt": "2026-12-18T22:44:45.747Z",
+  "generatedAt": "2026-12-21T16:56:59.793Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
@@ -21,7 +21,7 @@
         }
       ]
     },
-    "summary": "Senior Software Engineer with 10+ years of experience building and operating large-scale, high-traffic web applications using React, TypeScript, and modern frontend architectures. Proven track record owning user-facing features end-to-end, from technical design and implementation to performance optimization and production support. Strong background in frontend system design, code health, testing strategies, and observability, with experience collaborating closely with Product, Design, Backend, and Data teams in distributed environments. Fluent in English and experienced mentoring engineers and leading frontend teams.",
+    "summary": "Senior Software Engineer with {{dev_years}}+ years building and scaling high-traffic web platforms across React, TypeScript, Angular, and Node.js. Tech lead for a 12-engineer squad at Santander; shipped platforms serving 2M+ users and lifted registration conversion by 30%. Owns features end-to-end - architecture, performance, testing, and production operations - and mentors engineers across distributed teams.",
     "experience": [
       {
         "company": "Klutch AI",

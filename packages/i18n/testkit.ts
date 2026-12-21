@@ -5,6 +5,12 @@
  * assertions locally.
  */
 
+// AI-typography giveaways banned from user-facing copy: dash codepoints
+// U+2010-U+2015, ellipsis U+2026, curly quotes U+2018/U+2019/U+201C/U+201D.
+// Plain "-" and straight quotes only; accented letters stay legal.
+export const BANNED_TYPOGRAPHY =
+  /[\u2010-\u2015\u2026\u2018\u2019\u201C\u201D]/;
+
 // Specs may not declare regex literals (eslint no-restricted-syntax), so
 // `{token}` placeholders are extracted with plain string scanning.
 function placeholderTokens(value: string): string[] {

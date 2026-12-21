@@ -1,11 +1,11 @@
 {
   "locale": "pt-BR",
-  "generatedAt": "2026-12-18T22:44:45.747Z",
+  "generatedAt": "2026-12-21T16:56:59.793Z",
   "document": {
     "basics": {
       "fullName": "Cássio dos Santos Sousa",
       "headline": "Engenheiro de Software Sênior",
-      "subtitle": "Arquitetura Frontend , Plataformas Web de Grande Escala",
+      "subtitle": "Arquitetura Frontend, Plataformas Web de Grande Escala",
       "location": null,
       "pronouns": null,
       "links": [
@@ -21,7 +21,7 @@
         }
       ]
     },
-    "summary": "Engenheiro de Software Sênior formado no Instituto Tecnológico de Aeronáutica (ITA) com mais de 10 anos de experiência no desenvolvimento de plataformas SaaS, sistemas distribuídos e aplicações de grande escala. Experiência no desenvolvimento de APIs, microsserviços e arquiteturas resilientes em ambientes cloud. Atuação em todo o ciclo de desenvolvimento: definição de arquitetura, implementação, observabilidade, manutenção em produção e evolução contínua de sistemas críticos. Experiência com Java, Node.js e Python no desenvolvimento de serviços backend e integração entre sistemas. Forte atuação em qualidade de código, boas práticas de engenharia, escalabilidade e confiabilidade de sistemas.",
+    "summary": "Engenheiro de Software Sênior formado no Instituto Tecnológico de Aeronáutica (ITA), com mais de {{dev_years}} anos construindo e escalando plataformas web de alto tráfego com React, TypeScript, Angular e Node.js. Tech lead de um squad de 12 engenheiros no Santander; entregou plataformas com mais de 2 milhões de usuários e elevou a conversão de cadastro em 30%. Assume features de ponta a ponta - arquitetura, performance, testes e operação em produção - e mentor de engenheiros em times distribuídos.",
     "experience": [
       {
         "company": "Klutch AI",
@@ -54,7 +54,7 @@
             "text": "Tech lead de frontend para um squad de 12 engenheiros, definindo arquitetura e padrões Angular."
           },
           {
-            "text": "Construí e implantei microsserviços Java/Spring Boot com PostgreSQL."
+            "text": "Construí e implantei microsserviços em Java com Spring Boot e PostgreSQL."
           },
           {
             "text": "Projetei e entreguei features em Angular e TypeScript com cobertura de testes em Karma e Jasmine."
@@ -173,7 +173,7 @@
             "text": "Desenvolvi interfaces web corporativas em JavaScript e ExtJS."
           },
           {
-            "text": "Construí o backend Java/Spring Boot da plataforma Signatus de gestão de contratos digitais."
+            "text": "Construí o backend em Java com Spring Boot da plataforma Signatus de gestão de contratos digitais."
           },
           {
             "text": "Integrei sistemas financeiros e regulatórios em colaboração com times de backend, escritos em C# e .NET."
@@ -210,11 +210,13 @@
           "Django",
           "Django REST Framework",
           "Flask",
+          "Java",
           "Kotlin",
           "Node.js",
           "Play Framework",
           "Python",
-          "Scala"
+          "Scala",
+          "Spring Boot"
         ]
       },
       {

@@ -40,6 +40,12 @@ test('rejects U+FFFD replacement characters', () => {
   assert.throws(() => assertCleanUnicode('Contribu�i'), /mojibake/);
 });
 
+test('rejects banned AI-typography (em dash, curly quotes, ellipsis)', () => {
+  assert.throws(() => assertCleanUnicode('a — b'), /banned typography U\+2014/);
+  assert.throws(() => assertCleanUnicode('say “hi”'), /banned typography/);
+  assert.throws(() => assertCleanUnicode('wait…'), /banned typography U\+2026/);
+});
+
 test('reports the JSON path of the offending value', () => {
   assert.throws(
     () => assertCleanUnicode({ basics: { fullName: 'JosÃ©' } }),

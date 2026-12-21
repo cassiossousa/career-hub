@@ -84,10 +84,22 @@ function snapshotPath(locale) {
 // already lossily corrupted upstream. Either must never reach the snapshot.
 const MOJIBAKE_PAIR = /[\u00C0-\u00FF][\u0080-\u00BF]/;
 
+// AI-typography giveaways: dash codepoints U+2010-U+2015, ellipsis U+2026,
+// curly quotes U+2018/U+2019/U+201C/U+201D. Portfolio text uses "-" only;
+// accented letters stay legal for pt-BR content.
+const BANNED_TYPOGRAPHY = /[‐-―…‘’“”]/gu;
+
 function assertCleanString(value, trail) {
   if (value.includes('�') || MOJIBAKE_PAIR.test(value)) {
     throw new Error(
       `mojibake or replacement char detected at ${trail}: ${JSON.stringify(value.slice(0, 80))}`,
+    );
+  }
+  const banned = value.match(BANNED_TYPOGRAPHY);
+  if (banned) {
+    const code = `U+${banned[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+    throw new Error(
+      `banned typography ${code} at ${trail}: ${JSON.stringify(value.slice(0, 80))}`,
     );
   }
 }

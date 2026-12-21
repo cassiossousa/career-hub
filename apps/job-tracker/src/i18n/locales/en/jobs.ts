@@ -61,6 +61,7 @@ export const jobs = {
     sources: {
       greenhouse: 'Greenhouse',
       lever: 'Lever',
+      ashby: 'Ashby',
       gupy: 'Gupy',
       solides: 'Sólides',
       empregos_com_br: 'Empregos.com.br',

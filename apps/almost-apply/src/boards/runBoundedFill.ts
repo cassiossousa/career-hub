@@ -8,14 +8,16 @@
 import { browser } from 'wxt/browser';
 import type { ActiveFill } from '../api/activeFill';
 import { reportFill } from '../messaging/report';
+import { runAshbyFill } from './ashby/driver';
 import { resolveSiteForUrl } from './boundary';
 import { effectiveSpec, getBoundaryOverrides } from './boundaryStore';
 import { runGreenhouseFill } from './greenhouse/driver';
 import { runLeverFill } from './lever/driver';
-import type {
-  DriverContext,
-  SiteDriverId,
-  SubmitBoundarySpec,
+import {
+  assertDriverCoverage,
+  type DriverContext,
+  type SiteDriverId,
+  type SubmitBoundarySpec,
 } from './siteRegistry';
 import { runSolidesFill } from './solides/driver';
 import { runWorkableFill } from './workable/driver';
@@ -28,7 +30,12 @@ const DRIVERS: Record<
   lever: runLeverFill,
   workable: runWorkableFill,
   greenhouse: runGreenhouseFill,
+  ashby: runAshbyFill,
 };
+
+// Every scaffolded board id must resolve to a driver; fails loudly at load
+// if SITE_DRIVER_IDS and DRIVERS drift apart.
+assertDriverCoverage(DRIVERS);
 
 /** Entry point for every content script; safe to call on any page. */
 export async function runBoundedFill(): Promise<void> {

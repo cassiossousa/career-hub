@@ -41,4 +41,4 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 
 ## Exemplars
 
-Curated good-example files for this area live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `portfolio/site-data-snapshot` (API content + committed snapshot fallback data layer), `portfolio/navbar-a11y` (accessible nav audited against ui-ux-guidelines).
+Curated good-example files for this area live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `portfolio/site-data-snapshot` (API content + committed snapshot fallback data layer), `portfolio/navbar-a11y` (accessible nav audited against ui-ux-guidelines), `portfolio/storage-boundary` (single Web-Storage module with try/catch degradation).

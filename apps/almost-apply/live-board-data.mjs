@@ -101,4 +101,18 @@ export const BOARDS = {
       ),
     },
   },
+  ashby: {
+    applyUrl:
+      'https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3/application',
+    provider: 'ashby',
+    runId: 9004,
+    slots: {
+      full_name: 'E2E Check',
+      email: 'e2e-check@example.com',
+      phone: '+15550001111',
+      linkedin: 'https://linkedin.com/in/e2e-check',
+    },
+    formFields: [],
+    proposedAnswers: {},
+  },
 };

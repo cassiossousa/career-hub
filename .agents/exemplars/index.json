@@ -168,6 +168,48 @@
       "repo": "dev-standards",
       "path": "gates/check-single-use-files.spec.mjs",
       "why": "node --test spec that feeds known violations to prove the gate fails; the falsification-spec shape every vendored gate mirrors."
+    },
+    {
+      "id": "almost-apply/slot-matching",
+      "area": "apps/almost-apply",
+      "repo": "career-hub",
+      "path": "apps/almost-apply/src/fill/slots.ts",
+      "why": "Data-driven SLOT_PATTERNS table plus the NEVER_FILL social-profile denylist; the canonical shape for board-agnostic field matching without hardcoded selectors."
+    },
+    {
+      "id": "e2e/almost-apply-never-submit",
+      "area": "e2e",
+      "repo": "career-hub",
+      "path": "apps/almost-apply/e2e/neverSubmit.spec.ts",
+      "why": "Playwright spec proving the extension fills the final wizard step and stops before the submit control; the e2e form of the never-submit invariant."
+    },
+    {
+      "id": "portfolio/storage-boundary",
+      "area": "apps/professional-portfolio",
+      "repo": "career-hub",
+      "path": "apps/professional-portfolio/src/app/storage.ts",
+      "why": "Single-module Web Storage boundary where every access try/catch-degrades, so disabled or quota-limited storage never crashes render; the pattern the app storage.ts rule enforces."
+    },
+    {
+      "id": "ui/error-boundary",
+      "area": "packages/ui",
+      "repo": "career-hub",
+      "path": "packages/ui/components/AppErrorBoundary.tsx",
+      "why": "Shared error boundary with a colocated spec consumed by both apps; the package-level fault-isolation primitive."
+    },
+    {
+      "id": "i18n/locale-contract-testkit",
+      "area": "packages/i18n",
+      "repo": "career-hub",
+      "path": "packages/i18n/testkit.ts",
+      "why": "Shared dictionary contract (flattenLeaves, placeholderTokens, describeLocaleContract) keeping en/pt-BR key sets, placeholders, and leaf coverage in sync across both apps."
+    },
+    {
+      "id": "orchestrators/plan-scheduler",
+      "area": "orchestrators",
+      "repo": "career-hub",
+      "path": "orchestrators/script-plan-scheduler.mjs",
+      "why": "Pure plan scheduling and result computation (dependency ordering, not-run detection) separated from the orchestrator runner and covered by node --test specs."
     }
   ]
 }

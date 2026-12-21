@@ -1,10 +1,9 @@
 import type { ActiveFill } from '../api/activeFill';
 import type { FillFieldReport } from '../api/types';
-import { fillFields } from '../fill/answers';
-import { extractFields } from '../fill/fields';
 import { hasLoginWall } from '../fill/navigation';
 import { reportFill, reportSubmitBoundaryBlocker } from '../messaging/report';
 import { authorizePageFill } from './boundary';
+import { extractSettledFields, fillPageAndReport } from './pageFill';
 import type { DriverContext } from './siteRegistry';
 
 const SETTLE_MS = 900;
@@ -30,8 +29,7 @@ export function singlePageDriver(loginBlocker: string) {
       return;
     }
 
-    // The form renders below the fold; give late-mounted fields a moment.
-    await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+    const fields = await extractSettledFields(SETTLE_MS);
 
     // Hard gate: no verified submit boundary => no fills at all.
     const permit = authorizePageFill(ctx.entry, ctx.spec, document);
@@ -44,14 +42,15 @@ export function singlePageDriver(loginBlocker: string) {
       return;
     }
 
-    const fields = extractFields();
-    await fillFields(fields, {
+    await fillPageAndReport({
       active,
-      grant: { permit, spec: ctx.spec },
+      ctx,
+      permit,
+      fields,
       filled,
       missed,
+      done: true,
+      pageCount: 1,
     });
-
-    await reportFill(active, { filled, missed, done: true, pageCount: 1 });
   };
 }

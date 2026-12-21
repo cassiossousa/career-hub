@@ -43,7 +43,7 @@ function MobileNavHeader({
         onClick={onToggle}
         aria-label={toggleLabel}
         aria-expanded={open}
-        sx={{ ml: -1 }}
+        sx={{ marginInlineStart: -1 }}
         data-agent-id="icon-button-toggle-label"
       >
         {open ? <CloseIcon /> : <MenuIcon />}

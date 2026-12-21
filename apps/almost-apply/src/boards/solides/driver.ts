@@ -1,19 +1,16 @@
 import type { ActiveFill } from '../../api/activeFill';
 import type { FillFieldReport } from '../../api/types';
-import { fillFields } from '../../fill/answers';
-import type { DomField } from '../../fill/fields';
-import { extractFields } from '../../fill/fields';
 import { findNextButton, hasLoginWall } from '../../fill/navigation';
 import {
   reportFill,
   reportSubmitBoundaryBlocker,
 } from '../../messaging/report';
 import { authorizePageFill, isBoundaryControl } from '../boundary';
+import { extractSettledFields, fillPageAndReport } from '../pageFill';
 import type { DriverContext } from '../siteRegistry';
 
 const MAX_PAGES = 15;
 const PAGE_SETTLE_MS = 900;
-const MAX_SETTLE_TRIES = 10;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -36,13 +33,7 @@ interface FillPageArgs {
  * is over, 'filled' to continue. */
 async function fillPage(args: FillPageArgs): Promise<PageOutcome> {
   const { active, ctx, filled, missed, pageCount } = args;
-  let fields: DomField[] = [];
-  for (let attempt = 0; attempt < MAX_SETTLE_TRIES; attempt += 1) {
-    fields = extractFields();
-    if (fields.length > 0) break;
-    await sleep(PAGE_SETTLE_MS);
-  }
-  if (fields.length === 0) fields = extractFields();
+  const fields = await extractSettledFields(PAGE_SETTLE_MS);
   if (fields.length === 0) return 'empty';
   // Hard gate: the submit limit must be identifiable before any write.
   const permit = authorizePageFill(ctx.entry, ctx.spec, document);
@@ -54,13 +45,16 @@ async function fillPage(args: FillPageArgs): Promise<PageOutcome> {
     );
     return 'blocked';
   }
-  await fillFields(fields, {
+  await fillPageAndReport({
     active,
-    grant: { permit, spec: ctx.spec },
+    ctx,
+    permit,
+    fields,
     filled,
     missed,
+    done: false,
+    pageCount,
   });
-  await reportFill(active, { filled, missed, done: false, pageCount });
   return 'filled';
 }
 

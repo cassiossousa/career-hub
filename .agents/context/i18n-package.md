@@ -39,4 +39,4 @@ Private unpublished package (`0.0.1`, pinned exactly). No bundler/publish pipeli
 
 ## Exemplars
 
-Curated good-example files for this area live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `i18n/plural-helpers` (CLDR plural resolution shared by both app dictionaries), `i18n/translation-provider` (provider factory inverting the dictionary dependency).
+Curated good-example files for this area live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `i18n/plural-helpers` (CLDR plural resolution shared by both app dictionaries), `i18n/translation-provider` (provider factory inverting the dictionary dependency), `i18n/locale-contract-testkit` (shared dictionary contract keeping en/pt-BR in sync).

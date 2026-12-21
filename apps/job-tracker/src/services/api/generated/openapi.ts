@@ -2237,6 +2237,7 @@ export interface components {
       | 'remote'
       | 'greenhouse'
       | 'lever'
+      | 'ashby'
       | 'google_jobs'
       | 'manual'
       | 'other';

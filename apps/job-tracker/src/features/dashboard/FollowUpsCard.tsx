@@ -75,7 +75,11 @@ function FollowUpsList({
 }) {
   const visible = applications.slice(0, MAX_ITEMS);
   return (
-    <Stack spacing={1} component="ul" sx={{ m: 0, pl: 0, listStyle: 'none' }}>
+    <Stack
+      spacing={1}
+      component="ul"
+      sx={{ m: 0, paddingInlineStart: 0, listStyle: 'none' }}
+    >
       {visible.map((application) => (
         <FollowUpItem
           key={application.id}

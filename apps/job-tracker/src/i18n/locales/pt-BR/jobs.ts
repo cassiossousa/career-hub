@@ -53,6 +53,7 @@ export const jobs = {
       greenhouse: 'Greenhouse',
       remote: 'Remoto',
       lever: 'Lever',
+      ashby: 'Ashby',
       google_jobs: 'Google Vagas',
       gupy: 'Gupy',
       manual: 'Manual',

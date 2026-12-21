@@ -48,7 +48,7 @@ export function ItemDeleteButton({
     <IconButton
       size="small"
       aria-label={label}
-      sx={{ ml: 'auto' }}
+      sx={{ marginInlineStart: 'auto' }}
       disabled={pending}
       onClick={onClick}
       data-agent-id={agentId}

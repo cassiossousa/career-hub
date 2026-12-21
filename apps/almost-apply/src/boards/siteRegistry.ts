@@ -14,7 +14,30 @@ export interface SubmitBoundarySpec {
 
 type BoundaryVerify = 'advance-path' | 'submit-present';
 
-export type SiteDriverId = 'solides' | 'greenhouse' | 'lever' | 'workable';
+// Tuple-derived (not a literal union) so prettier and biome agree on the
+// formatting - both explode long literal unions differently. The
+// scaffold-board generator splices new ids into this array.
+const SITE_DRIVER_IDS = [
+  'solides',
+  'greenhouse',
+  'lever',
+  'workable',
+  'ashby',
+] as const;
+
+export type SiteDriverId = (typeof SITE_DRIVER_IDS)[number];
+
+/** Fail loudly at content-script load when the dispatch record is missing
+ * a driver for a declared board id (scaffold drift). */
+export function assertDriverCoverage(
+  drivers: Partial<Record<SiteDriverId, unknown>>,
+): void {
+  for (const id of SITE_DRIVER_IDS) {
+    if (!(id in drivers)) {
+      throw new Error(`almost-apply: no driver registered for '${id}'`);
+    }
+  }
+}
 
 export interface SiteEntry {
   siteId: string;
@@ -100,6 +123,23 @@ export const SITE_REGISTRY: readonly SiteEntry[] = [
     // </button> after a hidden #turnstile-container div.
     defaultSpec: {
       selector: '[data-ui="apply-button"]',
+      labelPattern: SUBMIT_APPLICATION_LABEL,
+    },
+    verify: SUBMIT_PRESENT,
+  },
+  {
+    siteId: 'ashby',
+    name: 'Ashby',
+    hosts: ['jobs.ashbyhq.com'],
+    // Apply form lives at /{org}/{jobId}/application; the posting page
+    // itself only carries the Overview tab and must stay inert.
+    pathPattern: /\/application\/?$/,
+    driver: 'ashby',
+    // Inspected jobs.ashbyhq.com/openai/.../application (2026-12-21, live
+    // DOM): single-page form fetched async after document_idle, ends in
+    // <button type="submit">Submit Application</button>.
+    defaultSpec: {
+      selector: 'button[type="submit"]',
       labelPattern: SUBMIT_APPLICATION_LABEL,
     },
     verify: SUBMIT_PRESENT,

@@ -31,25 +31,9 @@ export interface ResumeLinkItem {
 
 const SECONDARY_TEXT_COLOR = 'text.secondary';
 
-function PrintUrlSuffix({ href }: { href: string }) {
-  // Printed pages lose the href - keep the destination visible
-  // without cluttering the screen rendering.
-  return (
-    <Box
-      component="span"
-      data-print-url
-      sx={{
-        display: 'none',
-        color: SECONDARY_TEXT_COLOR,
-        '@media print': { display: 'inline' },
-      }}
-    >
-      {` (${href})`}
-    </Box>
-  );
-}
-
 function ResumeLink({ item }: { item: ResumeLinkItem }) {
+  // The label stays the only visible text: print-to-PDF keeps the anchor
+  // clickable, and the 'print' output mode already swaps in bare URLs.
   return (
     <Link
       href={item.href}
@@ -59,7 +43,6 @@ function ResumeLink({ item }: { item: ResumeLinkItem }) {
       variant="caption"
     >
       {item.label}
-      {item.label !== item.href ? <PrintUrlSuffix href={item.href} /> : null}
     </Link>
   );
 }

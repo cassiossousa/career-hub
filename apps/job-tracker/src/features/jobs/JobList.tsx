@@ -17,8 +17,8 @@ import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
 import {
   RANK_JOB_LIMIT,
-  useRankJobs,
   useRankedJobScores,
+  useRankJobs,
 } from '../../services/api/match';
 import { hasExplicitSalaryRange } from '../../services/jobMeta';
 import type { Job, JobFilter } from '../../services/types/job';

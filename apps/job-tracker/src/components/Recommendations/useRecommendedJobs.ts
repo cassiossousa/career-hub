@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import {
   RANK_JOB_LIMIT,
-  useRankJobs,
   useRankedJobScores,
+  useRankJobs,
 } from '../../services/api/match';
 import type { Job } from '../../services/types/job';
 
@@ -33,13 +33,8 @@ export function useRecommendedJobs(
     () => (visibleJobs ?? []).map((job) => job.id).slice(0, RANK_JOB_LIMIT),
     [visibleJobs],
   );
-  const rankQuery = useRankJobs(
-    rankIds,
-    {},
-    {
-      enabled: visibleJobs !== undefined && rankIds.length > 0,
-    },
-  );
+  const rankEnabled = visibleJobs !== undefined && rankIds.length > 0;
+  const rankQuery = useRankJobs(rankIds, {}, { enabled: rankEnabled });
   const { scoreByJobId, rankOrder, isPending } = useRankedJobScores(rankQuery);
 
   return useMemo(() => {

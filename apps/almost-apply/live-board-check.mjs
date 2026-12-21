@@ -2,7 +2,7 @@
 // extension, seeds an active fill pointing at a real board apply page,
 // opens it, and reports what the driver did. Never submits - the human
 // invariant is asserted by dumping the submit controls untouched.
-// Usage: node apps/almost-apply/live-board-check.mjs [workable|greenhouse|lever]
+// Usage: node apps/almost-apply/live-board-check.mjs [workable|greenhouse|lever|ashby]
 
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';

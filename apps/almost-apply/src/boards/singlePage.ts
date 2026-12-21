@@ -1,13 +1,30 @@
 import type { ActiveFill } from '../api/activeFill';
 import type { FillFieldReport } from '../api/types';
 import { fillFields } from '../fill/answers';
-import { extractFields } from '../fill/fields';
+import { type DomField, extractFields } from '../fill/fields';
 import { hasLoginWall } from '../fill/navigation';
 import { reportFill, reportSubmitBoundaryBlocker } from '../messaging/report';
 import { authorizePageFill } from './boundary';
 import type { DriverContext } from './siteRegistry';
 
 const SETTLE_MS = 900;
+// Some boards (Ashby) fetch the application form well after document_idle;
+// poll for fillable fields instead of filling an empty page once. Same
+// budget as the Solides wizard's per-page settle.
+const MAX_SETTLE_TRIES = 10;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function extractWhenReady(): Promise<DomField[]> {
+  for (let attempt = 0; attempt < MAX_SETTLE_TRIES; attempt += 1) {
+    const fields = extractFields();
+    if (fields.length > 0) return fields;
+    await sleep(SETTLE_MS);
+  }
+  return extractFields();
+}
 
 /** Build a board driver for single-page apply forms; `loginBlocker` is the
  * board-specific blocker message reported on a login wall. Shared flow:
@@ -30,8 +47,7 @@ export function singlePageDriver(loginBlocker: string) {
       return;
     }
 
-    // The form renders below the fold; give late-mounted fields a moment.
-    await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+    const fields = await extractWhenReady();
 
     // Hard gate: no verified submit boundary => no fills at all.
     const permit = authorizePageFill(ctx.entry, ctx.spec, document);
@@ -44,7 +60,6 @@ export function singlePageDriver(loginBlocker: string) {
       return;
     }
 
-    const fields = extractFields();
     await fillFields(fields, {
       active,
       grant: { permit, spec: ctx.spec },

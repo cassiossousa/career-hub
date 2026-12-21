@@ -14,7 +14,8 @@ export interface SubmitBoundarySpec {
 
 type BoundaryVerify = 'advance-path' | 'submit-present';
 
-export type SiteDriverId = 'solides' | 'greenhouse' | 'lever' | 'workable';
+export type SiteDriverId =
+  'solides' | 'greenhouse' | 'lever' | 'workable' | 'ashby';
 
 export interface SiteEntry {
   siteId: string;
@@ -100,6 +101,23 @@ export const SITE_REGISTRY: readonly SiteEntry[] = [
     // </button> after a hidden #turnstile-container div.
     defaultSpec: {
       selector: '[data-ui="apply-button"]',
+      labelPattern: SUBMIT_APPLICATION_LABEL,
+    },
+    verify: SUBMIT_PRESENT,
+  },
+  {
+    siteId: 'ashby',
+    name: 'Ashby',
+    hosts: ['jobs.ashbyhq.com'],
+    // Apply form lives at /{org}/{jobId}/application; the posting page
+    // itself only carries the Overview tab and must stay inert.
+    pathPattern: /\/application\/?$/,
+    driver: 'ashby',
+    // Inspected jobs.ashbyhq.com/openai/.../application (2026-12-21, live
+    // DOM): single-page form fetched async after document_idle, ends in
+    // <button type="submit">Submit Application</button>.
+    defaultSpec: {
+      selector: 'button[type="submit"]',
       labelPattern: SUBMIT_APPLICATION_LABEL,
     },
     verify: SUBMIT_PRESENT,

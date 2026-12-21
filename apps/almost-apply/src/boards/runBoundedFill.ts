@@ -8,6 +8,7 @@
 import { browser } from 'wxt/browser';
 import type { ActiveFill } from '../api/activeFill';
 import { reportFill } from '../messaging/report';
+import { runAshbyFill } from './ashby/driver';
 import { resolveSiteForUrl } from './boundary';
 import { effectiveSpec, getBoundaryOverrides } from './boundaryStore';
 import { runGreenhouseFill } from './greenhouse/driver';
@@ -28,6 +29,7 @@ const DRIVERS: Record<
   lever: runLeverFill,
   workable: runWorkableFill,
   greenhouse: runGreenhouseFill,
+  ashby: runAshbyFill,
 };
 
 /** Entry point for every content script; safe to call on any page. */

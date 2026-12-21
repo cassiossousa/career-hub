@@ -67,10 +67,11 @@ cross-origin fetches).
 | `entrypoints/greenhouse.content.ts` | Greenhouse content script entry (`job-boards\|boards.greenhouse.io`) |
 | `entrypoints/lever.content.ts` | Lever content script entry (`jobs.lever.co`, `/apply` path) |
 | `entrypoints/workable.content.ts` | Workable content script entry (`apply.workable.com`) |
+| `entrypoints/ashby.content.ts` | Ashby content script entry (`jobs.ashbyhq.com`, `/application` path) |
 | `entrypoints/popup/` | Shell only (`main.tsx` + `index.html`) - UI is `src/ui/popup/` |
 | `entrypoints/options/` | Shell only - UI is `src/ui/options/` |
 | `src/api/` | Typed API client (`client.ts`), settings + active-fill storage, wire types |
-| `src/boards/` | Submit-boundary machinery + one dir per board driver (`solides/`, `greenhouse/`, `lever/`, `workable/`) |
+| `src/boards/` | Submit-boundary machinery + one dir per board driver (`solides/`, `greenhouse/`, `lever/`, `workable/`, `ashby/`) |
 | `src/fill/` | DOM field extraction, slot matching (`rules.json` synced from the API), safe fill actions, wizard navigation |
 | `src/messaging/` | `send` runtime-message helper + `aa:report` sender |
 | `src/ui/` | `MountRoot.tsx` (theme + `mountRoot`) and the popup/options surfaces |

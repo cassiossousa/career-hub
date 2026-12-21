@@ -39,7 +39,10 @@ export function AccordionSection({
         <Typography>
           {title}
           {count !== undefined && (
-            <Box component="span" sx={{ color: 'text.secondary', ml: 0.5 }}>
+            <Box
+              component="span"
+              sx={{ color: 'text.secondary', marginInlineStart: 0.5 }}
+            >
               ({count})
             </Box>
           )}

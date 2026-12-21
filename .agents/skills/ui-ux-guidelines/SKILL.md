@@ -123,7 +123,7 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 3. **Sentence case for UI labels; consistent terminology across the app.** Sources: Polaris, GOV.UK, NN/g consistency.
 4. **Never show raw enum values or API errors to users** - map to human text. Source: NN/g, GOV.UK.
 5. **i18n: all user-visible strings through the i18n layer; no hardcoded literals; pluralization and date/number formatting via `Intl`.** Keys must exist in ALL locales - missing keys are bugs. Sources: W3C i18n, repo i18n architecture.
-6. **RTL-ready:** use logical CSS properties (`margin-inline-start`, not `margin-left`) where feasible. Source: M3 bidirectionality, W3C i18n.
+6. **RTL-ready:** inline-direction styling uses logical properties, never physical left/right - in `sx` that means `marginInlineStart`/`marginInlineEnd`/`paddingInlineStart`/`paddingInlineEnd`/`insetInlineStart`/`insetInlineEnd` (or `ms`/`me`/`ps`/`pe`), not `ml`/`mr`/`pl`/`pr`/`left`/`right`; same for raw CSS (`margin-inline-*`, not `margin-left/right`). "Push to the end" is `marginInlineStart: 'auto'` (it flips correctly in RTL; `marginLeft: 'auto'` does not). Exempt: physical-coordinate geometry that is NOT directional UI - PDF page margins, rulers, and print-layout measurements (e.g. `ResumePdfViewer/*` mm values) keep physical props because the artifact itself is physical. Sources: M3 bidirectionality, W3C i18n, MDN logical properties.
 7. **Dates/times/numbers via `Intl` with the active locale** - never hand-rolled formats. Source: MDN Intl, W3C i18n.
 
 ## 11. Performance & Stability

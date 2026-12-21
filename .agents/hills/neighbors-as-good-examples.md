@@ -1,7 +1,7 @@
 ---
 hill: neighbors-as-good-examples
 area: .agents/exemplars registry + all code surfaces (exemplars span the repo and sibling checkouts)
-last-measured: HEAD @ 2026-12-18
+last-measured: HEAD @ 2026-12-21
 ---
 
 # Neighbors as good examples - exemplar density
@@ -71,7 +71,8 @@ with broken paths fail.
 
 ## Loop log
 
-| Date       | HEAD    | Metric before→after | Change                                                                                                                                                                                                                                                                                                          | Outcome      |
-| ---------- | ------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 2026-12-18 | pending | hill registered     | registry + verify.mjs + 16-entry seed covering 9/9 areas, citations wired into all 6 context files + AGENTS.md                                                                                                                                                                                                  | registered   |
-| 2026-12-18 | HEAD    | 16 → 24 verified    | first climb batch (+8): documentForm hook + EditableRowsTable (job-tracker dedup exemplars), almost-apply submit-boundary, portfolio navbar-a11y, i18n provider factory, business-cards Vue colocated spec, eslint rule-pair detection, dev-standards falsification spec; citations appended in 5 context files | climbed (+8) |
+| Date       | HEAD    | Metric before→after | Change                                                                                                                                                                                                                                                                                                                                                                                         | Outcome      |
+| ---------- | ------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 2026-12-18 | pending | hill registered     | registry + verify.mjs + 16-entry seed covering 9/9 areas, citations wired into all 6 context files + AGENTS.md                                                                                                                                                                                                                                                                                 | registered   |
+| 2026-12-18 | HEAD    | 16 → 24 verified    | first climb batch (+8): documentForm hook + EditableRowsTable (job-tracker dedup exemplars), almost-apply submit-boundary, portfolio navbar-a11y, i18n provider factory, business-cards Vue colocated spec, eslint rule-pair detection, dev-standards falsification spec; citations appended in 5 context files                                                                                | climbed (+8) |
+| 2026-12-21 | pending | 24 → 30 verified    | second climb batch (+6) aimed at thinnest areas: almost-apply/slot-matching (data-driven SLOT_PATTERNS + NEVER_FILL), e2e/almost-apply-never-submit (Playwright never-submit proof), portfolio/storage-boundary (single storage module w/ degradation), ui/error-boundary, i18n/locale-contract-testkit, orchestrators/plan-scheduler; citations appended in 5 context files; verify.mjs green | climbed (+6) |

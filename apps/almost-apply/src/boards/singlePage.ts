@@ -42,7 +42,13 @@ export function singlePageDriver(loginBlocker: string) {
       return;
     }
 
-    await fillPageAndReport(active, ctx, permit, fields, filled, missed, {
+    await fillPageAndReport({
+      active,
+      ctx,
+      permit,
+      fields,
+      filled,
+      missed,
       done: true,
       pageCount: 1,
     });

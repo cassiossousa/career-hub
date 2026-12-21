@@ -13,10 +13,11 @@ import { resolveSiteForUrl } from './boundary';
 import { effectiveSpec, getBoundaryOverrides } from './boundaryStore';
 import { runGreenhouseFill } from './greenhouse/driver';
 import { runLeverFill } from './lever/driver';
-import type {
-  DriverContext,
-  SiteDriverId,
-  SubmitBoundarySpec,
+import {
+  type DriverContext,
+  SITE_DRIVER_IDS,
+  type SiteDriverId,
+  type SubmitBoundarySpec,
 } from './siteRegistry';
 import { runSolidesFill } from './solides/driver';
 import { runWorkableFill } from './workable/driver';
@@ -31,6 +32,14 @@ const DRIVERS: Record<
   greenhouse: runGreenhouseFill,
   ashby: runAshbyFill,
 };
+
+// Every scaffolded board id must resolve to a driver; fails loudly at load
+// if SITE_DRIVER_IDS and DRIVERS drift apart.
+for (const id of SITE_DRIVER_IDS) {
+  if (!(id in DRIVERS)) {
+    throw new Error(`almost-apply: no driver registered for '${id}'`);
+  }
+}
 
 /** Entry point for every content script; safe to call on any page. */
 export async function runBoundedFill(): Promise<void> {

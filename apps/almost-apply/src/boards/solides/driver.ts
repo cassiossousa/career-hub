@@ -45,7 +45,13 @@ async function fillPage(args: FillPageArgs): Promise<PageOutcome> {
     );
     return 'blocked';
   }
-  await fillPageAndReport(active, ctx, permit, fields, filled, missed, {
+  await fillPageAndReport({
+    active,
+    ctx,
+    permit,
+    fields,
+    filled,
+    missed,
     done: false,
     pageCount,
   });

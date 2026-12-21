@@ -14,7 +14,7 @@ function sleep(ms: number): Promise<void> {
 
 /** Poll for fillable fields before giving up: boards mount application
  * forms asynchronously well after the content script runs (Ashby fetches
- * its form post-document_idle; the Sólides wizard settles per page). */
+ * its form post-document_idle; the Solides wizard settles per page). */
 export async function extractSettledFields(
   settleMs: number,
 ): Promise<DomField[]> {
@@ -26,22 +26,28 @@ export async function extractSettledFields(
   return extractFields();
 }
 
+interface FillPageReportArgs {
+  active: ActiveFill;
+  ctx: DriverContext;
+  permit: FillPermit;
+  fields: DomField[];
+  filled: FillFieldReport[];
+  missed: FillFieldReport[];
+  done: boolean;
+  pageCount: number;
+}
+
 /** Fill every extracted field under a verified permit, then send the
  * page-level aa:report. Shared tail of every board driver's page step. */
 export async function fillPageAndReport(
-  active: ActiveFill,
-  ctx: DriverContext,
-  permit: FillPermit,
-  fields: DomField[],
-  filled: FillFieldReport[],
-  missed: FillFieldReport[],
-  report: { done: boolean; pageCount: number },
+  args: FillPageReportArgs,
 ): Promise<void> {
+  const { active, ctx, permit, fields, filled, missed, done, pageCount } = args;
   await fillFields(fields, {
     active,
     grant: { permit, spec: ctx.spec },
     filled,
     missed,
   });
-  await reportFill(active, { filled, missed, ...report });
+  await reportFill(active, { filled, missed, done, pageCount });
 }

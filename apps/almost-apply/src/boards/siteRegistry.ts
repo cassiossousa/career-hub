@@ -17,7 +17,7 @@ type BoundaryVerify = 'advance-path' | 'submit-present';
 // Tuple-derived (not a literal union) so prettier and biome agree on the
 // formatting - both explode long literal unions differently. The
 // scaffold-board generator splices new ids into this array.
-const SITE_DRIVER_IDS = [
+export const SITE_DRIVER_IDS = [
   'solides',
   'greenhouse',
   'lever',

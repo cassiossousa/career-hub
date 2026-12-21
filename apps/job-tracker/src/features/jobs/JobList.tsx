@@ -15,14 +15,11 @@ import { FilterBar } from '../../components/FilterBar/FilterBar';
 import { JobCard } from '../../components/JobCard/JobCard';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
-import { useRankJobs } from '../../services/api/match';
+import { RANK_JOB_LIMIT, useRankedJobScores } from '../../services/api/match';
 import { hasExplicitSalaryRange } from '../../services/jobMeta';
 import type { Job, JobFilter } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
 import { JobDuplicates } from './JobDuplicates';
-
-/** /api/match/rank accepts at most 200 job ids per call. */
-const RANK_JOB_LIMIT = 200;
 
 function useJobRanking(filteredJobs: Job[] | undefined) {
   const [rankByMatch, setRankByMatch] = useState(false);
@@ -30,17 +27,9 @@ function useJobRanking(filteredJobs: Job[] | undefined) {
     0,
     RANK_JOB_LIMIT,
   );
-  const rankQuery = useRankJobs(rankIds, {}, { enabled: rankIds.length > 0 });
-  const scoreByJobId = useMemo(
-    () =>
-      new Map(
-        rankQuery.data?.results.map((entry) => [
-          entry.jobId,
-          entry.result.score,
-        ]) ?? [],
-      ),
-    [rankQuery.data],
-  );
+  const { scoreByJobId } = useRankedJobScores(rankIds, {
+    enabled: rankIds.length > 0,
+  });
   const shownJobs = useMemo(() => {
     if (!rankByMatch || scoreByJobId.size === 0 || filteredJobs === undefined) {
       return filteredJobs;

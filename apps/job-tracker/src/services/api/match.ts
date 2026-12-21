@@ -1,4 +1,5 @@
 import { type UseQueryOptions, useQueries } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import {
   MATCH_ALGORITHMS,
   type MatchAlgorithm,
@@ -12,6 +13,9 @@ import {
 } from './schemas/matchSchemas';
 
 const MATCH_QUERY_KEY = 'match';
+
+/** /api/match/rank accepts at most 200 job ids per call (backend MAX_RANK_JOB_IDS). */
+export const RANK_JOB_LIMIT = 200;
 
 export interface JobMatchParams {
   algorithm?: MatchAlgorithm | undefined;
@@ -50,6 +54,39 @@ export function useRankJobs(
       }),
     options,
   );
+}
+
+export interface RankedJobScores {
+  /** jobId -> raw match score (0-100), the value shown as "Match NN%". */
+  scoreByJobId: Map<number, number>;
+  /** jobId -> position in the backend-sorted results (score + recency bonus). */
+  rankOrder: Map<number, number>;
+  isPending: boolean;
+  isError: boolean;
+}
+
+/**
+ * Bulk-scores job ids against the portfolio baseline and exposes lookup
+ * maps. `rankOrder` preserves the backend ordering, which already includes
+ * the bounded posting-recency bonus.
+ */
+export function useRankedJobScores(
+  jobIds: number[],
+  options?: Omit<UseQueryOptions<MatchRankResponse>, 'queryKey' | 'queryFn'>,
+): RankedJobScores {
+  const rankQuery = useRankJobs(jobIds, {}, options);
+  const { data, isPending, isError } = rankQuery;
+  return useMemo(() => {
+    const results = data?.results ?? [];
+    return {
+      scoreByJobId: new Map(
+        results.map((entry) => [entry.jobId, entry.result.score]),
+      ),
+      rankOrder: new Map(results.map((entry, index) => [entry.jobId, index])),
+      isPending,
+      isError,
+    };
+  }, [data, isPending, isError]);
 }
 
 export interface AlgorithmMatch {

@@ -50,6 +50,8 @@ export const core = {
     recommendations: {
       title: 'Vagas Recomendadas',
       noRecommendations: 'Nenhuma vaga recomendada no momento.',
+      noStrongMatches:
+        'Nenhuma vaga atinge sua nota mínima de compatibilidade ainda. Reduza-a em Configurações ou volte após novas vagas.',
       viewAll: 'Ver todas as vagas',
     },
     pipeline: {

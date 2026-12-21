@@ -1,10 +1,17 @@
-import { storageGetJson, storageRemoveItem } from '../app/storage';
+import {
+  storageGetJson,
+  storageRemoveItem,
+  storageSetJson,
+} from '../app/storage';
 import { UI_STORAGE_KEY, useUIStore } from './uiStore';
 
 describe('useUIStore', () => {
   beforeEach(() => {
     storageRemoveItem(UI_STORAGE_KEY);
-    useUIStore.setState({ isManualJobFormOpen: false });
+    useUIStore.setState({
+      isManualJobFormOpen: false,
+      recommendationMinMatchScore: null,
+    });
   });
 
   it('opens and closes the manual job form', () => {
@@ -42,5 +49,45 @@ describe('useUIStore', () => {
     expect(storageGetJson(UI_STORAGE_KEY)).toMatchObject({
       isManualJobFormOpen: false,
     });
+  });
+
+  it('sets and persists the recommendation minimum match score', () => {
+    useUIStore.getState().setRecommendationMinMatchScore(50);
+    expect(useUIStore.getState().recommendationMinMatchScore).toBe(50);
+    expect(storageGetJson(UI_STORAGE_KEY)).toMatchObject({
+      recommendationMinMatchScore: 50,
+    });
+
+    useUIStore.getState().setRecommendationMinMatchScore(null);
+    expect(useUIStore.getState().recommendationMinMatchScore).toBeNull();
+    expect(storageGetJson(UI_STORAGE_KEY)).toMatchObject({
+      recommendationMinMatchScore: null,
+    });
+  });
+});
+
+async function freshUIStore(seed: unknown): Promise<typeof useUIStore> {
+  jest.resetModules();
+  if (seed === undefined) {
+    storageRemoveItem(UI_STORAGE_KEY);
+  } else {
+    storageSetJson(UI_STORAGE_KEY, seed);
+  }
+  const mod = await import('./uiStore');
+  return mod.useUIStore;
+}
+
+describe('useUIStore hydration', () => {
+  it('hydrates the recommendation minimum match score', async () => {
+    const store = await freshUIStore({ recommendationMinMatchScore: 80 });
+    expect(store.getState().recommendationMinMatchScore).toBe(80);
+  });
+
+  it('defaults the minimum match score to null when missing or invalid', async () => {
+    const missing = await freshUIStore(undefined);
+    expect(missing.getState().recommendationMinMatchScore).toBeNull();
+
+    const invalid = await freshUIStore({ recommendationMinMatchScore: 500 });
+    expect(invalid.getState().recommendationMinMatchScore).toBeNull();
   });
 });

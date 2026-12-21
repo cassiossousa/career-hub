@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "submoduleSha": "47ef4dcf17c60b78df2458af28b7e32c74357e03",
+  "submoduleSha": "fe58c13800aff7ceb9f304d83746a21d4fcca2a0",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
     ".agents/skills/code-comment-style/SKILL.md": "77e73da48517fec7807d4a274952f1e98bed8b61aa5f573ee3eba7ec9bf1f85f",
     ".agents/skills/epic-chunk/SKILL.md": "1bb4c6b604774a0c2fbb9e078335adf87c88a193577a892ebf90ab2a8790478f",
-    ".agents/skills/hill-climb/SKILL.md": "43130fc3567686acb4c92870595710f8602c764e008ee924de77da198b7dfce2",
+    ".agents/skills/hill-climb/SKILL.md": "119d05b9485180c01580b5abb7b2416849db3dbf48b81c1bb3c03481dde9a568",
     ".agents/skills/pr-description-writing/SKILL.md": "eb476ab1d57c28c28b61076f0b01f3383c18cb3d32d7fc5214089f46f5f6eb8e",
     ".agents/skills/pr-review-lens/SKILL.md": "c1c2689f4cd0931523e866b4d3195756f056b08e52aac6636a6e9a30b5ccbfaf",
     ".agents/skills/pr-thread-replies/SKILL.md": "36ee685f3404c26f2f27fde912c0b7399b12d1800003bf6c16af7e8ca79874a9",

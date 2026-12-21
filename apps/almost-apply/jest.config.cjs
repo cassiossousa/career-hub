@@ -2,6 +2,9 @@ module.exports = {
   rootDir: __dirname,
   testEnvironment: 'node',
   restoreMocks: true,
+  // DOM specs await real settle/poll timers; match job-tracker's headroom
+  // so verify-all's parallel load can't flake 5s-default timeouts.
+  testTimeout: 30000,
   transform: {
     // TS6: ts-jest's per-file program needs explicit rootDir (TS5011);
     // diagnostics off - tsc -b still type-checks specs.

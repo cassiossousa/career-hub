@@ -6,14 +6,23 @@ import { loadPersistedState, savePersistedState } from './persistedState';
 const persistedUiStateSchema = z.object({
   isManualJobFormOpen: z.boolean().optional(),
   themeMode: z.enum(['light', 'dark']).optional(),
+  recommendationMinMatchScore: z
+    .number()
+    .int()
+    .min(0)
+    .max(100)
+    .nullable()
+    .optional(),
 });
 
 interface UIState {
   isManualJobFormOpen: boolean;
   themeMode: ThemeMode;
+  recommendationMinMatchScore: number | null;
   openManualJobForm: () => void;
   closeManualJobForm: () => void;
   toggleThemeMode: () => void;
+  setRecommendationMinMatchScore: (score: number | null) => void;
 }
 
 /** @internal localStorage key for the persisted UI state; specs seed state through it. */
@@ -26,6 +35,7 @@ const saveState = (state: UIState) => {
   savePersistedState(UI_STORAGE_KEY, {
     isManualJobFormOpen: state.isManualJobFormOpen,
     themeMode: state.themeMode,
+    recommendationMinMatchScore: state.recommendationMinMatchScore,
   });
 };
 
@@ -35,6 +45,8 @@ export const useUIStore = create<UIState>((set, get) => {
   return {
     isManualJobFormOpen: initialState.isManualJobFormOpen ?? false,
     themeMode: initialState.themeMode ?? systemThemeMode(),
+    recommendationMinMatchScore:
+      initialState.recommendationMinMatchScore ?? null,
     openManualJobForm: () => {
       set({ isManualJobFormOpen: true });
       saveState(get());
@@ -45,6 +57,10 @@ export const useUIStore = create<UIState>((set, get) => {
     },
     toggleThemeMode: () => {
       set({ themeMode: get().themeMode === 'dark' ? 'light' : 'dark' });
+      saveState(get());
+    },
+    setRecommendationMinMatchScore: (score) => {
+      set({ recommendationMinMatchScore: score });
       saveState(get());
     },
   };

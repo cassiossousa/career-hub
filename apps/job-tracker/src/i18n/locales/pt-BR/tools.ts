@@ -173,6 +173,13 @@ export const tools = {
     locationsHint:
       'Termos separados por vírgula comparados com a localização das vagas.',
     remoteOnly: 'Somente remoto',
+    recommendationsTitle: 'Vagas recomendadas',
+    recommendationsDescription:
+      'As recomendações do painel são ordenadas por compatibilidade com o portfólio. A nota mínima fica salva neste dispositivo.',
+    minMatchScore: 'Nota mínima de compatibilidade',
+    minMatchAny: 'Qualquer compatibilidade',
+    minMatchFair: 'Compatibilidade boa ou melhor (50%+)',
+    minMatchStrong: 'Compatibilidade forte (80%+)',
     noPortfolio:
       'Os filtros de perfil ficam no portfólio. Crie primeiro o documento do seu portfólio.',
     openPortfolio: 'Abrir Portfólio',

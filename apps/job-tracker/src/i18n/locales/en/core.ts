@@ -50,6 +50,8 @@ export const core = {
     recommendations: {
       title: 'Recommended Jobs',
       noRecommendations: 'No recommended jobs at the moment.',
+      noStrongMatches:
+        'No jobs clear your minimum match score yet. Lower it in Settings or check back after new postings.',
       viewAll: 'View all jobs',
     },
     pipeline: {

@@ -1,5 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { storageRemoveItem } from '../../app/storage';
+import { UI_STORAGE_KEY, useUIStore } from '../../store/uiStore';
 import { mockApiJson, renderWithProviders } from '../../test/TestUtils';
 import { SettingsEditor } from './SettingsEditor';
 
@@ -13,6 +15,11 @@ async function saveAndExpectSuccess(user: TestUser) {
 }
 
 describe('SettingsEditor', () => {
+  beforeEach(() => {
+    storageRemoveItem(UI_STORAGE_KEY);
+    useUIStore.setState({ recommendationMinMatchScore: null });
+  });
+
   it('renders the profile filters form from the portfolio', async () => {
     renderWithProviders(<SettingsEditor />);
     expect(await screen.findByText('Profile job filters')).toBeInTheDocument();
@@ -72,4 +79,24 @@ describe('SettingsEditor', () => {
       0,
     );
   });
+
+  it('updates the recommendation minimum match score from the prefs card', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsEditor />);
+
+    const select = await screen.findByLabelText(/minimum match/i);
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: /50%/ }));
+
+    await waitFor(() => {
+      expect(useUIStore.getState().recommendationMinMatchScore).toBe(50);
+    });
+
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: /any match/i }));
+
+    await waitFor(() => {
+      expect(useUIStore.getState().recommendationMinMatchScore).toBeNull();
+    });
+  }, 30000);
 });

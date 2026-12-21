@@ -64,23 +64,13 @@ describe('SeparatedLinkList', () => {
     expect(getComputedStyle(row).justifyContent).toBe('center');
   });
 
-  it('carries the destination URL in a print-only suffix', () => {
+  it('keeps the label as the only link text without duplicating the destination', () => {
     const { container } = render(<SeparatedLinkList items={items} />);
 
-    const link = screen.getByRole('link', { name: /Alpha/ });
-    expect(link).toHaveTextContent('Alpha (https://a.example)');
-
-    const suffix = container.querySelector('[data-print-url]');
-    expect(suffix).not.toBeNull();
-    expect(getComputedStyle(suffix as HTMLElement).display).toBe('none');
-  });
-
-  it('omits the URL suffix when the label already is the URL', () => {
-    render(<SeparatedLinkList items={[{ href: URL_A, label: URL_A }]} />);
-
-    const link = screen.getByRole('link', { name: URL_A });
+    const link = screen.getByRole('link', { name: 'Alpha' });
+    expect(link).toHaveTextContent(/^Alpha$/);
     expect(link).not.toHaveTextContent('(https://a.example)');
-    expect(document.querySelector('[data-print-url]')).toBeNull();
+    expect(container.querySelector('[data-print-url]')).toBeNull();
   });
 
   it('renders destinations as plain text without anchors when linkStyle is plain', () => {

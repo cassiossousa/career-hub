@@ -14,8 +14,8 @@ import { effectiveSpec, getBoundaryOverrides } from './boundaryStore';
 import { runGreenhouseFill } from './greenhouse/driver';
 import { runLeverFill } from './lever/driver';
 import {
+  assertDriverCoverage,
   type DriverContext,
-  SITE_DRIVER_IDS,
   type SiteDriverId,
   type SubmitBoundarySpec,
 } from './siteRegistry';
@@ -35,11 +35,7 @@ const DRIVERS: Record<
 
 // Every scaffolded board id must resolve to a driver; fails loudly at load
 // if SITE_DRIVER_IDS and DRIVERS drift apart.
-for (const id of SITE_DRIVER_IDS) {
-  if (!(id in DRIVERS)) {
-    throw new Error(`almost-apply: no driver registered for '${id}'`);
-  }
-}
+assertDriverCoverage(DRIVERS);
 
 /** Entry point for every content script; safe to call on any page. */
 export async function runBoundedFill(): Promise<void> {

@@ -27,6 +27,18 @@ export const SITE_DRIVER_IDS = [
 
 export type SiteDriverId = (typeof SITE_DRIVER_IDS)[number];
 
+/** Fail loudly at content-script load when the dispatch record is missing
+ * a driver for a declared board id (scaffold drift). */
+export function assertDriverCoverage(
+  drivers: Partial<Record<SiteDriverId, unknown>>,
+): void {
+  for (const id of SITE_DRIVER_IDS) {
+    if (!(id in drivers)) {
+      throw new Error(`almost-apply: no driver registered for '${id}'`);
+    }
+  }
+}
+
 export interface SiteEntry {
   siteId: string;
   /** Human-facing site name for the options UI. */

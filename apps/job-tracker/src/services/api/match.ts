@@ -1,5 +1,6 @@
 import { type UseQueryOptions, useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { type MatchGaps, matchGapsFor } from '../jobMeta';
 import {
   MATCH_ALGORITHMS,
   type MatchAlgorithm,
@@ -59,6 +60,8 @@ export function useRankJobs(
 export interface RankedJobScores {
   /** jobId -> raw match score (0-100), the value shown as "Match NN%". */
   scoreByJobId: Map<number, number>;
+  /** jobId -> "what is missing" summary for the same results. */
+  gapsByJobId: Map<number, MatchGaps>;
   /** jobId -> position in the backend-sorted results (score + recency bonus). */
   rankOrder: Map<number, number>;
   isPending: boolean;
@@ -81,6 +84,9 @@ export function useRankedJobScores(rankQuery: {
     return {
       scoreByJobId: new Map(
         results.map((entry) => [entry.jobId, entry.result.score]),
+      ),
+      gapsByJobId: new Map(
+        results.map((entry) => [entry.jobId, matchGapsFor(entry.result)]),
       ),
       rankOrder: new Map(results.map((entry, index) => [entry.jobId, index])),
       isPending,

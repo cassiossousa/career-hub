@@ -82,6 +82,11 @@ export const jobs = {
     notePlaceholder: 'Escreva uma nota…',
     deleteNote: 'Excluir nota',
     matchScore: 'Compatibilidade {score}%',
+    matchMissingTerms: 'Faltam: {terms}',
+    unmetRequirements: {
+      one: '{count} requisito não atendido',
+      other: '{count} requisitos não atendidos',
+    },
     duplicatesTitle: 'Possíveis vagas duplicadas',
     saveForLater: 'Salvar para depois',
     markApplied: 'Marcar como aplicada',

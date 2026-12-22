@@ -3,9 +3,11 @@ import {
   hasExplicitSalaryRange,
   isJobStale,
   JOB_STALE_AFTER_DAYS,
+  matchGapsFor,
   matchScoreColor,
 } from './jobMeta';
 import type { Job } from './types/job';
+import type { MatchResult } from './types/match';
 
 function makeJob(overrides: Partial<Job> = {}): Job {
   return {
@@ -115,6 +117,47 @@ describe('matchScoreColor', () => {
     [0, 'error'],
   ])('maps score %i to %s', (score, expected) => {
     expect(matchScoreColor(score)).toBe(expected);
+  });
+});
+
+function makeResult(overrides: Partial<MatchResult> = {}): MatchResult {
+  return {
+    score: 60,
+    algorithm: 'hybrid',
+    baseline: { kind: 'portfolio', locale: 'en', applicationId: null },
+    components: {},
+    matchedTerms: [],
+    missingTerms: [],
+    requirements: [],
+    ...overrides,
+  };
+}
+
+describe('matchGapsFor', () => {
+  it('dedupes missing terms and counts unmet requirements', () => {
+    const gaps = matchGapsFor(
+      makeResult({
+        missingTerms: ['kubernetes', 'AWS', 'kubernetes'],
+        requirements: [
+          { text: 'Python', weight: 5, matched: true, score: 90 },
+          { text: 'Kubernetes', weight: 5, matched: false, score: 0 },
+          { text: 'Terraform', weight: 3, matched: false, score: 10 },
+        ],
+      }),
+    );
+    expect(gaps.missingTerms).toEqual(['kubernetes', 'AWS']);
+    expect(gaps.unmetCount).toBe(2);
+  });
+
+  it('returns empty gaps for a fully covered match', () => {
+    const gaps = matchGapsFor(
+      makeResult({
+        missingTerms: [],
+        requirements: [{ text: 'Python', weight: 5, matched: true, score: 90 }],
+      }),
+    );
+    expect(gaps.missingTerms).toEqual([]);
+    expect(gaps.unmetCount).toBe(0);
   });
 });
 

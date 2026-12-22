@@ -1,4 +1,5 @@
 import type { Job } from './types/job';
+import type { MatchResult } from './types/match';
 
 /** @internal Days after which a job posting is considered stale; specs assert the threshold through it. */
 export const JOB_STALE_AFTER_DAYS = 14;
@@ -34,4 +35,19 @@ export function matchScoreColor(
   if (score >= 80) return 'success';
   if (score >= 50) return 'warning';
   return 'error';
+}
+
+export interface MatchGaps {
+  /** Deduped keywords the baseline does not cover, in result order. */
+  missingTerms: string[];
+  /** Requirements the baseline does not satisfy. */
+  unmetCount: number;
+}
+
+/** Compact "what is missing" summary for list surfaces; detail keeps the full breakdown. */
+export function matchGapsFor(result: MatchResult): MatchGaps {
+  return {
+    missingTerms: [...new Set(result.missingTerms)],
+    unmetCount: result.requirements.filter((req) => !req.matched).length,
+  };
 }

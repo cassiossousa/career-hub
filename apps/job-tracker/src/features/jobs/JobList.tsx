@@ -20,7 +20,7 @@ import {
   useRankedJobScores,
   useRankJobs,
 } from '../../services/api/match';
-import { hasExplicitSalaryRange } from '../../services/jobMeta';
+import { hasExplicitSalaryRange, type MatchGaps } from '../../services/jobMeta';
 import type { Job, JobFilter } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
 import { JobDuplicates } from './JobDuplicates';
@@ -32,7 +32,7 @@ function useJobRanking(filteredJobs: Job[] | undefined) {
     RANK_JOB_LIMIT,
   );
   const rankQuery = useRankJobs(rankIds, {}, { enabled: rankIds.length > 0 });
-  const { scoreByJobId } = useRankedJobScores(rankQuery);
+  const { scoreByJobId, gapsByJobId } = useRankedJobScores(rankQuery);
   const shownJobs = useMemo(() => {
     if (!rankByMatch || scoreByJobId.size === 0 || filteredJobs === undefined) {
       return filteredJobs;
@@ -43,7 +43,7 @@ function useJobRanking(filteredJobs: Job[] | undefined) {
         a.id - b.id,
     );
   }, [rankByMatch, scoreByJobId, filteredJobs]);
-  return { scoreByJobId, rankByMatch, setRankByMatch, shownJobs };
+  return { scoreByJobId, gapsByJobId, rankByMatch, setRankByMatch, shownJobs };
 }
 
 interface JobListToolbarProps {
@@ -117,10 +117,12 @@ function JobListToolbar({
 function JobCardGrid({
   jobs,
   scoreByJobId,
+  gapsByJobId,
   onOpen,
 }: {
   jobs: Job[];
   scoreByJobId: Map<number, number>;
+  gapsByJobId: Map<number, MatchGaps>;
   onOpen: (id: number) => void;
 }) {
   return (
@@ -130,6 +132,7 @@ function JobCardGrid({
           <JobCard
             job={job}
             matchScore={scoreByJobId.get(job.id)}
+            matchGaps={gapsByJobId.get(job.id)}
             onClick={() => {
               onOpen(job.id);
             }}
@@ -209,6 +212,7 @@ function JobResults({
       <JobCardGrid
         jobs={shown}
         scoreByJobId={ranking.scoreByJobId}
+        gapsByJobId={ranking.gapsByJobId}
         onOpen={onOpen}
       />
       <JobDuplicates />

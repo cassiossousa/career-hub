@@ -58,6 +58,12 @@ Open the extension's **options page** and set:
 Saving requests host permission for the API origin (required for the
 cross-origin fetches).
 
+**Local loop without prod:** run the API + apply worker from the sibling
+`career-hub-api` repo (`docker compose --profile apply up -d`), then seed a
+demo run with `API_KEY=... python scripts/seed_dev.py` (see its README
+"Local apply-fill loop" section). The extension works unchanged against
+`http://localhost:8000`.
+
 ## Layout
 
 | Path | Purpose |

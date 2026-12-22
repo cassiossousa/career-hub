@@ -39,3 +39,7 @@ In demo mode MSW serves fabricated data and a catch-all handler fails any unmock
 ## Deployment
 
 - Deploys as its own Vercel project (Root Directory = `apps/job-tracker`). Prod defaults to DEMO mode - that is the intended safe posture for any public URL. Live mode requires the deployment-protection setup described above.
+
+## Frozen surfaces (2026-12 reorientation - no new work)
+
+The real application channel is Sólides + manual/direct applications; everything below stays shipped and functional but gets no new features or refactors unless the user explicitly reopens it: the applications "Hub" CRM tabs (`HubContacts`/`HubInterviews`/`HubOffers`/`HubCoverLetter`/`HubActivity`/`HubOverview*` + their forms), the per-application resume editor + tailoring UI (`ResumeEditor`/`ResumeForm`/`TailoringSuggestions*`/`DraftPreviewDialog`), the portfolio editor, skills group/label CRUD (keep the catalog view - it feeds match + resume derivation), and job extras (`JobDuplicates`, `JobAnnotationsCard`, `salaryRangeOnly`, filter presets). NOT frozen: jobs list/detail + match-gap display, the `/apply` review flow, applications pipeline core (status/notes/follow-ups), facts editor, ingestion dashboard, demo/live safety boundary, all gates.

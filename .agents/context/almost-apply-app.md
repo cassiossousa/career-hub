@@ -25,6 +25,10 @@ Browser extension (WXT + React + TS, MV3 - Chrome AND Firefox build targets via 
 - `npm run new-board -- <kebab-name> [--root <appDir>] [--dry-run]` invokes `scripts/scaffold-board.mjs` (renamed from `new-board.mjs`). It plans/writes an inert driver, spec, and content-script entrypoint, and edits the boundary registry and dispatcher. Anchors are checked so source-shape drift fails instead of silently patching the wrong code.
 - The scaffold intentionally starts with no allowed hosts, an empty path pattern, and no submit-boundary spec; its entrypoint host and DOM spec are placeholders. Inspect the real board DOM and configure host/path/boundary/mocks before enabling the driver. This keeps a generated board from filling anything by default.
 
+## Freeze status (2026-12 reorientation)
+
+Sólides is the only active application channel. The non-Sólides drivers (`greenhouse`, `lever`, `workable`, `ashby`), their `.content.ts` entrypoints, and `scripts/scaffold-board.mjs` are frozen - still registered in `SITE_REGISTRY` and functional, no new boards/features unless explicitly reopened; the `job-board-drivers` hill is retired. The never-submit and submit-boundary invariants apply to every board, frozen or not.
+
 ## Invariants
 
 - **Never submit.** `SUBMIT_LIKE`/`NEXT_LIKE` regexes in `fill/navigation.ts`; `findNextButton` excludes submit-like labels. `mark_submitted` stays a human action in job-tracker.

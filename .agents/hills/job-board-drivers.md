@@ -6,6 +6,11 @@ last-measured: 69e564c — 2026-12-21
 
 # Job-board driver coverage
 
+> **Frozen 2026-12-22.** Sólides is the only active application channel;
+> do not add boards or climb this hill. All drivers stay registered and
+> functional (re-enableable by use); the never-submit/boundary
+> invariants below still apply to every board.
+
 ## Baseline (2026-12-07)
 
 Four drivers: `src/boards/solides/driver.ts` (Sólides `/curriculo?vacancyId=`),

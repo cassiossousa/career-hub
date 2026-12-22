@@ -50,3 +50,7 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 - WXT postinstall (`wxt prepare`) regenerates `.wxt/` on `npm install`.
 - React is `^19.3.1` (nested under this workspace; siblings stay on 18.3.1) - `@career-hub/ui` peer range was widened to `^18 || ^19` to allow it. UI is MUI (`@mui/material` 9.5.0) themed via `createBrandedTheme(systemThemeMode())` in `src/ui/MountRoot.tsx`.
 - No `@/` alias - imports are relative (`./api/...`, `../fill/...`); entrypoints live outside `src/` so the alias wouldn't cover them anyway.
+
+## Frozen surfaces (2026-12 reorientation - no new work)
+
+Sólides is the only active application channel. The non-Sólides drivers (`greenhouse`, `lever`, `workable`, `ashby`), their `.content.ts` entrypoints, and `scripts/scaffold-board.mjs` are frozen - still registered in `SITE_REGISTRY` and functional (toggleable back on by simply using them), but no new boards, drivers, or features unless the user explicitly reopens them. The `job-board-drivers` hill is retired. The never-submit and submit-boundary invariants below apply to every board, frozen or not.

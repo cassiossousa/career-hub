@@ -1,7 +1,7 @@
 ---
 area: i18n-package
 paths: packages/i18n/
-last-reviewed: ed5ca2770f9d1236172514f621aaa193154f3cff
+last-reviewed: fd0e288a361516400072dab65faa8af463d93cf3
 ---
 
 # packages/i18n (@career-hub/i18n)
@@ -15,7 +15,7 @@ Shared internationalization layer for both apps (en + pt-BR dictionaries live in
 Private unpublished package (`0.0.1`, pinned exactly). No bundler/publish pipeline - apps import TS source via `exports`:
 
 - `@career-hub/i18n` → `index.ts` - `TranslationProvider` (generic over the app's `Translation` type via its `config` prop; exposes `{ locale, messages, onLocaleChange }` through `useTranslation<TMessages>()`), plus plural helpers.
-- `@career-hub/i18n/testkit` → `testkit.ts` - `describeLocaleContract(en, ptBR)` + `flattenLeaves` jest contract helpers used ONLY by app `dictionaries.spec.ts` files (en/pt-BR key-set, non-empty, and `{placeholder}` parity). Never imported by production code.
+- `@career-hub/i18n/testkit` → `testkit.ts` - `describeLocaleContract(en, ptBR)` + `flattenLeaves` jest contract helpers used ONLY by app `dictionaries.spec.ts` files (en/pt-BR key-set, non-empty, and `{placeholder}` parity), plus `BANNED_TYPOGRAPHY` regex (AI-typography giveaway detection - em/en dashes, ellipsis, curly quotes; plain "-" and straight quotes only). Never imported by production code.
 
 ## Pluralization
 

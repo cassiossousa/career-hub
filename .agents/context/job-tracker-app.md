@@ -1,7 +1,7 @@
 ---
 area: job-tracker-app
 paths: apps/job-tracker/
-last-reviewed: ed5ca2770f9d1236172514f621aaa193154f3cff
+last-reviewed: fd0e288a361516400072dab65faa8af463d93cf3
 ---
 
 # apps/job-tracker
@@ -35,6 +35,10 @@ Personal job-application tracker SPA: applications pipeline (saved → applied �
 - Contract resynced in `276d5e2` for the public portfolio surface: `GET /api/portfolio/site`, `GET /api/portfolio/languages`, `GET /api/github/projects` - consumed by `apps/professional-portfolio`, not this app; MSW has no handlers for them (they're public, unauthenticated endpoints).
 - Strictest tsconfig in the repo: `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` + unused checks.
 - Bundle budget 450 kB JS / 20 kB CSS + baseline ratchet (raised from 400 kB in `79372ef` after the skills-editor feature grew the bundle, then 420→450 kB in `9374016` after almost-apply/i18n/PDF-viewer feature growth; same commit added `resolve.dedupe: ['@mui/material']` to the vite config - npm nests MUI per workspace because almost-apply is on React 19); own Jest `global` coverage floor; Stryker core mutation gate.
+
+## Freeze status (2026-12 reorientation)
+
+Sólides + manual/direct applications are the only real channel. Frozen = shipped and functional but no new work unless the user explicitly reopens: applications "Hub" CRM tabs (contacts/interviews/offers/cover-letter/activity/overview editors + forms), per-application resume editor + tailoring UI, portfolio editor, skills group/label CRUD (catalog view stays - it feeds match + resume derivation), job extras (duplicates, annotations, salaryRangeOnly, filter presets). Active surface: jobs list/detail incl. match-gap line on cards, `/apply` review flow, applications pipeline core (status/notes/follow-ups), facts editor, ingestion dashboard.
 
 ## Pitfalls
 

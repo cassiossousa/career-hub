@@ -7,7 +7,7 @@ evidence in `baseline-2026-12-02.md`.
 | Hill                         | Area                                            | Fitness (summary)                                                | Metric vs target                                      | Status  | Last loop  |
 | ---------------------------- | ----------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------- | ------- | ---------- |
 | `ui-ux-guidelines`           | `.agents/skills/ui-ux-guidelines` + UI surfaces | checklist audit + skill diff                                     | ≥1 rule added/improved + violations fixed each loop   | climbed | 2026-12-21 |
-| `job-board-drivers`          | apps/almost-apply drivers                       | `npm run check-test --workspace almost-apply` + board inspection | +1 valid board w/ e2e fill/advance spec per loop      | climbed | 2026-12-21 |
+| `job-board-drivers`          | apps/almost-apply drivers                       | `npm run check-test --workspace almost-apply` + board inspection | +1 valid board w/ e2e fill/advance spec per loop      | frozen  | 2026-12-21 |
 | `component-reuse`            | repo-wide shared UI primitives                  | global non-generated LOC + `@career-hub/ui/components` imports   | LOC down AND ui imports up every chunk                | open    | 2026-12-21 |
 | `gate-efficacy`              | repo-wide gates (vendored + repo-local + hooks) | `node scripts/gate-inventory.mjs` verdict matrix                 | every real gate: wired + spec-covered + documented    | plateau | 2026-12-21 |
 | `neighbors-as-good-examples` | `.agents/exemplars` registry + all surfaces     | `node .agents/exemplars/verify.mjs`                              | verified exemplars up, 9/9 areas, orphans=0, broken=0 | climbed | 2026-12-21 |
@@ -43,6 +43,14 @@ evidence in `loops/2026-12-21-registry-prune.md`):
 - `gate-times` - two loops, both `measured`, zero optimizations ever
   attempted; per-step timing already exists in the verify output.
 
+Frozen 2026-12-22 (product reorientation - Sólides is the only active
+application channel; frozen means no new boards/features, code stays
+functional and re-enableable):
+
+- `job-board-drivers` - the hill's "one more board per loop" target
+  produced garnish drivers for channels the user never applies through.
+
 Status legend: `failing` = a gate is red now; `open` = climbable, not gated;
 `passing` = gate green with headroom; `at-ceiling` = metric already optimal,
-loop = verify only; `needs-env` = prerequisites missing in this environment.
+loop = verify only; `needs-env` = prerequisites missing in this environment;
+`frozen` = hill retired by product decision (see the hill file), not climbed.

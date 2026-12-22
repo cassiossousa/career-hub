@@ -119,6 +119,28 @@ describe('JobCard', () => {
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('renders the match gaps line when gaps are provided', () => {
+    renderWithProviders(
+      <JobCard
+        job={seedJob(0)}
+        matchGaps={{ missingTerms: ['Kubernetes', 'AWS'], unmetCount: 2 }}
+      />,
+    );
+    expect(screen.getByText(/Kubernetes, AWS/)).toBeInTheDocument();
+    expect(screen.getByText(/2 unmet requirements/)).toBeInTheDocument();
+  });
+
+  it('omits the match gaps line when there is nothing missing', () => {
+    renderWithProviders(
+      <JobCard
+        job={seedJob(0)}
+        matchGaps={{ missingTerms: [], unmetCount: 0 }}
+      />,
+    );
+    expect(screen.queryByText(/unmet requirement/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Missing:/)).not.toBeInTheDocument();
+  });
+
   it('does not navigate when the favorite button is clicked', async () => {
     const onClick = jest.fn();
     const user = userEvent.setup();

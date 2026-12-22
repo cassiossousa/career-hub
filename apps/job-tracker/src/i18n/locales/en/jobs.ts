@@ -91,6 +91,11 @@ export const jobs = {
     notePlaceholder: 'Write a note…',
     deleteNote: 'Delete note',
     matchScore: 'Match {score}%',
+    matchMissingTerms: 'Missing: {terms}',
+    unmetRequirements: plural({
+      one: '{count} unmet requirement',
+      other: '{count} unmet requirements',
+    }),
     duplicatesTitle: 'Possible duplicate postings',
     saveForLater: 'Save for later',
     markApplied: 'Mark as applied',

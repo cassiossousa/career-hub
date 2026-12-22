@@ -1,7 +1,11 @@
 import { renderHook } from '@testing-library/react';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import { MATCH_ALGORITHMS } from '../types/match';
-import { useJobMatchAllAlgorithms, useRankJobs } from './match';
+import {
+  useJobMatchAllAlgorithms,
+  useRankedJobScores,
+  useRankJobs,
+} from './match';
 
 describe('match api', () => {
   it('scores a job under every algorithm', async () => {
@@ -87,6 +91,24 @@ describe('match api', () => {
       'resume',
     );
     expect(result.current.data?.results[0]?.result.algorithm).toBe('keyword');
+  });
+
+  it('exposes per-job match gaps alongside scores', async () => {
+    const { result } = renderHook(
+      () => {
+        const rankQuery = useRankJobs([1, 2]);
+        return { rankQuery, ranked: useRankedJobScores(rankQuery) };
+      },
+      { wrapper: ApiTestWrapper },
+    );
+    await waitForQuerySuccess(() => result.current.rankQuery.isSuccess);
+    const { scoreByJobId, gapsByJobId } = result.current.ranked;
+    expect(scoreByJobId.size).toBeGreaterThan(0);
+    expect(gapsByJobId.size).toBe(scoreByJobId.size);
+    for (const gaps of gapsByJobId.values()) {
+      expect(Array.isArray(gaps.missingTerms)).toBe(true);
+      expect(gaps.unmetCount).toBeGreaterThanOrEqual(0);
+    }
   });
 
   it('caches rank results per job id set', async () => {

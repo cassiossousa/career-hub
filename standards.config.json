@@ -424,6 +424,12 @@
         "**/src/test/**"
       ]
     },
+    "dataLiterals": {
+      "exemptFragments": [
+        "apps/job-tracker/src/services/types/",
+        "packages/ui/theme/tokens"
+      ]
+    },
     "verify": {
       "suites": {
         "all": [

@@ -73,6 +73,45 @@ test('parallel suite marks output-consuming steps with prerequisites', () => {
   ]);
 });
 
+test('ci suites partition the all suite for CI fan-out', () => {
+  const ciStatic = VERIFY_SUITES['ci-static'];
+  const ciCoverage = VERIFY_SUITES['ci-coverage'];
+  assert.ok(ciStatic.length > 0);
+  assert.ok(ciCoverage.length > 0);
+  // Every `all` step must run in exactly one CI leg - a step missing from
+  // both suites would silently never gate a PR.
+  const ciNames = new Set(
+    [...ciStatic, ...ciCoverage].map((step) => step.name),
+  );
+  const missing = VERIFY_ALL_STEPS.filter((step) => !ciNames.has(step.name));
+  assert.deepEqual(
+    missing.map((step) => step.name),
+    [],
+  );
+  // Coverage producers and the diff-coverage consumer must live in one leg
+  // so the artifacts exist in the same job; ci-static must stay clean.
+  const coverageGates = new Set([
+    'check-coverage',
+    'check-scripts',
+    'check-diff-coverage',
+  ]);
+  assert.ok(ciStatic.every((step) => !coverageGates.has(step.name)));
+  const build = ciStatic.find((step) => step.name === 'build');
+  const bundle = ciStatic.find((step) => step.name === 'check-bundle-budget');
+  assert.deepEqual(bundle.dependsOn, [build.id]);
+});
+
+test('ci-coverage diff-coverage waits on every coverage producer', () => {
+  const steps = VERIFY_SUITES['ci-coverage'];
+  const coverage = steps.find((step) => step.name === 'check-diff-coverage');
+  const producerIds = steps
+    .filter(
+      (step) => step.name === 'check-coverage' || step.name === 'check-scripts',
+    )
+    .map((step) => step.id);
+  assert.deepEqual([...coverage.dependsOn].toSorted(), producerIds.toSorted());
+});
+
 test('runStep executes a real quick script and captures its result', async () => {
   const step = { name: 'check-script-orchestration', args: [] };
   const result = await runStep(step);

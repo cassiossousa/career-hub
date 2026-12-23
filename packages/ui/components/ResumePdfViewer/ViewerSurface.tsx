@@ -107,6 +107,17 @@ function ZoomSurface({
   );
 }
 
+export interface PageSurfaceProps {
+  paged: boolean;
+  scale: number;
+  pageSx?: SystemStyleObject<Theme> | undefined;
+  margins?: PageMargins | undefined;
+  ruler?: ReactNode;
+  sideRuler?: ReactNode;
+  children?: ReactNode;
+  pagedContent?: ReactNode;
+}
+
 /**
  * The zoomed page area inside the scroll box: the margin ruler (when
  * enabled) sits above either the fixed-width paged stack or the fluid
@@ -121,16 +132,7 @@ export function PageSurface({
   sideRuler,
   children,
   pagedContent,
-}: {
-  paged: boolean;
-  scale: number;
-  pageSx?: SystemStyleObject<Theme> | undefined;
-  margins?: PageMargins | undefined;
-  ruler?: ReactNode;
-  sideRuler?: ReactNode;
-  children?: ReactNode;
-  pagedContent?: ReactNode;
-}) {
+}: PageSurfaceProps) {
   return (
     <ZoomSurface
       scale={scale}

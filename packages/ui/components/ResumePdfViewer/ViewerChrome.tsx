@@ -18,7 +18,7 @@ import type {
   ResumePdfZoomLabels,
 } from './types';
 import { marginOverlay, useMarginState } from './ViewerChromeMargins';
-import { PageSurface } from './ViewerSurface';
+import { PageSurface, type PageSurfaceProps } from './ViewerSurface';
 
 export interface ViewerChromeProps {
   /** When set, renders a print/PDF button inside the toolbar. */
@@ -193,6 +193,11 @@ function useViewerChrome({
   };
 }
 
+interface ViewerScrollSurfaceProps extends PageSurfaceProps {
+  containerRef: (node: HTMLDivElement | null) => void;
+  zoomEnabled: boolean;
+}
+
 function ViewerScrollSurface({
   containerRef,
   zoomEnabled,
@@ -204,18 +209,7 @@ function ViewerScrollSurface({
   sideRuler,
   pagedContent,
   children,
-}: {
-  containerRef: (node: HTMLDivElement | null) => void;
-  zoomEnabled: boolean;
-  paged: boolean;
-  scale: number;
-  pageSx?: SystemStyleObject<Theme> | undefined;
-  margins?: PageMargins | undefined;
-  ruler?: ReactNode;
-  sideRuler?: ReactNode;
-  pagedContent?: ReactNode;
-  children?: ReactNode;
-}) {
+}: ViewerScrollSurfaceProps) {
   return (
     <Box
       ref={containerRef}

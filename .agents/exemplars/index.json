@@ -210,6 +210,62 @@
       "repo": "career-hub",
       "path": "orchestrators/script-plan-scheduler.mjs",
       "why": "Pure plan scheduling and result computation (dependency ordering, not-run detection) separated from the orchestrator runner and covered by node --test specs."
+    },
+    {
+      "id": "orchestrators/plan-definitions",
+      "area": "orchestrators",
+      "repo": "career-hub",
+      "path": "orchestrators/script-plan-definitions.mjs",
+      "why": "Verify suites declared as data (job plans with prerequisites and workspace scopes) consumed by the scheduler; the canonical example of orchestration-as-config rather than imperative wiring."
+    },
+    {
+      "id": "e2e/portfolio-resilience",
+      "area": "e2e",
+      "repo": "career-hub",
+      "path": "apps/professional-portfolio/e2e/resilience.spec.ts",
+      "why": "Playwright resilience suite proving the public site survives disabled storage, offline navigation, and 360px overflow in both locales - the reference shape for environment-degradation e2e."
+    },
+    {
+      "id": "ui/theme-tokens",
+      "area": "packages/ui",
+      "repo": "career-hub",
+      "path": "packages/ui/theme/tokens.ts",
+      "why": "Single source for palette, soft-elevation shadows, and semantic color wiring shared by every app theme; the design-token layer ui-ux-guidelines rules reference."
+    },
+    {
+      "id": "portfolio/architecture-guard",
+      "area": "apps/professional-portfolio",
+      "repo": "career-hub",
+      "path": "apps/professional-portfolio/src/architecture.spec.ts",
+      "why": "Jest spec that mechanically enforces feature isolation and shared-component purity via the ui testkit import-graph walkers; architecture boundaries as executable tests."
+    },
+    {
+      "id": "job-tracker/api-fetch-factory",
+      "area": "apps/job-tracker",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/src/services/api/apiFetch.ts",
+      "why": "Typed react-query fetch factory over apiClient (getJson/postJson/patchJson with zod ResponseParser boundary); the canonical service-layer shape every feature hook consumes."
+    },
+    {
+      "id": "almost-apply/single-page-driver",
+      "area": "apps/almost-apply",
+      "repo": "career-hub",
+      "path": "apps/almost-apply/src/boards/singlePage.ts",
+      "why": "Board-agnostic single-page driver factory encoding the never-submit invariant (login-wall check, settle, FillPermit gate, fill-once, report) that greenhouse/lever/workable/ashby all delegate to."
+    },
+    {
+      "id": "scripts/tree-rules-module",
+      "area": "scripts",
+      "repo": "career-hub",
+      "path": "scripts/tree-rules/job-tracker.mjs",
+      "why": "Declarative per-workspace tree-shape rule module consumed by the check-tree engine; filename/placement policy as data, so restructuring a workspace never touches gate code."
+    },
+    {
+      "id": "scripts/gate-inventory",
+      "area": "scripts",
+      "repo": "career-hub",
+      "path": "scripts/gate-inventory.mjs",
+      "why": "Deterministic reporter that inventories every gate's spec coverage and wiring surface into a verdict matrix; the fitness command for the gate-efficacy hill and the model for audit tooling."
     }
   ]
 }

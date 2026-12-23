@@ -1,7 +1,7 @@
 ---
 hill: component-reuse
 area: repo-wide shared UI primitives (packages/ui + all apps)
-last-measured: 4fe992c — 2026-12-21
+last-measured: 4db8936 @ 2026-12-22
 ---
 
 # Component reuse / net-negative LOC
@@ -79,3 +79,4 @@ Local. No browsers, Docker, or sibling repo needed.
 | 2026-12-17 | c552b66 | +13 LOC (gate-driven dedup)                             | useRowsSaveSubmit extracted into features/skills/documentForm.ts - GroupsForm/SkillsForm shared submit skeleton collapsed (jscpd clone gate fired once saveFlow imports aligned); +13 net is config-interface type boilerplate, real orchestration dedup; ui imports unchanged                              | climbed (gate fix)                        |
 | 2026-12-18 | (this)  | 86,616 → 86,604 LOC / 55 → 59 ui-component import sites | apiFetch.ts intra-file clone collapse: postJson/putJson/patchJson triplicated bodies replaced by jsonWriter(method) factory (3 exported consts, identical call signature); loose-jscpd pair was the top intra-file cluster; ui-import delta is parallel-branch drift, not this chunk                        | improved (LOC -12)                        |
 | 2026-12-21 | 4fe992c | 87,450 → 87,375 LOC / 59 → 59 ui-component import sites | apply-run seed boilerplate collapse: `textField`/`selectField`/`fileField`/`textareaField` positional shorthands in `seedShared.ts` replaced 26 repeated `applyField` object literals across `applyRunsAutofill`/`applyRunsReview`/`applyTemplateFields`; fixture data unchanged, 41 consumer specs green   | improved (LOC -75); ui-adoption saturated |
+| 2026-12-22 | 4db8936 | 88,618 → 88,594 LOC / 59 → 59 ui-component import sites | ResumePdfViewer dedup: repeated inline prop shapes collapsed into shared types and the duplicated page-frame `sx` extracted in packages/ui (7 files, +95/−117); 298 viewer specs green, tsc clean                                                                                                           | improved (LOC -24); ui-adoption saturated |

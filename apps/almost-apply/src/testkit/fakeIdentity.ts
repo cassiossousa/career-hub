@@ -35,6 +35,64 @@ export interface FakeAddress {
   complement: string | null;
 }
 
+// Synthetic name pools for fixtures - plausible BR names, never real
+// people (see the PII rule in AGENTS.md).
+const FAKE_FIRST_NAMES = [
+  'Ana',
+  'Bruno',
+  'Carla',
+  'Diego',
+  'Elisa',
+  'Felipe',
+  'Gabi',
+  'Hugo',
+  'Iris',
+  'Joao',
+  'Lara',
+  'Marcos',
+  'Nina',
+  'Otto',
+  'Paula',
+  'Rafael',
+  'Sofia',
+  'Tiago',
+  'Vera',
+  'Wesley',
+] as const;
+
+const FAKE_LAST_NAMES = [
+  'Almeida',
+  'Barbosa',
+  'Cardoso',
+  'Duarte',
+  'Esteves',
+  'Fontes',
+  'Gomes',
+  'Henrique',
+  'Iglesias',
+  'Jaques',
+  'Klein',
+  'Lopes',
+  'Mendes',
+  'Nogueira',
+  'Oliveira',
+  'Pereira',
+  'Queiroz',
+  'Ramos',
+  'Teixeira',
+  'Vieira',
+] as const;
+
+/** Random synthetic first name for fixtures. */
+export function fakeFirstName(): string {
+  return randomPick(FAKE_FIRST_NAMES);
+}
+
+/** Random synthetic last name for fixtures. */
+export function fakeLastName(): string {
+  return randomPick(FAKE_LAST_NAMES);
+}
+
 // A few coherent bundles are enough for fixtures; CEPs stay inside the
 // Correios capital ranges so city/state/ZIP never disagree.
 export const FAKE_ADDRESSES: readonly FakeAddress[] = [

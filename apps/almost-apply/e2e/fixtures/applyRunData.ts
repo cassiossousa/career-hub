@@ -2,6 +2,8 @@ import type { ApplyFillPlan, ApplyRun } from '../../src/api/types';
 import {
   fakeBirthDate,
   fakeCpf,
+  fakeFirstName,
+  fakeLastName,
   fakePhone,
   randomDigits,
   randomPick,
@@ -19,50 +21,6 @@ type ApplyFormField = ApplyRun['formFields'][number];
 
 const pick = randomPick;
 
-const FIRST_NAMES = [
-  'Ana',
-  'Bruno',
-  'Carla',
-  'Diego',
-  'Elisa',
-  'Felipe',
-  'Gabi',
-  'Hugo',
-  'Iris',
-  'Joao',
-  'Lara',
-  'Marcos',
-  'Nina',
-  'Otto',
-  'Paula',
-  'Rafael',
-  'Sofia',
-  'Tiago',
-  'Vera',
-  'Wesley',
-] as const;
-const LAST_NAMES = [
-  'Almeida',
-  'Barbosa',
-  'Cardoso',
-  'Duarte',
-  'Esteves',
-  'Fontes',
-  'Gomes',
-  'Henrique',
-  'Iglesias',
-  'Jaques',
-  'Klein',
-  'Lopes',
-  'Mendes',
-  'Nogueira',
-  'Oliveira',
-  'Pereira',
-  'Queiroz',
-  'Ramos',
-  'Teixeira',
-  'Vieira',
-] as const;
 // Only cities that exist as options in the wizard's "Cidade" combobox -
 // the engine partial-matches 'City, UF' slots onto bare city options.
 const CITIES = [
@@ -88,8 +46,8 @@ function pickWizardOption(fieldId: string): string {
 }
 
 function makeSolidesSlots(): Record<string, string> {
-  const first = pick(FIRST_NAMES);
-  const last = pick(LAST_NAMES);
+  const first = fakeFirstName();
+  const last = fakeLastName();
   const tag = `${first}${last}${randomDigits(3)}`.toLowerCase();
   return {
     first_name: first,

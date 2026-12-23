@@ -18,4 +18,4 @@ permissions:
 
 jobs:
   analyze:
-    uses: cassiossousa/dev-standards/.github/workflows/codeql.yml@fea9e0d494a70ac3659adeaaa6f0c1b8ab0632df # v1.1.0+dead-code
+    uses: cassiossousa/dev-standards/.github/workflows/codeql.yml@fe58c13800aff7ceb9f304d83746a21d4fcca2a0 # v1.1.0+dead-code

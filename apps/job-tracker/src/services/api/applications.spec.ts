@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { seedApplications } from '../../mocks/seeds/seedApplications';
 import { seedJobs } from '../../mocks/seeds/seedJobs';
 import { server } from '../../mocks/server';

@@ -35,6 +35,8 @@
         "src/features/apply/ApplyRunReviewFixture.tsx",
         "src/services/resumePreviewFixture.ts",
         "src/services/skillSpecFixture.ts",
+        "esm-transformer.cjs",
+        "tldts-shim.mjs",
         "e2e/**/*.ts",
         "scripts/*.mjs",
         "stryker.core.config.mjs"

@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import type { JobNoteCreate } from '../services/types/job';
 import { findJobById, withApplication } from './mockJobs';
 import {

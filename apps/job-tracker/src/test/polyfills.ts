@@ -11,9 +11,14 @@ import { Headers } from 'headers-polyfill';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+// node:stream/web streams are not assignable to the DOM BodyInit union, so
+// intercepted bodies are stored verbatim and narrowed at use.
+type AnyBodyInit = BodyInit | ReadableStream<Uint8Array> | null | undefined;
+type PolyfillRequestInit = Omit<RequestInit, 'body'> & { body?: AnyBodyInit };
+
 // The fetch polyfill only needs to satisfy MSW's JSON/string response bodies;
-// binary/multipart bodies are out of scope for these mocks.
-function bodyToText(body: BodyInit | null | undefined): string {
+// multipart bodies are out of scope for these mocks.
+function syncBodyToText(body: BodyInit | null | undefined): string {
   if (body == null) return '';
   if (typeof body === 'string') return body;
   if (body instanceof URLSearchParams) return body.toString();
@@ -25,9 +30,54 @@ function bodyToText(body: BodyInit | null | undefined): string {
   return '';
 }
 
-function textToArrayBuffer(text: string): ArrayBuffer {
-  const buf = encoder.encode(text);
-  return buf.buffer.slice(buf.byteOffset, buf.byteLength);
+async function streamToText(stream: ReadableStream<Uint8Array>) {
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+  }
+  const merged = new Uint8Array(
+    chunks.reduce((total, chunk) => total + chunk.length, 0),
+  );
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return decoder.decode(merged);
+}
+
+async function bodyToText(body: AnyBodyInit): Promise<string> {
+  if (body instanceof ReadableStream) return streamToText(body);
+  if (typeof Blob !== 'undefined' && body instanceof Blob) {
+    return body.text();
+  }
+  return syncBodyToText(body);
+}
+
+// MSW re-wraps intercepted requests/responses through `body`, so the getter
+// must vend a fresh stream per access; incoming streams are teed in the
+// constructor so `clone()` and the original can each be consumed once.
+function bodyToStream(body: AnyBodyInit): ReadableStream<Uint8Array> | null {
+  if (body == null) return null;
+  if (body instanceof ReadableStream) return body;
+  if (typeof Blob !== 'undefined' && body instanceof Blob) {
+    return new ReadableStream<Uint8Array>({
+      async start(controller) {
+        controller.enqueue(new Uint8Array(await body.arrayBuffer()));
+        controller.close();
+      },
+    });
+  }
+  const bytes = encoder.encode(syncBodyToText(body));
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
+  });
 }
 
 // jsdom lacks fetch globals; MSW evaluates `class HttpResponse extends Response`
@@ -35,10 +85,38 @@ function textToArrayBuffer(text: string): ArrayBuffer {
 // The mocks only produce JSON/string bodies, which this covers.
 
 abstract class PolyfillBody {
-  protected constructor(protected readonly bodyText: string) {}
+  bodyUsed = false;
+  protected rawBody: AnyBodyInit;
+  private spareBody: AnyBodyInit = null;
+  private textCache: Promise<string> | null = null;
+
+  protected constructor(body: AnyBodyInit) {
+    this.rawBody = body ?? null;
+    if (this.rawBody instanceof ReadableStream) {
+      const [self, spare] = this.rawBody.tee();
+      this.rawBody = self;
+      this.spareBody = spare;
+    }
+  }
+
+  bodyForClone(): AnyBodyInit {
+    const body = this.spareBody ?? this.rawBody;
+    if (body instanceof ReadableStream) {
+      const [clone, spare] = body.tee();
+      this.spareBody = spare;
+      return clone;
+    }
+    return body;
+  }
+
+  get body(): ReadableStream<Uint8Array> | null {
+    return bodyToStream(this.rawBody);
+  }
 
   text(): Promise<string> {
-    return Promise.resolve(this.bodyText);
+    this.bodyUsed = true;
+    this.textCache ??= bodyToText(this.rawBody);
+    return this.textCache;
   }
 
   json(): Promise<unknown> {
@@ -46,7 +124,10 @@ abstract class PolyfillBody {
   }
 
   arrayBuffer(): Promise<ArrayBuffer> {
-    return this.text().then(textToArrayBuffer);
+    return this.text().then((text) => {
+      const buf = encoder.encode(text);
+      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    });
   }
 }
 
@@ -55,37 +136,20 @@ class PolyfillResponse extends PolyfillBody {
   readonly statusText: string;
   readonly headers: Headers;
   readonly ok: boolean;
-  readonly type = 'default';
+  type: ResponseType = 'default';
   readonly redirected = false;
-  readonly body: ReadableStream<Uint8Array> | null;
   url = '';
-  bodyUsed = false;
 
-  constructor(body?: BodyInit | null, init: ResponseInit = {}) {
-    const bodyText = bodyToText(body);
-    super(bodyText);
+  constructor(body?: AnyBodyInit, init: ResponseInit = {}) {
+    super(body);
     this.status = init.status ?? 200;
     this.statusText = init.statusText ?? '';
     this.headers = new Headers(init.headers);
     this.ok = this.status >= 200 && this.status < 300;
-    this.body =
-      bodyText === ''
-        ? null
-        : new ReadableStream<Uint8Array>({
-            start(controller) {
-              controller.enqueue(encoder.encode(bodyText));
-              controller.close();
-            },
-          });
-  }
-
-  override text(): Promise<string> {
-    this.bodyUsed = true;
-    return super.text();
   }
 
   clone(): PolyfillResponse {
-    return new PolyfillResponse(this.bodyText, {
+    return new PolyfillResponse(this.bodyForClone(), {
       status: this.status,
       statusText: this.statusText,
       headers: Array.from(this.headers.entries()),
@@ -104,8 +168,23 @@ class PolyfillResponse extends PolyfillBody {
   }
 
   static error(): PolyfillResponse {
-    return new PolyfillResponse(null, { status: 0, statusText: '' });
+    const response = new PolyfillResponse(null, { status: 0, statusText: '' });
+    response.type = 'error';
+    return response;
   }
+}
+
+function inheritedRequestBody(
+  input: string | URL | Request,
+  init: PolyfillRequestInit,
+): AnyBodyInit {
+  if ('body' in init) return init.body;
+  return input instanceof PolyfillRequest ? input.bodyForClone() : null;
+}
+
+function requestUrl(input: string | URL | Request): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
 }
 
 class PolyfillRequest extends PolyfillBody {
@@ -114,25 +193,22 @@ class PolyfillRequest extends PolyfillBody {
   readonly headers: Headers;
   readonly credentials = 'same-origin';
   readonly mode = 'cors';
-  readonly signal: AbortSignal | null = null;
+  readonly signal: AbortSignal;
 
-  constructor(input: string | URL | Request, init: RequestInit = {}) {
-    super(init.body == null ? '' : bodyToText(init.body));
-    this.url =
-      typeof input === 'string'
-        ? input
-        : input instanceof URL
-          ? input.href
-          : input.url;
+  constructor(input: string | URL | Request, init: PolyfillRequestInit = {}) {
+    super(inheritedRequestBody(input, init) ?? null);
+    this.url = requestUrl(input);
     this.method = init.method ?? 'GET';
     this.headers = new Headers(init.headers);
+    // MSW's node interceptor attaches abort listeners to request.signal.
+    this.signal = init.signal ?? new AbortController().signal;
   }
 
   clone(): PolyfillRequest {
     return new PolyfillRequest(this.url, {
       method: this.method,
       headers: Array.from(this.headers.entries()),
-      body: this.bodyText,
+      body: this.bodyForClone(),
     });
   }
 }

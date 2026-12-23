@@ -1,7 +1,7 @@
 // MSW handler composition root - domain handler arrays live in the
 // sibling mock*.ts modules; ordering preserves the original single-file
 // sequence (literal segments before :id params where they shared a shape).
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { applicationHandlers } from './mockApplications';
 import { applyHandlers } from './mockApplyRoutes';
 import { contactHandlers } from './mockContacts';

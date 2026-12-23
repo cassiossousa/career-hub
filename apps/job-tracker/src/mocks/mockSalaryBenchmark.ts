@@ -1,6 +1,6 @@
 // MSW handlers for the salary-benchmark endpoints; computation lives in
 // mockSalaryBenchmarkCore.ts.
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { SALARY_PERIODS, type SalaryPeriod } from '../services/types/job';
 import {
   type BenchmarkParams,

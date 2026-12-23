@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import type { JobCreate } from '../services/types/job';
 import type { MatchResult } from '../services/types/match';
 import type { ResumeDocument } from '../services/types/resume';

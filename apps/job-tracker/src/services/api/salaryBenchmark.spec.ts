@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { buildSalaryBenchmark } from '../../mocks/mockSalaryBenchmarkCore';
 import { mockDb } from '../../mocks/mockState';
 import { server } from '../../mocks/server';

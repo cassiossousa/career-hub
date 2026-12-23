@@ -1,5 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { server } from '../../mocks/server';
 import type { Application } from '../../services/types/application';
 import { renderWithProviders } from '../../test/TestUtils';

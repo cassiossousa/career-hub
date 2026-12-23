@@ -7,7 +7,7 @@ import { drainQueryClients } from './queryClientRegistry';
 configure({ asyncUtilTimeout: 8000 });
 
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: 'error' });
+  server.listen({ onUnhandledFrame: 'error' });
 });
 afterEach(async () => {
   server.resetHandlers();

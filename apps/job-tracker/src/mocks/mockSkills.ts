@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { skillNameKey } from '../services/skillRows';
 import type { Skill, SkillCreate, SkillPatch } from '../services/types/skills';
 import {

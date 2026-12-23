@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { act } from 'react';
 import { server } from '../../mocks/server';
 import { makeApplication } from '../../test/fixtures';

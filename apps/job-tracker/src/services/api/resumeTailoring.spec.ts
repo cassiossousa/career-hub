@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { server } from '../../mocks/server';
 import { ApiTestWrapper, waitForQuerySuccess } from '../../test/TestUtils';
 import { useTailoringSuggestions, useTailorResume } from './resumeTailoring';

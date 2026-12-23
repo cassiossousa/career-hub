@@ -64,10 +64,20 @@ jobs:
   # `!cancelled()` (a status function) suppresses the implicit success()
   # requirement, so a failed `changes` job still runs the full pipeline -
   # detection failure must fail closed, never skip required checks.
-  test:
+  #
+  # verify-all is split into two CI suite legs declared in
+  # standards.config.json (gateConfig.verify.suites): ci-static runs every
+  # non-coverage gate, ci-coverage runs all coverage producers plus
+  # check-diff-coverage in one job so the artifacts stay local. The legs
+  # partition the `all` suite - ci-gate is the single required context.
+  verify:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [ci-static, ci-coverage]
 
     steps:
       - uses: actions/checkout@v7
@@ -82,10 +92,10 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - name: Run full verification
-        run: npm run verify-all
+      - name: Run verification suite
+        run: npm run verify-all -- --suite ${{ matrix.suite }}
       - name: Upload coverage reports
-        if: always()
+        if: always() && matrix.suite == 'ci-coverage'
         uses: actions/upload-artifact@v7
         with:
           name: coverage
@@ -99,13 +109,13 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
       - name: Check visual baseline drift
-        if: github.event_name == 'pull_request'
+        if: matrix.suite == 'ci-static' && github.event_name == 'pull_request'
         run: npm run check-visual-baseline
       - name: Package Vercel prebuilt outputs
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.suite == 'ci-static' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: npm run check-package-vercel
       - name: Upload portfolio Vercel output
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.suite == 'ci-static' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
           name: vercel-output-professional-portfolio
@@ -113,7 +123,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
       - name: Upload job-tracker Vercel output
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.suite == 'ci-static' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
           name: vercel-output-job-tracker
@@ -313,7 +323,7 @@ jobs:
   # matrix is PR-only); a job skipped because a dependency failed still
   # surfaces that failure through the dependency, which is itself needed.
   ci-gate:
-    needs: [changes, test, mutation-gate, workspace-install]
+    needs: [changes, verify, mutation-gate, workspace-install]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:

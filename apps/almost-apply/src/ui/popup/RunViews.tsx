@@ -95,8 +95,13 @@ function RunCard({
 
 export function LoadingScreen() {
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-      <CircularProgress size={24} />
+    <Box
+      role="status"
+      aria-live="polite"
+      aria-label="Loading"
+      sx={{ display: 'flex', justifyContent: 'center', p: 3 }}
+    >
+      <CircularProgress size={24} aria-hidden />
     </Box>
   );
 }

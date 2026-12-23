@@ -50,17 +50,19 @@ function projectLinkItems(
   return items;
 }
 
+interface ProjectItemProps {
+  entry: ResumePdfProjectEntry;
+  repositoryLabel: string;
+  demoLabel: string;
+  showLinks: boolean;
+}
+
 function ProjectLinks({
   entry,
   repositoryLabel,
   demoLabel,
   showLinks,
-}: {
-  entry: ResumePdfProjectEntry;
-  repositoryLabel: string;
-  demoLabel: string;
-  showLinks: boolean;
-}) {
+}: ProjectItemProps) {
   if (!showLinks) return null;
   return (
     <SeparatedLinkList
@@ -74,12 +76,7 @@ function ProjectEntry({
   repositoryLabel,
   demoLabel,
   showLinks,
-}: {
-  entry: ResumePdfProjectEntry;
-  repositoryLabel: string;
-  demoLabel: string;
-  showLinks: boolean;
-}) {
+}: ProjectItemProps) {
   return (
     <ResumeEntry
       title={entry.title}

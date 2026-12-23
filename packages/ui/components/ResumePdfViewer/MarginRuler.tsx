@@ -66,15 +66,13 @@ function tickSx(
   } as const;
 }
 
-function RulerTickMarks({
-  ticks,
-  spanMm,
-  orientation,
-}: {
+interface RulerTicksProps {
   ticks: RulerTick[];
   spanMm: number;
   orientation: MarginMarkerOrientation;
-}) {
+}
+
+function RulerTickMarks({ ticks, spanMm, orientation }: RulerTicksProps) {
   return (
     <>
       {ticks.map((tick) => (
@@ -115,15 +113,7 @@ function tickLabelSx(
   } as const;
 }
 
-function RulerTickLabels({
-  ticks,
-  spanMm,
-  orientation,
-}: {
-  ticks: RulerTick[];
-  spanMm: number;
-  orientation: MarginMarkerOrientation;
-}) {
+function RulerTickLabels({ ticks, spanMm, orientation }: RulerTicksProps) {
   return (
     <>
       {ticks

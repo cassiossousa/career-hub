@@ -46,4 +46,4 @@ Do not add a bundler, `dist/` publish pipeline, or changesets. `index.ts` barrel
 
 ## Exemplars
 
-Curated good-example files for this area live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `ui/feedback-primitives` (shared Feedback primitives), `ui/resume-pdf-viewer` (label-injected viewer chrome - app-agnostic package component shape), `ui/error-boundary` (shared fault-isolation boundary + colocated spec).
+Curated good-example files for this area live in `.agents/exemplars/index.json` (neighbors-as-good-examples hill; `node .agents/exemplars/verify.mjs` enforces resolution + citation). Relevant ids: `ui/feedback-primitives` (shared Feedback primitives), `ui/resume-pdf-viewer` (label-injected viewer chrome - app-agnostic package component shape), `ui/error-boundary` (shared fault-isolation boundary + colocated spec), `ui/theme-tokens` (single design-token source for palette, elevation, and semantic colors).

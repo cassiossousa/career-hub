@@ -57,6 +57,21 @@ interface MarginChromeProps {
   marginLabels?: ResumePdfMarginLabels | undefined;
 }
 
+interface ResumeViewerBodyProps {
+  document: ResumePdfDocument;
+  labels: ResumePdfViewerLabels;
+  projectLayout: ResumeProjectLayout;
+  outputMode: ResumeOutputMode;
+  controls: ReactNode;
+  printLabel?: string | undefined;
+  zoomLabels?: ResumePdfZoomLabels | undefined;
+  marginChrome: MarginChromeProps;
+}
+
+interface ContinuousResumeProps extends ResumeViewerBodyProps {
+  pageSx?: ViewerChromeProps['pageSx'];
+}
+
 function ContinuousResume({
   document,
   labels,
@@ -67,17 +82,7 @@ function ContinuousResume({
   pageSx,
   zoomLabels,
   marginChrome,
-}: {
-  document: ResumePdfDocument;
-  labels: ResumePdfViewerLabels;
-  projectLayout: ResumeProjectLayout;
-  outputMode: ResumeOutputMode;
-  controls: ReactNode;
-  printLabel?: string | undefined;
-  pageSx?: ViewerChromeProps['pageSx'];
-  zoomLabels?: ResumePdfZoomLabels | undefined;
-  marginChrome: MarginChromeProps;
-}) {
+}: ContinuousResumeProps) {
   const blocks = useMemo(
     () => buildResumePdfBlocks(document, labels, { projectLayout, outputMode }),
     [document, labels, projectLayout, outputMode],
@@ -109,16 +114,7 @@ function PagedResumeViewer({
   printLabel,
   zoomLabels,
   marginChrome,
-}: {
-  document: ResumePdfDocument;
-  labels: ResumePdfViewerLabels;
-  projectLayout: ResumeProjectLayout;
-  outputMode: ResumeOutputMode;
-  controls: ReactNode;
-  printLabel?: string | undefined;
-  zoomLabels?: ResumePdfZoomLabels | undefined;
-  marginChrome: MarginChromeProps;
-}) {
+}: ResumeViewerBodyProps) {
   return (
     <ViewerChrome
       printLabel={printLabel}

@@ -47,22 +47,30 @@ const pagedPrintGlobalStyles = {
   '@page': { size: 'A4', margin: '0' },
 } as const;
 
+function pageFrameSx(margins: PageMargins) {
+  return {
+    boxSizing: 'border-box',
+    fontFamily: 'system-ui, sans-serif',
+    fontSize: 13,
+    lineHeight: 1.5,
+    // Margins are real padding so print keeps the ruler's values on all
+    // four sides.
+    pt: `${margins.topMm}mm`,
+    pb: `${margins.bottomMm}mm`,
+    pl: `${margins.leftMm}mm`,
+    pr: `${margins.rightMm}mm`,
+  } as const;
+}
+
 function pagedMeasureBoxSx(margins: PageMargins) {
   return {
+    ...pageFrameSx(margins),
     visibility: 'hidden',
     height: 0,
     overflow: 'hidden',
     // No maxWidth: measurement must always run at true A4 width. Letting the
     // probe shrink to the viewport reflows text taller and over-paginates.
     width: PAGE_WIDTH_SX,
-    pt: `${margins.topMm}mm`,
-    pb: `${margins.bottomMm}mm`,
-    pl: `${margins.leftMm}mm`,
-    pr: `${margins.rightMm}mm`,
-    boxSizing: 'border-box',
-    fontFamily: 'system-ui, sans-serif',
-    fontSize: 13,
-    lineHeight: 1.5,
   } as const;
 }
 
@@ -77,19 +85,10 @@ function pagedProbeBoxSx(margins: PageMargins) {
 
 function pagedPageSx(isLast: boolean, margins: PageMargins) {
   return {
-    boxSizing: 'border-box',
-    fontFamily: 'system-ui, sans-serif',
-    fontSize: 13,
-    lineHeight: 1.5,
+    ...pageFrameSx(margins),
     width: PAGE_WIDTH_SX,
     maxWidth: '100%',
     minHeight: PAGE_MIN_HEIGHT_SX,
-    // Margins are real padding so print keeps the ruler's values on all
-    // four sides.
-    pt: `${margins.topMm}mm`,
-    pb: `${margins.bottomMm}mm`,
-    pl: `${margins.leftMm}mm`,
-    pr: `${margins.rightMm}mm`,
     '@media print': {
       width: PAGE_WIDTH_SX,
       maxWidth: 'none',
@@ -174,19 +173,24 @@ function renderChunk(
   return <Fragment key={chunk.key}>{chunk.node}</Fragment>;
 }
 
+interface PagedContentProps {
+  units: ResumePageUnit[];
+  sections: ResumePdfDocumentBlocks['sections'];
+  margins: PageMargins;
+}
+
+interface PagedPageProps extends PagedContentProps {
+  pageUnits: number[];
+  isLast: boolean;
+}
+
 function PagedPage({
   pageUnits,
   units,
   sections,
   isLast,
   margins,
-}: {
-  pageUnits: number[];
-  units: ResumePageUnit[];
-  sections: ResumePdfDocumentBlocks['sections'];
-  isLast: boolean;
-  margins: PageMargins;
-}) {
+}: PagedPageProps) {
   return (
     <Paper
       className={RESUME_PRINT_CLASS}
@@ -206,17 +210,11 @@ function PagedPage({
   );
 }
 
-function PagedPages({
-  pages,
-  units,
-  sections,
-  margins,
-}: {
+interface PagedPagesProps extends PagedContentProps {
   pages: number[][];
-  units: ResumePageUnit[];
-  sections: ResumePdfDocumentBlocks['sections'];
-  margins: PageMargins;
-}) {
+}
+
+function PagedPages({ pages, units, sections, margins }: PagedPagesProps) {
   const lastIndex = pages.length - 1;
   return (
     <>

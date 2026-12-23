@@ -202,6 +202,17 @@ function ResumeEntryList<T>({
   );
 }
 
+interface ResumeEntrySectionProps<T> extends Omit<
+  ResumeEntryListProps<T>,
+  'entries' | 'spacing'
+> {
+  title: string;
+  entries?: T[] | undefined;
+  spacing?: number;
+  /** Renders only the entries - used when a section continues on a later page. */
+  bare?: boolean | undefined;
+}
+
 export function ResumeEntrySection<T>({
   title,
   entries,
@@ -210,17 +221,7 @@ export function ResumeEntrySection<T>({
   entryKey,
   renderEntry,
   bare = false,
-}: {
-  title: string;
-  entries?: T[] | undefined;
-  spacing?: number;
-  /** 2 lays entries out in a responsive two-column grid (one column on xs). */
-  columns?: 1 | 2 | undefined;
-  entryKey: (entry: T) => string;
-  renderEntry: (entry: T) => ReactNode;
-  /** Renders only the entries - used when a section continues on a later page. */
-  bare?: boolean | undefined;
-}) {
+}: ResumeEntrySectionProps<T>) {
   if (!entries?.length) return null;
   const list = (
     <ResumeEntryList

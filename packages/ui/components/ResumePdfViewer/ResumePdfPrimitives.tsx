@@ -202,10 +202,12 @@ function ResumeEntryList<T>({
   );
 }
 
-interface ResumeEntrySectionProps<T> extends Omit<
+type ResumeEntrySectionBase<T> = Omit<
   ResumeEntryListProps<T>,
   'entries' | 'spacing'
-> {
+>;
+
+interface ResumeEntrySectionProps<T> extends ResumeEntrySectionBase<T> {
   title: string;
   entries?: T[] | undefined;
   spacing?: number;

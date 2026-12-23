@@ -40,6 +40,18 @@ describe('Navbar', () => {
     expect(resumeLink).not.toHaveAttribute('target');
   });
 
+  it('makes the toolbar fill the app bar so nav content is vertically centered', () => {
+    const { container } = renderNavbar();
+
+    const appBar = container.querySelector('nav');
+    const toolbar = appBar?.querySelector('.MuiToolbar-root');
+    if (!appBar || !toolbar) throw new Error('expected nav and toolbar');
+
+    expect(getComputedStyle(toolbar).height).toBe(
+      getComputedStyle(appBar).height,
+    );
+  });
+
   it('renders the theme toggle only when theme props are provided', () => {
     const first = renderNavbar();
     expect(

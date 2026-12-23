@@ -507,7 +507,59 @@
           "check-script-orchestration",
           "check-single-use-files"
         ],
-        "agent": ["check-fast", "check-tree", "check-types"]
+        "agent": ["check-fast", "check-tree", "check-types"],
+        "ci-static": [
+          "check-fast",
+          "check-prettier",
+          "check-types",
+          "check-lint",
+          "check-case-sensitivity",
+          "check-diff-size",
+          "check-tree",
+          "check-environment-variables",
+          "check-translation-usage",
+          "build",
+          {
+            "name": "check-bundle-budget",
+            "dependsOn": ["build"]
+          },
+          "check-dead-code",
+          "check-dead-code-production",
+          "check-react-bundle-size",
+          "check-architecture",
+          "check-duplicate-code",
+          "check-dependency-versions",
+          "check-vocabulary",
+          "check-data-literals",
+          "confirm-allowlist",
+          "check-api-mocks",
+          "check-mock-contract",
+          "check-secrets",
+          "check-supply-chain",
+          "check-standards-drift",
+          "check-script-orchestration",
+          "check-single-use-files",
+          "check-production-dependencies"
+        ],
+        "ci-coverage": [
+          "check-scripts",
+          "check-coverage|--workspace|professional-portfolio|--|--maxWorkers=2",
+          "check-coverage|--workspace|job-tracker|--|--maxWorkers=2",
+          "check-coverage|--workspace|@career-hub/ui",
+          "check-coverage|--workspace|@career-hub/i18n",
+          "check-coverage|--workspace|almost-apply",
+          {
+            "name": "check-diff-coverage",
+            "dependsOn": [
+              "check-scripts",
+              "check-coverage|--workspace|professional-portfolio|--|--maxWorkers=2",
+              "check-coverage|--workspace|job-tracker|--|--maxWorkers=2",
+              "check-coverage|--workspace|@career-hub/ui",
+              "check-coverage|--workspace|@career-hub/i18n",
+              "check-coverage|--workspace|almost-apply"
+            ]
+          }
+        ]
       },
       "stepTimeouts": {
         "check-diff-coverage": 900000

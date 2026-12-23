@@ -5,6 +5,8 @@ import {
   fakeAddressFor,
   fakeBirthDate,
   fakeCpf,
+  fakeFirstName,
+  fakeLastName,
   fakePhone,
   randomDigits,
   randomPick,
@@ -43,6 +45,22 @@ describe('randomDigits', () => {
     for (const len of [1, 4, 9, 11]) {
       expect(randomDigits(len)).toMatch(new RegExp(`^\\d{${len}}$`));
     }
+  });
+});
+
+describe('fakeFirstName / fakeLastName', () => {
+  it('always yields a capitalized single-token name', () => {
+    for (let i = 0; i < 50; i += 1) {
+      expect(fakeFirstName()).toMatch(/^[A-Z][a-z]+$/);
+      expect(fakeLastName()).toMatch(/^[A-Z][a-z]+$/);
+    }
+  });
+
+  it('draws from a pool larger than one value', () => {
+    const firsts = new Set(Array.from({ length: 50 }, fakeFirstName));
+    const lasts = new Set(Array.from({ length: 50 }, fakeLastName));
+    expect(firsts.size).toBeGreaterThan(1);
+    expect(lasts.size).toBeGreaterThan(1);
   });
 });
 

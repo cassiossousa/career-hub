@@ -1,4 +1,4 @@
-import { HttpResponse } from 'msw';
+import { HttpResponse } from 'msw/http';
 import { missingRequiredFields } from '../services/applyReview';
 import type { ApplyRun, ProposedAnswer } from '../services/types/applyRun';
 import { conflictJson } from './mockShared';

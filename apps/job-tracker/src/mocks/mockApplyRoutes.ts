@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import type { ApplyRun, ApplyRunReview } from '../services/types/applyRun';
 import { findApplication } from './mockApplications';
 import { applyRunReview, redraftApplyRun } from './mockApplyActions';

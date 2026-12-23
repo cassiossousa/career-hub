@@ -23,6 +23,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     resolve: {
+      alias: {
+        // See tldts-shim.mjs: drops the ~700 kB public-suffix trie from the
+        // demo-mock bundle; CookieJar domain matching stays functional.
+        tldts: path.resolve(envDir, 'tldts-shim.mjs'),
+      },
       tsconfigPaths: true,
       // npm nests @mui/material per workspace (almost-apply uses React 19);
       // without dedupe the bundle ships two copies of MUI.

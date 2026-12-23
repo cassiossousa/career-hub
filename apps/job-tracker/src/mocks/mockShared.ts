@@ -1,13 +1,13 @@
 // Shared MSW handler helpers: JSON error envelopes, not-found factories,
 // path constants, and pagination - used by every domain handler module.
-import { HttpResponse } from 'msw';
+import { HttpResponse } from 'msw/http';
 
 export function ageInDays(postedAt: string | null): number {
   if (!postedAt) return Number.POSITIVE_INFINITY;
   return (Date.now() - new Date(postedAt).getTime()) / 86400000;
 }
 
-export const notFoundJson = (message: string) =>
+export const notFoundJson = (message: string): Response =>
   HttpResponse.json({ error: { code: 'not_found', message } }, { status: 404 });
 
 export const or = <T>(value: T | null | undefined, fallback: T): T =>
@@ -27,16 +27,16 @@ export const resumeLockedJson = conflictFor(
 export const skillNotFoundJson = notFoundFor('Skill not found');
 export const skillGroupNotFoundJson = notFoundFor('Skill group not found');
 
-export const conflictJson = (code: string, message: string) =>
+export const conflictJson = (code: string, message: string): Response =>
   HttpResponse.json({ error: { code, message } }, { status: 409 });
 
-export const validationErrorJson = (message: string) =>
+export const validationErrorJson = (message: string): Response =>
   HttpResponse.json(
     { error: { code: 'validation_error', message } },
     { status: 422 },
   );
 
-export const unknownSkillGroupJson = (group: string) =>
+export const unknownSkillGroupJson = (group: string): Response =>
   validationErrorJson(`unknown skill group '${group}'`);
 
 export function pageLimit(params: URLSearchParams): number {

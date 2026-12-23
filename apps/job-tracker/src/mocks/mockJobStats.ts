@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { JOB_FILTER_RESULTS } from '../services/types/job';
 import { ageInDays } from './mockShared';
 import { mockDb } from './mockState';

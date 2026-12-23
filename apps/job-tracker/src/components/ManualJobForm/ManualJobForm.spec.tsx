@@ -1,7 +1,7 @@
 import { expectNoA11yViolations } from '@career-hub/ui/testkit';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { server } from '../../mocks/server';
 import { useUIStore } from '../../store/uiStore';
 import { renderWithProviders } from '../../test/TestUtils';

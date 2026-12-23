@@ -28,6 +28,15 @@ function findRepoRoot(start) {
 }
 
 const REPO_ROOT = findRepoRoot(__dirname);
+const ESM_ONLY_DEPENDENCIES = [
+  'msw',
+  '@mswjs',
+  '@msw',
+  '@open-draft',
+  'until-async',
+  'rettime',
+  'cookie',
+].join('|');
 
 /** @type {import('jest').Config} */
 module.exports = {
@@ -51,6 +60,7 @@ module.exports = {
   testMatch: ['**/src/**/*.spec.{ts,tsx}'],
   testPathIgnorePatterns: ['<rootDir>/e2e/', '<rootDir>/.stryker-tmp/'],
   modulePathIgnorePatterns: ['<rootDir>/.stryker-tmp/'],
+  transformIgnorePatterns: [`/node_modules/(?!(${ESM_ONLY_DEPENDENCIES})/)`],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     // Absolute paths anchored at the workspace root: Stryker's jest runner
@@ -86,5 +96,6 @@ module.exports = {
       'ts-jest',
       { tsconfig: '<rootDir>/tsconfig.json', diagnostics: false },
     ],
+    '^.+\\.(js|mjs)$': '<rootDir>/esm-transformer.cjs',
   },
 };

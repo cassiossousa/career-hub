@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import type { Offer, OfferCreate, OfferUpdate } from '../services/types/offer';
 import { findApplication } from './mockApplications';
 import { notFoundJson, or, pageOf } from './mockShared';

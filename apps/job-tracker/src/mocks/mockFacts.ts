@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import type { ProfileFact, ProfileFactUpsert } from '../services/types/facts';
 import { notFoundJson, pageOf } from './mockShared';
 import { mockDb } from './mockState';

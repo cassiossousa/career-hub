@@ -45,7 +45,7 @@ export function tsSource(...lines: string[]): string {
 /** Builds an MSW handlers module exporting the given route handlers. */
 export function mswHandlers(...routes: string[]): string {
   return tsSource(
-    "import { http } from 'msw';",
+    "import { http } from 'msw/http';",
     `export const handlers = [${routes.join(', ')}];`,
   );
 }

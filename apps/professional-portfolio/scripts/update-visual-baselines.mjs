@@ -1,13 +1,20 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Regenerates visual-regression baselines for BOTH canonical environments:
 //   1. host platform (win32 locally) via `playwright test visual --update-snapshots`
-//   2. linux inside mcr.microsoft.com/playwright:v1.65.1-noble - the same image
-//      CI's e2e job runs in (baselines are only valid in their environment).
+//   2. linux inside the mcr.microsoft.com/playwright image matching the
+//      installed @playwright/test (baselines are only valid in their
+//      environment).
 // See AGENTS.md #3 for the baseline rules.
 //
 // Usage: node apps/professional-portfolio/scripts/update-visual-baselines.mjs [--local-only]
@@ -16,7 +23,15 @@ const scriptDir = fileURLToPath(new URL('.', import.meta.url));
 const APP_DIR = resolve(scriptDir, '..');
 const ROOT = resolve(APP_DIR, '..', '..');
 const SNAPSHOT_DIR = join(APP_DIR, 'e2e', 'visual.spec.ts-snapshots');
-const PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright:v1.65.1-noble';
+
+const rootPkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+const PLAYWRIGHT_VERSION =
+  rootPkg.devDependencies?.['@playwright/test'] ??
+  rootPkg.dependencies?.['@playwright/test'];
+if (!PLAYWRIGHT_VERSION) {
+  throw new Error('@playwright/test version not found in root package.json');
+}
+const PLAYWRIGHT_IMAGE = `mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble`;
 const CONTAINER_NAME = `career-hub-visual-baselines-${process.pid}`;
 const LOCAL_ONLY = process.argv.includes('--local-only');
 

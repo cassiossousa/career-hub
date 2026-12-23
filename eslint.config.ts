@@ -151,6 +151,23 @@ const eslintConfig = defineConfig([
     },
   },
   ...cassiossPlugin.configs.recommended,
+  {
+    // Data-by-design surfaces only - verified by a full-repo lint run:
+    // these are the sole files where module-level literals are legitimately
+    // data (spec fixtures, shared testkit, MSW mocks, contract-mirror types,
+    // theme tokens) plus root eslint tooling config, which sits outside the
+    // gate's scan dirs. Mirrors check-data-literals' exemptions.
+    files: [
+      '**/*.d.ts',
+      '**/*.spec.*',
+      '**/testkit/**',
+      '**/mocks/**',
+      'apps/job-tracker/src/services/types/**',
+      'packages/ui/theme/tokens*',
+      'eslint*.ts',
+    ],
+    rules: { '@cassioss/no-large-module-literals': 'off' },
+  },
   ...EXTERNAL_CONTRACT_RULES,
   // Spec/test-file blocks live in eslintSpecRules.ts; tooling zones
   // (scripts, e2e) in eslintToolingRules.ts; shared selectors in

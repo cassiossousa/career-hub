@@ -1,7 +1,7 @@
 ---
 hill: gate-eslint-boundary
 area: enforcement boundary between repo gates (scripts/) and ESLint rules (@cassioss/eslint-plugin + eslint-plugin-env-example)
-last-measured: HEAD @ 2026-12-22
+last-measured: feat/no-large-module-literals @ 2026-12-23
 ---
 
 # Hill: gate -> ESLint boundary
@@ -58,6 +58,17 @@ load-bearing enough to keep it a gate - resolved by driving its
 baseline to zero, after which an upstream `@cassioss` hard-cap rule can
 be adjudicated on merit.
 
+Status 2026-12-23: **target met - baseline is empty.** All 3 offenders
+resolved on `feat/no-large-module-literals` (PR #107): the e2e name
+pools moved to `testkit/fakeIdentity.ts` as `fakeFirstName()`/
+`fakeLastName()`; `services/types/` contract-mirror enums and
+`theme/tokens.ts` design tokens were reclassified as data-by-design via
+the consumer-facing `gateConfig.dataLiterals.exemptFragments` knob
+(recorded here per integrity rules - a sanctioned config surface, not a
+baseline edit). The ESLint side shipped as `@cassioss/no-large-module-
+literals` in cassiossousa/eslint PR #34 (v0.0.11); adoption per repo is
+the remaining work.
+
 ## Fitness command
 
 ```sh
@@ -98,6 +109,7 @@ since the last measurement.
 
 ## Loop log
 
-| Date       | HEAD SHA | Metric before→after          | Change                                                                                                                                                                                                       | Outcome                                     |
-| ---------- | -------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| 2026-12-22 | pending  | hill registered; offenders=3 | Full adjudication of the post-2026-12-02 gate cohort recorded above; only `check-data-literals` is ESLint-shaped and it is blocked on 3 baseline offenders + upstream ownership. Metric = `grep -cvE '^\s*(# | $)' scripts/data-literals-baseline.txt` = 3 | registered |
+| Date       | HEAD SHA | Metric before→after          | Change                                                                                                                                                                                                                                                                                                     | Outcome                                     |
+| ---------- | -------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| 2026-12-22 | pending  | hill registered; offenders=3 | Full adjudication of the post-2026-12-02 gate cohort recorded above; only `check-data-literals` is ESLint-shaped and it is blocked on 3 baseline offenders + upstream ownership. Metric = `grep -cvE '^\s*(#                                                                                               | $)' scripts/data-literals-baseline.txt` = 3 | registered |
+| 2026-12-23 | 8864236  | offenders 3→0                | Burned down all 3 baseline entries: name pools migrated to `testkit/fakeIdentity.ts`; `services/types/` + `theme/tokens` exempted via `gateConfig.dataLiterals.exemptFragments` as data-by-design; baseline emptied. ESLint rule `no-large-module-literals` implemented upstream (eslint PR #34, v0.0.11). | target met; adoption phase                  |

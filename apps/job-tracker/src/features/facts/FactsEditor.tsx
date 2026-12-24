@@ -1,6 +1,7 @@
-import { Stack, Typography } from '@mui/material';
+import { Stack } from '@mui/material';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
+import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import { useProfileFacts } from '../../services/api/facts';
 import { FactsForm } from './FactsForm';
@@ -29,14 +30,10 @@ export function FactsEditor() {
 
   return (
     <Stack spacing={3}>
-      <Stack spacing={0.5}>
-        <Typography component="h1" variant="h5">
-          {messages.facts.title}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {messages.facts.description}
-        </Typography>
-      </Stack>
+      <PageHeader
+        title={messages.facts.title}
+        subtitle={messages.facts.description}
+      />
       <FactsForm facts={facts} />
     </Stack>
   );

@@ -372,7 +372,8 @@
         "apps/job-tracker/src/services/types/tailoring.ts",
         "apps/professional-portfolio/src/app/env.ts",
         "apps/professional-portfolio/src/services/resume/resumeDocument.ts",
-        "apps/professional-portfolio/src/types/i18n.ts"
+        "apps/professional-portfolio/src/types/i18n.ts",
+        "apps/job-tracker/src/app/theme.ts"
       ]
     },
     "mutationFloor": {

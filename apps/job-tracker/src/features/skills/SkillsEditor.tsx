@@ -1,7 +1,8 @@
-import { Box, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Stack, Tab, Tabs } from '@mui/material';
 import { useState } from 'react';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
+import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useSkillGroupLabels,
@@ -102,9 +103,7 @@ function SkillsEditorTabs({
   const { messages } = useTranslation();
   return (
     <Stack spacing={2}>
-      <Typography component="h1" variant="h5">
-        {messages.skills.title}
-      </Typography>
+      <PageHeader title={messages.skills.title} />
       <SkillsTabs tab={tab} onTabChange={onTabChange} />
       <TabPanel id="skills-tab-skills" tab={tab} index={0}>
         <SkillsForm

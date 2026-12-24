@@ -61,14 +61,15 @@ interface AppBarControlsProps extends HeaderControlsProps {
   menuLabel: string;
 }
 
-const SHORTCUT_HINT = /mac/i.test(window.navigator.userAgent) ? '⌘K' : 'Ctrl K';
-
 interface PaletteTriggerButtonProps {
   onOpen: () => void;
   label: string;
 }
 
 function PaletteTriggerButton({ onOpen, label }: PaletteTriggerButtonProps) {
+  const shortcutHint = /mac/i.test(window.navigator.userAgent)
+    ? '⌘K'
+    : 'Ctrl K';
   return (
     <Button
       variant="outlined"
@@ -85,7 +86,7 @@ function PaletteTriggerButton({ onOpen, label }: PaletteTriggerButtonProps) {
       }}
     >
       <Box component="kbd" sx={{ fontFamily: 'inherit', fontSize: '0.75rem' }}>
-        {SHORTCUT_HINT}
+        {shortcutHint}
       </Box>
     </Button>
   );

@@ -1,6 +1,6 @@
 import { routePaths } from '../../app/routePaths';
 
-export const PALETTE_GROUP_ORDER = [
+const PALETTE_GROUP_ORDER = [
   'pages',
   'actions',
   'jobs',
@@ -9,9 +9,9 @@ export const PALETTE_GROUP_ORDER = [
 
 export type PaletteGroupId = (typeof PALETTE_GROUP_ORDER)[number];
 
-export type PaletteActionId = 'addJob' | 'toggleTheme';
+type PaletteActionId = 'addJob' | 'toggleTheme';
 
-export type PaletteTarget =
+type PaletteTarget =
   | { type: 'navigate'; path: string }
   | { type: 'action'; action: PaletteActionId };
 
@@ -24,7 +24,7 @@ export interface PaletteEntry {
   target: PaletteTarget;
 }
 
-export interface PalettePageSource {
+interface PalettePageSource {
   path: string;
   label: string;
 }
@@ -61,7 +61,7 @@ export interface PaletteGroup {
   entries: PaletteEntry[];
 }
 
-export const PALETTE_GROUP_LIMIT = 6;
+const PALETTE_GROUP_LIMIT = 6;
 
 function joinText(parts: ReadonlyArray<string | null>): string {
   return parts

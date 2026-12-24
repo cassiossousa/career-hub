@@ -104,6 +104,25 @@ describe('Layout', () => {
     );
   });
 
+  it('shows the mac shortcut hint on macOS user agents', () => {
+    const original = Object.getOwnPropertyDescriptor(
+      window.navigator,
+      'userAgent',
+    );
+    Object.defineProperty(window.navigator, 'userAgent', {
+      value: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+      configurable: true,
+    });
+    try {
+      renderLayout();
+      expect(screen.getByText('⌘K')).toBeInTheDocument();
+    } finally {
+      if (original !== undefined) {
+        Object.defineProperty(window.navigator, 'userAgent', original);
+      }
+    }
+  });
+
   it('switches locale when a flag is clicked', async () => {
     const user = userEvent.setup();
     renderLayout();

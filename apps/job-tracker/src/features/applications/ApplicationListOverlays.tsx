@@ -1,6 +1,6 @@
 import { resolvePlural } from '@career-hub/i18n';
 import { EmptyState } from '@career-hub/ui/components';
-import { Alert, Button, Snackbar, Stack } from '@mui/material';
+import { Alert, Stack } from '@mui/material';
 import type { ReactNode } from 'react';
 import { SkeletonGrid } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
@@ -93,39 +93,9 @@ function AdvanceDialog({
   );
 }
 
-function UndoSnackbar({
-  open,
-  onClose,
-  onUndo,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onUndo: () => void;
-}) {
-  const { messages } = useTranslation();
-  return (
-    <Snackbar
-      open={open}
-      onClose={onClose}
-      message={messages.common.saved}
-      action={
-        <Button
-          color="inherit"
-          size="small"
-          onClick={onUndo}
-          data-agent-id="button-undo"
-        >
-          {messages.common.undo}
-        </Button>
-      }
-    />
-  );
-}
-
 type AdvanceWithActions = ReturnType<typeof useAdvanceState> & {
   requestAdvance: (apps: Application[], target: ApplicationStatus) => void;
   confirmPending: (reason: string | undefined) => void;
-  runUndo: () => Promise<void>;
 };
 
 interface ApplicationListViewProps extends JobLookupData {
@@ -157,15 +127,6 @@ function ListOverlays({
         onConfirm={advance.confirmPending}
         onCancel={() => {
           advance.setPendingAdvance(null);
-        }}
-      />
-      <UndoSnackbar
-        open={advance.undoEntries !== null}
-        onClose={() => {
-          advance.setUndoEntries(null);
-        }}
-        onUndo={() => {
-          void advance.runUndo();
         }}
       />
     </>

@@ -42,6 +42,8 @@ export function ApplicationList() {
   const actions = buildAdvanceActions({
     mutateAsync: updateApplication.mutateAsync,
     errorMessage: messages.common.error,
+    savedMessage: messages.common.saved,
+    undoLabel: messages.common.undo,
     clearSelection: () => {
       selection.setSelected(new Set());
     },

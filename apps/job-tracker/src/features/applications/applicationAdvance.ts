@@ -5,6 +5,7 @@ import {
   type ApplicationUpdate,
   TERMINAL_APPLICATION_STATUSES,
 } from '../../services/types/application';
+import { useToastStore } from '../../store/toastStore';
 import { buildAdvanceUpdate } from './applicationActions';
 
 export interface PendingAdvance {
@@ -12,7 +13,7 @@ export interface PendingAdvance {
   target: ApplicationStatus;
 }
 
-export interface UndoEntry {
+interface UndoEntry {
   id: number;
   data: ApplicationUpdate;
 }
@@ -73,15 +74,17 @@ async function undoAll(entries: UndoEntry[], mutateAsync: MutateAsync) {
   }
 }
 
+const UNDO_TOAST_DURATION_MS = 10000;
+
 interface AdvanceActionsDeps {
   mutateAsync: MutateAsync;
   errorMessage: string;
+  savedMessage: string;
+  undoLabel: string;
   clearSelection: () => void;
   advance: {
     pendingAdvance: PendingAdvance | null;
     setPendingAdvance: (value: PendingAdvance | null) => void;
-    undoEntries: UndoEntry[] | null;
-    setUndoEntries: (value: UndoEntry[] | null) => void;
     actionError: string | null;
     setActionError: (value: string | null) => void;
   };
@@ -90,10 +93,33 @@ interface AdvanceActionsDeps {
 function buildAdvanceRunner({
   mutateAsync,
   errorMessage,
+  savedMessage,
+  undoLabel,
   clearSelection,
   advance,
 }: AdvanceActionsDeps) {
-  const { setUndoEntries, setActionError } = advance;
+  const { setActionError } = advance;
+
+  const undoSnapshots = async (entries: UndoEntry[]) => {
+    const ok = await undoAll(entries, mutateAsync);
+    if (!ok) {
+      setActionError(errorMessage);
+    }
+  };
+
+  const offerUndo = (snapshots: UndoEntry[]) => {
+    useToastStore.getState().push({
+      severity: 'success',
+      message: savedMessage,
+      durationMs: UNDO_TOAST_DURATION_MS,
+      action: {
+        label: undoLabel,
+        onClick: () => {
+          void undoSnapshots(snapshots);
+        },
+      },
+    });
+  };
 
   const runAdvance = async (
     apps: Application[],
@@ -110,25 +136,16 @@ function buildAdvanceRunner({
       setActionError(errorMessage);
     }
     if (snapshots.length > 0) {
-      setUndoEntries(snapshots);
+      offerUndo(snapshots);
       clearSelection();
     }
   };
 
-  const runUndo = async () => {
-    const entries = advance.undoEntries ?? [];
-    setUndoEntries(null);
-    const ok = await undoAll(entries, mutateAsync);
-    if (!ok) {
-      setActionError(errorMessage);
-    }
-  };
-
-  return { runAdvance, runUndo };
+  return { runAdvance };
 }
 
 export function buildAdvanceActions(deps: AdvanceActionsDeps) {
-  const { runAdvance, runUndo } = buildAdvanceRunner(deps);
+  const { runAdvance } = buildAdvanceRunner(deps);
   const { setPendingAdvance } = deps.advance;
 
   const requestAdvance = (apps: Application[], target: ApplicationStatus) => {
@@ -149,5 +166,5 @@ export function buildAdvanceActions(deps: AdvanceActionsDeps) {
     }
   };
 
-  return { requestAdvance, confirmPending, runUndo };
+  return { requestAdvance, confirmPending };
 }

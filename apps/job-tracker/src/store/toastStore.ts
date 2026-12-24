@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 
-export type ToastSeverity = 'success' | 'error' | 'warning' | 'info';
+type ToastSeverity = 'success' | 'error' | 'warning' | 'info';
 
-export interface ToastAction {
+interface ToastAction {
   label: string;
   onClick: () => void;
 }
@@ -15,7 +15,7 @@ export interface Toast {
   durationMs: number;
 }
 
-export interface NewToast {
+interface NewToast {
   severity: ToastSeverity;
   message: string;
   action?: ToastAction;
@@ -28,7 +28,7 @@ interface ToastState {
   dismiss: (id: number) => void;
 }
 
-export const TOAST_AUTO_DISMISS_MS = 6000;
+const TOAST_AUTO_DISMISS_MS = 6000;
 
 let nextToastId = 1;
 

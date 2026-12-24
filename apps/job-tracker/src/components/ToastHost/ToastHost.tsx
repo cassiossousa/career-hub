@@ -9,20 +9,27 @@ function ToastItem({ toast }: { toast: Toast }) {
 
   useEffect(() => {
     if (toast.durationMs <= 0) return;
-    const timer = setTimeout(() => dismiss(toast.id), toast.durationMs);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => {
+      dismiss(toast.id);
+    }, toast.durationMs);
+    return () => {
+      clearTimeout(timer);
+    };
   }, [toast.id, toast.durationMs, dismiss]);
 
   return (
     <Alert
       severity={toast.severity}
       closeText={messages.common.close}
-      onClose={() => dismiss(toast.id)}
+      onClose={() => {
+        dismiss(toast.id);
+      }}
       action={
         toast.action === undefined ? undefined : (
           <Button
             color="inherit"
             size="small"
+            data-agent-id="button-toast-action"
             onClick={() => {
               toast.action?.onClick();
               dismiss(toast.id);

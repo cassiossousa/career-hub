@@ -1,6 +1,7 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { type NewToast, useToastStore } from '../../store/toastStore';
+import { act } from 'react';
+import { useToastStore } from '../../store/toastStore';
 import { ProvidersWrapper } from '../../test/TestUtils';
 import { ToastHost } from './ToastHost';
 
@@ -8,7 +9,11 @@ function renderHost() {
   return render(<ToastHost />, { wrapper: ProvidersWrapper });
 }
 
-function pushToast(toast: NewToast) {
+type PushToastInput = Parameters<
+  ReturnType<typeof useToastStore.getState>['push']
+>[0];
+
+function pushToast(toast: PushToastInput) {
   act(() => {
     useToastStore.getState().push(toast);
   });

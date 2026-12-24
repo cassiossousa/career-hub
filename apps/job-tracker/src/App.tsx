@@ -6,6 +6,7 @@ import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom';
 import { appRoutes } from './app/routes';
 import { appThemes } from './app/theme';
 import { LoadingState } from './components/AsyncStatus/AsyncStatus';
+import { CommandPaletteHost } from './components/CommandPalette/CommandPaletteHost';
 import { Layout } from './components/Layout/Layout';
 import { ManualJobForm } from './components/ManualJobForm/ManualJobForm';
 import { ToastHost } from './components/ToastHost/ToastHost';
@@ -32,6 +33,7 @@ function AppShell() {
       </Layout>
       <ManualJobForm />
       <ToastHost />
+      <CommandPaletteHost />
     </>
   );
 }

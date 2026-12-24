@@ -1,16 +1,15 @@
 import type { Application } from '../../services/types/application';
+import { useToastStore } from '../../store/toastStore';
 import { makeApplication } from '../../test/fixtures';
 import {
   buildAdvanceActions,
   dialogTitle,
   type MutateAsync,
   type PendingAdvance,
-  type UndoEntry,
 } from './applicationAdvance';
 
 interface AdvanceState {
   pendingAdvance: PendingAdvance | null;
-  undoEntries: UndoEntry[] | null;
 }
 
 function makeDeps(seed: Partial<AdvanceState> = {}, fail = false) {
@@ -22,8 +21,6 @@ function makeDeps(seed: Partial<AdvanceState> = {}, fail = false) {
   const advance = {
     pendingAdvance: seed.pendingAdvance ?? null,
     setPendingAdvance: jest.fn(),
-    undoEntries: seed.undoEntries ?? null,
-    setUndoEntries: jest.fn(),
     actionError: null as string | null,
     setActionError: jest.fn(),
   };
@@ -31,6 +28,8 @@ function makeDeps(seed: Partial<AdvanceState> = {}, fail = false) {
   const actions = buildAdvanceActions({
     mutateAsync,
     errorMessage: 'advance failed',
+    savedMessage: 'Saved',
+    undoLabel: 'Undo',
     clearSelection,
     advance,
   });
@@ -41,6 +40,10 @@ const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 const bulkLabelFor = (count: number) => `Move ${count} applications`;
 const titleFor = (app: Application) => `Move ${app.id}`;
+
+beforeEach(() => {
+  useToastStore.setState({ toasts: [] });
+});
 
 describe('dialogTitle', () => {
   it('is empty without a pending advance', () => {
@@ -76,10 +79,11 @@ describe('buildAdvanceActions', () => {
 
     expect(mutateAsync).not.toHaveBeenCalled();
     expect(clearSelection).not.toHaveBeenCalled();
+    expect(useToastStore.getState().toasts).toHaveLength(0);
   });
 
-  it('advances non-terminal targets immediately and records undo', async () => {
-    const { actions, advance, clearSelection, mutateAsync } = makeDeps();
+  it('advances non-terminal targets and offers undo via toast', async () => {
+    const { actions, clearSelection, mutateAsync } = makeDeps();
     const app = makeApplication({
       id: 3,
       status: 'applied',
@@ -93,13 +97,21 @@ describe('buildAdvanceActions', () => {
       id: 3,
       data: { status: 'screening' },
     });
-    expect(advance.setUndoEntries).toHaveBeenCalledWith([
-      {
-        id: 3,
-        data: { status: 'applied', appliedAt: '2024-01-01', notes: 'keep' },
-      },
-    ]);
+    const toast = useToastStore.getState().toasts[0];
+    expect(toast).toMatchObject({
+      severity: 'success',
+      message: 'Saved',
+      action: { label: 'Undo' },
+    });
     expect(clearSelection).toHaveBeenCalled();
+
+    toast?.action?.onClick();
+    await flush();
+
+    expect(mutateAsync).toHaveBeenCalledWith({
+      id: 3,
+      data: { status: 'applied', appliedAt: '2024-01-01', notes: 'keep' },
+    });
   });
 
   it('routes terminal targets through the pending dialog', () => {
@@ -159,38 +171,39 @@ describe('buildAdvanceActions', () => {
     await flush();
 
     expect(advance.setActionError).toHaveBeenCalledWith('advance failed');
-    expect(advance.setUndoEntries).not.toHaveBeenCalled();
+    expect(useToastStore.getState().toasts).toHaveLength(0);
   });
 
-  it('runUndo restores snapshots and clears undo state', async () => {
-    const { actions, advance, mutateAsync } = makeDeps({
-      undoEntries: [
-        {
-          id: 4,
-          data: { status: 'applied', appliedAt: null, notes: null },
-        },
-      ],
+  it('reports an error when the undo restore fails', async () => {
+    let calls = 0;
+    const mutateAsync: MutateAsync = () => {
+      calls += 1;
+      return calls === 1
+        ? Promise.resolve(makeApplication())
+        : Promise.reject(new Error('boom'));
+    };
+    const advance = {
+      pendingAdvance: null,
+      setPendingAdvance: jest.fn(),
+      actionError: null as string | null,
+      setActionError: jest.fn(),
+    };
+    const actions = buildAdvanceActions({
+      mutateAsync,
+      errorMessage: 'advance failed',
+      savedMessage: 'Saved',
+      undoLabel: 'Undo',
+      clearSelection: jest.fn(),
+      advance,
     });
 
-    await actions.runUndo();
-
-    expect(advance.setUndoEntries).toHaveBeenCalledWith(null);
-    expect(mutateAsync).toHaveBeenCalledWith({
-      id: 4,
-      data: { status: 'applied', appliedAt: null, notes: null },
-    });
-    expect(advance.setActionError).not.toHaveBeenCalled();
-  });
-
-  it('runUndo reports an error when a restore fails', async () => {
-    const { actions, advance } = makeDeps(
-      {
-        undoEntries: [{ id: 5, data: { status: 'saved' } }],
-      },
-      true,
+    actions.requestAdvance(
+      [makeApplication({ id: 5, status: 'applied' })],
+      'screening',
     );
-
-    await actions.runUndo();
+    await flush();
+    useToastStore.getState().toasts[0]?.action?.onClick();
+    await flush();
 
     expect(advance.setActionError).toHaveBeenCalledWith('advance failed');
   });

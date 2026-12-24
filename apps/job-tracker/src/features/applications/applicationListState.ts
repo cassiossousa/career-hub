@@ -4,7 +4,7 @@ import type {
   Application,
   ApplicationStatus,
 } from '../../services/types/application';
-import type { PendingAdvance, UndoEntry } from './applicationAdvance';
+import type { PendingAdvance } from './applicationAdvance';
 
 export type ViewMode = 'table' | 'list' | 'board';
 
@@ -46,13 +46,10 @@ export function useAdvanceState() {
   const [pendingAdvance, setPendingAdvance] = useState<PendingAdvance | null>(
     null,
   );
-  const [undoEntries, setUndoEntries] = useState<UndoEntry[] | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   return {
     pendingAdvance,
     setPendingAdvance,
-    undoEntries,
-    setUndoEntries,
     actionError,
     setActionError,
   };

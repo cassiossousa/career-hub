@@ -1,11 +1,17 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ToastHost } from '../../components/ToastHost/ToastHost';
+import { useToastStore } from '../../store/toastStore';
 import {
   expectErrorWithRetry,
   mockApiJson,
   renderWithProviders,
 } from '../../test/TestUtils';
 import { ApplicationList } from './ApplicationList';
+
+beforeEach(() => {
+  useToastStore.setState({ toasts: [] });
+});
 
 async function expandToLoaded() {
   await screen.findByText('Applications', {}, { timeout: 8000 });
@@ -36,7 +42,12 @@ describe('ApplicationList', () => {
 
   it('bulk-moves selected applications and offers undo', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<ApplicationList />);
+    renderWithProviders(
+      <>
+        <ApplicationList />
+        <ToastHost />
+      </>,
+    );
     await expandToLoaded();
 
     // header checkbox is index 0; second seeded row is 'screening',

@@ -8,6 +8,7 @@ import { appThemes } from './app/theme';
 import { LoadingState } from './components/AsyncStatus/AsyncStatus';
 import { Layout } from './components/Layout/Layout';
 import { ManualJobForm } from './components/ManualJobForm/ManualJobForm';
+import { ToastHost } from './components/ToastHost/ToastHost';
 import { useTranslation } from './i18n/Provider';
 import { useUIStore } from './store/uiStore';
 
@@ -30,6 +31,7 @@ function AppShell() {
         </Suspense>
       </Layout>
       <ManualJobForm />
+      <ToastHost />
     </>
   );
 }

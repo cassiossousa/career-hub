@@ -29,7 +29,7 @@ const DETAIL_PATTERNS: ReadonlyArray<{
 }> = [
   { kind: 'job', pattern: /^\/jobs\/([^/]+)/ },
   { kind: 'application', pattern: /^\/applications\/([^/]+)/ },
-  { kind: 'run', pattern: /^\/apply\/([^/]+)/ },
+  { kind: 'run', pattern: /^\/apply-runs\/([^/]+)/ },
 ];
 
 function detailRefFor(pathname: string): DetailRef | null {

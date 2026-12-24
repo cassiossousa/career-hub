@@ -23,7 +23,7 @@ function renderDetail(route: string) {
     <Routes>
       <Route path="/jobs/:id" element={<JobDetail />} />
       <Route
-        path="/apply/:id"
+        path={routePaths.applyRun(':id')}
         element={
           <Suspense fallback={null}>
             <ApplyRunReview />

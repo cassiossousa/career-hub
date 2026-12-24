@@ -23,7 +23,7 @@ describe('ApplyRunReview actions', () => {
     const response = await apiClient.post('/api/applications/10/apply');
     const run = applyRunResponseSchema.parse(response.data);
 
-    renderReview(`/apply/${run.id}`);
+    renderReview(routePaths.applyRun(String(run.id)));
 
     expect(await screen.findByText(/generic checklist/i)).toBeInTheDocument();
     expect(await screen.findByDisplayValue('Ada Lovelace')).toBeInTheDocument();
@@ -112,7 +112,7 @@ describe('ApplyRunReview actions', () => {
   });
 
   it('shows not-found for an invalid id', () => {
-    renderReview('/apply/abc');
+    renderReview(routePaths.applyRun('abc'));
     expect(screen.getByText('Apply run not found.')).toBeInTheDocument();
     expect(
       screen.queryAllByRole('button', { name: /approve|reject/i }),

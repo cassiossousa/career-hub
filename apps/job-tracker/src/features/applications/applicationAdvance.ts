@@ -5,6 +5,7 @@ import {
   type ApplicationUpdate,
   TERMINAL_APPLICATION_STATUSES,
 } from '../../services/types/application';
+import { useToastStore } from '../../store/toastStore';
 import { buildAdvanceUpdate } from './applicationActions';
 
 export interface PendingAdvance {
@@ -12,7 +13,7 @@ export interface PendingAdvance {
   target: ApplicationStatus;
 }
 
-export interface UndoEntry {
+interface UndoEntry {
   id: number;
   data: ApplicationUpdate;
 }
@@ -73,27 +74,48 @@ async function undoAll(entries: UndoEntry[], mutateAsync: MutateAsync) {
   }
 }
 
+const UNDO_TOAST_DURATION_MS = 10000;
+
 interface AdvanceActionsDeps {
   mutateAsync: MutateAsync;
   errorMessage: string;
+  savedMessage: string;
+  undoLabel: string;
   clearSelection: () => void;
   advance: {
     pendingAdvance: PendingAdvance | null;
     setPendingAdvance: (value: PendingAdvance | null) => void;
-    undoEntries: UndoEntry[] | null;
-    setUndoEntries: (value: UndoEntry[] | null) => void;
     actionError: string | null;
     setActionError: (value: string | null) => void;
   };
 }
 
-function buildAdvanceRunner({
-  mutateAsync,
-  errorMessage,
-  clearSelection,
-  advance,
-}: AdvanceActionsDeps) {
-  const { setUndoEntries, setActionError } = advance;
+function createUndoOffer(
+  { mutateAsync, errorMessage, savedMessage, undoLabel }: AdvanceActionsDeps,
+  setActionError: (value: string | null) => void,
+) {
+  return (snapshots: UndoEntry[]) => {
+    useToastStore.getState().push({
+      severity: 'success',
+      message: savedMessage,
+      durationMs: UNDO_TOAST_DURATION_MS,
+      action: {
+        label: undoLabel,
+        onClick: () => {
+          void undoAll(snapshots, mutateAsync).then((ok) => {
+            if (!ok) {
+              setActionError(errorMessage);
+            }
+          });
+        },
+      },
+    });
+  };
+}
+
+function buildAdvanceRunner(deps: AdvanceActionsDeps) {
+  const { setActionError } = deps.advance;
+  const offerUndo = createUndoOffer(deps, setActionError);
 
   const runAdvance = async (
     apps: Application[],
@@ -104,31 +126,22 @@ function buildAdvanceRunner({
       apps,
       target,
       reason,
-      mutateAsync,
+      deps.mutateAsync,
     );
     if (failed) {
-      setActionError(errorMessage);
+      setActionError(deps.errorMessage);
     }
     if (snapshots.length > 0) {
-      setUndoEntries(snapshots);
-      clearSelection();
+      offerUndo(snapshots);
+      deps.clearSelection();
     }
   };
 
-  const runUndo = async () => {
-    const entries = advance.undoEntries ?? [];
-    setUndoEntries(null);
-    const ok = await undoAll(entries, mutateAsync);
-    if (!ok) {
-      setActionError(errorMessage);
-    }
-  };
-
-  return { runAdvance, runUndo };
+  return { runAdvance };
 }
 
 export function buildAdvanceActions(deps: AdvanceActionsDeps) {
-  const { runAdvance, runUndo } = buildAdvanceRunner(deps);
+  const { runAdvance } = buildAdvanceRunner(deps);
   const { setPendingAdvance } = deps.advance;
 
   const requestAdvance = (apps: Application[], target: ApplicationStatus) => {
@@ -149,5 +162,5 @@ export function buildAdvanceActions(deps: AdvanceActionsDeps) {
     }
   };
 
-  return { requestAdvance, confirmPending, runUndo };
+  return { requestAdvance, confirmPending };
 }

@@ -1,11 +1,19 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw/http';
+import { ToastHost } from '../../components/ToastHost/ToastHost';
+import { server } from '../../mocks/server';
+import { useToastStore } from '../../store/toastStore';
 import {
   expectErrorWithRetry,
   mockApiJson,
   renderWithProviders,
 } from '../../test/TestUtils';
 import { ApplicationList } from './ApplicationList';
+
+beforeEach(() => {
+  useToastStore.setState({ toasts: [] });
+});
 
 async function expandToLoaded() {
   await screen.findByText('Applications', {}, { timeout: 8000 });
@@ -36,7 +44,12 @@ describe('ApplicationList', () => {
 
   it('bulk-moves selected applications and offers undo', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<ApplicationList />);
+    renderWithProviders(
+      <>
+        <ApplicationList />
+        <ToastHost />
+      </>,
+    );
     await expandToLoaded();
 
     // header checkbox is index 0; second seeded row is 'screening',
@@ -129,4 +142,49 @@ describe('ApplicationList', () => {
       options.filter((option) => option.textContent === 'All'),
     ).toHaveLength(1);
   }, 30000);
+});
+
+describe('ApplicationList overlays', () => {
+  it('closes the reject dialog without advancing on cancel', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ApplicationList />);
+    await expandToLoaded();
+
+    const selects = screen.getAllByRole('combobox');
+    const statusSelect = selects[selects.length - 1];
+    if (!statusSelect) throw new Error('expected status select');
+    await user.click(statusSelect);
+    await user.click(await screen.findByRole('option', { name: 'Rejected' }));
+
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  }, 60000);
+
+  it('shows an action error alert and dismisses it', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.patch('/api/applications/:id', () =>
+        HttpResponse.json(
+          { error: { code: 'UPSTREAM', message: 'Update unavailable' } },
+          { status: 500 },
+        ),
+      ),
+    );
+    renderWithProviders(<ApplicationList />);
+    await expandToLoaded();
+
+    const checkbox = screen.getAllByRole('checkbox')[2];
+    if (!checkbox) throw new Error('expected selection checkbox');
+    await user.click(checkbox);
+    await user.click(screen.getByRole('button', { name: 'Move selected' }));
+
+    const alert = await screen.findByRole('alert');
+    await user.click(within(alert).getByRole('button', { name: 'Close' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+  }, 60000);
 });

@@ -21,4 +21,17 @@ describe('legacyRedirects', () => {
     expect(result.status).toBe(302);
     expect(result.headers.get('Location')).toBe('/apply-runs/7');
   });
+
+  it('tolerates a missing id param', () => {
+    const redirect = legacyRedirects.find((r) => r.path === '/apply/:id');
+    expect(redirect).toBeDefined();
+    if (redirect === undefined) return;
+
+    const route = legacyRedirectRoute(redirect);
+    const result = route.loader({ params: {} });
+
+    expect(result).toBeInstanceOf(Response);
+    if (!(result instanceof Response)) return;
+    expect(result.headers.get('Location')).toBe('/apply-runs/');
+  });
 });

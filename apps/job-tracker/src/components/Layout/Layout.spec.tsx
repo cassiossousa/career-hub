@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { routePaths } from '../../app/routePaths';
 import { renderWithProviders } from '../../test/TestUtils';
@@ -29,6 +29,10 @@ describe('Layout', () => {
     expect(
       screen.getByRole('button', { name: /switch to english/i }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Pipeline')).toBeInTheDocument();
+    expect(screen.getByText('Content')).toBeInTheDocument();
+    expect(screen.getByText('System')).toBeInTheDocument();
+    expect(screen.getByText('Guest')).toBeInTheDocument();
   });
 
   it('navigates when a nav item is clicked', async () => {
@@ -86,12 +90,16 @@ describe('Layout', () => {
       </Layout>,
       { route: routePaths.jobDetail('42') },
     );
-    expect(screen.getByRole('link', { name: 'Job openings' })).toHaveClass(
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
+    expect(within(nav).getByRole('link', { name: 'Job openings' })).toHaveClass(
       SELECTED_CLASS,
     );
-    expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveClass(
-      SELECTED_CLASS,
-    );
+    expect(
+      within(nav).getByRole('link', { name: 'Dashboard' }),
+    ).not.toHaveClass(SELECTED_CLASS);
+    expect(
+      screen.getByRole('navigation', { name: 'Breadcrumb' }),
+    ).toBeInTheDocument();
   });
 
   it('marks only the dashboard item on the root route', () => {

@@ -1,6 +1,27 @@
+import ArticleIcon from '@mui/icons-material/Article';
+import AssignmentIcon from '@mui/icons-material/Assignment';
+import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
+import DashboardIcon from '@mui/icons-material/Dashboard';
+import FactCheckIcon from '@mui/icons-material/FactCheck';
+import PsychologyIcon from '@mui/icons-material/Psychology';
+import SendIcon from '@mui/icons-material/Send';
+import SettingsIcon from '@mui/icons-material/Settings';
+import WorkIcon from '@mui/icons-material/Work';
+import type { SvgIconProps } from '@mui/material';
 import { type ComponentType, lazy } from 'react';
 import type { Translation } from '../types/i18n';
 import { routePaths } from './routePaths';
+
+export const NAV_GROUPS = [
+  'overview',
+  'pipeline',
+  'content',
+  'system',
+] as const;
+
+export type NavGroupId = (typeof NAV_GROUPS)[number];
+
+type NavIcon = ComponentType<SvgIconProps>;
 
 const Dashboard = lazy(() =>
   import('../features/dashboard/Dashboard').then((m) => ({
@@ -59,22 +80,35 @@ const IngestionDashboard = lazy(() =>
   })),
 );
 
-export interface AppRoute {
+interface AppRouteBase {
   path: string;
   Component: ComponentType;
-  navLabel?: (nav: Translation['navigation']) => string;
 }
+
+export type AppRoute = AppRouteBase &
+  (
+    | {
+        navLabel: (nav: Translation['navigation']) => string;
+        navGroup: NavGroupId;
+        navIcon: NavIcon;
+      }
+    | { navLabel?: undefined; navGroup?: undefined; navIcon?: undefined }
+  );
 
 export const appRoutes: AppRoute[] = [
   {
     path: routePaths.dashboard,
     Component: Dashboard,
     navLabel: (nav) => nav.dashboard,
+    navGroup: 'overview',
+    navIcon: DashboardIcon,
   },
   {
     path: routePaths.jobs,
     Component: JobList,
     navLabel: (nav) => nav.jobs,
+    navGroup: 'pipeline',
+    navIcon: WorkIcon,
   },
   { path: routePaths.jobDetail(':id'), Component: JobDetail },
   { path: routePaths.applicationDetail(':id'), Component: ApplicationHub },
@@ -82,49 +116,72 @@ export const appRoutes: AppRoute[] = [
     path: routePaths.applications,
     Component: ApplicationList,
     navLabel: (nav) => nav.applications,
+    navGroup: 'pipeline',
+    navIcon: AssignmentIcon,
   },
   {
     path: routePaths.portfolio,
     Component: PortfolioEditor,
     navLabel: (nav) => nav.portfolio,
+    navGroup: 'content',
+    navIcon: ArticleIcon,
   },
   {
     path: routePaths.skills,
     Component: SkillsEditor,
     navLabel: (nav) => nav.skills,
+    navGroup: 'content',
+    navIcon: PsychologyIcon,
   },
   {
     path: routePaths.facts,
     Component: FactsEditor,
     navLabel: (nav) => nav.facts,
+    navGroup: 'content',
+    navIcon: FactCheckIcon,
   },
   {
     path: routePaths.apply,
     Component: ApplyQueue,
     navLabel: (nav) => nav.apply,
+    navGroup: 'pipeline',
+    navIcon: SendIcon,
   },
   { path: routePaths.applyRun(':id'), Component: ApplyRunReview },
   {
     path: routePaths.settings,
     Component: SettingsEditor,
     navLabel: (nav) => nav.settings,
+    navGroup: 'system',
+    navIcon: SettingsIcon,
   },
   {
     path: routePaths.ingestion,
     Component: IngestionDashboard,
     navLabel: (nav) => nav.ingestion,
+    navGroup: 'system',
+    navIcon: CloudDownloadIcon,
   },
 ];
 
 export interface NavItem {
   path: string;
   label: string;
+  group: NavGroupId;
+  icon: NavIcon;
 }
 
 export function getNavItems(nav: Translation['navigation']): NavItem[] {
   return appRoutes.flatMap((route) =>
     route.navLabel === undefined
       ? []
-      : [{ path: route.path, label: route.navLabel(nav) }],
+      : [
+          {
+            path: route.path,
+            label: route.navLabel(nav),
+            group: route.navGroup,
+            icon: route.navIcon,
+          },
+        ],
   );
 }

@@ -1,5 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
+import PersonIcon from '@mui/icons-material/Person';
 import {
+  Avatar,
   Box,
   Divider,
   Drawer,
@@ -8,16 +10,19 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  ListSubheader,
   Toolbar,
   useMediaQuery,
   useTheme,
 } from '@mui/material';
+import { Fragment } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { env } from '../../app/env';
 import { isMockApiEnabled, setMockApiEnabled } from '../../app/mockApi';
-import { getNavItems } from '../../app/routes';
+import { getNavItems, NAV_GROUPS, type NavGroupId } from '../../app/routes';
 import { useTranslation } from '../../i18n/Provider';
 import { useUIStore } from '../../store/uiStore';
+import type { Translation } from '../../types/i18n';
 
 export const DRAWER_WIDTH = 240;
 
@@ -26,19 +31,45 @@ function isActivePath(pathname: string, path: string): boolean {
 }
 
 type NavItems = ReturnType<typeof getNavItems>;
+type GroupLabels = Translation['navigation']['groups'];
 
-function NavList({
-  items,
-  pathname,
-  onClose,
-}: {
+interface NavGroup {
+  id: NavGroupId;
+  label: string;
   items: NavItems;
+}
+
+function groupNavItems(items: NavItems, labels: GroupLabels): NavGroup[] {
+  return NAV_GROUPS.map((id) => ({
+    id,
+    label: labels[id],
+    items: items.filter((item) => item.group === id),
+  })).filter((group) => group.items.length > 0);
+}
+
+interface NavGroupBlockProps {
+  group: NavGroup;
   pathname: string;
   onClose: () => void;
-}) {
+}
+
+function NavGroupBlock({ group, pathname, onClose }: NavGroupBlockProps) {
   return (
-    <List sx={{ flexGrow: 1 }}>
-      {items.map((item) => (
+    <Fragment>
+      <ListSubheader
+        disableSticky
+        sx={{
+          bgcolor: 'transparent',
+          lineHeight: '28px',
+          fontSize: '0.7rem',
+          fontWeight: 600,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+        }}
+      >
+        {group.label}
+      </ListSubheader>
+      {group.items.map((item) => (
         <ListItem key={item.path} disablePadding>
           <ListItemButton
             component={Link}
@@ -50,9 +81,37 @@ function NavList({
             onClick={onClose}
             data-agent-id="list-item-button"
           >
+            <ListItemIcon sx={{ minWidth: 40 }}>
+              <item.icon fontSize="small" />
+            </ListItemIcon>
             <ListItemText primary={item.label} />
           </ListItemButton>
         </ListItem>
+      ))}
+    </Fragment>
+  );
+}
+
+function NavList({
+  items,
+  groupLabels,
+  pathname,
+  onClose,
+}: {
+  items: NavItems;
+  groupLabels: GroupLabels;
+  pathname: string;
+  onClose: () => void;
+}) {
+  return (
+    <List sx={{ flexGrow: 1 }}>
+      {groupNavItems(items, groupLabels).map((group) => (
+        <NavGroupBlock
+          key={group.id}
+          group={group}
+          pathname={pathname}
+          onClose={onClose}
+        />
       ))}
     </List>
   );
@@ -97,6 +156,27 @@ function MockDataControls({
   );
 }
 
+function SidebarUserRow({ guestLabel }: { guestLabel: string }) {
+  return (
+    <>
+      <Divider />
+      <List disablePadding>
+        <ListItem sx={{ px: 1, py: 1.5 }}>
+          <ListItemIcon sx={{ minWidth: 40 }}>
+            <Avatar sx={{ width: 32, height: 32, fontSize: '1rem' }}>
+              <PersonIcon fontSize="small" />
+            </Avatar>
+          </ListItemIcon>
+          <ListItemText
+            primary={guestLabel}
+            slotProps={{ primary: { variant: 'body2' } }}
+          />
+        </ListItem>
+      </List>
+    </>
+  );
+}
+
 function SidebarFooter({
   addJobLabel,
   onAddJob,
@@ -105,6 +185,7 @@ function SidebarFooter({
   mockLabel,
   mockOnText,
   mockOffText,
+  guestLabel,
 }: {
   addJobLabel: string;
   onAddJob: () => void;
@@ -113,6 +194,7 @@ function SidebarFooter({
   mockLabel: string;
   mockOnText: string;
   mockOffText: string;
+  guestLabel: string;
 }) {
   return (
     <>
@@ -135,7 +217,34 @@ function SidebarFooter({
           offText={mockOffText}
         />
       </List>
+      <SidebarUserRow guestLabel={guestLabel} />
     </>
+  );
+}
+
+function SidebarActions({ onClose }: { onClose: () => void }) {
+  const { messages } = useTranslation();
+  const nav = messages.navigation;
+  const mockEnabled = isMockApiEnabled(env);
+  const { openManualJobForm } = useUIStore();
+
+  return (
+    <SidebarFooter
+      addJobLabel={nav.addJob}
+      onAddJob={() => {
+        openManualJobForm();
+        onClose();
+      }}
+      mockEnabled={mockEnabled}
+      onToggleMock={() => {
+        setMockApiEnabled(!mockEnabled);
+        window.location.reload();
+      }}
+      mockLabel={nav.mockData}
+      mockOnText={nav.mockDataOn}
+      mockOffText={nav.mockDataOff}
+      guestLabel={nav.guestUser}
+    />
   );
 }
 
@@ -185,33 +294,21 @@ export function Sidebar({
   const { pathname } = useLocation();
   const { messages } = useTranslation();
   const navItems = getNavItems(messages.navigation);
-  const mockEnabled = isMockApiEnabled(env);
-  const { openManualJobForm } = useUIStore();
-  const nav = messages.navigation;
 
   return (
     <Box
       component="nav"
-      aria-label={nav.mainNav}
+      aria-label={messages.navigation.mainNav}
       sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}
     >
       <SidebarDrawer isMobile={isMobile} open={open} onClose={onClose}>
-        <NavList items={navItems} pathname={pathname} onClose={onClose} />
-        <SidebarFooter
-          addJobLabel={nav.addJob}
-          onAddJob={() => {
-            openManualJobForm();
-            onClose();
-          }}
-          mockEnabled={mockEnabled}
-          onToggleMock={() => {
-            setMockApiEnabled(!mockEnabled);
-            window.location.reload();
-          }}
-          mockLabel={nav.mockData}
-          mockOnText={nav.mockDataOn}
-          mockOffText={nav.mockDataOff}
+        <NavList
+          items={navItems}
+          groupLabels={messages.navigation.groups}
+          pathname={pathname}
+          onClose={onClose}
         />
+        <SidebarActions onClose={onClose} />
       </SidebarDrawer>
     </Box>
   );

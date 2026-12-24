@@ -25,6 +25,7 @@ import { useTranslation } from '../../i18n/Provider';
 import { useUIStore } from '../../store/uiStore';
 import type { Translation } from '../../types/i18n';
 import type { Locale } from '../../types/locale';
+import { RouteBreadcrumbs } from '../Breadcrumbs/RouteBreadcrumbs';
 import { DRAWER_WIDTH, Sidebar } from '../Sidebar/Sidebar';
 
 function titleForPath(
@@ -173,6 +174,7 @@ function LayoutMain({ children }: { children: React.ReactNode }) {
       }}
     >
       <Toolbar />
+      <RouteBreadcrumbs />
       {children}
     </Box>
   );

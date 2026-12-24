@@ -8,7 +8,7 @@ export const routePaths = {
   skills: '/skills',
   facts: '/facts',
   apply: '/apply',
-  applyRun: (id: string) => `/apply/${id}`,
+  applyRun: (id: string) => `/apply-runs/${id}`,
   settings: '/settings',
   ingestion: '/ingestion',
 } as const;

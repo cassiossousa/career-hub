@@ -9,13 +9,13 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Typography,
 } from '@mui/material';
 import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { ApplyRunStatusChip } from '../../components/ApplyRunStatusChip/ApplyRunStatusChip';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
+import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplyRuns } from '../../services/api/applyRuns';
@@ -156,22 +156,19 @@ function ApplyQueueHeader({
 }) {
   const { messages } = useTranslation();
   return (
-    <Stack
-      direction="row"
-      sx={{ justifyContent: 'space-between', alignItems: 'center' }}
-    >
-      <Typography component="h1" variant="h5">
-        {messages.apply.title}
-      </Typography>
-      <StatusFilterSelect
-        value={statusFilter}
-        onChange={onStatusFilterChange}
-        allLabel={messages.apply.allStatuses}
-        statusLabels={messages.apply.status}
-        ariaLabel={messages.apply.columns.status}
-        data-agent-id="status-filter-select"
-      />
-    </Stack>
+    <PageHeader
+      title={messages.apply.title}
+      actions={
+        <StatusFilterSelect
+          value={statusFilter}
+          onChange={onStatusFilterChange}
+          allLabel={messages.apply.allStatuses}
+          statusLabels={messages.apply.status}
+          ariaLabel={messages.apply.columns.status}
+          data-agent-id="status-filter-select"
+        />
+      }
+    />
   );
 }
 

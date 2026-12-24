@@ -6,9 +6,9 @@ import {
   Stack,
   ToggleButton,
   ToggleButtonGroup,
-  Typography,
 } from '@mui/material';
 import type { ReactNode } from 'react';
+import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import {
   APPLICATION_STATUS_ORDER,
@@ -176,11 +176,9 @@ function ListToolbar({ filters }: { filters: ListFilters }) {
 export function ListHeader({ filters }: { filters: ListFilters }) {
   const { messages } = useTranslation();
   return (
-    <ToolbarRow>
-      <Typography component="h1" variant="h5" sx={{ flexGrow: 1 }}>
-        {messages.applications.title}
-      </Typography>
-      <ListToolbar filters={filters} />
-    </ToolbarRow>
+    <PageHeader
+      title={messages.applications.title}
+      actions={<ListToolbar filters={filters} />}
+    />
   );
 }

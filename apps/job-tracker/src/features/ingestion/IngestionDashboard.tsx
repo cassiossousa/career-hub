@@ -1,6 +1,7 @@
 import { errorMessage } from '@career-hub/ui/components';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
 import { useTranslation } from '../../i18n/Provider';
@@ -23,29 +24,19 @@ function DashboardHeader({
   onRun: () => void;
 }) {
   return (
-    <Stack
-      direction="row"
-      sx={{
-        alignItems: 'flex-start',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        rowGap: 1,
-      }}
-    >
-      <Stack spacing={0.5} sx={{ maxWidth: 640 }}>
-        <Typography component="h1" variant="h5">
-          {title}
-        </Typography>
-      </Stack>
-      <Button
-        variant="contained"
-        disabled={pending}
-        onClick={onRun}
-        data-agent-id="button-button-label"
-      >
-        {buttonLabel}
-      </Button>
-    </Stack>
+    <PageHeader
+      title={title}
+      actions={
+        <Button
+          variant="contained"
+          disabled={pending}
+          onClick={onRun}
+          data-agent-id="button-button-label"
+        >
+          {buttonLabel}
+        </Button>
+      }
+    />
   );
 }
 

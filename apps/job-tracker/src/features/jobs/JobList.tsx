@@ -13,6 +13,7 @@ import { SkeletonGrid } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
 import { FilterBar } from '../../components/FilterBar/FilterBar';
 import { JobCard } from '../../components/JobCard/JobCard';
+import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
 import {
@@ -346,9 +347,7 @@ export function JobList() {
 
   return (
     <Stack spacing={2}>
-      <Typography component="h1" variant="h5">
-        {messages.jobs.title}
-      </Typography>
+      <PageHeader title={messages.jobs.title} />
       <FilterBar />
       <QueryGate
         query={list.jobsQuery}

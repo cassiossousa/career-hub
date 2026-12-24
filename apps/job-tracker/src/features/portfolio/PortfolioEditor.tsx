@@ -1,8 +1,9 @@
 import { EmptyState } from '@career-hub/ui/components';
-import { Button, Stack, Typography } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
+import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { PortfolioQueryGate } from '../../components/PortfolioQueryGate/PortfolioQueryGate';
 import { useTranslation } from '../../i18n/Provider';
 import type { PortfolioContent } from '../../services/types/portfolio';
@@ -30,26 +31,18 @@ function PortfolioEditorHeader({
 }) {
   const { messages } = useTranslation();
   return (
-    <Stack
-      direction="row"
-      sx={{
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        rowGap: 2,
-      }}
-    >
-      <Typography component="h1" variant="h5">
-        {messages.portfolio.title}
-      </Typography>
-      <LocaleSelect
-        value={selectedLocale}
-        onChange={onLocaleChange}
-        label={messages.portfolio.locale}
-        labelId="portfolio-locale-label"
-        data-agent-id="portfolio-locale-select"
-      />
-    </Stack>
+    <PageHeader
+      title={messages.portfolio.title}
+      actions={
+        <LocaleSelect
+          value={selectedLocale}
+          onChange={onLocaleChange}
+          label={messages.portfolio.locale}
+          labelId="portfolio-locale-label"
+          data-agent-id="portfolio-locale-select"
+        />
+      }
+    />
   );
 }
 

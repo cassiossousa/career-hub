@@ -3,13 +3,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { RESUME_MARGIN_SPEC_LABELS } from '../../testkit/ResumePdfViewerFixture';
 import { ViewerOverflowMenu } from './ViewerOverflowMenu';
 
-function renderMenu(disabled = false, onReset = jest.fn()) {
+function renderMenu(onReset = jest.fn()) {
   const utils = render(
-    <ViewerOverflowMenu
-      labels={RESUME_MARGIN_SPEC_LABELS}
-      disabled={disabled}
-      onReset={onReset}
-    />,
+    <ViewerOverflowMenu labels={RESUME_MARGIN_SPEC_LABELS} onReset={onReset} />,
   );
   return { ...utils, onReset };
 }
@@ -61,13 +57,13 @@ describe('ViewerOverflowMenu', () => {
     expect(screen.queryByRole('menuitem')).toBeNull();
   });
 
-  it('marks the reset item disabled without calling onReset', () => {
-    const { onReset } = renderMenu(true);
+  it('keeps the reset item enabled so it is always actionable', () => {
+    const { onReset } = renderMenu();
     const item = openMenu();
 
-    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(item).not.toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(item);
-    expect(onReset).not.toHaveBeenCalled();
+    expect(onReset).toHaveBeenCalledTimes(1);
   });
 
   it('anchors the menu below the button, right-aligned', () => {

@@ -13,13 +13,11 @@ function MoreVertGlyph() {
 function ResetMarginMenu({
   anchorEl,
   labels,
-  disabled,
   onReset,
   onClose,
 }: {
   anchorEl: HTMLElement | null;
   labels: ResumePdfMarginLabels;
-  disabled: boolean;
   onReset: () => void;
   onClose: () => void;
 }) {
@@ -32,7 +30,6 @@ function ResetMarginMenu({
       transformOrigin={{ vertical: 'top', horizontal: 'right' }}
     >
       <MenuItem
-        disabled={disabled}
         data-agent-id="margins-reset"
         onClick={() => {
           onReset();
@@ -51,11 +48,9 @@ function ResetMarginMenu({
  */
 export function ViewerOverflowMenu({
   labels,
-  disabled,
   onReset,
 }: {
   labels: ResumePdfMarginLabels;
-  disabled: boolean;
   onReset: () => void;
 }) {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -79,7 +74,6 @@ export function ViewerOverflowMenu({
       <ResetMarginMenu
         anchorEl={anchorEl}
         labels={labels}
-        disabled={disabled}
         onReset={onReset}
         onClose={close}
       />

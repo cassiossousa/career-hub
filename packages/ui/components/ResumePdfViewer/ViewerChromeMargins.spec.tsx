@@ -128,7 +128,7 @@ describe('marginOverlay', () => {
     expect(overlay.sideRuler).toBeNull();
   });
 
-  it('disables the reset item while margins match the mode defaults', () => {
+  it('keeps the reset item enabled while margins match the mode defaults', () => {
     const overlay = overlayFor({
       margins: defaultMarginsForMode('multi-page'),
     });
@@ -138,7 +138,7 @@ describe('marginOverlay', () => {
 
     expect(
       screen.getByRole('menuitem', { name: 'Reset margins' }),
-    ).toHaveAttribute('aria-disabled', 'true');
+    ).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('enables the reset item once any margin differs from the defaults', () => {

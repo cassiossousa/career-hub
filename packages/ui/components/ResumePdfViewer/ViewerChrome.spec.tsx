@@ -370,7 +370,7 @@ describe('ViewerChrome margins', () => {
     Reflect.deleteProperty(globalThis, 'ResizeObserver');
   });
 
-  it('renders the ruler and a disabled reset inside the toolbar for paged content', () => {
+  it('renders the ruler and an enabled reset inside the toolbar for paged content', () => {
     renderChrome(true, true);
 
     expect(
@@ -387,7 +387,7 @@ describe('ViewerChrome margins', () => {
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
     expect(
       screen.getByRole('menuitem', { name: 'Reset margins' }),
-    ).toHaveAttribute('aria-disabled', 'true');
+    ).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('renders the vertical ruler beside paged content only', () => {

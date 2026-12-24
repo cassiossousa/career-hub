@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { MarginRuler, VerticalMarginRuler } from './MarginRuler';
 import {
-  defaultMarginsForMode,
   effectiveMargins,
   type PageMarginSide,
   type PageMargins,
@@ -113,19 +112,6 @@ interface MarginOverlayArgs {
   resetMargins: () => void;
 }
 
-function marginsMatchDefaults(
-  margins: PageMargins,
-  mode: ResumePdfViewerMode,
-): boolean {
-  const defaults = defaultMarginsForMode(mode);
-  return (
-    margins.leftMm === defaults.leftMm &&
-    margins.rightMm === defaults.rightMm &&
-    margins.topMm === defaults.topMm &&
-    margins.bottomMm === defaults.bottomMm
-  );
-}
-
 /**
  * Margin overlay: the effective (size-clamped) margins for the page
  * surface, the horizontal ruler above the page, the vertical ruler beside
@@ -169,11 +155,7 @@ export function marginOverlay({
       setMargin,
     }),
     marginControls: (
-      <ViewerOverflowMenu
-        labels={marginLabels}
-        disabled={marginsMatchDefaults(effective, mode)}
-        onReset={resetMargins}
-      />
+      <ViewerOverflowMenu labels={marginLabels} onReset={resetMargins} />
     ),
   };
 }

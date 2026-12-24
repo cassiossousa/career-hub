@@ -17,10 +17,14 @@ const persistedUiStateSchema = z.object({
 
 interface UIState {
   isManualJobFormOpen: boolean;
+  isCommandPaletteOpen: boolean;
   themeMode: ThemeMode;
   recommendationMinMatchScore: number | null;
   openManualJobForm: () => void;
   closeManualJobForm: () => void;
+  openCommandPalette: () => void;
+  closeCommandPalette: () => void;
+  toggleCommandPalette: () => void;
   toggleThemeMode: () => void;
   setRecommendationMinMatchScore: (score: number | null) => void;
 }
@@ -44,6 +48,8 @@ export const useUIStore = create<UIState>((set, get) => {
 
   return {
     isManualJobFormOpen: initialState.isManualJobFormOpen ?? false,
+    // Ephemeral by design: a persisted open palette would reopen on reload.
+    isCommandPaletteOpen: false,
     themeMode: initialState.themeMode ?? systemThemeMode(),
     recommendationMinMatchScore:
       initialState.recommendationMinMatchScore ?? null,
@@ -54,6 +60,15 @@ export const useUIStore = create<UIState>((set, get) => {
     closeManualJobForm: () => {
       set({ isManualJobFormOpen: false });
       saveState(get());
+    },
+    openCommandPalette: () => {
+      set({ isCommandPaletteOpen: true });
+    },
+    closeCommandPalette: () => {
+      set({ isCommandPaletteOpen: false });
+    },
+    toggleCommandPalette: () => {
+      set({ isCommandPaletteOpen: !get().isCommandPaletteOpen });
     },
     toggleThemeMode: () => {
       set({ themeMode: get().themeMode === 'dark' ? 'light' : 'dark' });

@@ -6,9 +6,11 @@ import {
 } from '@career-hub/ui/components';
 import type { ThemeMode } from '@career-hub/ui/theme';
 import MenuIcon from '@mui/icons-material/Menu';
+import SearchIcon from '@mui/icons-material/Search';
 import {
   AppBar,
   Box,
+  Button,
   IconButton,
   Stack,
   Toolbar,
@@ -49,12 +51,44 @@ interface HeaderControlsProps {
   locale: Locale;
   languageOptions: ReturnType<typeof createLanguageOptions<Locale>>;
   onLocaleChange: (locale: Locale) => void;
+  onOpenPalette: () => void;
+  paletteLabel: string;
 }
 
 interface AppBarControlsProps extends HeaderControlsProps {
   isMobile: boolean;
   onMenuToggle: () => void;
   menuLabel: string;
+}
+
+const SHORTCUT_HINT = /mac/i.test(window.navigator.userAgent) ? '⌘K' : 'Ctrl K';
+
+interface PaletteTriggerButtonProps {
+  onOpen: () => void;
+  label: string;
+}
+
+function PaletteTriggerButton({ onOpen, label }: PaletteTriggerButtonProps) {
+  return (
+    <Button
+      variant="outlined"
+      size="small"
+      color="inherit"
+      onClick={onOpen}
+      aria-label={label}
+      data-agent-id="button-open-command-palette"
+      startIcon={<SearchIcon />}
+      sx={{
+        color: 'text.secondary',
+        borderColor: 'divider',
+        textTransform: 'none',
+      }}
+    >
+      <Box component="kbd" sx={{ fontFamily: 'inherit', fontSize: '0.75rem' }}>
+        {SHORTCUT_HINT}
+      </Box>
+    </Button>
+  );
 }
 
 function HeaderControls({
@@ -65,9 +99,12 @@ function HeaderControls({
   locale,
   languageOptions,
   onLocaleChange,
+  onOpenPalette,
+  paletteLabel,
 }: HeaderControlsProps) {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <PaletteTriggerButton onOpen={onOpenPalette} label={paletteLabel} />
       <ThemeModeToggle
         mode={themeMode}
         onToggle={onToggleTheme}
@@ -95,13 +132,7 @@ function LayoutAppBar({
   isMobile,
   onMenuToggle,
   menuLabel,
-  themeMode,
-  onToggleTheme,
-  themeLightLabel,
-  themeDarkLabel,
-  locale,
-  languageOptions,
-  onLocaleChange,
+  ...headerControlsProps
 }: AppBarControlsProps) {
   return (
     <AppBar position="fixed" color="inherit" sx={APP_BAR_SX}>
@@ -121,15 +152,7 @@ function LayoutAppBar({
         <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
           Job Tracker
         </Typography>
-        <HeaderControls
-          themeMode={themeMode}
-          onToggleTheme={onToggleTheme}
-          themeLightLabel={themeLightLabel}
-          themeDarkLabel={themeDarkLabel}
-          locale={locale}
-          languageOptions={languageOptions}
-          onLocaleChange={onLocaleChange}
-        />
+        <HeaderControls {...headerControlsProps} />
       </Toolbar>
     </AppBar>
   );
@@ -159,7 +182,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { pathname } = useLocation();
-  const { themeMode, toggleThemeMode } = useUIStore();
+  const { themeMode, toggleThemeMode, openCommandPalette } = useUIStore();
   const { locale, messages, onLocaleChange } = useTranslation();
 
   useEffect(() => {
@@ -192,6 +215,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           { flag: 'br', value: 'pt-BR', ariaLabel: nav.switchToPortuguese },
         ])}
         onLocaleChange={onLocaleChange}
+        onOpenPalette={openCommandPalette}
+        paletteLabel={messages.commandPalette.openLabel}
       />
       <Sidebar open={mobileOpen} onClose={handleDrawerToggle} />
       <LayoutMain>{children}</LayoutMain>

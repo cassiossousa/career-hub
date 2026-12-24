@@ -98,4 +98,17 @@ export const core = {
       unreachable: 'Could not reach the API server. Make sure it is running.',
     },
   },
+
+  commandPalette: {
+    openLabel: 'Open command palette',
+    dialogLabel: 'Command palette',
+    placeholder: 'Search jobs, applications, and pages…',
+    groups: {
+      pages: 'Pages',
+      actions: 'Actions',
+      jobs: 'Jobs',
+      applications: 'Applications',
+    },
+    noResults: 'No results found.',
+  },
 };

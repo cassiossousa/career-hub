@@ -10,6 +10,7 @@ describe('useUIStore', () => {
     storageRemoveItem(UI_STORAGE_KEY);
     useUIStore.setState({
       isManualJobFormOpen: false,
+      isCommandPaletteOpen: false,
       recommendationMinMatchScore: null,
     });
   });
@@ -20,6 +21,23 @@ describe('useUIStore', () => {
     expect(useUIStore.getState().isManualJobFormOpen).toBe(true);
     useUIStore.getState().closeManualJobForm();
     expect(useUIStore.getState().isManualJobFormOpen).toBeFalsy();
+  });
+
+  it('toggles the command palette without persisting it', () => {
+    expect(useUIStore.getState().isCommandPaletteOpen).toBe(false);
+
+    useUIStore.getState().openCommandPalette();
+    expect(useUIStore.getState().isCommandPaletteOpen).toBe(true);
+
+    useUIStore.getState().toggleCommandPalette();
+    expect(useUIStore.getState().isCommandPaletteOpen).toBe(false);
+
+    useUIStore.getState().toggleCommandPalette();
+    useUIStore.getState().closeCommandPalette();
+    expect(useUIStore.getState().isCommandPaletteOpen).toBe(false);
+    expect(storageGetJson(UI_STORAGE_KEY) ?? {}).not.toHaveProperty(
+      'isCommandPaletteOpen',
+    );
   });
 
   it('toggles theme mode between light and dark', () => {

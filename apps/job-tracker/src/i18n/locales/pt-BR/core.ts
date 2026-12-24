@@ -99,4 +99,17 @@ export const core = {
         'Não foi possível alcançar o servidor da API. Verifique se ele está em execução.',
     },
   },
+
+  commandPalette: {
+    openLabel: 'Abrir paleta de comandos',
+    dialogLabel: 'Paleta de comandos',
+    placeholder: 'Buscar vagas, candidaturas e páginas…',
+    groups: {
+      pages: 'Páginas',
+      actions: 'Ações',
+      jobs: 'Vagas',
+      applications: 'Candidaturas',
+    },
+    noResults: 'Nenhum resultado encontrado.',
+  },
 };

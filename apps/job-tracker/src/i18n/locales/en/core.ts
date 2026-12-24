@@ -22,6 +22,14 @@ export const core = {
     mockDataOff: 'Off - real API',
     switchToDarkMode: 'Switch to dark mode',
     switchToLightMode: 'Switch to light mode',
+    groups: {
+      overview: 'Overview',
+      pipeline: 'Pipeline',
+      content: 'Content',
+      system: 'System',
+    },
+    breadcrumbs: 'Breadcrumb',
+    guestUser: 'Guest',
   },
 
   dashboard: {

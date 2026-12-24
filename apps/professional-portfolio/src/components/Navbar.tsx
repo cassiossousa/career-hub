@@ -16,9 +16,11 @@ interface NavbarProps {
   onToggleTheme?: () => void;
 }
 
+const NAVBAR_HEIGHT = 80;
+
 const APPBAR_SX = {
   gridColumn: '1 / -1',
-  height: 80,
+  height: NAVBAR_HEIGHT,
   borderBottom: 1,
   borderColor: 'divider',
   '@media print': { display: 'none' },
@@ -67,7 +69,7 @@ export function Navbar({ themeMode, onToggleTheme }: NavbarProps) {
       elevation={0}
       sx={APPBAR_SX}
     >
-      <Toolbar disableGutters sx={{ minHeight: '80px' }}>
+      <Toolbar disableGutters sx={{ height: NAVBAR_HEIGHT }}>
         <Container maxWidth="md">
           <Stack direction="row" spacing={2} sx={NAV_ROW_SX}>
             <NavMenuSection

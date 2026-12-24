@@ -21,7 +21,7 @@ export const NAV_GROUPS = [
 
 export type NavGroupId = (typeof NAV_GROUPS)[number];
 
-export type NavIcon = ComponentType<SvgIconProps>;
+type NavIcon = ComponentType<SvgIconProps>;
 
 const Dashboard = lazy(() =>
   import('../features/dashboard/Dashboard').then((m) => ({

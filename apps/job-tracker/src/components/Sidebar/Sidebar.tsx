@@ -11,12 +11,16 @@ import {
   ListItemIcon,
   ListItemText,
   ListSubheader,
+  Menu,
+  MenuItem,
   Toolbar,
+  Typography,
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useSession } from '../../app/auth';
 import { env } from '../../app/env';
 import { isMockApiEnabled, setMockApiEnabled } from '../../app/mockApi';
 import { getNavItems, NAV_GROUPS, type NavGroupId } from '../../app/routes';
@@ -156,37 +160,80 @@ function MockDataControls({
   );
 }
 
-function SidebarUserRow({ guestLabel }: { guestLabel: string }) {
+interface UserMenuLabels {
+  account: string;
+  signOut: string;
+  demoModeNote: string;
+}
+
+function AccountMenu({
+  anchorEl,
+  onClose,
+  labels,
+}: {
+  anchorEl: HTMLElement | null;
+  onClose: () => void;
+  labels: UserMenuLabels;
+}) {
+  return (
+    <Menu anchorEl={anchorEl} open={anchorEl !== null} onClose={onClose}>
+      <MenuItem disabled>{labels.account}</MenuItem>
+      <MenuItem disabled>{labels.signOut}</MenuItem>
+      <Box component="li" hidden={env.dataMode !== 'demo'} sx={{ px: 2, pb: 1 }}>
+        <Typography variant="caption" color="text.secondary">
+          {labels.demoModeNote}
+        </Typography>
+      </Box>
+    </Menu>
+  );
+}
+
+function SidebarUserRow({
+  guestLabel,
+  labels,
+}: {
+  guestLabel: string;
+  labels: UserMenuLabels;
+}) {
+  const session = useSession();
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const displayName = session?.displayName ?? guestLabel;
+  const closeMenu = () => {
+    setAnchorEl(null);
+  };
+
   return (
     <>
       <Divider />
       <List disablePadding>
-        <ListItem sx={{ px: 1, py: 1.5 }}>
-          <ListItemIcon sx={{ minWidth: 40 }}>
-            <Avatar sx={{ width: 32, height: 32, fontSize: '1rem' }}>
-              <PersonIcon fontSize="small" />
-            </Avatar>
-          </ListItemIcon>
-          <ListItemText
-            primary={guestLabel}
-            slotProps={{ primary: { variant: 'body2' } }}
-          />
+        <ListItem disablePadding>
+          <ListItemButton
+            onClick={(event) => {
+              setAnchorEl(event.currentTarget);
+            }}
+            aria-haspopup="menu"
+            aria-expanded={anchorEl !== null}
+            data-agent-id="button-user-menu"
+            sx={{ px: 1, py: 1.5 }}
+          >
+            <ListItemIcon sx={{ minWidth: 40 }}>
+              <Avatar sx={{ width: 32, height: 32, fontSize: '1rem' }}>
+                <PersonIcon fontSize="small" />
+              </Avatar>
+            </ListItemIcon>
+            <ListItemText
+              primary={displayName}
+              slotProps={{ primary: { variant: 'body2' } }}
+            />
+          </ListItemButton>
         </ListItem>
       </List>
+      <AccountMenu anchorEl={anchorEl} onClose={closeMenu} labels={labels} />
     </>
   );
 }
 
-function SidebarFooter({
-  addJobLabel,
-  onAddJob,
-  mockEnabled,
-  onToggleMock,
-  mockLabel,
-  mockOnText,
-  mockOffText,
-  guestLabel,
-}: {
+interface SidebarFooterProps {
   addJobLabel: string;
   onAddJob: () => void;
   mockEnabled: boolean;
@@ -195,29 +242,49 @@ function SidebarFooter({
   mockOnText: string;
   mockOffText: string;
   guestLabel: string;
-}) {
+  userMenuLabels: UserMenuLabels;
+}
+
+function SidebarFooterList({
+  addJobLabel,
+  onAddJob,
+  mockEnabled,
+  onToggleMock,
+  mockLabel,
+  mockOnText,
+  mockOffText,
+}: Omit<SidebarFooterProps, 'guestLabel' | 'userMenuLabels'>) {
+  return (
+    <List disablePadding>
+      <ListItem disablePadding>
+        <ListItemButton onClick={onAddJob} data-agent-id="list-item-button-3">
+          <ListItemIcon sx={{ minWidth: 40 }}>
+            <AddIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary={addJobLabel} />
+        </ListItemButton>
+      </ListItem>
+      <MockDataControls
+        isDev={env.isDev}
+        enabled={mockEnabled}
+        onToggle={onToggleMock}
+        label={mockLabel}
+        onText={mockOnText}
+        offText={mockOffText}
+      />
+    </List>
+  );
+}
+
+function SidebarFooter(props: SidebarFooterProps) {
   return (
     <>
       <Divider />
-      <List disablePadding>
-        <ListItem disablePadding>
-          <ListItemButton onClick={onAddJob} data-agent-id="list-item-button-3">
-            <ListItemIcon sx={{ minWidth: 40 }}>
-              <AddIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText primary={addJobLabel} />
-          </ListItemButton>
-        </ListItem>
-        <MockDataControls
-          isDev={env.isDev}
-          enabled={mockEnabled}
-          onToggle={onToggleMock}
-          label={mockLabel}
-          onText={mockOnText}
-          offText={mockOffText}
-        />
-      </List>
-      <SidebarUserRow guestLabel={guestLabel} />
+      <SidebarFooterList {...props} />
+      <SidebarUserRow
+        guestLabel={props.guestLabel}
+        labels={props.userMenuLabels}
+      />
     </>
   );
 }
@@ -244,6 +311,11 @@ function SidebarActions({ onClose }: { onClose: () => void }) {
       mockOnText={nav.mockDataOn}
       mockOffText={nav.mockDataOff}
       guestLabel={nav.guestUser}
+      userMenuLabels={{
+        account: nav.account,
+        signOut: nav.signOut,
+        demoModeNote: nav.demoModeNote,
+      }}
     />
   );
 }

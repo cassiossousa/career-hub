@@ -26,6 +26,19 @@ Before creating any new component, hook, or utility:
 1. Test behavior and state transitions, not internal implementation details.
 2. Include edge-case inputs (empty arrays, nullish fields, network failures) or `fast-check` property assertions for data transformations.
 
+## Step 3.5: Component Extraction & Promotion (big-tech doctrine)
+
+Distilled from Shopify Polaris, Atlassian ADS, Adobe React Aria/Spectrum, Mercari, Doist, GovTech Isomer, Vercel composition guidance, and the headless-component pattern. Full rule list lives in `ui-ux-guidelines` §13; the promotion mechanics:
+
+1. **Two-consumer gate (hard rule).** Nothing enters `packages/ui` without a second real app-level consumer (today or concretely planned in the same change). Single-app components stay in `apps/*/src/components/` or `src/features/` - extraction without a second consumer is LOC-neutral at best and package surface debt at worst. Polaris's "used in production multiple times" beta requirement, applied locally.
+2. **Labels-via-props.** ui components NEVER import app i18n or app stores/routers. Apps inject `messages.*`/options (existing `ResumePdfViewerLabels`, `LanguageSwitcher options` precedent). almost-apply mounts no provider - literals are fine there.
+3. **Composition over prop overload.** Reject flag soup, single-caller props, and all-or-nothing render props. Slot litmus test: "when the slot is supplied, what shared machinery remains?" If only a thin wrapper remains, split into separate components instead of adding a slot.
+4. **Atomic layering.** Promote atoms/molecules (chips, dialogs, feedback, layout chrome, generic editors). Keep organisms (domain forms, tables, pipelines, document editors) app-local even when large - Mercari's polymorphic-API failure mode.
+5. **Headless/logic seam.** Share hooks and pure helpers separately from chrome (`useReorderControls`, `useDocumentDraft` pattern). ui may host framework-agnostic hooks; never router- (`useBlocker`) or zustand-coupled ones.
+6. **Lifecycle honesty.** New ui exports are alpha: colocated spec + a11y check + barrel export + a consumer in the same change (knip). They may be removed if their purpose proves unclear - don't accrete.
+7. **Discoverability.** Every promotion updates `packages/ui/components/index.ts` and gets cited (exemplar registry or `.agents/context/`) so the next agent finds it instead of rebuilding it (HubSpot lesson).
+8. **Module boundary.** `apps/*/src/components` = app atoms; `packages/ui/components` = cross-app molecules. Do not blur the line in either direction.
+
 ## Step 4: Execute Deterministic Gates (Mandatory)
 
 Run the automated verification pipeline and resolve all failures before responding:

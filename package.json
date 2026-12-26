@@ -64,6 +64,7 @@
     "check-translation-usage": "node scripts/i18n/check-translation-usage.mjs",
     "check-tree": "node scripts/check-tree.mjs",
     "check-types": "tsc -b",
+    "check-ui-boundaries": "node scripts/check-ui-boundaries.mjs",
     "check-visual-baseline": "node apps/professional-portfolio/scripts/check-visual-baseline-drift.mjs",
     "check-vocabulary": "node scripts/check-vocabulary.mjs",
     "check-workspace-install": "node scripts/check-workspace-install.mjs",

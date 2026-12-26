@@ -1,13 +1,11 @@
 import {
-  FormControl,
-  InputLabel,
   MenuItem,
-  Select,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
 } from '@mui/material';
 import type { ReactNode } from 'react';
+import { FilterSelect } from '../../components/FilterSelect/FilterSelect';
 import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import {
@@ -32,35 +30,6 @@ type ListFilters = ReturnType<typeof useListFilters>;
 
 interface AgentIdProp {
   'data-agent-id'?: string | undefined;
-}
-
-function FilterSelect<T extends string>({
-  label,
-  value,
-  onChange,
-  children,
-  'data-agent-id': agentId,
-}: {
-  label: string;
-  value: T;
-  onChange: (value: T) => void;
-  children: ReactNode;
-} & AgentIdProp) {
-  return (
-    <FormControl size="small" sx={{ minWidth: 140 }}>
-      <InputLabel>{label}</InputLabel>
-      <Select
-        label={label}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value as T);
-        }}
-        data-agent-id={agentId}
-      >
-        {children}
-      </Select>
-    </FormControl>
-  );
 }
 
 function StatusFilterSelect({

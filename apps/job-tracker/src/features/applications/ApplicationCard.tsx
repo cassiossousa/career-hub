@@ -1,6 +1,7 @@
 import { resolvePlural } from '@career-hub/i18n';
 import { Card, CardContent, Checkbox, Stack, Typography } from '@mui/material';
 import { ApplicationStatusChip } from '../../components/ApplicationStatusChip/ApplicationStatusChip';
+import { APPLICATION_STATUS_ACCENT_COLORS } from '../../components/ApplicationStatusChip/statusAccent';
 import { FollowUpText } from '../../components/FollowUpText/FollowUpText';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
@@ -14,18 +15,6 @@ import {
   NEXT_APPLICATION_STATUS,
 } from '../../services/types/application';
 import { ApplicationCardActions } from './ApplicationCardActions';
-
-const STATUS_ACCENT_COLOR: Record<ApplicationStatus, string> = {
-  saved: 'divider',
-  applied: 'info.main',
-  screening: 'primary.main',
-  interview: 'warning.main',
-  offer: 'success.main',
-  rejected: 'error.main',
-  withdrawn: 'divider',
-  no_response: 'divider',
-};
-
 import { ApplicationNotes } from './ApplicationCardNotes';
 import { JobDetailLink } from './EntityLinks';
 
@@ -179,7 +168,7 @@ export function ApplicationCard({
       variant="outlined"
       sx={{
         borderLeft: '3px solid',
-        borderLeftColor: STATUS_ACCENT_COLOR[application.status],
+        borderLeftColor: APPLICATION_STATUS_ACCENT_COLORS[application.status],
       }}
     >
       <CardContent>

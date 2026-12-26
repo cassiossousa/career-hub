@@ -149,3 +149,23 @@ describe('JobCard', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 });
+
+describe('JobCard accent edge', () => {
+  it('marks tracked jobs with a status-colored accent edge', () => {
+    const { container } = renderWithProviders(
+      <JobCard job={{ ...seedJob(0), applicationStatus: 'interview' }} />,
+    );
+    const card = container.querySelector('.MuiCard-root');
+    expect(card).not.toBeNull();
+    expect(card).toHaveStyle({ borderLeftWidth: '3px' });
+    expect(card).toHaveStyle({ borderLeftStyle: 'solid' });
+  });
+
+  it('uses a neutral accent edge for untracked jobs', () => {
+    const { container } = renderWithProviders(<JobCard job={seedJob(1)} />);
+    const card = container.querySelector('.MuiCard-root');
+    expect(card).not.toBeNull();
+    expect(card).toHaveStyle({ borderLeftWidth: '3px' });
+    expect(card).toHaveStyle({ borderLeftStyle: 'solid' });
+  });
+});

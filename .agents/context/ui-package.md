@@ -18,7 +18,7 @@ Private unpublished package (`0.0.1`, pinned exactly by consumers). There is NO 
 
 Do not add a bundler, `dist/` publish pipeline, or changesets. `index.ts` barrels are exempt from `no-barrel-files` (exports map points at them). App imports must use the subpath exports - never deep-import internals.
 
-**Promotion bar (2026-12-26):** a component enters this package only with a second app-level consumer; it must take all labels/strings via props (no app i18n/store/router imports) and ship a colocated spec in the same change. Full doctrine: `clean-frontend-change` skill Step 3.5 + `ui-ux-guidelines` §13.8-10; hill: `component-reuse`.
+**Promotion bar (2026-12-26):** a component enters this package only with a second app-level consumer; it must take all labels/strings via props (no app i18n/store/router imports) and ship a colocated spec in the same change. Full doctrine with citations: `clean-frontend-change` skill Step 3.5 + `ui-ux-guidelines` §13.8-10 and its "Component reuse & promotion governance" source corpus; hill: `component-reuse`. Mechanical half is gated by `npm run check-ui-boundaries`.
 
 ## Contents
 

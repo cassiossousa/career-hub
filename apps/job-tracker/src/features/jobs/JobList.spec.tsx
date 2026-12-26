@@ -5,6 +5,7 @@ import { delay } from 'msw/utils/delay';
 import { seedJobs } from '../../mocks/seeds/seedJobs';
 import { server } from '../../mocks/server';
 import { useFilterStore } from '../../store/filterStore';
+import { useUIStore } from '../../store/uiStore';
 import {
   expectErrorWithRetry,
   mockApiJson,
@@ -73,11 +74,23 @@ function matchResult(score: number) {
 describe('JobList', () => {
   beforeEach(() => {
     useFilterStore.getState().resetFilters();
+    useUIStore.setState({ isManualJobFormOpen: false });
   });
 
   it('renders jobs from the API', async () => {
     await renderJobListLoaded();
     expect(screen.getAllByText(/Frontend|Backend/).length).toBeGreaterThan(0);
+  });
+
+  it('offers an add-job action in the unfiltered empty state', async () => {
+    mockApiJson('get', '/api/jobs', { jobs: [], total: 0 });
+    const user = userEvent.setup();
+    renderWithProviders(<JobList />);
+
+    const cta = await screen.findByRole('button', { name: /add job/i });
+    await user.click(cta);
+
+    expect(useUIStore.getState().isManualJobFormOpen).toBe(true);
   });
 
   it('shows only jobs with an explicit salary range when toggled', async () => {

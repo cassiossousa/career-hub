@@ -15,6 +15,7 @@ import {
   type ApplicationStatus,
 } from '../../services/types/application';
 import type { useListFilters, ViewMode } from './applicationListState';
+import { APPLICATION_SORTS, type ApplicationSort } from './applicationSort';
 
 // Returns the MenuItem elements (not a component) - MUI Select inspects its
 // children directly, so items wrapped in a component would not register.
@@ -110,6 +111,31 @@ function FollowUpFilterSelect({
   );
 }
 
+function SortSelect({
+  value,
+  onChange,
+  'data-agent-id': agentId,
+}: {
+  value: ApplicationSort;
+  onChange: (value: ApplicationSort) => void;
+} & AgentIdProp) {
+  const { messages } = useTranslation();
+  return (
+    <FilterSelect
+      label={messages.applications.sort.label}
+      value={value}
+      onChange={onChange}
+      data-agent-id={agentId}
+    >
+      {APPLICATION_SORTS.map((sort) => (
+        <MenuItem key={sort} value={sort}>
+          {messages.applications.sort[sort]}
+        </MenuItem>
+      ))}
+    </FilterSelect>
+  );
+}
+
 function ViewToggle({
   view,
   onChange,
@@ -163,6 +189,11 @@ function ListToolbar({ filters }: { filters: ListFilters }) {
         value={filters.followUpFilter}
         onChange={filters.setFollowUpFilter}
         data-agent-id="follow-up-filter-select"
+      />
+      <SortSelect
+        value={filters.sort}
+        onChange={filters.setSort}
+        data-agent-id="sort-select"
       />
       <ViewToggle
         view={filters.view}

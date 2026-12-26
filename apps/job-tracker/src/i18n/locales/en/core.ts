@@ -119,4 +119,26 @@ export const core = {
     },
     noResults: 'No results found.',
   },
+
+  onboarding: {
+    dialogLabel: 'Welcome to Job Tracker',
+    skip: 'Skip',
+    next: 'Next',
+    getStarted: 'Get started',
+    stepLabel: 'Step {current} of {total}',
+    steps: {
+      welcome: {
+        title: 'Track your job search in one place',
+        body: 'Job Tracker keeps your openings, applications, and apply runs organized so nothing slips through the cracks.',
+      },
+      pipeline: {
+        title: 'From opening to offer',
+        body: 'Save job openings, move applications through your pipeline, and log interviews and follow-ups as you go.',
+      },
+      apply: {
+        title: 'Apply with confidence',
+        body: 'Generate tailored answers for each application, review them before submitting, and track every run.',
+      },
+    },
+  },
 };

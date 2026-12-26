@@ -73,6 +73,7 @@ export const tools = {
     title: 'Apply queue',
     allStatuses: 'All statuses',
     empty: 'No apply runs yet - enqueue one from a saved application.',
+    browseJobs: 'Browse job openings',
     reviewTitle: 'Apply run review',
     notFound: 'Apply run not found.',
     almostApply: 'Almost apply',

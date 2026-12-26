@@ -1,7 +1,6 @@
 import { EmptyState } from '@career-hub/ui/components';
 import {
-  MenuItem,
-  Select,
+  Button,
   Stack,
   Table,
   TableBody,
@@ -9,6 +8,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  ToggleButton,
 } from '@mui/material';
 import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
@@ -30,46 +30,63 @@ import type { Translation } from '../../types/i18n';
 const ALL_STATUSES = 'all';
 type StatusFilter = ApplyRunStatus | typeof ALL_STATUSES;
 
-function isApplyRunStatus(value: string): value is ApplyRunStatus {
-  return (APPLY_RUN_STATUSES as readonly string[]).includes(value);
+interface StatusChip {
+  value: StatusFilter;
+  label: string;
 }
 
-function StatusFilterSelect({
+function statusChips(
+  allLabel: string,
+  statusLabels: Record<ApplyRunStatus, string>,
+): StatusChip[] {
+  return [
+    { value: ALL_STATUSES, label: allLabel },
+    ...APPLY_RUN_STATUSES.map((status) => ({
+      value: status,
+      label: statusLabels[status],
+    })),
+  ];
+}
+
+function StatusFilterChips({
   value,
   onChange,
   allLabel,
   statusLabels,
-  ariaLabel,
   'data-agent-id': agentId,
 }: {
   value: StatusFilter;
   onChange: (value: StatusFilter) => void;
   allLabel: string;
   statusLabels: Record<ApplyRunStatus, string>;
-  ariaLabel: string;
   'data-agent-id'?: string | undefined;
 }) {
+  const chips = statusChips(allLabel, statusLabels);
   return (
-    <Select
-      size="small"
-      value={value}
-      onChange={(e) => {
-        const next = e.target.value;
-        onChange(
-          next === ALL_STATUSES || isApplyRunStatus(next) ? next : ALL_STATUSES,
-        );
-      }}
-      sx={{ minWidth: 200 }}
-      aria-label={ariaLabel}
+    <Stack
+      direction="row"
+      spacing={1}
+      useFlexGap
+      sx={{ flexWrap: 'wrap' }}
+      role="group"
+      aria-label={allLabel}
       data-agent-id={agentId}
     >
-      <MenuItem value={ALL_STATUSES}>{allLabel}</MenuItem>
-      {APPLY_RUN_STATUSES.map((s) => (
-        <MenuItem key={s} value={s}>
-          {statusLabels[s]}
-        </MenuItem>
+      {chips.map((chip) => (
+        <ToggleButton
+          key={chip.value}
+          size="small"
+          value={chip.value}
+          selected={value === chip.value}
+          onChange={() => {
+            onChange(value === chip.value ? ALL_STATUSES : chip.value);
+          }}
+          data-agent-id={`status-filter-${chip.value}`}
+        >
+          {chip.label}
+        </ToggleButton>
       ))}
-    </Select>
+    </Stack>
   );
 }
 
@@ -156,17 +173,34 @@ function ApplyQueueHeader({
 }) {
   const { messages } = useTranslation();
   return (
-    <PageHeader
-      title={messages.apply.title}
-      actions={
-        <StatusFilterSelect
-          value={statusFilter}
-          onChange={onStatusFilterChange}
-          allLabel={messages.apply.allStatuses}
-          statusLabels={messages.apply.status}
-          ariaLabel={messages.apply.columns.status}
-          data-agent-id="status-filter-select"
-        />
+    <Stack spacing={1.5}>
+      <PageHeader title={messages.apply.title} />
+      <StatusFilterChips
+        value={statusFilter}
+        onChange={onStatusFilterChange}
+        allLabel={messages.apply.allStatuses}
+        statusLabels={messages.apply.status}
+        data-agent-id="status-filter-chips"
+      />
+    </Stack>
+  );
+}
+
+function QueueEmptyState() {
+  const { messages } = useTranslation();
+  return (
+    <EmptyState
+      title={messages.apply.empty}
+      action={
+        <Button
+          component={RouterLink}
+          to={routePaths.jobs}
+          variant="contained"
+          size="small"
+          data-agent-id="button-browse-jobs"
+        >
+          {messages.apply.browseJobs}
+        </Button>
       }
     />
   );
@@ -175,7 +209,7 @@ function ApplyQueueHeader({
 export function ApplyQueue() {
   const { locale, messages } = useTranslation();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
-  const status = isApplyRunStatus(statusFilter) ? statusFilter : undefined;
+  const status = statusFilter === ALL_STATUSES ? undefined : statusFilter;
   const runsQuery = useApplyRuns({ status });
   const runJobIds = useMemo(
     () => runsQuery.data?.runs.map((run) => run.jobId) ?? [],
@@ -193,7 +227,7 @@ export function ApplyQueue() {
         query={runsQuery}
         subject={messages.apply.title}
         isEmpty={(page) => page.runs.length === 0}
-        empty={<EmptyState title={messages.apply.empty} />}
+        empty={<QueueEmptyState />}
       >
         {(page) => (
           <ApplyRunsTable

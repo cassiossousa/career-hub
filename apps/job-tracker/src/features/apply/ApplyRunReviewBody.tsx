@@ -8,6 +8,7 @@ import { useApplyFillPlan } from '../../services/api/applyRuns';
 import { useJob } from '../../services/api/jobs';
 import { isGenericFormRun } from '../../services/applyReview';
 import type { ApplyRun } from '../../services/types/applyRun';
+import type { Job } from '../../services/types/job';
 import { ApplyArtifactsCard } from './ApplyArtifactsCard';
 import { ApplyFieldGroups } from './ApplyFieldGroups';
 import { ApplyReviewCard } from './ApplyReviewCard';
@@ -16,31 +17,46 @@ import { ApplyRunOutcome } from './ApplyRunOutcome';
 import { ApplyTailoringCard } from './ApplyTailoringCard';
 import { useApplyRunReview } from './applyRunReviewState';
 
-function ReviewHeader({ run }: { run: ApplyRun }) {
+function JobContextLine({ job }: { job: Job | undefined }) {
+  if (job === undefined) return null;
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
+      <Typography variant="subtitle1">{job.title}</Typography>
+      <Typography variant="body2" color="text.secondary">
+        {job.company}
+      </Typography>
+    </Stack>
+  );
+}
+
+function ReviewHeader({ run, job }: { run: ApplyRun; job: Job | undefined }) {
   const { messages } = useTranslation();
   return (
-    <Stack
-      direction="row"
-      sx={{
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: 1,
-      }}
-    >
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-        <Typography component="h1" variant="h5">
-          {messages.apply.reviewTitle}
-        </Typography>
-        <ApplyRunStatusChip status={run.status} />
-        <StatusChip
-          variant="outlined"
-          label={messages.apply.providers[run.provider]}
-        />
+    <Stack spacing={0.5}>
+      <Stack
+        direction="row"
+        sx={{
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 1,
+        }}
+      >
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <Typography component="h1" variant="h5">
+            {messages.apply.reviewTitle}
+          </Typography>
+          <ApplyRunStatusChip status={run.status} />
+          <StatusChip
+            variant="outlined"
+            label={messages.apply.providers[run.provider]}
+          />
+        </Stack>
+        <Button component={RouterLink} to={routePaths.apply} size="small">
+          {messages.common.back}
+        </Button>
       </Stack>
-      <Button component={RouterLink} to={routePaths.jobs} size="small">
-        {messages.common.back}
-      </Button>
+      <JobContextLine job={job} />
     </Stack>
   );
 }
@@ -171,7 +187,7 @@ export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
 
   return (
     <Stack spacing={3}>
-      <ReviewHeader run={run} />
+      <ReviewHeader run={run} job={jobQuery.data} />
       <ReviewActionBar
         run={run}
         flags={flags}

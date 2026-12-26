@@ -73,6 +73,7 @@ export const tools = {
     allStatuses: 'Todos os status',
     empty:
       'Nenhuma execução ainda - enfileire a partir de uma candidatura salva.',
+    browseJobs: 'Explorar vagas',
     reviewTitle: 'Revisão de candidatura',
     notFound: 'Execução de candidatura não encontrada.',
     almostApply: 'Quase candidatura',

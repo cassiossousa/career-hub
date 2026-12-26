@@ -25,6 +25,15 @@ describe('ApplyRunReview', () => {
     expect(screen.getByRole('button', { name: /^approve$/i })).toBeEnabled();
   });
 
+  it('identifies the job and company in the header', async () => {
+    renderReview(routePaths.applyRun('1'));
+    await screen.findByRole('heading', { name: 'Apply run review' });
+    expect(
+      await screen.findByText('Junior Frontend Developer'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Waymark')).toBeInTheDocument();
+  });
+
   it('shows tailoring suggestions from the match score', async () => {
     const { container } = renderReview(routePaths.applyRun('1'));
     expect(

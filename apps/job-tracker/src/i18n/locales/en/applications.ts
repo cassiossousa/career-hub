@@ -15,6 +15,7 @@ export const applications = {
   applications: {
     title: 'Applications',
     noApplications: 'No applications found.',
+    browseJobs: 'Browse job openings',
     status: {
       saved: 'Saved',
       applied: 'Applied',
@@ -36,6 +37,13 @@ export const applications = {
     viewTable: 'Table',
     viewList: 'List',
     viewBoard: 'Board',
+    sort: {
+      label: 'Sort by',
+      recent: 'Recent activity',
+      oldest: 'Oldest first',
+      title: 'Title A-Z',
+      company: 'Company A-Z',
+    },
     selectAll: 'Select all',
     selectRow: 'Select {title}',
     moveTo: 'Move to',

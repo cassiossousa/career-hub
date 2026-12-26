@@ -14,6 +14,18 @@ import {
   NEXT_APPLICATION_STATUS,
 } from '../../services/types/application';
 import { ApplicationCardActions } from './ApplicationCardActions';
+
+const STATUS_ACCENT_COLOR: Record<ApplicationStatus, string> = {
+  saved: 'divider',
+  applied: 'info.main',
+  screening: 'primary.main',
+  interview: 'warning.main',
+  offer: 'success.main',
+  rejected: 'error.main',
+  withdrawn: 'divider',
+  no_response: 'divider',
+};
+
 import { ApplicationNotes } from './ApplicationCardNotes';
 import { JobDetailLink } from './EntityLinks';
 
@@ -163,7 +175,13 @@ export function ApplicationCard({
     : null;
 
   return (
-    <Card variant="outlined">
+    <Card
+      variant="outlined"
+      sx={{
+        borderLeft: '3px solid',
+        borderLeftColor: STATUS_ACCENT_COLOR[application.status],
+      }}
+    >
       <CardContent>
         <Stack spacing={1}>
           <ApplicationCardHeading

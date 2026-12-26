@@ -52,10 +52,11 @@ describe('ApplicationList', () => {
     );
     await expandToLoaded();
 
-    // header checkbox is index 0; second seeded row is 'screening',
-    // so 'applied' is a real move
-    const checkbox = screen.getAllByRole('checkbox')[2];
-    if (!checkbox) throw new Error('expected selection checkbox');
+    // select the 'screening' row by title so sort order cannot drift the
+    // index; 'applied' is a real move from 'screening'
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Select Fullstack Engineer',
+    });
     await user.click(checkbox);
     expect(await screen.findByText('1 selected')).toBeInTheDocument();
 
@@ -114,6 +115,20 @@ describe('ApplicationList', () => {
     jest.restoreAllMocks();
     Reflect.deleteProperty(URL, 'createObjectURL');
     Reflect.deleteProperty(URL, 'revokeObjectURL');
+  }, 30000);
+
+  it('offers a browse-jobs CTA when there are no applications', async () => {
+    mockApiJson('get', '/api/applications', {
+      applications: [],
+      total: 0,
+    });
+    renderWithProviders(<ApplicationList />);
+
+    expect(
+      await screen.findByText('No applications found.'),
+    ).toBeInTheDocument();
+    const cta = screen.getByRole('link', { name: 'Browse job openings' });
+    expect(cta).toHaveAttribute('href', '/jobs');
   }, 30000);
 
   it('shows an error state when loading fails', async () => {
@@ -176,8 +191,9 @@ describe('ApplicationList overlays', () => {
     renderWithProviders(<ApplicationList />);
     await expandToLoaded();
 
-    const checkbox = screen.getAllByRole('checkbox')[2];
-    if (!checkbox) throw new Error('expected selection checkbox');
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Select Fullstack Engineer',
+    });
     await user.click(checkbox);
     await user.click(screen.getByRole('button', { name: 'Move selected' }));
 

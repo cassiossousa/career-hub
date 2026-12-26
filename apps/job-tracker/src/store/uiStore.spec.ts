@@ -12,6 +12,7 @@ describe('useUIStore', () => {
       isManualJobFormOpen: false,
       isCommandPaletteOpen: false,
       recommendationMinMatchScore: null,
+      onboardingCompleted: false,
     });
   });
 
@@ -82,6 +83,17 @@ describe('useUIStore', () => {
       recommendationMinMatchScore: null,
     });
   });
+
+  it('completes onboarding once and persists the flag', () => {
+    expect(useUIStore.getState().onboardingCompleted).toBe(false);
+
+    useUIStore.getState().completeOnboarding();
+
+    expect(useUIStore.getState().onboardingCompleted).toBe(true);
+    expect(storageGetJson(UI_STORAGE_KEY)).toMatchObject({
+      onboardingCompleted: true,
+    });
+  });
 });
 
 async function freshUIStore(seed: unknown): Promise<typeof useUIStore> {
@@ -110,6 +122,11 @@ describe('useUIStore hydration', () => {
   it('hydrates the recommendation minimum match score', async () => {
     const store = await freshUIStore({ recommendationMinMatchScore: 80 });
     expect(store.getState().recommendationMinMatchScore).toBe(80);
+  });
+
+  it('hydrates the onboarding completion flag', async () => {
+    const store = await freshUIStore({ onboardingCompleted: true });
+    expect(store.getState().onboardingCompleted).toBe(true);
   });
 
   it('defaults the minimum match score to null when missing or invalid', async () => {

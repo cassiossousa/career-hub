@@ -9,6 +9,7 @@ import { LoadingState } from './components/AsyncStatus/AsyncStatus';
 import { CommandPaletteHost } from './components/CommandPalette/CommandPaletteHost';
 import { Layout } from './components/Layout/Layout';
 import { ManualJobForm } from './components/ManualJobForm/ManualJobForm';
+import { OnboardingDialog } from './components/Onboarding/OnboardingDialog';
 import { ToastHost } from './components/ToastHost/ToastHost';
 import { useTranslation } from './i18n/Provider';
 import { useUIStore } from './store/uiStore';
@@ -32,6 +33,7 @@ function AppShell() {
         </Suspense>
       </Layout>
       <ManualJobForm />
+      <OnboardingDialog />
       <ToastHost />
       <CommandPaletteHost />
     </>

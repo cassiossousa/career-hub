@@ -120,4 +120,26 @@ export const core = {
     },
     noResults: 'Nenhum resultado encontrado.',
   },
+
+  onboarding: {
+    dialogLabel: 'Bem-vindo ao Job Tracker',
+    skip: 'Pular',
+    next: 'Próximo',
+    getStarted: 'Começar',
+    stepLabel: 'Etapa {current} de {total}',
+    steps: {
+      welcome: {
+        title: 'Acompanhe sua busca de emprego em um só lugar',
+        body: 'O Job Tracker mantém suas vagas, candidaturas e envios organizados para que nada passe despercebido.',
+      },
+      pipeline: {
+        title: 'Da vaga à oferta',
+        body: 'Salve vagas, avance candidaturas pelo seu funil e registre entrevistas e follow-ups ao longo do caminho.',
+      },
+      apply: {
+        title: 'Candidate-se com confiança',
+        body: 'Gere respostas personalizadas para cada candidatura, revise antes de enviar e acompanhe cada envio.',
+      },
+    },
+  },
 };

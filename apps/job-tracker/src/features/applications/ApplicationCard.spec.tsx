@@ -101,4 +101,21 @@ describe('ApplicationCard', () => {
       screen.getByRole('button', { name: /View application/ }),
     ).toBeInTheDocument();
   }, 30000);
+
+  it('marks the card with a status-colored accent edge', () => {
+    const { container } = renderWithProviders(
+      <ApplicationCard
+        application={appliedApp}
+        title="Frontend Engineer"
+        company="Acme Corp"
+        selected={false}
+        onToggleSelect={jest.fn()}
+        onRequestAdvance={jest.fn()}
+      />,
+    );
+    const card = container.querySelector('.MuiCard-root');
+    expect(card).not.toBeNull();
+    expect(card).toHaveStyle({ borderLeftWidth: '3px' });
+    expect(card).toHaveStyle({ borderLeftStyle: 'solid' });
+  });
 });

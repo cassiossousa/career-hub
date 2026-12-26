@@ -12,6 +12,7 @@ export const applications = {
   applications: {
     title: 'Candidaturas',
     noApplications: 'Nenhuma candidatura encontrada.',
+    browseJobs: 'Ver vagas',
     status: {
       saved: 'Salva',
       applied: 'Aplicada',
@@ -33,6 +34,13 @@ export const applications = {
     viewTable: 'Tabela',
     viewList: 'Lista',
     viewBoard: 'Quadro',
+    sort: {
+      label: 'Ordenar por',
+      recent: 'Atividade recente',
+      oldest: 'Mais antigas',
+      title: 'Título A-Z',
+      company: 'Empresa A-Z',
+    },
     selectAll: 'Selecionar tudo',
     selectRow: 'Selecionar {title}',
     moveTo: 'Mover para',

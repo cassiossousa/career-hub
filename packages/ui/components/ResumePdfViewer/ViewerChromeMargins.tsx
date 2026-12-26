@@ -1,14 +1,13 @@
+import { Button } from '@mui/material';
 import type { ReactNode } from 'react';
 import { MarginRuler, VerticalMarginRuler } from './MarginRuler';
 import {
-  defaultMarginsForMode,
   effectiveMargins,
   type PageMarginSide,
   type PageMargins,
   usePageMargins,
 } from './pageMargins';
 import type { ResumePdfMarginLabels, ResumePdfViewerMode } from './types';
-import { ViewerOverflowMenu } from './ViewerOverflowMenu';
 
 type MarginChangeHandler = (
   side: PageMarginSide,
@@ -98,7 +97,7 @@ export interface MarginOverlay {
   ruler: ReactNode;
   /** Vertical ruler beside the page; paged mode only, else null. */
   sideRuler: ReactNode;
-  /** Toolbar overflow menu; null without labels. */
+  /** Always-visible reset-to-defaults button; null without labels. */
   marginControls: ReactNode;
 }
 
@@ -113,23 +112,26 @@ interface MarginOverlayArgs {
   resetMargins: () => void;
 }
 
-function marginsMatchDefaults(
-  margins: PageMargins,
-  mode: ResumePdfViewerMode,
-): boolean {
-  const defaults = defaultMarginsForMode(mode);
+function resetButtonNode(
+  labels: ResumePdfMarginLabels,
+  resetMargins: () => void,
+): ReactNode {
   return (
-    margins.leftMm === defaults.leftMm &&
-    margins.rightMm === defaults.rightMm &&
-    margins.topMm === defaults.topMm &&
-    margins.bottomMm === defaults.bottomMm
+    <Button
+      variant="outlined"
+      size="small"
+      onClick={resetMargins}
+      data-agent-id="margins-reset"
+    >
+      {labels.reset}
+    </Button>
   );
 }
 
 /**
  * Margin overlay: the effective (size-clamped) margins for the page
  * surface, the horizontal ruler above the page, the vertical ruler beside
- * it (paged only), and the toolbar overflow menu - all gated on
+ * it (paged only), and the toolbar reset button - all gated on
  * `marginLabels` so consumers opt in by passing localized labels.
  */
 export function marginOverlay({
@@ -168,12 +170,6 @@ export function marginOverlay({
       scale,
       setMargin,
     }),
-    marginControls: (
-      <ViewerOverflowMenu
-        labels={marginLabels}
-        disabled={marginsMatchDefaults(effective, mode)}
-        onReset={resetMargins}
-      />
-    ),
+    marginControls: resetButtonNode(marginLabels, resetMargins),
   };
 }

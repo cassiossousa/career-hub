@@ -23,6 +23,28 @@ export interface ToastStackProps {
   closeLabel: string;
 }
 
+interface ToastActionButtonProps {
+  action: ToastStackAction;
+  id: number;
+  onDismiss: (id: number) => void;
+}
+
+function ToastActionButton({ action, id, onDismiss }: ToastActionButtonProps) {
+  return (
+    <Button
+      color="inherit"
+      size="small"
+      data-agent-id="button-toast-action"
+      onClick={() => {
+        action.onClick();
+        onDismiss(id);
+      }}
+    >
+      {action.label}
+    </Button>
+  );
+}
+
 function ToastItem({
   toast,
   onDismiss,
@@ -52,17 +74,11 @@ function ToastItem({
       }}
       action={
         toast.action === undefined ? undefined : (
-          <Button
-            color="inherit"
-            size="small"
-            data-agent-id="button-toast-action"
-            onClick={() => {
-              toast.action?.onClick();
-              onDismiss(toast.id);
-            }}
-          >
-            {toast.action.label}
-          </Button>
+          <ToastActionButton
+            action={toast.action}
+            id={toast.id}
+            onDismiss={onDismiss}
+          />
         )
       }
     >

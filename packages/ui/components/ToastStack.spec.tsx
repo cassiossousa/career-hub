@@ -93,4 +93,54 @@ describe('ToastStack', () => {
       jest.useRealTimers();
     }
   });
+
+  it('keeps the toast when durationMs is omitted', () => {
+    jest.useFakeTimers();
+    try {
+      const { onDismiss } = renderStack([
+        { id: 5, severity: 'info', message: 'No timer' },
+      ]);
+
+      jest.advanceTimersByTime(60_000);
+
+      expect(onDismiss).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('cancels the pending auto-dismiss on unmount', () => {
+    jest.useFakeTimers();
+    try {
+      const { onDismiss, unmount } = renderStack([
+        { id: 6, severity: 'info', message: 'Unmount me', durationMs: 100 },
+      ]);
+
+      unmount();
+      jest.advanceTimersByTime(1_000);
+
+      expect(onDismiss).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('pins the stack to the bottom-right corner', () => {
+    const { container } = renderStack([
+      { id: 1, severity: 'info', message: 'Positioned' },
+    ]);
+
+    const stack = container.firstElementChild;
+    expect(stack).toHaveStyle({
+      position: 'fixed',
+      right: '16px',
+      bottom: '16px',
+      'z-index': '1400',
+      display: 'flex',
+      'flex-direction': 'column',
+      gap: '8px',
+      'max-width': '420px',
+      width: '100%',
+    });
+  });
 });

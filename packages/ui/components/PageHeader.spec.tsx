@@ -28,5 +28,32 @@ describe('PageHeader', () => {
     const { container } = render(<PageHeader title="Facts" />);
 
     expect(container.querySelectorAll('p')).toHaveLength(0);
+    expect(container.firstElementChild?.childElementCount).toBe(1);
+  });
+
+  it('lays out the heading row and actions cluster', () => {
+    const { container } = render(
+      <PageHeader
+        title="Jobs"
+        subtitle="All roles"
+        actions={<button type="button">Add</button>}
+      />,
+    );
+
+    const root = container.firstElementChild;
+    expect(root).toHaveStyle({
+      'flex-direction': 'column',
+      'justify-content': 'space-between',
+    });
+    expect(root?.childElementCount).toBe(2);
+
+    const titleBlock = root?.firstElementChild;
+    expect(titleBlock).toHaveStyle({ 'min-width': '0' });
+
+    const actionButton = screen.getByRole('button', { name: 'Add' });
+    expect(actionButton.parentElement).toHaveStyle({
+      'align-items': 'center',
+      'flex-wrap': 'wrap',
+    });
   });
 });

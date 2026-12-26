@@ -24,9 +24,9 @@ describe('ApplyQueue', () => {
     renderWithProviders(<ApplyQueue />);
     await screen.findByRole('columnheader', { name: 'Job' });
 
-    const bodyRows = () =>
-      screen.getAllByRole('row').filter((row) => row.closest('tbody'));
-    expect(bodyRows()).toHaveLength(5);
+    expect(
+      screen.getAllByRole('row').filter((row) => row.closest('tbody')),
+    ).toHaveLength(5);
 
     await user.click(screen.getByRole('button', { name: 'Submitted' }));
 

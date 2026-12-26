@@ -8,6 +8,8 @@ import type { IngestionRunStatus } from '@/services/types/ingestion';
 export const tools = {
   skills: {
     title: 'Habilidades',
+    description:
+      'Gerencie o catálogo de habilidades, grupos e rótulos usados em matching e currículos.',
     skillColumn: 'Habilidade',
     groupColumn: 'Grupo',
     addSkill: 'Adicionar habilidade',
@@ -188,6 +190,8 @@ export const tools = {
 
   ingestion: {
     title: 'Ingestão de vagas',
+    description:
+      'Importe vagas das fontes conectadas e acompanhe o histórico de execuções.',
     runAll: 'Executar todas as fontes',
     running: 'Executando...',
     jobsBySource: 'Vagas por fonte',

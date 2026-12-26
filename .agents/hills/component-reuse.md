@@ -66,6 +66,35 @@ pattern (full text in `clean-frontend-change` Step 3.5 and
 - **Discoverability:** promotions update the barrel AND get cited
   (exemplar/context) so the next agent reuses instead of rebuilding.
 
+Sources (full corpus also in `ui-ux-guidelines` "Component reuse &
+promotion governance"):
+
+- Polaris lifecycle/two-consumer bar:
+  https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/getting-started/components-lifecycle.mdx
+  https://ss-polaris.vercel.app/contributing/components
+- Atlassian ADS primitives/composition/contribution:
+  https://atlassian.design/components/primitives/overview/about
+  https://atlassian.design/get-started/develop/composition/
+  https://atlassian.design/contribution/
+- React Aria/Spectrum headless + customization seam:
+  https://github.com/adobe/react-spectrum/blob/main/rfcs/2023-react-aria-components.md
+  https://react-aria.adobe.com/customization
+  https://martinfowler.com/articles/headless-component.html
+- Isomer prop-overload smell catalog:
+  https://github.com/opengovsg/isomer/blob/5307102d/.claude/skills/isomer-conventions/conventions/react-new-component-over-prop-overload.md
+- Composition patterns: https://vercel.com/academy/nextjs-foundations/component-composition-patterns
+  https://carsonye.com/articles/design-patterns-for-building-reusable-library/
+- Module boundaries / polymorphic-API caution: Mercari
+  https://engineering.mercari.com/en/blog/entry/20250624-the-story-behind-mercari-design-system-rebuild/
+  Doist https://www.doist.dev/android_component_catalog/
+- Adoption/discoverability: HubSpot
+  https://hubspot.engineering/blog/how-to-gain-widespread-adoption-of-your-design-system/
+  Kong https://konghq.com/blog/engineering/lessons-learned-implementing-a-design-system
+- Shared-component boundaries: wolf-tech
+  https://wolf-tech.io/blog/front-end-react-patterns-for-large-shared-components
+  Workday compound components
+  https://canvas.workday.com/get-started/for-developers/documentation/creating-compound-components
+
 ## Integrity rules
 
 - **Never delete or hollow out specs to hit LOC.** Test files count in the

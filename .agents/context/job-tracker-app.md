@@ -38,7 +38,7 @@ Personal job-application tracker SPA: applications pipeline (saved â†’ applied â
 
 ## Reuse posture (2026-12-26)
 
-`src/components/` holds app-local atoms; only components with a second app-level consumer get promoted to `@career-hub/ui/components` (labels-via-props, spec in same change - see `clean-frontend-change` Step 3.5). Frozen surfaces were reopened for behavior-preserving refactor only during the 2026-12 ui-reuse epic.
+`src/components/` holds app-local atoms; only components with a second app-level consumer get promoted to `@career-hub/ui/components` (labels-via-props, spec in same change - see `clean-frontend-change` Step 3.5; citations in `ui-ux-guidelines` source corpus; boundary enforced by `npm run check-ui-boundaries`). Frozen surfaces were reopened for behavior-preserving refactor only during the 2026-12 ui-reuse epic.
 
 ## Freeze status (2026-12 reorientation)
 

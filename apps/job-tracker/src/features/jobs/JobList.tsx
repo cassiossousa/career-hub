@@ -24,6 +24,7 @@ import {
 import { hasExplicitSalaryRange, type MatchGaps } from '../../services/jobMeta';
 import type { Job, JobFilter } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
+import { useUIStore } from '../../store/uiStore';
 import { JobDuplicates } from './JobDuplicates';
 
 function useJobRanking(filteredJobs: Job[] | undefined) {
@@ -153,8 +154,23 @@ function JobsEmptyState({
   onClear: () => void;
 }) {
   const { messages } = useTranslation();
+  const openManualJobForm = useUIStore((state) => state.openManualJobForm);
   if (!filtered) {
-    return <EmptyState title={messages.jobs.noJobs} />;
+    return (
+      <EmptyState
+        title={messages.jobs.noJobs}
+        action={
+          <Button
+            variant="contained"
+            size="small"
+            onClick={openManualJobForm}
+            data-agent-id="button-add-first-job"
+          >
+            {messages.navigation.addJob}
+          </Button>
+        }
+      />
+    );
   }
   return (
     <EmptyState

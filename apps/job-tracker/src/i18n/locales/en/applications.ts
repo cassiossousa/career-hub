@@ -15,6 +15,7 @@ export const applications = {
   applications: {
     title: 'Applications',
     noApplications: 'No applications found.',
+    browseJobs: 'Browse job openings',
     status: {
       saved: 'Saved',
       applied: 'Applied',

@@ -12,6 +12,7 @@ export const applications = {
   applications: {
     title: 'Candidaturas',
     noApplications: 'Nenhuma candidatura encontrada.',
+    browseJobs: 'Ver vagas',
     status: {
       saved: 'Salva',
       applied: 'Aplicada',

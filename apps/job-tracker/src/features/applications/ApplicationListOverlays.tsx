@@ -1,7 +1,9 @@
 import { resolvePlural } from '@career-hub/i18n';
 import { EmptyState } from '@career-hub/ui/components';
-import { Alert, Stack } from '@mui/material';
+import { Alert, Button, Stack } from '@mui/material';
 import type { ReactNode } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
+import { routePaths } from '../../app/routePaths';
 import { SkeletonGrid } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
 import { interpolate } from '../../i18n/interpolate';
@@ -22,6 +24,26 @@ import type {
   useListFilters,
   useSelection,
 } from './applicationListState';
+
+function ApplicationsEmptyState() {
+  const { messages } = useTranslation();
+  return (
+    <EmptyState
+      title={messages.applications.noApplications}
+      action={
+        <Button
+          component={RouterLink}
+          to={routePaths.jobs}
+          variant="contained"
+          size="small"
+          data-agent-id="button-browse-jobs"
+        >
+          {messages.applications.browseJobs}
+        </Button>
+      }
+    />
+  );
+}
 
 function ActionErrorAlert({
   error,
@@ -143,13 +165,12 @@ export function ApplicationListView({
   summaryForJob,
   titleByJobId,
 }: ApplicationListViewProps) {
-  const { messages } = useTranslation();
   return (
     <Stack spacing={2}>
       <ListHeader filters={filters} />
       <ResultsGate
         query={query}
-        empty={<EmptyState title={messages.applications.noApplications} />}
+        empty={<ApplicationsEmptyState />}
         loading={<SkeletonGrid variant="card" count={4} />}
       >
         {(page) => (

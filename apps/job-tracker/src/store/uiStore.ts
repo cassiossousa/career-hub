@@ -13,6 +13,7 @@ const persistedUiStateSchema = z.object({
     .max(100)
     .nullable()
     .optional(),
+  onboardingCompleted: z.boolean().optional(),
 });
 
 interface UIState {
@@ -20,6 +21,7 @@ interface UIState {
   isCommandPaletteOpen: boolean;
   themeMode: ThemeMode;
   recommendationMinMatchScore: number | null;
+  onboardingCompleted: boolean;
   openManualJobForm: () => void;
   closeManualJobForm: () => void;
   openCommandPalette: () => void;
@@ -27,6 +29,7 @@ interface UIState {
   toggleCommandPalette: () => void;
   toggleThemeMode: () => void;
   setRecommendationMinMatchScore: (score: number | null) => void;
+  completeOnboarding: () => void;
 }
 
 /** @internal localStorage key for the persisted UI state; specs seed state through it. */
@@ -40,6 +43,7 @@ const saveState = (state: UIState) => {
     isManualJobFormOpen: state.isManualJobFormOpen,
     themeMode: state.themeMode,
     recommendationMinMatchScore: state.recommendationMinMatchScore,
+    onboardingCompleted: state.onboardingCompleted,
   });
 };
 
@@ -53,6 +57,7 @@ export const useUIStore = create<UIState>((set, get) => {
     themeMode: initialState.themeMode ?? systemThemeMode(),
     recommendationMinMatchScore:
       initialState.recommendationMinMatchScore ?? null,
+    onboardingCompleted: initialState.onboardingCompleted ?? false,
     openManualJobForm: () => {
       set({ isManualJobFormOpen: true });
       saveState(get());
@@ -76,6 +81,10 @@ export const useUIStore = create<UIState>((set, get) => {
     },
     setRecommendationMinMatchScore: (score) => {
       set({ recommendationMinMatchScore: score });
+      saveState(get());
+    },
+    completeOnboarding: () => {
+      set({ onboardingCompleted: true });
       saveState(get());
     },
   };

@@ -1,6 +1,7 @@
 import { errorMessage } from '@career-hub/ui/components';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
+import { PageContainer } from '@/components/PageContainer/PageContainer';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
@@ -14,11 +15,13 @@ import { RunsTable, SourceCounts } from './IngestionSections';
 
 function DashboardHeader({
   title,
+  subtitle,
   buttonLabel,
   pending,
   onRun,
 }: {
   title: string;
+  subtitle: string;
   buttonLabel: string;
   pending: boolean;
   onRun: () => void;
@@ -26,6 +29,7 @@ function DashboardHeader({
   return (
     <PageHeader
       title={title}
+      subtitle={subtitle}
       actions={
         <Button
           variant="contained"
@@ -85,9 +89,10 @@ export function IngestionDashboard() {
   const t = messages.ingestion;
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 1100 }}>
+    <PageContainer maxWidth={1100}>
       <DashboardHeader
         title={t.title}
+        subtitle={t.description}
         buttonLabel={trigger.isPending ? t.running : t.runAll}
         pending={trigger.isPending}
         onRun={() => {
@@ -110,6 +115,6 @@ export function IngestionDashboard() {
         loadingLabel={messages.common.loading}
         runsTitle={t.runsTitle}
       />
-    </Stack>
+    </PageContainer>
   );
 }

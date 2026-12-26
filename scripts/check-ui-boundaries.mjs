@@ -75,29 +75,41 @@ function specifiersOf(file, rel) {
   );
   const specs = [];
   const visit = (node) => {
-    if (
-      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-      node.moduleSpecifier !== undefined &&
-      ts.isStringLiteral(node.moduleSpecifier)
-    ) {
-      specs.push(node.moduleSpecifier.text);
-    } else if (ts.isCallExpression(node)) {
-      const expr = node.expression;
-      const isDynamicImport = expr.kind === ts.SyntaxKind.ImportKeyword;
-      const isRequire = ts.isIdentifier(expr) && expr.text === 'require';
-      const arg = node.arguments[0];
-      if (
-        (isDynamicImport || isRequire) &&
-        arg !== undefined &&
-        ts.isStringLiteral(arg)
-      ) {
-        specs.push(arg.text);
-      }
-    }
+    const spec = moduleSpecifierOf(node) ?? callSpecifierOf(node);
+    if (spec !== null) specs.push(spec);
     ts.forEachChild(node, visit);
   };
   visit(sf);
   return specs;
+}
+
+// Static specifier on import/export declarations.
+function moduleSpecifierOf(node) {
+  if (
+    (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+    node.moduleSpecifier !== undefined &&
+    ts.isStringLiteral(node.moduleSpecifier)
+  ) {
+    return node.moduleSpecifier.text;
+  }
+  return null;
+}
+
+function isRequireExpression(expr) {
+  return ts.isIdentifier(expr) && expr.text === 'require';
+}
+
+// Dynamic import('x') / require('x') specifier.
+function callSpecifierOf(node) {
+  if (!ts.isCallExpression(node)) return null;
+  const expr = node.expression;
+  const isModuleCall =
+    expr.kind === ts.SyntaxKind.ImportKeyword || isRequireExpression(expr);
+  const arg = node.arguments[0];
+  if (!isModuleCall || arg === undefined || !ts.isStringLiteral(arg)) {
+    return null;
+  }
+  return arg.text;
 }
 
 // True when a relative specifier resolves outside `rootDir`.
@@ -119,80 +131,98 @@ function relOf(file) {
   return path.relative(ROOT, file).split(path.sep).join('/');
 }
 
+function isSourceFile(rel) {
+  return SOURCE_EXT.test(rel) && !DECLARATION_EXT.test(rel);
+}
+
+function* sourceFiles(dir) {
+  if (!existsSync(dir)) return;
+  for (const file of walk(dir)) {
+    if (isSourceFile(relOf(file))) yield file;
+  }
+}
+
+function checkRelativeEscape({ rel, file, spec, rootDir, escapeLabel }) {
+  if (!spec.startsWith('.') || !escapesRoot(rootDir, file, spec)) return;
+  report(rel, spec, `relative import escapes ${escapeLabel}`);
+}
+
+function checkUiPuritySpecifier(rel, spec, uiPurity) {
+  if (!uiPurity || !UI_FORBIDDEN_BARE.test(spec)) return;
+  report(
+    rel,
+    spec,
+    'packages/ui must not import app-coupled modules ' +
+      '(stores, routers, workspace packages, @/ alias) - inject via props',
+  );
+}
+
 function scanPackage(pkgDir, pkgRel, { uiPurity }) {
-  if (!existsSync(pkgDir)) return;
-  for (const file of walk(pkgDir, (f) => {
-    const rel = relOf(f);
-    return (
-      SOURCE_EXT.test(rel) &&
-      !DECLARATION_EXT.test(rel) &&
-      // Packages are consumed as source; their own build/test scaffolding
-      // still lives under the same purity rules, so nothing is exempt.
-      true
-    );
-  })) {
+  for (const file of sourceFiles(pkgDir)) {
     const rel = relOf(file);
     for (const spec of specifiersOf(file, rel)) {
-      if (spec.startsWith('.')) {
-        if (escapesRoot(pkgDir, file, spec)) {
-          report(rel, spec, `relative import escapes ${pkgRel}/`);
-        }
-        continue;
-      }
-      if (uiPurity && UI_FORBIDDEN_BARE.test(spec)) {
-        report(
-          rel,
-          spec,
-          'packages/ui must not import app-coupled modules ' +
-            '(stores, routers, workspace packages, @/ alias) - ' +
-            'inject via props',
-        );
-      }
+      checkRelativeEscape({
+        rel,
+        file,
+        spec,
+        rootDir: pkgDir,
+        escapeLabel: `${pkgRel}/`,
+      });
+      checkUiPuritySpecifier(rel, spec, uiPurity);
     }
+  }
+}
+
+function isUiSpecifier(spec) {
+  return spec === UI_SPECIFIER || spec.startsWith(`${UI_SPECIFIER}/`);
+}
+
+function checkUiImport(rel, spec) {
+  const subpath = spec.slice(UI_SPECIFIER.length + 1);
+  if (!UI_SUBPATHS.has(subpath)) {
+    report(
+      rel,
+      spec,
+      'deep import - use an exports-map subpath ' +
+        `(${[...UI_SUBPATHS].join(', ')})`,
+    );
+    return;
+  }
+  if (subpath === 'testkit' && !isTestPath(rel)) {
+    report(
+      rel,
+      spec,
+      'testkit is test scaffolding - import it only from ' +
+        'spec/test/fixture files',
+    );
+  }
+}
+
+function scanAppFile(file, appDir, appRel) {
+  const rel = relOf(file);
+  for (const spec of specifiersOf(file, rel)) {
+    if (isUiSpecifier(spec)) {
+      checkUiImport(rel, spec);
+      continue;
+    }
+    checkRelativeEscape({
+      rel,
+      file,
+      spec,
+      rootDir: appDir,
+      escapeLabel:
+        `${appRel}/ - use package specifiers instead of reaching ` +
+        'into other workspaces',
+    });
   }
 }
 
 function scanApp(appDir, appRel) {
   // UI surface lives in src/ (and entrypoints/ for almost-apply); app
   // root configs (vite/playwright/wxt) are tooling, not shipped UI.
-  const roots = ['src', 'entrypoints']
-    .map((sub) => path.join(appDir, sub))
-    .filter((dir) => existsSync(dir));
-  for (const root of roots) {
-    for (const file of walk(root, (f) => {
-      const rel = relOf(f);
-      return SOURCE_EXT.test(rel) && !DECLARATION_EXT.test(rel);
-    })) {
-      const rel = relOf(file);
-      for (const spec of specifiersOf(file, rel)) {
-        if (spec === UI_SPECIFIER || spec.startsWith(`${UI_SPECIFIER}/`)) {
-          const subpath = spec.slice(UI_SPECIFIER.length + 1);
-          if (!UI_SUBPATHS.has(subpath)) {
-            report(
-              rel,
-              spec,
-              'deep import - use an exports-map subpath ' +
-                `(${[...UI_SUBPATHS].join(', ')})`,
-            );
-          } else if (subpath === 'testkit' && !isTestPath(rel)) {
-            report(
-              rel,
-              spec,
-              'testkit is test scaffolding - import it only from ' +
-                'spec/test/fixture files',
-            );
-          }
-          continue;
-        }
-        if (spec.startsWith('.') && escapesRoot(appDir, file, spec)) {
-          report(
-            rel,
-            spec,
-            `relative import escapes ${appRel}/ - use package ` +
-              'specifiers instead of reaching into other workspaces',
-          );
-        }
-      }
+  for (const sub of ['src', 'entrypoints']) {
+    for (const file of sourceFiles(path.join(appDir, sub))) {
+      scanAppFile(file, appDir, appRel);
     }
   }
 }

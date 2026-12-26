@@ -28,7 +28,7 @@ Shared component library consumed by both apps. Every rule in the root `AGENTS.m
 - **Mutation:** `stryker.config.mjs` + `stryker.core.config.mjs`; `check-mutation-diff`/`check-mutation-core` delegate to the root `scripts/check-mutation-*.mjs` via the `scripts/mutation-targets.mjs` registry. Scope is `components/` only - the sole directory with Jest specs; extend the registry globs when `theme/`/`testkit/` gain tests.
 - App imports go through the `exports` subpaths above - never deep-import internal files (`@career-hub/ui/components/Foo`).
 - `npm run check-ui-boundaries` (root gate, also in verify suites + pre-push) enforces the mechanical half of the reuse doctrine: no app-coupled imports here (stores/routers/`@career-hub/*`/`@/` alias, no relative escapes), apps use only the exports subpaths, and `testkit` stays test-only.
-- **almost-apply caveat:** it runs React 19 types while siblings use 18. `@career-hub/ui/components` does NOT yet typecheck under React 19 (`GlobalStyles` JSX incompatibility in `PdfViewer`/`ResumePdfViewer`) - almost-apply may only import `@career-hub/ui/theme` until that is fixed. Do not add `components` imports there.
+- **almost-apply caveat (resolved 2026-12):** it runs React 19 types while siblings use 18. The `GlobalStyles` JSX incompatibility was fixed by rendering print CSS through `@emotion/react`'s `Global` instead of MUI `GlobalStyles` (`PagedResume.tsx`, `ViewerChrome.tsx`); `@career-hub/ui/components` now typechecks under React 19 and almost-apply may import it (jest needs the `\\.svg$` mapper for `FlagIcon` - already in its `jest.config.cjs`).
 
 ## Bug & regression fixes
 

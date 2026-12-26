@@ -31,5 +31,7 @@ module.exports = {
     '^react-dom/(.*)$': '<rootDir>/node_modules/react-dom/$1',
     '^react$': '<rootDir>/node_modules/react',
     '^react/(.*)$': '<rootDir>/node_modules/react/$1',
+    // @career-hub/ui FlagIcon imports flag-icons SVGs as URLs.
+    '\\.svg$': '<rootDir>/src/testkit/svgMock.ts',
   },
 };

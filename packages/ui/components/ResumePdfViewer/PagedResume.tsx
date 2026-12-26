@@ -1,4 +1,5 @@
-import { Box, GlobalStyles, Paper, Stack } from '@mui/material';
+import { Global } from '@emotion/react';
+import { Box, Paper, Stack } from '@mui/material';
 import {
   Fragment,
   type ReactNode,
@@ -118,7 +119,7 @@ function MeasuringPass({
 }) {
   return (
     <>
-      <GlobalStyles styles={pagedPrintGlobalStyles} />
+      <Global styles={pagedPrintGlobalStyles} />
       <Box
         ref={probeRef}
         aria-hidden
@@ -218,7 +219,7 @@ function PagedPages({ pages, units, sections, margins }: PagedPagesProps) {
   const lastIndex = pages.length - 1;
   return (
     <>
-      <GlobalStyles styles={pagedPrintGlobalStyles} />
+      <Global styles={pagedPrintGlobalStyles} />
       {/* Natural 210mm width; ViewerChrome's zoom surface owns fit/manual
           scaling and the scroll container. */}
       <Box

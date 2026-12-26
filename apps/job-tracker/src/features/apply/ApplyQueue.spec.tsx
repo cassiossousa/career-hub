@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { routePaths } from '../../app/routePaths';
 import { renderWithProviders } from '../../test/TestUtils';
 import { ApplyQueue } from './ApplyQueue';
 
@@ -34,6 +35,8 @@ describe('ApplyQueue', () => {
   it('links each run to its review screen', async () => {
     renderWithProviders(<ApplyQueue />);
     const links = await screen.findAllByRole('link');
-    expect(links.some((l) => l.getAttribute('href') === '/apply/1')).toBe(true);
+    expect(
+      links.some((l) => l.getAttribute('href') === routePaths.applyRun('1')),
+    ).toBe(true);
   });
 });

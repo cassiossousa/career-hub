@@ -9,6 +9,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import WorkIcon from '@mui/icons-material/Work';
 import type { SvgIconProps } from '@mui/material';
 import { type ComponentType, lazy } from 'react';
+import { redirect } from 'react-router-dom';
 import type { Translation } from '../types/i18n';
 import { routePaths } from './routePaths';
 
@@ -169,6 +170,26 @@ export interface NavItem {
   label: string;
   group: NavGroupId;
   icon: NavIcon;
+}
+
+interface LegacyRedirect {
+  path: string;
+  to: (params: Record<string, string | undefined>) => string;
+}
+
+export const legacyRedirects: readonly LegacyRedirect[] = [
+  {
+    path: '/apply/:id',
+    to: (params) => routePaths.applyRun(params.id ?? ''),
+  },
+];
+
+export function legacyRedirectRoute(redirectEntry: LegacyRedirect) {
+  return {
+    path: redirectEntry.path,
+    loader: ({ params }: { params: Record<string, string | undefined> }) =>
+      redirect(redirectEntry.to(params)),
+  };
 }
 
 export function getNavItems(nav: Translation['navigation']): NavItem[] {

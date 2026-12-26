@@ -10,7 +10,7 @@ export function renderReview(
 ): ReturnType<typeof renderWithProviders> {
   return renderWithProviders(
     <Routes>
-      <Route path="/apply/:id" element={<ApplyRunReview />} />
+      <Route path={routePaths.applyRun(':id')} element={<ApplyRunReview />} />
     </Routes>,
     { route },
   );

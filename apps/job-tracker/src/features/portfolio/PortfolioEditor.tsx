@@ -1,9 +1,8 @@
-import { EmptyState } from '@career-hub/ui/components';
+import { EmptyState, PageHeader } from '@career-hub/ui/components';
 import { Button, Stack } from '@mui/material';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
-import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { PortfolioQueryGate } from '../../components/PortfolioQueryGate/PortfolioQueryGate';
 import { useTranslation } from '../../i18n/Provider';
 import type { PortfolioContent } from '../../services/types/portfolio';

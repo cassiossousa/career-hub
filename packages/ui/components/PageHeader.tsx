@@ -1,12 +1,13 @@
 import { Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 
-interface PageHeaderProps {
+export interface PageHeaderProps {
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   actions?: ReactNode;
 }
 
+/** Standard page heading row: title + optional subtitle, actions on the end. */
 export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
   return (
     <Stack

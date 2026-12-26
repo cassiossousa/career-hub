@@ -9,6 +9,7 @@ import {
   coreUnits,
   estimateFileWeight,
   expandCoreFiles,
+  logShardSummary,
   parseShard,
   partitionFiles,
   shardCoreTargets,
@@ -101,6 +102,27 @@ test('shardFiles partitions the real core surface without loss', () => {
     shardFiles(files, { index: i, total: 4 }, JOB_TRACKER_DIR),
   );
   assert.deepEqual([...union].toSorted(), files);
+});
+
+test('logShardSummary logs one balanced line per shard', () => {
+  const files = expandCoreFiles(JOB_TRACKER_DIR, JOB_TRACKER);
+  const lines = [];
+  logShardSummary(
+    { info: (msg) => lines.push(msg) },
+    files,
+    4,
+    JOB_TRACKER_DIR,
+  );
+  assert.equal(lines.length, 4);
+  for (const [i, line] of lines.entries()) {
+    assert.match(line, new RegExp(`shard ${i + 1}/4: \\d+ files`));
+    assert.match(line, /est\. weight \d+/);
+  }
+  const fileCounts = lines.map((l) => Number(/(\d+) files/.exec(l)[1]));
+  assert.equal(
+    fileCounts.reduce((a, b) => a + b, 0),
+    files.length,
+  );
 });
 
 test('expandCoreFiles returns sorted ts files with no spec/test/d.ts leaks', () => {

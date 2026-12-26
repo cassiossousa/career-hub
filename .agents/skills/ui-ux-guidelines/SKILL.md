@@ -152,6 +152,9 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 5. **No `any`, no `as unknown as`, no `@ts-ignore`** in UI code; narrow API data at boundaries. Repo AGENTS.md.
 6. **Every visual change must be verified in BOTH themes/locales and at 360px + desktop widths.** Repo `audit:deep` precedent (360px pt-BR overflow checks).
 7. **Dead UI code is a bug** - no commented-out JSX, no unused props/exports. Repo knip/jscpd gates.
+8. **Two-consumer gate for `packages/ui`.** A component is promoted only when a second app-level consumer exists (or is delivered in the same change) - Polaris's production-use rule. Single-app components stay app-local; extraction without reuse is package surface debt.
+9. **Composition over prop overload** (GovTech Isomer smell catalog): flag-soup booleans, single-caller props, and all-or-nothing render props are defects. Slot litmus: if supplying the slot leaves only a thin wrapper, split into separate components. Prefer new small components over bending one component into N jobs.
+10. **Labels via props, never app imports.** ui components take all user-visible strings (and any store/router dependencies) as props - no `useTranslation`, no zustand, no react-router inside `packages/ui`.
 
 ## 14. Pre-Ship UI Checklist (run mentally before every UI diff)
 

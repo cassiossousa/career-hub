@@ -4,85 +4,213 @@
       "src/api/activeFill.ts": 60,
       "src/api/client.ts": 504,
       "src/api/settings.ts": 168,
-      "src/boards/boundary.ts": 4759,
-      "src/boards/boundaryStore.ts": 927,
+      "src/boards/boundary.ts": 4985,
+      "src/boards/boundaryStore.ts": 959,
       "src/boards/claimGuard.ts": 54,
-      "src/boards/runBoundedFill.ts": 270,
+      "src/boards/pageFill.ts": 493,
+      "src/boards/runBoundedFill.ts": 304,
       "src/boards/singlePage.ts": 226,
-      "src/boards/solides/driver.ts": 1031,
-      "src/fill/actions.ts": 4604,
-      "src/fill/answers.ts": 4003,
+      "src/boards/siteRegistry.ts": 6,
+      "src/boards/solides/driver.ts": 758,
+      "src/fill/actions.ts": 4768,
+      "src/fill/answers.ts": 4367,
       "src/fill/combobox.ts": 1536,
-      "src/fill/fields.ts": 7906,
-      "src/fill/nativeValue.ts": 785,
-      "src/fill/navigation.ts": 2278,
+      "src/fill/fields.ts": 8540,
+      "src/fill/nativeValue.ts": 841,
+      "src/fill/navigation.ts": 2354,
       "src/fill/normalize.ts": 400,
-      "src/fill/slots.ts": 4097,
+      "src/fill/slots.ts": 4261,
       "src/messaging/client.ts": 80,
-      "src/messaging/report.ts": 246
+      "src/messaging/report.ts": 280
+    },
+    "ranges": {
+      "src/fill/fields.ts": {
+        "lines": 227,
+        "hash": "9ab1e8299594ea6e06eee540ab9cadfd052cedb5",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 58,
+            "endCol": 64,
+            "weight": 2739
+          },
+          {
+            "startLine": 58,
+            "startCol": 64,
+            "endLine": 175,
+            "endCol": 55,
+            "weight": 2638
+          },
+          {
+            "startLine": 175,
+            "startCol": 55,
+            "endLine": 227,
+            "endCol": null,
+            "weight": 3163
+          }
+        ]
+      }
     },
     "meta": {
-      "mutantsPerLine": 0.555556,
-      "coverTestsPerMutant": 21.363636
+      "mutantsPerLine": 0.460227,
+      "coverTestsPerMutant": 23.326531
     }
   },
   "apps/job-tracker": {
     "files": {
-      "src/app/storage.ts": 813,
-      "src/i18n/dictionaries.ts": 310,
-      "src/i18n/interpolate.ts": 399,
-      "src/services/api/apiFetch.ts": 4747,
-      "src/services/api/applications.ts": 1727,
-      "src/services/api/applyRuns.ts": 1120,
-      "src/services/api/client.ts": 16797,
+      "src/app/storage.ts": 1103,
+      "src/i18n/dictionaries.ts": 342,
+      "src/i18n/interpolate.ts": 492,
+      "src/services/api/apiFetch.ts": 4481,
+      "src/services/api/applications.ts": 2263,
+      "src/services/api/applyRuns.ts": 1167,
+      "src/services/api/client.ts": 18379,
       "src/services/api/contacts.ts": 708,
       "src/services/api/coverLetters.ts": 180,
       "src/services/api/facts.ts": 187,
       "src/services/api/ingestion.ts": 76,
       "src/services/api/interviews.ts": 216,
-      "src/services/api/jobAnnotations.ts": 669,
-      "src/services/api/jobs.ts": 7250,
-      "src/services/api/match.ts": 1580,
+      "src/services/api/jobAnnotations.ts": 695,
+      "src/services/api/jobs.ts": 8435,
+      "src/services/api/match.ts": 2316,
       "src/services/api/offers.ts": 257,
-      "src/services/api/pagination.ts": 423,
-      "src/services/api/portfolio.ts": 224,
+      "src/services/api/pagination.ts": 480,
+      "src/services/api/portfolio.ts": 217,
       "src/services/api/resumeTailoring.ts": 175,
       "src/services/api/resumes.ts": 198,
       "src/services/api/salaryBenchmark.ts": 614,
-      "src/services/api/schemas/portfolioSchemas.ts": 16,
-      "src/services/api/skills.ts": 700,
-      "src/services/applicationStaleness.ts": 469,
-      "src/services/applyReview.ts": 2077,
+      "src/services/api/skills.ts": 694,
+      "src/services/applicationStaleness.ts": 491,
+      "src/services/applyReview.ts": 1996,
       "src/services/facts.ts": 2529,
-      "src/services/jobMeta.ts": 2870,
-      "src/services/resumePreview.ts": 8565,
+      "src/services/jobMeta.ts": 3717,
+      "src/services/resumePreview.ts": 8540,
       "src/services/salaryFormat.ts": 351,
-      "src/services/skillGroups.ts": 3125,
+      "src/services/skillGroups.ts": 3067,
       "src/services/skillLabels.ts": 974,
       "src/services/skillRows.ts": 2657,
-      "src/services/types/application.ts": 90,
+      "src/services/types/application.ts": 100,
       "src/services/types/job.ts": 110,
-      "src/store/filterStore.ts": 979,
-      "src/store/persistedState.ts": 120,
-      "src/store/uiStore.ts": 136
+      "src/store/filterStore.ts": 1085,
+      "src/store/persistedState.ts": 180,
+      "src/store/toastStore.ts": 335,
+      "src/store/uiStore.ts": 622
+    },
+    "ranges": {
+      "src/services/api/client.ts": {
+        "lines": 118,
+        "hash": "84d683b03fbf14b6c1e50d8c4ce35d0ce33f26fd",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 58,
+            "endCol": 43,
+            "weight": 2784
+          },
+          {
+            "startLine": 58,
+            "startCol": 43,
+            "endLine": 67,
+            "endCol": 63,
+            "weight": 2292
+          },
+          {
+            "startLine": 67,
+            "startCol": 63,
+            "endLine": 80,
+            "endCol": 28,
+            "weight": 1205
+          },
+          {
+            "startLine": 80,
+            "startCol": 28,
+            "endLine": 108,
+            "endCol": 0,
+            "weight": 11227
+          },
+          {
+            "startLine": 108,
+            "startCol": 0,
+            "endLine": 118,
+            "endCol": null,
+            "weight": 871
+          }
+        ]
+      },
+      "src/services/api/jobs.ts": {
+        "lines": 193,
+        "hash": "43837489654fd891b45a528523c923d76163da64",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 47,
+            "endCol": 20,
+            "weight": 1297
+          },
+          {
+            "startLine": 47,
+            "startCol": 20,
+            "endLine": 116,
+            "endCol": 3,
+            "weight": 4303
+          },
+          {
+            "startLine": 116,
+            "startCol": 3,
+            "endLine": 193,
+            "endCol": null,
+            "weight": 2835
+          }
+        ]
+      },
+      "src/services/resumePreview.ts": {
+        "lines": 304,
+        "hash": "d3206922b8b7d942a54bed1d1e164750d00d0354",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 99,
+            "endCol": 2,
+            "weight": 2930
+          },
+          {
+            "startLine": 99,
+            "startCol": 2,
+            "endLine": 252,
+            "endCol": 21,
+            "weight": 2645
+          },
+          {
+            "startLine": 252,
+            "startCol": 21,
+            "endLine": 304,
+            "endCol": null,
+            "weight": 2965
+          }
+        ]
+      }
     },
     "meta": {
-      "mutantsPerLine": 0.3,
+      "mutantsPerLine": 0.291667,
       "coverTestsPerMutant": 24.545455
     }
   },
   "apps/professional-portfolio": {
     "files": {
-      "src/app/storage.ts": 187,
-      "src/i18n/dictionaries.ts": 17,
-      "src/services/portfolio/siteData.ts": 2482,
-      "src/services/portfolio/siteMappers.ts": 1653,
-      "src/services/resume/resumeDocument.ts": 193,
-      "src/services/skills.ts": 1004
+      "src/app/storage.ts": 191,
+      "src/i18n/dictionaries.ts": 19,
+      "src/services/portfolio/siteData.ts": 2652,
+      "src/services/portfolio/siteMappers.ts": 1204,
+      "src/services/resume/resumeDocument.ts": 282
     },
+    "ranges": {},
     "meta": {
-      "mutantsPerLine": 0.278991,
-      "coverTestsPerMutant": 19.448602
+      "mutantsPerLine": 0.36,
+      "coverTestsPerMutant": 18.419355
     }
   },
   "packages/ui": {
@@ -92,31 +220,225 @@
       "components/FlagIcon.tsx": 40,
       "components/LanguageSwitcher.tsx": 114,
       "components/OptionGroup.tsx": 70,
-      "components/ResumePdfViewer/MarginMarker.tsx": 2466,
-      "components/ResumePdfViewer/MarginRuler.tsx": 1977,
-      "components/ResumePdfViewer/PagedResume.tsx": 2355,
-      "components/ResumePdfViewer/PdfZoomControls.tsx": 549,
-      "components/ResumePdfViewer/ResumePdfBlocks.tsx": 3446,
-      "components/ResumePdfViewer/ResumePdfPrimitives.tsx": 5305,
-      "components/ResumePdfViewer/ResumePdfSections.tsx": 2826,
-      "components/ResumePdfViewer/ResumePdfViewer.tsx": 772,
-      "components/ResumePdfViewer/ViewerChrome.tsx": 3206,
-      "components/ResumePdfViewer/ViewerChromeMargins.tsx": 2300,
-      "components/ResumePdfViewer/ViewerSurface.tsx": 1795,
-      "components/ResumePdfViewer/pageMargins.ts": 11102,
-      "components/ResumePdfViewer/pagedLayout.ts": 3909,
-      "components/ResumePdfViewer/pagination.ts": 5411,
-      "components/ResumePdfViewer/pdfZoom.ts": 5372,
-      "components/ResumePdfViewer/pdfZoomGestures.ts": 7193,
+      "components/ResumePdfViewer/MarginMarker.tsx": 6955,
+      "components/ResumePdfViewer/MarginRuler.tsx": 6517,
+      "components/ResumePdfViewer/PagedResume.tsx": 3261,
+      "components/ResumePdfViewer/PdfZoomControls.tsx": 558,
+      "components/ResumePdfViewer/ResumeOutputModeControls.tsx": 160,
+      "components/ResumePdfViewer/ResumePdfBlocks.tsx": 5431,
+      "components/ResumePdfViewer/ResumePdfPrimitives.tsx": 6801,
+      "components/ResumePdfViewer/ResumePdfSections.tsx": 3968,
+      "components/ResumePdfViewer/ResumePdfViewer.tsx": 800,
+      "components/ResumePdfViewer/ViewerChrome.tsx": 3567,
+      "components/ResumePdfViewer/ViewerChromeMargins.tsx": 3270,
+      "components/ResumePdfViewer/ViewerOverflowMenu.tsx": 1584,
+      "components/ResumePdfViewer/ViewerSurface.tsx": 2513,
+      "components/ResumePdfViewer/ViewerToggleGroup.tsx": 456,
+      "components/ResumePdfViewer/pageMargins.ts": 16891,
+      "components/ResumePdfViewer/pagedLayout.ts": 4884,
+      "components/ResumePdfViewer/pagination.ts": 6041,
+      "components/ResumePdfViewer/pdfZoom.ts": 5733,
+      "components/ResumePdfViewer/pdfZoomGestures.ts": 7441,
       "components/SkipLink.tsx": 85,
       "components/StatusChip.tsx": 12,
       "components/ThemeModeToggle.tsx": 36,
       "components/ToggleChip.tsx": 15,
-      "pdf/schema.ts": 203
+      "pdf/contentTokens.ts": 378,
+      "pdf/schema.ts": 259
+    },
+    "ranges": {
+      "components/ResumePdfViewer/MarginMarker.tsx": {
+        "lines": 300,
+        "hash": "e91ee3803bf71eb6c4611e66c6f4985ff379987e",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 173,
+            "endCol": 2,
+            "weight": 3530
+          },
+          {
+            "startLine": 173,
+            "startCol": 2,
+            "endLine": 300,
+            "endCol": null,
+            "weight": 3425
+          }
+        ]
+      },
+      "components/ResumePdfViewer/MarginRuler.tsx": {
+        "lines": 337,
+        "hash": "b0d1fe5d26dbc941e8106767e0935f84f83dad9a",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 198,
+            "endCol": 2,
+            "weight": 4119
+          },
+          {
+            "startLine": 198,
+            "startCol": 2,
+            "endLine": 337,
+            "endCol": null,
+            "weight": 2398
+          }
+        ]
+      },
+      "components/ResumePdfViewer/ResumePdfBlocks.tsx": {
+        "lines": 270,
+        "hash": "2fca244dc38f4fd334b3f46ff41fd75ebc479378",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 166,
+            "endCol": 9,
+            "weight": 2577
+          },
+          {
+            "startLine": 166,
+            "startCol": 9,
+            "endLine": 270,
+            "endCol": null,
+            "weight": 2854
+          }
+        ]
+      },
+      "components/ResumePdfViewer/ResumePdfPrimitives.tsx": {
+        "lines": 247,
+        "hash": "196afc5c7df30e141516f7f83a3c5ec844617258",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 108,
+            "endCol": 68,
+            "weight": 2642
+          },
+          {
+            "startLine": 108,
+            "startCol": 68,
+            "endLine": 247,
+            "endCol": null,
+            "weight": 4159
+          }
+        ]
+      },
+      "components/ResumePdfViewer/pageMargins.ts": {
+        "lines": 305,
+        "hash": "dafc084b808c5642660dacd86a5f981406a1ddb4",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 82,
+            "endCol": 11,
+            "weight": 2810
+          },
+          {
+            "startLine": 82,
+            "startCol": 11,
+            "endLine": 119,
+            "endCol": 64,
+            "weight": 3424
+          },
+          {
+            "startLine": 119,
+            "startCol": 64,
+            "endLine": 196,
+            "endCol": 53,
+            "weight": 3762
+          },
+          {
+            "startLine": 196,
+            "startCol": 53,
+            "endLine": 218,
+            "endCol": 2,
+            "weight": 3702
+          },
+          {
+            "startLine": 218,
+            "startCol": 2,
+            "endLine": 305,
+            "endCol": null,
+            "weight": 3193
+          }
+        ]
+      },
+      "components/ResumePdfViewer/pagination.ts": {
+        "lines": 189,
+        "hash": "c463d8f11b5870dc002698f936f1084c5f1a2de4",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 121,
+            "endCol": 9,
+            "weight": 2738
+          },
+          {
+            "startLine": 121,
+            "startCol": 9,
+            "endLine": 189,
+            "endCol": null,
+            "weight": 3303
+          }
+        ]
+      },
+      "components/ResumePdfViewer/pdfZoom.ts": {
+        "lines": 132,
+        "hash": "0e018c3457b28378416b2e5d41e6d563983faacb",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 80,
+            "endCol": 2,
+            "weight": 3244
+          },
+          {
+            "startLine": 80,
+            "startCol": 2,
+            "endLine": 132,
+            "endCol": null,
+            "weight": 2489
+          }
+        ]
+      },
+      "components/ResumePdfViewer/pdfZoomGestures.ts": {
+        "lines": 252,
+        "hash": "26ea79160e59a49f9d73843db755da22b3dfde16",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 99,
+            "endCol": 78,
+            "weight": 2384
+          },
+          {
+            "startLine": 99,
+            "startCol": 78,
+            "endLine": 190,
+            "endCol": 9,
+            "weight": 2106
+          },
+          {
+            "startLine": 190,
+            "startCol": 9,
+            "endLine": 252,
+            "endCol": null,
+            "weight": 2951
+          }
+        ]
+      }
     },
     "meta": {
-      "mutantsPerLine": 0.228509,
-      "coverTestsPerMutant": 38.337428
+      "mutantsPerLine": 0.234858,
+      "coverTestsPerMutant": 41.325832
     }
   }
 }

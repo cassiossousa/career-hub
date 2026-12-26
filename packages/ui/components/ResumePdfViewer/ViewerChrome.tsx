@@ -1,4 +1,5 @@
-import { Box, Button, GlobalStyles, Stack, type Theme } from '@mui/material';
+import { Global } from '@emotion/react';
+import { Box, Button, Stack, type Theme } from '@mui/material';
 import type { SystemStyleObject } from '@mui/system';
 import { type ReactNode, useCallback } from 'react';
 import { resumePrintGlobalStyles } from '../printPage';
@@ -250,7 +251,7 @@ export function ViewerChrome(props: ViewerChromeProps) {
 
   return (
     <>
-      <GlobalStyles styles={resumePrintGlobalStyles} />
+      <Global styles={resumePrintGlobalStyles} />
       <ViewerToolbar
         printLabel={printLabel}
         controls={controls}

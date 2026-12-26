@@ -29,7 +29,8 @@ export const RESUME_PRINT_CLASS = 'resume-print-page';
  * Print output must contain only the resume page: every element that is not
  * the page, an ancestor of it, or a descendant of it is removed from the
  * printed layout (`:has()` keeps the ancestor chain visible). Render via
- * MUI `GlobalStyles` on any surface that prints a resume document.
+ * `@emotion/react` `Global` on any surface that prints a resume document -
+ * MUI `GlobalStyles` does not typecheck under React 19 types.
  */
 export const resumePrintGlobalStyles = {
   '@media print': {

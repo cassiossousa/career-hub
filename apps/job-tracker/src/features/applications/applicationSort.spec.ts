@@ -64,9 +64,21 @@ describe('sortApplications', () => {
     const tied = [
       app(4, { jobId: 4, statusChangedAt: '2025-01-10T00:00:00.000Z' }),
       app(5, { jobId: 5, statusChangedAt: '2025-01-10T00:00:00.000Z' }),
+      app(6, { jobId: 6, statusChangedAt: '2025-01-10T00:00:00.000Z' }),
+      app(7, { jobId: 7, statusChangedAt: '2025-01-10T00:00:00.000Z' }),
     ];
-    const companies: Record<number, string | null> = { 4: 'Beta', 5: 'Alpha' };
-    const titles: Record<number, string> = { 4: 'Same', 5: 'Same' };
+    const companies: Record<number, string | null> = {
+      4: 'Beta',
+      5: 'Alpha',
+      6: null,
+      7: 'Alpha',
+    };
+    const titles: Record<number, string> = {
+      4: 'Same',
+      5: 'Same',
+      6: 'Null Co',
+      7: 'Aardvark',
+    };
     expect(
       ids(
         sortApplications(
@@ -76,6 +88,6 @@ describe('sortApplications', () => {
           (jobId) => companies[jobId] ?? null,
         ),
       ),
-    ).toEqual([5, 4]);
+    ).toEqual([6, 7, 5, 4]);
   });
 });

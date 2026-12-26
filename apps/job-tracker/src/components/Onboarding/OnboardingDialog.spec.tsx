@@ -35,9 +35,7 @@ describe('OnboardingDialog', () => {
     const user = userEvent.setup();
     renderWithProviders(<OnboardingDialog />);
 
-    await user.click(
-      await screen.findByRole('button', { name: /skip/i }),
-    );
+    await user.click(await screen.findByRole('button', { name: /skip/i }));
 
     expect(useUIStore.getState().onboardingCompleted).toBe(true);
   });

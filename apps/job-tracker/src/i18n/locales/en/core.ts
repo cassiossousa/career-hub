@@ -38,6 +38,7 @@ export const core = {
     jobsToday: 'Jobs Today',
     jobsThisWeek: 'Jobs This Week',
     jobsThisMonth: 'Jobs This Month',
+    activeApplications: 'Active applications',
     filterBar: {
       level: 'Level',
       location: 'Location',

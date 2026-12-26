@@ -48,6 +48,24 @@ git ls-files "apps/*.ts" "apps/*.tsx" "packages/*.ts" "packages/*.tsx" \
 - Both move the right direction every landed chunk; a chunk that raises
   LOC is reverted or descoped, not absorbed.
 
+## Doctrine (2026-12-26, distilled from big-tech sources)
+
+Promotion and dedup decisions follow rules synthesized from Shopify
+Polaris, Atlassian ADS, Adobe React Aria/Spectrum, Mercari, Doist,
+GovTech Isomer, Vercel composition guidance, and the headless-component
+pattern (full text in `clean-frontend-change` Step 3.5 and
+`ui-ux-guidelines` §13.8-10):
+
+- **Two-consumer gate:** nothing enters `packages/ui` without a second
+  app-level consumer. Single-app components stay app-local.
+- **Labels via props:** ui never imports app i18n/stores/routers.
+- **Composition over prop overload:** no flag soup, single-caller
+  props, or all-or-nothing render props; slot litmus test applies.
+- **Atomic layering:** promote atoms/molecules; organisms stay local.
+- **Headless/logic seam:** hooks/helpers shared separately from chrome.
+- **Discoverability:** promotions update the barrel AND get cited
+  (exemplar/context) so the next agent reuses instead of rebuilding.
+
 ## Integrity rules
 
 - **Never delete or hollow out specs to hit LOC.** Test files count in the

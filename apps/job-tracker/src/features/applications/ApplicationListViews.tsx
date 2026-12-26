@@ -10,6 +10,8 @@ import { ApplicationCard } from './ApplicationCard';
 import { BulkActionsRow } from './ApplicationListBulk';
 import { ToolbarRow } from './ApplicationListToolbar';
 import { ApplicationTable } from './ApplicationTable';
+import type { ApplicationSort } from './applicationSort';
+import { sortApplications } from './applicationSort';
 import type { JobLookupData, ViewMode } from './applicationListState';
 
 function ApplicationCardGrid({
@@ -110,6 +112,7 @@ interface ApplicationResultsProps extends JobLookupData {
   applications: Application[];
   total: number;
   view: ViewMode;
+  sort: ApplicationSort;
   selected: ReadonlySet<number>;
   titleByJobId: Map<number, string>;
   onToggleSelect: (id: number) => void;
@@ -138,6 +141,7 @@ export function ApplicationResults({
   applications,
   total,
   view,
+  sort,
   selected,
   titleFor,
   companyForJob,
@@ -146,13 +150,14 @@ export function ApplicationResults({
   onToggleSelect,
   onRequestAdvance,
 }: ApplicationResultsProps) {
+  const sorted = sortApplications(applications, sort, titleFor, companyForJob);
   return (
     <Stack spacing={2}>
       <ResultsHeader
         total={total}
         actions={
           <BulkActionsRow
-            applications={applications}
+            applications={sorted}
             selected={selected}
             view={view}
             titleByJobId={titleByJobId}
@@ -162,7 +167,7 @@ export function ApplicationResults({
       />
       <ApplicationViews
         view={view}
-        applications={applications}
+        applications={sorted}
         selected={selected}
         titleFor={titleFor}
         companyForJob={companyForJob}

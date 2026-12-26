@@ -178,6 +178,7 @@ export function ApplicationListView({
             applications={page.applications}
             total={page.total}
             view={filters.view}
+            sort={filters.sort}
             selected={selection.selected}
             titleFor={titleFor}
             companyForJob={companyForJob}

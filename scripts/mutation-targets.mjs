@@ -3,17 +3,27 @@
  * diff gate watches and which globs the core gate mutates. A workspace only
  * belongs here once it has a stryker.config.mjs and Jest specs covering the
  * scoped surface - mutating untested code produces a permanently red gate.
+ *
+ * Cost weighting and sub-file range expansion live in mutation-shards.mjs;
+ * the range-cutting algorithm lives in mutation-ranges.mjs. Both are
+ * re-exported here so existing gate/spec imports keep working.
  */
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
 import { createLogger } from './logger.mjs';
+import { fileWeightResolver, partitionFiles } from './mutation-shards.mjs';
+
+export {
+  coreUnits,
+  emitsRuntimeCode,
+  estimateFileWeight,
+  logCoreShardSummary,
+  partitionFiles,
+  shardCoreTargets,
+} from './mutation-shards.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const WEIGHTS_PATH = fileURLToPath(
-  new URL('../mutation-shard-weights.json', import.meta.url),
-);
 const log = createLogger('mutation-targets');
 
 const SRC_SPEC_EXCLUDES = [
@@ -111,152 +121,9 @@ export function parseShard(value) {
   return total === 1 ? null : { index, total };
 }
 
-let weightsCache;
-
-const META_KEYS = ['mutantsPerLine', 'coverTestsPerMutant'];
-
-function sanitizeMeta(meta) {
-  for (const key of META_KEYS) {
-    if (!Number.isFinite(meta[key])) meta[key] = 0;
-  }
-}
-
-/** Coerces hand-edited meta ratios to finite numbers; files weights are validated per lookup. */
-function sanitizeWeights(data) {
-  for (const entry of Object.values(data ?? {})) {
-    if (entry?.meta) sanitizeMeta(entry.meta);
-  }
-  return data;
-}
-
-/**
- * Loads mutation-shard-weights.json once per process. A missing or
- * corrupt file yields null - sharding falls back to LOC weights, which
- * still beats file-count round-robin.
- */
-function loadShardWeights() {
-  if (weightsCache !== undefined) return weightsCache;
-  try {
-    weightsCache = sanitizeWeights(
-      JSON.parse(readFileSync(WEIGHTS_PATH, 'utf8')),
-    );
-  } catch {
-    weightsCache = null;
-  }
-  return weightsCache;
-}
-
-function countLines(text) {
-  return text.split(/\r?\n/).length;
-}
-
-/**
- * Three-tier file cost estimate, in "covering spec-test runs" units:
- * 1. committed report weight (mutation-shard-weights.json)
- * 2. LOC x workspace density ratios for files added since the last
- *    weights regeneration
- * 3. raw LOC when no weights exist at all
- */
-function densityEstimate(meta, loc) {
-  if (!meta || meta.mutantsPerLine <= 0 || loc <= 0) return null;
-  return Math.max(
-    1,
-    Math.ceil(loc * meta.mutantsPerLine * (1 + meta.coverTestsPerMutant)),
-  );
-}
-
-export function estimateFileWeight(rel, weightsEntry, loc) {
-  const known = weightsEntry?.files?.[rel];
-  if (Number.isFinite(known)) return Math.max(1, known);
-  return densityEstimate(weightsEntry?.meta, loc) ?? Math.max(1, loc);
-}
-
-/**
- * Type-only modules (export type/interface, import type) transpile to an
- * empty `export {};` - Stryker instruments 0 mutants, so their true shard
- * cost is ~zero regardless of line count, and a diff targeting only such
- * files exits "No tests were executed". Generated contracts like
- * services/api/generated/openapi.ts are 9k lines of pure types; weighting
- * them by LOC would pin a whole shard to a file that finishes instantly.
- */
-export function emitsRuntimeCode(workspaceRoot, rel) {
-  let source;
-  try {
-    source = readFileSync(path.join(workspaceRoot, rel), 'utf8');
-  } catch {
-    return true;
-  }
-  const { outputText } = ts.transpileModule(source, {
-    fileName: rel,
-    compilerOptions: {
-      module: ts.ModuleKind.ESNext,
-      target: ts.ScriptTarget.ESNext,
-      jsx: ts.JsxEmit.ReactJSX,
-      // Without this a leading comment survives transpile and a pure-type
-      // module looks like it emits runtime code.
-      removeComments: true,
-    },
-  });
-  return outputText.replaceAll('export {};', '').trim() !== '';
-}
-
-const resolverCache = new Map();
-
-/** Cached weight resolver for one workspace's file list. */
-function buildWeightResolver(workspaceDir) {
-  const entry = loadShardWeights()?.[workspaceDir];
-  const workspaceRoot = path.join(ROOT, workspaceDir);
-  const locCache = new Map();
-  const locOf = (rel) => {
-    if (!locCache.has(rel)) {
-      let loc = 0;
-      if (emitsRuntimeCode(workspaceRoot, rel)) {
-        try {
-          loc = countLines(readFileSync(path.join(workspaceRoot, rel), 'utf8'));
-        } catch {
-          // File vanished between glob and weight - weight it minimal.
-        }
-      }
-      locCache.set(rel, loc);
-    }
-    return locCache.get(rel);
-  };
-  return (rel) => estimateFileWeight(rel, entry, locOf(rel));
-}
-
-function weightResolver(workspaceDir) {
-  if (!resolverCache.has(workspaceDir)) {
-    resolverCache.set(workspaceDir, buildWeightResolver(workspaceDir));
-  }
-  return resolverCache.get(workspaceDir);
-}
-
-/**
- * LPT (longest-processing-time) greedy bin-packing: heaviest files claim
- * the lightest shard first, ties broken by path then shard index so the
- * partition is deterministic. Returns bins as { files, load } sorted by
- * shard index; every input file lands in exactly one bin.
- */
-export function partitionFiles(files, total, weightOf) {
-  const bins = Array.from({ length: total }, () => ({ load: 0, files: [] }));
-  const ordered = files
-    .map((file) => ({ file, weight: weightOf(file) }))
-    .toSorted((a, b) => b.weight - a.weight || (a.file < b.file ? -1 : 1));
-  for (const { file, weight } of ordered) {
-    let lightest = bins[0];
-    for (const bin of bins) {
-      if (bin.load < lightest.load) lightest = bin;
-    }
-    lightest.files.push(file);
-    lightest.load += weight;
-  }
-  for (const bin of bins) bin.files = bin.files.toSorted();
-  return bins;
-}
-
 /** Time-balanced shard split - replaces count round-robin. */
 export function shardFiles(files, shard, workspaceDir) {
-  return partitionFiles(files, shard.total, weightResolver(workspaceDir))[
+  return partitionFiles(files, shard.total, fileWeightResolver(workspaceDir))[
     shard.index - 1
   ].files;
 }
@@ -266,7 +133,7 @@ export function logShardSummary(logger, files, total, workspaceDir) {
   for (const [i, bin] of partitionFiles(
     files,
     total,
-    weightResolver(workspaceDir),
+    fileWeightResolver(workspaceDir),
   ).entries()) {
     logger.info(
       `  shard ${i + 1}/${total}: ${bin.files.length} files, est. weight ${bin.load}`,

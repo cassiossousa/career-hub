@@ -17,6 +17,33 @@ describe('DashboardStats', () => {
     expect(screen.getByText('Jobs This Week')).toBeInTheDocument();
   });
 
+  it('counts non-terminal applications as active pipeline', async () => {
+    server.use(
+      http.get('/api/jobs/stats', () =>
+        HttpResponse.json({
+          total: 7,
+          bySource: {},
+          byLevel: {},
+          byArea: {},
+          filtered: {},
+          applicationsByStatus: {
+            applied: 3,
+            interview: 1,
+            rejected: 2,
+            no_response: 4,
+          },
+          jobsByAge: {},
+        }),
+      ),
+    );
+    renderWithProviders(<DashboardStats />);
+    await waitFor(() => {
+      expect(
+        screen.getByText('Active applications').parentElement,
+      ).toHaveTextContent('4');
+    });
+  });
+
   it('shows an error state and recovers stats when retry succeeds', async () => {
     let calls = 0;
     server.use(

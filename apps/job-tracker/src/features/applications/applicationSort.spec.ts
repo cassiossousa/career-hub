@@ -1,10 +1,7 @@
 import type { Application } from '../../services/types/application';
 import { sortApplications } from './applicationSort';
 
-function app(
-  id: number,
-  overrides: Partial<Application> = {},
-): Application {
+function app(id: number, overrides: Partial<Application> = {}): Application {
   return {
     id,
     jobId: id,
@@ -46,21 +43,21 @@ function ids(sorted: Application[]): number[] {
 
 describe('sortApplications', () => {
   it('sorts by most recent status change first by default order', () => {
-    expect(ids(sortApplications(APPS, 'recent', titleFor, companyForJob))).toEqual([
-      2, 3, 1,
-    ]);
+    expect(
+      ids(sortApplications(APPS, 'recent', titleFor, companyForJob)),
+    ).toEqual([2, 3, 1]);
   });
 
   it('sorts oldest activity first', () => {
-    expect(ids(sortApplications(APPS, 'oldest', titleFor, companyForJob))).toEqual([
-      1, 3, 2,
-    ]);
+    expect(
+      ids(sortApplications(APPS, 'oldest', titleFor, companyForJob)),
+    ).toEqual([1, 3, 2]);
   });
 
   it('sorts by job title alphabetically', () => {
-    expect(ids(sortApplications(APPS, 'title', titleFor, companyForJob))).toEqual([
-      2, 3, 1,
-    ]);
+    expect(
+      ids(sortApplications(APPS, 'title', titleFor, companyForJob)),
+    ).toEqual([2, 3, 1]);
   });
 
   it('sorts by company, falling back to empty string and title tiebreak', () => {

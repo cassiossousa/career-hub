@@ -25,6 +25,7 @@ const STATUS_ACCENT_COLOR: Record<ApplicationStatus, string> = {
   withdrawn: 'divider',
   no_response: 'divider',
 };
+
 import { ApplicationNotes } from './ApplicationCardNotes';
 import { JobDetailLink } from './EntityLinks';
 

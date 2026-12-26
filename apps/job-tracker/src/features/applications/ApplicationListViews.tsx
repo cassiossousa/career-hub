@@ -10,9 +10,9 @@ import { ApplicationCard } from './ApplicationCard';
 import { BulkActionsRow } from './ApplicationListBulk';
 import { ToolbarRow } from './ApplicationListToolbar';
 import { ApplicationTable } from './ApplicationTable';
+import type { JobLookupData, ViewMode } from './applicationListState';
 import type { ApplicationSort } from './applicationSort';
 import { sortApplications } from './applicationSort';
-import type { JobLookupData, ViewMode } from './applicationListState';
 
 function ApplicationCardGrid({
   applications,

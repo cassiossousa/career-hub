@@ -36,6 +36,10 @@ Personal job-application tracker SPA: applications pipeline (saved → applied �
 - Strictest tsconfig in the repo: `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` + unused checks.
 - Bundle budget 450 kB JS / 20 kB CSS + baseline ratchet (raised from 400 kB in `79372ef` after the skills-editor feature grew the bundle, then 420→450 kB in `9374016` after almost-apply/i18n/PDF-viewer feature growth; same commit added `resolve.dedupe: ['@mui/material']` to the vite config - npm nests MUI per workspace because almost-apply is on React 19); own Jest `global` coverage floor; Stryker core mutation gate.
 
+## Reuse posture (2026-12-26)
+
+`src/components/` holds app-local atoms; only components with a second app-level consumer get promoted to `@career-hub/ui/components` (labels-via-props, spec in same change - see `clean-frontend-change` Step 3.5; citations in `ui-ux-guidelines` source corpus; boundary enforced by `npm run check-ui-boundaries`). Frozen surfaces were reopened for behavior-preserving refactor only during the 2026-12 ui-reuse epic.
+
 ## Freeze status (2026-12 reorientation)
 
 Sólides + manual/direct applications are the only real channel. Frozen = shipped and functional but no new work unless the user explicitly reopens: applications "Hub" CRM tabs (contacts/interviews/offers/cover-letter/activity/overview editors + forms), per-application resume editor + tailoring UI, portfolio editor, skills group/label CRUD (catalog view stays - it feeds match + resume derivation), job extras (duplicates, annotations, salaryRangeOnly, filter presets). Active surface: jobs list/detail incl. match-gap line on cards, `/apply` review flow, applications pipeline core (status/notes/follow-ups), facts editor, ingestion dashboard.

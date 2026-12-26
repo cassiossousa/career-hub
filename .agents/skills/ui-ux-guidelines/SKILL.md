@@ -152,6 +152,9 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 5. **No `any`, no `as unknown as`, no `@ts-ignore`** in UI code; narrow API data at boundaries. Repo AGENTS.md.
 6. **Every visual change must be verified in BOTH themes/locales and at 360px + desktop widths.** Repo `audit:deep` precedent (360px pt-BR overflow checks).
 7. **Dead UI code is a bug** - no commented-out JSX, no unused props/exports. Repo knip/jscpd gates.
+8. **Two-consumer gate for `packages/ui`.** A component is promoted only when a second app-level consumer exists (or is delivered in the same change) - Polaris's production-use rule. Single-app components stay app-local; extraction without reuse is package surface debt. Sources: Polaris component lifecycle (beta requires production use), Polaris contributing guide, Atlassian ADS contribution model.
+9. **Composition over prop overload** (GovTech Isomer smell catalog): flag-soup booleans, single-caller props, and all-or-nothing render props are defects. Slot litmus: if supplying the slot leaves only a thin wrapper, split into separate components. Prefer new small components over bending one component into N jobs. Sources: Isomer react-new-component-over-prop-overload, Vercel Academy composition patterns, Carson Ye reusable-library patterns, Atlassian ADS composition docs.
+10. **Labels via props, never app imports.** ui components take all user-visible strings (and any store/router dependencies) as props - no `useTranslation`, no zustand, no react-router inside `packages/ui`. Sources: React Aria customization model (behavior/headless seam, props-driven), Atlassian ADS composition guidance, Mercari design-system rebuild retrospective.
 
 ## 14. Pre-Ship UI Checklist (run mentally before every UI diff)
 
@@ -282,6 +285,29 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 - GOV.UK content/design guidance: https://www.gov.uk/service-manual
 - W3C - Internationalization: https://www.w3.org/International/
 - MDN - Intl API: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl
+
+### Component reuse & promotion governance (2026-12 doctrine pass)
+
+- Shopify Polaris - Components lifecycle (beta/production-use bar): https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/getting-started/components-lifecycle.mdx
+- Shopify Polaris - Contributing/components: https://ss-polaris.vercel.app/contributing/components
+- Shopify - Polaris React migration notes: https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react
+- Atlassian Design System - Primitives overview: https://atlassian.design/components/primitives/overview/about
+- Atlassian Design System - Composition: https://atlassian.design/get-started/develop/composition/
+- Atlassian Design System - Contribution model: https://atlassian.design/contribution/
+- Adobe React Spectrum - React Aria Components RFC: https://github.com/adobe/react-spectrum/blob/main/rfcs/2023-react-aria-components.md
+- Adobe React Spectrum - Customization: https://react-aria.adobe.com/customization
+- Adobe React Spectrum - Discussion: headless/compound direction: https://github.com/adobe/react-spectrum/discussions/2368
+- React Aria S2 implementation guidance: https://raw.githubusercontent.com/adobe/react-spectrum/main/packages/dev/s2-docs/skills/react-spectrum-s2/implementation-guidance.md
+- GovTech Isomer - New component over prop overload: https://github.com/opengovsg/isomer/blob/5307102d/.claude/skills/isomer-conventions/conventions/react-new-component-over-prop-overload.md
+- Vercel Academy - Component composition patterns: https://vercel.com/academy/nextjs-foundations/component-composition-patterns
+- Carson Ye - Design patterns for building reusable libraries: https://carsonye.com/articles/design-patterns-for-building-reusable-library/
+- Mercari Engineering - Design system rebuild story: https://engineering.mercari.com/en/blog/entry/20250624-the-story-behind-mercari-design-system-rebuild/
+- Doist - Android component catalog (module boundaries): https://www.doist.dev/android_component_catalog/
+- Kong Engineering - Lessons learned implementing a design system: https://konghq.com/blog/engineering/lessons-learned-implementing-a-design-system
+- HubSpot Engineering - Widespread design-system adoption: https://hubspot.engineering/blog/how-to-gain-widespread-adoption-of-your-design-system/
+- wolf-tech - Front-end React patterns for large shared components: https://wolf-tech.io/blog/front-end-react-patterns-for-large-shared-components
+- Martin Fowler - Headless component pattern: https://martinfowler.com/articles/headless-component.html
+- Workday Canvas - Creating compound components: https://canvas.workday.com/get-started/for-developers/documentation/creating-compound-components
 
 ### Key repos studied (patterns absorbed)
 

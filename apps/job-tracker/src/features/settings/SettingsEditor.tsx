@@ -1,7 +1,8 @@
 import { EmptyState, PageHeader } from '@career-hub/ui/components';
-import { Button, Stack } from '@mui/material';
+import { Button } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
+import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { PortfolioQueryGate } from '../../components/PortfolioQueryGate/PortfolioQueryGate';
 import { useTranslation } from '../../i18n/Provider';
 import type { Portfolio } from '../../services/types/portfolio';
@@ -62,14 +63,14 @@ export function SettingsEditor() {
   return (
     <PortfolioQueryGate subject={messages.settings.title}>
       {({ portfolio }) => (
-        <Stack spacing={3} sx={{ maxWidth: 720 }}>
+        <PageContainer maxWidth={720}>
           <PageHeader
             title={messages.settings.title}
             subtitle={messages.settings.description}
           />
           <RecommendationsPrefsCard />
           <SettingsBody portfolio={portfolio} messages={messages} />
-        </Stack>
+        </PageContainer>
       )}
     </PortfolioQueryGate>
   );

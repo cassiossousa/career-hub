@@ -1,8 +1,9 @@
 import { PageHeader } from '@career-hub/ui/components';
-import { Box, Stack, Tab, Tabs } from '@mui/material';
+import { Box, Tab, Tabs } from '@mui/material';
 import { useState } from 'react';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
+import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useSkillGroupLabels,
@@ -102,8 +103,11 @@ function SkillsEditorTabs({
 }) {
   const { messages } = useTranslation();
   return (
-    <Stack spacing={2}>
-      <PageHeader title={messages.skills.title} />
+    <PageContainer>
+      <PageHeader
+        title={messages.skills.title}
+        subtitle={messages.skills.description}
+      />
       <SkillsTabs tab={tab} onTabChange={onTabChange} />
       <TabPanel id="skills-tab-skills" tab={tab} index={0}>
         <SkillsForm
@@ -122,7 +126,7 @@ function SkillsEditorTabs({
           groupLabels={data.groupLabels}
         />
       </TabPanel>
-    </Stack>
+    </PageContainer>
   );
 }
 

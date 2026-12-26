@@ -41,7 +41,6 @@ export const resumeViewerChromeLabels: Record<
       bottomMargin: 'Bottom margin',
       verticalGroup: 'Vertical page margins',
       reset: 'Reset margins',
-      menu: 'More options',
     },
     outputMode: {
       group: 'Output',
@@ -69,7 +68,6 @@ export const resumeViewerChromeLabels: Record<
       bottomMargin: 'Margem inferior',
       verticalGroup: 'Margens verticais da página',
       reset: 'Redefinir margens',
-      menu: 'Mais opções',
     },
     outputMode: {
       group: 'Saída',

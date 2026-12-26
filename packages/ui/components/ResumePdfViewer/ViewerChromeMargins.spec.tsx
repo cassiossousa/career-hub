@@ -110,7 +110,7 @@ describe('marginOverlay', () => {
       screen.getByRole('group', { name: 'Vertical page margins' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'More options' }),
+      screen.getByRole('button', { name: 'Reset margins' }),
     ).toBeInTheDocument();
   });
 
@@ -128,35 +128,16 @@ describe('marginOverlay', () => {
     expect(overlay.sideRuler).toBeNull();
   });
 
-  it('disables the reset item while margins match the mode defaults', () => {
+  it('keeps the reset button visible and enabled at the mode defaults', () => {
     const overlay = overlayFor({
       margins: defaultMarginsForMode('multi-page'),
     });
     render(<div>{overlay.marginControls}</div>);
 
-    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-
-    expect(
-      screen.getByRole('menuitem', { name: 'Reset margins' }),
-    ).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Reset margins' })).toBeEnabled();
   });
 
-  it('enables the reset item once any margin differs from the defaults', () => {
-    const nearDefault = {
-      ...defaultMarginsForMode('multi-page'),
-      leftMm: 20,
-    };
-    const overlay = overlayFor({ margins: nearDefault });
-    render(<div>{overlay.marginControls}</div>);
-
-    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-
-    expect(
-      screen.getByRole('menuitem', { name: 'Reset margins' }),
-    ).not.toHaveAttribute('aria-disabled', 'true');
-  });
-
-  it('wires the reset item to resetMargins', () => {
+  it('wires the reset button to resetMargins', () => {
     const resetMargins = jest.fn();
     const overlay = overlayFor({
       margins: { ...defaultMarginsForMode('multi-page'), leftMm: 20 },
@@ -164,8 +145,7 @@ describe('marginOverlay', () => {
     });
     render(<div>{overlay.marginControls}</div>);
 
-    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Reset margins' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset margins' }));
 
     expect(resetMargins).toHaveBeenCalledTimes(1);
   });

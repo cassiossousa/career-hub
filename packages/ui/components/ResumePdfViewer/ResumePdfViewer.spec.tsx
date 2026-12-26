@@ -385,8 +385,7 @@ describe('ResumePdfViewer - page margins', () => {
     fireEvent.keyDown(left, { key: 'ArrowRight', shiftKey: true });
     expect(left).toHaveAttribute('aria-valuenow', '24');
 
-    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Reset margins' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset margins' }));
 
     expect(left).toHaveAttribute('aria-valuenow', '14');
   });

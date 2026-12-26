@@ -4,6 +4,7 @@ import type {
   Application,
   ApplicationStatus,
 } from '../../services/types/application';
+import type { ApplicationSort } from './applicationSort';
 import type { PendingAdvance } from './applicationAdvance';
 
 export type ViewMode = 'table' | 'list' | 'board';
@@ -14,6 +15,7 @@ export function useListFilters() {
     '',
   );
   const [view, setView] = useState<ViewMode>('table');
+  const [sort, setSort] = useState<ApplicationSort>('recent');
   return {
     statusFilter,
     setStatusFilter,
@@ -21,6 +23,8 @@ export function useListFilters() {
     setFollowUpFilter,
     view,
     setView,
+    sort,
+    setSort,
   };
 }
 

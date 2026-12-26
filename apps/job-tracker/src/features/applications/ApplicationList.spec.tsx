@@ -52,10 +52,11 @@ describe('ApplicationList', () => {
     );
     await expandToLoaded();
 
-    // header checkbox is index 0; second seeded row is 'screening',
-    // so 'applied' is a real move
-    const checkbox = screen.getAllByRole('checkbox')[2];
-    if (!checkbox) throw new Error('expected selection checkbox');
+    // select the 'screening' row by title so sort order cannot drift the
+    // index; 'applied' is a real move from 'screening'
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Select Fullstack Engineer',
+    });
     await user.click(checkbox);
     expect(await screen.findByText('1 selected')).toBeInTheDocument();
 
@@ -190,8 +191,9 @@ describe('ApplicationList overlays', () => {
     renderWithProviders(<ApplicationList />);
     await expandToLoaded();
 
-    const checkbox = screen.getAllByRole('checkbox')[2];
-    if (!checkbox) throw new Error('expected selection checkbox');
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Select Fullstack Engineer',
+    });
     await user.click(checkbox);
     await user.click(screen.getByRole('button', { name: 'Move selected' }));
 

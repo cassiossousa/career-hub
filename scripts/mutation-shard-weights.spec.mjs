@@ -153,6 +153,139 @@ test('unresolvable coveredBy ids still count the mutant overhead', () => {
   assert.equal(files[FILE_A], 1);
 });
 
+// --- mutation ranges: heavy files split into safe sub-file parts ---
+
+// Mutant locations in reports are 0-indexed; emitted parts use 1-indexed
+// lines and 0-indexed columns for `--mutate file:sL:sC-eL:eC`.
+function locatedMutant(startLine, endLine, coveredBy = []) {
+  return mutant({
+    coveredBy,
+    location: {
+      start: { line: startLine, column: 0 },
+      end: { line: endLine, column: 10 },
+    },
+  });
+}
+
+// One spec file whose test count inflates every mutant's cover cost, so a
+// handful of mutants clears RANGE_SPLIT_MIN_WEIGHT.
+function heavyReport(mutants, loc) {
+  const coverIds = Array.from({ length: 400 }, (_, i) => `t${i}`);
+  for (const m of mutants) m.coveredBy = coverIds;
+  return reportWith(
+    { [FILE_A]: sourceEntry(mutants, loc) },
+    { 'src/big.spec.ts': { tests: coverIds.map((id) => ({ id })) } },
+  );
+}
+
+function posLess(a, b) {
+  return a.line < b.line || (a.line === b.line && a.col < b.col);
+}
+
+const reportPos = (p) => ({
+  line: p.line,
+  col: p.column ?? 0,
+});
+
+// A mutant is only mutated when fully inside one range, so a cut C is
+// safe iff no mutant satisfies start < C < end.
+function mutantsSplitByCut(mutants, cut) {
+  return mutants.filter((m) => {
+    const s = reportPos(m.location.start);
+    const e = reportPos(m.location.end);
+    return posLess(s, cut) && posLess(cut, e);
+  });
+}
+
+function assertSafeBoundaries(mutants, parts) {
+  // Emitted lines are 1-indexed -> convert back to the report's 0-indexed.
+  for (const [i, part] of parts.entries()) {
+    if (i === parts.length - 1) break;
+    const cut = { line: part.endLine - 1, col: part.endCol };
+    assert.deepEqual(
+      mutantsSplitByCut(mutants, cut),
+      [],
+      `cut ${part.endLine}:${part.endCol} splits a mutant`,
+    );
+  }
+}
+
+test('files above the split threshold emit tiling ranges summing to file weight', () => {
+  const LOC = 200;
+  // 30 mutants evenly spread -> weight 30 * (1 + 400) = 12030.
+  const mutants = Array.from({ length: 30 }, (_, i) =>
+    locatedMutant(i * 6, i * 6),
+  );
+  const { files, ranges } = extractWeights(heavyReport(mutants, LOC));
+  const entry = ranges[FILE_A];
+  assert.ok(entry, 'expected ranges entry for heavy file');
+  assert.equal(entry.lines, LOC);
+  assert.match(entry.hash, /^[0-9a-f]{40}$/);
+  assert.ok(entry.parts.length >= 2);
+  const { parts } = entry;
+  assert.deepEqual(
+    { line: parts[0].startLine, col: parts[0].startCol },
+    { line: 1, col: 0 },
+  );
+  assert.equal(parts.at(-1).endCol, null);
+  assert.equal(parts.at(-1).endLine, LOC);
+  for (const [i, p] of parts.entries()) {
+    if (i > 0) {
+      const prev = parts[i - 1];
+      assert.equal(p.startLine, prev.endLine);
+      assert.equal(p.startCol, prev.endCol);
+    }
+    assert.ok(p.weight >= 1);
+  }
+  const partSum = parts.reduce((s, p) => s + p.weight, 0);
+  assert.equal(partSum, files[FILE_A]);
+  assertSafeBoundaries(mutants, parts);
+});
+
+test('range cuts avoid mutant spans even when the ideal split crosses one', () => {
+  const LOC = 200;
+  const mutants = [];
+  // Weight concentrated so an equal-weight cut lands mid-file, plus a
+  // mutant spanning that region - a naive halving would drop it.
+  for (let i = 0; i < 15; i += 1) {
+    mutants.push(locatedMutant(i * 4, i * 4)); // lines ~1..57
+  }
+  mutants.push(locatedMutant(88, 118)); // spans the middle (0-indexed)
+  for (let i = 16; i < 30; i += 1) {
+    mutants.push(locatedMutant(i * 4, i * 4));
+  }
+  const { ranges } = extractWeights(heavyReport(mutants, LOC));
+  const parts = ranges[FILE_A]?.parts;
+  assert.ok(parts && parts.length >= 2, 'expected the file to be split');
+  assertSafeBoundaries(mutants, parts);
+});
+
+test('files below the split threshold get no ranges entry', () => {
+  const { files, ranges } = extractWeights(
+    reportWith(
+      { [FILE_A]: sourceEntry([mutant({ coveredBy: ['0'] })], 10) },
+      { 'src/a.spec.ts': { tests: [{ id: '0' }] } },
+    ),
+  );
+  assert.ok(files[FILE_A] > 0);
+  assert.equal(ranges[FILE_A], undefined);
+});
+
+test('mutants without locations still count toward the first part weight', () => {
+  const LOC = 200;
+  const mutants = [mutant({ coveredBy: [] })]; // no location field at all
+  for (let i = 0; i < 29; i += 1) {
+    mutants.push(locatedMutant(i * 6, i * 6));
+  }
+  const { files, ranges } = extractWeights(heavyReport(mutants, LOC));
+  const parts = ranges[FILE_A]?.parts;
+  assert.ok(parts, 'expected ranges for the heavy file');
+  assert.equal(
+    parts.reduce((s, p) => s + p.weight, 0),
+    files[FILE_A],
+  );
+});
+
 // --- CLI coverage: run/resolveReports/persistEntry via spawned process ---
 
 const SCRIPT = 'scripts/mutation-shard-weights.mjs';

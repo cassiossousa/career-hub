@@ -370,7 +370,7 @@ describe('ViewerChrome margins', () => {
     Reflect.deleteProperty(globalThis, 'ResizeObserver');
   });
 
-  it('renders the ruler and an enabled reset inside the toolbar for paged content', () => {
+  it('renders the ruler and a visible reset button for paged content', () => {
     renderChrome(true, true);
 
     expect(
@@ -380,14 +380,7 @@ describe('ViewerChrome margins', () => {
       ARIA_VALUE_NOW,
       DEFAULT_MARGIN_MM,
     );
-    expect(
-      screen.getByRole('button', { name: 'More options' }),
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-    expect(
-      screen.getByRole('menuitem', { name: 'Reset margins' }),
-    ).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Reset margins' })).toBeEnabled();
   });
 
   it('renders the vertical ruler beside paged content only', () => {
@@ -451,22 +444,18 @@ describe('ViewerChrome margins', () => {
     expect(css).toMatch(/padding-bottom:\s*20px/);
   });
 
-  it('enables reset after a keyboard adjustment and restores defaults', () => {
+  it('restores the default margins via the toolbar reset button', () => {
     renderChrome(true, true);
     const left = nudgeLeftMargin();
 
     expect(left).toHaveAttribute(ARIA_VALUE_NOW, '15');
 
-    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-    const reset = screen.getByRole('menuitem', { name: 'Reset margins' });
-    expect(reset).not.toHaveAttribute('aria-disabled', 'true');
-
-    fireEvent.click(reset);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset margins' }));
 
     expect(left).toHaveAttribute(ARIA_VALUE_NOW, DEFAULT_MARGIN_MM);
     expect(
-      screen.queryByRole('menuitem', { name: 'Reset margins' }),
-    ).not.toBeInTheDocument();
+      screen.getByRole('button', { name: 'Reset margins' }),
+    ).toBeInTheDocument();
   });
 
   it('renders no ruler or reset without margin labels', () => {

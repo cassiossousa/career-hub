@@ -21,7 +21,6 @@ const LABELS: ResumePdfMarginLabels = {
   topMargin: TOP_MARGIN_LABEL,
   bottomMargin: BOTTOM_MARGIN_LABEL,
   reset: 'Reset margins',
-  menu: 'More options',
   verticalGroup: 'Vertical page margins',
 };
 

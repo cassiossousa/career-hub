@@ -120,7 +120,6 @@ export const RESUME_MARGIN_SPEC_LABELS: ResumePdfMarginLabels = {
   topMargin: 'Top margin',
   bottomMargin: 'Bottom margin',
   reset: 'Reset margins',
-  menu: 'More options',
   verticalGroup: 'Vertical page margins',
 };
 
@@ -143,7 +142,6 @@ export function expectNoMarginControls() {
     screen.queryByRole('group', { name: 'Vertical page margins' }),
   ).toBeNull();
   expect(screen.queryByRole('button', { name: 'Reset margins' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'More options' })).toBeNull();
 }
 
 /** Shared assertion for the flex-column + 24px-gap page stacks. */

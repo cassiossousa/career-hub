@@ -61,8 +61,6 @@ export interface ResumePdfMarginLabels {
   verticalGroup: string;
   /** Label for the control that restores default margins. */
   reset: string;
-  /** Accessible name for the viewer overflow menu trigger. */
-  menu: string;
 }
 
 export const RESUME_OUTPUT_MODES = ['pdf', 'print'] as const;

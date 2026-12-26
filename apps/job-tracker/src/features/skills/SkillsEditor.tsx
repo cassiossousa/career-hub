@@ -1,8 +1,8 @@
+import { PageHeader } from '@career-hub/ui/components';
 import { Box, Stack, Tab, Tabs } from '@mui/material';
 import { useState } from 'react';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
-import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useSkillGroupLabels,

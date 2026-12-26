@@ -1,4 +1,6 @@
 export { AppErrorBoundary } from './AppErrorBoundary';
+export type { ConfirmDialogProps } from './ConfirmDialog';
+export { ConfirmDialog } from './ConfirmDialog';
 export type {
   EmptyStateProps,
   ErrorStateProps,
@@ -18,6 +20,8 @@ export type { LanguageOption, LanguageSwitcherProps } from './LanguageSwitcher';
 export { createLanguageOptions, LanguageSwitcher } from './LanguageSwitcher';
 export type { OptionGroupProps } from './OptionGroup';
 export { OptionGroup } from './OptionGroup';
+export type { PageHeaderProps } from './PageHeader';
+export { PageHeader } from './PageHeader';
 export type {
   ResumeOutputMode,
   ResumeOutputModeLabels,
@@ -42,5 +46,12 @@ export type { StatusChipColor, StatusChipProps } from './StatusChip';
 export { StatusChip } from './StatusChip';
 export type { ThemeModeToggleProps } from './ThemeModeToggle';
 export { ThemeModeToggle } from './ThemeModeToggle';
+export type {
+  ToastStackAction,
+  ToastStackItem,
+  ToastStackProps,
+  ToastStackSeverity,
+} from './ToastStack';
+export { ToastStack } from './ToastStack';
 export type { ToggleChipProps } from './ToggleChip';
 export { ToggleChip } from './ToggleChip';

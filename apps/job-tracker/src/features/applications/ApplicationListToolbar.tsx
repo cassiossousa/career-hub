@@ -1,3 +1,4 @@
+import { PageHeader } from '@career-hub/ui/components';
 import {
   MenuItem,
   Stack,
@@ -6,7 +7,6 @@ import {
 } from '@mui/material';
 import type { ReactNode } from 'react';
 import { FilterSelect } from '../../components/FilterSelect/FilterSelect';
-import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import {
   APPLICATION_STATUS_ORDER,

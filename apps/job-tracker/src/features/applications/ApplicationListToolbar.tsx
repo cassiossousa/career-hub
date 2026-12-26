@@ -14,8 +14,8 @@ import {
   APPLICATION_STATUS_ORDER,
   type ApplicationStatus,
 } from '../../services/types/application';
-import { APPLICATION_SORTS, type ApplicationSort } from './applicationSort';
 import type { useListFilters, ViewMode } from './applicationListState';
+import { APPLICATION_SORTS, type ApplicationSort } from './applicationSort';
 
 // Returns the MenuItem elements (not a component) - MUI Select inspects its
 // children directly, so items wrapped in a component would not register.

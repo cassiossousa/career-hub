@@ -4,8 +4,8 @@ import type {
   Application,
   ApplicationStatus,
 } from '../../services/types/application';
-import type { ApplicationSort } from './applicationSort';
 import type { PendingAdvance } from './applicationAdvance';
+import type { ApplicationSort } from './applicationSort';
 
 export type ViewMode = 'table' | 'list' | 'board';
 

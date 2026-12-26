@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import type { Application } from '../../services/types/application';
 import { renderWithProviders } from '../../test/TestUtils';
-import type { ApplicationSort } from './applicationSort';
 import { ApplicationResults } from './ApplicationListViews';
+import type { ApplicationSort } from './applicationSort';
 
 const TITLES = ['Alpha role', 'Zeta role', 'Mid role'];
 

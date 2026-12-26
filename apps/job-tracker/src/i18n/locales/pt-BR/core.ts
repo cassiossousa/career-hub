@@ -38,6 +38,7 @@ export const core = {
     jobsToday: 'Vagas Hoje',
     jobsThisWeek: 'Vagas Esta Semana',
     jobsThisMonth: 'Vagas Este Mês',
+    activeApplications: 'Candidaturas ativas',
     filterBar: {
       level: 'Nível',
       location: 'Localização',

@@ -157,8 +157,10 @@ export const agentRules = [
       // Test helpers are not production source: svgMock files MUST keep a
       // default export (they stand in for `import logo from './x.svg'` under
       // Jest moduleNameMapper), and helpers may legitimately touch Web
-      // Storage / use hex literals for contrast assertions.
+      // Storage / use hex literals for contrast assertions. almost-apply
+      // keeps its helpers in src/testkit/ rather than src/test/.
       'apps/*/src/test/**',
+      'apps/*/src/testkit/**',
       'packages/*/testkit/**',
     ],
     rules: {

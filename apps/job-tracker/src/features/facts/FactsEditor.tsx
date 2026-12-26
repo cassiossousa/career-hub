@@ -1,6 +1,6 @@
-import { Stack } from '@mui/material';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
+import { PageContainer } from '../../components/PageContainer/PageContainer';
 import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import { useProfileFacts } from '../../services/api/facts';
@@ -29,12 +29,12 @@ export function FactsEditor() {
   }
 
   return (
-    <Stack spacing={3}>
+    <PageContainer>
       <PageHeader
         title={messages.facts.title}
         subtitle={messages.facts.description}
       />
       <FactsForm facts={facts} />
-    </Stack>
+    </PageContainer>
   );
 }

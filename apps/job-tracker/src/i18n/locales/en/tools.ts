@@ -9,6 +9,8 @@ import type { IngestionRunStatus } from '@/services/types/ingestion';
 export const tools = {
   skills: {
     title: 'Skills',
+    description:
+      'Manage the skills catalog, groups, and labels used for matching and resumes.',
     skillColumn: 'Skill',
     groupColumn: 'Group',
     addSkill: 'Add skill',
@@ -187,6 +189,8 @@ export const tools = {
 
   ingestion: {
     title: 'Job ingestion',
+    description:
+      'Pull job postings from connected sources and inspect run history.',
     runAll: 'Run all sources',
     running: 'Running...',
     jobsBySource: 'Jobs by source',

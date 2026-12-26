@@ -26,7 +26,12 @@
  * `--out <path>` overrides the committed weights file (used by specs).
  *
  * Files absent from every report get no entry; mutation-targets.mjs
- * estimates them at runtime as LOC x meta density. Regenerate with:
+ * estimates them at runtime as LOC x meta density. Files whose weight
+ * clears RANGE_SPLIT_MIN_WEIGHT additionally get a `ranges` entry -
+ * sub-file parts for Stryker's `--mutate file:start-end` syntax, with
+ * boundaries chosen so no mutant span crosses them (Stryker only mutates
+ * mutants fully inside a range) plus a source hash - shard time falls
+ * back to the whole file when the source drifted. Regenerate with:
  *
  *   node scripts/mutation-shard-weights.mjs <workspaceDir> --write
  *
@@ -36,6 +41,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from './logger.mjs';
+import {
+  computeRangeParts,
+  RANGE_SPLIT_MIN_WEIGHT,
+  sourceHash,
+} from './mutation-ranges.mjs';
 import { coreFileMatcher, MUTATION_WORKSPACES } from './mutation-targets.mjs';
 import { argValue, invokedAsScript } from './script-cli.mjs';
 
@@ -113,13 +123,40 @@ function countedMutants(entry) {
   return (entry?.mutants ?? []).filter((m) => m?.static !== true);
 }
 
-function mutantWeight(mutants, testIdIndex, specTestCounts) {
-  const coverTotal = mutants.reduce(
-    (sum, mutant) =>
-      sum + coveringSpecTestCost(mutant, testIdIndex, specTestCounts),
-    0,
-  );
-  return { weight: mutants.length + coverTotal, coverTotal };
+// Per-mutant weight in "covering spec test runs" units: 1 runner slot plus
+// one Jest run per covering spec test - the same units the file-level
+// weight sums over.
+function weightedMutants(mutants, testIdIndex, specTestCounts) {
+  return mutants.map((mutant) => ({
+    mutant,
+    weight: 1 + coveringSpecTestCost(mutant, testIdIndex, specTestCounts),
+  }));
+}
+
+// Emit space: 1-indexed lines, 0-indexed columns. The last part's endCol
+// stays null so Stryker reads it as end-of-line (its default
+// MAX_SAFE_INTEGER), covering whatever the file grows to.
+function emitPart(part, index, count, loc) {
+  const isLast = index === count - 1;
+  return {
+    startLine: part.start.line + 1,
+    startCol: part.start.col,
+    endLine: isLast ? loc : part.end.line + 1,
+    endCol: isLast ? null : part.end.col,
+    weight: part.weight,
+  };
+}
+
+function collectRanges({ acc, rel, entry, weighted, weight, loc }) {
+  if (weight <= RANGE_SPLIT_MIN_WEIGHT) return;
+  const parts = computeRangeParts(weighted, loc, weight);
+  if (parts === null) return;
+  const hash = sourceHash(entry?.source);
+  acc.ranges[rel] = {
+    lines: loc,
+    ...(hash === null ? {} : { hash }),
+    parts: parts.map((part, i) => emitPart(part, i, parts.length, loc)),
+  };
 }
 
 function collectFileWeight(rel, entry, acc) {
@@ -127,24 +164,27 @@ function collectFileWeight(rel, entry, acc) {
   const mutants = countedMutants(entry);
   if (mutants.length === 0) return;
 
-  const { weight, coverTotal } = mutantWeight(
+  const weighted = weightedMutants(
     mutants,
     acc.testIdIndex,
     acc.specTestCounts,
   );
+  const weight = weighted.reduce((sum, m) => sum + m.weight, 0);
+  const coverTotal = weight - mutants.length;
   acc.files[rel] = weight;
 
   const loc = sourceLines(entry?.source);
-  if (loc > 0) {
-    acc.density.mutantsPerLine.push(mutants.length / loc);
-    acc.density.coverPerMutant.push(coverTotal / mutants.length);
-  }
+  if (loc <= 0) return;
+  acc.density.mutantsPerLine.push(mutants.length / loc);
+  acc.density.coverPerMutant.push(coverTotal / mutants.length);
+  collectRanges({ acc, rel, entry, weighted, weight, loc });
 }
 
-function collectReportFiles(report, files, density) {
+function collectReportFiles(report, files, density, ranges) {
   const acc = {
     files,
     density,
+    ranges,
     testIdIndex: buildTestIdIndex(report),
     specTestCounts: buildSpecTestCounts(report),
   };
@@ -162,13 +202,17 @@ function collectReportFiles(report, files, density) {
 export function extractWeights(reports) {
   const list = Array.isArray(reports) ? reports : [reports];
   const files = {};
+  const ranges = {};
   const density = { mutantsPerLine: [], coverPerMutant: [] };
   for (const report of list) {
-    if (report != null) collectReportFiles(report, files, density);
+    if (report != null) collectReportFiles(report, files, density, ranges);
   }
   return {
     files: Object.fromEntries(
       Object.entries(files).toSorted(([a], [b]) => (a < b ? -1 : 1)),
+    ),
+    ranges: Object.fromEntries(
+      Object.entries(ranges).toSorted(([a], [b]) => (a < b ? -1 : 1)),
     ),
     meta: {
       mutantsPerLine: roundDensity(median(density.mutantsPerLine)),
@@ -272,6 +316,7 @@ function printSummary(workspaceDir, extracted, foundPaths) {
 function persistEntry(workspaceDir, extracted, outPath) {
   const hasData =
     Object.keys(extracted.files).length > 0 ||
+    Object.keys(extracted.ranges).length > 0 ||
     extracted.meta.mutantsPerLine > 0;
   if (!hasData) {
     log.warn(

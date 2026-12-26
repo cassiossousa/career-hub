@@ -471,10 +471,23 @@ app→repo-root relationship. 10/10 green.
   correctness issue (the `gate-times`/`test-coverage` hills that tracked
   it were pruned 2026-12-21; the gates themselves are unchanged).
   Shard assignment is now
-  cost-balanced (`mutation-shard-weights.json` + LPT bin-packing in
-  `mutation-targets.mjs`; regenerate weights with the `mutation:weights`
-  npm script after core-surface changes), which attacks the imbalance
-  half of the pole; per-shard runtime is unchanged. CI uploads each
+  cost-balanced (`mutation-shard-weights.json` + LPT bin-packing;
+  regenerate weights with the `mutation:weights`
+  npm script after core-surface changes). Weight resolution and unit
+  expansion live in `scripts/mutation-shards.mjs`, the range-cutting
+  algorithm in `scripts/mutation-ranges.mjs`, both re-exported through
+  `mutation-targets.mjs`. File weights alone could not
+  split a single mega-file, so files over `RANGE_SPLIT_MIN_WEIGHT` also
+  carry committed `ranges` - sub-file `file:startLine:startCol-endLine`
+  mutation targets whose boundaries avoid every mutant span (a cut inside
+  a mutant would silently drop it). LPT then packs range units instead of
+  whole files; the residual pole is any mutant span too large to cut
+  (e.g. a function-body `BlockStatement` mutant), which is a hard floor
+  under Stryker's contiguous-range semantics. Ranges are line/column
+  positions, so each entry carries a source hash: shard time falls back
+  to the whole file when the source drifted (balance degrades, coverage
+  never does), and weights must still be regenerated after core-surface
+  changes to restore balancing. CI uploads each
   shard's `reports/*.json` as a `mutation-report-*` artifact, so real
   weights come from `gh run download <run> -n mutation-report-<ws>` +
   repeated `--report` flags rather than a local 3h unsharded run.

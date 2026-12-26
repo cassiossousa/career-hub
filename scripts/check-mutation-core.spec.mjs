@@ -28,12 +28,12 @@ test('missing workspace arg prints usage and exits 1', () => {
   assert.match(result.stderr, /Usage: node scripts\/check-mutation-core\.mjs/);
 });
 
-test('--dry-run with --shard reports the shard file count', () => {
+test('--dry-run with --shard reports the shard target count', () => {
   const result = runCore([WORKSPACE_DIR, '--dry-run', '--shard=1/4']);
   assert.equal(result.status, 0, result.stderr);
   assert.match(
     result.stdout,
-    /Mutation targets \(apps\/job-tracker, shard 1\/4\): \d+ files/,
+    /Mutation targets \(apps\/job-tracker, shard 1\/4\): \d+ targets/,
   );
 });
 

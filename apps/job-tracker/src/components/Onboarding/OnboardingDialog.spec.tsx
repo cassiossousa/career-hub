@@ -31,6 +31,17 @@ describe('OnboardingDialog', () => {
     });
   });
 
+  it('returns to the previous step via back', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<OnboardingDialog />);
+
+    await user.click(await screen.findByRole('button', { name: /next/i }));
+    expect(await screen.findByText('Step 2 of 3')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /back/i }));
+    expect(await screen.findByText('Step 1 of 3')).toBeInTheDocument();
+  });
+
   it('completes onboarding when skipped', async () => {
     const user = userEvent.setup();
     renderWithProviders(<OnboardingDialog />);

@@ -18,14 +18,12 @@ import { useUIStore } from '../../store/uiStore';
 
 type StepIcon = ComponentType<SvgIconProps>;
 
-const STEP_ICONS: readonly StepIcon[] = [
-  DashboardIcon,
-  AssignmentIcon,
-  SendIcon,
-];
-
-const STEP_IDS = ['welcome', 'pipeline', 'apply'] as const;
-const LAST_STEP = STEP_IDS.length - 1;
+const STEPS = [
+  { id: 'welcome', icon: DashboardIcon },
+  { id: 'pipeline', icon: AssignmentIcon },
+  { id: 'apply', icon: SendIcon },
+] as const;
+const LAST_STEP = STEPS.length - 1;
 
 function OnboardingStep({
   icon: Icon,
@@ -100,15 +98,16 @@ function OnboardingActions({
 function OnboardingContent({ step }: { step: number }) {
   const { messages } = useTranslation();
   const onboarding = messages.onboarding;
-  const current = onboarding.steps[STEP_IDS[step] ?? 'welcome'];
-  const Icon = STEP_ICONS[step] ?? DashboardIcon;
+  const stepDef = STEPS[step] ?? STEPS[0];
+  const current = onboarding.steps[stepDef.id];
+  const Icon = stepDef.icon;
   return (
     <DialogContent>
       <OnboardingStep icon={Icon} title={current.title} body={current.body} />
       <Typography variant="caption" color="text.secondary">
         {interpolate(onboarding.stepLabel, {
           current: String(step + 1),
-          total: String(STEP_IDS.length),
+          total: String(STEPS.length),
         })}
       </Typography>
     </DialogContent>

@@ -116,6 +116,20 @@ describe('ApplicationList', () => {
     Reflect.deleteProperty(URL, 'revokeObjectURL');
   }, 30000);
 
+  it('offers a browse-jobs CTA when there are no applications', async () => {
+    mockApiJson('get', '/api/applications', {
+      applications: [],
+      total: 0,
+    });
+    renderWithProviders(<ApplicationList />);
+
+    expect(
+      await screen.findByText('No applications found.'),
+    ).toBeInTheDocument();
+    const cta = screen.getByRole('link', { name: 'Browse job openings' });
+    expect(cta).toHaveAttribute('href', '/jobs');
+  }, 30000);
+
   it('shows an error state when loading fails', async () => {
     mockApiJson(
       'get',

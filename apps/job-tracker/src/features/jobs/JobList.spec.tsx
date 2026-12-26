@@ -295,3 +295,45 @@ describe('JobList sorting and states', () => {
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
 });
+
+describe('JobList sort select', () => {
+  it('reorders the grid when a sort option is picked', async () => {
+    const user = userEvent.setup();
+    const base = seedJobs[0];
+    if (!base) throw new Error('missing seed job at index 0');
+    const jobs = [
+      {
+        ...base,
+        id: 301,
+        title: 'Zeta Role',
+        company: 'Zeta Corp',
+        postedAt: '2026-12-20T00:00:00Z',
+        applicationId: null,
+        applicationStatus: null,
+      },
+      {
+        ...base,
+        id: 302,
+        title: 'Alpha Role',
+        company: 'Alpha Corp',
+        postedAt: '2026-12-01T00:00:00Z',
+        applicationId: null,
+        applicationStatus: null,
+      },
+    ];
+    mockApiJson('get', '/api/jobs', { jobs, total: jobs.length });
+
+    renderWithProviders(<JobList />);
+    await waitFor(() => {
+      expect(screen.getByText('Job openings (2)')).toBeInTheDocument();
+    });
+    expect(renderedJobTitles()).toEqual(['Zeta Role', 'Alpha Role']);
+
+    await user.click(screen.getByRole('combobox', { name: 'Sort by' }));
+    await user.click(await screen.findByRole('option', { name: 'Title A-Z' }));
+
+    await waitFor(() => {
+      expect(renderedJobTitles()).toEqual(['Alpha Role', 'Zeta Role']);
+    });
+  }, 30000);
+});

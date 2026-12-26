@@ -78,6 +78,13 @@ export const jobs = {
     trackedOnly: 'Tracked only',
     salaryRangeOnly: 'Salary range only',
     rankByMatch: 'Sort by match',
+    sort: {
+      label: 'Sort by',
+      newest: 'Newest first',
+      oldest: 'Oldest first',
+      title: 'Title A-Z',
+      company: 'Company A-Z',
+    },
     favoritesOnly: 'Favorites only',
     discardedOnly: 'Discarded',
     discarded: 'Discarded',

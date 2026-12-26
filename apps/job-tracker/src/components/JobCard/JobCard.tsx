@@ -11,6 +11,7 @@ import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { formatJobSalary, type MatchGaps } from '../../services/jobMeta';
 import type { Job } from '../../services/types/job';
+import { APPLICATION_STATUS_ACCENT_COLORS } from '../ApplicationStatusChip/statusAccent';
 import { JobAgeBadge } from '../JobAgeBadge/JobAgeBadge';
 import { JobChips } from './JobCardChips';
 
@@ -101,7 +102,14 @@ export function JobCard({
   'data-agent-id': agentId,
 }: JobCardProps) {
   return (
-    <Card>
+    <Card
+      sx={{
+        borderLeft: '3px solid',
+        borderLeftColor: job.applicationStatus
+          ? APPLICATION_STATUS_ACCENT_COLORS[job.applicationStatus]
+          : 'divider',
+      }}
+    >
       {onClick ? (
         <CardActionArea onClick={onClick} data-agent-id={agentId}>
           <JobCardDetails job={job} matchGaps={matchGaps} />

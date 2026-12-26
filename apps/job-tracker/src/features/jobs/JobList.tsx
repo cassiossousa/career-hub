@@ -1,12 +1,6 @@
-import { EmptyState, ToggleChip } from '@career-hub/ui/components';
-import { Button, Grid, Stack, Typography } from '@mui/material';
-import {
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-  useMemo,
-  useState,
-} from 'react';
+import { EmptyState } from '@career-hub/ui/components';
+import { Button, Grid, Stack } from '@mui/material';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { SkeletonGrid } from '../../components/AsyncStatus/AsyncStatus';
@@ -26,6 +20,8 @@ import type { Job, JobFilter } from '../../services/types/job';
 import { useFilterStore } from '../../store/filterStore';
 import { useUIStore } from '../../store/uiStore';
 import { JobDuplicates } from './JobDuplicates';
+import { type JobListNarrowing, JobListToolbar } from './JobListToolbar';
+import { type JobSort, sortJobs } from './jobSort';
 
 function useJobRanking(filteredJobs: Job[] | undefined) {
   const [rankByMatch, setRankByMatch] = useState(false);
@@ -46,74 +42,6 @@ function useJobRanking(filteredJobs: Job[] | undefined) {
     );
   }, [rankByMatch, scoreByJobId, filteredJobs]);
   return { scoreByJobId, gapsByJobId, rankByMatch, setRankByMatch, shownJobs };
-}
-
-interface JobListToolbarProps {
-  count: number;
-  list: JobListNarrowing;
-  rankByMatch: boolean;
-  onToggleRank: () => void;
-}
-
-function NarrowingToggleChips({ list }: { list: JobListNarrowing }) {
-  const { messages } = useTranslation();
-  return (
-    <>
-      <ToggleChip
-        label={messages.jobs.trackedOnly}
-        active={list.trackedOnly}
-        onToggle={() => {
-          list.setTrackedOnly((current) => !current);
-        }}
-      />
-      <ToggleChip
-        label={messages.jobs.salaryRangeOnly}
-        active={list.salaryRangeOnly}
-        onToggle={() => {
-          list.setSalaryRangeOnly((current) => !current);
-        }}
-      />
-      <ToggleChip
-        label={messages.jobs.favoritesOnly}
-        active={list.favoritesOnly}
-        onToggle={() => {
-          list.setFavoritesOnly((current) => !current);
-        }}
-      />
-      <ToggleChip
-        label={messages.jobs.discardedOnly}
-        active={list.discardedOnly}
-        onToggle={() => {
-          list.setDiscardedOnly((current) => !current);
-        }}
-      />
-    </>
-  );
-}
-
-function JobListToolbar({
-  count,
-  list,
-  rankByMatch,
-  onToggleRank,
-}: JobListToolbarProps) {
-  const { messages } = useTranslation();
-  return (
-    <Stack
-      direction="row"
-      sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
-    >
-      <Typography component="h2" variant="h6">
-        {messages.jobs.title} ({count})
-      </Typography>
-      <NarrowingToggleChips list={list} />
-      <ToggleChip
-        label={messages.jobs.rankByMatch}
-        active={rankByMatch}
-        onToggle={onToggleRank}
-      />
-    </Stack>
-  );
 }
 
 function JobCardGrid({
@@ -189,27 +117,20 @@ function JobsEmptyState({
   );
 }
 
-interface JobListNarrowing {
-  trackedOnly: boolean;
-  salaryRangeOnly: boolean;
-  favoritesOnly: boolean;
-  discardedOnly: boolean;
-  setTrackedOnly: Dispatch<SetStateAction<boolean>>;
-  setSalaryRangeOnly: Dispatch<SetStateAction<boolean>>;
-  setFavoritesOnly: Dispatch<SetStateAction<boolean>>;
-  setDiscardedOnly: Dispatch<SetStateAction<boolean>>;
-}
-
 function JobResults({
   shown,
   list,
   ranking,
+  sort,
+  onSortChange,
   emptyState,
   onOpen,
 }: {
   shown: Job[];
   list: JobListNarrowing;
   ranking: ReturnType<typeof useJobRanking>;
+  sort: JobSort;
+  onSortChange: (sort: JobSort) => void;
   emptyState: ReactNode;
   onOpen: (id: number) => void;
 }) {
@@ -225,6 +146,8 @@ function JobResults({
         onToggleRank={() => {
           ranking.setRankByMatch((current) => !current);
         }}
+        sort={sort}
+        onSortChange={onSortChange}
       />
       <JobCardGrid
         jobs={shown}
@@ -349,11 +272,22 @@ function useJobListJobs() {
   };
 }
 
+function useJobSort(filteredJobs: Job[] | undefined) {
+  const [jobSort, setJobSort] = useState<JobSort>('newest');
+  const sortedJobs = useMemo(
+    () =>
+      filteredJobs === undefined ? undefined : sortJobs(filteredJobs, jobSort),
+    [filteredJobs, jobSort],
+  );
+  return { jobSort, setJobSort, sortedJobs };
+}
+
 export function JobList() {
   const navigate = useNavigate();
   const { messages } = useTranslation();
   const list = useJobListJobs();
-  const ranking = useJobRanking(list.filteredJobs);
+  const sorting = useJobSort(list.filteredJobs);
+  const ranking = useJobRanking(sorting.sortedJobs);
   const emptyState = (
     <JobsEmptyState
       filtered={list.hasActiveFilters || list.hasNarrowingView}
@@ -377,6 +311,8 @@ export function JobList() {
             shown={ranking.shownJobs ?? []}
             list={list}
             ranking={ranking}
+            sort={sorting.jobSort}
+            onSortChange={sorting.setJobSort}
             emptyState={emptyState}
             onOpen={(id) => {
               void navigate(routePaths.jobDetail(id.toString()));

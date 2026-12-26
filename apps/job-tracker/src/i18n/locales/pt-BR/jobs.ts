@@ -69,6 +69,13 @@ export const jobs = {
     trackedOnly: 'Apenas acompanhadas',
     salaryRangeOnly: 'Apenas faixa salarial',
     rankByMatch: 'Ordenar por compatibilidade',
+    sort: {
+      label: 'Ordenar por',
+      newest: 'Mais recentes',
+      oldest: 'Mais antigas',
+      title: 'Título A-Z',
+      company: 'Empresa A-Z',
+    },
     favoritesOnly: 'Apenas favoritas',
     discardedOnly: 'Descartadas',
     discarded: 'Descartada',

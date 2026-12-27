@@ -96,6 +96,16 @@ describe('fillField - select, file and contenteditable', () => {
     expect(secondSelect.value).toBe('x');
   });
 
+  it('falls back to token-overlap matching for gender-style options', async () => {
+    const select = document.createElement('select');
+    select.innerHTML =
+      '<option value="cis">Cisgênero</option>' +
+      '<option value="trans">Transgênero</option>' +
+      '<option value="nb">Não binário</option>';
+    expect(await fill(fieldOf(select), 'Homem cis')).toBe('filled');
+    expect(select.value).toBe('cis');
+  });
+
   it('skips selects with no matching option', async () => {
     const select = document.createElement('select');
     select.innerHTML = '<option value="a">Alpha</option>';

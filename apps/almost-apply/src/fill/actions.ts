@@ -11,6 +11,7 @@ import { fillCombobox } from './combobox';
 import type { DomField } from './fields';
 import { setNativeValue } from './nativeValue';
 import { normalize } from './normalize';
+import { bestOptionIndex } from './optionMatch';
 
 /** @internal canonical fill-outcome vocabulary; FillOutcome derives from it and specs assert the closed set through it. */
 export const FILL_OUTCOMES = [
@@ -49,6 +50,19 @@ function fillRadio(
   return 'filled';
 }
 
+// Last resort for answers like "Homem cis" vs "Cisgenero"/"Man": token
+// overlap picks a unique best option or gives up (-1).
+function tokenFallbackOption(
+  options: readonly HTMLOptionElement[],
+  value: string,
+): HTMLOptionElement | undefined {
+  const index = bestOptionIndex(
+    options.map((opt) => opt.text),
+    value,
+  );
+  return index >= 0 ? options[index] : undefined;
+}
+
 function fillSelect(
   el: HTMLSelectElement,
   value: string,
@@ -62,7 +76,8 @@ function fillSelect(
       const isForwardMatch = optionText.includes(wanted);
       const isReverseMatch = wanted.includes(optionText);
       return isForwardMatch || isReverseMatch;
-    });
+    }) ??
+    tokenFallbackOption(options, value);
   if (!option) return 'skipped';
   el.value = option.value;
   el.dispatchEvent(new Event('change', { bubbles: true }));

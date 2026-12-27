@@ -95,7 +95,10 @@ function JobSelectField<T extends string>({
   optionLabel: (option: T) => string;
 }) {
   return (
-    <FormControl size="small" sx={{ minWidth: 160 }}>
+    <FormControl
+      size="small"
+      sx={{ minWidth: 160, flexBasis: { xs: '100%', sm: 'auto' } }}
+    >
       <InputLabel id={id}>{label}</InputLabel>
       <Select
         labelId={id}

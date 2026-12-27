@@ -21,11 +21,14 @@ interface EditableRowControls<T> {
   remove: () => void;
 }
 
+/** Scroll floor as a theme breakpoint key - keeps widths on the DS scale. */
+type TableMinWidth = 'sm' | 'md' | 'lg';
+
 interface EditableRowsTableProps<T extends object> {
   rows: T[];
   onChange: (rows: T[]) => void;
   disabled?: boolean | undefined;
-  minWidth: number;
+  minWidth: TableMinWidth;
   emptyText: string;
   addLabel: string;
   createRow: () => T;
@@ -47,7 +50,7 @@ interface EditableRowsBodyProps<T extends object> {
   rows: T[];
   keys: string[];
   disabled?: boolean | undefined;
-  minWidth: number;
+  minWidth: TableMinWidth;
   headerCells: ReactNode;
   renderRow: EditableRowsTableProps<T>['renderRow'];
   onUpdate: (index: number, patch: Partial<T>) => void;
@@ -66,7 +69,12 @@ function EditableRowsBody<T extends object>({
 }: EditableRowsBodyProps<T>) {
   return (
     <TableContainer sx={{ overflowX: 'auto' }}>
-      <Table size="small" sx={{ minWidth }}>
+      <Table
+        size="small"
+        sx={(theme) => ({
+          minWidth: theme.breakpoints.values[minWidth],
+        })}
+      >
         <TableHead>
           <TableRow>{headerCells}</TableRow>
         </TableHead>

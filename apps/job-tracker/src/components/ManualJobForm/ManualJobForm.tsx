@@ -39,7 +39,7 @@ function SalaryFields({
           update({ salaryMin: e.target.value });
         }}
         slotProps={{ htmlInput: { min: 0, inputMode: 'numeric' } }}
-        sx={{ minWidth: 150 }}
+        sx={{ minWidth: 150, flexBasis: { xs: '100%', sm: 'auto' } }}
         data-agent-id="text-field-salary-min"
       />
       <TextField
@@ -52,7 +52,7 @@ function SalaryFields({
         error={salaryInvalid}
         helperText={salaryInvalid ? f.salaryOrder : undefined}
         slotProps={{ htmlInput: { min: 0, inputMode: 'numeric' } }}
-        sx={{ minWidth: 150 }}
+        sx={{ minWidth: 150, flexBasis: { xs: '100%', sm: 'auto' } }}
         data-agent-id="text-field-salary-max"
       />
     </Stack>

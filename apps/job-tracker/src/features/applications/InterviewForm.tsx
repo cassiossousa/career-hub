@@ -134,7 +134,7 @@ function ScheduleFields({ form, t }: FieldSectionProps) {
           label={`${t.duration} (${t.minutes})`}
           value={form.draft.duration}
           onChange={form.field('duration')}
-          sx={{ width: 160 }}
+          sx={{ width: { xs: '100%', sm: 160 } }}
           data-agent-id="text-field"
         />
       </FieldRow>

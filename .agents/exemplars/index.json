@@ -266,6 +266,34 @@
       "repo": "career-hub",
       "path": "scripts/gate-inventory.mjs",
       "why": "Deterministic reporter that inventories every gate's spec coverage and wiring surface into a verdict matrix; the fitness command for the gate-efficacy hill and the model for audit tooling."
+    },
+    {
+      "id": "scripts/ui-boundaries-gate",
+      "area": "scripts",
+      "repo": "career-hub",
+      "path": "scripts/check-ui-boundaries.mjs",
+      "why": "AST-based import-boundary gate enforcing the ui reuse doctrine (packages/ui purity, exports-subpath-only consumption, testkit test-only) with falsification specs; the canonical shape for encoding architecture rules as deterministic gates."
+    },
+    {
+      "id": "ui/toast-stack",
+      "area": "packages/ui",
+      "repo": "career-hub",
+      "path": "packages/ui/components/ToastStack.tsx",
+      "why": "Store-decoupled presentational toast list - labels/actions arrive via props and auto-dismiss timers are owned internally; the reference shape for promoting app chrome into packages/ui without coupling to app stores."
+    },
+    {
+      "id": "ui/confirm-dialog",
+      "area": "packages/ui",
+      "repo": "career-hub",
+      "path": "packages/ui/components/ConfirmDialog.tsx",
+      "why": "Single-purpose confirm dialog (title/message/confirm/cancel) that replaced per-app hand-rolled confirmations; canonical output of the two-consumer promotion gate."
+    },
+    {
+      "id": "ui/page-header",
+      "area": "packages/ui",
+      "repo": "career-hub",
+      "path": "packages/ui/components/PageHeader.tsx",
+      "why": "Minimal page-heading composition (title, optional subtitle, actions slot) showing labels-via-props and composition-over-prop-overload inside the shared package."
     }
   ]
 }

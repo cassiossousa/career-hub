@@ -4,6 +4,7 @@ import {
   Stack,
   type SxProps,
   TextField,
+  type TextFieldProps,
   type Theme,
 } from '@mui/material';
 import { type ReactNode, useState } from 'react';
@@ -78,6 +79,7 @@ interface HubTextFieldProps extends AgentIdProp {
   minRows?: number | undefined;
   maxLength?: number | undefined;
   sx?: SxProps<Theme> | undefined;
+  slotProps?: Omit<NonNullable<TextFieldProps['slotProps']>, 'htmlInput'>;
 }
 
 /** Single-line text input shared by hub entity forms; `onChange` yields the raw value. */
@@ -93,6 +95,7 @@ export function HubTextField({
   minRows,
   maxLength,
   sx,
+  slotProps,
   'data-agent-id': agentId,
 }: HubTextFieldProps) {
   return (
@@ -107,7 +110,7 @@ export function HubTextField({
       error={error}
       helperText={helperText}
       sx={sx}
-      slotProps={{ htmlInput: { maxLength } }}
+      slotProps={{ ...slotProps, htmlInput: { maxLength } }}
       onChange={(e) => {
         onChange(e.target.value);
       }}

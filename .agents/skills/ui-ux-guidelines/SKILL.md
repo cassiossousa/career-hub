@@ -56,6 +56,7 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 ## 5. Buttons, Controls & Touch Targets
 
 1. **Minimum touch target: 24x24px CSS (WCAG 2.2 AA, 2.5.8); aim for 44x44px** where space allows (Apple HIG). Source: WCAG 2.5.8, Apple HIG.
+   - **Pointer-gesture-only controls need a tap path on coarse pointers.** HTML5 drag and path gestures have no touch equivalent, so ship button/keyboard alternatives (e.g. move up/down) gated on a pointer media query. `(pointer: coarse)` matches the _primary_ pointer (phones/tablets); `(any-pointer: coarse)` also matches hybrid devices like touch-screen laptops - pick deliberately: primary-pointer gating keeps redundant controls away from mouse users, any-pointer gating favors touch-capable hybrids. Sources: MDN `@media (pointer)`/`(any-pointer)`, WCAG 2.5.1/2.5.7.
 2. **One primary action per view/region.** Secondary actions are visually subordinate (tonal/outlined/text). Sources: M3 buttons, GOV.UK, NN/g minimalist design.
 3. **Destructive actions are visually distinct, separated from primary flow, and confirmable.** Sources: NN/g error prevention, GOV.UK.
 4. **Every interactive element must be reachable and operable by keyboard** with a visible focus indicator (≥3:1 against background, not obscured). Sources: WCAG 2.1.1/2.4.7/2.4.11, Radix accessibility, Primer.

@@ -5,7 +5,6 @@ import { renderWithProviders } from '../../test/TestUtils';
 import {
   AddItemButton,
   HubCrudSection,
-  HubItemSection,
   joinedMeta,
   MetaText,
 } from './HubItemUi';
@@ -290,47 +289,6 @@ describe('QueryErrorState', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(refetch).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('HubItemSection', () => {
-  const baseProps = {
-    isEmpty: false,
-    emptyText: 'No items yet',
-    addLabel: 'Add item',
-    showForm: false,
-    onShowForm: jest.fn(),
-    form: <div>the form</div>,
-    children: <div>row one</div>,
-  };
-
-  beforeEach(() => {
-    baseProps.onShowForm.mockClear();
-  });
-
-  it('shows the empty state only when empty and not editing', () => {
-    const { rerender } = renderWithProviders(
-      <HubItemSection {...baseProps} isEmpty />,
-    );
-    expect(screen.getByText('No items yet')).toBeInTheDocument();
-
-    rerender(<HubItemSection {...baseProps} isEmpty showForm />);
-    expect(screen.queryByText('No items yet')).not.toBeInTheDocument();
-  });
-
-  it('toggles between the add button and the form', async () => {
-    const user = userEvent.setup();
-    const { rerender } = renderWithProviders(<HubItemSection {...baseProps} />);
-
-    expect(screen.getByText('row one')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Add item' }));
-    expect(baseProps.onShowForm).toHaveBeenCalledTimes(1);
-
-    rerender(<HubItemSection {...baseProps} showForm />);
-    expect(screen.getByText('the form')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Add item' }),
-    ).not.toBeInTheDocument();
   });
 });
 

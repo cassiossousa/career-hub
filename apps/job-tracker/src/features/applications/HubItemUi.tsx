@@ -120,7 +120,7 @@ interface HubItemSectionProps {
 }
 
 /** Item list shell shared by hub CRUD panels: empty state, rows, add/form toggle. */
-export function HubItemSection({
+function HubItemSection({
   isEmpty,
   emptyText,
   addLabel,

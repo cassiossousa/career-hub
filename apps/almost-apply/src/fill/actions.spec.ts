@@ -171,6 +171,30 @@ describe('fillField - combobox', () => {
     field.kind = 'combobox';
     expect(await fill(field, 'qqq')).toBe('skipped');
   });
+
+  it('fills a combobox via token fallback when substrings miss', async () => {
+    document.body.innerHTML = `
+      <div role="combobox" id="gen" aria-label="Gênero"></div>
+      <ul role="listbox">
+        <li role="option">Cisgênero</li>
+        <li role="option">Transgênero</li>
+        <li role="option">Não binário</li>
+        <li role="option" hidden>Oculto</li>
+      </ul>`;
+    const box = document.getElementById('gen') as HTMLElement;
+    const field = fieldOf(box);
+    field.kind = 'combobox';
+    const picked: string[] = [];
+    for (const option of document.querySelectorAll<HTMLElement>(
+      '[role="option"]',
+    )) {
+      option.addEventListener('click', () =>
+        picked.push(option.textContent ?? ''),
+      );
+    }
+    expect(await fill(field, 'Homem cis')).toBe('filled');
+    expect(picked).toEqual(['Cisgênero']);
+  });
 });
 
 describe('fillField - permit gate', () => {

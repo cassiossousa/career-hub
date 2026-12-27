@@ -11,7 +11,12 @@ import { LINK_KINDS } from '../../services/types/portfolio';
 import { AddItemButton } from './EntryControls';
 import { EntryField } from './EntryFields';
 import { ReorderableRow, type ReorderControls } from './EntryReorder';
-import { emptyToNull, fieldFlex, fieldFlexWide } from './entryEditorShared';
+import {
+  emptyToNull,
+  fieldFixed,
+  fieldFlex,
+  fieldFlexWide,
+} from './entryEditorShared';
 
 interface LinkKindSelectProps {
   value: string;
@@ -29,7 +34,7 @@ function LinkKindSelect({
   'data-agent-id': agentId,
 }: LinkKindSelectProps) {
   return (
-    <FormControl size="small" sx={{ minWidth: 140 }}>
+    <FormControl size="small" sx={fieldFixed}>
       <InputLabel>{label}</InputLabel>
       <Select
         value={value}

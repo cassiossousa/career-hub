@@ -1,5 +1,5 @@
 import DeleteIcon from '@mui/icons-material/Delete';
-import { IconButton } from '@mui/material';
+import { IconButton, type SxProps, type Theme } from '@mui/material';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 
@@ -9,6 +9,7 @@ interface DeleteRowButtonProps {
   disabled?: boolean | undefined;
   title?: string | undefined;
   onClick: () => void;
+  sx?: SxProps<Theme> | undefined;
   'data-agent-id'?: string | undefined;
 }
 
@@ -18,6 +19,7 @@ export function DeleteRowButton({
   disabled,
   title,
   onClick,
+  sx,
   'data-agent-id': agentId,
 }: DeleteRowButtonProps) {
   const { messages } = useTranslation();
@@ -35,6 +37,7 @@ export function DeleteRowButton({
       title={title}
       onClick={onClick}
       size="small"
+      sx={sx}
       data-agent-id={agentId}
     >
       <DeleteIcon fontSize="small" />

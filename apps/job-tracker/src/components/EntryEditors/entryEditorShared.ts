@@ -7,9 +7,25 @@ export type EntryUpdater<T> = (
   value: T[keyof T] | ListScalar,
 ) => void;
 
-export const fieldFlex: SxProps<Theme> = { flex: 1, minWidth: 160 };
-export const fieldFlexWide: SxProps<Theme> = { flex: 1, minWidth: 180 };
-export const fieldFixed: SxProps<Theme> = { minWidth: 140 };
+// Below sm a field claims the whole row so wrapped rows never squeeze two
+// inputs side by side on phones; sm+ keeps the previous grow/fixed sizing.
+const stackBelowSm = { xs: '100%', sm: '0%' } as const;
+const stackBelowSmFixed = { xs: '100%', sm: 'auto' } as const;
+
+export const fieldFlex: SxProps<Theme> = {
+  flex: 1,
+  minWidth: 160,
+  flexBasis: stackBelowSm,
+};
+export const fieldFlexWide: SxProps<Theme> = {
+  flex: 1,
+  minWidth: 180,
+  flexBasis: stackBelowSm,
+};
+export const fieldFixed: SxProps<Theme> = {
+  minWidth: 140,
+  flexBasis: stackBelowSmFixed,
+};
 
 export function useListKeys(length: number): string[] {
   const [keys, setKeys] = useState<string[]>(() =>

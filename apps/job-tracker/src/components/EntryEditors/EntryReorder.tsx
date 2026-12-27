@@ -165,6 +165,9 @@ export function ReorderableRow({
       <DeleteRowButton
         disabled={disabled}
         onClick={onRemove}
+        // Pins the button to the row's end when wrapped fields leave it
+        // alone on the last line.
+        sx={{ marginInlineStart: 'auto' }}
         data-agent-id={`remove-button-${index}`}
       />
     </Stack>

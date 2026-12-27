@@ -10,6 +10,8 @@ export {
   CHIP_COLOR_NAMES,
   CHIP_TINT_ALPHA,
   type ChipColorName,
+  DATA_TABLE_MIN_WIDTHS,
+  type DataTableMinWidth,
   darkChipLabelColors,
   lightChipLabelColors,
 } from './tokens';

@@ -1,3 +1,4 @@
+import { DATA_TABLE_MIN_WIDTHS } from '@career-hub/ui/theme';
 import { TableCell, TableRow } from '@mui/material';
 import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../test/TestUtils';
@@ -41,7 +42,7 @@ function setup(rows: Row[]) {
     <EditableRowsTable<Row>
       rows={rows}
       onChange={onChange}
-      minWidth="md"
+      minWidth={DATA_TABLE_MIN_WIDTHS.default}
       emptyText="No rows yet"
       addLabel="Add row"
       createRow={() => ({ name: 'fresh' })}

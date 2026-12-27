@@ -2,6 +2,28 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import { PageHeader } from './PageHeader';
 
+/** Emotion inserts the responsive rules into <style> tags that jsdom's
+ * getComputedStyle never evaluates - assert the emitted CSS text instead. */
+function emotionCssText(element: Element | null): string {
+  const token = element?.className
+    .split(' ')
+    .find((name) => name.startsWith('css-'));
+  if (!token) return '';
+  const matches: string[] = [];
+  const visit = (rules: CSSRuleList) => {
+    for (const rule of Array.from(rules)) {
+      if (rule.cssText.includes(token)) matches.push(rule.cssText);
+      if ('cssRules' in rule) {
+        visit((rule as CSSGroupingRule).cssRules);
+      }
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) {
+    visit(sheet.cssRules);
+  }
+  return matches.join('\n');
+}
+
 describe('PageHeader', () => {
   it('renders the title as the page heading', () => {
     render(<PageHeader title="Jobs" />);
@@ -46,6 +68,12 @@ describe('PageHeader', () => {
       'justify-content': 'space-between',
     });
     expect(root?.childElementCount).toBe(2);
+
+    const rootCss = emotionCssText(root);
+    expect(rootCss).toContain('flex-direction: column');
+    expect(rootCss).toContain('flex-direction: row');
+    expect(rootCss).toContain('align-items: flex-start');
+    expect(rootCss).toContain('align-items: center');
 
     const titleBlock = root?.firstElementChild;
     expect(titleBlock).toHaveStyle({ 'min-width': '0' });

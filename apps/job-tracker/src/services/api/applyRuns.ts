@@ -25,7 +25,7 @@ import {
   applyRunsResponseSchema,
 } from './schemas/applySchemas';
 
-const APPLY_RUNS_QUERY_KEY = ['apply-runs'];
+export const APPLY_RUNS_QUERY_KEY = ['apply-runs'];
 
 const APPLY_RUNS_PAGE_SIZE = 50;
 

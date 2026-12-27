@@ -7,6 +7,10 @@ import {
 } from '@mui/material';
 import { ApplicationStatusChip } from '../../components/ApplicationStatusChip/ApplicationStatusChip';
 import { ApplicationStatusSelect } from '../../components/ApplicationStatusSelect/ApplicationStatusSelect';
+import {
+  ApplicationDetailLink,
+  JobDetailLink,
+} from '../../components/EntityLinks/EntityLinks';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import type { JobSummary } from '../../services/api/jobs';
@@ -15,7 +19,6 @@ import {
   type ApplicationStatus,
   TERMINAL_APPLICATION_STATUSES,
 } from '../../services/types/application';
-import { ApplicationDetailLink, JobDetailLink } from './EntityLinks';
 
 const EMPTY_CELL = '-';
 

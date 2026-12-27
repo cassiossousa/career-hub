@@ -63,3 +63,68 @@ it('reorders items with arrow keys on the drag handle', () => {
   fireEvent.keyDown(secondHandle, { key: 'ArrowUp' });
   expect(onChange).toHaveBeenCalledWith(['beta', 'alpha']);
 });
+
+function mockCoarsePointer() {
+  const original = window.matchMedia.bind(window);
+  window.matchMedia = (query: string) => {
+    const list = original(query);
+    return {
+      matches: query.includes('pointer: coarse'),
+      media: list.media,
+      onchange: list.onchange,
+      addEventListener: list.addEventListener.bind(list),
+      removeEventListener: list.removeEventListener.bind(list),
+      dispatchEvent: list.dispatchEvent.bind(list),
+    } as MediaQueryList;
+  };
+  return () => {
+    window.matchMedia = original;
+  };
+}
+
+describe('coarse pointer reorder buttons', () => {
+  it('hides move buttons on fine pointers', () => {
+    setup(DEFAULT_ITEMS);
+
+    expect(
+      screen.queryByRole('button', { name: 'Move down' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('moves an item down via the touch button', () => {
+    const restore = mockCoarsePointer();
+    try {
+      const { onChange } = setup(DEFAULT_ITEMS);
+      const downs = screen.getAllByRole('button', { name: 'Move down' });
+      const first = downs[0];
+      if (!first) throw new Error('expected move down buttons');
+
+      fireEvent.click(first);
+
+      expect(onChange).toHaveBeenCalledWith(['beta', 'alpha']);
+    } finally {
+      restore();
+    }
+  });
+
+  it('disables out-of-bounds moves on the first and last rows', () => {
+    const restore = mockCoarsePointer();
+    try {
+      setup(DEFAULT_ITEMS);
+      const ups = screen.getAllByRole('button', { name: 'Move up' });
+      const downs = screen.getAllByRole('button', { name: 'Move down' });
+      const [firstUp, secondUp] = ups;
+      const [firstDown, secondDown] = downs;
+      if (!firstUp || !secondUp || !firstDown || !secondDown) {
+        throw new Error('expected move buttons for both rows');
+      }
+
+      expect(firstUp).toBeDisabled();
+      expect(secondUp).toBeEnabled();
+      expect(firstDown).toBeEnabled();
+      expect(secondDown).toBeDisabled();
+    } finally {
+      restore();
+    }
+  });
+});

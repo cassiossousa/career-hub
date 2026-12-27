@@ -15,26 +15,30 @@ interface AgentBridges {
 
 const scope = globalThis as typeof globalThis & AgentBridges;
 
+const absent = (): Promise<unknown> => Promise.resolve(undefined);
+
+const messageHandlers: Record<
+  string,
+  (message: Record<string, unknown>) => Promise<unknown>
+> = {
+  'aa:get-active-fill': () => scope.aaGetActiveFill?.() ?? absent(),
+  'aa:report': (message) =>
+    scope.aaReport?.(message.runId as number, message.report) ?? absent(),
+};
+
 function sendMessage(message: Record<string, unknown>): Promise<unknown> {
-  if (message.type === 'aa:get-active-fill') {
-    return scope.aaGetActiveFill?.() ?? Promise.resolve(undefined);
-  }
-  if (message.type === 'aa:report') {
-    return (
-      scope.aaReport?.(message.runId as number, message.report) ??
-      Promise.resolve(undefined)
-    );
-  }
-  return Promise.resolve(undefined);
+  const handler = messageHandlers[String(message.type)];
+  return handler?.(message) ?? absent();
 }
 
 // Boundary overrides are an extension-options feature; the agent always
 // runs on compiled defaults, so every storage read is empty and writes
-// are dropped.
+// are dropped. Extra call arguments are ignored by JS - the wxt/browser
+// signatures stay source-compatible without declaring unused params.
 const storageArea = {
-  get: (_keys?: unknown) => Promise.resolve({}),
-  set: (_items?: unknown) => Promise.resolve(),
-  remove: (_keys?: unknown) => Promise.resolve(),
+  get: () => Promise.resolve({}),
+  set: () => Promise.resolve(),
+  remove: () => Promise.resolve(),
 };
 
 export const browser = {

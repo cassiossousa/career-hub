@@ -33,6 +33,7 @@ test('toolJob reports a missing node_modules entrypoint', () => {
 
 const LINT_WORKSPACE_SCOPES = [
   'apps/almost-apply',
+  'apps/apply-agent',
   'apps/job-tracker',
   'apps/professional-portfolio',
   'packages/i18n',

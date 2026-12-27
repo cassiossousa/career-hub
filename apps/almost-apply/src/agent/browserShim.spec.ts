@@ -53,11 +53,8 @@ describe('browserShim', () => {
   });
 
   it('storage reads are always empty and writes succeed', async () => {
-    await expect(
-      browser.storage.local.get('almostApply.boundaries'),
-    ).resolves.toEqual({});
-    await expect(
-      browser.storage.session.set({ almostApply: {} }),
-    ).resolves.toBeUndefined();
+    // Callers pass wxt/browser arguments; the shim ignores them at runtime.
+    await expect(browser.storage.local.get()).resolves.toEqual({});
+    await expect(browser.storage.session.set()).resolves.toBeUndefined();
   });
 });

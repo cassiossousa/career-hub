@@ -6,7 +6,7 @@
  */
 
 // Must match APPLY_AGENT_PORT in apps/apply-agent/.env.example.
-export const APPLY_AGENT_BASE_URL = 'http://127.0.0.1:4783';
+const APPLY_AGENT_BASE_URL = 'http://127.0.0.1:4783';
 
 export function applyAgentRunUrl(runId: number): string {
   return `${APPLY_AGENT_BASE_URL}/runs/${runId}`;

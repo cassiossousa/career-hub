@@ -14,7 +14,7 @@ import type {
 import { chromium } from 'playwright-core';
 import type { AgentApi } from './api';
 
-export type FillStatus =
+type FillStatus =
   'idle' | 'claiming' | 'filling' | 'done' | 'blocked' | 'error' | 'timeout';
 
 export interface FillRunState {
@@ -30,6 +30,7 @@ export interface FillRunState {
 
 // Minimal structural seams over playwright-core so specs can inject
 // fakes without casts; the real BrowserContext/Page satisfy these.
+/** @public - injectable test seam; only specs name these types. */
 export interface AgentPage {
   exposeFunction(
     name: string,
@@ -40,17 +41,20 @@ export interface AgentPage {
   on(event: 'pageerror', listener: (error: Error) => void): unknown;
 }
 
+/** @public - injectable test seam; only specs name this type. */
 export interface AgentContext {
   pages(): AgentPage[];
   newPage(): Promise<AgentPage>;
   close(): Promise<void>;
 }
 
+/** @public - injectable test seam; only specs name this type. */
 export interface LaunchOptions {
   channel?: string;
   headless?: boolean;
 }
 
+/** @public - injectable test seam; only specs name this type. */
 export type LaunchContext = (
   userDataDir: string,
   options: LaunchOptions,
@@ -127,7 +131,10 @@ function isFillReportPayload(value: unknown): value is FillReportPayload {
   return isRecord(value) && hasListShape(value) && hasScalarShape(value);
 }
 
-/** Narrows the aa:report payload crossing the page boundary. */
+/**
+ * Narrows the aa:report payload crossing the page boundary.
+ * @public - unit-tested payload guard; exported for its spec.
+ */
 export function toFillReportPayload(value: unknown): FillReportPayload | null {
   return isFillReportPayload(value) ? value : null;
 }

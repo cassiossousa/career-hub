@@ -53,7 +53,11 @@ function FileAnswerInput({
   disabled: boolean;
 }) {
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+    >
       <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
@@ -62,6 +66,14 @@ function FileAnswerInput({
         variant="outlined"
         label={value === '' ? '-' : value}
         disabled={disabled}
+        sx={{
+          maxWidth: '100%',
+          '& .MuiChip-label': {
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          },
+        }}
       />
     </Stack>
   );

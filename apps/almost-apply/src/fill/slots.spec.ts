@@ -96,6 +96,12 @@ describe('matchSlot - ordering edge cases', () => {
     expect(matchSlot('Estado civil')).toBe('marital_status');
     expect(matchSlot('Município')).toBeNull();
   });
+
+  it('Sólides about.* machine keys resolve their slots', () => {
+    expect(matchSlot('about.birthday')).toBe('birth_date');
+    expect(matchSlot('about.isDisabledPerson')).toBe('disability_status');
+    expect(matchSlot('Possui PCD?')).toBe('disability_status');
+  });
 });
 
 describe('matchSlot - denylists', () => {

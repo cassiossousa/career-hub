@@ -139,7 +139,7 @@ function RequirementRow({ req }: { req: RequirementMatch }) {
           aria-label={messages.match.requirementMissing}
         />
       )}
-      <Typography variant="body2" sx={{ flex: 1 }}>
+      <Typography variant="body2" sx={{ flex: 1, minWidth: 0 }}>
         {req.text}
       </Typography>
       <StatusChip

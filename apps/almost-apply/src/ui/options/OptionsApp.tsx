@@ -1,11 +1,5 @@
-import {
-  Alert,
-  Box,
-  Button,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { PageHeader } from '@career-hub/ui/components';
+import { Alert, Box, Button, Stack, TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
 import {
   DEFAULT_API_BASE_URL,
@@ -87,9 +81,7 @@ function StatusAlerts({
 function OptionsIntro() {
   return (
     <>
-      <Typography variant="h5" component="h1" sx={{ mb: 1 }}>
-        Almost Apply
-      </Typography>
+      <PageHeader title="Almost Apply" />
       <Alert severity="info" sx={{ mb: 2 }}>
         Connect to your career-hub API. Almost Apply fills Sólides applications
         up to - never including - the final submit. Your Sólides login stays in

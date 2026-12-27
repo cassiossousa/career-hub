@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           alert_numbers() {
             gh api "repos/$REPO/code-scanning/alerts?ref=$1&state=open&per_page=100" \
-              --jq '.[].number' | sort -un
+              --jq '.[].number' | LC_ALL=C sort -u
           }
           head_alerts=$(alert_numbers "refs/pull/$PR_NUMBER/merge")
           base_alerts=$(alert_numbers "refs/heads/$BASE_REF")

@@ -53,6 +53,7 @@
         "e2e/**/*.ts",
         "live-*.mjs",
         "scripts/*.mjs",
+        "src/agent/**/*.ts",
         "src/testkit/**/*.{ts,tsx}",
         "stryker.core.config.mjs"
       ]

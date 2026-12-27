@@ -6,6 +6,7 @@
   "description": "Browser extension that fills employer application wizards (SÃ³lides first) up to â€” never including â€” the submit button.",
   "scripts": {
     "build": "wxt build",
+    "build:agent-bundle": "node scripts/build-agent-bundle.mjs",
     "build-chrome": "wxt build -b chrome",
     "build-firefox": "wxt build -b firefox",
     "check-architecture": "depcruise entrypoints src -c ../../config/dependency-cruiser.cjs",
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
+    "esbuild": "0.25.12",
     "@types/react-dom": "^19.3.0",
     "@wxt-dev/module-react": "^1.2.2",
     "typescript": "6.0.3",

@@ -133,7 +133,7 @@ export default defineBackground(() => {
     (message, _sender, sendResponse) => {
       if (
         !isMessage(message) ||
-        (message.type !== 'aa:claim' && message.type !== 'aa:fill-plan')
+        message.type !== 'aa:claim'
       ) {
         sendResponse({ error: 'message type not allowed externally' });
         return false;

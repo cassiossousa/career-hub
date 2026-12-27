@@ -18,10 +18,10 @@ const WEB_ORIGINS = (
   .filter((origin) => origin.length > 0)
   .map((origin) => `${origin.replace(/\/+$/, '')}/*`);
 
-export default defineConfig(({ browser }) => ({
+export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifestVersion: 3,
-  manifest: {
+  manifest: ({ browser }) => ({
     name: 'Almost Apply',
     description:
       'Fills employer application wizards from your job tracker up to the submit button. You always press submit yourself.',
@@ -46,5 +46,5 @@ export default defineConfig(({ browser }) => ({
         strict_min_version: '121.0',
       },
     },
-  },
-}));
+  }),
+});

@@ -1,4 +1,5 @@
 import { EmptyState, StatusChip, ToggleChip } from '@career-hub/ui/components';
+import { DATA_TABLE_MIN_WIDTHS } from '@career-hub/ui/theme';
 import {
   Button,
   Stack,
@@ -158,7 +159,7 @@ function RunRow({
 }
 
 const RUNS_TABLE_SX = (theme: Theme) => ({
-  minWidth: theme.breakpoints.values.md,
+  minWidth: theme.breakpoints.values[DATA_TABLE_MIN_WIDTHS.default],
 });
 
 export function RunsTable({

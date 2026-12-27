@@ -1,3 +1,4 @@
+import { DATA_TABLE_MIN_WIDTHS } from '@career-hub/ui/theme';
 import { Table, TableBody, TableContainer } from '@mui/material';
 import type { JobSummary } from '../../services/api/jobs';
 import type {
@@ -53,7 +54,9 @@ export function ApplicationTable({
       <Table
         stickyHeader
         size="small"
-        sx={(theme) => ({ minWidth: theme.breakpoints.values.md })}
+        sx={(theme) => ({
+          minWidth: theme.breakpoints.values[DATA_TABLE_MIN_WIDTHS.default],
+        })}
       >
         <TableHeader
           allSelected={selection.allSelected}

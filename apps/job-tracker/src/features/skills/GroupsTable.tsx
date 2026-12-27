@@ -1,3 +1,4 @@
+import { DATA_TABLE_MIN_WIDTHS } from '@career-hub/ui/theme';
 import { TableCell, TableRow } from '@mui/material';
 import { DeleteRowButton } from '../../components/DeleteRowButton/DeleteRowButton';
 import { EditableRowsTable } from '../../components/EditableRowsTable/EditableRowsTable';
@@ -73,7 +74,7 @@ export function GroupsTable({
       rows={rows}
       onChange={onChange}
       disabled={disabled}
-      minWidth="sm"
+      minWidth={DATA_TABLE_MIN_WIDTHS.compact}
       emptyText={t.groupsEmpty}
       addLabel={t.addGroup}
       createRow={() => ({ original: null, name: '', skillCount: 0 })}

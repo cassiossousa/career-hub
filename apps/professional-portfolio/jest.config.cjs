@@ -4,7 +4,7 @@ module.exports = {
   restoreMocks: true,
   // Match job-tracker/almost-apply: verify-all's parallel load can push
   // jsdom suites past the 5s default and flake coverage runs.
-  testTimeout: 30000,
+  testTimeout: 10000,
   setupFilesAfterEnv: ['<rootDir>/setupTests.ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',

@@ -1,10 +1,20 @@
 import { StatusChip } from '@career-hub/ui/components';
+import { useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Stack, Typography } from '@mui/material';
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { ApplyRunStatusChip } from '../../components/ApplyRunStatusChip/ApplyRunStatusChip';
+import { JobDetailLink } from '../applications/EntityLinks';
 import { useTranslation } from '../../i18n/Provider';
-import { useApplyFillPlan } from '../../services/api/applyRuns';
+import {
+  APPLY_RUNS_QUERY_KEY,
+  useApplyFillPlan,
+} from '../../services/api/applyRuns';
+import {
+  isExtensionBridgeAvailable,
+  requestExtensionFill,
+} from '../../services/almostApply';
 import { useJob } from '../../services/api/jobs';
 import { isGenericFormRun } from '../../services/applyReview';
 import type { ApplyRun } from '../../services/types/applyRun';
@@ -17,11 +27,19 @@ import { ApplyRunOutcome } from './ApplyRunOutcome';
 import { ApplyTailoringCard } from './ApplyTailoringCard';
 import { useApplyRunReview } from './applyRunReviewState';
 
-function JobContextLine({ job }: { job: Job | undefined }) {
+function JobContextLine({
+  job,
+  jobId,
+}: {
+  job: Job | undefined;
+  jobId: number;
+}) {
   if (job === undefined) return null;
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-      <Typography variant="subtitle1">{job.title}</Typography>
+      <Typography variant="subtitle1">
+        <JobDetailLink jobId={jobId}>{job.title}</JobDetailLink>
+      </Typography>
       <Typography variant="body2" color="text.secondary">
         {job.company}
       </Typography>
@@ -29,7 +47,13 @@ function JobContextLine({ job }: { job: Job | undefined }) {
   );
 }
 
-function ReviewHeader({ run, job }: { run: ApplyRun; job: Job | undefined }) {
+function ReviewHeader({
+  run,
+  job,
+}: {
+  run: ApplyRun;
+  job: Job | undefined;
+}) {
   const { messages } = useTranslation();
   return (
     <Stack spacing={0.5}>
@@ -56,7 +80,7 @@ function ReviewHeader({ run, job }: { run: ApplyRun; job: Job | undefined }) {
           {messages.common.back}
         </Button>
       </Stack>
-      <JobContextLine job={job} />
+      <JobContextLine job={job} jobId={run.jobId} />
     </Stack>
   );
 }
@@ -76,10 +100,12 @@ function ReviewAlerts({
   run,
   review,
   redraft,
+  extensionError,
 }: {
   run: ApplyRun;
   review: ReturnType<typeof useApplyRunReview>['reviewMutation'];
   redraft: ReturnType<typeof useApplyRunReview>['redraftMutation'];
+  extensionError: string | null;
 }) {
   const { messages } = useTranslation();
   const alerts: ReviewAlert[] = [
@@ -88,6 +114,12 @@ function ReviewAlerts({
       show: run.error !== null,
       severity: 'error',
       text: `${messages.apply.review.runError}: ${run.error ?? ''}`,
+    },
+    {
+      id: 'extension-error',
+      show: extensionError !== null,
+      severity: 'error',
+      text: extensionError ?? '',
     },
     {
       id: 'review-error',
@@ -141,11 +173,17 @@ function ReviewActionBar({
   flags,
   review,
   manualUrl,
+  extensionAvailable,
+  pending,
+  onFillWithExtension,
 }: {
   run: ApplyRun;
   flags: ReturnType<typeof applyRunFlags>;
   review: ReturnType<typeof useApplyRunReview>;
   manualUrl: string | undefined;
+  extensionAvailable: boolean;
+  pending: boolean;
+  onFillWithExtension: () => void;
 }) {
   return (
     <ApplyRunActions
@@ -154,13 +192,12 @@ function ReviewActionBar({
       reviewable={flags.reviewable}
       retryable={flags.retryable}
       dirty={review.dirty}
-      pending={review.pending}
+      pending={pending}
       manualUrl={manualUrl}
+      extensionAvailable={extensionAvailable}
       onSave={review.saveAnswers}
       onApprove={review.approve}
-      onFillWithExtension={() => {
-        review.sendReview('fill_with_extension');
-      }}
+      onFillWithExtension={onFillWithExtension}
       onMarkSubmitted={() => {
         review.sendReview('mark_submitted');
       }}
@@ -178,12 +215,38 @@ function ReviewActionBar({
 
 export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
   const { messages } = useTranslation();
+  const queryClient = useQueryClient();
   const jobQuery = useJob(run.jobId);
   const fillPlanQuery = useApplyFillPlan(run.id);
   const review = useApplyRunReview(run);
   const flags = applyRunFlags(run);
   const artifactNames = Object.keys(run.artifacts);
   const manualUrl = fillPlanQuery.data?.applyUrl ?? jobQuery.data?.url;
+  const [extensionAvailable] = useState(isExtensionBridgeAvailable);
+  const [extensionPending, setExtensionPending] = useState(false);
+  const [extensionError, setExtensionError] = useState<string | null>(null);
+
+  const handleFillWithExtension = () => {
+    if (!extensionAvailable) {
+      review.sendReview('fill_with_extension');
+      return;
+    }
+    setExtensionPending(true);
+    setExtensionError(null);
+    void requestExtensionFill(run.id)
+      .then((result) => {
+        if (result.ok) {
+          void queryClient.invalidateQueries({
+            queryKey: APPLY_RUNS_QUERY_KEY,
+          });
+        } else {
+          setExtensionError(result.error);
+        }
+      })
+      .finally(() => {
+        setExtensionPending(false);
+      });
+  };
 
   return (
     <Stack spacing={3}>
@@ -193,11 +256,15 @@ export function ApplyRunReviewBody({ run }: { run: ApplyRun }) {
         flags={flags}
         review={review}
         manualUrl={manualUrl}
+        extensionAvailable={extensionAvailable}
+        pending={review.pending || extensionPending}
+        onFillWithExtension={handleFillWithExtension}
       />
       <ReviewAlerts
         run={run}
         review={review.reviewMutation}
         redraft={review.redraftMutation}
+        extensionError={extensionError}
       />
       <ApplyReviewCard title={messages.apply.review.answersTitle}>
         <ApplyFieldGroups

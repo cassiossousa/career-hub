@@ -97,6 +97,47 @@ describe('ApplyRunReview actions', () => {
     ).toHaveAttribute('href', expect.stringMatching(/^https?:\/\//));
   });
 
+  it('offers extension fill on needs_human runs via the review fallback', async () => {
+    const user = userEvent.setup();
+    renderReview(routePaths.applyRun('3'));
+    await screen.findByText(/captcha required/i);
+
+    await user.click(
+      screen.getByRole('button', { name: /fill with extension/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Awaiting extension')).toBeInTheDocument();
+    });
+  });
+
+  it('claims the run through the extension bridge when available', async () => {
+    const sendMessage = jest.fn().mockResolvedValue({ run: { id: 3 } });
+    Object.defineProperty(globalThis, 'chrome', {
+      value: { runtime: { sendMessage } },
+      configurable: true,
+      writable: true,
+    });
+    try {
+      const user = userEvent.setup();
+      renderReview(routePaths.applyRun('3'));
+      await screen.findByText(/captcha required/i);
+
+      await user.click(
+        screen.getByRole('button', { name: /fill with extension/i }),
+      );
+
+      await waitFor(() => {
+        expect(sendMessage).toHaveBeenCalledWith(
+          expect.any(String),
+          { type: 'aa:claim', runId: 3 },
+        );
+      });
+    } finally {
+      Reflect.deleteProperty(globalThis, 'chrome');
+    }
+  });
+
   it('marks a filled run as submitted', async () => {
     const user = userEvent.setup();
     renderReview(routePaths.applyRun('5'));

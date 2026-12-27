@@ -33,7 +33,7 @@ export function FactsTable({
       rows={rows}
       onChange={onChange}
       disabled={disabled}
-      minWidth={720}
+      minWidth="md"
       emptyText={t.empty}
       addLabel={t.addFact}
       createRow={createFactRow}

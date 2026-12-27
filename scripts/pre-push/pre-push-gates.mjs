@@ -79,6 +79,10 @@ function scriptCheckGatesSecond(script) {
       argv: [process.execPath, script('scripts', 'check-script-triggers.mjs')],
     },
     {
+      name: 'ui-boundaries',
+      argv: [process.execPath, script('scripts', 'check-ui-boundaries.mjs')],
+    },
+    {
       name: 'standards-drift',
       argv: [
         process.execPath,

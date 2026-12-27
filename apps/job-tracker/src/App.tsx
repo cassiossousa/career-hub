@@ -3,6 +3,7 @@ import { CssBaseline } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
 import { Suspense, useState } from 'react';
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom';
+import { SessionContext } from './app/auth';
 import { appRoutes, legacyRedirectRoute, legacyRedirects } from './app/routes';
 import { appThemes } from './app/theme';
 import { LoadingState } from './components/AsyncStatus/AsyncStatus';
@@ -63,7 +64,9 @@ export function App() {
   return (
     <ThemeProvider theme={appThemes[themeMode]}>
       <CssBaseline />
-      <RouterProvider router={router} />
+      <SessionContext.Provider value={null}>
+        <RouterProvider router={router} />
+      </SessionContext.Provider>
     </ThemeProvider>
   );
 }

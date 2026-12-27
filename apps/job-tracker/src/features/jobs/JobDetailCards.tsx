@@ -1,6 +1,5 @@
-import { StatusChip } from '@career-hub/ui/components';
+import { ConfirmDialog, StatusChip } from '@career-hub/ui/components';
 import { Stack, Typography } from '@mui/material';
-import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { JobAgeBadge } from '../../components/JobAgeBadge/JobAgeBadge';
 import { useTranslation } from '../../i18n/Provider';
 import { formatJobSalary, isJobStale } from '../../services/jobMeta';

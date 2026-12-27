@@ -1,13 +1,14 @@
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import { IconButton, Stack } from '@mui/material';
-import type {
-  Dispatch,
-  DragEvent,
-  KeyboardEvent as ReactKeyboardEvent,
-  ReactNode,
-  SetStateAction,
+import {
+  type Dispatch,
+  type DragEvent,
+  Fragment,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type SetStateAction,
+  useState,
 } from 'react';
-import { useState } from 'react';
 import { DeleteRowButton } from '../DeleteRowButton/DeleteRowButton';
 
 interface ReorderRowDragProps {
@@ -124,6 +125,26 @@ export function useReorderControls(
   };
 }
 
+interface ReorderableRowsProps<T> {
+  items: readonly T[];
+  keys: readonly string[];
+  renderItem: (item: T, index: number) => ReactNode;
+}
+
+export function ReorderableRows<T>({
+  items,
+  keys,
+  renderItem,
+}: ReorderableRowsProps<T>) {
+  return (
+    <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+      {items.map((item, index) => (
+        <Fragment key={keys[index]}>{renderItem(item, index)}</Fragment>
+      ))}
+    </Stack>
+  );
+}
+
 interface ReorderableRowProps {
   index: number;
   controls: ReorderControls;
@@ -165,6 +186,9 @@ export function ReorderableRow({
       <DeleteRowButton
         disabled={disabled}
         onClick={onRemove}
+        // Pins the button to the row's end when wrapped fields leave it
+        // alone on the last line.
+        sx={{ marginInlineStart: 'auto' }}
         data-agent-id={`remove-button-${index}`}
       />
     </Stack>

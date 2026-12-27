@@ -70,7 +70,7 @@ function CompensationFields({
         }}
         error={currencyError}
         helperText={currencyError ? t.currencyRequired : ''}
-        sx={{ width: 120 }}
+        sx={{ width: { xs: '100%', sm: 120 } }}
         data-agent-id="text-field-currency"
       />
       <SalaryRangeFields draft={draft} update={update} />

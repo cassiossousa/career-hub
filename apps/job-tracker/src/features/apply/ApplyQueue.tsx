@@ -1,4 +1,4 @@
-import { EmptyState } from '@career-hub/ui/components';
+import { EmptyState, PageHeader } from '@career-hub/ui/components';
 import {
   Button,
   Stack,
@@ -15,7 +15,6 @@ import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { ApplyRunStatusChip } from '../../components/ApplyRunStatusChip/ApplyRunStatusChip';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
-import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useApplyRuns } from '../../services/api/applyRuns';

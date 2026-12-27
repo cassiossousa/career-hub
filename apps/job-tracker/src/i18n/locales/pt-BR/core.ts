@@ -30,6 +30,9 @@ export const core = {
     },
     breadcrumbs: 'Trilha de navegação',
     guestUser: 'Convidado',
+    account: 'Conta',
+    signOut: 'Sair',
+    demoModeNote: 'Modo demo - os dados ficam apenas neste navegador',
   },
 
   dashboard: {

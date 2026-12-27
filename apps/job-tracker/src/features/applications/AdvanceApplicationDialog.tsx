@@ -1,6 +1,6 @@
+import { ConfirmDialog } from '@career-hub/ui/components';
 import { TextField } from '@mui/material';
 import { useState } from 'react';
-import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import {

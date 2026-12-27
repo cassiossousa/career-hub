@@ -1,4 +1,4 @@
-import { EmptyState } from '@career-hub/ui/components';
+import { EmptyState, PageHeader } from '@career-hub/ui/components';
 import { Button, Grid, Stack } from '@mui/material';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +7,6 @@ import { SkeletonGrid } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryGate } from '../../components/AsyncStatus/QueryStatus';
 import { FilterBar } from '../../components/FilterBar/FilterBar';
 import { JobCard } from '../../components/JobCard/JobCard';
-import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobs, useVisibleJobs } from '../../services/api/jobs';
 import {

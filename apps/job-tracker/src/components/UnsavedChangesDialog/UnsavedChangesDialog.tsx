@@ -1,6 +1,6 @@
+import { ConfirmDialog } from '@career-hub/ui/components';
 import type { useUnsavedChangesGuard } from '../../app/useUnsavedChangesGuard';
 import { useTranslation } from '../../i18n/Provider';
-import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
 
 type NavigationBlocker = ReturnType<typeof useUnsavedChangesGuard>;
 

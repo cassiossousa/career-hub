@@ -18,6 +18,7 @@ const application: Application = {
 };
 
 const emptyApplication: Application = { ...application, id: 2 };
+const multiInterviewApplication: Application = { ...application, id: 5 };
 
 describe('HubInterviews', () => {
   it('lists seeded interviews with mode and outcome chips', async () => {
@@ -25,6 +26,18 @@ describe('HubInterviews', () => {
     expect(await screen.findByText(/Screening/)).toBeInTheDocument();
     expect(screen.getByText('Video call')).toBeInTheDocument();
     expect(screen.getByText('Completed')).toBeInTheDocument();
+  }, 30000);
+
+  it('sorts multiple interviews by scheduled date', async () => {
+    renderWithProviders(
+      <HubInterviews application={multiInterviewApplication} />,
+    );
+    const recruiterScreen = await screen.findByText(/Recruiter screen/);
+    const finalRound = await screen.findByText(/Final round/);
+    expect(
+      recruiterScreen.compareDocumentPosition(finalRound) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   }, 30000);
 
   it('shows the empty state when the application has no interviews', async () => {

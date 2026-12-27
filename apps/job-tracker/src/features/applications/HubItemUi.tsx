@@ -1,7 +1,9 @@
 import { EmptyState } from '@career-hub/ui/components';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import { Button, IconButton, Stack, Typography } from '@mui/material';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import type { QueryLike } from '../../components/AsyncStatus/QueryStatus';
+import { PanelGate } from './HubUi';
 
 /** Bordered card used for interviews, contacts, and offers rows. */
 export function ItemCard({ children }: { children: ReactNode }) {
@@ -118,7 +120,7 @@ interface HubItemSectionProps {
 }
 
 /** Item list shell shared by hub CRUD panels: empty state, rows, add/form toggle. */
-export function HubItemSection({
+function HubItemSection({
   isEmpty,
   emptyText,
   addLabel,
@@ -141,5 +143,51 @@ export function HubItemSection({
         />
       )}
     </Stack>
+  );
+}
+
+interface HubCrudSectionProps<TItem, TPage> {
+  query: QueryLike<TPage>;
+  subject?: string | undefined;
+  selectItems: (page: TPage) => readonly TItem[];
+  emptyText: string;
+  addLabel: string;
+  renderForm: (onDone: () => void) => ReactNode;
+  renderRow: (item: TItem) => ReactNode;
+}
+
+/** Query-gated CRUD panel shell: loading/error gate, item rows, add/form toggle. */
+export function HubCrudSection<TItem, TPage>({
+  query,
+  subject,
+  selectItems,
+  emptyText,
+  addLabel,
+  renderForm,
+  renderRow,
+}: HubCrudSectionProps<TItem, TPage>) {
+  const [showForm, setShowForm] = useState(false);
+  return (
+    <PanelGate query={query} subject={subject}>
+      {(page) => {
+        const items = selectItems(page);
+        return (
+          <HubItemSection
+            isEmpty={items.length === 0}
+            emptyText={emptyText}
+            addLabel={addLabel}
+            showForm={showForm}
+            onShowForm={() => {
+              setShowForm(true);
+            }}
+            form={renderForm(() => {
+              setShowForm(false);
+            })}
+          >
+            {items.map(renderRow)}
+          </HubItemSection>
+        );
+      }}
+    </PanelGate>
   );
 }

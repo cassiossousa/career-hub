@@ -1,4 +1,4 @@
-import { Button, Stack, TextField, Typography } from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import { useUpdateApplication } from '../../services/api/applications';
@@ -6,6 +6,7 @@ import type {
   Application,
   ApplicationUpdate,
 } from '../../services/types/application';
+import { HubTextField } from './HubUi';
 
 function padTwo(n: number): string {
   return String(n).padStart(2, '0');
@@ -144,15 +145,12 @@ export function FollowUpField({
   const { messages } = useTranslation();
   const t = messages.applicationHub.overview;
   return (
-    <TextField
-      size="small"
+    <HubTextField
       type="datetime-local"
       label={t.followUp}
       helperText={t.followUpHint}
       value={value}
-      onChange={(e) => {
-        onChange(e.target.value);
-      }}
+      onChange={onChange}
       slotProps={{ inputLabel: { shrink: true } }}
       data-agent-id={agentId}
     />

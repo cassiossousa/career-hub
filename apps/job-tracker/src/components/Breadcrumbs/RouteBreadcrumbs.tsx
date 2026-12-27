@@ -125,7 +125,10 @@ export function RouteBreadcrumbs() {
   if (section === undefined || pathname === section.path) return null;
 
   return (
-    <Breadcrumbs aria-label={nav.breadcrumbs} sx={{ mb: 1 }}>
+    <Breadcrumbs
+      aria-label={nav.breadcrumbs}
+      sx={{ mb: 1, '& li': { minWidth: 0 } }}
+    >
       <Link
         component={RouterLink}
         to={section.path}
@@ -135,7 +138,13 @@ export function RouteBreadcrumbs() {
       >
         {section.label}
       </Link>
-      <Typography variant="body2" color="text.primary" aria-current="page">
+      <Typography
+        variant="body2"
+        color="text.primary"
+        aria-current="page"
+        noWrap
+        sx={{ display: 'block', maxWidth: '100%' }}
+      >
         {entityTitle ?? '…'}
       </Typography>
     </Breadcrumbs>

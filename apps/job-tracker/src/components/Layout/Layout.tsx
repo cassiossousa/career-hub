@@ -86,7 +86,15 @@ function PaletteTriggerButton({ onOpen, label }: PaletteTriggerButtonProps) {
         textTransform: 'none',
       }}
     >
-      <Box component="kbd" sx={{ fontFamily: 'inherit', fontSize: '0.75rem' }}>
+      <Box
+        component="kbd"
+        sx={{
+          fontFamily: 'inherit',
+          fontSize: '0.75rem',
+          // Touch devices have no keyboard shortcut to hint at.
+          display: { xs: 'none', sm: 'inline' },
+        }}
+      >
         {shortcutHint}
       </Box>
     </Button>
@@ -169,7 +177,7 @@ function LayoutMain({ children }: { children: React.ReactNode }) {
       sx={{
         flexGrow: 1,
         minWidth: 0,
-        p: 3,
+        p: { xs: 2, sm: 3 },
         width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
       }}
     >

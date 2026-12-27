@@ -36,11 +36,22 @@ function JobContextLine({
 }) {
   if (job === undefined) return null;
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-      <Typography variant="subtitle1">
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{ alignItems: 'baseline', flexWrap: 'wrap' }}
+    >
+      <Typography
+        variant="subtitle1"
+        sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
+      >
         <JobDetailLink jobId={jobId}>{job.title}</JobDetailLink>
       </Typography>
-      <Typography variant="body2" color="text.secondary">
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ overflowWrap: 'anywhere' }}
+      >
         {job.company}
       </Typography>
     </Stack>

@@ -182,7 +182,7 @@ export function SkillsTable({
       rows={rows}
       onChange={onChange}
       disabled={disabled}
-      minWidth={560}
+      minWidth="sm"
       emptyText={t.empty}
       addLabel={t.addSkill}
       createRow={() => emptySkillRow(groups)}

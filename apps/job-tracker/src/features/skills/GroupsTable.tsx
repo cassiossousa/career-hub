@@ -73,7 +73,7 @@ export function GroupsTable({
       rows={rows}
       onChange={onChange}
       disabled={disabled}
-      minWidth={480}
+      minWidth="sm"
       emptyText={t.groupsEmpty}
       addLabel={t.addGroup}
       createRow={() => ({ original: null, name: '', skillCount: 0 })}

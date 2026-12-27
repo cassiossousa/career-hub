@@ -50,7 +50,11 @@ export function ApplicationTable({
 
   return (
     <TableContainer sx={{ maxHeight: '70vh' }}>
-      <Table stickyHeader size="small" sx={{ minWidth: 980 }}>
+      <Table
+        stickyHeader
+        size="small"
+        sx={(theme) => ({ minWidth: theme.breakpoints.values.md })}
+      >
         <TableHeader
           allSelected={selection.allSelected}
           someSelected={selection.someSelected}

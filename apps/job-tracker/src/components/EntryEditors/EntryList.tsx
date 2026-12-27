@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { AddItemButton } from './EntryControls';
 import { EntryRow } from './EntryFields';
 import type { EntryUpdater, ListScalar } from './entryEditorShared';
-import { useListKeys } from './entryEditorShared';
+import { patchItemAt, removeItemAt, useListKeys } from './entryEditorShared';
 
 interface EntryListProps<T> {
   items: T[] | undefined;
@@ -34,24 +34,7 @@ function updateEntryAt<T extends object>({
   key,
   value,
 }: UpdateEntryAtArgs<T>) {
-  onChange(
-    list.map((item, i) =>
-      i === index ? Object.assign({}, item, { [key]: value }) : item,
-    ),
-  );
-}
-
-function updateEntryManyAt<T extends object>(
-  list: T[],
-  onChange: (items: T[]) => void,
-  index: number,
-  patch: Partial<T>,
-) {
-  onChange(
-    list.map((item, i) =>
-      i === index ? Object.assign({}, item, patch) : item,
-    ),
-  );
+  onChange(patchItemAt(list, index, { [key]: value } as Partial<T>));
 }
 
 interface EntryListItemProps<T extends object> {
@@ -124,10 +107,10 @@ export function EntryList<T extends object>({
             updateEntryAt({ list, onChange, index, key, value });
           }}
           onUpdateMany={(patch) => {
-            updateEntryManyAt(list, onChange, index, patch);
+            onChange(patchItemAt(list, index, patch));
           }}
           onRemove={() => {
-            onChange(list.filter((_, i) => i !== index));
+            onChange(removeItemAt(list, index));
           }}
         />
       ))}

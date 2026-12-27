@@ -1,16 +1,14 @@
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-} from '@mui/material';
+import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import type { useTranslation } from '../../i18n/Provider';
 import type { LinkKind, PortfolioLink } from '../../services/types/portfolio';
 import { LINK_KINDS } from '../../services/types/portfolio';
 import { AddItemButton } from './EntryControls';
 import { EntryField } from './EntryFields';
-import { ReorderableRow, type ReorderControls } from './EntryReorder';
+import {
+  ReorderableRow,
+  ReorderableRows,
+  type ReorderControls,
+} from './EntryReorder';
 import { emptyToNull, fieldFlex, fieldFlexWide } from './entryEditorShared';
 
 interface LinkKindSelectProps {
@@ -160,10 +158,11 @@ export function BasicsLinkRows({
   onRemoveLink,
 }: BasicsLinkRowsProps) {
   return (
-    <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
-      {links.map((link, index) => (
+    <ReorderableRows
+      items={links}
+      keys={keys}
+      renderItem={(link, index) => (
         <BasicsLinkRow
-          key={keys[index]}
           link={link}
           index={index}
           labels={labels}
@@ -176,8 +175,8 @@ export function BasicsLinkRows({
             onRemoveLink(index);
           }}
         />
-      ))}
-    </Stack>
+      )}
+    />
   );
 }
 

@@ -1,6 +1,4 @@
-import AddIcon from '@mui/icons-material/Add';
 import {
-  Button,
   Stack,
   Table,
   TableBody,
@@ -10,7 +8,12 @@ import {
   Typography,
 } from '@mui/material';
 import { Fragment, type ReactNode } from 'react';
-import { useListKeys } from '../EntryEditors/entryEditorShared';
+import { AddItemButton } from '../EntryEditors/EntryControls';
+import {
+  patchItemAt,
+  removeItemAt,
+  useListKeys,
+} from '../EntryEditors/entryEditorShared';
 
 interface EditableRowControls<T> {
   disabled?: boolean | undefined;
@@ -87,28 +90,6 @@ function EditableRowsBody<T extends object>({
   );
 }
 
-interface AddRowButtonProps {
-  disabled?: boolean | undefined;
-  addLabel: string;
-  onAdd: () => void;
-}
-
-function AddRowButton({ disabled, addLabel, onAdd }: AddRowButtonProps) {
-  return (
-    <Button
-      variant="outlined"
-      size="small"
-      startIcon={<AddIcon />}
-      disabled={disabled}
-      onClick={onAdd}
-      sx={{ alignSelf: 'flex-start' }}
-      data-agent-id="button-add-label"
-    >
-      {addLabel}
-    </Button>
-  );
-}
-
 interface RowsContentProps<T extends object> extends EditableRowsBodyProps<T> {
   emptyText: string;
 }
@@ -153,20 +134,20 @@ export function EditableRowsTable<T extends object>({
         headerCells={headerCells}
         renderRow={renderRow}
         onUpdate={(index, patch) => {
-          onChange(
-            rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
-          );
+          onChange(patchItemAt(rows, index, patch));
         }}
         onRemove={(index) => {
-          onChange(rows.filter((_, i) => i !== index));
+          onChange(removeItemAt(rows, index));
         }}
       />
-      <AddRowButton
+      <AddItemButton
+        label={addLabel}
+        variant="outlined"
         disabled={disabled}
-        addLabel={addLabel}
-        onAdd={() => {
+        onClick={() => {
           onChange([...rows, createRow()]);
         }}
+        data-agent-id="button-add-label"
       />
     </Stack>
   );

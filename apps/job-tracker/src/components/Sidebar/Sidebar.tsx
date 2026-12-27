@@ -179,7 +179,11 @@ function AccountMenu({
     <Menu anchorEl={anchorEl} open={anchorEl !== null} onClose={onClose}>
       <MenuItem disabled>{labels.account}</MenuItem>
       <MenuItem disabled>{labels.signOut}</MenuItem>
-      <Box component="li" hidden={env.dataMode !== 'demo'} sx={{ px: 2, pb: 1 }}>
+      <Box
+        component="li"
+        hidden={env.dataMode !== 'demo'}
+        sx={{ px: 2, pb: 1 }}
+      >
         <Typography variant="caption" color="text.secondary">
           {labels.demoModeNote}
         </Typography>

@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@career-hub/ui/components';
 import {
   Alert,
   Box,
@@ -6,6 +7,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { useState } from 'react';
 import type { BoundaryDraft, BoundarySiteState } from './boundaryOptions';
 import type { Status } from './optionsSaves';
 
@@ -63,25 +65,44 @@ function BoundaryActions({
   onSave: () => void;
   onReset: () => void;
 }) {
+  const [confirmReset, setConfirmReset] = useState(false);
   return (
-    <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-      <Button
-        variant="contained"
-        size="small"
-        onClick={onSave}
-        data-agent-id={`boundary-save-${siteId}`}
-      >
-        Save boundary
-      </Button>
-      <Button
-        variant="text"
-        size="small"
-        onClick={onReset}
-        data-agent-id={`boundary-reset-${siteId}`}
-      >
-        Reset to default
-      </Button>
-    </Stack>
+    <>
+      <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+        <Button
+          variant="contained"
+          size="small"
+          onClick={onSave}
+          data-agent-id={`boundary-save-${siteId}`}
+        >
+          Save boundary
+        </Button>
+        <Button
+          variant="text"
+          size="small"
+          onClick={() => {
+            setConfirmReset(true);
+          }}
+          data-agent-id={`boundary-reset-${siteId}`}
+        >
+          Reset to default
+        </Button>
+      </Stack>
+      <ConfirmDialog
+        open={confirmReset}
+        title="Reset submit boundary?"
+        body="This restores the built-in spec and discards your custom matchers."
+        confirmLabel="Reset"
+        cancelLabel="Cancel"
+        onConfirm={() => {
+          setConfirmReset(false);
+          onReset();
+        }}
+        onCancel={() => {
+          setConfirmReset(false);
+        }}
+      />
+    </>
   );
 }
 

@@ -5,13 +5,13 @@ import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { ApplicationStatusChip } from '../../components/ApplicationStatusChip/ApplicationStatusChip';
 import { ApplyRunStatusChip } from '../../components/ApplyRunStatusChip/ApplyRunStatusChip';
+import { JobDetailLink } from '../../components/EntityLinks/EntityLinks';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useLatestApplyRun } from '../../services/api/applyRuns';
 import { type JobSummary, useJobSummariesFor } from '../../services/api/jobs';
 import type { Application } from '../../services/types/application';
 import type { ApplyRun } from '../../services/types/applyRun';
-import { JobDetailLink } from './EntityLinks';
 import { OverviewEditor } from './HubOverviewEditor';
 
 function LatestRunRow({ latestRun }: { latestRun: ApplyRun }) {

@@ -11,9 +11,10 @@
 // change together or not at all.
 const ALMOST_APPLY_EXTENSION_ID = 'dgaifoepokciogppkichfcbmklfcpgah';
 
-interface ExternalSendMessage {
-  (extensionId: string, message: unknown): Promise<unknown>;
-}
+type ExternalSendMessage = (
+  extensionId: string,
+  message: unknown,
+) => Promise<unknown>;
 
 interface ExternalRuntime {
   sendMessage: ExternalSendMessage;
@@ -31,9 +32,10 @@ function externalRuntime(): ExternalRuntime | null {
   if (runtime === undefined) return null;
   return {
     sendMessage: (extensionId, message) =>
-      Reflect.apply(sendMessage, runtime, [extensionId, message]) as Promise<
-        unknown
-      >,
+      Reflect.apply(sendMessage, runtime, [
+        extensionId,
+        message,
+      ]) as Promise<unknown>,
   };
 }
 
@@ -42,9 +44,7 @@ export function isExtensionBridgeAvailable(): boolean {
   return externalRuntime() !== null;
 }
 
-export type ExtensionClaimResult =
-  | { ok: true }
-  | { ok: false; error: string };
+export type ExtensionClaimResult = { ok: true } | { ok: false; error: string };
 
 function responseError(response: unknown): string | null {
   if (typeof response !== 'object' || response === null) return null;

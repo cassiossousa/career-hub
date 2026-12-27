@@ -22,7 +22,7 @@ interface DecisionButtonsProps {
 
 // Statuses where "Fill with extension" makes sense: the extension claims
 // the run directly (backend accepts fill-claim from any fillable status).
-export const EXTENSION_FILL_STATUSES = new Set<ApplyRun['status']>([
+const EXTENSION_FILL_STATUSES = new Set<ApplyRun['status']>([
   'queued',
   'ready_for_review',
   'needs_human',

@@ -128,10 +128,10 @@ describe('ApplyRunReview actions', () => {
       );
 
       await waitFor(() => {
-        expect(sendMessage).toHaveBeenCalledWith(
-          expect.any(String),
-          { type: 'aa:claim', runId: 3 },
-        );
+        expect(sendMessage).toHaveBeenCalledWith(expect.any(String), {
+          type: 'aa:claim',
+          runId: 3,
+        });
       });
     } finally {
       Reflect.deleteProperty(globalThis, 'chrome');

@@ -7,8 +7,8 @@
 // Never submits - the human invariant is enforced by the extension itself.
 //
 // Usage:
-//   AA_API_KEY=... node apps/almost-apply/live-apply-run.mjs [runId]
-// API key falls back to VITE_API_KEY in apps/job-tracker/.env.local.
+//   node apps/almost-apply/live-apply-run.mjs [runId]
+// API key comes from VITE_API_KEY in apps/job-tracker/.env.local.
 // Options: --api-base <url> (default https://career-hub-api-401o.onrender.com)
 //          --timeout-min <n> (default 25)
 
@@ -26,19 +26,17 @@ const POLL_MS = 10_000;
 const args = process.argv.slice(2);
 const runId = Number(args.find((a) => /^\d+$/.test(a)) ?? '3');
 const apiBaseIdx = args.indexOf('--api-base');
-const apiBaseUrl =
-  apiBaseIdx >= 0 ? args[apiBaseIdx + 1] : DEFAULT_API_BASE;
+const apiBaseUrl = apiBaseIdx >= 0 ? args[apiBaseIdx + 1] : DEFAULT_API_BASE;
 const timeoutIdx = args.indexOf('--timeout-min');
 const timeoutMs =
   (timeoutIdx >= 0 ? Number(args[timeoutIdx + 1]) : 25) * 60_000;
 
 function resolveApiKey() {
-  if (process.env.AA_API_KEY) return process.env.AA_API_KEY;
   const envLocal = path.join(HERE, '..', 'job-tracker', '.env.local');
   const line = readFileSync(envLocal, 'utf8')
     .split(/\r?\n/)
     .find((l) => l.startsWith('VITE_API_KEY='));
-  if (!line) throw new Error('no AA_API_KEY and no VITE_API_KEY in .env.local');
+  if (!line) throw new Error('no VITE_API_KEY in apps/job-tracker/.env.local');
   return line.slice('VITE_API_KEY='.length).trim().replace(/^"|"$/g, '');
 }
 
@@ -62,7 +60,9 @@ async function api(method, apiPath, body) {
     /* non-JSON error body */
   }
   if (!res.ok) {
-    throw new Error(`${method} ${apiPath} -> ${res.status}: ${text.slice(0, 300)}`);
+    throw new Error(
+      `${method} ${apiPath} -> ${res.status}: ${text.slice(0, 300)}`,
+    );
   }
   return json;
 }
@@ -78,9 +78,7 @@ function log(...parts) {
 async function tabHasLoginWall(page) {
   try {
     return await page.evaluate(() => {
-      if (
-        /(?:^|[/.])(?:(?:sign|log)[-_]?in|entrar)/i.test(location.pathname)
-      )
+      if (/(?:^|[/.])(?:(?:sign|log)[-_]?in|entrar)/i.test(location.pathname))
         return true;
       const pw = document.querySelector('input[type="password"]');
       return pw !== null && pw.offsetParent !== null;
@@ -107,8 +105,8 @@ let loginNoted = false;
 let reopenUntil = 0;
 let lastProgress = '';
 
-async function clearActiveFill(worker) {
-  await worker
+async function clearActiveFill(serviceWorker) {
+  await serviceWorker
     .evaluate(() =>
       self.chrome.storage.session.remove('almostApply.activeFill'),
     )
@@ -218,7 +216,8 @@ try {
     await new Promise((r) => setTimeout(r, POLL_MS));
   }
 
-  if (Date.now() >= deadline) log('timeout reached - leaving browser state as-is');
+  if (Date.now() >= deadline)
+    log('timeout reached - leaving browser state as-is');
   log('done. browser stays open; close it when finished.');
   // Keep the browser alive so the user can finish login / review / submit.
   await new Promise(() => {});

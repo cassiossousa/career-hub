@@ -35,7 +35,9 @@ function ManualApplyLink({
       target="_blank"
       rel="noopener noreferrer"
     >
-      {MANUAL_FILL_STATUSES.has(run.status) ? r.fillManually : r.openApplication}
+      {MANUAL_FILL_STATUSES.has(run.status)
+        ? r.fillManually
+        : r.openApplication}
     </Button>
   );
 }

@@ -1,4 +1,5 @@
 import { defineConfig } from 'wxt';
+import { externallyConnectableMatches } from './src/webOrigins';
 
 // Fixed manifest `key` pins the Chrome extension ID to
 // dgaifoepokciogppkichfcbmklfcpgah on every install, so the job-tracker web
@@ -10,13 +11,7 @@ const MANIFEST_KEY =
 // Origins allowed to message the extension (chrome.runtime.sendMessage from
 // the job-tracker SPA). Comma-separated; build-time only, never shipped to
 // the extension at runtime.
-const WEB_ORIGINS = (
-  process.env.ALMOST_APPLY_WEB_ORIGINS ?? 'http://localhost:5174'
-)
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter((origin) => origin.length > 0)
-  .map((origin) => `${origin.replace(/\/+$/, '')}/*`);
+const WEB_ORIGINS = externallyConnectableMatches();
 
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],

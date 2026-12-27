@@ -107,21 +107,21 @@ async function dispatch(message: AlmostApplyMessage): Promise<unknown> {
   }
 }
 
-export default defineBackground(() => {
-  const respond =
-    (sendResponse: (response: unknown) => void) =>
-    (message: unknown): boolean => {
-      if (!isMessage(message)) return false;
-      void dispatch(message)
-        .then(sendResponse)
-        .catch((error: unknown) => {
-          sendResponse({
-            error: error instanceof Error ? error.message : String(error),
-          });
+function respond(sendResponse: (response: unknown) => void) {
+  return (message: unknown): boolean => {
+    if (!isMessage(message)) return false;
+    void dispatch(message)
+      .then(sendResponse)
+      .catch((error: unknown) => {
+        sendResponse({
+          error: error instanceof Error ? error.message : String(error),
         });
-      return true; // async sendResponse
-    };
+      });
+    return true; // async sendResponse
+  };
+}
 
+export default defineBackground(() => {
   browser.runtime.onMessage.addListener((message, _sender, sendResponse) =>
     respond(sendResponse)(message),
   );
@@ -131,10 +131,7 @@ export default defineBackground(() => {
   // narrower message set keeps reports/reviews extension-internal.
   browser.runtime.onMessageExternal.addListener(
     (message, _sender, sendResponse) => {
-      if (
-        !isMessage(message) ||
-        message.type !== 'aa:claim'
-      ) {
+      if (!isMessage(message) || message.type !== 'aa:claim') {
         sendResponse({ error: 'message type not allowed externally' });
         return false;
       }

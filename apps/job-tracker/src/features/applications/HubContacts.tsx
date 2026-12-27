@@ -108,15 +108,17 @@ function ContactsModeForms({
   return null;
 }
 
+interface ContactsIdleButtonsProps {
+  canLink: boolean;
+  directoryLoading: boolean;
+  onModeChange: ContactsBodyProps['onModeChange'];
+}
+
 function ContactsIdleButtons({
   canLink,
   directoryLoading,
   onModeChange,
-}: {
-  canLink: boolean;
-  directoryLoading: boolean;
-  onModeChange: ContactsBodyProps['onModeChange'];
-}) {
+}: ContactsIdleButtonsProps) {
   const { messages } = useTranslation();
   const t = messages.applicationHub.contacts;
   const actions = [

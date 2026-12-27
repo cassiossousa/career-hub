@@ -4,7 +4,6 @@ import {
   Stack,
   type SxProps,
   TextField,
-  type TextFieldProps,
   type Theme,
 } from '@mui/material';
 import { type ReactNode, useState } from 'react';
@@ -63,6 +62,24 @@ export function FieldRow({ children }: { children: ReactNode }) {
   );
 }
 
+interface AgentIdProp {
+  'data-agent-id'?: string | undefined;
+}
+
+interface HubTextFieldProps extends AgentIdProp {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: string | undefined;
+  error?: boolean | undefined;
+  helperText?: string | undefined;
+  fullWidth?: boolean | undefined;
+  multiline?: boolean | undefined;
+  minRows?: number | undefined;
+  maxLength?: number | undefined;
+  sx?: SxProps<Theme> | undefined;
+}
+
 /** Single-line text input shared by hub entity forms; `onChange` yields the raw value. */
 export function HubTextField({
   label,
@@ -76,23 +93,8 @@ export function HubTextField({
   minRows,
   maxLength,
   sx,
-  slotProps,
   'data-agent-id': agentId,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  type?: string | undefined;
-  error?: boolean | undefined;
-  helperText?: string | undefined;
-  fullWidth?: boolean | undefined;
-  multiline?: boolean | undefined;
-  minRows?: number | undefined;
-  maxLength?: number | undefined;
-  sx?: SxProps<Theme> | undefined;
-  slotProps?: TextFieldProps['slotProps'];
-  'data-agent-id'?: string | undefined;
-}) {
+}: HubTextFieldProps) {
   return (
     <TextField
       size="small"
@@ -105,10 +107,7 @@ export function HubTextField({
       error={error}
       helperText={helperText}
       sx={sx}
-      slotProps={{
-        ...slotProps,
-        htmlInput: { ...slotProps?.htmlInput, maxLength },
-      }}
+      slotProps={{ htmlInput: { maxLength } }}
       onChange={(e) => {
         onChange(e.target.value);
       }}
@@ -131,14 +130,13 @@ export function useDraftFields<T extends object>(initial: T) {
   return { draft, update, field };
 }
 
-interface FormActionsProps {
+interface FormActionsProps extends AgentIdProp {
   submitLabel: string;
   pending: boolean;
   disabled?: boolean | undefined;
   onSubmit: () => void;
   onCancel: () => void;
   error?: boolean | undefined;
-  'data-agent-id'?: string | undefined;
 }
 
 export function FormActions({
@@ -172,13 +170,12 @@ export function FormActions({
   );
 }
 
-interface MutationFormActionsProps {
+interface MutationFormActionsProps extends AgentIdProp {
   mutation: { isPending: boolean; isError: boolean };
   submitLabel: string;
   onSubmit: () => void;
   onCancel: () => void;
   disabled?: boolean | undefined;
-  'data-agent-id'?: string | undefined;
 }
 
 /** `FormActions` pre-wired to a react-query mutation's pending/error state. */

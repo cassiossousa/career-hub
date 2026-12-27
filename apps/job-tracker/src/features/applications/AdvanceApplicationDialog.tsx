@@ -55,7 +55,7 @@ export function AdvanceApplicationDialog({
           onChange={setReason}
           fullWidth
           sx={{ mt: 2 }}
-          slotProps={{ htmlInput: { maxLength: 500 } }}
+          maxLength={500}
           data-agent-id="reason-field-reason-label"
         />
       )}

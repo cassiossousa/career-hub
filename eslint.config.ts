@@ -142,6 +142,7 @@ const eslintConfig = defineConfig([
     files: [
       'apps/*/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}',
       'apps/*/vite.config.ts',
+      'apps/*/wxt.config.ts',
     ],
     ignores: ['**/*.spec.*', '**/*.test.*'],
     plugins: { 'env-example': envExample as ESLint.Plugin },

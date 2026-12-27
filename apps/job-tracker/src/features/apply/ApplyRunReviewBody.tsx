@@ -20,9 +20,22 @@ import { useApplyRunReview } from './applyRunReviewState';
 function JobContextLine({ job }: { job: Job | undefined }) {
   if (job === undefined) return null;
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-      <Typography variant="subtitle1">{job.title}</Typography>
-      <Typography variant="body2" color="text.secondary">
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{ alignItems: 'baseline', flexWrap: 'wrap' }}
+    >
+      <Typography
+        variant="subtitle1"
+        sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
+      >
+        {job.title}
+      </Typography>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ overflowWrap: 'anywhere' }}
+      >
         {job.company}
       </Typography>
     </Stack>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import { useUpdateApplication } from '../../services/api/applications';
 import type { Application } from '../../services/types/application';
-import { NotesTextField } from './NotesTextField';
+import { HubTextField } from './HubUi';
 
 function NotesEditForm({
   application,
@@ -23,11 +23,13 @@ function NotesEditForm({
 
   return (
     <Stack spacing={1}>
-      <NotesTextField
-        minRows={2}
+      <HubTextField
         label={messages.applications.notes}
         value={notesDraft}
         onChange={setNotesDraft}
+        multiline
+        minRows={2}
+        maxLength={2000}
         data-agent-id="notes-text-field-notes"
       />
       <NotesFormActions

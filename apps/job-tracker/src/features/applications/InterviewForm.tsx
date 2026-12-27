@@ -1,5 +1,4 @@
-import { Stack, TextField } from '@mui/material';
-import { useState } from 'react';
+import { Stack } from '@mui/material';
 import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 import { useTranslation } from '../../i18n/Provider';
 import type { useCreateInterview } from '../../services/api/interviews';
@@ -10,8 +9,12 @@ import {
   type InterviewMode,
   type InterviewOutcome,
 } from '../../services/types/interview';
-import { FieldRow, MutationFormActions } from './HubUi';
-import { NotesTextField } from './NotesTextField';
+import {
+  FieldRow,
+  HubTextField,
+  MutationFormActions,
+  useDraftFields,
+} from './HubUi';
 
 type CreateInterviewMutation = ReturnType<typeof useCreateInterview>;
 
@@ -24,83 +27,65 @@ interface InterviewFormProps {
   onDone: () => void;
 }
 
-interface InterviewFields {
+interface InterviewDraft {
   scheduledAt: string;
-  setScheduledAt: (value: string) => void;
-  duration: string;
-  setDuration: (value: string) => void;
   mode: InterviewMode;
-  setMode: (value: InterviewMode) => void;
   outcome: InterviewOutcome;
-  setOutcome: (value: InterviewOutcome) => void;
   roundLabel: string;
-  setRoundLabel: (value: string) => void;
   location: string;
-  setLocation: (value: string) => void;
+  duration: string;
   notes: string;
-  setNotes: (value: string) => void;
 }
 
-interface InterviewFormState extends InterviewFields {
+const EMPTY_INTERVIEW_DRAFT: InterviewDraft = {
+  scheduledAt: '',
+  mode: 'video',
+  outcome: 'pending',
+  roundLabel: '',
+  location: '',
+  duration: '',
+  notes: '',
+};
+
+type UpdateDraft = (patch: Partial<InterviewDraft>) => void;
+
+interface InterviewFormState {
+  draft: InterviewDraft;
+  update: UpdateDraft;
+  field: ReturnType<typeof useDraftFields<InterviewDraft>>['field'];
   valid: boolean;
   submit: () => void;
-}
-
-function useInterviewFields(): InterviewFields {
-  const [scheduledAt, setScheduledAt] = useState('');
-  const [mode, setMode] = useState<InterviewMode>('video');
-  const [outcome, setOutcome] = useState<InterviewOutcome>('pending');
-  const [roundLabel, setRoundLabel] = useState('');
-  const [location, setLocation] = useState('');
-  const [duration, setDuration] = useState('');
-  const [notes, setNotes] = useState('');
-  return {
-    scheduledAt,
-    setScheduledAt,
-    duration,
-    setDuration,
-    mode,
-    setMode,
-    outcome,
-    setOutcome,
-    roundLabel,
-    setRoundLabel,
-    location,
-    setLocation,
-    notes,
-    setNotes,
-  };
 }
 
 function useInterviewForm(
   createMutation: CreateInterviewMutation,
   onDone: () => void,
 ): InterviewFormState {
-  const fields = useInterviewFields();
+  const { draft, update, field } = useDraftFields(EMPTY_INTERVIEW_DRAFT);
   const durationMs =
-    fields.duration === '' ? null : Number.parseInt(fields.duration, 10);
+    draft.duration === '' ? null : Number.parseInt(draft.duration, 10);
   const valid =
-    fields.scheduledAt !== '' &&
+    draft.scheduledAt !== '' &&
     (durationMs === null || (Number.isInteger(durationMs) && durationMs > 0));
 
   const submit = () => {
     if (!valid) return;
     const data: InterviewCreate = {
-      scheduledAt: new Date(fields.scheduledAt).toISOString(),
-      mode: fields.mode,
-      outcome: fields.outcome,
+      scheduledAt: new Date(draft.scheduledAt).toISOString(),
+      mode: draft.mode,
+      outcome: draft.outcome,
     };
     if (durationMs !== null) data.durationMinutes = durationMs;
-    const roundLabel = fields.roundLabel.trim();
+    const roundLabel = draft.roundLabel.trim();
     if (roundLabel !== '') data.roundLabel = roundLabel;
-    const location = fields.location.trim();
+    const location = draft.location.trim();
     if (location !== '') data.location = location;
-    const notes = fields.notes.trim();
+    const notes = draft.notes.trim();
     if (notes !== '') data.notes = notes;
     createMutation.mutate(data, { onSuccess: onDone });
   };
 
-  return { ...fields, valid, submit };
+  return { draft, update, field, valid, submit };
 }
 
 interface FieldSectionProps {
@@ -113,18 +98,18 @@ function ModeOutcomeFields({ form, t }: FieldSectionProps) {
     <FieldRow>
       <EnumSelectField
         label={t.mode}
-        value={form.mode}
+        value={form.draft.mode}
         options={INTERVIEW_MODES}
         optionLabel={(option) => t.modes[option]}
-        onChange={form.setMode}
+        onChange={form.field('mode')}
         data-agent-id="enum-select-field-mode"
       />
       <EnumSelectField
         label={t.outcome}
-        value={form.outcome}
+        value={form.draft.outcome}
         options={INTERVIEW_OUTCOMES}
         optionLabel={(option) => t.outcomes[option]}
-        onChange={form.setOutcome}
+        onChange={form.field('outcome')}
         data-agent-id="enum-select-field-outcome"
       />
     </FieldRow>
@@ -135,26 +120,20 @@ function ScheduleFields({ form, t }: FieldSectionProps) {
   return (
     <>
       <FieldRow>
-        <TextField
-          size="small"
+        <HubTextField
           type="datetime-local"
           label={t.scheduledAt}
-          value={form.scheduledAt}
-          onChange={(e) => {
-            form.setScheduledAt(e.target.value);
-          }}
-          slotProps={{ inputLabel: { shrink: true } }}
+          value={form.draft.scheduledAt}
+          onChange={form.field('scheduledAt')}
           sx={{ flex: 1 }}
+          slotProps={{ inputLabel: { shrink: true } }}
           data-agent-id="text-field-scheduled-at"
         />
-        <TextField
-          size="small"
+        <HubTextField
           type="number"
           label={`${t.duration} (${t.minutes})`}
-          value={form.duration}
-          onChange={(e) => {
-            form.setDuration(e.target.value);
-          }}
+          value={form.draft.duration}
+          onChange={form.field('duration')}
           sx={{ width: { xs: '100%', sm: 160 } }}
           data-agent-id="text-field"
         />
@@ -168,31 +147,28 @@ function DetailFields({ form, t }: FieldSectionProps) {
   return (
     <>
       <FieldRow>
-        <TextField
-          size="small"
+        <HubTextField
           label={t.roundLabel}
-          value={form.roundLabel}
-          onChange={(e) => {
-            form.setRoundLabel(e.target.value);
-          }}
+          value={form.draft.roundLabel}
+          onChange={form.field('roundLabel')}
           sx={{ flex: 1 }}
           data-agent-id="text-field-round-label"
         />
-        <TextField
-          size="small"
+        <HubTextField
           label={t.location}
-          value={form.location}
-          onChange={(e) => {
-            form.setLocation(e.target.value);
-          }}
+          value={form.draft.location}
+          onChange={form.field('location')}
           sx={{ flex: 1 }}
           data-agent-id="text-field-location"
         />
       </FieldRow>
-      <NotesTextField
+      <HubTextField
         label={t.notes}
-        value={form.notes}
-        onChange={form.setNotes}
+        value={form.draft.notes}
+        onChange={form.field('notes')}
+        multiline
+        minRows={2}
+        maxLength={2000}
         data-agent-id="notes-text-field-notes"
       />
     </>

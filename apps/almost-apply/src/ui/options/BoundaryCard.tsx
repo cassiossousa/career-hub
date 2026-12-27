@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@career-hub/ui/components';
 import {
   Alert,
   Box,
@@ -6,6 +7,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { useState } from 'react';
 import type { BoundaryDraft, BoundarySiteState } from './boundaryOptions';
 import type { Status } from './optionsSaves';
 
@@ -54,34 +56,70 @@ function BoundaryFields({
   );
 }
 
-function BoundaryActions({
-  siteId,
-  onSave,
-  onReset,
-}: {
+interface BoundaryActionsProps {
   siteId: string;
   onSave: () => void;
   onReset: () => void;
+}
+
+function BoundaryResetConfirm({
+  open,
+  onClose,
+  onConfirm,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
 }) {
   return (
-    <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-      <Button
-        variant="contained"
-        size="small"
-        onClick={onSave}
-        data-agent-id={`boundary-save-${siteId}`}
-      >
-        Save boundary
-      </Button>
-      <Button
-        variant="text"
-        size="small"
-        onClick={onReset}
-        data-agent-id={`boundary-reset-${siteId}`}
-      >
-        Reset to default
-      </Button>
-    </Stack>
+    <ConfirmDialog
+      open={open}
+      title="Reset submit boundary?"
+      body="This restores the built-in spec and discards your custom matchers."
+      confirmLabel="Reset"
+      cancelLabel="Cancel"
+      onConfirm={onConfirm}
+      onCancel={onClose}
+    />
+  );
+}
+
+function BoundaryActions({ siteId, onSave, onReset }: BoundaryActionsProps) {
+  const [confirmReset, setConfirmReset] = useState(false);
+  const closeConfirm = () => {
+    setConfirmReset(false);
+  };
+  return (
+    <>
+      <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+        <Button
+          variant="contained"
+          size="small"
+          onClick={onSave}
+          data-agent-id={`boundary-save-${siteId}`}
+        >
+          Save boundary
+        </Button>
+        <Button
+          variant="text"
+          size="small"
+          onClick={() => {
+            setConfirmReset(true);
+          }}
+          data-agent-id={`boundary-reset-${siteId}`}
+        >
+          Reset to default
+        </Button>
+      </Stack>
+      <BoundaryResetConfirm
+        open={confirmReset}
+        onClose={closeConfirm}
+        onConfirm={() => {
+          closeConfirm();
+          onReset();
+        }}
+      />
+    </>
   );
 }
 

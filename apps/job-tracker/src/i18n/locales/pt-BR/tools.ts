@@ -155,6 +155,8 @@ export const tools = {
       fillWithExtension: 'Preencher com extensão',
       fillWithExtensionHint:
         'Entrega esta execução à extensão Almost Apply, que preenche o formulário do empregador no seu navegador logado e para antes do envio.',
+      extensionInstallHint:
+        'Instale a extensão Almost Apply para preencher esta candidatura automaticamente - ela para antes do botão de envio.',
       openApplication: 'Abrir candidatura',
       awaitingFillHint:
         'Aguardando a extensão Almost Apply - abra a candidatura e inicie o preenchimento no popup da extensão.',

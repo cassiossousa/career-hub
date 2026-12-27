@@ -19,3 +19,43 @@ permissions:
 jobs:
   analyze:
     uses: cassiossousa/dev-standards/.github/workflows/codeql.yml@fe58c13800aff7ceb9f304d83746a21d4fcca2a0 # v1.1.0+dead-code
+
+  # Merge gate for code-scanning findings: fails when the PR's merge ref
+  # carries open alerts the base branch does not. Pre-existing repo alerts
+  # are grandfathered - only NEW ones introduced by the PR block merge.
+  # Runs after analyze so the merge ref's results are already uploaded;
+  # PR analyses land on refs/pull/<n>/merge, not the head branch.
+  code-scanning-gate:
+    name: code-scanning-gate
+    needs: analyze
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail on new open code-scanning alerts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.base_ref }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          alert_numbers() {
+            gh api "repos/$REPO/code-scanning/alerts?ref=$1&state=open&per_page=100" \
+              --jq '.[].number' | LC_ALL=C sort -u
+          }
+          head_alerts=$(alert_numbers "refs/pull/$PR_NUMBER/merge")
+          base_alerts=$(alert_numbers "refs/heads/$BASE_REF")
+          new_alerts=$(comm -23 \
+            <(printf '%s\n' "$head_alerts") \
+            <(printf '%s\n' "$base_alerts") | sed '/^$/d')
+          if [ -z "$new_alerts" ]; then
+            echo "No new code-scanning alerts on PR #$PR_NUMBER."
+            exit 0
+          fi
+          echo "::error::PR #$PR_NUMBER introduces open code-scanning alert(s):"
+          while read -r n; do
+            gh api "repos/$REPO/code-scanning/alerts/$n" \
+              --jq '"- #\(.number) \(.rule.id) severity=\(.rule.security_severity_level) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)"'
+          done <<< "$new_alerts"
+          echo "Fix the finding or dismiss it as a false positive in the Security tab, then re-run."
+          exit 1

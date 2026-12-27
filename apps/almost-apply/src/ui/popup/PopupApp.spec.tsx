@@ -57,6 +57,38 @@ describe('PopupApp', () => {
     unmount();
   });
 
+  it('lists queued runs and lets the user start fill directly', async () => {
+    await seedSettings('k');
+    const sent: Array<Record<string, unknown>> = [];
+    mockBrowserState.ui.sendMessageHandler = (message) => {
+      sent.push(message);
+      if (message.type === 'aa:list-runs') {
+        return {
+          runs: [
+            makeApplyRun({ id: 7, status: 'queued' }),
+            makeApplyRun({ id: 8, status: 'needs_human' }),
+          ],
+        };
+      }
+      return undefined;
+    };
+    const closeSpy = jest
+      .spyOn(window, 'close')
+      .mockImplementation(() => undefined);
+    const { container, unmount } = await renderAndFlush(<App />);
+    expect(container.textContent).toContain('#7 | solides');
+    expect(container.textContent).toContain('#8 | solides');
+    const claim = buttonByText(container, 'Start fill');
+    expect(claim).toBeDefined();
+    await act(async () => {
+      claim?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    expect(sent).toContainEqual({ type: 'aa:claim', runId: 7 });
+    closeSpy.mockRestore();
+    unmount();
+  });
+
   it('claim action sends aa:claim and closes the popup', async () => {
     await seedSettings('k');
     const sent: Array<Record<string, unknown>> = [];

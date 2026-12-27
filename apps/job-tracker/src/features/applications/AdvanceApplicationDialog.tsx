@@ -1,5 +1,4 @@
 import { ConfirmDialog } from '@career-hub/ui/components';
-import { TextField } from '@mui/material';
 import { useState } from 'react';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
@@ -7,35 +6,7 @@ import {
   type ApplicationStatus,
   TERMINAL_APPLICATION_STATUSES,
 } from '../../services/types/application';
-
-interface ReasonFieldProps {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  'data-agent-id'?: string | undefined;
-}
-
-function ReasonField({
-  label,
-  value,
-  onChange,
-  'data-agent-id': agentId,
-}: ReasonFieldProps) {
-  return (
-    <TextField
-      fullWidth
-      size="small"
-      label={label}
-      value={value}
-      onChange={(e) => {
-        onChange(e.target.value);
-      }}
-      sx={{ mt: 2 }}
-      slotProps={{ htmlInput: { maxLength: 500 } }}
-      data-agent-id={agentId}
-    />
-  );
-}
+import { HubTextField } from './HubUi';
 
 interface AdvanceApplicationDialogProps {
   open: boolean;
@@ -78,10 +49,13 @@ export function AdvanceApplicationDialog({
       }}
     >
       {needsReason && (
-        <ReasonField
+        <HubTextField
           label={messages.applications.reasonLabel}
           value={reason}
           onChange={setReason}
+          fullWidth
+          sx={{ mt: 2 }}
+          maxLength={500}
           data-agent-id="reason-field-reason-label"
         />
       )}

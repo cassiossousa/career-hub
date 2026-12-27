@@ -1,5 +1,5 @@
-import { EmptyState } from '@career-hub/ui/components';
-import { Stack, Typography } from '@mui/material';
+import { EmptyState, PageHeader } from '@career-hub/ui/components';
+import { Stack } from '@mui/material';
 import { useState } from 'react';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { MatchCard } from '../../components/MatchPanel/MatchCard';
@@ -126,17 +126,11 @@ function ResumeEditorHeader({
   const { messages } = useTranslation();
   if (embedded) return null;
   const jobSummary = phase.jobSummary;
-  return (
-    <Stack spacing={0.5}>
-      <Typography component="h1" variant="h5">
-        {messages.resumes.title}
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
-        {jobSummary?.title ?? `Job #${phase.application.jobId}`}
-        {jobSummary != null && ` - ${jobSummary.company}`}
-      </Typography>
-    </Stack>
-  );
+  const subtitle =
+    jobSummary != null
+      ? `${jobSummary.title} - ${jobSummary.company}`
+      : `Job #${phase.application.jobId}`;
+  return <PageHeader title={messages.resumes.title} subtitle={subtitle} />;
 }
 
 function ResumeEditorReady({

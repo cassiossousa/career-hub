@@ -108,42 +108,52 @@ function ContactsModeForms({
   return null;
 }
 
+interface ContactsIdleButtonsProps {
+  canLink: boolean;
+  directoryLoading: boolean;
+  onModeChange: ContactsBodyProps['onModeChange'];
+}
+
 function ContactsIdleButtons({
   canLink,
   directoryLoading,
   onModeChange,
-}: {
-  canLink: boolean;
-  directoryLoading: boolean;
-  onModeChange: ContactsBodyProps['onModeChange'];
-}) {
+}: ContactsIdleButtonsProps) {
   const { messages } = useTranslation();
   const t = messages.applicationHub.contacts;
+  const actions = [
+    {
+      label: t.linkExisting,
+      agentId: 'button-link-existing',
+      disabled: directoryLoading || !canLink,
+      onClick: () => {
+        onModeChange('link');
+      },
+    },
+    {
+      label: t.createNew,
+      agentId: 'button-create-new',
+      disabled: false,
+      onClick: () => {
+        onModeChange('create');
+      },
+    },
+  ];
   return (
     <Stack direction="row" sx={{ gap: 1 }}>
-      <Button
-        variant="outlined"
-        size="small"
-        sx={{ alignSelf: 'flex-start' }}
-        disabled={directoryLoading || !canLink}
-        onClick={() => {
-          onModeChange('link');
-        }}
-        data-agent-id="button-link-existing"
-      >
-        {t.linkExisting}
-      </Button>
-      <Button
-        variant="outlined"
-        size="small"
-        sx={{ alignSelf: 'flex-start' }}
-        onClick={() => {
-          onModeChange('create');
-        }}
-        data-agent-id="button-create-new"
-      >
-        {t.createNew}
-      </Button>
+      {actions.map((action) => (
+        <Button
+          key={action.agentId}
+          variant="outlined"
+          size="small"
+          sx={{ alignSelf: 'flex-start' }}
+          disabled={action.disabled}
+          onClick={action.onClick}
+          data-agent-id={action.agentId}
+        >
+          {action.label}
+        </Button>
+      ))}
     </Stack>
   );
 }

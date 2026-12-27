@@ -178,7 +178,10 @@ export function BulkActionsRow({
   const selectedApps = applications.filter((app) => selected.has(app.id));
   const staleApps = applications.filter((app) => isStaleApplication(app));
   return (
-    <Stack direction="row" sx={{ gap: 1, marginInlineStart: 'auto' }}>
+    <Stack
+      direction="row"
+      sx={{ gap: 1, marginInlineStart: 'auto', flexWrap: 'wrap' }}
+    >
       <BulkSelectionControls
         apps={selectedApps}
         view={view}

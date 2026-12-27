@@ -1,13 +1,9 @@
 import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  CircularProgress,
-  Paper,
-  Stack,
-  Typography,
-} from '@mui/material';
+  EmptyState,
+  LoadingState,
+  StatusChip,
+} from '@career-hub/ui/components';
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import type { ApplyRun } from '../../api/types';
 import {
   ACTION_LABELS,
@@ -19,7 +15,7 @@ import {
 function RunHeader({ run }: { run: ApplyRun }) {
   return (
     <Stack direction="row" spacing={1} sx={{ mb: 0.5, alignItems: 'center' }}>
-      <Chip label={run.status} size="small" />
+      <StatusChip label={run.status} />
       <Typography variant="caption" color="text.secondary">
         #{run.id} | {run.provider}
       </Typography>
@@ -94,16 +90,7 @@ function RunCard({
 }
 
 export function LoadingScreen() {
-  return (
-    <Box
-      role="status"
-      aria-live="polite"
-      aria-label="Loading"
-      sx={{ display: 'flex', justifyContent: 'center', p: 3 }}
-    >
-      <CircularProgress size={24} aria-hidden />
-    </Box>
-  );
+  return <LoadingState ariaLabel="Loading" />;
 }
 
 export function SetupPrompt() {
@@ -175,9 +162,7 @@ export function RunsView({
         </Alert>
       )}
       {runs.length === 0 && !error && (
-        <Typography variant="body2" color="text.secondary">
-          No runs awaiting fill.
-        </Typography>
+        <EmptyState title="No runs awaiting fill." />
       )}
       {runs.map((run) => (
         <RunCard

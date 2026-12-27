@@ -1,7 +1,7 @@
+import { PageHeader } from '@career-hub/ui/components';
 import { LoadingState } from '../../components/AsyncStatus/AsyncStatus';
 import { QueryErrorAlert } from '../../components/AsyncStatus/QueryStatus';
 import { PageContainer } from '../../components/PageContainer/PageContainer';
-import { PageHeader } from '../../components/PageHeader/PageHeader';
 import { useTranslation } from '../../i18n/Provider';
 import { useProfileFacts } from '../../services/api/facts';
 import { FactsForm } from './FactsForm';

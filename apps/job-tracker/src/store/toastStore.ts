@@ -7,7 +7,7 @@ interface ToastAction {
   onClick: () => void;
 }
 
-export interface Toast {
+interface Toast {
   id: number;
   severity: ToastSeverity;
   message: string;

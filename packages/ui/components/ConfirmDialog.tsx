@@ -8,7 +8,7 @@ import {
 } from '@mui/material';
 import type { ReactNode } from 'react';
 
-interface ConfirmDialogProps {
+export interface ConfirmDialogProps {
   open: boolean;
   title: string;
   body: string;
@@ -20,6 +20,7 @@ interface ConfirmDialogProps {
   children?: ReactNode;
 }
 
+/** Label-driven confirmation dialog; danger swaps the confirm to error. */
 export function ConfirmDialog({
   open,
   title,

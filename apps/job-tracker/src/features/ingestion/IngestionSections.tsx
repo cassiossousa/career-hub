@@ -187,7 +187,7 @@ export function RunsTable({
 
   return (
     <TableContainer>
-      <Table size="small">
+      <Table size="small" sx={{ minWidth: 880 }}>
         <RunsTableHead columns={t.columns} />
         <TableBody>
           {visibleRuns.map((run) => (

@@ -135,7 +135,7 @@ function ApplyRunsTable({
   const t = messages.apply;
   return (
     <TableContainer>
-      <Table size="small">
+      <Table size="small" sx={{ minWidth: 760 }}>
         <TableHead>
           <TableRow>
             <TableCell>{t.columns.job}</TableCell>

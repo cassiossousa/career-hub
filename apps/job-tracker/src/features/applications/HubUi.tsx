@@ -1,5 +1,13 @@
-import { Alert, Button, Stack } from '@mui/material';
-import type { ReactNode } from 'react';
+import {
+  Alert,
+  Button,
+  Stack,
+  type SxProps,
+  TextField,
+  type TextFieldProps,
+  type Theme,
+} from '@mui/material';
+import { type ReactNode, useState } from 'react';
 import {
   QueryErrorAlert,
   QueryGate,
@@ -53,6 +61,74 @@ export function FieldRow({ children }: { children: ReactNode }) {
       {children}
     </Stack>
   );
+}
+
+/** Single-line text input shared by hub entity forms; `onChange` yields the raw value. */
+export function HubTextField({
+  label,
+  value,
+  onChange,
+  type,
+  error,
+  helperText,
+  fullWidth = false,
+  multiline = false,
+  minRows,
+  maxLength,
+  sx,
+  slotProps,
+  'data-agent-id': agentId,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: string | undefined;
+  error?: boolean | undefined;
+  helperText?: string | undefined;
+  fullWidth?: boolean | undefined;
+  multiline?: boolean | undefined;
+  minRows?: number | undefined;
+  maxLength?: number | undefined;
+  sx?: SxProps<Theme> | undefined;
+  slotProps?: TextFieldProps['slotProps'];
+  'data-agent-id'?: string | undefined;
+}) {
+  return (
+    <TextField
+      size="small"
+      fullWidth={fullWidth}
+      multiline={multiline}
+      minRows={minRows}
+      label={label}
+      value={value}
+      type={type}
+      error={error}
+      helperText={helperText}
+      sx={sx}
+      slotProps={{
+        ...slotProps,
+        htmlInput: { ...slotProps?.htmlInput, maxLength },
+      }}
+      onChange={(e) => {
+        onChange(e.target.value);
+      }}
+      data-agent-id={agentId}
+    />
+  );
+}
+
+/** Draft object + patch updater shared by hub entity forms. `field(key)` returns a typed single-field setter for `onChange` props. */
+export function useDraftFields<T extends object>(initial: T) {
+  const [draft, setDraft] = useState<T>(initial);
+  const update = (patch: Partial<T>) => {
+    setDraft((current) => ({ ...current, ...patch }));
+  };
+  const field =
+    <K extends keyof T>(key: K) =>
+    (value: T[K]) => {
+      setDraft((current) => Object.assign({}, current, { [key]: value }));
+    };
+  return { draft, update, field };
 }
 
 interface FormActionsProps {

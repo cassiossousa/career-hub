@@ -1,6 +1,5 @@
 import { StatusChip } from '@career-hub/ui/components';
 import { Typography } from '@mui/material';
-import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useCreateInterview,
@@ -10,91 +9,43 @@ import {
 import type { Application } from '../../services/types/application';
 import type { Interview } from '../../services/types/interview';
 import {
-  HubItemSection,
+  HubCrudSection,
   ItemCard,
   ItemDeleteButton,
   ItemHeader,
   joinedMeta,
   MetaText,
 } from './HubItemUi';
-import { PanelGate } from './HubUi';
 import { InterviewForm } from './InterviewForm';
 
-type CreateInterviewMutation = ReturnType<typeof useCreateInterview>;
-
-function InterviewsList({
-  interviews,
-  applicationId,
-  showForm,
-  onShowForm,
-  onHideForm,
-  createMutation,
-  emptyText,
-  addLabel,
-}: {
-  interviews: Interview[];
-  applicationId: number;
-  showForm: boolean;
-  onShowForm: () => void;
-  onHideForm: () => void;
-  createMutation: CreateInterviewMutation;
-  emptyText: string;
-  addLabel: string;
-}) {
-  const sorted = interviews.toSorted(
-    (a, b) =>
-      new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
-  );
-  return (
-    <HubItemSection
-      isEmpty={sorted.length === 0}
-      emptyText={emptyText}
-      addLabel={addLabel}
-      showForm={showForm}
-      onShowForm={onShowForm}
-      form={
-        <InterviewForm createMutation={createMutation} onDone={onHideForm} />
-      }
-    >
-      {sorted.map((interview) => (
-        <InterviewRow
-          key={interview.id}
-          interview={interview}
-          applicationId={applicationId}
-        />
-      ))}
-    </HubItemSection>
-  );
+function byScheduledAt(a: Interview, b: Interview): number {
+  return new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
 }
 
 export function HubInterviews({ application }: { application: Application }) {
   const { messages } = useTranslation();
+  const t = messages.applicationHub.interviews;
   const interviewsQuery = useInterviews(application.id);
   const createMutation = useCreateInterview(application.id);
-  const [showForm, setShowForm] = useState(false);
 
   return (
-    <PanelGate
+    <HubCrudSection
       query={interviewsQuery}
       subject={messages.applicationHub.tabs.interviews}
-    >
-      {(page) => (
-        <InterviewsList
-          interviews={page.interviews}
+      selectItems={(page) => page.interviews.toSorted(byScheduledAt)}
+      emptyText={t.empty}
+      addLabel={t.add}
+      renderForm={(onDone) => (
+        <InterviewForm createMutation={createMutation} onDone={onDone} />
+      )}
+      renderRow={(interview) => (
+        <InterviewRow
+          key={interview.id}
+          interview={interview}
           applicationId={application.id}
-          showForm={showForm}
-          onShowForm={() => {
-            setShowForm(true);
-          }}
-          onHideForm={() => {
-            setShowForm(false);
-          }}
-          createMutation={createMutation}
-          emptyText={messages.applicationHub.interviews.empty}
-          addLabel={messages.applicationHub.interviews.add}
         />
       )}
-    </PanelGate>
+    />
   );
 }
 

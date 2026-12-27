@@ -1,6 +1,5 @@
 import { StatusChip } from '@career-hub/ui/components';
 import { Typography } from '@mui/material';
-import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import {
   useApplicationOffers,
@@ -10,55 +9,35 @@ import {
 import type { Application } from '../../services/types/application';
 import type { Offer } from '../../services/types/offer';
 import {
-  HubItemSection,
+  HubCrudSection,
   ItemCard,
   ItemDeleteButton,
   ItemHeader,
   joinedMeta,
   MetaText,
 } from './HubItemUi';
-import { PanelGate } from './HubUi';
 import { OfferForm } from './OfferForm';
 
 export function HubOffers({ application }: { application: Application }) {
   const { messages } = useTranslation();
+  const t = messages.applicationHub.offers;
   const offersQuery = useApplicationOffers(application.id);
   const createMutation = useCreateOffer(application.id);
-  const [showForm, setShowForm] = useState(false);
 
   return (
-    <PanelGate
+    <HubCrudSection
       query={offersQuery}
       subject={messages.applicationHub.tabs.offers}
-    >
-      {(page) => (
-        <HubItemSection
-          isEmpty={page.offers.length === 0}
-          emptyText={messages.applicationHub.offers.empty}
-          addLabel={messages.applicationHub.offers.add}
-          showForm={showForm}
-          onShowForm={() => {
-            setShowForm(true);
-          }}
-          form={
-            <OfferForm
-              createMutation={createMutation}
-              onDone={() => {
-                setShowForm(false);
-              }}
-            />
-          }
-        >
-          {page.offers.map((offer) => (
-            <OfferRow
-              key={offer.id}
-              offer={offer}
-              applicationId={application.id}
-            />
-          ))}
-        </HubItemSection>
+      selectItems={(page) => page.offers}
+      emptyText={t.empty}
+      addLabel={t.add}
+      renderForm={(onDone) => (
+        <OfferForm createMutation={createMutation} onDone={onDone} />
       )}
-    </PanelGate>
+      renderRow={(offer) => (
+        <OfferRow key={offer.id} offer={offer} applicationId={application.id} />
+      )}
+    />
   );
 }
 

@@ -1,21 +1,27 @@
-import { Stack, TextField } from '@mui/material';
+import { Stack } from '@mui/material';
 import { useState } from 'react';
 import { EnumSelectField } from '../../components/EnumSelectField/EnumSelectField';
 import { useTranslation } from '../../i18n/Provider';
 import type { useCreateOffer } from '../../services/api/offers';
 import type { OfferCreate, OfferStatus } from '../../services/types/offer';
 import { OFFER_STATUSES } from '../../services/types/offer';
-import { FieldRow, MutationFormActions } from './HubUi';
-import { NotesTextField } from './NotesTextField';
+import {
+  FieldRow,
+  HubTextField,
+  MutationFormActions,
+  useDraftFields,
+} from './HubUi';
 
 interface OfferFormProps {
   createMutation: ReturnType<typeof useCreateOffer>;
   onDone: () => void;
 }
 
+type OfferField = ReturnType<typeof useDraftFields<OfferDraft>>['field'];
+
 interface OfferDraftFieldsProps {
   draft: OfferDraft;
-  update: (patch: Partial<OfferDraft>) => void;
+  field: OfferField;
 }
 
 function useOfferLabels() {
@@ -23,29 +29,23 @@ function useOfferLabels() {
   return messages.applicationHub.offers;
 }
 
-function SalaryRangeFields({ draft, update }: OfferDraftFieldsProps) {
+function SalaryRangeFields({ draft, field }: OfferDraftFieldsProps) {
   const t = useOfferLabels();
   return (
     <>
-      <TextField
-        size="small"
+      <HubTextField
         type="number"
         label={t.salaryMin}
         value={draft.salaryMin}
-        onChange={(e) => {
-          update({ salaryMin: e.target.value });
-        }}
+        onChange={field('salaryMin')}
         sx={{ flex: 1 }}
         data-agent-id="text-field-salary-min"
       />
-      <TextField
-        size="small"
+      <HubTextField
         type="number"
         label={t.salaryMax}
         value={draft.salaryMax}
-        onChange={(e) => {
-          update({ salaryMax: e.target.value });
-        }}
+        onChange={field('salaryMax')}
         sx={{ flex: 1 }}
         data-agent-id="text-field-salary-max"
       />
@@ -55,30 +55,27 @@ function SalaryRangeFields({ draft, update }: OfferDraftFieldsProps) {
 
 function CompensationFields({
   draft,
-  update,
+  field,
   currencyError,
 }: OfferDraftFieldsProps & { currencyError: boolean }) {
   const t = useOfferLabels();
   return (
     <FieldRow>
-      <TextField
-        size="small"
+      <HubTextField
         label={t.currency}
         value={draft.currency}
-        onChange={(e) => {
-          update({ currency: e.target.value });
-        }}
+        onChange={field('currency')}
         error={currencyError}
         helperText={currencyError ? t.currencyRequired : ''}
         sx={{ width: 120 }}
         data-agent-id="text-field-currency"
       />
-      <SalaryRangeFields draft={draft} update={update} />
+      <SalaryRangeFields draft={draft} field={field} />
     </FieldRow>
   );
 }
 
-function StatusDateFields({ draft, update }: OfferDraftFieldsProps) {
+function StatusDateFields({ draft, field }: OfferDraftFieldsProps) {
   const t = useOfferLabels();
   return (
     <FieldRow>
@@ -87,55 +84,45 @@ function StatusDateFields({ draft, update }: OfferDraftFieldsProps) {
         value={draft.status}
         options={OFFER_STATUSES}
         optionLabel={(option) => t.statuses[option]}
-        onChange={(status) => {
-          update({ status });
-        }}
+        onChange={field('status')}
         data-agent-id="enum-select-field-status"
       />
-      <TextField
-        size="small"
+      <HubTextField
         type="date"
         label={t.decidedAt}
         value={draft.decidedAt}
-        onChange={(e) => {
-          update({ decidedAt: e.target.value });
-        }}
-        slotProps={{ inputLabel: { shrink: true } }}
+        onChange={field('decidedAt')}
         sx={{ flex: 1 }}
+        slotProps={{ inputLabel: { shrink: true } }}
         data-agent-id="text-field-decided-at"
       />
     </FieldRow>
   );
 }
 
-function OfferNotesFields({ draft, update }: OfferDraftFieldsProps) {
+function OfferNotesFields({ draft, field }: OfferDraftFieldsProps) {
   const t = useOfferLabels();
   return (
     <>
-      <TextField
-        size="small"
+      <HubTextField
         label={t.equity}
         value={draft.equity}
-        onChange={(e) => {
-          update({ equity: e.target.value });
-        }}
+        onChange={field('equity')}
         data-agent-id="text-field-equity"
       />
-      <TextField
-        size="small"
+      <HubTextField
         label={t.benefits}
         value={draft.benefits}
-        onChange={(e) => {
-          update({ benefits: e.target.value });
-        }}
+        onChange={field('benefits')}
         data-agent-id="text-field-benefits"
       />
-      <NotesTextField
+      <HubTextField
         label={t.notes}
         value={draft.notes}
-        onChange={(notes) => {
-          update({ notes });
-        }}
+        onChange={field('notes')}
+        multiline
+        minRows={2}
+        maxLength={2000}
         data-agent-id="notes-text-field-notes"
       />
     </>
@@ -144,12 +131,8 @@ function OfferNotesFields({ draft, update }: OfferDraftFieldsProps) {
 
 export function OfferForm({ createMutation, onDone }: OfferFormProps) {
   const t = useOfferLabels();
-  const [draft, setDraft] = useState<OfferDraft>(EMPTY_OFFER_DRAFT);
+  const { draft, field } = useDraftFields<OfferDraft>(EMPTY_OFFER_DRAFT);
   const [currencyError, setCurrencyError] = useState(false);
-
-  const update = (patch: Partial<OfferDraft>) => {
-    setDraft((current) => ({ ...current, ...patch }));
-  };
 
   const submit = () => {
     if (!/^[a-z]{3}$/i.test(draft.currency.trim())) {
@@ -164,11 +147,11 @@ export function OfferForm({ createMutation, onDone }: OfferFormProps) {
     <Stack spacing={1.5} sx={{ maxWidth: 720 }}>
       <CompensationFields
         draft={draft}
-        update={update}
+        field={field}
         currencyError={currencyError}
       />
-      <StatusDateFields draft={draft} update={update} />
-      <OfferNotesFields draft={draft} update={update} />
+      <StatusDateFields draft={draft} field={field} />
+      <OfferNotesFields draft={draft} field={field} />
       <MutationFormActions
         mutation={createMutation}
         submitLabel={t.add}

@@ -18,12 +18,11 @@ function startFill(): void {
   void runBoundedFill();
 }
 
-// document_idle parity: wait for DOMContentLoaded when the init script
-// runs at document_start; run immediately on late injections.
-if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startFill, { once: true });
-  } else {
-    startFill();
-  }
+// document_idle parity: the bundle only ever evaluates inside a page, so
+// document is guaranteed; wait for DOMContentLoaded on document_start
+// injections, run immediately on late ones.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startFill, { once: true });
+} else {
+  startFill();
 }

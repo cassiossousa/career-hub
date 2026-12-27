@@ -294,6 +294,48 @@
       "repo": "career-hub",
       "path": "packages/ui/components/PageHeader.tsx",
       "why": "Minimal page-heading composition (title, optional subtitle, actions slot) showing labels-via-props and composition-over-prop-overload inside the shared package."
+    },
+    {
+      "id": "job-tracker/extension-bridge",
+      "area": "apps/job-tracker",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/src/services/almostApply.ts",
+      "why": "Capability-probed browser-extension bridge: chrome.runtime is detected structurally at runtime and every call degrades to a typed unavailable result, so callers never branch on extension presence themselves."
+    },
+    {
+      "id": "almost-apply/run-bounded-fill",
+      "area": "apps/almost-apply",
+      "repo": "career-hub",
+      "path": "apps/almost-apply/src/boards/runBoundedFill.ts",
+      "why": "Content-script orchestration entry: resolves the site boundary, fetches the active fill, dispatches to the registered driver, and every bail-out is inert or reports a blocker - the seam every fill path must pass through."
+    },
+    {
+      "id": "almost-apply/message-router",
+      "area": "apps/almost-apply",
+      "repo": "career-hub",
+      "path": "apps/almost-apply/entrypoints/background.ts",
+      "why": "Extension background message router: typed aa:* message dispatch with per-type handlers kept thin and all privileged work delegated to src/ modules - the reference shape for adding a new runtime message."
+    },
+    {
+      "id": "e2e/job-tracker-storage-faults",
+      "area": "e2e",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/e2e/resilience.spec.ts",
+      "why": "Playwright fault-injection spec: addInitScript breaks Storage.prototype before app boot and asserts the shell still renders - the reference shape for environment-degradation e2e in job-tracker."
+    },
+    {
+      "id": "scripts/mutation-targets-registry",
+      "area": "scripts",
+      "repo": "career-hub",
+      "path": "scripts/mutation-targets.mjs",
+      "why": "Declarative registry decoupling mutation-gated workspaces (source prefix + spec globs) from the gate scripts that consume it; the pattern for adding a new mutation surface without forking gate logic."
+    },
+    {
+      "id": "agents/exemplar-registry",
+      "area": ".agents",
+      "repo": "career-hub",
+      "path": ".agents/exemplars/verify.mjs",
+      "why": "Self-describing fitness command: parses a JSON registry, resolves every entry against the filesystem, enforces citation/orphan rules, and exits nonzero on drift - the canonical registry-plus-verify shape for agent-maintained registries."
     }
   ]
 }

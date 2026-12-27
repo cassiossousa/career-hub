@@ -1,7 +1,7 @@
 ---
 hill: component-reuse
 area: repo-wide shared UI primitives (packages/ui + all apps)
-last-measured: 7787d48 @ 2026-12-27
+last-measured: ef596f1 @ 2026-12-27
 ---
 
 # Component reuse / net-negative LOC
@@ -128,3 +128,4 @@ Local. No browsers, Docker, or sibling repo needed.
 | 2026-12-21 | 4fe992c | 87,450 → 87,375 LOC / 59 → 59 ui-component import sites | apply-run seed boilerplate collapse: `textField`/`selectField`/`fileField`/`textareaField` positional shorthands in `seedShared.ts` replaced 26 repeated `applyField` object literals across `applyRunsAutofill`/`applyRunsReview`/`applyTemplateFields`; fixture data unchanged, 41 consumer specs green                                                                                                         | improved (LOC -75); ui-adoption saturated                            |
 | 2026-12-22 | 4db8936 | 88,618 → 88,594 LOC / 59 → 59 ui-component import sites | ResumePdfViewer dedup: repeated inline prop shapes collapsed into shared types and the duplicated page-frame `sx` extracted in packages/ui (7 files, +95/−117); 298 viewer specs green, tsc clean                                                                                                                                                                                                                 | improved (LOC -24); ui-adoption saturated                            |
 | 2026-12-27 | 7787d48 | 88,594 → 94,256 LOC / 59 → 68 ui-component import sites | reuse-epic measurement: ui-component import sites +9 (ConfirmDialog/PageHeader/ToastStack promotions + almost-apply/job-tracker adoptions landed via PRs #125-#135); global LOC grew with feature work. Loose-jscpd sweep at 8 lines/50 tokens across all non-spec non-generated src found ZERO clones - remaining duplication is sub-threshold JSX idioms, spec boilerplate, and exempt generated/snapshot files | measured - dedup surface exhausted; no bounded improvement available |
+| 2026-12-27 | ef596f1 | 94,256 → 95,380 LOC / 68 → 71 ui-component import sites | re-measured after PRs #131-#141 (apply-extension bridge + ui-reuse epic merges); scoped loose-jscpd (8 lines/50 tokens) over job-tracker/src + almost-apply src+entrypoints + packages/ui excluding specs/mocks/generated/testkit: 0 clones - the post-epic code introduced no new dedup surface                                                                                                                  | measured - plateau holds; no bounded improvement available           |

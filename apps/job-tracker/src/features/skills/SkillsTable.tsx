@@ -1,3 +1,4 @@
+import { DATA_TABLE_MIN_WIDTHS } from '@career-hub/ui/theme';
 import {
   FormControl,
   InputLabel,
@@ -182,7 +183,7 @@ export function SkillsTable({
       rows={rows}
       onChange={onChange}
       disabled={disabled}
-      minWidth="sm"
+      minWidth={DATA_TABLE_MIN_WIDTHS.compact}
       emptyText={t.empty}
       addLabel={t.addSkill}
       createRow={() => emptySkillRow(groups)}

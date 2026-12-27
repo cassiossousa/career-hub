@@ -1,3 +1,4 @@
+import { DATA_TABLE_MIN_WIDTHS } from '@career-hub/ui/theme';
 import {
   Table,
   TableBody,
@@ -133,7 +134,9 @@ export function LabelsTable({
     <TableContainer sx={{ overflowX: 'auto' }}>
       <Table
         size="small"
-        sx={(theme) => ({ minWidth: theme.breakpoints.values.sm })}
+        sx={(theme) => ({
+          minWidth: theme.breakpoints.values[DATA_TABLE_MIN_WIDTHS.compact],
+        })}
       >
         <TableHead>
           <TableRow>

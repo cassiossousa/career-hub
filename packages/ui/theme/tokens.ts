@@ -74,6 +74,17 @@ export const darkChipLabelColors: Record<ChipColorName, string> = {
   success: '#86efac',
 };
 
+// Canonical scroll floors for data tables - the only sanctioned min-widths.
+// Values are theme breakpoint keys so floors track the DS breakpoints;
+// resolve via theme.breakpoints.values, never invent px literals.
+export const DATA_TABLE_MIN_WIDTHS = {
+  compact: 'sm',
+  default: 'md',
+} as const;
+
+export type DataTableMinWidth =
+  (typeof DATA_TABLE_MIN_WIDTHS)[keyof typeof DATA_TABLE_MIN_WIDTHS];
+
 function statusPalette(
   status: SemanticColors['status'][keyof SemanticColors['status']],
 ) {

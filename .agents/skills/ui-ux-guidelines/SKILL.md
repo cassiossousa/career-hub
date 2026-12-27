@@ -142,6 +142,7 @@ This skill is the monorepo's UI/UX constitution. It was synthesized from the des
 3. **Lists:** consistent row height rhythm; metadata secondary; primary info first (scanability). Sources: NN/g scanning research, M3 lists.
 4. **Badges/chips:** text label + optional icon; color reinforces, never alone; max ~2-3 per card. Sources: M3 chips, WCAG 1.4.1.
 5. **Scores/metrics:** show the number AND its meaning ("82% match - 3 of 5 requirements proven"); never a bare color-coded score. Sources: NN/g recognition, WCAG.
+6. **Table scroll floors come from the canonical `DATA_TABLE_MIN_WIDTHS` scale (`@career-hub/ui/theme`)** - `compact` for narrow editor tables, `default` for dense data tables; resolve via `theme.breakpoints.values`, never invent px `minWidth` literals. Cell-level column minimums are exempt (they size columns, not the scroll floor). Sources: M3 breakpoints, repo DS-token doctrine (§13.2).
 
 ## 13. Component API & Code Quality (repo-facing)
 

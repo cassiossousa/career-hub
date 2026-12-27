@@ -49,7 +49,7 @@ const headers = {
 async function api(method, apiPath, body) {
   const res = await fetch(`${apiBaseUrl}${apiPath}`, {
     method,
-    headers,
+    headers, // codeql[js/file-access-to-http] dev tool: sends the user's own API key from .env.local as Bearer auth to the configured career-hub API
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();

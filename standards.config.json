@@ -404,6 +404,7 @@
         "apps/job-tracker/scripts",
         "apps/almost-apply/src",
         "apps/almost-apply/scripts",
+        "apps/apply-agent/src",
         "apps/almost-apply/live-board-check.mjs",
         "apps/almost-apply/live-board-data.mjs",
         "packages/ui/components",

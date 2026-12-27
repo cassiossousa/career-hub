@@ -61,6 +61,10 @@
         "entry": ["wxt.config.ts"]
       }
     },
+    "apps/apply-agent": {
+      "entry": ["src/main.ts", "jest.config.cjs"],
+      "ignore": ["dist/**"]
+    },
     "packages/ui": {
       "entry": ["testkit/**/*.{ts,tsx}", "stryker.core.config.mjs"]
     },

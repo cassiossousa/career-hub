@@ -330,7 +330,7 @@ export interface paths {
     put?: never;
     /**
      * Claim Apply Fill
-     * @description Claim an ``awaiting_fill`` run for the extension -> ``filling``.
+     * @description Claim a fillable run for the extension -> ``filling``.
      */
     post: operations['claim_apply_fill_api_apply_runs__run_id__fill_claim_post'];
     delete?: never;

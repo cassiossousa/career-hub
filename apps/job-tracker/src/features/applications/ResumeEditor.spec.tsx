@@ -179,10 +179,7 @@ describe('ResumeEditor header', () => {
   it('omits the page header when embedded', async () => {
     renderWithProviders(
       <Routes>
-        <Route
-          path="/applications/:id"
-          element={<ResumeEditor embedded />}
-        />
+        <Route path="/applications/:id" element={<ResumeEditor embedded />} />
       </Routes>,
       { route: routePaths.applicationDetail('3') },
     );

@@ -25,7 +25,12 @@ export function ItemHeader({
 }) {
   return (
     <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-      <Typography variant="subtitle2">{title}</Typography>
+      <Typography
+        variant="subtitle2"
+        sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
+      >
+        {title}
+      </Typography>
       {children}
     </Stack>
   );

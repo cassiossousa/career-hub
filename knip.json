@@ -57,10 +57,6 @@
         "stryker.core.config.mjs"
       ],
       "wxt": {
-        // wxt.config.ts is build tooling, not extension source - the plugin
-        // treats it as a config file whose imports --production never
-        // traces. Listing it as a plugin entry keeps src/webOrigins.ts
-        // (read by the config at build time) out of the dead-code report.
         "entry": ["wxt.config.ts"]
       }
     },

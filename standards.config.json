@@ -376,7 +376,12 @@
         "apps/job-tracker/src/app/theme.ts",
         "apps/job-tracker/src/components/CommandPalette/paletteModel.ts",
         "apps/job-tracker/src/services/almostApply.ts",
-        "apps/almost-apply/src/webOrigins.ts"
+        "apps/almost-apply/src/webOrigins.ts",
+        "apps/apply-agent/src/api.ts",
+        "apps/apply-agent/src/config.ts",
+        "apps/apply-agent/src/fillRunner.ts",
+        "apps/apply-agent/src/server.ts",
+        "apps/job-tracker/src/services/applyAgent.ts"
       ]
     },
     "mutationFloor": {
@@ -404,6 +409,7 @@
         "apps/job-tracker/scripts",
         "apps/almost-apply/src",
         "apps/almost-apply/scripts",
+        "apps/apply-agent/src",
         "apps/almost-apply/live-board-check.mjs",
         "apps/almost-apply/live-board-data.mjs",
         "packages/ui/components",
@@ -579,6 +585,7 @@
         "apps/professional-portfolio": { "lines": 95, "branches": 90 },
         "apps/job-tracker": { "lines": 80, "branches": 80 },
         "apps/almost-apply": { "lines": 80, "branches": 80 },
+        "apps/apply-agent": { "lines": 80, "branches": 80 },
         "packages/ui": { "lines": 95, "branches": 80 },
         "packages/i18n": { "lines": 90, "branches": 80 },
         "scripts": { "lines": 80 },

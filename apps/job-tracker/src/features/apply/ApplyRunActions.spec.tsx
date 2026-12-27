@@ -81,4 +81,36 @@ describe('ApplyRunActions', () => {
       screen.getByRole('button', { name: /^approve$/i }),
     ).toBeInTheDocument();
   });
+
+  it.each(['ready_for_review', 'needs_human', 'awaiting_fill'] as const)(
+    'links to the local apply-agent for %s runs',
+    (status) => {
+      renderActions(status, false);
+      const link = screen.getByRole('link', { name: /fill with agent/i });
+      expect(link).toHaveAttribute(
+        'href',
+        `http://127.0.0.1:4783/runs/${baseRun.id}`,
+      );
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(
+        screen.getByText(/local apply-agent.*npm run agent/i),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    'queued',
+    'inspecting',
+    'filling',
+    'filled',
+    'approved',
+    'submitted',
+    'failed',
+    'skipped',
+  ] as const)('hides the apply-agent link for %s runs', (status) => {
+    renderActions(status, false);
+    expect(
+      screen.queryByRole('link', { name: /fill with agent/i }),
+    ).not.toBeInTheDocument();
+  });
 });

@@ -12,6 +12,7 @@ export default {
     'entrypoints/popup',
     'scripts',
     'src',
+    'src/agent',
     'src/api',
     'src/boards',
     'src/boards/*',

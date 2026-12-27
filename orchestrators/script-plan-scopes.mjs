@@ -17,6 +17,8 @@ export const I18N_SCOPE = 'packages/i18n';
 export const I18N_WORKSPACE = '@career-hub/i18n';
 export const ALMOST_APPLY_SCOPE = 'apps/almost-apply';
 export const ALMOST_APPLY_WORKSPACE = ALMOST_APPLY_SCOPE.slice('apps/'.length);
+export const APPLY_AGENT_SCOPE = 'apps/apply-agent';
+export const APPLY_AGENT_WORKSPACE = APPLY_AGENT_SCOPE.slice('apps/'.length);
 export const TOOLING_SCOPE = 'repo-tooling';
 
 // Non-source lint targets (doc/agent dirs + root-level files) live in
@@ -49,6 +51,7 @@ export const LINT_SCOPES = [
   PORTFOLIO_SCOPE,
   JOB_TRACKER_SCOPE,
   ALMOST_APPLY_SCOPE,
+  APPLY_AGENT_SCOPE,
   UI_SCOPE,
   I18N_SCOPE,
 ];

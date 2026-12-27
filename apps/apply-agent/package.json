@@ -1,0 +1,23 @@
+{
+  "name": "apply-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local Playwright runner that claims apply-runs and fills employer wizards in real Chrome - never submits.",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --external:playwright-core --outfile=dist/main.mjs",
+    "check-architecture": "depcruise src -c ../../config/dependency-cruiser.cjs",
+    "check-coverage": "jest --coverage",
+    "check-test": "jest",
+    "check-types": "tsc --noEmit",
+    "dev": "npm run build && node --watch dist/main.mjs",
+    "start": "node dist/main.mjs"
+  },
+  "dependencies": {
+    "almost-apply": "0.1.0",
+    "playwright-core": "1.66.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

@@ -56,16 +56,39 @@ function BoundaryFields({
   );
 }
 
-function BoundaryActions({
-  siteId,
-  onSave,
-  onReset,
-}: {
+interface BoundaryActionsProps {
   siteId: string;
   onSave: () => void;
   onReset: () => void;
+}
+
+function BoundaryResetConfirm({
+  open,
+  onClose,
+  onConfirm,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
 }) {
+  return (
+    <ConfirmDialog
+      open={open}
+      title="Reset submit boundary?"
+      body="This restores the built-in spec and discards your custom matchers."
+      confirmLabel="Reset"
+      cancelLabel="Cancel"
+      onConfirm={onConfirm}
+      onCancel={onClose}
+    />
+  );
+}
+
+function BoundaryActions({ siteId, onSave, onReset }: BoundaryActionsProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const closeConfirm = () => {
+    setConfirmReset(false);
+  };
   return (
     <>
       <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
@@ -88,18 +111,12 @@ function BoundaryActions({
           Reset to default
         </Button>
       </Stack>
-      <ConfirmDialog
+      <BoundaryResetConfirm
         open={confirmReset}
-        title="Reset submit boundary?"
-        body="This restores the built-in spec and discards your custom matchers."
-        confirmLabel="Reset"
-        cancelLabel="Cancel"
+        onClose={closeConfirm}
         onConfirm={() => {
-          setConfirmReset(false);
+          closeConfirm();
           onReset();
-        }}
-        onCancel={() => {
-          setConfirmReset(false);
         }}
       />
     </>

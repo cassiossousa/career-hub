@@ -37,8 +37,8 @@ function transitionApplyRun(
 function requestExtensionFill(run: ApplyRun): ApplyRun | Response {
   return transitionApplyRun({
     run,
-    allowed: ['ready_for_review'],
-    message: 'Run is not ready for review',
+    allowed: ['ready_for_review', 'needs_human'],
+    message: 'Run is not ready for extension fill',
     patch: { status: 'awaiting_fill' },
     event: { kind: 'apply_fill_requested' },
   });

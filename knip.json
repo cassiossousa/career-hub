@@ -56,7 +56,10 @@
         "src/agent/**/*.ts",
         "src/testkit/**/*.{ts,tsx}",
         "stryker.core.config.mjs"
-      ]
+      ],
+      "wxt": {
+        "entry": ["wxt.config.ts"]
+      }
     },
     "packages/ui": {
       "entry": ["testkit/**/*.{ts,tsx}", "stryker.core.config.mjs"]

@@ -16,8 +16,24 @@ interface DecisionButtonsProps {
   run: ApplyRun;
   reviewable: boolean;
   pending: boolean;
+  extensionAvailable: boolean;
   callbacks: ActionCallbacks;
 }
+
+// Statuses where "Fill with extension" makes sense: the extension claims
+// the run directly (backend accepts fill-claim from any fillable status).
+const EXTENSION_FILL_STATUSES = new Set<ApplyRun['status']>([
+  'queued',
+  'ready_for_review',
+  'needs_human',
+]);
+
+// Statuses where the review-action fallback still works without the
+// extension bridge (fill_with_extension -> awaiting_fill).
+const REVIEW_FILL_STATUSES = new Set<ApplyRun['status']>([
+  'ready_for_review',
+  'needs_human',
+]);
 
 function useReviewLabels() {
   const { messages } = useTranslation();
@@ -67,9 +83,13 @@ export function ReviewDecisionButtons({
   run,
   reviewable,
   pending,
+  extensionAvailable,
   callbacks,
 }: DecisionButtonsProps) {
   const r = useReviewLabels();
+  const showExtensionFill =
+    EXTENSION_FILL_STATUSES.has(run.status) &&
+    (extensionAvailable || REVIEW_FILL_STATUSES.has(run.status));
   return (
     <>
       {reviewable && (
@@ -83,7 +103,7 @@ export function ReviewDecisionButtons({
           {r.approve}
         </Button>
       )}
-      {run.status === 'ready_for_review' && (
+      {showExtensionFill && (
         <Button
           variant="outlined"
           size="small"
@@ -163,12 +183,14 @@ export function RunStatusButtons({
   reviewable,
   retryable,
   pending,
+  extensionAvailable,
   callbacks,
 }: {
   run: ApplyRun;
   reviewable: boolean;
   retryable: boolean;
   pending: boolean;
+  extensionAvailable: boolean;
   callbacks: ActionCallbacks;
 }) {
   const r = useReviewLabels();
@@ -178,6 +200,7 @@ export function RunStatusButtons({
         run={run}
         reviewable={reviewable}
         pending={pending}
+        extensionAvailable={extensionAvailable}
         callbacks={callbacks}
       />
       {retryable && (

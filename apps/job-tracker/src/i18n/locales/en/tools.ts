@@ -155,6 +155,8 @@ export const tools = {
       fillWithExtension: 'Fill with extension',
       fillWithExtensionHint:
         'Hands this run to the Almost Apply browser extension, which fills the employer form in your logged-in browser and stops before submit.',
+      extensionInstallHint:
+        'Install the Almost Apply browser extension to fill this application automatically - it stops before the submit button.',
       openApplication: 'Open application',
       awaitingFillHint:
         'Waiting for the Almost Apply extension - open the application and start the fill from the extension popup.',

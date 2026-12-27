@@ -7,6 +7,7 @@ interface AddItemButtonProps {
   label: string;
   disabled?: boolean | undefined;
   onClick: () => void;
+  variant?: 'text' | 'outlined' | undefined;
   'data-agent-id'?: string | undefined;
 }
 
@@ -14,11 +15,12 @@ export function AddItemButton({
   label,
   disabled,
   onClick,
+  variant = 'text',
   'data-agent-id': agentId,
 }: AddItemButtonProps) {
   return (
     <Button
-      variant="text"
+      variant={variant}
       size="small"
       startIcon={<AddIcon />}
       disabled={disabled}

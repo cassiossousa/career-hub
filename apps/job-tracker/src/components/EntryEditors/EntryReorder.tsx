@@ -1,13 +1,14 @@
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import { IconButton, Stack } from '@mui/material';
-import type {
-  Dispatch,
-  DragEvent,
-  KeyboardEvent as ReactKeyboardEvent,
-  ReactNode,
-  SetStateAction,
+import {
+  type Dispatch,
+  type DragEvent,
+  Fragment,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type SetStateAction,
+  useState,
 } from 'react';
-import { useState } from 'react';
 import { DeleteRowButton } from '../DeleteRowButton/DeleteRowButton';
 
 interface ReorderRowDragProps {
@@ -122,6 +123,26 @@ export function useReorderControls(
     handleProps: (index) =>
       handlePropsFor({ index, count, move, dragLabel, disabled, state }),
   };
+}
+
+interface ReorderableRowsProps<T> {
+  items: readonly T[];
+  keys: readonly string[];
+  renderItem: (item: T, index: number) => ReactNode;
+}
+
+export function ReorderableRows<T>({
+  items,
+  keys,
+  renderItem,
+}: ReorderableRowsProps<T>) {
+  return (
+    <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+      {items.map((item, index) => (
+        <Fragment key={keys[index]}>{renderItem(item, index)}</Fragment>
+      ))}
+    </Stack>
+  );
 }
 
 interface ReorderableRowProps {

@@ -1,4 +1,4 @@
-import type { ApplyFillPlan, ApplyRun } from '../../almost-apply/src/api/types';
+import type { ApplyFillPlan, ApplyRun } from 'almost-apply/src/api/types';
 import type { AgentApi } from './api';
 import {
   type AgentContext,

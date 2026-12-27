@@ -5,7 +5,7 @@
  */
 
 import http from 'node:http';
-import type { ApplyRun } from '../../almost-apply/src/api/types';
+import type { ApplyRun } from 'almost-apply/src/api/types';
 import type { AgentApi } from './api';
 import type { FillRunner, FillRunState } from './fillRunner';
 

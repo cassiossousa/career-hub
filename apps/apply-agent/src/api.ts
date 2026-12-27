@@ -9,13 +9,13 @@ import {
   getFillPlan,
   listApplyRuns,
   reportFill,
-} from '../../almost-apply/src/api/client';
+} from 'almost-apply/src/api/client';
 import type {
   ApplyFillPlan,
   ApplyRun,
   ApplyRunStatus,
   FillReportPayload,
-} from '../../almost-apply/src/api/types';
+} from 'almost-apply/src/api/types';
 
 export interface AgentCredentials {
   apiBaseUrl: string;

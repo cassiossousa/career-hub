@@ -2,8 +2,8 @@ import type {
   ApplyFillPlan,
   ApplyRun,
   FillReportPayload,
-} from '../../almost-apply/src/api/types';
-import { installFetchStub } from '../../almost-apply/src/testkit/fetchStub';
+} from 'almost-apply/src/api/types';
+import { installFetchStub } from 'almost-apply/src/testkit/fetchStub';
 import { createAgentApi } from './api';
 
 const credentials = { apiBaseUrl: 'http://api.test', apiKey: 'secret' };

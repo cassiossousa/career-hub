@@ -6,12 +6,12 @@
  * The agent never clicks anything itself - submit stays human.
  */
 
-import { chromium } from 'playwright-core';
 import type {
   ApplyFillPlan,
   FillFieldReport,
   FillReportPayload,
-} from '../../almost-apply/src/api/types';
+} from 'almost-apply/src/api/types';
+import { chromium } from 'playwright-core';
 import type { AgentApi } from './api';
 
 export type FillStatus =

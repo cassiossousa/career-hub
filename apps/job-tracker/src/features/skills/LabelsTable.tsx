@@ -131,7 +131,10 @@ export function LabelsTable({
 
   return (
     <TableContainer sx={{ overflowX: 'auto' }}>
-      <Table size="small" sx={{ minWidth: 520 }}>
+      <Table
+        size="small"
+        sx={(theme) => ({ minWidth: theme.breakpoints.values.sm })}
+      >
         <TableHead>
           <TableRow>
             <TableCell>{t.entityColumn}</TableCell>

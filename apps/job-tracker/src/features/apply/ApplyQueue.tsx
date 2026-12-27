@@ -135,7 +135,10 @@ function ApplyRunsTable({
   const t = messages.apply;
   return (
     <TableContainer>
-      <Table size="small" sx={{ minWidth: 760 }}>
+      <Table
+        size="small"
+        sx={(theme) => ({ minWidth: theme.breakpoints.values.md })}
+      >
         <TableHead>
           <TableRow>
             <TableCell>{t.columns.job}</TableCell>

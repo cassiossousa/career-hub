@@ -10,6 +10,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
 import { useJobStats } from '../../services/api/jobs';
@@ -156,6 +157,10 @@ function RunRow({
   );
 }
 
+const RUNS_TABLE_SX = (theme: Theme) => ({
+  minWidth: theme.breakpoints.values.md,
+});
+
 export function RunsTable({
   runs,
   sourceFilter,
@@ -187,7 +192,7 @@ export function RunsTable({
 
   return (
     <TableContainer>
-      <Table size="small" sx={{ minWidth: 880 }}>
+      <Table size="small" sx={RUNS_TABLE_SX}>
         <RunsTableHead columns={t.columns} />
         <TableBody>
           {visibleRuns.map((run) => (

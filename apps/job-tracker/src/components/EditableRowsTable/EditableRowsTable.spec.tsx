@@ -41,7 +41,7 @@ function setup(rows: Row[]) {
     <EditableRowsTable<Row>
       rows={rows}
       onChange={onChange}
-      minWidth={200}
+      minWidth="md"
       emptyText="No rows yet"
       addLabel="Add row"
       createRow={() => ({ name: 'fresh' })}

@@ -16,6 +16,24 @@ beforeEach(() => {
   writeText.mockClear();
 });
 
+type SendMessage = (message: unknown, payload?: unknown) => Promise<unknown>;
+
+async function withChromeRuntime(
+  sendMessage: SendMessage,
+  run: () => Promise<void>,
+): Promise<void> {
+  Object.defineProperty(globalThis, 'chrome', {
+    value: { runtime: { sendMessage } },
+    configurable: true,
+    writable: true,
+  });
+  try {
+    await run();
+  } finally {
+    Reflect.deleteProperty(globalThis, 'chrome');
+  }
+}
+
 describe('ApplyRunReview actions', () => {
   it('shows the generic checklist notice when the form is not inspectable', async () => {
     // Application 10 is saved and its job URL matches no known ATS host, so
@@ -79,6 +97,30 @@ describe('ApplyRunReview actions', () => {
     expect(manualLink).toHaveAttribute('href', expect.any(String));
   });
 
+  it('marks a filled run as submitted', async () => {
+    const user = userEvent.setup();
+    renderReview(routePaths.applyRun('5'));
+
+    expect(
+      await screen.findByText('Filled - ready to submit'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/form is filled.*submit it yourself/i),
+    ).toHaveTextContent(/submit it yourself/i);
+
+    await markSubmitted(user);
+  });
+
+  it('shows not-found for an invalid id', () => {
+    renderReview(routePaths.applyRun('abc'));
+    expect(screen.getByText('Apply run not found.')).toBeInTheDocument();
+    expect(
+      screen.queryAllByRole('button', { name: /approve|reject/i }),
+    ).toHaveLength(0);
+  });
+});
+
+describe('ApplyRunReview extension fill', () => {
   it('hands a ready run to the extension and shows the awaiting state', async () => {
     const user = await renderReadyRun();
 
@@ -113,12 +155,7 @@ describe('ApplyRunReview actions', () => {
 
   it('claims the run through the extension bridge when available', async () => {
     const sendMessage = jest.fn().mockResolvedValue({ run: { id: 3 } });
-    Object.defineProperty(globalThis, 'chrome', {
-      value: { runtime: { sendMessage } },
-      configurable: true,
-      writable: true,
-    });
-    try {
+    await withChromeRuntime(sendMessage, async () => {
       const user = userEvent.setup();
       renderReview(routePaths.applyRun('3'));
       await screen.findByText(/captcha required/i);
@@ -128,26 +165,19 @@ describe('ApplyRunReview actions', () => {
       );
 
       await waitFor(() => {
-        expect(sendMessage).toHaveBeenCalledWith(
-          expect.any(String),
-          { type: 'aa:claim', runId: 3 },
-        );
+        expect(sendMessage).toHaveBeenCalledWith(expect.any(String), {
+          type: 'aa:claim',
+          runId: 3,
+        });
       });
-    } finally {
-      Reflect.deleteProperty(globalThis, 'chrome');
-    }
+    });
   });
 
   it('surfaces an extension claim error', async () => {
     const sendMessage = jest
       .fn()
       .mockResolvedValue({ error: 'claim rejected by extension' });
-    Object.defineProperty(globalThis, 'chrome', {
-      value: { runtime: { sendMessage } },
-      configurable: true,
-      writable: true,
-    });
-    try {
+    await withChromeRuntime(sendMessage, async () => {
       const user = userEvent.setup();
       renderReview(routePaths.applyRun('3'));
       await screen.findByText(/captcha required/i);
@@ -159,24 +189,17 @@ describe('ApplyRunReview actions', () => {
       expect(
         await screen.findByText('claim rejected by extension'),
       ).toBeInTheDocument();
-    } finally {
-      Reflect.deleteProperty(globalThis, 'chrome');
-    }
+    });
   });
 
   it('disables the button while the extension claim is pending', async () => {
-    let resolveMessage: (value: unknown) => void = () => {};
+    let resolveMessage: ((value: unknown) => void) | undefined;
     const sendMessage = jest.fn().mockReturnValue(
       new Promise((resolve) => {
         resolveMessage = resolve;
       }),
     );
-    Object.defineProperty(globalThis, 'chrome', {
-      value: { runtime: { sendMessage } },
-      configurable: true,
-      writable: true,
-    });
-    try {
+    await withChromeRuntime(sendMessage, async () => {
       const user = userEvent.setup();
       renderReview(routePaths.applyRun('3'));
       await screen.findByText(/captcha required/i);
@@ -187,34 +210,10 @@ describe('ApplyRunReview actions', () => {
       await user.click(button);
       expect(button).toBeDisabled();
 
-      resolveMessage({ run: { id: 3 } });
+      resolveMessage?.({ run: { id: 3 } });
       await waitFor(() => {
         expect(button).toBeEnabled();
       });
-    } finally {
-      Reflect.deleteProperty(globalThis, 'chrome');
-    }
-  });
-
-  it('marks a filled run as submitted', async () => {
-    const user = userEvent.setup();
-    renderReview(routePaths.applyRun('5'));
-
-    expect(
-      await screen.findByText('Filled - ready to submit'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/form is filled.*submit it yourself/i),
-    ).toHaveTextContent(/submit it yourself/i);
-
-    await markSubmitted(user);
-  });
-
-  it('shows not-found for an invalid id', () => {
-    renderReview(routePaths.applyRun('abc'));
-    expect(screen.getByText('Apply run not found.')).toBeInTheDocument();
-    expect(
-      screen.queryAllByRole('button', { name: /approve|reject/i }),
-    ).toHaveLength(0);
+    });
   });
 });

@@ -1,11 +1,16 @@
 import { screen } from '@testing-library/react';
 import { seedApplyRuns } from '../../mocks/seeds/seedApplyRuns';
-import { renderWithProviders } from '../../test/TestUtils';
 import type { ApplyRun } from '../../services/types/applyRun';
+import { renderWithProviders } from '../../test/TestUtils';
 import { ApplyRunActions } from './ApplyRunActions';
 
-const baseRun = seedApplyRuns[0];
-if (baseRun === undefined) throw new Error('seedApplyRuns is empty');
+function firstSeedRun(): ApplyRun {
+  const run = seedApplyRuns[0];
+  if (run === undefined) throw new Error('seedApplyRuns is empty');
+  return run;
+}
+
+const baseRun = firstSeedRun();
 
 function renderActions(
   status: ApplyRun['status'],

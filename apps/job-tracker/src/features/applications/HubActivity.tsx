@@ -58,6 +58,7 @@ function ActivityRow({
         borderBottom: 1,
         borderColor: 'divider',
         alignItems: 'baseline',
+        flexWrap: 'wrap',
       }}
     >
       <Typography

@@ -13,7 +13,7 @@ npm workspaces monorepo (`apps/*`, `packages/*`). Node >= 22.12 (`.nvmrc` = 24, 
 | `apps/professional-portfolio`           | Public Vite + React portfolio (MUI 9, Emotion, MDX content)                                                                    | `apps/professional-portfolio/AGENTS.md` |
 | `apps/job-tracker`                      | Vite + React job tracker (react-query, zod, zustand, MSW)                                                                      | `apps/job-tracker/AGENTS.md`            |
 | `apps/almost-apply`                     | WXT + React Firefox MV3 extension - fills Sólides application wizards up to submit                                             | `apps/almost-apply/AGENTS.md`           |
-| `apps/apply-agent`                      | Local Playwright runner (node:http on 127.0.0.1) - claims apply-runs and drives real Chrome with the almost-apply fill bundle   | `apps/apply-agent/AGENTS.md`            |
+| `apps/apply-agent`                      | Local Playwright runner (node:http on 127.0.0.1) - claims apply-runs and drives real Chrome with the almost-apply fill bundle  | `apps/apply-agent/AGENTS.md`            |
 | `packages/ui`                           | `@career-hub/ui` - private shared component library, raw TS source                                                             | `packages/ui/AGENTS.md`                 |
 | `packages/i18n`                         | `@career-hub/i18n` - private shared i18n layer (translation provider, CLDR plural helpers, dictionary testkit)                 | `packages/i18n/AGENTS.md`               |
 | `scripts/`                              | Cross-workspace gates (case-sensitivity, bundle budget, mutation diff/core, visual-baseline helpers)                           | -                                       |
@@ -67,7 +67,7 @@ The four writing skills, `multi-part-change`, `epic-chunk`, `review-council`, an
 | Any change in `apps/professional-portfolio` | `apps/professional-portfolio/AGENTS.md`         |
 | Any change in `apps/job-tracker`            | `apps/job-tracker/AGENTS.md`                    |
 | Any change in `apps/almost-apply`           | `apps/almost-apply/AGENTS.md`                   |
-| Any change in `apps/apply-agent`             | `apps/apply-agent/AGENTS.md`                    |
+| Any change in `apps/apply-agent`            | `apps/apply-agent/AGENTS.md`                    |
 | Any change in `packages/ui`                 | `packages/ui/AGENTS.md`                         |
 | Any change in `packages/i18n`               | `packages/i18n/AGENTS.md`                       |
 | UI/UX work anywhere                         | `.agents/skills/ui-ux-guidelines/SKILL.md`      |

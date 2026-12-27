@@ -1,4 +1,4 @@
-import { Stack, TextField } from '@mui/material';
+import { Stack } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import type {
@@ -6,7 +6,7 @@ import type {
   useCreateContact,
 } from '../../services/api/contacts';
 import type { ContactCreate } from '../../services/types/contact';
-import { FieldRow, FormActions } from './HubUi';
+import { FieldRow, FormActions, HubTextField, useDraftFields } from './HubUi';
 
 interface NewContactFormProps {
   createMutation: ReturnType<typeof useCreateContact>;
@@ -39,65 +39,34 @@ function buildContactCreate(draft: ContactDraft): ContactCreate | null {
   return data;
 }
 
+type ContactField = ReturnType<typeof useDraftFields<ContactDraft>>['field'];
+
 interface NewContactFieldsProps {
   draft: ContactDraft;
   nameError: boolean;
-  onChange: (patch: Partial<ContactDraft>) => void;
+  field: ContactField;
   'data-agent-id'?: string | undefined;
 }
 
-function ContactTextField({
-  label,
-  value,
-  onChange,
-  error,
-  helperText,
-  'data-agent-id': agentId,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  error?: boolean;
-  helperText?: string;
-  'data-agent-id'?: string | undefined;
-}) {
-  return (
-    <TextField
-      size="small"
-      label={label}
-      value={value}
-      onChange={(e) => {
-        onChange(e.target.value);
-      }}
-      error={error}
-      helperText={helperText}
-      sx={{ flex: 1 }}
-      data-agent-id={agentId}
-    />
-  );
-}
-
-function NameRoleFields({ draft, nameError, onChange }: NewContactFieldsProps) {
+function NameRoleFields({ draft, nameError, field }: NewContactFieldsProps) {
   const { messages } = useTranslation();
   const t = messages.applicationHub.contacts;
   return (
     <FieldRow>
-      <ContactTextField
+      <HubTextField
         label={t.name}
         value={draft.name}
-        onChange={(name) => {
-          onChange({ name });
-        }}
+        onChange={field('name')}
         error={nameError}
         helperText={nameError ? t.nameRequired : ''}
+        sx={{ flex: 1 }}
         data-agent-id={`contact-text-field-${draft.name}`}
       />
-      <ContactTextField
+      <HubTextField
         label={t.role}
         value={draft.role}
-        onChange={(role) => {
-          onChange({ role });
-        }}
+        onChange={field('role')}
+        sx={{ flex: 1 }}
         data-agent-id="contact-text-field-role"
       />
     </FieldRow>
@@ -106,26 +75,24 @@ function NameRoleFields({ draft, nameError, onChange }: NewContactFieldsProps) {
 
 function ContactDetailFields({
   draft,
-  onChange,
-}: Pick<NewContactFieldsProps, 'draft' | 'onChange'>) {
+  field,
+}: Pick<NewContactFieldsProps, 'draft' | 'field'>) {
   const { messages } = useTranslation();
   const t = messages.applicationHub.contacts;
   return (
     <FieldRow>
-      <ContactTextField
+      <HubTextField
         label={t.email}
         value={draft.email}
-        onChange={(email) => {
-          onChange({ email });
-        }}
+        onChange={field('email')}
+        sx={{ flex: 1 }}
         data-agent-id="contact-text-field-email"
       />
-      <ContactTextField
+      <HubTextField
         label={t.company}
         value={draft.company}
-        onChange={(company) => {
-          onChange({ company });
-        }}
+        onChange={field('company')}
+        sx={{ flex: 1 }}
         data-agent-id="contact-text-field-company"
       />
     </FieldRow>
@@ -175,12 +142,9 @@ const EMPTY_CONTACT_DRAFT: ContactDraft = {
 };
 
 function useContactDraft() {
-  const [draft, setDraft] = useState<ContactDraft>(EMPTY_CONTACT_DRAFT);
+  const { draft, field } = useDraftFields<ContactDraft>(EMPTY_CONTACT_DRAFT);
   const [nameError, setNameError] = useState(false);
-  const updateDraft = (patch: Partial<ContactDraft>) => {
-    setDraft((current) => ({ ...current, ...patch }));
-  };
-  return { draft, nameError, setNameError, updateDraft };
+  return { draft, nameError, setNameError, field };
 }
 
 export function NewContactForm({
@@ -190,7 +154,7 @@ export function NewContactForm({
 }: NewContactFormProps) {
   const { messages } = useTranslation();
   const t = messages.applicationHub.contacts;
-  const { draft, nameError, setNameError, updateDraft } = useContactDraft();
+  const { draft, nameError, setNameError, field } = useContactDraft();
 
   const submit = () => {
     const data = buildContactCreate(draft);
@@ -212,7 +176,7 @@ export function NewContactForm({
       <NewContactFields
         draft={draft}
         nameError={nameError}
-        onChange={updateDraft}
+        field={field}
         data-agent-id="new-contact-fields"
       />
       <FormActions

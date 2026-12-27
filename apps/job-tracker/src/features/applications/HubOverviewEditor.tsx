@@ -1,7 +1,7 @@
 import { Stack } from '@mui/material';
 import { useTranslation } from '../../i18n/Provider';
 import type { Application } from '../../services/types/application';
-import { NotesTextField } from './NotesTextField';
+import { HubTextField } from './HubUi';
 import {
   FollowUpField,
   OverviewDates,
@@ -35,11 +35,13 @@ export function OverviewEditor({
         onChange={draft.setFollowUpDraft}
         data-agent-id="follow-up-field"
       />
-      <NotesTextField
-        minRows={3}
+      <HubTextField
         label={t.notes}
         value={draft.notesDraft}
         onChange={draft.setNotesDraft}
+        multiline
+        minRows={3}
+        maxLength={2000}
         data-agent-id="notes-text-field-notes"
       />
       <OverviewSaveRow

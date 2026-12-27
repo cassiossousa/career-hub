@@ -1,4 +1,4 @@
-import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { useTranslation } from '../../i18n/Provider';
@@ -7,6 +7,7 @@ import type {
   useUpsertCoverLetter,
 } from '../../services/api/coverLetters';
 import type { CoverLetter } from '../../services/types/coverLetter';
+import { HubTextField, useDraftFields } from './HubUi';
 
 type CoverLetterMessages = ReturnType<
   typeof useTranslation
@@ -16,29 +17,27 @@ function pickDraft(value: string | null | undefined, fallback: string): string {
   return value ?? fallback;
 }
 
-function seedCoverLetterDraft(initial: CoverLetter | null, locale: string) {
+interface CoverLetterDraft {
+  locale: string;
+  subject: string;
+  body: string;
+}
+
+function seedCoverLetterDraft(
+  initial: CoverLetter | null,
+  locale: string,
+): CoverLetterDraft {
   return {
-    localeDraft: pickDraft(initial?.locale, locale),
-    subjectDraft: pickDraft(initial?.subject, ''),
-    bodyDraft: pickDraft(initial?.bodyText, ''),
+    locale: pickDraft(initial?.locale, locale),
+    subject: pickDraft(initial?.subject, ''),
+    body: pickDraft(initial?.bodyText, ''),
   };
 }
 
-function useCoverLetterDrafts(seed: ReturnType<typeof seedCoverLetterDraft>) {
-  const [localeDraft, setLocaleDraft] = useState(seed.localeDraft);
-  const [subjectDraft, setSubjectDraft] = useState(seed.subjectDraft);
-  const [bodyDraft, setBodyDraft] = useState(seed.bodyDraft);
+function useCoverLetterDrafts(seed: CoverLetterDraft) {
+  const { draft, field } = useDraftFields(seed);
   const [bodyError, setBodyError] = useState(false);
-  return {
-    localeDraft,
-    setLocaleDraft,
-    subjectDraft,
-    setSubjectDraft,
-    bodyDraft,
-    setBodyDraft,
-    bodyError,
-    setBodyError,
-  };
+  return { draft, field, bodyError, setBodyError };
 }
 
 function createCoverLetterSave(
@@ -46,16 +45,16 @@ function createCoverLetterSave(
   upsertMutation: ReturnType<typeof useUpsertCoverLetter>,
 ) {
   return () => {
-    if (drafts.bodyDraft.trim() === '') {
+    if (drafts.draft.body.trim() === '') {
       drafts.setBodyError(true);
       return;
     }
     drafts.setBodyError(false);
-    const subject = drafts.subjectDraft.trim();
+    const subject = drafts.draft.subject.trim();
     upsertMutation.mutate({
-      locale: drafts.localeDraft,
+      locale: drafts.draft.locale,
       subject: subject === '' ? null : subject,
-      bodyText: drafts.bodyDraft,
+      bodyText: drafts.draft.body,
     });
   };
 }
@@ -136,42 +135,37 @@ function CoverLetterEmptyHint({ show }: { show: boolean }) {
   );
 }
 
+type CoverLetterField = ReturnType<
+  typeof useDraftFields<CoverLetterDraft>
+>['field'];
+
 interface CoverLetterFieldsProps {
-  subject: string;
-  body: string;
+  draft: CoverLetterDraft;
   bodyError: boolean;
   t: CoverLetterMessages;
-  onSubject: (value: string) => void;
-  onBody: (value: string) => void;
+  field: CoverLetterField;
 }
 
 function CoverLetterFields({
-  subject,
-  body,
+  draft,
   bodyError,
   t,
-  onSubject,
-  onBody,
+  field,
 }: CoverLetterFieldsProps) {
   return (
     <>
-      <TextField
-        size="small"
+      <HubTextField
         label={t.subject}
-        value={subject}
-        onChange={(e) => {
-          onSubject(e.target.value);
-        }}
+        value={draft.subject}
+        onChange={field('subject')}
         data-agent-id="text-field-subject"
       />
-      <TextField
+      <HubTextField
+        label={t.body}
+        value={draft.body}
+        onChange={field('body')}
         multiline
         minRows={10}
-        label={t.body}
-        value={body}
-        onChange={(e) => {
-          onBody(e.target.value);
-        }}
         error={bodyError}
         helperText={bodyError ? t.bodyRequired : ''}
         data-agent-id="text-field-body"
@@ -195,19 +189,17 @@ export function CoverLetterForm({
     <Stack spacing={2} sx={{ maxWidth: 720 }}>
       <CoverLetterEmptyHint show={initial === null} />
       <LocaleSelect
-        value={drafts.localeDraft}
-        onChange={drafts.setLocaleDraft}
+        value={drafts.draft.locale}
+        onChange={drafts.field('locale')}
         label={t.locale}
         sx={{ maxWidth: 200 }}
         data-agent-id="cover-letter-locale-select"
       />
       <CoverLetterFields
-        subject={drafts.subjectDraft}
-        body={drafts.bodyDraft}
+        draft={drafts.draft}
         bodyError={drafts.bodyError}
         t={t}
-        onSubject={drafts.setSubjectDraft}
-        onBody={drafts.setBodyDraft}
+        field={drafts.field}
       />
       <CoverLetterActionRow
         hasInitial={initial !== null}

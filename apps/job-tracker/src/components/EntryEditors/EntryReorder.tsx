@@ -1,5 +1,7 @@
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import { IconButton, Stack } from '@mui/material';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import { IconButton, Stack, useMediaQuery } from '@mui/material';
 import {
   type Dispatch,
   type DragEvent,
@@ -9,6 +11,7 @@ import {
   type SetStateAction,
   useState,
 } from 'react';
+import { useTranslation } from '../../i18n/Provider';
 import { DeleteRowButton } from '../DeleteRowButton/DeleteRowButton';
 
 interface ReorderRowDragProps {
@@ -30,6 +33,10 @@ export interface ReorderControls {
   isDropTarget: (index: number) => boolean;
   rowDragProps: (index: number) => ReorderRowDragProps;
   handleProps: (index: number) => ReorderHandleProps;
+  moveBy: (index: number, delta: -1 | 1) => void;
+  canMoveBy: (index: number, delta: -1 | 1) => boolean;
+  moveUpLabel: string;
+  moveDownLabel: string;
 }
 
 interface ReorderState {
@@ -116,12 +123,21 @@ export function useReorderControls(
     setDropIndex,
     reset,
   };
+  const { messages } = useTranslation();
+  const canMoveBy = (index: number, delta: -1 | 1) =>
+    delta === -1 ? index > 0 : index < count - 1;
   return {
     isDropTarget: (index) =>
       dropIndex === index && dragIndex !== null && dragIndex !== index,
     rowDragProps: (index) => rowDragPropsFor(index, state, move),
     handleProps: (index) =>
       handlePropsFor({ index, count, move, dragLabel, disabled, state }),
+    moveBy: (index, delta) => {
+      move(index, index + delta);
+    },
+    canMoveBy,
+    moveUpLabel: messages.common.moveUp,
+    moveDownLabel: messages.common.moveDown,
   };
 }
 
@@ -154,6 +170,43 @@ interface ReorderableRowProps {
   children: ReactNode;
 }
 
+interface MoveButtonsProps {
+  index: number;
+  controls: ReorderControls;
+  disabled: boolean | undefined;
+}
+
+// Touchscreens can't HTML5-drag; these buttons give coarse pointers the
+// same reorder affordance the drag handle and arrow keys provide elsewhere.
+function MoveButtons({ index, controls, disabled }: MoveButtonsProps) {
+  return (
+    <Stack direction="column" sx={{ alignSelf: 'center' }}>
+      <IconButton
+        size="small"
+        aria-label={controls.moveUpLabel}
+        data-agent-id={`move-up-button-${index}`}
+        disabled={disabled === true || !controls.canMoveBy(index, -1)}
+        onClick={() => {
+          controls.moveBy(index, -1);
+        }}
+      >
+        <KeyboardArrowUpIcon fontSize="small" />
+      </IconButton>
+      <IconButton
+        size="small"
+        aria-label={controls.moveDownLabel}
+        data-agent-id={`move-down-button-${index}`}
+        disabled={disabled === true || !controls.canMoveBy(index, 1)}
+        onClick={() => {
+          controls.moveBy(index, 1);
+        }}
+      >
+        <KeyboardArrowDownIcon fontSize="small" />
+      </IconButton>
+    </Stack>
+  );
+}
+
 export function ReorderableRow({
   index,
   controls,
@@ -162,6 +215,7 @@ export function ReorderableRow({
   onRemove,
   children,
 }: ReorderableRowProps) {
+  const coarsePointer = useMediaQuery('(pointer: coarse)');
   return (
     <Stack
       component="li"
@@ -182,6 +236,9 @@ export function ReorderableRow({
       >
         <DragIndicatorIcon fontSize="small" />
       </IconButton>
+      {coarsePointer && (
+        <MoveButtons index={index} controls={controls} disabled={disabled} />
+      )}
       {children}
       <DeleteRowButton
         disabled={disabled}

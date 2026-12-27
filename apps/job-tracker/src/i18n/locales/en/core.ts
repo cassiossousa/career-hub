@@ -95,6 +95,8 @@ export const core = {
     back: 'Back',
     next: 'Next',
     deleteItem: 'Delete {item}',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
     undo: 'Undo',
     discardTitle: 'Discard changes?',
     discardBody:

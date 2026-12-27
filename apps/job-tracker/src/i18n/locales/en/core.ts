@@ -30,6 +30,9 @@ export const core = {
     },
     breadcrumbs: 'Breadcrumb',
     guestUser: 'Guest',
+    account: 'Account',
+    signOut: 'Sign out',
+    demoModeNote: 'Demo mode - data stays in this browser',
   },
 
   dashboard: {

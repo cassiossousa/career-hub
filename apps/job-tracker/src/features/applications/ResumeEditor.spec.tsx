@@ -63,6 +63,26 @@ describe('ResumeEditor', () => {
     expect(screen.getByDisplayValue('English')).toBeInTheDocument();
   });
 
+  it('falls back to the job id when the job summary is unavailable', async () => {
+    mockApiJson('get', '/api/jobs', { jobs: [], total: 0 });
+    renderEditor(routePaths.applicationDetail('3'));
+    expect(await screen.findByText('Job #3')).toBeInTheDocument();
+  }, 30000);
+
+  it('omits the page header when embedded', async () => {
+    renderWithProviders(
+      <Routes>
+        <Route
+          path="/applications/:id"
+          element={<ResumeEditor embedded />}
+        />
+      </Routes>,
+      { route: routePaths.applicationDetail('3') },
+    );
+    await screen.findByRole('heading', { name: 'Match Analysis' });
+    expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0);
+  }, 30000);
+
   it('shows a live PDF preview of the resume document', async () => {
     renderEditor(routePaths.applicationDetail('3'));
     const preview = await screen.findByRole('complementary', {

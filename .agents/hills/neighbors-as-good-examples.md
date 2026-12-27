@@ -1,7 +1,7 @@
 ---
 hill: neighbors-as-good-examples
 area: .agents/exemplars registry + all code surfaces (exemplars span the repo and sibling checkouts)
-last-measured: HEAD @ 2026-12-22
+last-measured: HEAD @ 2026-12-27
 ---
 
 # Neighbors as good examples - exemplar density
@@ -77,3 +77,4 @@ with broken paths fail.
 | 2026-12-18 | HEAD    | 16 → 24 verified    | first climb batch (+8): documentForm hook + EditableRowsTable (job-tracker dedup exemplars), almost-apply submit-boundary, portfolio navbar-a11y, i18n provider factory, business-cards Vue colocated spec, eslint rule-pair detection, dev-standards falsification spec; citations appended in 5 context files                                                                                | climbed (+8) |
 | 2026-12-21 | pending | 24 → 30 verified    | second climb batch (+6) aimed at thinnest areas: almost-apply/slot-matching (data-driven SLOT_PATTERNS + NEVER_FILL), e2e/almost-apply-never-submit (Playwright never-submit proof), portfolio/storage-boundary (single storage module w/ degradation), ui/error-boundary, i18n/locale-contract-testkit, orchestrators/plan-scheduler; citations appended in 5 context files; verify.mjs green | climbed (+6) |
 | 2026-12-22 | d395562 | 30 → 38 verified    | third climb batch (+8) aimed at thinnest areas (orchestrators, e2e) plus architecture-as-data patterns: declarative plan definitions, tree-rule modules, gate-inventory reporter, architecture.spec guardrails, apiFetch factory, singlePage driver factory, portfolio resilience e2e, theme tokens; citations appended in 5 context files; verify.mjs green (38 verified, orphans=0)          | climbed (+8) |
+| 2026-12-27 | HEAD    | 38 → 42 verified    | fourth climb batch (+4) registering the ui-reuse-epic outputs as exemplars: scripts/ui-boundaries-gate (AST boundary gate), ui/toast-stack, ui/confirm-dialog, ui/page-header (promoted shared primitives); citations appended in monorepo.md + ui-package.md context exemplar lines; verify.mjs green (42 verified, orphans=0, areas=9/9)                                                     | climbed (+4) |

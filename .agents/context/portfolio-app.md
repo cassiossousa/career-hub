@@ -1,7 +1,7 @@
 ---
 area: portfolio-app
 paths: apps/professional-portfolio/
-last-reviewed: fd0e288a361516400072dab65faa8af463d93cf3
+last-reviewed: c526946c4ba134e918653b502786a43a1537b857
 ---
 
 # apps/professional-portfolio
@@ -38,6 +38,7 @@ The public face of the owner's professional presence: a Vite + React SPA (MUI 9,
 - Committed in `b82b19d` (`no-visual-change`): the resume page was unified onto `@career-hub/ui`'s `ResumePdfViewer` - the ONE-PAGE continuous component (it has no `mode` prop; multi-page is a separate `PagedResumePdfViewer` the portfolio does not use). `features/resume/components/*` (hand-rolled ResumeHeader/Section/Experience/Projects/Skills) is DELETED; `ResumeDocument` now builds a `ResumePdfDocument` via new `src/services/resume/resumeDocument.ts` (`toPortfolioResumePdfDocument` + `buildPortfolioResumePdfLabels`) and renders `ResumePdfViewer` with print-aware `pageSx` (print margins `14mm`, no maxWidth). Only projects tagged `topics: ['resume']` flow in (the filter moved from `Resume.tsx` into the service), and languages prefer live `usePortfolioLanguages` API data (`proficiencyLabel` mapped to `proficiency`) over the i18n fallback. `services/skills.ts` `collectSkillGroups(roles, projects?)` now also collects project `technologies` (canonicalized via `canonicalSkillName` alias map, e.g. 'Tailwind CSS'→'Tailwind'; unknown tech warns + skips) and returns only skills actually mentioned, sorted - it feeds ONLY the resume document's `skillGroups`. i18n `resume.languages` entries changed from plain strings to `{ name, proficiency }` objects (en + pt-BR + `types/i18n.ts` in sync); new `educationTitle`/`certificationsTitle` keys exist but the document emits no education/certification entries yet. Specs: `resumeDocument.spec.ts` covers the service; `ResumeDocument.spec.tsx` was rewritten for the new structure.
 - Dead-code prune: `src/app/routePaths.ts`, `src/app/storage.ts`, `src/services/portfolio/siteData.ts`, and `src/services/skills.ts` exports tagged `@public` (spec/e2e-facing). Dead i18n keys removed from `types/i18n.ts` + en/pt-BR.
 - Committed in `f551767`/`fa6a300`: project cards and work-experience cards now use equal-height grids - `Projects.tsx` gained `display: 'grid'` with `gridTemplateColumns` and `justifyItems: 'stretch'` so cards align vertically; `WorkExperienceList.tsx` uses `Grid` with `flex: 1` on cards and `Typography` with `display: '-webkit-box'`/`-webkit-line-clamp` for bullet truncation. Visual baselines updated (work-experience desktop/mobile). Committed in `09c78dae`: `RoleCard` props reordered to break jscpd clone with `ProjectCard` (recorded in `.regression-gate-allowlist.json` - no behavior change).
+- Committed in `fa00f4b`: desktop navbar links vertically centered via `alignItems: 'center'` on the toolbar; visual baselines updated for home desktop (win32/linux).
 
 ## Exemplars
 

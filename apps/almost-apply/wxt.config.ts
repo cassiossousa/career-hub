@@ -1,4 +1,5 @@
 import { defineConfig } from 'wxt';
+import { webOrigins } from './src/webOrigins';
 
 // Fixed manifest `key` pins the Chrome extension ID to
 // dgaifoepokciogppkichfcbmklfcpgah on every install, so the job-tracker web
@@ -9,17 +10,8 @@ const MANIFEST_KEY =
 
 // Origins allowed to message the extension (chrome.runtime.sendMessage from
 // the job-tracker SPA). Comma-separated; build-time only, never shipped to
-// the extension at runtime. The env read lives here (not under src/) because
-// wxt.config.ts is build tooling - the env-example gate covers it via its
-// own files entry.
-const DEFAULT_WEB_ORIGINS = 'http://localhost:5174';
-const WEB_ORIGINS = (
-  process.env.ALMOST_APPLY_WEB_ORIGINS ?? DEFAULT_WEB_ORIGINS
-)
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter((origin) => origin.length > 0)
-  .map((origin) => `${origin.replace(/\/+$/, '')}/*`);
+// the extension at runtime.
+const WEB_ORIGINS = webOrigins();
 
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],

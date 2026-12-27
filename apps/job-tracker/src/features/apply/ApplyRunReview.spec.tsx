@@ -87,7 +87,7 @@ describe('ApplyRunReview', () => {
       screen.getByRole('button', { name: /mark as submitted/i }),
     ).toBeEnabled();
     expect(
-      screen.getByRole('link', { name: /fill manually/i }),
+      screen.getByRole('link', { name: /open application/i }),
     ).toBeInTheDocument();
 
     await markSubmitted(user);

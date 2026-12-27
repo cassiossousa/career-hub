@@ -2,6 +2,7 @@ import { resolvePlural } from '@career-hub/i18n';
 import { Card, CardContent, Checkbox, Stack, Typography } from '@mui/material';
 import { ApplicationStatusChip } from '../../components/ApplicationStatusChip/ApplicationStatusChip';
 import { APPLICATION_STATUS_ACCENT_COLORS } from '../../components/ApplicationStatusChip/statusAccent';
+import { JobDetailLink } from '../../components/EntityLinks/EntityLinks';
 import { FollowUpText } from '../../components/FollowUpText/FollowUpText';
 import { interpolate } from '../../i18n/interpolate';
 import { useTranslation } from '../../i18n/Provider';
@@ -16,7 +17,6 @@ import {
 } from '../../services/types/application';
 import { ApplicationCardActions } from './ApplicationCardActions';
 import { ApplicationNotes } from './ApplicationCardNotes';
-import { JobDetailLink } from './EntityLinks';
 
 function QuietDaysCaption({ days }: { days: number | null }) {
   const { messages, locale } = useTranslation();

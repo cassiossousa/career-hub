@@ -3,10 +3,12 @@ import type { ApplyRunStatus } from '../../api/types';
 import { send } from '../../messaging/client';
 
 export const INTERESTING_RUN_STATUSES = new Set<ApplyRunStatus>([
+  'queued',
   'awaiting_fill',
   'filling',
   'filled',
   'ready_for_review',
+  'needs_human',
 ]);
 
 export const ACTION_LABELS = {
@@ -19,8 +21,12 @@ export const ACTION_LABELS = {
 export type RunAction = keyof typeof ACTION_LABELS;
 
 const ACTIONS_BY_STATUS: Partial<Record<ApplyRunStatus, RunAction[]>> = {
+  // The backend accepts fill-claim from any fillable status, so queued and
+  // needs_human runs can start filling without the review pipeline.
+  queued: ['claim', 'openApplication'],
   awaiting_fill: ['claim', 'openApplication'],
-  ready_for_review: ['requestFill'],
+  ready_for_review: ['claim', 'requestFill', 'openApplication'],
+  needs_human: ['claim', 'openApplication'],
   filled: ['openApplication', 'markSubmitted'],
 };
 

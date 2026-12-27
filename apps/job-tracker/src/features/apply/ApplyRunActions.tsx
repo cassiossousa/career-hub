@@ -8,19 +8,11 @@ import {
   RunStatusButtons,
 } from './ApplyRunActionButtons';
 
-const MANUAL_LINK_STATUSES = new Set<ApplyRun['status']>([
+// Statuses where the copy-paste/manual-fill workflow is the intended path;
+// every other status just opens the application or posting.
+const MANUAL_FILL_STATUSES = new Set<ApplyRun['status']>([
   'ready_for_review',
   'needs_human',
-  'approved',
-  'awaiting_fill',
-  'filling',
-  'filled',
-]);
-
-const FILL_STATUSES = new Set<ApplyRun['status']>([
-  'awaiting_fill',
-  'filling',
-  'filled',
 ]);
 
 function ManualApplyLink({
@@ -31,7 +23,7 @@ function ManualApplyLink({
   manualUrl: string | undefined;
 }) {
   const { messages } = useTranslation();
-  if (!MANUAL_LINK_STATUSES.has(run.status) || manualUrl === undefined) {
+  if (manualUrl === undefined) {
     return null;
   }
   const r = messages.apply.review;
@@ -43,7 +35,9 @@ function ManualApplyLink({
       target="_blank"
       rel="noopener noreferrer"
     >
-      {FILL_STATUSES.has(run.status) ? r.openApplication : r.fillManually}
+      {MANUAL_FILL_STATUSES.has(run.status)
+        ? r.fillManually
+        : r.openApplication}
     </Button>
   );
 }
@@ -57,6 +51,7 @@ interface ApplyRunActionsProps extends ActionCallbacks {
   pending: boolean;
   manualUrl: string | undefined;
   redraftDisabled: boolean;
+  extensionAvailable: boolean;
 }
 
 function ActionButtonRow(props: ApplyRunActionsProps) {
@@ -82,6 +77,7 @@ function ActionButtonRow(props: ApplyRunActionsProps) {
         run={props.run}
         reviewable={props.reviewable}
         pending={props.pending}
+        extensionAvailable={props.extensionAvailable}
         callbacks={callbacks}
       />
       <RunStatusButtons
@@ -89,6 +85,7 @@ function ActionButtonRow(props: ApplyRunActionsProps) {
         reviewable={props.reviewable}
         retryable={props.retryable}
         pending={props.pending}
+        extensionAvailable={props.extensionAvailable}
         callbacks={callbacks}
       />
       <ManualApplyLink run={props.run} manualUrl={props.manualUrl} />
@@ -101,7 +98,19 @@ export function ApplyRunActions(props: ApplyRunActionsProps) {
   const review = messages.apply.review;
   const hints: Array<[boolean, string]> = [
     [props.reviewable, review.approveHint],
-    [props.run.status === 'ready_for_review', review.fillWithExtensionHint],
+    [
+      props.run.status === 'ready_for_review' ||
+        props.run.status === 'needs_human',
+      review.fillWithExtensionHint,
+    ],
+    [
+      props.run.status === 'queued' && props.extensionAvailable,
+      review.fillWithExtensionHint,
+    ],
+    [
+      props.run.status === 'queued' && !props.extensionAvailable,
+      review.extensionInstallHint,
+    ],
     [props.run.status === 'awaiting_fill', review.awaitingFillHint],
     [props.run.status === 'filling', review.fillingHint],
     [props.run.status === 'filled', review.filledHint],

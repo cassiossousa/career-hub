@@ -1,4 +1,5 @@
 import { EmptyState, PageHeader } from '@career-hub/ui/components';
+import { DATA_TABLE_MIN_WIDTHS } from '@career-hub/ui/theme';
 import {
   Button,
   Stack,
@@ -10,6 +11,7 @@ import {
   TableRow,
   ToggleButton,
 } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
 import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
@@ -121,6 +123,10 @@ function ApplyRunRow({
   );
 }
 
+const RUNS_TABLE_SX = (theme: Theme) => ({
+  minWidth: theme.breakpoints.values[DATA_TABLE_MIN_WIDTHS.default],
+});
+
 function ApplyRunsTable({
   runs,
   jobSummaries,
@@ -135,10 +141,7 @@ function ApplyRunsTable({
   const t = messages.apply;
   return (
     <TableContainer>
-      <Table
-        size="small"
-        sx={(theme) => ({ minWidth: theme.breakpoints.values.md })}
-      >
+      <Table size="small" sx={RUNS_TABLE_SX}>
         <TableHead>
           <TableRow>
             <TableCell>{t.columns.job}</TableCell>

@@ -1,3 +1,4 @@
+import { DATA_TABLE_MIN_WIDTHS } from '@career-hub/ui/theme';
 import { TableCell } from '@mui/material';
 import { EditableRowsTable } from '../../components/EditableRowsTable/EditableRowsTable';
 import { useTranslation } from '../../i18n/Provider';
@@ -33,7 +34,7 @@ export function FactsTable({
       rows={rows}
       onChange={onChange}
       disabled={disabled}
-      minWidth="md"
+      minWidth={DATA_TABLE_MIN_WIDTHS.default}
       emptyText={t.empty}
       addLabel={t.addFact}
       createRow={createFactRow}

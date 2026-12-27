@@ -30,7 +30,10 @@ function ContactRow({
 
   return (
     <ItemCard>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+      <Stack
+        direction="row"
+        sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
+      >
         <Typography variant="subtitle2">{contact.name}</Typography>
         {entry.isPrimary && <StatusChip color="primary" label={t.primary} />}
         <ItemDeleteButton
@@ -118,7 +121,10 @@ export function LinkExistingForm({
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   return (
-    <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
+    <Stack
+      direction={{ xs: 'column', sm: 'row' }}
+      sx={{ gap: 1, alignItems: { xs: 'stretch', sm: 'center' } }}
+    >
       <LinkContactSelect
         contacts={contacts}
         selectedId={selectedId}

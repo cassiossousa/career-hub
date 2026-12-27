@@ -48,6 +48,14 @@ interface DateRangeFieldsProps {
   onEnd: (value: string | null) => void;
 }
 
+// Claims a full row on xs so the fieldFixed children can each take their
+// own line; 'auto' keeps the shrink-to-fit width at sm+.
+const dateRangeStackSx = {
+  flexWrap: 'wrap',
+  gap: 2,
+  width: { xs: '100%', sm: 'auto' },
+} as const;
+
 export function DateRangeFields({
   start,
   end,
@@ -63,7 +71,7 @@ export function DateRangeFields({
   onEnd,
 }: DateRangeFieldsProps) {
   return (
-    <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+    <Stack direction="row" sx={dateRangeStackSx}>
       <EntryField
         label={labels.start}
         value={start}

@@ -7,6 +7,12 @@ import { EntryList } from './EntryList';
 import type { EntryUpdater } from './entryEditorShared';
 import { fieldFlex } from './entryEditorShared';
 
+// Narrower than fieldFixed so the year input doesn't stretch on desktop.
+const yearFieldSx = {
+  minWidth: 120,
+  flexBasis: { xs: '100%', sm: 'auto' },
+} as const;
+
 interface CertificationEditorProps {
   value: CertificationEntry[] | undefined;
   onChange: (entries: CertificationEntry[]) => void;
@@ -36,7 +42,7 @@ function CertificationEntryFields({
     { f: 'url', l: t.url, nul: true, sx: fieldFlex },
   ];
   const yearSpecs: BoundFieldSpec<CertificationEntry>[] = [
-    { f: 'year', l: t.year, num: true, sx: { minWidth: 120 } },
+    { f: 'year', l: t.year, num: true, sx: yearFieldSx },
   ];
   return (
     <>

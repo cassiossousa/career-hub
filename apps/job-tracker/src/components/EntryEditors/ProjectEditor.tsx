@@ -33,7 +33,12 @@ function ProjectTitleSummaryFields({
 }: ProjectFieldsProps) {
   const titleSpecs: BoundFieldSpec<ProjectEntry>[] = [
     { f: 'slug', l: t.slug, req: true, sx: fieldFixed },
-    { f: 'title', l: t.title, req: true, sx: { flex: 1, minWidth: 200 } },
+    {
+      f: 'title',
+      l: t.title,
+      req: true,
+      sx: { flex: 1, minWidth: 200, flexBasis: { xs: '100%', sm: '0%' } },
+    },
   ];
   const summarySpecs: BoundFieldSpec<ProjectEntry>[] = [
     { f: 'summary', l: t.summary, req: true, ml: true, rows: 2, fw: true },

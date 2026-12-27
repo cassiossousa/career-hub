@@ -155,7 +155,7 @@ function ScheduleFields({ form, t }: FieldSectionProps) {
           onChange={(e) => {
             form.setDuration(e.target.value);
           }}
-          sx={{ width: 160 }}
+          sx={{ width: { xs: '100%', sm: 160 } }}
           data-agent-id="text-field"
         />
       </FieldRow>

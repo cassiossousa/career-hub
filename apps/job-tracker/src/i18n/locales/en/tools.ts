@@ -158,6 +158,9 @@ export const tools = {
       extensionInstallHint:
         'Install the Almost Apply browser extension to fill this application automatically - it stops before the submit button.',
       openApplication: 'Open application',
+      applyAgent: 'Fill with agent',
+      applyAgentHint:
+        'Opens the local apply-agent, which fills the employer form in a real Chrome window and stops before submit. Start it with `npm run agent` in the career-hub repo.',
       awaitingFillHint:
         'Waiting for the Almost Apply extension - open the application and start the fill from the extension popup.',
       fillingHint: 'The extension is filling the application form...',

@@ -158,6 +158,9 @@ export const tools = {
       extensionInstallHint:
         'Instale a extensão Almost Apply para preencher esta candidatura automaticamente - ela para antes do botão de envio.',
       openApplication: 'Abrir candidatura',
+      applyAgent: 'Preencher com agente',
+      applyAgentHint:
+        'Abre o apply-agent local, que preenche o formulário do empregador em uma janela real do Chrome e para antes do envio. Inicie com `npm run agent` no repositório career-hub.',
       awaitingFillHint:
         'Aguardando a extensão Almost Apply - abra a candidatura e inicie o preenchimento no popup da extensão.',
       fillingHint: 'A extensão está preenchendo o formulário de candidatura...',

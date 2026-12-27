@@ -2,10 +2,16 @@ import { Stack, TextField, Typography } from '@mui/material';
 import { AddItemButton } from './EntryControls';
 import {
   ReorderableRow,
+  ReorderableRows,
   type ReorderControls,
   useReorderControls,
 } from './EntryReorder';
-import { useListKeys } from './entryEditorShared';
+import {
+  moveItemAt,
+  removeItemAt,
+  setItemAt,
+  useListKeys,
+} from './entryEditorShared';
 
 interface StringListInputsEditorProps {
   label: string;
@@ -81,10 +87,11 @@ function StringListRows({
   onItemChange,
 }: StringListRowsProps) {
   return (
-    <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
-      {list.map((item, index) => (
+    <ReorderableRows
+      items={list}
+      keys={keys}
+      renderItem={(item, index) => (
         <StringListItemRow
-          key={keys[index]}
           item={item}
           index={index}
           label={label}
@@ -97,18 +104,9 @@ function StringListRows({
             onItemChange(index, value);
           }}
         />
-      ))}
-    </Stack>
+      )}
+    />
   );
-}
-
-function moveListItem<T>(list: T[], from: number, to: number): T[] | null {
-  const item = list[from];
-  if (item === undefined || from === to) return null;
-  const next = [...list];
-  next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
 }
 
 function useStringListReorder(
@@ -118,7 +116,7 @@ function useStringListReorder(
   disabled: boolean | undefined,
 ) {
   const moveItem = (from: number, to: number) => {
-    const next = moveListItem(list, from, to);
+    const next = moveItemAt(list, from, to);
     if (next !== null) onChange(next);
   };
   return useReorderControls(list.length, moveItem, reorderLabel, disabled);
@@ -147,10 +145,10 @@ export function StringListInputsEditor({
         keys={keys}
         controls={reorder}
         onRemove={(index) => {
-          onChange(list.filter((_, i) => i !== index));
+          onChange(removeItemAt(list, index));
         }}
         onItemChange={(index, value) => {
-          onChange(list.map((entry, i) => (i === index ? value : entry)));
+          onChange(setItemAt(list, index, value));
         }}
       />
       <AddItemButton

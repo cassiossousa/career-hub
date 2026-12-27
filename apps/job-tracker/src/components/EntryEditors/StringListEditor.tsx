@@ -10,6 +10,7 @@ import {
 import { type KeyboardEvent as ReactKeyboardEvent, useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
 import { canonicalSkillName, skillNameKey } from '../../services/skillRows';
+import { parseDelimitedItems } from './entryEditorShared';
 
 export interface StringListEditorProps {
   label: string;
@@ -28,13 +29,9 @@ function canonicalizeListItems(
   source: string,
   suggestions: readonly string[] | undefined,
 ): string[] {
-  return source
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0)
-    .map((item) =>
-      suggestions === undefined ? item : canonicalSkillName(item, suggestions),
-    );
+  return parseDelimitedItems(source).map((item) =>
+    suggestions === undefined ? item : canonicalSkillName(item, suggestions),
+  );
 }
 
 function filterToSuggestions(

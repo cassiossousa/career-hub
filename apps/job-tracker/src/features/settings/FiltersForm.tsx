@@ -2,6 +2,7 @@ import { errorMessage } from '@career-hub/ui/components';
 import { useState } from 'react';
 import type { FormFeedback } from '../../app/useDocumentDraft';
 import { useUnsavedChangesGuard } from '../../app/useUnsavedChangesGuard';
+import { parseDelimitedItems } from '../../components/EntryEditors/entryEditorShared';
 import { FormCard } from '../../components/FormCard/FormCard';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';
 import { useTranslation } from '../../i18n/Provider';
@@ -46,10 +47,7 @@ function buildFiltersSubmit({
     setFeedback(null);
     const next: PortfolioFilters = {
       ...draft,
-      locations: locationsText
-        .split(',')
-        .map((part) => part.trim())
-        .filter((part) => part.length > 0),
+      locations: parseDelimitedItems(locationsText),
     };
     upsert(
       { locale, ...content, filters: next },

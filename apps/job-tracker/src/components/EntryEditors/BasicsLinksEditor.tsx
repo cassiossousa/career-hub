@@ -6,7 +6,12 @@ import {
   type BasicsLinksEditorProps,
 } from './BasicsLinkFields';
 import { useReorderControls } from './EntryReorder';
-import { useListKeys } from './entryEditorShared';
+import {
+  moveItemAt,
+  patchItemAt,
+  removeItemAt,
+  useListKeys,
+} from './entryEditorShared';
 
 function useBasicsLinkOps(
   links: PortfolioLink[],
@@ -15,22 +20,16 @@ function useBasicsLinkOps(
   disabled: boolean | undefined,
 ) {
   const updateLink = (index: number, patch: Partial<PortfolioLink>) => {
-    onLinksChange(
-      links.map((link, i) => (i === index ? { ...link, ...patch } : link)),
-    );
+    onLinksChange(patchItemAt(links, index, patch));
   };
   const removeLink = (index: number) => {
-    onLinksChange(links.filter((_, i) => i !== index));
+    onLinksChange(removeItemAt(links, index));
   };
   const reorder = useReorderControls(
     links.length,
     (from, to) => {
-      const item = links[from];
-      if (item === undefined || from === to) return;
-      const next = [...links];
-      next.splice(from, 1);
-      next.splice(to, 0, item);
-      onLinksChange(next);
+      const next = moveItemAt(links, from, to);
+      if (next !== null) onLinksChange(next);
     },
     reorderLabel,
     disabled,

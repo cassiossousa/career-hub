@@ -128,10 +128,68 @@ describe('ApplyRunReview actions', () => {
       );
 
       await waitFor(() => {
-        expect(sendMessage).toHaveBeenCalledWith(expect.any(String), {
-          type: 'aa:claim',
-          runId: 3,
-        });
+        expect(sendMessage).toHaveBeenCalledWith(
+          expect.any(String),
+          { type: 'aa:claim', runId: 3 },
+        );
+      });
+    } finally {
+      Reflect.deleteProperty(globalThis, 'chrome');
+    }
+  });
+
+  it('surfaces an extension claim error', async () => {
+    const sendMessage = jest
+      .fn()
+      .mockResolvedValue({ error: 'claim rejected by extension' });
+    Object.defineProperty(globalThis, 'chrome', {
+      value: { runtime: { sendMessage } },
+      configurable: true,
+      writable: true,
+    });
+    try {
+      const user = userEvent.setup();
+      renderReview(routePaths.applyRun('3'));
+      await screen.findByText(/captcha required/i);
+
+      await user.click(
+        screen.getByRole('button', { name: /fill with extension/i }),
+      );
+
+      expect(
+        await screen.findByText('claim rejected by extension'),
+      ).toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(globalThis, 'chrome');
+    }
+  });
+
+  it('disables the button while the extension claim is pending', async () => {
+    let resolveMessage: (value: unknown) => void = () => {};
+    const sendMessage = jest.fn().mockReturnValue(
+      new Promise((resolve) => {
+        resolveMessage = resolve;
+      }),
+    );
+    Object.defineProperty(globalThis, 'chrome', {
+      value: { runtime: { sendMessage } },
+      configurable: true,
+      writable: true,
+    });
+    try {
+      const user = userEvent.setup();
+      renderReview(routePaths.applyRun('3'));
+      await screen.findByText(/captcha required/i);
+
+      const button = screen.getByRole('button', {
+        name: /fill with extension/i,
+      });
+      await user.click(button);
+      expect(button).toBeDisabled();
+
+      resolveMessage({ run: { id: 3 } });
+      await waitFor(() => {
+        expect(button).toBeEnabled();
       });
     } finally {
       Reflect.deleteProperty(globalThis, 'chrome');

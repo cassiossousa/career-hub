@@ -62,11 +62,7 @@
       }
     },
     "apps/apply-agent": {
-      "entry": [
-        "src/main.ts",
-        "jest.config.cjs",
-        "stryker.core.config.mjs"
-      ],
+      "entry": ["src/main.ts", "jest.config.cjs", "stryker.core.config.mjs"],
       "ignore": ["dist/**"]
     },
     "packages/ui": {

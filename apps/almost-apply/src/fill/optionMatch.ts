@@ -8,16 +8,22 @@
 
 const MIN_TOKEN_LENGTH = 3;
 
-const TOKEN_ALIASES: Record<string, readonly string[]> = {
-  homem: ['man', 'male', 'masculino'],
-  masculino: ['man', 'male', 'homem'],
-  man: ['homem', 'masculino'],
-  male: ['homem', 'masculino'],
-  mulher: ['woman', 'female', 'feminino'],
-  feminino: ['woman', 'female', 'mulher'],
-  woman: ['mulher', 'feminino'],
-  female: ['mulher', 'feminino'],
-};
+// Inside the lookup, not module scope: Stryker marks module-level mutants
+// static, so per-test coverage would only ever run them against whichever
+// spec imports the module first and real alias tests could never kill them.
+function aliasesFor(token: string): readonly string[] {
+  const aliases: Record<string, readonly string[]> = {
+    homem: ['man', 'male', 'masculino'],
+    masculino: ['man', 'male', 'homem'],
+    man: ['homem', 'masculino'],
+    male: ['homem', 'masculino'],
+    mulher: ['woman', 'female', 'feminino'],
+    feminino: ['woman', 'female', 'mulher'],
+    woman: ['mulher', 'feminino'],
+    female: ['mulher', 'feminino'],
+  };
+  return aliases[token] ?? [];
+}
 
 function tokens(value: string): string[] {
   return value
@@ -37,7 +43,7 @@ function tokenHit(
   wantedToken: string,
   optionTokens: readonly string[],
 ): boolean {
-  const candidates = [wantedToken, ...(TOKEN_ALIASES[wantedToken] ?? [])];
+  const candidates = [wantedToken, ...aliasesFor(wantedToken)];
   return candidates.some((candidate) =>
     optionTokens.some((optionToken) => tokenMatches(candidate, optionToken)),
   );

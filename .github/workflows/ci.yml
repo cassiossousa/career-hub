@@ -217,6 +217,9 @@ jobs:
           - workspace: almost-apply
             dir: apps/almost-apply
             report: almost-apply
+          - workspace: apply-agent
+            dir: apps/apply-agent
+            report: apply-agent
           - workspace: '@career-hub/ui'
             dir: packages/ui
             shard: 1/5

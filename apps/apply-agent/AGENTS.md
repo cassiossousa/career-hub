@@ -40,6 +40,7 @@ bundle (`apps/almost-apply/.output/agent-fill.iife.js`, built by
 - `npm run build --workspace apply-agent` - esbuild bundle to `dist/main.mjs` (playwright-core external).
 - `npm run start --workspace apply-agent` - serve the control page.
 - `npm run check-test --workspace apply-agent` / `check-types` - gates.
+- `npm run check-mutation-core --workspace apply-agent` / `check-mutation-diff` - Stryker gates (`stryker.config.mjs` + `stryker.core.config.mjs`); core scope excludes `src/main.ts` (unspec'd entrypoint).
 
 ## Pitfalls
 

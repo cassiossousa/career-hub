@@ -80,6 +80,18 @@ export const MUTATION_WORKSPACES = {
       '!**/*.d.ts',
     ].join(','),
   },
+  'apps/apply-agent': {
+    srcPrefixes: ['apps/apply-agent/src/'],
+    // Pure-logic core: env config, api wrapper, fill runner, control server.
+    // src/main.ts is the entrypoint (env -> wiring -> listen) with no spec -
+    // mutating it can only produce NoCoverage survivors.
+    coreGlobs: [
+      'src/**/*.ts',
+      ...SRC_SPEC_EXCLUDES,
+      '!src/main.ts',
+      '!**/*.d.ts',
+    ].join(','),
+  },
   'packages/ui': {
     // packages/ui has no src/ dir - its mutation surface is components/ and
     // pdf/, the directories with Jest specs. theme/, i18n/, testkit/

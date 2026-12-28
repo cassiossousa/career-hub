@@ -161,7 +161,7 @@
       "src/services/api/apiFetch.ts": 4691,
       "src/services/api/applications.ts": 2318,
       "src/services/api/applyRuns.ts": 1296,
-      "src/services/api/client.ts": 18244,
+      "src/services/api/client.ts": 28720,
       "src/services/api/contacts.ts": 708,
       "src/services/api/coverLetters.ts": 180,
       "src/services/api/facts.ts": 187,
@@ -196,36 +196,50 @@
     },
     "ranges": {
       "src/services/api/client.ts": {
-        "lines": 118,
-        "hash": "84d683b03fbf14b6c1e50d8c4ce35d0ce33f26fd",
+        "lines": 176,
+        "hash": "00419a0a48c60df586d7ce200e6b8dc632c38c58",
         "parts": [
           {
             "startLine": 1,
             "startCol": 0,
-            "endLine": 59,
-            "endCol": 7,
-            "weight": 2938
-          },
-          {
-            "startLine": 59,
-            "startCol": 7,
-            "endLine": 81,
+            "endLine": 74,
             "endCol": 43,
-            "weight": 3028
+            "weight": 1266
           },
           {
-            "startLine": 81,
+            "startLine": 74,
             "startCol": 43,
-            "endLine": 108,
-            "endCol": 0,
-            "weight": 11370
+            "endLine": 90,
+            "endCol": 63,
+            "weight": 4892
           },
           {
-            "startLine": 108,
+            "startLine": 90,
+            "startCol": 63,
+            "endLine": 107,
+            "endCol": 58,
+            "weight": 4192
+          },
+          {
+            "startLine": 107,
+            "startCol": 58,
+            "endLine": 119,
+            "endCol": 28,
+            "weight": 2050
+          },
+          {
+            "startLine": 119,
+            "startCol": 28,
+            "endLine": 151,
+            "endCol": 0,
+            "weight": 15351
+          },
+          {
+            "startLine": 151,
             "startCol": 0,
-            "endLine": 118,
+            "endLine": 176,
             "endCol": null,
-            "weight": 908
+            "weight": 969
           }
         ]
       },

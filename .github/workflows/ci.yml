@@ -142,95 +142,100 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # job-tracker's core is ~80 mutation units / thousands of mutants -
-          # one job took ~3h, so it runs as 8 parallel shards. The heaviest
-          # single range unit (~11.4k weight) pins every shard count >= 8 to
-          # the same makespan, so 8 is the cheapest count at the floor.
-          # almost-apply's core is the next-heaviest (~55k units, previously
-          # the slowest single mutation leg) and runs as 4 shards;
-          # packages/ui runs as 6. Shards are assigned by estimated cost
-          # (mutation-shard-weights.json, regenerated via
-          # `npm run mutation:weights`), not file count. Only mutation-gate
-          # is a required check, so per-leg names are free to embed i/n;
-          # workspaces that stay unsharded omit `shard` and default to 1/1.
+          # job-tracker's core is ~90k weight units / thousands of mutants -
+          # one job took ~3h, so it runs as 7 parallel shards. The heaviest
+          # single range unit (~15.4k weight, the uncuttable BlockStatement
+          # mutants inside api/client.ts's request()) pins every shard count
+          # >= 7 to the same makespan, so 7 is the cheapest count at the
+          # floor. almost-apply's core (~55k units) and packages/ui (~88k)
+          # run as 5 and 7 shards to stay comfortably under that pole.
+          # Shards are assigned by estimated cost (mutation-shard-weights.json,
+          # regenerated via `npm run mutation:weights`), not file count.
+          # Only mutation-gate is a required check, so per-leg names are
+          # free to embed i/n; workspaces that stay unsharded omit `shard`
+          # and default to 1/1.
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 1/8
+            shard: 1/7
             report: job-tracker-1
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 2/8
+            shard: 2/7
             report: job-tracker-2
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 3/8
+            shard: 3/7
             report: job-tracker-3
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 4/8
+            shard: 4/7
             report: job-tracker-4
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 5/8
+            shard: 5/7
             report: job-tracker-5
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 6/8
+            shard: 6/7
             report: job-tracker-6
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 7/8
+            shard: 7/7
             report: job-tracker-7
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 8/8
-            report: job-tracker-8
           - workspace: professional-portfolio
             dir: apps/professional-portfolio
             report: professional-portfolio
           - workspace: almost-apply
             dir: apps/almost-apply
-            shard: 1/4
+            shard: 1/5
             report: almost-apply-1
           - workspace: almost-apply
             dir: apps/almost-apply
-            shard: 2/4
+            shard: 2/5
             report: almost-apply-2
           - workspace: almost-apply
             dir: apps/almost-apply
-            shard: 3/4
+            shard: 3/5
             report: almost-apply-3
           - workspace: almost-apply
             dir: apps/almost-apply
-            shard: 4/4
+            shard: 4/5
             report: almost-apply-4
+          - workspace: almost-apply
+            dir: apps/almost-apply
+            shard: 5/5
+            report: almost-apply-5
           - workspace: apply-agent
             dir: apps/apply-agent
             report: apply-agent
           - workspace: '@career-hub/ui'
             dir: packages/ui
-            shard: 1/6
+            shard: 1/7
             report: career-hub-ui-1
           - workspace: '@career-hub/ui'
             dir: packages/ui
-            shard: 2/6
+            shard: 2/7
             report: career-hub-ui-2
           - workspace: '@career-hub/ui'
             dir: packages/ui
-            shard: 3/6
+            shard: 3/7
             report: career-hub-ui-3
           - workspace: '@career-hub/ui'
             dir: packages/ui
-            shard: 4/6
+            shard: 4/7
             report: career-hub-ui-4
           - workspace: '@career-hub/ui'
             dir: packages/ui
-            shard: 5/6
+            shard: 5/7
             report: career-hub-ui-5
           - workspace: '@career-hub/ui'
             dir: packages/ui
-            shard: 6/6
+            shard: 6/7
             report: career-hub-ui-6
+          - workspace: '@career-hub/ui'
+            dir: packages/ui
+            shard: 7/7
+            report: career-hub-ui-7
 
     steps:
       - uses: actions/checkout@v7

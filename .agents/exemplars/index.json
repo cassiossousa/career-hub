@@ -336,6 +336,13 @@
       "repo": "career-hub",
       "path": ".agents/exemplars/verify.mjs",
       "why": "Self-describing fitness command: parses a JSON registry, resolves every entry against the filesystem, enforces citation/orphan rules, and exits nonzero on drift - the canonical registry-plus-verify shape for agent-maintained registries."
+    },
+    {
+      "id": "job-tracker/api-client-spec",
+      "area": "apps/job-tracker",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/src/services/api/client.spec.ts",
+      "why": "Transport-layer spec organized by contract concern (request construction, response mapping, error taxonomy, guard matrix) over the real MSW-intercepted XHR path; pairs with createApiClient config injection so live-mode branches need no module mocks - the reference shape for testing a low-level client, design rationale in docs/api-client.md."
     }
   ]
 }

@@ -3,6 +3,6 @@
 export default {
   workspace: 'apps/apply-agent',
   dirs: ['src'],
-  files: ['.*', '*.md', '*.json', '*.ts', '*.cjs', 'src/**/*.ts'],
+  files: ['.*', '*.md', '*.json', '*.ts', '*.cjs', '*.mjs', 'src/**/*.ts'],
   forbid: { dirs: ['utils', 'helpers', 'common', 'misc'], files: [] },
 };

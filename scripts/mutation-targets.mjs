@@ -33,6 +33,9 @@ const SRC_SPEC_EXCLUDES = [
   '!src/**/*.test.tsx',
 ];
 
+// sonarjs/no-duplicate-string: shared by every coreGlobs that spans src/.
+const DTS_EXCLUDE = '!**/*.d.ts';
+
 export const MUTATION_WORKSPACES = {
   'apps/job-tracker': {
     // Repo-root-relative prefixes `git diff --name-only` must match.
@@ -77,7 +80,7 @@ export const MUTATION_WORKSPACES = {
       'src/messaging/**/*.ts',
       'src/messaging/**/*.tsx',
       ...SRC_SPEC_EXCLUDES,
-      '!**/*.d.ts',
+      DTS_EXCLUDE,
     ].join(','),
   },
   'apps/apply-agent': {
@@ -89,7 +92,7 @@ export const MUTATION_WORKSPACES = {
       'src/**/*.ts',
       ...SRC_SPEC_EXCLUDES,
       '!src/main.ts',
-      '!**/*.d.ts',
+      DTS_EXCLUDE,
     ].join(','),
   },
   'packages/ui': {
@@ -108,7 +111,7 @@ export const MUTATION_WORKSPACES = {
       '!pdf/**/*.spec.tsx',
       '!pdf/**/*.test.ts',
       '!pdf/**/*.test.tsx',
-      '!**/*.d.ts',
+      DTS_EXCLUDE,
     ].join(','),
   },
 };

@@ -6,6 +6,7 @@
 import { isVisible } from './fields';
 import { setNativeValue } from './nativeValue';
 import { normalize } from './normalize';
+import { bestOptionIndex } from './optionMatch';
 
 const COMBOBOX_SETTLE_MS = 150;
 const COMBOBOX_MAX_TRIES = 20;
@@ -18,17 +19,27 @@ const OPTION_SELECTOR =
   '[role="option"], [role="listbox"] li, [role="listbox"] [role="option"]';
 
 function optionMatches(option: HTMLElement, wanted: string): boolean {
-  if (!isVisible(option)) return false;
   const text = normalize(option.textContent);
   return text === wanted || text.includes(wanted) || wanted.includes(text);
 }
 
-function findMatchingOption(wanted: string): HTMLElement | null {
-  const options = document.querySelectorAll<HTMLElement>(OPTION_SELECTOR);
+function findMatchingOption(
+  wanted: string,
+  rawValue: string,
+): HTMLElement | null {
+  const options = Array.from(
+    document.querySelectorAll<HTMLElement>(OPTION_SELECTOR),
+  ).filter(isVisible);
   for (const option of options) {
     if (optionMatches(option, wanted)) return option;
   }
-  return null;
+  // Token-overlap fallback for answers the substring pass misses
+  // ("Homem cis" vs a "Cisgenero" option).
+  const index = bestOptionIndex(
+    options.map((option) => option.textContent),
+    rawValue,
+  );
+  return index >= 0 ? (options[index] ?? null) : null;
 }
 
 function mouseClick(el: HTMLElement): void {
@@ -64,7 +75,7 @@ export async function fillCombobox(
   typeIntoCombobox(el, value);
   const wanted = normalize(value);
   for (let attempt = 0; attempt < COMBOBOX_MAX_TRIES; attempt += 1) {
-    const option = findMatchingOption(wanted);
+    const option = findMatchingOption(wanted, value);
     if (option) {
       mouseClick(option);
       return 'filled';

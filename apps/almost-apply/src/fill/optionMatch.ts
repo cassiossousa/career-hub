@@ -29,9 +29,8 @@ function tokens(value: string): string[] {
 }
 
 function tokenMatches(wanted: string, option: string): boolean {
-  return (
-    option === wanted || option.startsWith(wanted) || wanted.startsWith(option)
-  );
+  if (option.startsWith(wanted)) return true;
+  return wanted.startsWith(option);
 }
 
 function tokenHit(
@@ -58,8 +57,6 @@ export function bestOptionIndex(
   wanted: string,
 ): number {
   const wantedTokens = tokens(wanted);
-  if (wantedTokens.length === 0) return -1;
-
   const scores = options.map((option) => scoreOption(option, wantedTokens));
   const top = Math.max(...scores);
   if (top === 0) return -1;

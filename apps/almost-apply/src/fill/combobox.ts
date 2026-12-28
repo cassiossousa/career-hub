@@ -19,7 +19,6 @@ const OPTION_SELECTOR =
   '[role="option"], [role="listbox"] li, [role="listbox"] [role="option"]';
 
 function optionMatches(option: HTMLElement, wanted: string): boolean {
-  if (!isVisible(option)) return false;
   const text = normalize(option.textContent);
   return text === wanted || text.includes(wanted) || wanted.includes(text);
 }

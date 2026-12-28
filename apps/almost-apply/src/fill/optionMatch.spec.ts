@@ -30,4 +30,46 @@ describe('bestOptionIndex', () => {
   it('does not match man inside woman', () => {
     expect(bestOptionIndex(['Woman', 'Man'], 'homem')).toBe(1);
   });
+
+  it.each([
+    ['homem', 'Man'],
+    ['masculino', 'Man'],
+    ['man', 'Masculino'],
+    ['male', 'Homem'],
+    ['mulher', 'Woman'],
+    ['feminino', 'Woman'],
+    ['woman', 'Mulher'],
+    ['female', 'Feminino'],
+  ])('alias %s reaches option %s', (wanted, option) => {
+    expect(bestOptionIndex([option], wanted)).toBe(0);
+  });
+
+  it.each([
+    ['homem', 'Woman'],
+    ['masculino', 'Woman'],
+    ['man', 'Mulher'],
+    ['male', 'Mulher'],
+    ['mulher', 'Man'],
+    ['feminino', 'Man'],
+    ['woman', 'Man'],
+    ['female', 'Man'],
+  ])('alias %s does not leak onto %s', (wanted, option) => {
+    expect(bestOptionIndex([option], wanted)).toBe(-1);
+  });
+
+  it('ignores wanted tokens shorter than the minimum length', () => {
+    expect(bestOptionIndex(['Abc'], 'a')).toBe(-1);
+  });
+
+  it('strips accents from option text before tokenizing', () => {
+    expect(bestOptionIndex(['São Paulo'], 'sao')).toBe(0);
+  });
+
+  it('does not treat a missing alias as a wildcard match', () => {
+    expect(bestOptionIndex(['Stryker'], 'qqq')).toBe(-1);
+  });
+
+  it('matches when any option token hits, not only when all do', () => {
+    expect(bestOptionIndex(['Cisgenero foo'], 'homem cis')).toBe(0);
+  });
 });

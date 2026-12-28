@@ -188,9 +188,7 @@ describe('fillField - combobox', () => {
     for (const option of document.querySelectorAll<HTMLElement>(
       '[role="option"]',
     )) {
-      option.addEventListener('click', () =>
-        picked.push(option.textContent ?? ''),
-      );
+      option.addEventListener('click', () => picked.push(option.textContent));
     }
     expect(await fill(field, 'Homem cis')).toBe('filled');
     expect(picked).toEqual(['Cisgênero']);

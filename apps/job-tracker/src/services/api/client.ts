@@ -32,7 +32,10 @@ export class ApiErrorWrapper extends Error {
   }
 }
 
-/** An HTTP response arrived but carried no usable error envelope. */
+/**
+ * An HTTP response arrived but carried no usable error envelope.
+ * @internal Only specs and test helpers reference the class directly.
+ */
 export class HttpError extends Error {
   status: number;
 
@@ -55,6 +58,10 @@ export function isApiError(error: unknown): error is ApiErrorWrapper {
   return error instanceof ApiErrorWrapper;
 }
 
+/**
+ * @internal Test seam - production code only sees errors through the
+ * apiClient singleton and the isApiError/isUnreachableError guards.
+ */
 export function isHttpError(error: unknown): error is HttpError {
   return error instanceof HttpError;
 }
@@ -140,8 +147,12 @@ function request<T>(
   });
 }
 
-// The config-injected factory mirrors axios.create/ofetch createFetch so
-// specs exercise live-mode branches without module resets.
+/**
+ * The config-injected factory mirrors axios.create/ofetch createFetch so
+ * specs exercise live-mode branches without module resets.
+ * @internal Only specs construct clients directly; production uses the
+ * apiClient singleton below.
+ */
 export function createApiClient(config: ApiClientConfig) {
   return {
     get: <T = unknown>(url: string) => request<T>(config, 'GET', url),

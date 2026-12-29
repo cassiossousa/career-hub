@@ -115,6 +115,181 @@ promotion governance"):
 
 Local. No browsers, Docker, or sibling repo needed.
 
+## External research — job-application repos (2026-12-28)
+
+Ten job-application repos studied for reuse/doctrine lessons (shallow
+clones + READMEs + key sources; AGPL code never copied). Findings that
+change promotion criteria feed back into the Doctrine section above.
+
+### reactive-resume/reactive-resume (MIT, ~47k★)
+
+Resume builder + application tracker. pnpm monorepo `apps/*` +
+`packages/*` + `tooling` with catalog-pinned deps; `@reactive-resume/utils`
+workspace package shared by web and Expo mobile apps. Editor has
+Write/Design/Check modes with live PDF preview, autosave + local draft
+recovery + 200-step undo; tracker offers board/list/calendar/insights
+views; templates filterable by "ATS-safe".
+Sources: https://github.com/reactive-resume/reactive-resume,
+https://github.com/reactive-resume/reactive-resume/blob/main/pnpm-workspace.yaml,
+https://docs.rxresu.me/use-cases/open-source-resume-builder
+Takeaway: shared `packages/*` consumed by multiple apps is the industry
+norm - validates our packages/ui + packages/i18n seam. Their tracker
+view-switcher (board/list/calendar) is a feature idea, not a reuse chunk.
+
+### xitanggg/open-resume (AGPL-3.0, ~9k★) — study only, never copy
+
+Next.js resume builder/parser; real-time PDF preview, fully local-first
+(no backend), PDF import. Single-app codebase - no shared-package seam.
+Source: https://github.com/xitanggg/open-resume
+Takeaway: AGPL license makes it pattern-reference only; its value is
+confirming local-first resume editing matches our portfolio snapshot +
+job-tracker editor posture. No code reuse possible.
+
+### career-ops-hq/career-ops (MIT, ~87k★)
+
+Agentic job-search toolkit: node scripts + agent skills + a small Go
+dashboard. Explicit never-auto-submit invariant ("You press Submit" -
+`prepare-application.mjs` drafts, never POSTs). File-based tracker with
+dedicated normalization passes: `normalize-statuses.mjs`,
+`dedup-tracker.mjs`, `detect-reposts.mjs`, `reconcile-pipeline.mjs`;
+`posting-guard.mjs` verifies a posting is still live; PII workspace
+scrub/restore commands.
+Sources: https://github.com/career-ops-hq/career-ops,
+https://github.com/career-ops-hq/career-ops/blob/main/package.json,
+https://github.com/career-ops-hq/career-ops/blob/main/README.md
+Takeaway: independent convergence on our invariants - never-submit,
+canonical status vocabulary normalization, posting-staleness checks.
+Validates `check-vocabulary` + the apply-runs status model; their
+normalize-then-dedup pipeline order is worth mirroring if tracker status
+synonyms ever appear.
+
+### NesDevr/job-autofill-tracker (MIT)
+
+WXT MV3 + React + TS + Dexie extension with side-panel/dashboard tracker -
+the closest stack analog to almost-apply + job-tracker. Layout: thin
+`entrypoints/`, pure-logic `lib/` modules, `components/` UI. Canonical
+field taxonomy as a dotted-path union (`CanonicalField` =
+`identity.firstName`, `demographics.gender`, ...) with `FieldDescriptor`/
+`FieldFill` types - structurally identical to our `fill/slots.ts`
+SLOT_PATTERNS canonical slots. Fills via native value setters +
+input/change/blur events AND verifies the DOM retained the value
+(`verified(...)` result type). `APPLICATION_STATUSES` canonical array +
+`normalizeApplicationStatus`/`normalizeBoardStatuses` collapse board-
+specific status synonyms ("Screen"/"Assessment"/"Technical Interview" →
+"Interview"). Profile in `chrome.storage.local`, applications in
+IndexedDB, demo-mode profile flag.
+Sources: https://github.com/NesDevr/job-autofill-tracker,
+`lib/schema.ts`, `lib/fillers.ts`, `lib/storage.ts` (local clone)
+Takeaway: two actionable deltas - (1) their post-write DOM verification
+is a candidate hardening for our `fill/actions.ts` (separate feature
+chunk, not reuse); (2) status-synonym normalization validates keeping
+canonical vocabularies app-side rather than in shared UI.
+
+### Nitin-cyperpunk/Job-Autofill-Extension "JobFill" (MIT)
+
+pnpm monorepo: `apps/extension` (Vite+React+Tailwind MV3),
+`apps/website` (Next.js marketing), `packages/{types,shared,field-mapper,
+resume,ai,theme}` - shared packages consumed by BOTH apps. Extension has
+its own `components/ui/` primitives (Button, Card, ConfirmDialog,
+EntryList, Field, TagInput), `adapters/registry.ts` platform registry,
+`field-detection/` with visibility watcher. Privacy doctrine: local
+profile only, never submits, and explicitly leaves demographic/identity/
+consent questions to the human.
+Sources: https://github.com/Nitin-cyperpunk/Job-Autofill-Extension,
+`packages/` tree, `apps/extension/src/components/ui/` (local clone)
+Takeaway: strongest external validation of our architecture - a
+`packages/*` seam shared by an extension and a website is exactly our
+packages/ui + packages/i18n consumed by almost-apply and the two SPAs.
+Their NEVER-fill-demographics rule matches our NEVER_FILL slot denial.
+
+### feder-cr/Auto_Jobs_Applier_AIHawk (AIHawk)
+
+Rust workspace autofill/apply bot: `crates/contract` holds shared API
+types consumed by TWO frontends - `apps/web` (Dioxus) and
+`apps/terminal`. Other crates: client, matching, paper, resume, rules,
+server, store, ui.
+Sources: https://github.com/feder-cr/Auto_Jobs_Applier_AIHawk,
+`crates/contract/src/`, `apps/web/src/pages/` (local clone)
+Takeaway: one contract crate feeding multiple UIs mirrors our
+`openapi.json` → generated client + hand-typed fetches split. Reinforces
+that contract surfaces belong in packages, UI chrome stays per-app.
+
+### speedyapply/JobSpy (MIT)
+
+Job-board aggregation library. Single strict `JobPost` pydantic model
+(`extra="forbid"`): `site`, `job_url`/`job_url_direct`, `title`,
+`company`, `location`, `date_posted`, `job_type[]`, `salary_source`,
+`interval`, `min_amount`/`max_amount`, `currency`, `is_remote`,
+`job_level`, `job_function`, `listing_type`, `emails`, `description`,
+`company_*`, `skills`, `experience_range`, `vacancy_count`,
+`work_from_home_type`. Per-board scrapers normalize into this one model;
+`annual_factor` converts interval wages to yearly salary.
+Sources: https://github.com/speedyapply/JobSpy,
+`jobspy/model.py` (local clone)
+Takeaway: canonical entity + per-source normalizers is the same shape as
+our board drivers → canonical slot/fill-plan boundary. Their salary
+interval→annual normalization parallels `SalaryBenchmarkCard` - worth a
+look if benchmark intervals ever need unification (note, not a chunk).
+
+### OpenCATS/OpenCATS (GPL-era ATS, PHP)
+
+Candidate/Applicant Tracking System. `lib/JobOrderStatuses.php` groups
+statuses into Open (`Active`, `On Hold`, `Full`), Closed (`Closed`,
+`Canceled`), Pre-Open (`Upcoming`, `Lead`) with per-group filtering,
+sharing, and statistics config; pipeline is per-job-order kanban
+(`ajax/getPipelineDetails.php`, `getPipelineJobOrder.php`,
+`setCandidateJobOrderRating.php`).
+Sources: https://github.com/OpenCATS/OpenCATS,
+`lib/JobOrderStatuses.php`, `ajax/` (local clone)
+Takeaway: status GROUPING (not just flat vocab) is how mature ATSs model
+pipelines - our `ApplicationStatusChip`/`statusAccent` already groups by
+color; if pipeline columns ever need grouping semantics, this is the
+reference shape. Domain insight only; PHP codebase, no UI reuse.
+
+### frappe/hrms (Frappe HR, MIT-ish)
+
+HRMS on Frappe Framework + frappe-ui (Vue). Recruitment = Job Opening →
+Applicant doctypes with workflow states; dozens of modules (leave,
+payroll, performance) each a self-contained doctype+form slice.
+Sources: https://github.com/frappe/hrms (README, docs.frappe.io/hr)
+Takeaway: doctype-driven generated forms vs our hand-built editors -
+validates that our EntryEditors/BoundFields abstraction is the
+hand-rolled equivalent of their schema-driven forms. No direct reuse.
+
+### OrangeHRM/orangehrm (GPL-3.0)
+
+Enterprise HRMS; recruitment module = Vacancies → Candidates pipeline
+with interview scheduling and offer stages; separate orangehrm.interview
+module. Mature multi-step workflow UX.
+Sources: https://github.com/orangehrm/orangehrm (README)
+Takeaway: pipeline stage modeling (vacancy → candidate → interview →
+offer) matches our applications status flow; confirms status vocabularies
+should stay canonical and app-owned. No code reuse (GPL, different stack).
+
+### Doctrinal deltas (what changes for us)
+
+1. **Verified-fill is the industry pattern.** job-autofill-tracker
+   verifies the DOM retained each written value; check whether
+   `apps/almost-apply/src/fill/actions.ts` does the same - if not, file
+   as a follow-up feature chunk (not part of this reuse epic).
+2. **Status normalization stays app-side.** Every tracker converged on
+   canonical vocab + per-source synonym normalization
+   (career-ops `normalize-statuses`, job-autofill-tracker
+   `normalizeBoardStatuses`, JobSpy single `JobPost`, OpenCATS grouped
+   statuses). Confirms `check-vocabulary` and argues AGAINST promoting
+   status vocab into packages/ui - it is domain data, not chrome.
+3. **Shared package seam validated.** JobFill (extension+website),
+   AIHawk (web+terminal via contract crate), reactive-resume
+   (web+mobile) all split shared contracts/types into packages consumed
+   by multiple frontends - our packages/ui + i18n + generated openapi
+   client is the same architecture. No doctrinal change needed.
+4. **Never-submit is universal.** career-ops, JobFill, and
+   job-autofill-tracker all independently enforce human-submits-only -
+   almost-apply's hard rule is the industry-standard safety posture.
+5. **Local-first profile storage is the norm** (chrome.storage.local /
+   IndexedDB / local files) - validates almost-apply's extension-storage
+   settings and the MSW demo boundary.
+
 ## Loop log
 
 | Date       | HEAD    | Metric before→after                                     | Change                                                                                                                                                                                                                                                                                                                                                                                                            | Outcome                                                              |

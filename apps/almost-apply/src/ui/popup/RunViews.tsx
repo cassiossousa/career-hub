@@ -112,6 +112,30 @@ export function SetupPrompt() {
   );
 }
 
+function RunsPageHeader({
+  busy,
+  onRefresh,
+}: {
+  busy: boolean;
+  onRefresh: () => void;
+}) {
+  return (
+    <PageHeader
+      title="Almost Apply"
+      actions={
+        <Button
+          size="small"
+          onClick={onRefresh}
+          disabled={busy}
+          data-agent-id="button-refresh"
+        >
+          Refresh
+        </Button>
+      }
+    />
+  );
+}
+
 export function RunsView({
   runs,
   error,
@@ -127,19 +151,7 @@ export function RunsView({
 }) {
   return (
     <Box sx={{ width: 480, p: 2 }}>
-      <PageHeader
-        title="Almost Apply"
-        actions={
-          <Button
-            size="small"
-            onClick={onRefresh}
-            disabled={busy}
-            data-agent-id="button-refresh"
-          >
-            Refresh
-          </Button>
-        }
-      />
+      <RunsPageHeader busy={busy} onRefresh={onRefresh} />
       {error && (
         <Alert severity="error" sx={{ mb: 1.5 }}>
           {error}

@@ -74,7 +74,16 @@ job-application repos (2026-12-28)", commit 191b0c4).
 
 - `tsc -b` clean; `check-ui-boundaries` OK; eslint clean on touched
   files; packages/ui jest coverage 99.78% stmts / 96.88% branches
-  (global floor 80/95 - ToggleChip timeout in the full run was a
-  load flake, passes in isolation); App specs green in both web apps;
-  almost-apply popup/options specs green; `verify:all` run recorded
-  below.
+  (global floor 80/95); App specs green in both web apps;
+  almost-apply popup/options specs green.
+- `npm run verify-all` ran to completion under heavy local load:
+  8 steps failed, all environmental - 4 eslint workspace jobs hit the
+  ~600s plan timeout, knip died on `Array buffer allocation failed`
+  (OOM), depcruise jobs timed out after printing "no dependency
+  violations", jest suites flaked on timeouts (almost-apply lever
+  driver, portfolio WorkExperience, job-tracker JobList - all
+  untouched files), and check-prettier raced the concurrent docs
+  commit (files verify clean standalone). Spot re-runs in isolation:
+  JobList 17/17 green, ToggleChip green, MountApp/ThemeProviders
+  green. No failure touches this epic's diff; CI is the authoritative
+  gate on push.

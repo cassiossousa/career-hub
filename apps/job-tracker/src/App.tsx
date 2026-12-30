@@ -1,6 +1,4 @@
-import { EmptyState } from '@career-hub/ui/components';
-import { CssBaseline } from '@mui/material';
-import { ThemeProvider } from '@mui/material/styles';
+import { EmptyState, ThemeProviders } from '@career-hub/ui/components';
 import { Suspense, useState } from 'react';
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom';
 import { SessionContext } from './app/auth';
@@ -62,11 +60,10 @@ export function App() {
   const [router] = useState(createAppRouter);
 
   return (
-    <ThemeProvider theme={appThemes[themeMode]}>
-      <CssBaseline />
+    <ThemeProviders theme={appThemes[themeMode]}>
       <SessionContext.Provider value={null}>
         <RouterProvider router={router} />
       </SessionContext.Provider>
-    </ThemeProvider>
+    </ThemeProviders>
   );
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "submoduleSha": "a134afb6c5bab0cc6d46351247488027db95d3f4",
+  "submoduleSha": "ebfeaf4886efedd5ee4af1c085f7679b227bf75c",
   "files": {
     ".agents/agents/pr-writer.md": "9c273832cdb7810bbb1487fe7c98f89bc726c824fb251fdf792a3fb746cd36fd",
     ".agents/agents/reviewer.md": "3b9fd54a0f486ff77457ad9d737c43400b242a110d64c7753428ee98cbdd529c",
@@ -73,7 +73,7 @@
     "scripts/run-scripts-coverage.mjs": "929bd80b776d5323f3258dd17b787c8ca34ee5318d873ed074a9963be355020e",
     "scripts/script-cli.mjs": "027a5d6ef0a6b31a8b8bf7944e14401a1265057c33212ef62b3c5943c0f6e00a",
     "scripts/script-runner.mjs": "602ed7f82aeead34d3b501ea9004b5f11009754997d7ec69ad026d2634188dc5",
-    "scripts/script-runner.spec.mjs": "e953391f67b7f6dd049227a90d8f6868fafbee6110889f27599c6a319950f909",
+    "scripts/script-runner.spec.mjs": "8e1289a44375f662f8233b0927ca032023e6de6c49194ea3599d1a559509ae09",
     "scripts/semver-lite.mjs": "b4a2f5f577ea135ba9fd7965ff6ae3b929ac02fdb8a38936f900665dd18bac14",
     "scripts/semver-lite.spec.mjs": "542316ff5cdca32a05e59a69bd420f45a7edb5a7a68b6dc233b3539746d99ac8",
     "scripts/spec-helpers.mjs": "88bf2c985b900a404960d8a1ff7893e2a986f2b513c560e8751c0521326a2306",

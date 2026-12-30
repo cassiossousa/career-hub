@@ -1,11 +1,15 @@
-import { AppErrorBoundary, SkipLink } from '@career-hub/ui/components';
+import {
+  AppErrorBoundary,
+  SkipLink,
+  ThemeProviders,
+} from '@career-hub/ui/components';
 import {
   createBrandedTheme,
   parseThemeMode,
   systemThemeMode,
   type ThemeMode,
 } from '@career-hub/ui/theme';
-import { Box, CssBaseline, GlobalStyles, ThemeProvider } from '@mui/material';
+import { Box, GlobalStyles } from '@mui/material';
 import type { createTheme } from '@mui/material/styles';
 import { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
@@ -99,8 +103,7 @@ export function App() {
   );
 
   return (
-    <ThemeProvider theme={appThemes[themeMode]}>
-      <CssBaseline />
+    <ThemeProviders theme={appThemes[themeMode]}>
       <GlobalStyles
         styles={{
           '@page': { margin: 0 },
@@ -120,6 +123,6 @@ export function App() {
           />
         </AppErrorBoundary>
       </TranslationProvider>
-    </ThemeProvider>
+    </ThemeProviders>
   );
 }

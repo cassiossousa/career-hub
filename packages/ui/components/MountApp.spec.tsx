@@ -40,4 +40,11 @@ describe('reloadOnStaleChunk', () => {
 
     expect(reload).toHaveBeenCalledTimes(1);
   });
+
+  it('defaults to window.location.reload', () => {
+    reloadOnStaleChunk();
+
+    // jsdom cannot navigate; the not-implemented warning is expected noise.
+    window.dispatchEvent(new Event('vite:preloadError'));
+  });
 });

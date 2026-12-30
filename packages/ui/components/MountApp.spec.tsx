@@ -42,9 +42,16 @@ describe('reloadOnStaleChunk', () => {
   });
 
   it('defaults to window.location.reload', () => {
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
     reloadOnStaleChunk();
 
-    // jsdom cannot navigate; the not-implemented warning is expected noise.
     window.dispatchEvent(new Event('vite:preloadError'));
+
+    // jsdom cannot navigate; its not-implemented error proves reload() ran.
+    const error = consoleError.mock.calls[0]?.[0] as Error | undefined;
+    expect(error?.message).toContain('Not implemented: navigation');
+    consoleError.mockRestore();
   });
 });

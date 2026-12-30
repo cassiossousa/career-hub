@@ -11,9 +11,11 @@ import { createHash } from 'node:crypto';
 // Range splitting: a file heavier than RANGE_SPLIT_MIN_WEIGHT becomes the
 // shard long pole (whole files are indivisible to LPT), so it is cut into
 // ~RANGE_TARGET_WEIGHT parts. MAX_RANGE_PARTS bounds the --mutate list.
-export const RANGE_SPLIT_MIN_WEIGHT = 5000;
-const RANGE_TARGET_WEIGHT = 3500;
-const MAX_RANGE_PARTS = 8;
+// Weights are measured mutant durations in ms - a ~20min file is heavy
+// enough to pin a shard, ~10min parts keep LPT granularity honest.
+export const RANGE_SPLIT_MIN_WEIGHT = 1_200_000;
+const RANGE_TARGET_WEIGHT = 600_000;
+const MAX_RANGE_PARTS = 12;
 
 // Ranges are line/column positions into the reported source - any edit
 // that shifts mutant lines silently drops mutants at shard time. The hash

@@ -19,7 +19,7 @@ const WEIGHTS_PATH = fileURLToPath(
 
 let weightsCache;
 
-const META_KEYS = ['mutantsPerLine', 'coverTestsPerMutant'];
+const META_KEYS = ['mutantsPerLine', 'coverTestsPerMutant', 'weightPerLine'];
 
 function sanitizeMeta(meta) {
   for (const key of META_KEYS) {
@@ -62,14 +62,22 @@ function countLines(text) {
 }
 
 /**
- * Three-tier file cost estimate, in "covering spec-test runs" units:
+ * Three-tier file cost estimate, in measured-duration units (ms) with a
+ * legacy proxy fallback for weights files generated before duration
+ * weighting:
  * 1. committed report weight (mutation-shard-weights.json)
  * 2. LOC x workspace density ratios for files added since the last
  *    weights regeneration
  * 3. raw LOC when no weights exist at all
  */
 function densityEstimate(meta, loc) {
-  if (!meta || meta.mutantsPerLine <= 0 || loc <= 0) return null;
+  if (!meta || loc <= 0) return null;
+  // weightPerLine (measured ms/line) is the current model; the
+  // mutants/cover proxy remains for weights files generated before it.
+  if (Number.isFinite(meta.weightPerLine) && meta.weightPerLine > 0) {
+    return Math.max(1, Math.ceil(loc * meta.weightPerLine));
+  }
+  if (meta.mutantsPerLine <= 0) return null;
   return Math.max(
     1,
     Math.ceil(loc * meta.mutantsPerLine * (1 + meta.coverTestsPerMutant)),
@@ -293,12 +301,8 @@ function clampToLoc(clean, loc) {
  * clamped to the current file: entries past EOF drop out and the last
  * survivor extends to EOF so appended code stays covered.
  */
-function partsListOk(ranges) {
-  return Array.isArray(ranges.parts) && ranges.parts.length > 0;
-}
-
 function validCleanParts(ranges) {
-  if (!partsListOk(ranges)) return null;
+  if (!Array.isArray(ranges.parts) || ranges.parts.length === 0) return null;
   const clean = cleanPartsList(ranges.parts);
   return clean !== null && tilesCleanly(clean) ? clean : null;
 }

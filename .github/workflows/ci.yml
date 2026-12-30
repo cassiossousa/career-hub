@@ -143,12 +143,13 @@ jobs:
       matrix:
         include:
           # job-tracker's core is ~90k weight units / thousands of mutants -
-          # one job took ~3h, so it runs as 7 parallel shards. The heaviest
-          # single range unit (~15.4k weight, the uncuttable BlockStatement
-          # mutants inside api/client.ts's request()) pins every shard count
-          # >= 7 to the same makespan, so 7 is the cheapest count at the
-          # floor. almost-apply's core (~55k units) and packages/ui (~88k)
-          # run as 5 and 7 shards to stay comfortably under that pole.
+          # one job took ~3h, so it runs as 14 parallel shards. Measured
+          # cold-run shard times were 28-68min at 7 shards: only ONE unit
+          # is indivisible (the ~15.4k-weight range inside api/client.ts's
+          # request(), ~40min floor at 3 runners), so counts above ~14 buy
+          # nothing - the floor dominates. almost-apply's core (~55k units)
+          # and packages/ui (~88k) run as 5 and 7 shards to stay
+          # comfortably under that pole.
           # Shards are assigned by estimated cost (mutation-shard-weights.json,
           # regenerated via `npm run mutation:weights`), not file count.
           # Only mutation-gate is a required check, so per-leg names are
@@ -156,32 +157,60 @@ jobs:
           # and default to 1/1.
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 1/7
+            shard: 1/14
             report: job-tracker-1
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 2/7
+            shard: 2/14
             report: job-tracker-2
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 3/7
+            shard: 3/14
             report: job-tracker-3
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 4/7
+            shard: 4/14
             report: job-tracker-4
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 5/7
+            shard: 5/14
             report: job-tracker-5
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 6/7
+            shard: 6/14
             report: job-tracker-6
           - workspace: job-tracker
             dir: apps/job-tracker
-            shard: 7/7
+            shard: 7/14
             report: job-tracker-7
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 8/14
+            report: job-tracker-8
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 9/14
+            report: job-tracker-9
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 10/14
+            report: job-tracker-10
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 11/14
+            report: job-tracker-11
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 12/14
+            report: job-tracker-12
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 13/14
+            report: job-tracker-13
+          - workspace: job-tracker
+            dir: apps/job-tracker
+            shard: 14/14
+            report: job-tracker-14
           - workspace: professional-portfolio
             dir: apps/professional-portfolio
             report: professional-portfolio

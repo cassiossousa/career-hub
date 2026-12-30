@@ -154,92 +154,139 @@
   },
   "apps/job-tracker": {
     "files": {
-      "src/app/storage.ts": 1197,
-      "src/i18n/dictionaries.ts": 425,
-      "src/i18n/interpolate.ts": 570,
-      "src/services/almostApply.ts": 1379,
-      "src/services/api/apiFetch.ts": 4691,
-      "src/services/api/applications.ts": 2318,
-      "src/services/api/applyRuns.ts": 1296,
-      "src/services/api/client.ts": 28720,
-      "src/services/api/contacts.ts": 708,
-      "src/services/api/coverLetters.ts": 180,
-      "src/services/api/facts.ts": 187,
-      "src/services/api/ingestion.ts": 76,
-      "src/services/api/interviews.ts": 228,
-      "src/services/api/jobAnnotations.ts": 711,
-      "src/services/api/jobs.ts": 8825,
-      "src/services/api/match.ts": 2560,
-      "src/services/api/offers.ts": 257,
-      "src/services/api/pagination.ts": 504,
-      "src/services/api/portfolio.ts": 223,
-      "src/services/api/resumeTailoring.ts": 191,
-      "src/services/api/resumes.ts": 220,
-      "src/services/api/salaryBenchmark.ts": 694,
-      "src/services/api/skills.ts": 700,
-      "src/services/applicationStaleness.ts": 564,
-      "src/services/applyAgent.ts": 98,
-      "src/services/applyReview.ts": 2265,
-      "src/services/facts.ts": 2529,
-      "src/services/jobMeta.ts": 3967,
-      "src/services/resumePreview.ts": 8763,
-      "src/services/salaryFormat.ts": 351,
-      "src/services/skillGroups.ts": 3125,
-      "src/services/skillLabels.ts": 974,
-      "src/services/skillRows.ts": 2786,
-      "src/services/types/application.ts": 105,
-      "src/services/types/job.ts": 110,
-      "src/store/filterStore.ts": 1155,
-      "src/store/persistedState.ts": 200,
-      "src/store/toastStore.ts": 342,
-      "src/store/uiStore.ts": 854
+      "src/app/storage.ts": 918321,
+      "src/i18n/dictionaries.ts": 145076,
+      "src/i18n/interpolate.ts": 366561,
+      "src/services/almostApply.ts": 622332,
+      "src/services/api/apiFetch.ts": 3111804,
+      "src/services/api/applications.ts": 1693984,
+      "src/services/api/applyRuns.ts": 1339174,
+      "src/services/api/client.ts": 7541915,
+      "src/services/api/contacts.ts": 553365,
+      "src/services/api/coverLetters.ts": 170053,
+      "src/services/api/facts.ts": 416010,
+      "src/services/api/ingestion.ts": 290177,
+      "src/services/api/interviews.ts": 302164,
+      "src/services/api/jobAnnotations.ts": 593704,
+      "src/services/api/jobs.ts": 1654884,
+      "src/services/api/match.ts": 2285012,
+      "src/services/api/offers.ts": 288960,
+      "src/services/api/pagination.ts": 165622,
+      "src/services/api/portfolio.ts": 502321,
+      "src/services/api/resumeTailoring.ts": 260775,
+      "src/services/api/resumes.ts": 484724,
+      "src/services/api/salaryBenchmark.ts": 312673,
+      "src/services/api/skills.ts": 982025,
+      "src/services/applicationStaleness.ts": 130451,
+      "src/services/applyAgent.ts": 24998,
+      "src/services/applyReview.ts": 2090320,
+      "src/services/facts.ts": 2105151,
+      "src/services/jobMeta.ts": 1694708,
+      "src/services/resumePreview.ts": 2762006,
+      "src/services/salaryFormat.ts": 200660,
+      "src/services/skillGroups.ts": 5244749,
+      "src/services/skillLabels.ts": 301120,
+      "src/services/skillRows.ts": 4734509,
+      "src/services/types/application.ts": 114838,
+      "src/services/types/job.ts": 471962,
+      "src/store/filterStore.ts": 655945,
+      "src/store/persistedState.ts": 61960,
+      "src/store/toastStore.ts": 106767,
+      "src/store/uiStore.ts": 195431
     },
     "ranges": {
-      "src/services/api/client.ts": {
-        "lines": 176,
-        "hash": "00419a0a48c60df586d7ce200e6b8dc632c38c58",
+      "src/services/api/apiFetch.ts": {
+        "lines": 120,
+        "hash": "1f1bd23ca05502dee053e3f7ebdaafd7a9bfa24a",
         "parts": [
           {
             "startLine": 1,
             "startCol": 0,
-            "endLine": 74,
-            "endCol": 43,
-            "weight": 1266
+            "endLine": 24,
+            "endCol": 22,
+            "weight": 378702
           },
           {
-            "startLine": 74,
-            "startCol": 43,
-            "endLine": 90,
-            "endCol": 63,
-            "weight": 4892
+            "startLine": 24,
+            "startCol": 22,
+            "endLine": 60,
+            "endCol": 3,
+            "weight": 640422
           },
           {
-            "startLine": 90,
-            "startCol": 63,
-            "endLine": 107,
-            "endCol": 58,
-            "weight": 4192
+            "startLine": 60,
+            "startCol": 3,
+            "endLine": 75,
+            "endCol": 3,
+            "weight": 376823
           },
           {
-            "startLine": 107,
-            "startCol": 58,
-            "endLine": 119,
-            "endCol": 28,
-            "weight": 2050
+            "startLine": 75,
+            "startCol": 3,
+            "endLine": 109,
+            "endCol": 47,
+            "weight": 1076396
           },
           {
-            "startLine": 119,
-            "startCol": 28,
-            "endLine": 151,
-            "endCol": 0,
-            "weight": 15351
-          },
-          {
-            "startLine": 151,
-            "startCol": 0,
-            "endLine": 176,
+            "startLine": 109,
+            "startCol": 47,
+            "endLine": 120,
             "endCol": null,
-            "weight": 969
+            "weight": 639461
+          }
+        ]
+      },
+      "src/services/api/applications.ts": {
+        "lines": 179,
+        "hash": "04c479a180339cd183b125556abfc510803b108a",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 73,
+            "endCol": 2,
+            "weight": 596483
+          },
+          {
+            "startLine": 73,
+            "startCol": 2,
+            "endLine": 128,
+            "endCol": 3,
+            "weight": 354127
+          },
+          {
+            "startLine": 128,
+            "startCol": 3,
+            "endLine": 179,
+            "endCol": null,
+            "weight": 743374
+          }
+        ]
+      },
+      "src/services/api/applyRuns.ts": {
+        "lines": 167,
+        "hash": "6c062e18a335bf0cd8f7a288f4a0fe0306a8b359",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 71,
+            "endCol": 2,
+            "weight": 538022
+          },
+          {
+            "startLine": 71,
+            "startCol": 2,
+            "endLine": 112,
+            "endCol": 2,
+            "weight": 390123
+          },
+          {
+            "startLine": 112,
+            "startCol": 2,
+            "endLine": 167,
+            "endCol": null,
+            "weight": 411029
           }
         ]
       },
@@ -250,23 +297,145 @@
           {
             "startLine": 1,
             "startCol": 0,
-            "endLine": 59,
-            "endCol": 4,
-            "weight": 3974
+            "endLine": 71,
+            "endCol": 3,
+            "weight": 490325
           },
           {
-            "startLine": 59,
-            "startCol": 4,
-            "endLine": 119,
-            "endCol": 5,
-            "weight": 1887
+            "startLine": 71,
+            "startCol": 3,
+            "endLine": 82,
+            "endCol": 45,
+            "weight": 534012
           },
           {
-            "startLine": 119,
-            "startCol": 5,
+            "startLine": 82,
+            "startCol": 45,
             "endLine": 193,
             "endCol": null,
-            "weight": 2964
+            "weight": 630547
+          }
+        ]
+      },
+      "src/services/api/match.ts": {
+        "lines": 144,
+        "hash": "50fcb578a61ddec82a6b6d96a4aa75e02d9b50fe",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 81,
+            "endCol": 21,
+            "weight": 294178
+          },
+          {
+            "startLine": 81,
+            "startCol": 21,
+            "endLine": 111,
+            "endCol": 3,
+            "weight": 627079
+          },
+          {
+            "startLine": 111,
+            "startCol": 3,
+            "endLine": 144,
+            "endCol": null,
+            "weight": 1363755
+          }
+        ]
+      },
+      "src/services/applyReview.ts": {
+        "lines": 76,
+        "hash": "17aa9fdcbe04bafb4497b6b85620e8ad7f023fa2",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 30,
+            "endCol": 76,
+            "weight": 509477
+          },
+          {
+            "startLine": 30,
+            "startCol": 76,
+            "endLine": 58,
+            "endCol": 72,
+            "weight": 518400
+          },
+          {
+            "startLine": 58,
+            "startCol": 72,
+            "endLine": 65,
+            "endCol": 2,
+            "weight": 552246
+          },
+          {
+            "startLine": 65,
+            "startCol": 2,
+            "endLine": 76,
+            "endCol": null,
+            "weight": 510197
+          }
+        ]
+      },
+      "src/services/facts.ts": {
+        "lines": 135,
+        "hash": "c35a42dd438002c8e4f5e5c38ba6021b92daabd8",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 32,
+            "endCol": 80,
+            "weight": 352007
+          },
+          {
+            "startLine": 32,
+            "startCol": 80,
+            "endLine": 68,
+            "endCol": 16,
+            "weight": 387249
+          },
+          {
+            "startLine": 68,
+            "startCol": 16,
+            "endLine": 105,
+            "endCol": 74,
+            "weight": 441565
+          },
+          {
+            "startLine": 105,
+            "startCol": 74,
+            "endLine": 135,
+            "endCol": null,
+            "weight": 924330
+          }
+        ]
+      },
+      "src/services/jobMeta.ts": {
+        "lines": 54,
+        "hash": "372dec607c34e7a89b4b8e696d29e31494c6f617",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 21,
+            "endCol": 58,
+            "weight": 282569
+          },
+          {
+            "startLine": 21,
+            "startCol": 58,
+            "endLine": 35,
+            "endCol": 36,
+            "weight": 604974
+          },
+          {
+            "startLine": 35,
+            "startCol": 36,
+            "endLine": 54,
+            "endCol": null,
+            "weight": 807165
           }
         ]
       },
@@ -277,30 +446,141 @@
           {
             "startLine": 1,
             "startCol": 0,
+            "endLine": 153,
+            "endCol": 65,
+            "weight": 524016
+          },
+          {
+            "startLine": 153,
+            "startCol": 65,
+            "endLine": 165,
+            "endCol": 23,
+            "weight": 263717
+          },
+          {
+            "startLine": 165,
+            "startCol": 23,
+            "endLine": 192,
+            "endCol": 22,
+            "weight": 924781
+          },
+          {
+            "startLine": 192,
+            "startCol": 22,
+            "endLine": 304,
+            "endCol": null,
+            "weight": 1049492
+          }
+        ]
+      },
+      "src/services/skillGroups.ts": {
+        "lines": 113,
+        "hash": "7983a1d8f8a683b3dc9eeb8c3f2a333331edbcd3",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 25,
+            "endCol": 56,
+            "weight": 483200
+          },
+          {
+            "startLine": 25,
+            "startCol": 56,
+            "endLine": 39,
+            "endCol": 11,
+            "weight": 1302259
+          },
+          {
+            "startLine": 39,
+            "startCol": 11,
+            "endLine": 56,
+            "endCol": 20,
+            "weight": 1686824
+          },
+          {
+            "startLine": 56,
+            "startCol": 20,
+            "endLine": 79,
+            "endCol": 17,
+            "weight": 159817
+          },
+          {
+            "startLine": 79,
+            "startCol": 17,
             "endLine": 99,
             "endCol": 2,
-            "weight": 3036
+            "weight": 1092046
           },
           {
             "startLine": 99,
             "startCol": 2,
-            "endLine": 254,
-            "endCol": 20,
-            "weight": 2757
+            "endLine": 113,
+            "endCol": null,
+            "weight": 520603
+          }
+        ]
+      },
+      "src/services/skillRows.ts": {
+        "lines": 126,
+        "hash": "01f6c45883cb7b03f510bf4d965482b5b4208e53",
+        "parts": [
+          {
+            "startLine": 1,
+            "startCol": 0,
+            "endLine": 28,
+            "endCol": 2,
+            "weight": 663832
           },
           {
-            "startLine": 254,
-            "startCol": 20,
-            "endLine": 304,
+            "startLine": 28,
+            "startCol": 2,
+            "endLine": 57,
+            "endCol": 22,
+            "weight": 176833
+          },
+          {
+            "startLine": 57,
+            "startCol": 22,
+            "endLine": 68,
+            "endCol": 21,
+            "weight": 879106
+          },
+          {
+            "startLine": 68,
+            "startCol": 21,
+            "endLine": 83,
+            "endCol": 9,
+            "weight": 903948
+          },
+          {
+            "startLine": 83,
+            "startCol": 9,
+            "endLine": 97,
+            "endCol": 17,
+            "weight": 752798
+          },
+          {
+            "startLine": 97,
+            "startCol": 17,
+            "endLine": 112,
+            "endCol": 2,
+            "weight": 827395
+          },
+          {
+            "startLine": 112,
+            "startCol": 2,
+            "endLine": 126,
             "endCol": null,
-            "weight": 2970
+            "weight": 530597
           }
         ]
       }
     },
     "meta": {
-      "mutantsPerLine": 0.291667,
-      "coverTestsPerMutant": 24.545455
+      "mutantsPerLine": 0.25,
+      "coverTestsPerMutant": 24.545455,
+      "weightPerLine": 7978.615385
     }
   },
   "apps/professional-portfolio": {

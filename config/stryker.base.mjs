@@ -24,6 +24,11 @@ export default {
   // incremental.json per workspace); changed files and the tests covering
   // them are always re-tested, so the score stays honest.
   incremental: true,
+  // The default 5min dry-run cap kills full-suite runs on slower machines
+  // (job-tracker's 600+ tests take >5min instrumented locally); CI finishes
+  // in ~2min. 10 matches the jest testTimeout / stryker timeoutMS cap -
+  // same "10" policy, different unit (this option is minutes).
+  dryRunTimeoutMinutes: 10,
   thresholds: { high: 80, low: 60, break: 60 },
   tsconfigFile: 'tsconfig.json',
 };

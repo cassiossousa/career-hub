@@ -309,6 +309,28 @@ describe('createFillRunner guards', () => {
     await first;
   });
 
+  it('close warns but resolves when the browser context is already gone', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const page = makeFakePage();
+    const context = makeFakeContext([page]);
+    context.close = () => Promise.reject(new Error('browser already closed'));
+    const runner = createFillRunner(
+      makeDeps(makeApi(), makeLaunch(context, [])),
+    );
+
+    const started = runner.start(9);
+    await settle();
+    await expect(runner.close()).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(
+      'fillRunner: context close failed (may already be closed):',
+      expect.any(Error),
+    );
+
+    await page.exposed['aaReport']?.(9, doneReport);
+    await started;
+    warn.mockRestore();
+  });
+
   it('times out when no terminal report arrives', async () => {
     jest.useFakeTimers();
     try {

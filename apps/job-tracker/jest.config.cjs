@@ -36,6 +36,8 @@ const ESM_ONLY_DEPENDENCIES = [
   'until-async',
   'rettime',
   'cookie',
+  'fast-check',
+  'pure-rand',
 ].join('|');
 
 /** @type {import('jest').Config} */

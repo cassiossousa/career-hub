@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   canonicalSkillName,
   diffSkillRows,
@@ -123,16 +123,16 @@ describe('findDuplicateSkillName', () => {
 });
 
 describe('skillNameKey (property)', () => {
-  it('is idempotent for arbitrary names', () => {
-    fc.assert(
+  it('is idempotent for arbitrary names', async () => {
+    await fc.assert(
       fc.property(fc.string(), (name) => {
         expect(skillNameKey(skillNameKey(name))).toBe(skillNameKey(name));
       }),
     );
   });
 
-  it('always returns a trimmed, single-spaced, lowercase key', () => {
-    fc.assert(
+  it('always returns a trimmed, single-spaced, lowercase key', async () => {
+    await fc.assert(
       fc.property(fc.string(), (name) => {
         const key = skillNameKey(name);
         expect(key).toBe(key.trim());

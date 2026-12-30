@@ -27,7 +27,7 @@
     "@mui/material": "9.6.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "7.18.7"
+    "react-router-dom": "7.18.8"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

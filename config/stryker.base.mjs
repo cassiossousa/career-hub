@@ -24,6 +24,10 @@ export default {
   // incremental.json per workspace); changed files and the tests covering
   // them are always re-tested, so the score stays honest.
   incremental: true,
+  // The default 5min dry-run cap kills full-suite runs on slower machines
+  // (job-tracker's 600+ tests take >5min instrumented locally); CI finishes
+  // in ~2min, so 15min is headroom, not a target.
+  dryRunTimeoutMinutes: 15,
   thresholds: { high: 80, low: 60, break: 60 },
   tsconfigFile: 'tsconfig.json',
 };

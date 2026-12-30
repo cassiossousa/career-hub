@@ -56,8 +56,8 @@ async function api(method, apiPath, body) {
   let json = null;
   try {
     json = JSON.parse(text);
-  } catch {
-    /* non-JSON error body */
+  } catch (error) {
+    log(`non-JSON body from ${method} ${apiPath}: ${String(error)}`);
   }
   if (!res.ok) {
     throw new Error(
@@ -110,7 +110,7 @@ async function clearActiveFill(serviceWorker) {
     .evaluate(() =>
       self.chrome.storage.session.remove('almostApply.activeFill'),
     )
-    .catch(() => {});
+    .catch((error) => log('could not clear active fill:', error));
 }
 
 try {
@@ -207,7 +207,10 @@ try {
         }
         return `${filled}/${els.length} controls have values @ ${location.pathname}`;
       })
-      .catch(() => 'tab not evaluable');
+      .catch((error) => {
+        log('progress eval failed:', error);
+        return 'tab not evaluable';
+      });
     if (progress !== lastProgress) {
       lastProgress = progress;
       log('progress:', progress);
@@ -222,7 +225,10 @@ try {
   // Keep the browser alive so the user can finish login / review / submit.
   await new Promise(() => {});
 } finally {
-  if (applyTab) await clearActiveFill(worker).catch(() => {});
+  if (applyTab)
+    await clearActiveFill(worker).catch((error) =>
+      log('cleanup: could not clear active fill:', error),
+    );
   // unreachable while the keep-alive promise pends; context closes on exit.
   void context;
   void userDataDir;
@@ -232,8 +238,13 @@ try {
 process.on('SIGINT', () => {
   log('interrupted - closing browser');
   void (async () => {
-    if (worker) await clearActiveFill(worker).catch(() => {});
-    await context.close().catch(() => {});
+    if (worker)
+      await clearActiveFill(worker).catch((error) =>
+        log('cleanup: could not clear active fill:', error),
+      );
+    await context
+      .close()
+      .catch((error) => log('cleanup: close failed:', error));
     rmSync(userDataDir, { recursive: true, force: true });
     process.exit(0);
   })();

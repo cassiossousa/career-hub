@@ -292,8 +292,11 @@ class FillSession implements FillRunner {
 
   async close(): Promise<void> {
     // The browser may already be closed by the user - closing is best-effort.
-    await this.context?.close().catch(() => {
-      /* already closed */
+    await this.context?.close().catch((error: unknown) => {
+      console.warn(
+        'fillRunner: context close failed (may already be closed):',
+        error,
+      );
     });
     this.context = null;
   }

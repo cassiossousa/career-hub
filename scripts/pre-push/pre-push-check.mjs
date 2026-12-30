@@ -130,8 +130,9 @@ function unlinkNodeModulesLinks(dir) {
     const link = path.join(dir, rel);
     try {
       if (lstatSync(link).isSymbolicLink()) rmdirSync(link);
-    } catch {
-      // absent or not a link - nothing to unlink
+    } catch (error) {
+      // Absent link is fine; anything else (permissions, races) surfaces.
+      if (error?.code !== 'ENOENT') throw error;
     }
   }
 }
@@ -142,8 +143,12 @@ function removeWorktreeEntry(dir, repoRoot) {
   } catch {
     try {
       git(['worktree', 'prune'], repoRoot);
-    } catch {
+    } catch (error) {
       // best-effort cleanup; a stale admin entry is pruned next run
+      log.warn('worktree prune failed; stale admin entry pruned next run', {
+        dir,
+        error: String(error),
+      });
     }
   }
 }

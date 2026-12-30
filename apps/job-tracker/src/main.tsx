@@ -30,9 +30,11 @@ async function bootstrap() {
       // Unhandled requests must bypass: 'error' would also break static
       // assets. The /api/* catch-all handler is the real block.
       await worker.start({ onUnhandledFrame: 'bypass' });
-    } catch {
-      // Render anyway: without the worker, /api/* hits the SPA fallback and
-      // fails - it can never reach the real API in demo mode.
+    } catch (error) {
+      console.warn(
+        'service worker failed to start; rendering without it',
+        error,
+      );
     }
   }
 

@@ -89,6 +89,20 @@ test('estimateFileWeight falls back to LOC x density for unreported files', () =
   assert.equal(estimateFileWeight('src/new.ts', entry, 100), 150);
 });
 
+test('estimateFileWeight prefers measured weightPerLine over proxy density', () => {
+  const entry = {
+    files: {},
+    meta: {
+      weightPerLine: 250,
+      mutantsPerLine: 0.5,
+      coverTestsPerMutant: 2,
+    },
+  };
+  // 100 LOC * 250 measured weight/line = 25000 - the proxy formula would
+  // give 150, so this only passes when weightPerLine wins.
+  assert.equal(estimateFileWeight('src/new.ts', entry, 100), 25000);
+});
+
 test('estimateFileWeight degrades to LOC, then 1, with no weights at all', () => {
   const UNWEIGHTED = 'src/unweighted.ts';
   assert.equal(estimateFileWeight(UNWEIGHTED, undefined, 30), 30);

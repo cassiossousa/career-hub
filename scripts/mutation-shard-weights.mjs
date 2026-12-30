@@ -4,11 +4,12 @@
  * that mutation-targets.mjs uses to balance `--shard i/n` assignments by
  * estimated time instead of file count.
  *
- * Weight model (Stryker runs coverageAnalysis: 'perTest', so a mutant
- * costs one runner slot plus one Jest file run per covering spec file,
- * and a spec file's runtime grows with its test count):
+ * Weight model: a mutant's measured `duration` (ms) when the report
+ * carries one - Timeout mutants cost ~60-170s each and dominate shard
+ * time, which the old proxy could not see. Mutants without a duration
+ * (Ignored/NoCoverage never ran, RuntimeError) fall back to the proxy:
  *
- *   weight(file) = mutants(file) + sum over mutants of covering spec tests
+ *   proxy = 1 runner slot + one Jest run per covering spec test
  *
  * `coveredBy` holds test ids; report.testFiles maps each spec file to its
  * tests, so the join yields the distinct spec files a mutant triggers,
@@ -16,7 +17,8 @@
  * than counting files equally. Static mutants are excluded - the gates
  * pass --ignoreStatic. Test ids are only unique within one report, so
  * each report is reduced independently and file weights merge
- * first-wins.
+ * first-wins. Mixed units are fine: weights are only compared, and
+ * duration-less mutants are rare and cheap.
  *
  * Sources, in precedence order (first report wins per file):
  *   <workspace>/reports/mutation/mutation.json      (full core run)
@@ -106,6 +108,15 @@ function coveringSpecTestCost(mutant, testIdIndex, specTestCounts) {
   return cost;
 }
 
+// Measured duration (ms) is the truest shard-cost signal; the proxy only
+// covers mutants that never ran (Ignored/NoCoverage/RuntimeError).
+function mutantWeight(mutant, testIdIndex, specTestCounts) {
+  if (Number.isFinite(mutant?.duration) && mutant.duration > 0) {
+    return mutant.duration;
+  }
+  return 1 + coveringSpecTestCost(mutant, testIdIndex, specTestCounts);
+}
+
 function median(values) {
   if (values.length === 0) return 0;
   const sorted = [...values].toSorted((a, b) => a - b);
@@ -123,13 +134,14 @@ function countedMutants(entry) {
   return (entry?.mutants ?? []).filter((m) => m?.static !== true);
 }
 
-// Per-mutant weight in "covering spec test runs" units: 1 runner slot plus
-// one Jest run per covering spec test - the same units the file-level
-// weight sums over.
+// Per-mutant weight: measured duration (ms) when present, else the proxy
+// in "covering spec test runs" units - one runner slot plus one Jest run
+// per covering spec test. `cover` keeps the proxy cost for density meta.
 function weightedMutants(mutants, testIdIndex, specTestCounts) {
   return mutants.map((mutant) => ({
     mutant,
-    weight: 1 + coveringSpecTestCost(mutant, testIdIndex, specTestCounts),
+    weight: mutantWeight(mutant, testIdIndex, specTestCounts),
+    cover: coveringSpecTestCost(mutant, testIdIndex, specTestCounts),
   }));
 }
 
@@ -170,13 +182,14 @@ function collectFileWeight(rel, entry, acc) {
     acc.specTestCounts,
   );
   const weight = weighted.reduce((sum, m) => sum + m.weight, 0);
-  const coverTotal = weight - mutants.length;
+  const coverTotal = weighted.reduce((sum, m) => sum + m.cover, 0);
   acc.files[rel] = weight;
 
   const loc = sourceLines(entry?.source);
   if (loc <= 0) return;
   acc.density.mutantsPerLine.push(mutants.length / loc);
   acc.density.coverPerMutant.push(coverTotal / mutants.length);
+  if (weight > 0) acc.density.weightPerLine.push(weight / loc);
   collectRanges({ acc, rel, entry, weighted, weight, loc });
 }
 
@@ -203,7 +216,11 @@ export function extractWeights(reports) {
   const list = Array.isArray(reports) ? reports : [reports];
   const files = {};
   const ranges = {};
-  const density = { mutantsPerLine: [], coverPerMutant: [] };
+  const density = {
+    mutantsPerLine: [],
+    coverPerMutant: [],
+    weightPerLine: [],
+  };
   for (const report of list) {
     if (report != null) collectReportFiles(report, files, density, ranges);
   }
@@ -217,6 +234,7 @@ export function extractWeights(reports) {
     meta: {
       mutantsPerLine: roundDensity(median(density.mutantsPerLine)),
       coverTestsPerMutant: roundDensity(median(density.coverPerMutant)),
+      weightPerLine: roundDensity(median(density.weightPerLine)),
     },
   };
 }

@@ -102,6 +102,31 @@ test('spec/test/d.ts files and empty-mutant files get no weight entry', () => {
   assert.deepEqual(Object.keys(files), ['src/e.ts']);
 });
 
+test('measured mutant durations replace the proxy weight', () => {
+  const report = reportWith(
+    {
+      // duration present -> real measured cost wins over cover-test proxy.
+      [FILE_A]: sourceEntry([
+        mutant({ coveredBy: ['0', '1', '2', '3'], duration: 60_000 }),
+        mutant({ coveredBy: [], duration: 5_000 }),
+      ]),
+      // no duration -> proxy fallback (1 mutant + spec's 5 tests).
+      [FILE_B]: sourceEntry([mutant({ coveredBy: ['4'] })]),
+    },
+    {
+      's1.spec.ts': {
+        tests: [{ id: '0' }, { id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }],
+      },
+    },
+  );
+  const { files, meta } = extractWeights(report);
+  assert.equal(files[FILE_A], 65_000);
+  assert.equal(files[FILE_B], 6);
+  // weightPerLine feeds the LOC fallback for unreported files: A is
+  // 65000/10, B is 6/10 -> median of the pair.
+  assert.equal(meta.weightPerLine, (0.6 + 6500) / 2);
+});
+
 test('meta carries median density ratios for LOC fallback', () => {
   // A: 20 LOC, 4 mutants, 10 cover-test runs -> 0.2 mutants/LOC, 2.5 tests.
   // B: 10 LOC, 1 mutant, 1 cover test -> 0.1, 1. Medians of pairs are midpoints.
@@ -127,6 +152,8 @@ test('meta carries median density ratios for LOC fallback', () => {
   const { meta, files } = extractWeights(report);
   assert.equal(meta.mutantsPerLine, 0.15);
   assert.equal(meta.coverTestsPerMutant, 1.75);
+  // weightPerLine: A 14/20=0.7, B 2/10=0.2 -> median 0.45.
+  assert.equal(meta.weightPerLine, 0.45);
   // A weight: 4 mutants + (4 + 4 + 2 + 0) covering spec tests = 14.
   assert.equal(files[FILE_A], 14);
   assert.equal(files[FILE_B], 2);
@@ -167,11 +194,14 @@ function locatedMutant(startLine, endLine, coveredBy = []) {
   });
 }
 
-// One spec file whose test count inflates every mutant's cover cost, so a
-// handful of mutants clears RANGE_SPLIT_MIN_WEIGHT.
+// One spec file whose test count inflates every mutant's cover cost, plus a
+// measured duration so the file clears the ms-scale split threshold.
 function heavyReport(mutants, loc) {
   const coverIds = Array.from({ length: 400 }, (_, i) => `t${i}`);
-  for (const m of mutants) m.coveredBy = coverIds;
+  for (const m of mutants) {
+    m.coveredBy = coverIds;
+    m.duration = 50_000;
+  }
   return reportWith(
     { [FILE_A]: sourceEntry(mutants, loc) },
     { 'src/big.spec.ts': { tests: coverIds.map((id) => ({ id })) } },
@@ -212,7 +242,7 @@ function assertSafeBoundaries(mutants, parts) {
 
 test('files above the split threshold emit tiling ranges summing to file weight', () => {
   const LOC = 200;
-  // 30 mutants evenly spread -> weight 30 * (1 + 400) = 12030.
+  // 30 mutants x 50s measured duration -> weight 1.5M ms.
   const mutants = Array.from({ length: 30 }, (_, i) =>
     locatedMutant(i * 6, i * 6),
   );

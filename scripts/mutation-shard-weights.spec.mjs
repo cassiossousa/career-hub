@@ -115,7 +115,13 @@ test('measured mutant durations replace the proxy weight', () => {
     },
     {
       's1.spec.ts': {
-        tests: [{ id: '0' }, { id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }],
+        tests: [
+          { id: '0' },
+          { id: '1' },
+          { id: '2' },
+          { id: '3' },
+          { id: '4' },
+        ],
       },
     },
   );

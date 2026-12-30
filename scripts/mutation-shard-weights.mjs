@@ -189,7 +189,7 @@ function collectFileWeight(rel, entry, acc) {
   if (loc <= 0) return;
   acc.density.mutantsPerLine.push(mutants.length / loc);
   acc.density.coverPerMutant.push(coverTotal / mutants.length);
-  if (weight > 0) acc.density.weightPerLine.push(weight / loc);
+  acc.density.weightPerLine.push(weight / loc);
   collectRanges({ acc, rel, entry, weighted, weight, loc });
 }
 

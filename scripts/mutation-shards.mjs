@@ -301,12 +301,8 @@ function clampToLoc(clean, loc) {
  * clamped to the current file: entries past EOF drop out and the last
  * survivor extends to EOF so appended code stays covered.
  */
-function partsListOk(ranges) {
-  return Array.isArray(ranges.parts) && ranges.parts.length > 0;
-}
-
 function validCleanParts(ranges) {
-  if (!partsListOk(ranges)) return null;
+  if (!Array.isArray(ranges.parts) || ranges.parts.length === 0) return null;
   const clean = cleanPartsList(ranges.parts);
   return clean !== null && tilesCleanly(clean) ? clean : null;
 }

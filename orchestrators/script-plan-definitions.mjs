@@ -79,16 +79,28 @@ export const SCRIPT_PLANS = {
     ),
   ],
   build: [
-    npmJob(BUILD_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE),
-    npmJob(BUILD_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),
+    // Vite builds exceed the 120s default job budget under verify-all
+    // parallel load on Windows; same reasoning as the coverage timeout.
+    longRunningJob(npmJob(BUILD_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE)),
+    longRunningJob(
+      npmJob(BUILD_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),
+    ),
   ],
   'check-architecture': [
-    npmJob(ARCH_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE),
-    npmJob(ARCH_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),
-    npmJob(ARCH_SCRIPT, ALMOST_APPLY_SCOPE, ALMOST_APPLY_WORKSPACE),
-    npmJob(ARCH_SCRIPT, APPLY_AGENT_SCOPE, APPLY_AGENT_WORKSPACE),
-    npmJob(ARCH_SCRIPT, UI_SCOPE, UI_WORKSPACE),
-    npmJob(ARCH_SCRIPT, I18N_SCOPE, I18N_WORKSPACE),
+    // depcruise prints "no violations" then keeps working; the 120s
+    // default kills it before exit on slower machines.
+    longRunningJob(npmJob(ARCH_SCRIPT, PORTFOLIO_SCOPE, PORTFOLIO_WORKSPACE)),
+    longRunningJob(
+      npmJob(ARCH_SCRIPT, JOB_TRACKER_SCOPE, JOB_TRACKER_WORKSPACE),
+    ),
+    longRunningJob(
+      npmJob(ARCH_SCRIPT, ALMOST_APPLY_SCOPE, ALMOST_APPLY_WORKSPACE),
+    ),
+    longRunningJob(
+      npmJob(ARCH_SCRIPT, APPLY_AGENT_SCOPE, APPLY_AGENT_WORKSPACE),
+    ),
+    longRunningJob(npmJob(ARCH_SCRIPT, UI_SCOPE, UI_WORKSPACE)),
+    longRunningJob(npmJob(ARCH_SCRIPT, I18N_SCOPE, I18N_WORKSPACE)),
   ],
   'check-bundle-budget': [
     nodeJob('bundle budget', PORTFOLIO_SCOPE, BUNDLE_BUDGET_SCRIPT, [

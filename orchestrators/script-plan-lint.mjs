@@ -5,8 +5,18 @@ import {
   TOOLING_SCOPE,
 } from './script-plan-scopes.mjs';
 
+// Typed ESLint fans out one process per workspace plus a repo-tooling
+// scope. The generic 600s long-running budget assumes CI hardware; under
+// `verify-all --parallel` on Windows the project-service cold start can
+// exceed it, so eslint jobs get a wider budget - the gate itself is
+// unchanged, only the timeout.
+const ESLINT_TIMEOUT_MS = 1_800_000;
+
 function eslintJob(name, scope, args) {
-  return longRunningJob(toolJob(name, scope, ESLINT_BIN, args));
+  return {
+    ...longRunningJob(toolJob(name, scope, ESLINT_BIN, args)),
+    timeoutMs: ESLINT_TIMEOUT_MS,
+  };
 }
 
 function eslintPlan(name, fix) {

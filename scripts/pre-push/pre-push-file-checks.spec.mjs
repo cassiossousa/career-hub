@@ -7,9 +7,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { classifyFile, planFileChecks } from './pre-push-file-checks.mjs';
 
-test('classifyFile routes code files to all four tools', () => {
+test('classifyFile routes code files to all five tools', () => {
   assert.deepEqual([...classifyFile('src/app/main.tsx')].toSorted(), [
     'biome',
+    'eslint',
     'oxlint',
     'prettier',
     'secretlint',
@@ -43,11 +44,13 @@ test('planFileChecks groups files per tool into chunked jobs', () => {
   try {
     const jobs = planFileChecks(['src/a.ts', 'src/b.ts'], root);
     const byTool = new Map(jobs.map((j) => [j.name, j]));
-    assert.equal(jobs.length, 4);
+    assert.equal(jobs.length, 5);
     assert.equal(byTool.get('prettier').fileCount, 2);
     assert.equal(byTool.get('prettier').scope, 'repo-wide');
     assert.ok(byTool.get('oxlint').argv.includes('--deny-warnings'));
     assert.ok(byTool.get('biome').argv.includes('check'));
+    assert.ok(byTool.get('eslint').argv[1].endsWith('eslint.js'));
+    assert.ok(byTool.get('eslint').timeoutMs > 120_000);
     assert.deepEqual(byTool.get('secretlint').argv.slice(2), [
       'src/a.ts',
       'src/b.ts',
@@ -80,6 +83,7 @@ test('planFileChecks skips oxlint/biome for tool-ignored generated files', () =>
     const keys = jobs.map((job) => `${job.scope}:${job.name}`);
     assert.ok(!keys.includes('apps/job-tracker:oxlint'));
     assert.ok(!keys.includes('apps/job-tracker:biome'));
+    assert.ok(!keys.includes('apps/job-tracker:eslint'));
     assert.ok(keys.includes('apps/job-tracker:prettier'));
     assert.ok(keys.includes('apps/job-tracker:secretlint'));
   } finally {

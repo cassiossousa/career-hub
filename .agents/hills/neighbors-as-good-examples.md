@@ -1,7 +1,7 @@
 ---
 hill: neighbors-as-good-examples
 area: .agents/exemplars registry + all code surfaces (exemplars span the repo and sibling checkouts)
-last-measured: ef596f1 @ 2026-12-27
+last-measured: 4cac044 @ 2026-12-30
 ---
 
 # Neighbors as good examples - exemplar density
@@ -79,3 +79,4 @@ with broken paths fail.
 | 2026-12-22 | d395562 | 30 → 38 verified    | third climb batch (+8) aimed at thinnest areas (orchestrators, e2e) plus architecture-as-data patterns: declarative plan definitions, tree-rule modules, gate-inventory reporter, architecture.spec guardrails, apiFetch factory, singlePage driver factory, portfolio resilience e2e, theme tokens; citations appended in 5 context files; verify.mjs green (38 verified, orphans=0)                                                                                             | climbed (+8) |
 | 2026-12-27 | HEAD    | 38 → 42 verified    | fourth climb batch (+4) registering the ui-reuse-epic outputs as exemplars: scripts/ui-boundaries-gate (AST boundary gate), ui/toast-stack, ui/confirm-dialog, ui/page-header (promoted shared primitives); citations appended in monorepo.md + ui-package.md context exemplar lines; verify.mjs green (42 verified, orphans=0, areas=9/9)                                                                                                                                        | climbed (+4) |
 | 2026-12-27 | ef596f1 | 42 → 48 verified    | fifth climb batch (+6) aimed at thinnest areas (e2e, .agents) plus newest canonical patterns from the apply-extension bridge: job-tracker/extension-bridge (capability-probed chrome.runtime seam), almost-apply/run-bounded-fill + message-router, e2e/job-tracker-storage-faults, scripts/mutation-targets-registry, agents/exemplar-registry; citations appended in job-tracker-app.md, almost-apply-app.md, monorepo.md; verify.mjs green (48 verified, orphans=0, areas=9/9) | climbed (+6) |
+| 2026-12-30 | 4cac044 | 49 → 57 verified    | sixth climb batch (+8) aimed at thinnest areas (orchestrators, i18n, professional-portfolio, e2e): orchestrators/lint-plan, e2e job-tracker url-filters + locale-matrix + portfolio wcag-smoke + deep-a11y, portfolio site-mappers + resume-document, i18n provider-spec; citations appended in monorepo.md, portfolio-app.md, i18n-package.md; verify.mjs green (57 verified, orphans=0, areas=9/9); loop doc loops/2026-12-30-neighbors-as-good-examples.md                     | climbed (+8) |

@@ -27,6 +27,7 @@ const toolOf = (job) => path.basename(job.argv[1]);
 test('classifyFile routes each file kind to the right tools', () => {
   assert.deepEqual([...classifyFile(FOO_TS)].toSorted(), [
     'biome',
+    'eslint',
     'oxlint',
     'prettier',
     'secretlint',

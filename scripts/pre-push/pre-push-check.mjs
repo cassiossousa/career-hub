@@ -12,9 +12,11 @@
 //     check-mode only (no --fix/--write; lint-staged already autofixed
 //     them at commit time).
 //  2. Repo-wide invariant gates spawned in parallel, bypassing `npm run`
-//     startup overhead. Everything expensive (typed ESLint, knip,
-//     depcruise arch, Jest, builds, npm audit, full-repo prettier/oxlint)
-//     stays in `verify-all`/CI, which is authoritative on every push.
+//     startup overhead. File-scoped checks include typed ESLint on changed
+//     code files so eslint-only rules fail here, not first in CI. The
+//     whole-repo sweeps (knip, full depcruise, Jest, builds, npm audit,
+//     full-repo prettier/oxlint) stay in `verify-all`/CI, which is
+//     authoritative on every push.
 //
 // All tool bins are Node-launchable JS entries, so we spawn
 // `node <bin>` directly - no .cmd/shell quoting issues on Windows.

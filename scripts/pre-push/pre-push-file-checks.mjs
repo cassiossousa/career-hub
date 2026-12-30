@@ -18,10 +18,19 @@ const DOC_EXTS = new Set(['json', 'jsonc', 'html', 'md', 'mdx', 'yml', 'yaml']);
 // Mirrors .oxlintrc.json ignorePatterns / biome.json includes: those tools
 // exit nonzero ("no files found") when every file handed to them is ignored,
 // so generated contract artifacts must not be routed to them at all.
+const GENERATED_API_DIR = 'src/services/api/generated/';
 const TOOL_IGNORED_PATHS = {
-  oxlint: ['src/services/api/generated/'],
-  biome: ['src/services/api/generated/'],
+  oxlint: [GENERATED_API_DIR],
+  biome: [GENERATED_API_DIR],
+  // eslint.config.ts globalIgnores entries that can hold tracked code
+  // files: generated API client + the MSW worker under apps/*/public.
+  eslint: [GENERATED_API_DIR, '/public/'],
 };
+
+// Typed ESLint needs ~25s per workspace scope (project service cold start
+// in the fresh committed worktree); the generic 120s job budget is too
+// tight once several scopes lint in parallel on a loaded machine.
+const ESLINT_TIMEOUT_MS = 300_000;
 
 // Files vendored from dev-standards are canonical upstream bytes - the drift
 // gate polices them, so fast file checks skip them (same rule as
@@ -60,6 +69,15 @@ function fileTools(root) {
       bin: nm('secretlint', 'bin', 'secretlint.js'),
       checkArgs: [],
     },
+    // File-scoped typed ESLint is the only pre-push coverage of the
+    // spec/style rules that live exclusively in eslint.config.ts (e.g.
+    // ai-guard/*, @cassioss/*) - oxlint/biome cannot see them, so without
+    // this they first fail in CI.
+    eslint: {
+      bin: nm('eslint', 'bin', 'eslint.js'),
+      checkArgs: [],
+      timeoutMs: ESLINT_TIMEOUT_MS,
+    },
   };
 }
 
@@ -74,7 +92,7 @@ export function classifyFile(file) {
   if (base.includes('.env')) return new Set(['secretlint']);
   const ext = extOf(file);
   if (CODE_EXTS.has(ext)) {
-    return new Set(['prettier', 'oxlint', 'biome', 'secretlint']);
+    return new Set(['prettier', 'oxlint', 'biome', 'secretlint', 'eslint']);
   }
   if (STYLE_EXTS.has(ext)) return new Set(['prettier', 'biome']);
   if (DOC_EXTS.has(ext)) return new Set(['prettier', 'secretlint']);
@@ -115,6 +133,7 @@ function jobsForTool({ tool, toolFiles, tools, root, scope }) {
       fileCount: chunk.length,
       argv: [process.execPath, bin, ...checkArgs, ...args],
       cwd,
+      ...(tools[tool].timeoutMs ? { timeoutMs: tools[tool].timeoutMs } : {}),
     };
   });
 }

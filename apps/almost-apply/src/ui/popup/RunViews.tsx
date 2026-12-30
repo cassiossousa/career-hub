@@ -1,6 +1,7 @@
 import {
   EmptyState,
   LoadingState,
+  PageHeader,
   StatusChip,
 } from '@career-hub/ui/components';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
@@ -96,9 +97,7 @@ export function LoadingScreen() {
 export function SetupPrompt() {
   return (
     <Box sx={{ width: 480, p: 2 }}>
-      <Typography variant="h6" component="h1" sx={{ mb: 1 }}>
-        Almost Apply
-      </Typography>
+      <PageHeader title="Almost Apply" />
       <Alert severity="info" sx={{ mb: 2 }}>
         Connect to career-hub API first.
       </Alert>
@@ -113,7 +112,7 @@ export function SetupPrompt() {
   );
 }
 
-function RunsHeader({
+function RunsPageHeader({
   busy,
   onRefresh,
 }: {
@@ -121,22 +120,19 @@ function RunsHeader({
   onRefresh: () => void;
 }) {
   return (
-    <Stack
-      direction="row"
-      sx={{ mb: 1.5, alignItems: 'center', justifyContent: 'space-between' }}
-    >
-      <Typography variant="h6" component="h1">
-        Almost Apply
-      </Typography>
-      <Button
-        size="small"
-        onClick={onRefresh}
-        disabled={busy}
-        data-agent-id="button-refresh"
-      >
-        Refresh
-      </Button>
-    </Stack>
+    <PageHeader
+      title="Almost Apply"
+      actions={
+        <Button
+          size="small"
+          onClick={onRefresh}
+          disabled={busy}
+          data-agent-id="button-refresh"
+        >
+          Refresh
+        </Button>
+      }
+    />
   );
 }
 
@@ -155,7 +151,7 @@ export function RunsView({
 }) {
   return (
     <Box sx={{ width: 480, p: 2 }}>
-      <RunsHeader busy={busy} onRefresh={onRefresh} />
+      <RunsPageHeader busy={busy} onRefresh={onRefresh} />
       {error && (
         <Alert severity="error" sx={{ mb: 1.5 }}>
           {error}

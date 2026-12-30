@@ -15,7 +15,7 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 - `src/fill/` - pure DOM logic shared by all drivers: field extraction (`fields.ts`), canonical-slot matching EN+pt-BR (`slots.ts` + `rules.json` synced from career-hub-api by `scripts/sync-slot-rules.mjs`), safe fill actions (`actions.ts`), wizard navigation (`navigation.ts`), answer resolution (`answers.ts`), text normalization (`normalize.ts`).
 - `src/messaging/` - `client.ts` (`send` runtime-message helper) and `report.ts` (`aa:report` sender shared by drivers).
 - `src/testkit/` - shared spec fixtures (`specHelpers.ts`, `fakeIdentity.ts`).
-- `src/ui/` - `MountRoot.tsx` (theme + `mountRoot`) and the `popup/` + `options/` surfaces.
+- `src/ui/` - the `popup/` + `options/` surfaces; entrypoints mount via `@career-hub/ui/components` `mountAppRoot` + `ThemeProviders`.
 - `src/boards/solides/driver.ts` - the Sólides wizard driver: walks ≤15 pages, fills matched fields, reports per-field outcomes, detects login walls, **never clicks submit-like controls** (`SUBMIT_LIKE`/`NEXT_LIKE` in `fill/navigation.ts`).
 
 ## Hard rules
@@ -49,7 +49,7 @@ Firefox MV3 extension (WXT + React + TS) that drives the user's real logged-in b
 
 - `.wxt/` and `.output/` are generated/gitignored and eslint-ignored - do not hand-edit or commit them.
 - WXT postinstall (`wxt prepare`) regenerates `.wxt/` on `npm install`.
-- React is `^19.3.1` (nested under this workspace; siblings stay on 18.3.1) - `@career-hub/ui` peer range is `^18 || ^19` and `@career-hub/ui/components` typechecks under React 19 (print CSS renders via `@emotion/react` `Global`, not MUI `GlobalStyles`). Jest maps `\\.svg$` to `src/testkit/svgMock.ts` for `FlagIcon`. UI is MUI (`@mui/material` 9.5.0) themed via `createBrandedTheme(systemThemeMode())` in `src/ui/MountRoot.tsx`.
+- React is `^19.3.1` (nested under this workspace; siblings stay on 18.3.1) - `@career-hub/ui` peer range is `^18 || ^19` and `@career-hub/ui/components` typechecks under React 19 (print CSS renders via `@emotion/react` `Global`, not MUI `GlobalStyles`). Jest maps `\\.svg$` to `src/testkit/svgMock.ts` for `FlagIcon`. UI is MUI (`@mui/material` 9.5.0) themed via `createBrandedTheme(systemThemeMode())` inside each UI entrypoint.
 - No `@/` alias - imports are relative (`./api/...`, `../fill/...`); entrypoints live outside `src/` so the alias wouldn't cover them anyway.
 
 ## Frozen surfaces (2026-12 reorientation - no new work)

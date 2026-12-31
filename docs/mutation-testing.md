@@ -113,6 +113,11 @@ node scripts/mutation-shard-weights.mjs apps/job-tracker \
   big refactors) or when the summary table shows systematic imbalance.
   Stale weights degrade balance, never correctness - missing files fall
   back to LOC x density estimates.
+- A structural refactor invalidates a file's `ranges` hash before fresh
+  reports exist. In that window the entry may be hand-tiled at function
+  boundaries (weights estimated from mutant counts) so the file still
+  splits; the next report-backed `--write` replaces it with measured
+  parts.
 - `npm run mutation:weights` wraps the script; see its `--help` usage for
   single-workspace runs against local `reports/` (faster iteration, but
   local timings, not CI's).

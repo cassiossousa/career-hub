@@ -1,29 +1,12 @@
 # AGENTS.md - apps/apply-agent
 
-Local Playwright runner that replaces the browser extension as the
-deliberate per-run fill driver. Every rule in the root `AGENTS.md` still
-applies.
-
-## What it is
-
-A Node http server (default `http://127.0.0.1:4783`) that claims
-apply-runs from career-hub-api (`fill-claim`/`fill-report`, same contract
-as the extension), launches real Chrome via `playwright-core`
-(`channel: 'chrome'`, dedicated persistent profile under
-`~/.almost-apply-agent/profile`), injects the almost-apply fill engine
-bundle (`apps/almost-apply/.output/agent-fill.iife.js`, built by
-`npm run build:agent-bundle --workspace almost-apply`) via
-`page.addInitScript`, and lets the unchanged engine fill the wizard.
+Local Playwright runner replacing the browser extension as the deliberate per-run fill driver: node:http server (default `http://127.0.0.1:4783`) claiming apply-runs from career-hub-api (`fill-claim`/`fill-report`, same contract as the extension), launching real Chrome via `playwright-core` (`channel: 'chrome'`, dedicated persistent profile under `~/.almost-apply-agent/profile`), injecting the almost-apply fill engine bundle (`apps/almost-apply/.output/agent-fill.iife.js`, built by `npm run build:agent-bundle --workspace almost-apply`) via `page.addInitScript`. Every rule in the root `AGENTS.md` still applies.
 
 ## Hard rules
 
-- **NEVER submit.** The fill engine enforces this in-page; the agent adds
-  no click paths of its own.
-- **API key stays local.** `API_KEY` lives in `apps/apply-agent/.env`
-  (gitignored) - never commit it, never send it anywhere but
-  `API_BASE_URL`.
-- **Profile stays local.** Chrome profile/cookies live in
-  `AGENT_PROFILE_DIR` outside the repo.
+- **NEVER submit.** The fill engine enforces this in-page; the agent adds no click paths of its own.
+- **API key stays local.** `API_KEY` lives in `apps/apply-agent/.env` (gitignored) - never commit it, never send it anywhere but `API_BASE_URL`.
+- **Profile stays local.** Chrome profile/cookies live in `AGENT_PROFILE_DIR` outside the repo.
 - Server binds `127.0.0.1` only; the control page is same-origin.
 
 ## Layout

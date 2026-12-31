@@ -45,16 +45,20 @@ jobs:
           changed=""
           if [ "$EVENT" = "pull_request" ]; then
             # Full fetch so the merge-base for the three-dot diff exists.
-            git fetch origin "$BASE_REF" >/dev/null 2>&1 || true
-            changed="$(git diff --name-only "origin/$BASE_REF...HEAD" 2>/dev/null || true)"
+            # Every detection failure resets `changed` to empty, which
+            # fails closed: docs_only stays false and the full pipeline runs.
+            git fetch origin "$BASE_REF" >/dev/null 2>&1 || changed=""
+            changed="$(git diff --name-only "origin/$BASE_REF...HEAD" 2>/dev/null)" || changed=""
             if [ -z "$changed" ]; then
-              changed="$(git diff --name-only "$BEFORE" "$SHA" 2>/dev/null || true)"
+              changed="$(git diff --name-only "$BEFORE" "$SHA" 2>/dev/null)" || changed=""
             fi
           elif [ "$EVENT" = "push" ] && [ -n "${BEFORE:-}" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            changed="$(git diff --name-only "$BEFORE" "$SHA" 2>/dev/null || true)"
+            changed="$(git diff --name-only "$BEFORE" "$SHA" 2>/dev/null)" || changed=""
           fi
           if [ -n "$changed" ]; then
-            non_docs="$(printf '%s\n' "$changed" | grep -vE '(\.mdx?$|^docs/)' || true)"
+            # awk exits 0 on an empty selection - grep would exit 1 and
+            # need its status discarded.
+            non_docs="$(printf '%s\n' "$changed" | awk '!/\.mdx?$|^docs\//')"
             if [ -z "$non_docs" ]; then docs_only=true; fi
           fi
           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
@@ -107,7 +111,7 @@ jobs:
             packages/i18n/coverage/
             coverage/
           retention-days: 90
-          if-no-files-found: warn
+          if-no-files-found: error
       - name: Check visual baseline drift
         if: matrix.suite == 'ci-static' && github.event_name == 'pull_request'
         run: npm run check-visual-baseline
@@ -298,7 +302,7 @@ jobs:
           name: mutation-report-${{ matrix.report }}
           path: ${{ matrix.dir }}/reports/**/*.json
           retention-days: 90
-          if-no-files-found: warn
+          if-no-files-found: error
 
   # Single stable required check for the whole mutation matrix - the
   # per-shard job names embed i/n, so resharding would otherwise require a

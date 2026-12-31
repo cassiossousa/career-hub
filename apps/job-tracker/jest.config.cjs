@@ -16,7 +16,7 @@ function findRepoRoot(start) {
           return dir;
         }
       } catch {
-        // keep walking
+        continue;
       }
     }
     const parent = path.dirname(dir);

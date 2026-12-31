@@ -29,7 +29,7 @@ function solidesCurriculoUrl(jobUrl: string): string | null {
       return `https://perfil.vagas.solides.com.br/curriculo?vacancyId=${vacancyId}`;
     }
   } catch {
-    // Fall through to the job URL.
+    return null;
   }
   return null;
 }

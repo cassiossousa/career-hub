@@ -37,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // count are clamped so no runner is spent on an empty shard. Exported for
 // the spec - it is the only tuning knob in the planner.
 export const SHARD_COUNTS = {
-  'apps/job-tracker': 14,
+  'apps/job-tracker': 18,
   'apps/professional-portfolio': 1,
   'apps/almost-apply': 5,
   'apps/apply-agent': 1,

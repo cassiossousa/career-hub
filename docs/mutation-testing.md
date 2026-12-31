@@ -3,7 +3,8 @@
 How career-hub decides what to mutate, how CI pays for it, and how to keep
 the shard matrix balanced. Read this before touching `check-mutation-*`,
 `mutation-targets.mjs`, `mutation-shards.mjs`, `mutation-ranges.mjs`,
-`mutation-shard-weights.*`, `mutation-plan.mjs`, or the `mutation` jobs in
+`mutation-diff-lines.mjs`, `mutation-shard-weights.*`, `mutation-plan.mjs`,
+or the `mutation` jobs in
 `.github/workflows/ci.yml`.
 
 ## Strategy: two tiers, not one sweep
@@ -22,15 +23,19 @@ The industry evidence is unambiguous:
 
 career-hub's two gates map onto that:
 
-| Gate | Script                | Scope                                                                                              | Runs              |
-| ---- | --------------------- | -------------------------------------------------------------------------------------------------- | ----------------- |
-| Diff | `check-mutation-diff` | Changed, in-surface source files vs `origin/main`, per-file score floor via `check-mutation-floor` | Every PR, sharded |
-| Core | `check-mutation-core` | Each workspace's declared pure-logic core (`coreGlobs` in `scripts/mutation-targets.mjs`)          | Every PR, sharded |
+| Gate | Script                | Scope                                                                                                                                                                            | Runs              |
+| ---- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Diff | `check-mutation-diff` | Changed _lines_ (merged `git diff -U0` hunks -> `file:l:c-l` mutate targets); the report only contains in-range mutants, so the per-file floor scores exactly the diff's mutants | Every PR, sharded |
+| Core | `check-mutation-core` | Each workspace's declared pure-logic core (`coreGlobs` in `scripts/mutation-targets.mjs`)                                                                                        | Every PR, sharded |
 
-The diff gate is the Google model. The core gate is the aggregate floor:
-without it, pre-existing weak spots would never surface because the diff
-gate only looks at what changed. Both share the same shard matrix, weights,
-and incremental cache.
+The diff gate is the Google model - mutants are generated only inside the
+diff's changed-line ranges (`mutation-diff-lines.mjs`), so a one-line fix
+in a heavy file costs its own mutants, not the file's whole set. The
+accepted blind spot: mutants spanning changed and unchanged lines are not
+generated, and pure deletions emit no range. The core gate is the
+aggregate floor: without it, pre-existing weak spots would never surface
+because the diff gate only looks at what changed. Both share the same
+shard matrix, weights, and incremental cache.
 
 **Incremental reuse is what makes this affordable.** `stryker.base.mjs`
 sets `incremental: true`; each shard caches
@@ -113,6 +118,11 @@ node scripts/mutation-shard-weights.mjs apps/job-tracker \
   big refactors) or when the summary table shows systematic imbalance.
   Stale weights degrade balance, never correctness - missing files fall
   back to LOC x density estimates.
+- A structural refactor invalidates a file's `ranges` hash before fresh
+  reports exist. In that window the entry may be hand-tiled at function
+  boundaries (weights estimated from mutant counts) so the file still
+  splits; the next report-backed `--write` replaces it with measured
+  parts.
 - `npm run mutation:weights` wraps the script; see its `--help` usage for
   single-workspace runs against local `reports/` (faster iteration, but
   local timings, not CI's).

@@ -1,10 +1,10 @@
 # AGENTS.md - apps/job-tracker
 
-App-specific rules for the job tracker. Every rule in the root `AGENTS.md` still applies - this file adds job-tracker-only detail. Humans: see `CONTRIBUTING.md` for setup.
+Vite + React job-tracker SPA. Every rule in the root `AGENTS.md` still applies - this file adds job-tracker-only detail. Humans: see `CONTRIBUTING.md` for setup.
 
 ## Stack and layout
 
-- Vite + React SPA: `react-router-dom`, `@tanstack/react-query`, `zod`, `zustand`. Mocked API via MSW in demo mode.
+- `react-router-dom`, `@tanstack/react-query`, `zod`, `zustand`. Mocked API via MSW in demo mode.
 - `src/features/` - `applications`, `dashboard`, `ingestion`, `jobs`, `portfolio`, `resumes`, `settings`, `skills`.
 - `src/services/api/` - `apiClient` (dependency-free XHR wrapper); every call site must have a matching MSW handler.
 - `src/mocks/` - MSW setup: `browser.ts`, `server.ts`, `handlers.ts`, `data.ts` (fabricated demo data).
@@ -26,7 +26,7 @@ In demo mode MSW serves fabricated data and a catch-all handler fails any unmock
 - **`check-api-mocks`** (`scripts/check-api-mocks.mjs`, part of `verify-all`): every `apiClient.<method>(<url>)` call site in `src/` must have a matching MSW handler in `src/mocks/`; dynamic URLs fail the gate. When adding an API call, add the handler AND extend `src/mocks/data.ts`.
 - **Coverage:** own `jest.config.cjs` with a package-wide `global` floor; run via `npm run check-coverage --workspace job-tracker`. Raise the floor as coverage improves; never lower it to pass.
 - **Bundle budget:** 450 kB JS / 20 kB CSS gzip + `.bundle-baseline.json` delta ratchet (same rules as portfolio - see root `AGENTS.md` DoD).
-- **Mutation:** `stryker.config.mjs` + `stryker.core.config.mjs`; `check-mutation-diff` on PRs, `check-mutation-core` for the pure-logic core.
+- **Mutation:** `stryker.config.mjs` + `stryker.core.config.mjs`; `check-mutation-diff` on PRs, `check-mutation-core` for the pure-logic core. Sharding/weights strategy: `docs/mutation-testing.md`.
 - **Strictest tsconfig in the repo:** `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` + `noUnusedLocals`/`noUnusedParameters` - portfolio alignment is pending (see `docs/tooling-effectiveness.md`).
 - **Architecture:** `check-architecture` (dependency-cruiser) + `architecture.spec.ts`, same as the portfolio.
 - **`@/` alias:** same three-way sync rule (`tsconfig` paths → `vite-tsconfig-paths` → Jest `moduleNameMapper`).

@@ -343,6 +343,62 @@
       "repo": "career-hub",
       "path": "apps/job-tracker/src/services/api/client.spec.ts",
       "why": "Transport-layer spec organized by contract concern (request construction, response mapping, error taxonomy, guard matrix) over the real MSW-intercepted XHR path; pairs with createApiClient config injection so live-mode branches need no module mocks - the reference shape for testing a low-level client, design rationale in docs/api-client.md."
+    },
+    {
+      "id": "orchestrators/lint-plan",
+      "area": "orchestrators",
+      "repo": "career-hub",
+      "path": "orchestrators/script-plan-lint.mjs",
+      "why": "Lint verify suites expressed as typed plan builders over the shared job constructors, with per-tool timeout budgets documented inline - the pattern for adding a lint tool to verify-all without hand-writing orchestration."
+    },
+    {
+      "id": "e2e/job-tracker-url-filters",
+      "area": "e2e",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/e2e/navigation.spec.ts",
+      "why": "URL-synced filter state proven end-to-end: deep-link hydration, persisted storage across reload, back/forward restore, and invalid-param normalization - the reference shape for router-state e2e specs."
+    },
+    {
+      "id": "e2e/portfolio-wcag-smoke",
+      "area": "e2e",
+      "repo": "career-hub",
+      "path": "apps/professional-portfolio/e2e/smoke.spec.ts",
+      "why": "Route-coverage-driven WCAG 2.2 AA smoke with the API aborted up front so results never depend on upstream availability, plus a keyboard tab-order visibility sweep."
+    },
+    {
+      "id": "e2e/job-tracker-locale-matrix",
+      "area": "e2e",
+      "repo": "career-hub",
+      "path": "apps/job-tracker/e2e/smoke.spec.ts",
+      "why": "Locale x viewport smoke matrix generated from data (LOCALES x VIEWPORTS) asserting render plus no horizontal overflow - the canonical data-driven e2e matrix shape."
+    },
+    {
+      "id": "e2e/portfolio-deep-a11y",
+      "area": "e2e",
+      "repo": "career-hub",
+      "path": "apps/professional-portfolio/e2e/a11y.spec.ts",
+      "why": "Deep a11y invariants beyond axe: landmarks plus exactly one h1 per route and no skipped heading levels, iterated over the shared public-route list."
+    },
+    {
+      "id": "portfolio/site-mappers",
+      "area": "apps/professional-portfolio",
+      "repo": "career-hub",
+      "path": "apps/professional-portfolio/src/services/portfolio/siteMappers.ts",
+      "why": "Pure API-document-to-view mapping with locale-aware period formatting and malformed-date fallbacks - services stay free of React and i18n lookups stay in one place."
+    },
+    {
+      "id": "portfolio/resume-document",
+      "area": "apps/professional-portfolio",
+      "repo": "career-hub",
+      "path": "apps/professional-portfolio/src/services/resume/resumeDocument.ts",
+      "why": "Resume PDF document composition as a pure function over site data, with topic-based project opt-in filtering - the pattern for derived print artifacts."
+    },
+    {
+      "id": "i18n/provider-spec",
+      "area": "packages/i18n",
+      "repo": "career-hub",
+      "path": "packages/i18n/CreateTranslationProvider.spec.tsx",
+      "why": "TranslationProvider spec through injected storage and dictionary config - proves locale switching and persistence without touching real localStorage."
     }
   ]
 }

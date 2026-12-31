@@ -8,21 +8,32 @@
  * mutate targets and exits without spawning Stryker.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gateConfig } from './gate-config.mjs';
 import { createLogger } from './logger.mjs';
+import {
+  changedLineRanges,
+  isCodeDiffLine,
+  mergeLineRanges,
+  rangeTarget,
+} from './mutation-diff-lines.mjs';
+import { fileWeightResolver, partitionUnits } from './mutation-shards.mjs';
 import { emitsMutableCode } from './mutation-surface.mjs';
 import {
   coreFileMatcher,
   emitsRuntimeCode,
-  logShardSummary,
   resolveMutationWorkspace,
-  shardFiles,
 } from './mutation-targets.mjs';
 import { resolveRootArg } from './repo-root.mjs';
 import { runStryker } from './run-stryker.mjs';
 
 const log = createLogger('check-mutation-diff');
+// Git runs pinned to the repo root: the script is invoked both from the
+// repo root (specs, run-script-plan) and from the workspace dir
+// (`npm run --workspace`), and pathspecs are cwd-relative.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs, shard } =
   resolveMutationWorkspace('check-mutation-diff.mjs');
 
@@ -45,36 +56,42 @@ function isMutatableSource(file) {
 
 const inCoreScope = coreFileMatcher(workspace);
 
-// A file whose diff vs origin/main touches only comments/blank lines
-// produces identical mutants and an identical score - running Stryker on
-// it measures nothing and lets pre-existing weak coverage fail the floor
-// for a JSDoc edit. A +/- line counts as code unless its trimmed content
-// is empty or starts a comment (`//`, `/*`, `*`). Code lines inside block
-// comments never start with `*` in this codebase's prettier style, and a
-// real code line can never start with `//` or `/*`, so the filter only
-// ever skips true comment-only diffs.
-const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*)/;
-const DIFF_CODE_LINE = /^[+-](?!\+\+|--)/;
-
-function isCodeDiffLine(line) {
-  if (!DIFF_CODE_LINE.test(line)) return false;
-  const content = line.slice(1);
-  return content.trim() !== '' && !COMMENT_LINE.test(content);
+// One `git diff -U0` per changed file, cached: hasCodeChange needs the
+// whole diff, changedLineRanges needs the same hunks. Diffing vs
+// origin/main matches what CI checks out for PR runs.
+const diffCache = new Map();
+function diffTextFor(file) {
+  if (!diffCache.has(file)) {
+    diffCache.set(
+      file,
+      execFileSync(
+        'git',
+        [
+          'diff',
+          '--unified=0',
+          '--diff-filter=ACMRT',
+          'origin/main',
+          '--',
+          file,
+        ],
+        { encoding: 'utf8', cwd: ROOT },
+      ),
+    );
+  }
+  return diffCache.get(file);
 }
 
+// A file whose diff touches only comments/blank lines produces identical
+// mutants and an identical score - running Stryker on it measures nothing
+// and lets pre-existing weak coverage fail the floor for a JSDoc edit.
 function hasCodeChange(file) {
-  const diff = execFileSync(
-    'git',
-    ['diff', '--unified=0', '--diff-filter=ACMRT', 'origin/main', '--', file],
-    { encoding: 'utf8' },
-  );
-  return diff.split(/\r?\n/).some(isCodeDiffLine);
+  return diffTextFor(file).split(/\r?\n/).some(isCodeDiffLine);
 }
 
 const changedFiles = execFileSync(
   'git',
   ['diff', '--name-only', '--diff-filter=ACMRT', 'origin/main'],
-  { encoding: 'utf8' },
+  { encoding: 'utf8', cwd: ROOT },
 )
   .split(/\r?\n/)
   .filter(
@@ -91,17 +108,55 @@ const changedFiles = execFileSync(
   // Re-export barrels emit runtime code but instrument 0 mutants - Stryker
   // then fails its dry run with "No tests were executed".
   .filter((file) => emitsMutableCode(workspaceRoot, file))
-  .filter(hasCodeChange);
+  // git pathspecs resolve against the repo root, so diff lookups need the
+  // unstripped `workspaceDir/rel` form - the stripped rel matches nothing.
+  .filter((file) => hasCodeChange(`${workspaceDir}/${file}`));
+
+// Changed-line units: each merged hunk range becomes one mutate target
+// weighted by its share of the file's estimated cost, so LPT packs diff
+// work at sub-file granularity (a one-line fix in a 9M ms file no longer
+// pins a whole shard to the file's full mutant set).
+const weightOfFile = fileWeightResolver(workspaceDir);
+const locCache = new Map();
+function fileLoc(rel) {
+  if (!locCache.has(rel)) {
+    try {
+      locCache.set(
+        rel,
+        readFileSync(`${workspaceRoot}/${rel}`, 'utf8').split(/\r?\n/).length,
+      );
+    } catch {
+      locCache.set(rel, 0);
+    }
+  }
+  return locCache.get(rel);
+}
+
+const units = changedFiles.flatMap((rel) => {
+  const fileWeight = weightOfFile(rel);
+  const loc = fileLoc(rel);
+  return mergeLineRanges(
+    changedLineRanges(diffTextFor(`${workspaceDir}/${rel}`)),
+  ).map((range) => ({
+    target: rangeTarget(rel, range),
+    weight: Math.max(
+      1,
+      Math.round(
+        (fileWeight * (range.end - range.start + 1)) / Math.max(1, loc),
+      ),
+    ),
+  }));
+});
 
 const targets = shard
-  ? shardFiles(changedFiles, shard, workspaceDir)
-  : changedFiles;
+  ? partitionUnits(units, shard.total)[shard.index - 1].files
+  : units.map((unit) => unit.target);
 
 if (targets.length === 0) {
   log.info(
     shard
-      ? `Shard ${shard.index}/${shard.total} has no changed files to mutation-test (${workspaceDir}).`
-      : `No changed TypeScript source files to mutation-test (${workspaceDir}).`,
+      ? `Shard ${shard.index}/${shard.total} has no changed lines to mutation-test (${workspaceDir}).`
+      : `No changed TypeScript source lines to mutation-test (${workspaceDir}).`,
   );
   process.exit(0);
 }
@@ -111,7 +166,11 @@ if (dryRun) {
     `Mutation targets (${workspaceDir}${shard ? `, shard ${shard.index}/${shard.total}` : ''}): ${targets.join(',')}`,
   );
   if (shard) {
-    logShardSummary(log, changedFiles, shard.total, workspaceDir);
+    for (const [i, bin] of partitionUnits(units, shard.total).entries()) {
+      log.info(
+        `  shard ${i + 1}/${shard.total}: ${bin.files.length} targets, est. weight ${bin.load}`,
+      );
+    }
   }
   process.exit(0);
 }

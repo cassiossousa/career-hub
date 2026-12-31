@@ -36,11 +36,17 @@ test('--dry-run in the repo resolves changed-file targets', () => {
   );
 });
 
-test('falsification: cwd without git history fails instead of mutating', () => {
+test('foreign cwd still diffs the repo containing the script', () => {
+  // Git is pinned to the repo root, so a temp cwd cannot redirect or
+  // break the diff - the gate always measures its own repository.
   const dir = mkdtempSync(path.join(tmpdir(), 'mutdiff-'));
   try {
     const result = runDiff([WORKSPACE_DIR, '--dry-run'], dir);
-    assert.notEqual(result.status, 0);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(
+      result.stdout,
+      /Mutation targets \(apps\/job-tracker\):|No changed TypeScript/,
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

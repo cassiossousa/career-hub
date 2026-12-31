@@ -136,7 +136,7 @@ export const core = {
     steps: {
       welcome: {
         title: 'Acompanhe sua busca de emprego em um só lugar',
-        body: 'O Job Tracker mantém suas vagas, candidaturas e envios organizados para que nada passe despercebido.',
+        body: 'O Job Tracker organiza suas vagas, candidaturas e envios em um só lugar.',
       },
       pipeline: {
         title: 'Da vaga à oferta',

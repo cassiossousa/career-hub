@@ -8,7 +8,7 @@ import { DocumentEditorLayout } from '../../components/DocumentEditorLayout/Docu
 import { LocaleSelect } from '../../components/LocaleSelect/LocaleSelect';
 import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog/UnsavedChangesDialog';
 import { useTranslation } from '../../i18n/Provider';
-import { isApiError } from '../../services/api/client';
+import { isApiError } from '../../services/api/client/errors';
 import { useUpsertApplicationResume } from '../../services/api/resumes';
 import { toResumePdfDocument } from '../../services/resumePreview';
 import type { ResumeDocument } from '../../services/types/resume';

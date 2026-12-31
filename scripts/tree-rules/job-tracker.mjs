@@ -22,6 +22,7 @@ export default {
     'src/mocks/seeds',
     'src/services',
     'src/services/api',
+    'src/services/api/client',
     'src/services/api/generated',
     'src/services/api/schemas',
     'src/services/types',

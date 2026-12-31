@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { isApiError } from '../../services/api/client';
+import { isApiError } from '../../services/api/client/errors';
 import { usePortfolio } from '../../services/api/portfolio';
 import type { Portfolio } from '../../services/types/portfolio';
 import { LoadingState } from '../AsyncStatus/AsyncStatus';

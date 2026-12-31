@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from '../../i18n/Provider';
-import { isApiError } from '../../services/api/client';
+import { isApiError } from '../../services/api/client/errors';
 import { useCreateJob, useJobs } from '../../services/api/jobs';
 import type { Job, JobCreate } from '../../services/types/job';
 import { useUIStore } from '../../store/uiStore';

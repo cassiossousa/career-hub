@@ -357,6 +357,7 @@
       "symbolExempt": [
         "apps/job-tracker/src/mocks",
         "apps/job-tracker/src/services/api/schemas",
+        "apps/job-tracker/src/services/api/client",
         "apps/job-tracker/src/i18n",
         "apps/professional-portfolio/src/i18n",
         "apps/almost-apply/src/boards",

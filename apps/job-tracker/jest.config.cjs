@@ -64,12 +64,15 @@ module.exports = {
   modulePathIgnorePatterns: ['<rootDir>/.stryker-tmp/'],
   transformIgnorePatterns: [`/node_modules/(?!(${ESM_ONLY_DEPENDENCIES})/)`],
   moduleNameMapper: {
+    // env.ts reads import.meta.env and cannot execute under ts-jest, so any
+    // specifier ending in /app/env (relative or @/-aliased) maps to the stub.
+    // This must precede '^@/(.*)$': first match wins.
+    '/app/env$': '<rootDir>/src/test/env.ts',
     '^@/(.*)$': '<rootDir>/src/$1',
     // Absolute paths anchored at the workspace root: Stryker's jest runner
     // re-roots <rootDir> into .stryker-tmp/sandbox-*, breaking ../../ lookups.
     '^@career-hub/ui/(.*)$': path.join(REPO_ROOT, 'packages/ui/$1/index.ts'),
     '^msw/node$': path.join(REPO_ROOT, 'node_modules/msw/lib/node/index.js'),
-    '/app/env$': '<rootDir>/src/test/env.ts',
     '\\.svg$': '<rootDir>/src/test/svgMock.ts',
   },
   collectCoverageFrom: [

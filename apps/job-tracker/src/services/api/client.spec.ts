@@ -1,4 +1,7 @@
 import { HttpResponse, http } from 'msw/http';
+import { env } from '../../app/env';
+import { MOCK_API_STORAGE_KEY, setMockApiEnabled } from '../../app/mockApi';
+import { storageRemoveItem } from '../../app/storage';
 import { server } from '../../mocks/server';
 import {
   captureRejection,
@@ -7,16 +10,15 @@ import {
   expectUnreachableError,
 } from '../../test/apiError';
 import { mockApiJson } from '../../test/TestUtils';
+import { apiClient, createApiClient } from './client';
 import {
   ApiErrorWrapper,
-  apiClient,
-  createApiClient,
   HttpError,
   isApiError,
   isHttpError,
   isUnreachableError,
   UnreachableError,
-} from './client';
+} from './client/errors';
 
 describe('apiClient request construction', () => {
   it('sends JSON headers and a serialized body', async () => {
@@ -407,5 +409,72 @@ describe('createApiClient configuration', () => {
       new URL('/api/spec/origin-config', globalThis.location.origin).toString(),
     );
     expect(authHeader).toBeNull();
+  });
+
+  it('sends every verb through the transport with its payload', async () => {
+    const verbsUrl = '/api/spec/verbs';
+    const client = createApiClient({ apiUrl: '', apiKey: '' });
+    const seen: string[] = [];
+    server.use(
+      http.get(verbsUrl, () => {
+        seen.push('GET');
+        return HttpResponse.json({ ok: true });
+      }),
+      http.post(verbsUrl, async ({ request }) => {
+        seen.push(`POST ${await request.text()}`);
+        return HttpResponse.json({ ok: true });
+      }),
+      http.put(verbsUrl, async ({ request }) => {
+        seen.push(`PUT ${await request.text()}`);
+        return HttpResponse.json({ ok: true });
+      }),
+      http.patch(verbsUrl, async ({ request }) => {
+        seen.push(`PATCH ${await request.text()}`);
+        return HttpResponse.json({ ok: true });
+      }),
+      http.delete(verbsUrl, () => {
+        seen.push('DELETE');
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+
+    await client.get(verbsUrl);
+    await client.post(verbsUrl, { n: 1 });
+    await client.put(verbsUrl, { n: 2 });
+    await client.patch(verbsUrl, { n: 3 });
+    await client.delete(verbsUrl);
+
+    expect(seen).toEqual([
+      'GET',
+      'POST {"n":1}',
+      'PUT {"n":2}',
+      'PATCH {"n":3}',
+      'DELETE',
+    ]);
+  });
+});
+
+describe('apiClient singleton', () => {
+  afterEach(() => {
+    storageRemoveItem(MOCK_API_STORAGE_KEY);
+    jest.resetModules();
+  });
+
+  it('builds with live config when the mock override is off', async () => {
+    setMockApiEnabled(false);
+    jest.resetModules();
+    const { apiClient: liveApiClient } = await import('./client');
+
+    let authHeader: string | null = null;
+    server.use(
+      http.get('/api/spec/live-singleton', ({ request }) => {
+        authHeader = request.headers.get('Authorization');
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+
+    await liveApiClient.get('/api/spec/live-singleton');
+
+    expect(authHeader).toBe(`Bearer ${env.apiKey}`);
   });
 });

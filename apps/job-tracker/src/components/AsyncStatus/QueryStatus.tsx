@@ -1,7 +1,10 @@
 import { ErrorState, errorMessage } from '@career-hub/ui/components';
 import type { ReactNode } from 'react';
 import { useTranslation } from '../../i18n/Provider';
-import { isApiError, isUnreachableError } from '../../services/api/client';
+import {
+  isApiError,
+  isUnreachableError,
+} from '../../services/api/client/errors';
 import { LoadingState } from './AsyncStatus';
 
 interface QueryErrorAlertProps {

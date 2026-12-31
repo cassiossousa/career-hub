@@ -8,7 +8,7 @@ import {
   useFetchProbe,
   waitForQuerySuccess,
 } from '../../test/TestUtils';
-import { isApiError } from './client';
+import { isApiError } from './client/errors';
 import {
   useApplicationContacts,
   useAttachContact,

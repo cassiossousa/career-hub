@@ -1,6 +1,6 @@
 # AGENTS.md - apps/professional-portfolio
 
-App-specific rules for the public portfolio. Every rule in the root `AGENTS.md` still applies - this file adds portfolio-only detail. Humans: see `CONTRIBUTING.md` for setup.
+Public portfolio app. Every rule in the root `AGENTS.md` still applies - this file adds portfolio-only detail. Humans: see `CONTRIBUTING.md` for setup.
 
 ## Layout
 

@@ -1,10 +1,10 @@
 # AGENTS.md - apps/job-tracker
 
-App-specific rules for the job tracker. Every rule in the root `AGENTS.md` still applies - this file adds job-tracker-only detail. Humans: see `CONTRIBUTING.md` for setup.
+Vite + React job-tracker SPA. Every rule in the root `AGENTS.md` still applies - this file adds job-tracker-only detail. Humans: see `CONTRIBUTING.md` for setup.
 
 ## Stack and layout
 
-- Vite + React SPA: `react-router-dom`, `@tanstack/react-query`, `zod`, `zustand`. Mocked API via MSW in demo mode.
+- `react-router-dom`, `@tanstack/react-query`, `zod`, `zustand`. Mocked API via MSW in demo mode.
 - `src/features/` - `applications`, `dashboard`, `ingestion`, `jobs`, `portfolio`, `resumes`, `settings`, `skills`.
 - `src/services/api/` - `apiClient` (dependency-free XHR wrapper); every call site must have a matching MSW handler.
 - `src/mocks/` - MSW setup: `browser.ts`, `server.ts`, `handlers.ts`, `data.ts` (fabricated demo data).

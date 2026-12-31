@@ -19,7 +19,7 @@ npm workspaces monorepo (`apps/*`, `packages/*`). Node >= 22.12 (`.nvmrc` = 24, 
 | `scripts/`                              | Cross-workspace gates (case-sensitivity, bundle budget, mutation diff/core, visual-baseline helpers)                           | -                                       |
 | `apps/*/scripts/`                       | App-local gates                                                                                                                | covered by each app's AGENTS.md         |
 | `apps/professional-portfolio/src/data/` | Committed per-locale content snapshots (`portfolio.snapshot.<locale>.json`) - API fallback                                     | portfolio AGENTS.md                     |
-| `docs/`                                 | `tooling-effectiveness.md` - living audit of gate value                                                                        | -                                       |
+| `docs/`                                 | `tooling-effectiveness.md` - living audit of gate value; `mutation-testing.md` - mutation strategy/sharding runbook            | -                                       |
 | `.agents/context/`                      | Scout-maintained per-area project context + `index.md` (see "Agent context")                                                   | -                                       |
 | `.agents/hills/`                        | Agent-maintained metrics registry - climbable hills with fitness commands, baselines, integrity rules (see `hill-climb` skill) | -                                       |
 | `.agents/exemplars/`                    | Curated good-example file registry (in-repo + sibling repos) agents pattern-match against; `verify.mjs` is its fitness command | -                                       |
@@ -76,6 +76,7 @@ The four writing skills, `multi-part-change`, `epic-chunk`, `review-council`, an
 | Cross-repo or multi-workspace change        | `.agents/skills/multi-part-change/SKILL.md`     |
 | Large or multi-session change               | `.agents/skills/epic-chunk/SKILL.md`            |
 | Wondering if a gate is worth its runtime    | `docs/tooling-effectiveness.md`                 |
+| Touching mutation gates/sharding/weights    | `docs/mutation-testing.md`                      |
 | Human setup/PR questions                    | `CONTRIBUTING.md`                               |
 
 ## Hard Forbidden Anti-Patterns (Instant Rejection)

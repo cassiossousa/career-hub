@@ -360,7 +360,7 @@ export function coreUnits(files, weightsEntry, locOf, hashOf = () => null) {
   return files.flatMap((rel) => fileUnits(rel, weightsEntry, locOf, hashOf));
 }
 
-function unitsFor(workspaceDir, files) {
+export function unitsFor(workspaceDir, files) {
   return coreUnits(
     files,
     loadShardWeights()?.[workspaceDir],
@@ -369,7 +369,7 @@ function unitsFor(workspaceDir, files) {
   );
 }
 
-function partitionUnits(units, total) {
+export function partitionUnits(units, total) {
   const weightOf = new Map(units.map((unit) => [unit.target, unit.weight]));
   return partitionFiles(
     units.map((unit) => unit.target),

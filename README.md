@@ -31,7 +31,7 @@ highlights:
 
 # career-hub
 
-npm-workspaces monorepo for a personal career presence: a public portfolio SPA, a private job tracker SPA, a browser extension, shared `ui`/`i18n` packages, and shared ESLint rules via the published `@cassioss/eslint-plugin`. The portfolio is built with React, TypeScript, Vite, and Material UI; content and GitHub-sourced projects are served by the separate career-hub-api backend, with committed per-locale snapshots as the offline fallback.
+npm-workspaces monorepo: portfolio SPA, job tracker SPA, browser extension, shared `ui`/`i18n` packages, and `@cassioss/eslint-plugin` rules. Portfolio content is served by career-hub-api with committed per-locale snapshots as the offline fallback.
 
 ## Project Summary
 

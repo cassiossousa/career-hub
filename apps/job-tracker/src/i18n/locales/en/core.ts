@@ -135,7 +135,7 @@ export const core = {
     steps: {
       welcome: {
         title: 'Track your job search in one place',
-        body: 'Job Tracker keeps your openings, applications, and apply runs organized so nothing slips through the cracks.',
+        body: 'Job Tracker organizes your openings, applications, and apply runs in one place.',
       },
       pipeline: {
         title: 'From opening to offer',

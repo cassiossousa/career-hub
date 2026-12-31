@@ -28,7 +28,7 @@ highlights:
 
 # career-hub
 
-Monorepo npm-workspaces para uma presença profissional pessoal: uma SPA de portfólio pública, uma SPA privada de job tracker, uma extensão de navegador, pacotes compartilhados `ui`/`i18n` e regras de ESLint compartilhadas via `@cassioss/eslint-plugin`. O portfólio é construído com React, TypeScript, Vite e Material UI; conteúdo e projetos do GitHub são servidos pelo backend separado career-hub-api, com snapshots por locale commitados como fallback offline.
+Monorepo npm-workspaces: SPA de portfólio, SPA de job tracker, extensão de navegador, pacotes `ui`/`i18n` compartilhados e regras do `@cassioss/eslint-plugin`. O conteúdo do portfólio é servido pelo career-hub-api com snapshots por locale commitados como fallback offline.
 
 ## Resumo do Projeto
 

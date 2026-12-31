@@ -12,16 +12,20 @@ function run(command) {
 
 async function waitForServer(url, timeoutMs = 60_000) {
   const deadline = Date.now() + timeoutMs;
+  let lastError = null;
   while (Date.now() < deadline) {
     try {
       const res = await fetch(url);
       if (res.ok) return;
-    } catch {
-      // server not ready yet
+    } catch (error) {
+      lastError = error; // server not ready yet - retried below
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error(`Server at ${url} did not become ready in ${timeoutMs}ms`);
+  throw new Error(
+    `Server at ${url} did not become ready in ${timeoutMs}ms` +
+      (lastError ? `: ${lastError}` : ''),
+  );
 }
 
 function killProcessTree(child) {
@@ -29,7 +33,7 @@ function killProcessTree(child) {
     try {
       execSync(`taskkill /PID ${child.pid} /T /F`, { stdio: 'ignore' });
     } catch {
-      // process already exited
+      child.kill(); // taskkill failed - fall back to a direct kill signal
     }
     return;
   }

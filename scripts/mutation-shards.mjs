@@ -126,19 +126,22 @@ const locResolverCache = new Map();
  * (type-only modules instrument 0 mutants) or vanished files, else the
  * line count. Cached per workspace - shard partitioning reads every file.
  */
+function fileLoc(workspaceRoot, rel) {
+  if (!emitsRuntimeCode(workspaceRoot, rel)) return 0;
+  try {
+    return countLines(readFileSync(path.join(workspaceRoot, rel), 'utf8'));
+  } catch (error) {
+    // Vanished between glob and weight -> minimal weight; other failures surface.
+    if (error?.code !== 'ENOENT') throw error;
+    return 0;
+  }
+}
+
 function createLocResolver(workspaceRoot) {
   const locCache = new Map();
   return (rel) => {
     if (!locCache.has(rel)) {
-      let loc = 0;
-      if (emitsRuntimeCode(workspaceRoot, rel)) {
-        try {
-          loc = countLines(readFileSync(path.join(workspaceRoot, rel), 'utf8'));
-        } catch {
-          // File vanished between glob and weight - weight it minimal.
-        }
-      }
-      locCache.set(rel, loc);
+      locCache.set(rel, fileLoc(workspaceRoot, rel));
     }
     return locCache.get(rel);
   };

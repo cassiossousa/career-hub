@@ -154,7 +154,10 @@ async function readSnapshot(file) {
   return fs
     .readFile(file, 'utf8')
     .then((text) => JSON.parse(text))
-    .catch(() => null);
+    .catch((error) => {
+      log.warn(`cannot read snapshot ${file}`, { error: String(error) });
+      return null;
+    });
 }
 
 // generatedAt is a write timestamp - drift check compares content only.

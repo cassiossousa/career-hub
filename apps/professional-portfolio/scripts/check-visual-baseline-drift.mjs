@@ -72,8 +72,13 @@ try {
     );
     process.exit(0);
   }
-} catch {
-  // git log unavailable - fall through to the failure below.
+} catch (error) {
+  // git log unavailable - the marker check is skipped and the drift
+  // failure below still fires (fail closed).
+  console.error(
+    'git log failed - no-visual-change marker check skipped:',
+    error,
+  );
 }
 
 console.error(

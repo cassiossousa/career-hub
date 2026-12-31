@@ -6,11 +6,19 @@ export function storageGetItem(key: string): string | null {
   }
 }
 
+let storageWarned = false;
+
+function warnStorageUnavailable(error: unknown): void {
+  if (storageWarned) return;
+  storageWarned = true;
+  console.warn('Web Storage unavailable - values stay in memory.', error);
+}
+
 export function storageSetItem(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
-  } catch {
-    // Storage unavailable (private mode, quota, disabled) - value stays in memory.
+  } catch (error) {
+    warnStorageUnavailable(error);
   }
 }
 
@@ -18,7 +26,7 @@ export function storageSetItem(key: string, value: string) {
 export function storageRemoveItem(key: string) {
   try {
     localStorage.removeItem(key);
-  } catch {
-    // Storage unavailable - nothing to remove.
+  } catch (error) {
+    warnStorageUnavailable(error);
   }
 }

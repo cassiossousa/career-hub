@@ -41,6 +41,52 @@ function describeRoundTripSpecs(
   });
 }
 
+const STORAGE_DISABLED = 'Storage disabled';
+
+// Warn-once assertions need a fresh module instance per test: the
+// warned flag is module state and survives restoreAllMocks.
+function describeWarnSpecs(
+  key: string,
+  reload: () => Promise<StorageFns>,
+): void {
+  describe('unavailable-storage warning', () => {
+    beforeEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('warns once across repeated storage write failures', async () => {
+      const fresh = await reload();
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('Quota exceeded');
+      });
+
+      fresh.setItem(key, 'en');
+      fresh.setItem(key, 'en');
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('Web Storage unavailable'),
+        expect.any(Error),
+      );
+      warn.mockRestore();
+    });
+
+    it('warns when storage removal fails', async () => {
+      const fresh = await reload();
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+        throw new Error(STORAGE_DISABLED);
+      });
+
+      fresh.removeItem(key);
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      warn.mockRestore();
+    });
+  });
+}
+
 function describeFailureSpecs(storage: StorageFns, key: string): void {
   describe('failure modes', () => {
     beforeEach(() => {
@@ -49,7 +95,7 @@ function describeFailureSpecs(storage: StorageFns, key: string): void {
 
     it('does not throw when storage removal fails', () => {
       jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
-        throw new Error('Storage disabled');
+        throw new Error(STORAGE_DISABLED);
       });
 
       expect(() => {
@@ -59,7 +105,7 @@ function describeFailureSpecs(storage: StorageFns, key: string): void {
 
     it('returns null instead of throwing when storage reads fail', () => {
       jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-        throw new Error('Storage disabled');
+        throw new Error(STORAGE_DISABLED);
       });
 
       expect(storage.getItem(key)).toBeNull();
@@ -81,7 +127,11 @@ export function describeStorageContract(
   storage: StorageFns,
   key: string,
   rawStorage: Storage,
+  reload?: () => Promise<StorageFns>,
 ): void {
   describeRoundTripSpecs(storage, key, rawStorage);
   describeFailureSpecs(storage, key);
+  if (reload) {
+    describeWarnSpecs(key, reload);
+  }
 }

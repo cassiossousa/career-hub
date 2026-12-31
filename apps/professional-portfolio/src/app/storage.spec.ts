@@ -10,4 +10,13 @@ describeStorageContract(
   },
   LOCALE_STORAGE_KEY,
   localStorage,
+  async () => {
+    jest.resetModules();
+    const fresh = await import('./storage');
+    return {
+      getItem: fresh.storageGetItem,
+      setItem: fresh.storageSetItem,
+      removeItem: fresh.storageRemoveItem,
+    };
+  },
 );

@@ -19,7 +19,7 @@ export async function assertFillAllowed(plan: ApplyFillPlan): Promise<void> {
     try {
       host = new URL(plan.applyUrl).host;
     } catch {
-      // keep the raw applyUrl in the message
+      host = plan.applyUrl;
     }
     throw new Error(`no submit boundary defined for ${host}`);
   }

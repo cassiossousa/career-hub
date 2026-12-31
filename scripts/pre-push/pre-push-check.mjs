@@ -28,6 +28,7 @@ import {
   mkdirSync,
   rmdirSync,
   symlinkSync,
+  unlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -122,16 +123,25 @@ export function createCommittedWorktree(repoRoot = ROOT) {
   return dir;
 }
 
+function unlinkLink(link) {
+  const st = lstatSync(link);
+  if (!st.isSymbolicLink()) return;
+  // Junctions report isDirectory() and need rmdir; POSIX dir
+  // symlinks need unlink - rmdir throws ENOTDIR on them.
+  if (st.isDirectory()) rmdirSync(link);
+  else unlinkSync(link);
+}
+
 function unlinkNodeModulesLinks(dir) {
   // Junctions must go before `git worktree remove`: on Windows git's
   // recursive delete follows them and would wipe the REAL node_modules
   // they point at. rmdir on a junction removes the link itself.
   for (const rel of NM_DIRS) {
-    const link = path.join(dir, rel);
     try {
-      if (lstatSync(link).isSymbolicLink()) rmdirSync(link);
-    } catch {
-      // absent or not a link - nothing to unlink
+      unlinkLink(path.join(dir, rel));
+    } catch (error) {
+      // Absent link is fine; anything else (permissions, races) surfaces.
+      if (error?.code !== 'ENOENT') throw error;
     }
   }
 }
@@ -142,8 +152,12 @@ function removeWorktreeEntry(dir, repoRoot) {
   } catch {
     try {
       git(['worktree', 'prune'], repoRoot);
-    } catch {
+    } catch (error) {
       // best-effort cleanup; a stale admin entry is pruned next run
+      log.warn('worktree prune failed; stale admin entry pruned next run', {
+        dir,
+        error: String(error),
+      });
     }
   }
 }

@@ -37,6 +37,7 @@ interface FakePage extends AgentPage {
   exposed: Record<string, (...args: unknown[]) => unknown>;
   initScripts: { path: string }[];
   gotoCalls: { url: string; options?: { waitUntil?: string } }[];
+  pageerror?: (error: Error) => void;
 }
 
 function makeFakePage(): FakePage {
@@ -58,7 +59,8 @@ function makeFakePage(): FakePage {
       page.gotoCalls.push({ url, ...(options ? { options } : {}) });
       return Promise.resolve(null);
     },
-    on() {
+    on(_event, listener) {
+      page.pageerror = listener;
       return page;
     },
   };
@@ -167,6 +169,35 @@ describe('toFillReportPayload', () => {
       }),
     ).toBeNull();
   });
+
+  it('rejects payload-shaped values that are not plain records', () => {
+    const shaped = { filled: [], missed: [], done: true, pageCount: 1 };
+    // A function or array carrying payload props must not pass isRecord.
+    expect(toFillReportPayload(Object.assign(() => {}, shaped))).toBeNull();
+    expect(toFillReportPayload(Object.assign([], shaped))).toBeNull();
+  });
+
+  it('rejects reports with wrongly typed fields at any depth', () => {
+    const base = { filled: [], missed: [], done: true, pageCount: 1 };
+    const cases: unknown[] = [
+      { ...base, filled: 'nope' },
+      { ...base, missed: {} },
+      { ...base, filled: [null] },
+      { ...base, filled: [{ key: 'k' }] },
+      { ...base, filled: [{ label: 'L' }] },
+      { ...base, filled: [{ key: 'k', label: 'L', reason: 5 }] },
+      { ...base, missed: [{ key: 'k' }] },
+      { ...base, done: 1 },
+      { ...base, pageCount: '1' },
+      { filled: [], missed: [], pageCount: 1 },
+      { filled: [], missed: [], done: true },
+      { ...base, blocker: 5 },
+      { ...base, currentUrl: 5 },
+    ];
+    for (const payload of cases) {
+      expect(toFillReportPayload(payload)).toBeNull();
+    }
+  });
 });
 
 describe('createFillRunner lifecycle', () => {
@@ -202,7 +233,11 @@ describe('createFillRunner lifecycle', () => {
     // The bridge returns the claimed active fill to the page.
     const getActive = page.exposed['aaGetActiveFill'];
     expect(getActive).toBeDefined();
-    expect(await getActive?.()).toMatchObject({ runId: 9, plan });
+    expect(await getActive?.()).toMatchObject({
+      runId: 9,
+      plan,
+      startedAt: runner.getState().startedAt,
+    });
 
     // A terminal report resolves start() and forwards to the API.
     await page.exposed['aaReport']?.(9, doneReport);
@@ -277,6 +312,77 @@ describe('createFillRunner lifecycle', () => {
   });
 });
 
+describe('createFillRunner bridge edge cases', () => {
+  it('ignores malformed bridge reports without forwarding them', async () => {
+    const page = makeFakePage();
+    const context = makeFakeContext([page]);
+    const reports: unknown[] = [];
+    const api = makeApi({
+      report: (_runId, payload) => {
+        reports.push(payload);
+        return Promise.resolve(plan.run);
+      },
+    });
+    const runner = createFillRunner(makeDeps(api, makeLaunch(context, [])));
+
+    const started = runner.start(9);
+    await settle();
+
+    await page.exposed['aaReport']?.(9, { bogus: true });
+    await settle();
+
+    expect(reports).toEqual([]);
+    expect(runner.getState().lastReport).toBeNull();
+    expect(runner.getState().status).toBe('filling');
+
+    await page.exposed['aaReport']?.(9, doneReport);
+    await started;
+    expect(runner.getState().status).toBe('done');
+  });
+
+  it('records page errors on the state', async () => {
+    const page = makeFakePage();
+    const context = makeFakeContext([page]);
+    const runner = createFillRunner(
+      makeDeps(makeApi(), makeLaunch(context, [])),
+    );
+
+    const started = runner.start(9);
+    await settle();
+
+    page.pageerror?.(new Error('boom'));
+    expect(runner.getState().lastPageError).toBe('boom');
+
+    await page.exposed['aaReport']?.(9, doneReport);
+    await started;
+  });
+
+  it('notifies subscribers on state changes until unsubscribed', async () => {
+    const page = makeFakePage();
+    const context = makeFakeContext([page]);
+    const runner = createFillRunner(
+      makeDeps(makeApi(), makeLaunch(context, [])),
+    );
+
+    const seen: string[] = [];
+    const unsubscribe = runner.subscribe((state) => {
+      seen.push(state.status);
+    });
+
+    const started = runner.start(9);
+    await settle();
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.at(-1)).toBe('filling');
+
+    unsubscribe();
+    const notified = seen.length;
+    await page.exposed['aaReport']?.(9, doneReport);
+    await started;
+    expect(runner.getState().status).toBe('done');
+    expect(seen).toHaveLength(notified);
+  });
+});
+
 describe('createFillRunner guards', () => {
   it('marks claim failures as error without launching a browser', async () => {
     const launchCalls: { dir: string; options: LaunchOptions }[] = [];
@@ -309,6 +415,28 @@ describe('createFillRunner guards', () => {
     await first;
   });
 
+  it('close warns but resolves when the browser context is already gone', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const page = makeFakePage();
+    const context = makeFakeContext([page]);
+    context.close = () => Promise.reject(new Error('browser already closed'));
+    const runner = createFillRunner(
+      makeDeps(makeApi(), makeLaunch(context, [])),
+    );
+
+    const started = runner.start(9);
+    await settle();
+    await expect(runner.close()).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(
+      'fillRunner: context close failed (may already be closed):',
+      expect.any(Error),
+    );
+
+    await page.exposed['aaReport']?.(9, doneReport);
+    await started;
+    warn.mockRestore();
+  });
+
   it('times out when no terminal report arrives', async () => {
     jest.useFakeTimers();
     try {
@@ -325,6 +453,111 @@ describe('createFillRunner guards', () => {
       await started;
 
       expect(runner.getState().status).toBe('timeout');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
+
+describe('createFillRunner restarts', () => {
+  it('allows a new run after a fill completes', async () => {
+    const page = makeFakePage();
+    const context = makeFakeContext([page]);
+    const runner = createFillRunner(
+      makeDeps(makeApi(), makeLaunch(context, [])),
+    );
+
+    const first = runner.start(9);
+    await settle();
+    await page.exposed['aaReport']?.(9, doneReport);
+    await first;
+    expect(runner.getState().status).toBe('done');
+
+    const second = runner.start(10);
+    await settle();
+    expect(runner.getState().runId).toBe(10);
+    expect(runner.getState().status).toBe('filling');
+
+    await page.exposed['aaReport']?.(10, doneReport);
+    await second;
+    expect(runner.getState().status).toBe('done');
+  });
+
+  it('allows a new run after a blocked fill', async () => {
+    const page = makeFakePage();
+    const context = makeFakeContext([page]);
+    const runner = createFillRunner(
+      makeDeps(makeApi(), makeLaunch(context, [])),
+    );
+
+    const first = runner.start(9);
+    await settle();
+    await page.exposed['aaReport']?.(9, {
+      filled: [],
+      missed: [],
+      done: false,
+      blocker: 'captcha',
+      pageCount: 0,
+    });
+    await first;
+    expect(runner.getState().status).toBe('blocked');
+
+    const second = runner.start(10);
+    await settle();
+    expect(runner.getState().status).toBe('filling');
+
+    await page.exposed['aaReport']?.(10, doneReport);
+    await second;
+  });
+
+  it('allows a retry after a claim failure', async () => {
+    const page = makeFakePage();
+    const context = makeFakeContext([page]);
+    let failClaim = true;
+    const api = makeApi({
+      claim: () =>
+        failClaim
+          ? Promise.reject(new Error('run is not claimable'))
+          : Promise.resolve(plan),
+    });
+    const runner = createFillRunner(makeDeps(api, makeLaunch(context, [])));
+
+    await runner.start(9);
+    expect(runner.getState().status).toBe('error');
+
+    failClaim = false;
+    const second = runner.start(10);
+    await settle();
+    expect(runner.getState().status).toBe('filling');
+
+    await page.exposed['aaReport']?.(10, doneReport);
+    await second;
+  });
+
+  it('allows a new run after a timeout', async () => {
+    jest.useFakeTimers();
+    try {
+      const page = makeFakePage();
+      const context = makeFakeContext([page]);
+      const runner = createFillRunner({
+        ...makeDeps(makeApi(), makeLaunch(context, [])),
+        fillTimeoutMs: 1000,
+      });
+
+      const first = runner.start(9);
+      await jest.advanceTimersByTimeAsync(0);
+      await jest.advanceTimersByTimeAsync(1000);
+      await first;
+      expect(runner.getState().status).toBe('timeout');
+
+      const second = runner.start(10);
+      await jest.advanceTimersByTimeAsync(0);
+      await jest.advanceTimersByTimeAsync(0);
+      await page.exposed['aaReport']?.(10, doneReport);
+      await jest.advanceTimersByTimeAsync(0);
+      await jest.advanceTimersByTimeAsync(1000);
+      await second;
+      expect(runner.getState().status).toBe('done');
     } finally {
       jest.useRealTimers();
     }

@@ -135,140 +135,45 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # Computes the mutation shard matrix from live source + committed weights
+  # (scripts/mutation-plan.mjs): expandCoreFiles -> weight/range units ->
+  # LPT partition -> JSON legs. Replaces the hand-maintained i/n include
+  # list, which drifted every time a file grew - that drift is how one
+  # shard absorbed hours of CI while the rest idled. Per-workspace shard
+  # counts live in SHARD_COUNTS inside the script; see
+  # docs/mutation-testing.md for the full strategy.
+  mutation-plan:
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # mutation-shards.mjs imports typescript for emitsRuntimeCode.
+      - run: npm ci
+      - id: plan
+        run: |
+          echo "matrix<<MUTATION_PLAN_EOF" >> "$GITHUB_OUTPUT"
+          node scripts/mutation-plan.mjs >> "$GITHUB_OUTPUT"
+          echo "MUTATION_PLAN_EOF" >> "$GITHUB_OUTPUT"
+
   # PR-only: check-mutation-diff resolves its targets from `git diff
   # origin/main`, which is empty on a main push. The per-workspace cache
   # below still warms across pushes within a PR via restore-keys.
   mutation:
-    needs: changes
+    name: mutation (${{ matrix.workspace }} ${{ matrix.shard }})
+    needs: [changes, mutation-plan]
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # job-tracker's core is ~90k weight units / thousands of mutants -
-          # one job took ~3h, so it runs as 14 parallel shards. Measured
-          # cold-run shard times were 28-68min at 7 shards: only ONE unit
-          # is indivisible (the ~15.4k-weight range inside api/client.ts's
-          # request(), ~40min floor at 3 runners), so counts above ~14 buy
-          # nothing - the floor dominates. almost-apply's core (~55k units)
-          # and packages/ui (~88k) run as 5 and 7 shards to stay
-          # comfortably under that pole.
-          # Shards are assigned by estimated cost (mutation-shard-weights.json,
-          # regenerated via `npm run mutation:weights`), not file count.
-          # Only mutation-gate is a required check, so per-leg names are
-          # free to embed i/n; workspaces that stay unsharded omit `shard`
-          # and default to 1/1.
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 1/14
-            report: job-tracker-1
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 2/14
-            report: job-tracker-2
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 3/14
-            report: job-tracker-3
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 4/14
-            report: job-tracker-4
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 5/14
-            report: job-tracker-5
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 6/14
-            report: job-tracker-6
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 7/14
-            report: job-tracker-7
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 8/14
-            report: job-tracker-8
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 9/14
-            report: job-tracker-9
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 10/14
-            report: job-tracker-10
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 11/14
-            report: job-tracker-11
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 12/14
-            report: job-tracker-12
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 13/14
-            report: job-tracker-13
-          - workspace: job-tracker
-            dir: apps/job-tracker
-            shard: 14/14
-            report: job-tracker-14
-          - workspace: professional-portfolio
-            dir: apps/professional-portfolio
-            report: professional-portfolio
-          - workspace: almost-apply
-            dir: apps/almost-apply
-            shard: 1/5
-            report: almost-apply-1
-          - workspace: almost-apply
-            dir: apps/almost-apply
-            shard: 2/5
-            report: almost-apply-2
-          - workspace: almost-apply
-            dir: apps/almost-apply
-            shard: 3/5
-            report: almost-apply-3
-          - workspace: almost-apply
-            dir: apps/almost-apply
-            shard: 4/5
-            report: almost-apply-4
-          - workspace: almost-apply
-            dir: apps/almost-apply
-            shard: 5/5
-            report: almost-apply-5
-          - workspace: apply-agent
-            dir: apps/apply-agent
-            report: apply-agent
-          - workspace: '@career-hub/ui'
-            dir: packages/ui
-            shard: 1/7
-            report: career-hub-ui-1
-          - workspace: '@career-hub/ui'
-            dir: packages/ui
-            shard: 2/7
-            report: career-hub-ui-2
-          - workspace: '@career-hub/ui'
-            dir: packages/ui
-            shard: 3/7
-            report: career-hub-ui-3
-          - workspace: '@career-hub/ui'
-            dir: packages/ui
-            shard: 4/7
-            report: career-hub-ui-4
-          - workspace: '@career-hub/ui'
-            dir: packages/ui
-            shard: 5/7
-            report: career-hub-ui-5
-          - workspace: '@career-hub/ui'
-            dir: packages/ui
-            shard: 6/7
-            report: career-hub-ui-6
-          - workspace: '@career-hub/ui'
-            dir: packages/ui
-            shard: 7/7
-            report: career-hub-ui-7
+        include: ${{ fromJSON(needs.mutation-plan.outputs.matrix) }}
 
     steps:
       - uses: actions/checkout@v7
@@ -284,15 +189,15 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ matrix.dir }}/reports/stryker-incremental.json
-          key: mutation-${{ matrix.workspace }}-${{ matrix.shard || 'na' }}-${{ github.sha }}
+          key: mutation-${{ matrix.workspace }}-${{ matrix.shard }}-${{ github.sha }}
           restore-keys: |
-            mutation-${{ matrix.workspace }}-${{ matrix.shard || 'na' }}-
+            mutation-${{ matrix.workspace }}-${{ matrix.shard }}-
 
       - run: npm ci
       - name: Run incremental mutation tests
-        run: npm run check-mutation-diff --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard || '1/1' }}
+        run: npm run check-mutation-diff --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard }}
       - name: Run core mutation tests
-        run: npm run check-mutation-core --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard || '1/1' }}
+        run: npm run check-mutation-core --workspace ${{ matrix.workspace }} -- --shard=${{ matrix.shard }}
       # Reports feed scripts/mutation-shard-weights.mjs - shard artifacts are
       # merged with repeatable --report flags to rebalance --shard i/n.
       - name: Upload mutation report

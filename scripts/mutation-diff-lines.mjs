@@ -110,34 +110,3 @@ export function splitRangeTarget(target) {
     },
   };
 }
-
-function afterRangeStart(pos, range) {
-  return (
-    pos.line > range.startLine ||
-    (pos.line === range.startLine && pos.column >= range.startCol)
-  );
-}
-
-function beforeRangeEnd(pos, range) {
-  if (range.endCol === null) return pos.line <= range.endLine;
-  return (
-    pos.line < range.endLine ||
-    (pos.line === range.endLine && pos.column <= range.endCol)
-  );
-}
-
-/**
- * Stryker only generates mutants fully inside a range; the floor gate
- * applies the same containment to the report's 1-indexed line /
- * 0-indexed column locations. A null endCol means the whole end line.
- */
-export function mutantInRange(mutant, range) {
-  const location = mutant?.location;
-  if (location?.start === undefined || location.end === undefined) {
-    return false;
-  }
-  return (
-    afterRangeStart(location.start, range) &&
-    beforeRangeEnd(location.end, range)
-  );
-}

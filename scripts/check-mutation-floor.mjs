@@ -26,7 +26,6 @@
 // there is nothing to check.
 import { existsSync, readFileSync } from 'node:fs';
 import { createLogger } from './logger.mjs';
-import { mutantInRange, splitRangeTarget } from './mutation-diff-lines.mjs';
 import { argValue, invokedAsScript } from './script-cli.mjs';
 
 const log = createLogger('check-mutation-floor');
@@ -104,33 +103,26 @@ export function evaluateFloor({ report, targets, minScore, minMutants }) {
   const index = reportIndex(report);
   const results = [];
   for (const raw of [...targets].toSorted()) {
-    // Range targets (`file:l:c-l[:c]`) score only the mutants Stryker could
-    // have generated inside them - the diff gate emits one per changed
-    // hunk, and mutants spanning the boundary were never mutated.
-    const ranged = splitRangeTarget(raw);
-    const target = normalizePath(ranged?.path ?? raw);
+    const target = normalizePath(raw);
     const entry = findFile(index, target);
     if (entry === undefined || !Array.isArray(entry.mutants)) {
-      results.push({ target: raw, status: 'absent' });
+      results.push({ target, status: 'absent' });
       continue;
     }
-    const mutants = ranged
-      ? entry.mutants.filter((m) => mutantInRange(m, ranged.range))
-      : entry.mutants;
-    const { score, killed, total } = scoreMutants(mutants);
+    const { score, killed, total } = scoreMutants(entry.mutants);
     if (total < minMutants) {
-      results.push({ target: raw, status: 'exempt', score, killed, total });
+      results.push({ target, status: 'exempt', score, killed, total });
       continue;
     }
     const pass = score >= minScore;
     results.push({
-      target: raw,
+      target,
       status: pass ? 'pass' : 'fail',
       score,
       killed,
       total,
-      survivors: pass ? [] : mutantsWithStatus({ mutants }, 'Survived'),
-      noCoverage: pass ? [] : mutantsWithStatus({ mutants }, 'NoCoverage'),
+      survivors: pass ? [] : mutantsWithStatus(entry, 'Survived'),
+      noCoverage: pass ? [] : mutantsWithStatus(entry, 'NoCoverage'),
     });
   }
   return results;

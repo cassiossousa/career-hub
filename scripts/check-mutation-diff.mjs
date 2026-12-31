@@ -18,6 +18,7 @@ import {
   isCodeDiffLine,
   mergeLineRanges,
   rangeTarget,
+  splitRangeTarget,
 } from './mutation-diff-lines.mjs';
 import { fileWeightResolver, partitionUnits } from './mutation-shards.mjs';
 import { emitsMutableCode } from './mutation-surface.mjs';
@@ -31,7 +32,7 @@ import { runStryker } from './run-stryker.mjs';
 
 const log = createLogger('check-mutation-diff');
 // Git runs pinned to the repo root: the script is invoked both from the
-// repo root (specs, run-script-plan) and from the workspace dir
+// repo root (specs, plan runners) and from the workspace dir
 // (`npm run --workspace`), and pathspecs are cwd-relative.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { workspaceDir, workspace, workspaceRoot, dryRun, extraArgs, shard } =
@@ -183,10 +184,15 @@ runStryker(workspaceRoot, targets.join(','), {
 });
 
 // Stryker's aggregate threshold lets a weakly-tested file hide in a green
-// run; the floor gate scores each diff target on its own. Only meaningful
-// when Stryker itself passed - a failed run already reported its reason.
+// run; the floor gate scores each changed file on its own. The report
+// only contains mutants Stryker generated inside this shard's ranges, so
+// file-level targets score exactly the diff mutants. Only meaningful when
+// Stryker itself passed - a failed run already reported its reason.
 if (process.exitCode === 0) {
   const floor = gateConfig(resolveRootArg()).mutationFloor ?? {};
+  const floorTargets = [
+    ...new Set(targets.map((t) => splitRangeTarget(t)?.path ?? t)),
+  ];
   const floorResult = spawnSync(
     process.execPath,
     [
@@ -194,7 +200,7 @@ if (process.exitCode === 0) {
       '--report',
       `${workspaceRoot}/reports/mutation/mutation.json`,
       '--targets',
-      targets.join(','),
+      floorTargets.join(','),
       '--min-score',
       String(floor.minScore ?? 80),
       '--min-mutants',

@@ -153,41 +153,6 @@ test('evaluateFloor: target absent from report is skipped', () => {
   assert.equal(results[0].status, 'absent');
 });
 
-test('evaluateFloor: range target scores only mutants inside the range', () => {
-  const located = (status, startLine, endLine) => ({
-    status,
-    location: {
-      start: { line: startLine, column: 0 },
-      end: { line: endLine, column: 5 },
-    },
-  });
-  const report = {
-    files: {
-      'src/x.ts': {
-        mutants: [
-          // Inside lines 10-20: 8 killed, 2 survived -> 80% pass.
-          ...Array.from({ length: 8 }, () => located('Killed', 11, 12)),
-          ...Array.from({ length: 2 }, () => located('Survived', 15, 16)),
-          // Outside the range: would drag the file score to 50% if counted.
-          ...Array.from({ length: 8 }, () => located('Survived', 40, 41)),
-        ],
-      },
-    },
-  };
-  const results = evaluateFloor({
-    report,
-    targets: ['src/x.ts:10:0-20', 'src/x.ts'],
-    minScore: 80,
-    minMutants: 10,
-  });
-  const ranged = results.find((r) => r.target === 'src/x.ts:10:0-20');
-  const whole = results.find((r) => r.target === 'src/x.ts');
-  assert.equal(ranged.status, 'pass');
-  assert.equal(ranged.total, 10);
-  assert.equal(whole.status, 'fail');
-  assert.equal(whole.total, 18);
-});
-
 test('evaluateFloor: suffix-matches report keys with a root prefix', () => {
   const report = reportOf({
     '/repo/apps/job-tracker/src/x.ts': statuses(10, 0),

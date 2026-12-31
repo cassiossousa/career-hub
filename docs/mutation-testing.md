@@ -23,10 +23,10 @@ The industry evidence is unambiguous:
 
 career-hub's two gates map onto that:
 
-| Gate | Script                | Scope                                                                                                                          | Runs              |
-| ---- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| Diff | `check-mutation-diff` | Changed _lines_ (merged `git diff -U0` hunks -> `file:l:c-l` mutate targets), per-range score floor via `check-mutation-floor` | Every PR, sharded |
-| Core | `check-mutation-core` | Each workspace's declared pure-logic core (`coreGlobs` in `scripts/mutation-targets.mjs`)                                      | Every PR, sharded |
+| Gate | Script                | Scope                                                                                                                                                                            | Runs              |
+| ---- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Diff | `check-mutation-diff` | Changed _lines_ (merged `git diff -U0` hunks -> `file:l:c-l` mutate targets); the report only contains in-range mutants, so the per-file floor scores exactly the diff's mutants | Every PR, sharded |
+| Core | `check-mutation-core` | Each workspace's declared pure-logic core (`coreGlobs` in `scripts/mutation-targets.mjs`)                                                                                        | Every PR, sharded |
 
 The diff gate is the Google model - mutants are generated only inside the
 diff's changed-line ranges (`mutation-diff-lines.mjs`), so a one-line fix

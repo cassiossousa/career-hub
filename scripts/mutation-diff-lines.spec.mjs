@@ -6,7 +6,6 @@ import {
   changedLineRanges,
   isCodeDiffLine,
   mergeLineRanges,
-  mutantInRange,
   rangeTarget,
   splitRangeTarget,
 } from './mutation-diff-lines.mjs';
@@ -82,23 +81,4 @@ test('splitRangeTarget: parses path and bounds, null for plain files', () => {
   });
   assert.equal(splitRangeTarget('src/a.ts'), null);
   assert.equal(splitRangeTarget('src/a.ts:20-10'), null);
-});
-
-function located(status, startLine, endLine) {
-  return {
-    status,
-    location: {
-      start: { line: startLine, column: 0 },
-      end: { line: endLine, column: 5 },
-    },
-  };
-}
-
-test('mutantInRange: containment matches Stryker fully-inside semantics', () => {
-  const range = { startLine: 10, startCol: 0, endLine: 20, endCol: null };
-  assert.equal(mutantInRange(located('Killed', 10, 20), range), true);
-  assert.equal(mutantInRange(located('Killed', 11, 15), range), true);
-  assert.equal(mutantInRange(located('Killed', 9, 15), range), false);
-  assert.equal(mutantInRange(located('Killed', 15, 21), range), false);
-  assert.equal(mutantInRange({ status: 'Killed' }, range), false);
 });

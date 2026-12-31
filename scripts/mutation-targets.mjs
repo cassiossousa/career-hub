@@ -12,7 +12,12 @@ import { existsSync, globSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from './logger.mjs';
-import { fileWeightResolver, partitionFiles } from './mutation-shards.mjs';
+import {
+  fileWeightResolver,
+  partitionFiles,
+  partitionUnits,
+  unitsFor,
+} from './mutation-shards.mjs';
 
 export {
   coreUnits,
@@ -229,6 +234,25 @@ export function expandCoreFiles(workspaceDir, workspace) {
     }
   }
   return [...files].toSorted();
+}
+
+/**
+ * A workspace's mutation units (whole files plus committed sub-file
+ * ranges) before partitioning - the shard planner needs the count for
+ * clamping and the gates need the bins.
+ */
+export function coreMutationUnits(files, workspaceDir) {
+  return unitsFor(workspaceDir, files);
+}
+
+/**
+ * LPT bins over those units; bin i is exactly what
+ * `shardCoreTargets(files, { index: i + 1, total }, workspaceDir)`
+ * resolves to, so a CI matrix generated from these bins cannot drift from
+ * the gates' own --shard i/n resolution.
+ */
+export function coreShardPlan(files, total, workspaceDir) {
+  return partitionUnits(coreMutationUnits(files, workspaceDir), total);
 }
 
 /** Removes and parses a `--shard i/n` / `--shard=i/n` arg pair if present. */

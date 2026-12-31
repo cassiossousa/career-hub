@@ -5,20 +5,21 @@ import type { ApiClientConfig, ApiResponse } from './types';
 type Resolve<T> = (value: ApiResponse<T>) => void;
 type Reject = (reason: Error) => void;
 
-function configureXhr(
-  xhr: XMLHttpRequest,
-  config: ApiClientConfig,
-  method: string,
-  url: string,
-  body: unknown,
-): void {
-  xhr.open(method, resolveUrl(config.apiUrl, url));
+interface XhrCall {
+  config: ApiClientConfig;
+  method: string;
+  url: string;
+  body: unknown;
+}
+
+function configureXhr(xhr: XMLHttpRequest, call: XhrCall): void {
+  xhr.open(call.method, resolveUrl(call.config.apiUrl, call.url));
   xhr.setRequestHeader('Accept', 'application/json');
-  if (body !== undefined) {
+  if (call.body !== undefined) {
     xhr.setRequestHeader('Content-Type', 'application/json');
   }
-  if (config.apiKey !== '') {
-    xhr.setRequestHeader('Authorization', `Bearer ${config.apiKey}`);
+  if (call.config.apiKey !== '') {
+    xhr.setRequestHeader('Authorization', `Bearer ${call.config.apiKey}`);
   }
 }
 
@@ -55,8 +56,10 @@ export function request<T>(
 ): Promise<ApiResponse<T>> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    configureXhr(xhr, config, method, url, body);
-    xhr.addEventListener('load', () => settleLoad(xhr, resolve, reject));
+    configureXhr(xhr, { config, method, url, body });
+    xhr.addEventListener('load', () => {
+      settleLoad(xhr, resolve, reject);
+    });
     xhr.addEventListener('error', () => {
       reject(new UnreachableError());
     });

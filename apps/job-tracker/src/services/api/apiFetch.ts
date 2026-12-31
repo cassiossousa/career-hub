@@ -5,7 +5,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { apiClient, isApiError } from './client';
+import { apiClient } from './client';
+import { isApiError } from './client/errors';
 
 /** Structural type covering zod schemas and test doubles. */
 export interface ResponseParser<T> {

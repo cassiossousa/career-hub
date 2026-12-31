@@ -16,7 +16,7 @@ export class ApiErrorWrapper extends Error {
 
 /**
  * An HTTP response arrived but carried no usable error envelope.
- * @internal Only specs and test helpers reference the class directly.
+ * Specs and test helpers narrow on it via isHttpError.
  */
 export class HttpError extends Error {
   status: number;

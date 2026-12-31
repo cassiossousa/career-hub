@@ -3,7 +3,7 @@ import {
   isApiError,
   isHttpError,
   isUnreachableError,
-} from '../services/api/client';
+} from '../services/api/client/errors';
 
 /** Resolves with the rejection reason, or null when the promise resolves. */
 export async function captureRejection(

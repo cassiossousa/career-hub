@@ -1,17 +1,7 @@
-import { env } from '../../../app/env';
-import { isMockApiEnabled } from '../../../app/mockApi';
+import { env } from '@/app/env';
+import { isMockApiEnabled } from '@/app/mockApi';
 import { request } from './request';
 import type { ApiClientConfig } from './types';
-
-export {
-  ApiErrorWrapper,
-  HttpError,
-  isApiError,
-  isHttpError,
-  isUnreachableError,
-  UnreachableError,
-} from './errors';
-export type { ApiClientConfig } from './types';
 
 /**
  * The config-injected factory mirrors axios.create/ofetch createFetch so

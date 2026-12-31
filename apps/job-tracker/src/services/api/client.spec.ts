@@ -7,16 +7,15 @@ import {
   expectUnreachableError,
 } from '../../test/apiError';
 import { mockApiJson } from '../../test/TestUtils';
+import { apiClient, createApiClient } from './client';
 import {
   ApiErrorWrapper,
-  apiClient,
-  createApiClient,
   HttpError,
   isApiError,
   isHttpError,
   isUnreachableError,
   UnreachableError,
-} from './client';
+} from './client/errors';
 
 describe('apiClient request construction', () => {
   it('sends JSON headers and a serialized body', async () => {

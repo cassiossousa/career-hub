@@ -3,7 +3,7 @@ import { Button, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { routePaths } from '../../app/routePaths';
 import { useTranslation } from '../../i18n/Provider';
-import { isApiError } from '../../services/api/client';
+import { isApiError } from '../../services/api/client/errors';
 import { useJobMatchAllAlgorithms } from '../../services/api/match';
 import { matchScoreColor } from '../../services/jobMeta';
 import type { MatchAlgorithm, MatchResult } from '../../services/types/match';
